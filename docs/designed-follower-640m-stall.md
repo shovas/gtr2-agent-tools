@@ -301,6 +301,30 @@ The median is low because most samples are on straights; the 99th percentile (ab
 
 **Consequence for the planner:** the planner's live lateral limit (16 m/s², about 1.6 g) is above the per-tyre peak friction measured here (about 1.5). The per-tyre figure is a lower bound on the car's usable grip if the tyres were not saturated at every sampled peak, so the measured value is not a tight limit. Not established.
 
+## The 640 m zone with per-tyre friction (2026-11-28, check session `signals_20261128_163524`, one lap, which did not stall)
+
+Both one-lap check sessions pass through the zone (x 600 to 640, z 395 to 415) with the same sequence, so it is repeatable in this setup. Session 163524, lap 1 (the same pattern in 164021):
+
+| t (s) | x, z | v (m/s) | target (m/s) | brake | throttle | steer | heading err (°) | yaw (°/s) | lateral err (m) | μ front left | μ front right |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 108.8 | 563, 347 | 41.3 | 37.7 | 0.98 | 0 | −0.05 | −2.0 | −4.7 | 0.40 | 0.06 | 0.25 |
+| 109.5 | 586, 357 | 31.2 | 31.9 | 0.70 | 0 | −0.07 | −3.6 | −8.8 | 1.13 | 0.27 | 0.55 |
+| 110.2 | 602, 367 | 23.0 | 21.8 | 0.31 | 0 | −0.07 | −2.7 | −5.5 | 2.50 | 0.02 | 0.32 |
+| 110.9 | 613, 375 | 17.6 | 16.8 | 0.19 | 0 | −0.26 | −8.4 | −15.9 | 3.15 | 0.63 | 0.70 |
+| 111.2 | 617, 379 | 16.6 | 16.6 | 0 | 0.54 | −0.28 | −10.9 | −23.5 | 3.30 | 0.85 | 0.86 |
+| 111.6 | 621, 384 | 18.1 | 18.7 | 0 | 0.50 | −0.43 | −16.0 | −39.1 | 3.36 | 1.30 | 1.31 |
+| 111.9 | 624, 390 | 20.0 | 26.1 | 0 | 0.50 | −0.58 | −18.8 | −44.7 | 3.21 | 1.43 | 1.47 |
+| 112.3 | 626, 397 | 22.0 | 42.9 | 0 | 0.71 | −0.40 | −16.0 | −30.2 | 1.83 | 1.48 | 1.40 |
+
+Reading (the ordering is what matters, from one lap):
+1. **The lateral error starts during the heavy braking,** before any steering demand: 0.4 m at 41 m/s grows to 2.5 m at 23 m/s with the brake at 0.3 to 0.98 and steering near zero. The car is already off the line while it brakes.
+2. **Yaw grows during the brake.** Yaw rate reaches −13 to −16 °/s at 17 to 23 m/s, while the brake is still on. Braking while the car is turning in, with the front tyres loaded and the steering unbalanced, is the first sign of trouble.
+3. **Throttle comes back on a sideways car.** At 111.2 s the brake is released and the throttle goes to 0.5 at a heading error of −11° and yaw of −24 °/s. Power on while the car is rotating adds to the slide.
+4. **Front tyres reach their friction limit** (μ 1.3 to 1.5) at 17 to 20 m/s, exactly where the car is most rotated. The lateral force is not the cause of the slide, but the car is at the limit there.
+5. **The planner's target jumps** from 26 to 43 m/s within 0.4 s at 112 s, so the planner is asking for acceleration while the car is sideways.
+
+**What this changes:** the earliest divergence is the braking phase, not the steering reversal and not the speed at 640 m. The stall is a combination of braking while off-line and re-applying throttle while rotated. This matches the mission's question about combined braking and cornering demands. The session did not stall, so this is a precursor and not proof of the stall mechanism. The test that follows from it is a throttle hold: keep the throttle off while the heading error and yaw are above a threshold, in a pre-registered pair. Not run.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
