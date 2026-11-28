@@ -221,6 +221,14 @@ Reading (simulator only, not game):
 - **Stop early:** arm B stops at the 640 m point in its first pair, which rejects it.
 - **Not inferred:** a pass shows only that the controller clears this point on this layout; it says nothing about Donington (the simulator's Donington result is not a game result), grip, or the stall mechanism. The grid's gains were chosen on the same simulator, so this is the first real test of them.
 
+### Result: yaw-rate versus designed on Imola (`paired_yawrate_imola.jsonl`, 2026-11-28)
+
+- **Arm A (designed, Imola settings):** A1 stopped at 213 s, at x 634, z 444 (just short of the 640 m point). A3 stopped at 339 s, at x 669, z 439 (at the point).
+- **Arm B (yaw-rate, default gains):** B2 stopped at 470 s, at x 663, z 444 (the 640 m point). B4 stopped at 114 s, at x −1,048, z −353, far from the racing line and early in the lap. B4 is a different kind of failure, not the 640 m stall; I have not read its log.
+- **Laps:** no session in either arm completed a lap. Bend peak yaw was 0 to 84 °/s.
+- **Stop rule:** arm B stopped at the 640 m point in its first pair (B2), so the yaw-rate follower is rejected as pre-registered.
+- **Reading:** the yaw-rate follower reached the same stall point as the designed follower and did not clear it, which is what the simulator could not predict. The simulator grid does not carry over to the game as tested here. B4's position (x −1,048, z −353) is far from the line and needs its log read before it is interpreted.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
