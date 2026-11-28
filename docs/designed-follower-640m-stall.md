@@ -266,6 +266,15 @@ Until 2026-11-28 the signal log recorded only the grip fraction (as `front_grip`
 
 **Change (`be521a7`):** the signal log now writes `lat_fl, lat_fr, lat_rl, lat_rr` (lateral force), `load_fl, load_fr, load_rl, load_rr` (tyre load) and `ax_lat, ax_long, ay_vert` (body acceleration). Units and the wheel layout are unverified until a run writes them; the next step is a short session and a check that loads are of the order of thousands of newtons and forces are of the same order with lateral friction below about 2.
 
+### Units check (`paired_observability_check.jsonl`, two one-lap sessions, 2026-11-28)
+
+- **Loads:** 853 to 6,679 N per tyre, so newtons. ✓
+- **Lateral forces:** −1,096 to −5,837 N per tyre. The sum of the four is about −12,600 N against `ax_lat` of −11.4 m/s² (about 1.16 g). That implies a mass of about 1,100 kg, which is plausible for this car, so the forces are newtons and the acceleration is in m/s². ✓ (one sample; to be checked over the whole log)
+- **Lateral friction, force over load, at the sampled instant:** front left −1.16, front right −1.29, rear left −0.87, rear right −0.72. Lateral friction of about 1.2 on the front axle is consistent with the grip assumptions in the planner, but this is one sample.
+- **Vertical acceleration:** `ay_vert` is near zero (−0.37), so the vertical value excludes gravity.
+- **Open:** the front left load (4,302 N) is far above the front right (853 N), a difference of about 3,450 N. Load transfer from a 1.16 g turn would not produce that alone, so the wheel order may not be front left, front right, rear left, rear right. This needs a log with a known left turn and a check of which wheel loads up. Until then the per-wheel labels are not verified, though the totals are.
+- **Consequence:** the mission's measured lateral friction is now obtainable from the logs, but per-wheel results must wait for the wheel-order check.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
