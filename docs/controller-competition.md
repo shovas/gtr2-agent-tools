@@ -1220,3 +1220,9 @@ Next instrument: add the driver's `chain` state (main or pit) to the branch tag,
 - **Pass rule:** the median difference between arms is at least 10 degrees in the same direction in both replicate pairs (A minus B), with the per-arm lap spread smaller than that difference.
 - **Stop rule:** any impact above 30 m/s² ends the session and voids the arm.
 - **Scope:** this tests only the heading error at 1150 m. It does not test lap time or the track-limit count.
+
+**Result of the matched guard replication, first pair (2026-11-28, logs signals_20261128_010226.csv guard off and signals_20261128_011528.csv guard on, one session each, 1100 to 1200 m).**
+- Heading error at minimum speed, laps 1 to 5 of the guard-off session: 14.2, 4.6, 7.3, 9.6, 6.7 degrees (median 7.3). Lap 0 (out lap, one event): 23.3.
+- Guard-on session, laps 0 to 5: 23.2, 22.1, 10.2, 22.6, 19.7, 20.4 degrees (median about 21). Two of six laps had a track-limit event.
+- Difference guard on minus off, about +14 degrees, in the predicted direction and above the 10-degree threshold.
+- **Rule status: not complete.** The pre-registered rule needs two replicate pairs (four sessions); one pair has been run. This is the first replicate, not a verdict. A second pair is needed before the heading observation can be treated as a guard effect.
