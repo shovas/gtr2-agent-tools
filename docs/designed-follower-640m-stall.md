@@ -402,6 +402,14 @@ Reading (superseded for the first two bullets, kept for the record):
 - **Excursions (`gtr2-excursions.py`, off the line by more than 8 m):** A1 6, A3 7; B2 7, B4 5. The first excursion in all four sessions is at 32.5 to 32.9 s, before any braking region.
 - **Reading:** the braking share does not change the early excursion, which happens before the braking it targets. The mixed stop outcome is not a clean result: two timeouts and one stop, with no arm passing all four. This does not show the braking plan helps. It is a weak result either way, and the early excursion is the failure to address first.
 
+### Result: pursuit versus designed, same batch (`paired_pursuit_vs_designed.jsonl`, 2026-11-28)
+
+- **Pursuit (arm A):** A1 and A3 completed their sessions (536 s and 538 s) with no stop. Max lateral error 12.8 to 12.9 m. Excursions over 8 m: 3 in each, brief, reaching 8 to 13 m.
+- **Designed (arm B):** B2 timed out at 621 s, with no stop in the zone. B4 stopped at 473 s after the game was left on its exit menu. Max lateral error 30 to 43 m. Excursions over 8 m: 10 and 7, with impacts in B2.
+- **Prediction check:** the designed arm has many more and far larger excursions, as predicted. The pursuit arm did not have zero excursions over 8 m: each had three brief ones. So the prediction holds for the size of the excursions but not for the count.
+- **First excursion:** all four sessions have a deviation over 8 m at 32.3 to 33.0 s. In pursuit it is brief (the car recovers within about 13 m); in the designed arm the same moment is where its excursions start and then grow. So the early event is common to both followers and is a layout or start effect, and the designed follower's failure is what turns it into a run off the road.
+- **Reading:** this supports the designed follower as the source of the large off-road excursions on this layout, in this batch, in both sessions. It does not show why, and the designed follower's 640 m stall is one of these excursions. Not established: the cause at 32 s.
+
 ### Pre-registered: pursuit versus designed, same batch (2026-11-28)
 
 - **Question:** do the designed follower's early excursions (the first off-road event at about 32 to 43 s) appear in pursuit sessions run in the same batch?
