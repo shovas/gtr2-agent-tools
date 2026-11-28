@@ -29,6 +29,7 @@ Start here. For a substantive task: read this file, then the matching topic (its
 | Game install, setup script, default environment, start-up crash | install layout, setup, ENVIRONMENT, crash, minidump, compatibility layer | `topics/game-install-setup-and-crash.md` |
 | Hands-free Time Trial, Driving School challenges, wet levels | Time Trial, Driving School, lessons, Acceleration, wet levels, ghost | `topics/hands-free-and-driving-school.md` |
 | Live monitoring, stop requests, telemetry yaw spikes, sibling repository | stall watcher, stop request, yaw window, dt, sibling conv repo | `topics/tools-monitoring-telemetry-and-references.md` |
+| Planner grip, off-road excursions, the 32 s bend, 640 m stall (2026-11-28) | excursion, gravel, track limit, planner grip, downforce, braking lag, 640 m, 32 s bend, per-tyre friction | `topics/planner-grip-and-excursions-2026-11-28.md` |
 
 ## Use cases
 - "Why is a lap slow?" Read `topics/no-aids-driving.md` (where the time goes in corners and the follower), then `topics/imola-no-aids-progress.md` (the autopilot benchmark).
