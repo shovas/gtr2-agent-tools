@@ -178,6 +178,14 @@ Reading: the guard acts often but gently on these logs, so it is not the main sp
 - **Sources:** the eight Donington sessions so far. Their controllers differ (the default settings in both arms of the baseline, and the designed follower with Imola settings in the second run), so the plan is built from mixed controllers. This is a limit.
 - **Pre-registered test (not yet run):** designed follower with Imola settings in both arms; arm B adds `--plan-file` with the absolute path of the plan. Two pairs, three laps. Success: arm B completes all sessions and its clean-lap median is at least 1 s faster than arm A. Stop: any stall in arm B's first pair. Not inferred: a Donington result says nothing about Imola or the 640 m stall.
 
+### Result: Donington plan test (`paired_donington_plan.jsonl`, 2026-11-28)
+
+- **Arm A (designed, Imola settings, no plan):** A1 stopped at 457 s, at x −17, z 207. A3 stopped at 434 s, at x −502, z −190 (the same spot as the default-settings stalls). No arm A session completed a lap.
+- **Arm B (designed, Imola settings, with the Donington plan):** B2 and B4 both stopped at 117 s, at the same point, x −683, z 98, with no bend laps. Both sessions failed within the first two minutes.
+- **Stop rule:** arm B stalled in its first pair, so the plan is rejected as pre-registered.
+- **Reading:** the plan made the early failure worse in both sessions, at a point the designed control did not reach (the control stalled at other spots, later). The control also stalled in both of its sessions, so this batch shows no completed lap for either arm. The mixed-controller plan is probably the cause: its speeds were taken from laps driven by controllers that were themselves stalling. The plan is not to be used. Not established for Imola.
+- **Designed follower with Imola settings on Donington, no plan, all sessions to date:** 3 completed of 6 (the earlier baseline pair gave 3 of 4; this batch's control arm gave 0 of 2). The earlier completions do not reproduce, so the baseline is unstable on this layout.
+
 **A3 signal log read (`signals_20261128_153811.csv`, 2026-11-28):**
 - At about 123 s the car is at 11 to 15 m/s near x 101, z 181 (a slow section, not a fast one). Front grip falls from 0.31 to 0.00, heading error reaches 56°, yaw rate −90°/s, with steering at full lock (+1.0) and the target speed dropping to 4.7 m/s. So the collapse happens at low speed, unlike the Imola stall (45 to 65 m/s).
 - Steering reverses to full lock the other way (−1.0) at about 129 s; the car slows to 0 by about 135 s.
