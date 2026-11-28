@@ -8,3 +8,12 @@ Read this before choosing the next task. Moved verbatim from `CLAUDE.md`.
 - Driving: layouts and cars beyond Imola/Murcielago are untuned (every layout runs clean with defaults); pit-lane exit from the track's `XPITOUT` object was verified only on Imola and Anderstorp S (wheel garage-exit check passed 2026-11-14 at Magny-Cours 4, Hockenheim GP and Zhuhai 4 with 3 cars each; Estoril 3, Dubai 4, Donington 3 still to re-run; `--box-yaw-bias auto` (default) reads the garage walls from the track's own collision meshes, `gtr2-garage-map.py`, `gtr2_driving/{mas,gmt,garage,boxplan}.py`; all 34 layouts pass with the Maserati, see docs/analog-driving.md); Anderstorp S crawled in 1st gear on the pit chain (fix partly in); delay between entering the cockpit and the car moving not measured; wet Driving School levels 4 to 7 unsolved.
 - Setup script untested on a machine without Steam/vJoy, with a non-git game folder, and its venv step.
 - First-run bootstrap tested with the real game once; `Documents\GTR2` weather.txt drift (`only in snapshot`) is the known harmless drift.
+
+## Imola driving, open since 2026-11-28 (see `knowledge/topics/planner-grip-and-excursions-2026-11-28.md`)
+
+- **Early excursion at the bend near x -825 to -863, z 210 to 241 (waypoint 121 to 131, radius 78 to 87 m):** both followers lose front grip at about 31 s at 45 to 49 m/s; the planner's grip there is 35 to 45 percent above the measured per-tyre peak. The designed follower does not recover from full lock; pursuit does. Open: the trigger, and a pursuit-based test of a bend-entry margin.
+- **The 640 m stall fix:** not found. The stall is downstream of the bend excursion. The only pre-registered candidates tested so far (grip-scaled steering cap, lower planner lateral limit, yaw-rate follower, throttle hold, braking share, Donington plan) were rejected or inconclusive.
+- **Stuck-car harness:** the recovery logic is replicated offline (`scripts/gtr2_driving/recovery_model.py`, nine tests); no on-demand stuck car in game.
+- **Runner:** after a stall the game can be left on its exit menu (`CONFIRM_EXIT`); the cleanup does not finish.
+- **Donington:** pursuit has not been run there in a matched batch; the designed follower is not a reliable baseline there either.
+- **Simulator:** no front-tyre state and no excursion; it cannot predict the failures above.
