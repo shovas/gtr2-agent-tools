@@ -292,6 +292,13 @@ The median is low because most samples are on straights; the 99th percentile (ab
 
 **An inconsistency to resolve (not yet explained):** the body lateral acceleration (`ax_lat`) peaks at 19.7 to 22.2 m/s² (2.0 to 2.3 g) and its 99th percentile is 16.4 to 17.0 m/s². Four tyres at a peak friction of about 1.5 cannot sum to 2.3 g at a single instant, because the total lateral force is at most the total grip. So either the body acceleration includes spikes (kerb strikes, impacts; `docs/telemetry-anomalies.md`), or the per-wheel lateral forces are not all taken in the same frame at the same instant. The 99th-percentile wheel friction is the safer number until this is checked; the body acceleration peaks should not be used as grip without a check that they are steady, not spikes.
 
+**Resolved (2026-11-28, offline, check logs):**
+- **Not spikes:** only 4 of 400 samples above 10 m/s² are isolated single-sample spikes; the 2 g readings are sustained. The median jump between samples is 0.5 m/s².
+- **Body and wheels agree:** the sum of the four lateral forces divided by (1,100 kg × `ax_lat`) is 1.16 to 1.19 across 585 high-lateral samples, a tight constant. So the forces and the body acceleration describe the same force; the implied mass is about 1,290 kg, not 1,100 kg (the 1,100 kg figure was an estimate).
+- **The load includes downforce:** the sum of the four tyre loads is about 13.3 kN below 20 m/s, 20.7 kN above 50 m/s, and 15.4 kN in the high-lateral samples (median speed 31 m/s). The static weight is about 10.8 kN (1,100 kg) or about 12.7 kN at 1,290 kg. So at speed the tyres carry about 1.4 to 1.9 times the weight, which is aerodynamic downforce.
+- **Why the friction stays near 1.5:** lateral force over (weight plus downforce) load is about 1.4 at 17 m/s² with a 15.4 kN load (1,290 kg × 17 / 15.4 kN). So the per-tyre friction ceiling (about 1.5) and the body reading of about 2 g are not in conflict once downforce is counted. Downforce is what lets the car reach 2 g with tyres at about 1.5 friction.
+- **Consequence:** the planner's lateral limit should be a function of speed (it rises with downforce), not a constant. That is the speed dependence the mission asked for.
+
 **Consequence for the planner:** the planner's live lateral limit (16 m/s², about 1.6 g) is above the per-tyre peak friction measured here (about 1.5). The per-tyre figure is a lower bound on the car's usable grip if the tyres were not saturated at every sampled peak, so the measured value is not a tight limit. Not established.
 
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
