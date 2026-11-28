@@ -408,7 +408,14 @@ Reading (superseded for the first two bullets, kept for the record):
 - **Designed (arm B):** B2 timed out at 621 s, with no stop in the zone. B4 stopped at 473 s after the game was left on its exit menu. Max lateral error 30 to 43 m. Excursions over 8 m: 10 and 7, with impacts in B2.
 - **Prediction check:** the designed arm has many more and far larger excursions, as predicted. The pursuit arm did not have zero excursions over 8 m: each had three brief ones. So the prediction holds for the size of the excursions but not for the count.
 - **First excursion:** all four sessions have a deviation over 8 m at 32.3 to 33.0 s. In pursuit it is brief (the car recovers within about 13 m); in the designed arm the same moment is where its excursions start and then grow. So the early event is common to both followers and is a layout or start effect, and the designed follower's failure is what turns it into a run off the road.
-- **Reading:** this supports the designed follower as the source of the large off-road excursions on this layout, in this batch, in both sessions. It does not show why, and the designed follower's 640 m stall is one of these excursions. Not established: the cause at 32 s.
+- **Reading:** this supports the designed follower as the source of the large off-road excursions on this layout, in this batch, in both sessions. It does not show why, and the designed follower's 640 m stall is one of these excursions.
+
+**The 32 s event, both followers (same batch, x −790 to −910, z 260 to 150):**
+- Pursuit (A1, `signals_20261128_175731`): front grip falls from 0.94 to 0.44 at 31 s under steady steering (−0.40), the heading error reaches −14°, and at 32.5 s the steering reaches full lock (−1.0) with the lateral error at −9.3 m. Pursuit then recovers and stays within about 13 m.
+- Designed (B2, `signals_20261128_180752`): front grip falls from 0.98 to 0.35 at 31.5 to 32 s under the same steering (−0.52 to −0.54), the heading error reaches −17°, and it also reaches full lock at 33 s with the front grip at 0.00. It does not recover; the lateral error grows to −14 m.
+- **Correction to the earlier reading:** the early event is not the designed follower's alone. Both followers get the same front-grip collapse into the same bend at about 45 to 50 m/s. The difference is recovery. The designed follower's sustained full lock, with the front grip at zero, is what turns it into a run off the road.
+- **Planner at the same spot:** the target is 145 m/s at 31.5 s (pursuit) and 73 m/s at 32 s (designed), again well above the speed the bend allows. So the bend entry is again reached at speed with the planner's target above the car's speed, the same planner pattern as the 26 November stall.
+- **Not established:** why the front grip falls at 31 s in both arms. The candidates are the bend's curvature and the entry speed (both followers entered at about 45 m/s). The recovery difference is measured; the trigger is not.
 
 ### Pre-registered: pursuit versus designed, same batch (2026-11-28)
 
