@@ -395,6 +395,31 @@ Reading (superseded for the first two bullets, kept for the record):
 - **Stop early:** arm B stops in the zone in its first pair, which rejects the plan share.
 - **Not inferred:** a pass shows only that earlier braking avoids this stall on this layout; it is a planner margin, not the car's real braking capability, and the lap time may get slower.
 
+## Off-road excursions in the stall batches (2026-11-28, `scripts/gtr2-excursions.py`)
+
+Every stall batch was reviewed for excursions off the racing line (lateral error over 8 m, the clean-lap filter), not only for stops. The batches are listed with the excursion count per session:
+
+| Batch | Session | Stop | Excursions over 8 m | Max lateral error (m) | First excursion (t, lateral m) |
+|---|---|---|---|---|---|
+| Yaw-rate Imola | A1 | yes | 2 | 34 | 36.3 s, 8.4 |
+| Yaw-rate Imola | B2 | yes | 8 | 46 | 53.1 s, 8.4 |
+| Yaw-rate Imola | A3 | yes | 5 | 50 | 32.7 s, 8.2 |
+| Yaw-rate Imola | B4 | yes | 1 | 18 | 45.1 s, 8.1 |
+| Throttle hold | A1 | yes | 7 | 52 | 32.7 s, 8.5 |
+| Throttle hold | B2 | yes | 2 | 49 | 42.7 s, 9.2 |
+| Throttle hold | A3 | yes | 4 | 51 | 43.2 s, 8.3 |
+| Throttle hold | B4 | yes | 6 | 49 | 42.7 s, 8.3 |
+| Feedforward plan (14:xx) | A1, B2, A3, B4 | no | 4, 1, 1, 2 | 12 to 14 | 32.3 s |
+
+The first excursion in the stalled sessions is not at the 640 m zone. In session `signals_20261128_171751` the car leaves the line at 32.9 s at x −886, z 186, at 43 m/s, with no braking: the front grip falls from 0.96 to 0.33 under steady steering (−0.32 to −0.57), the heading error grows to −18°, the steering reaches full lock, and the car runs off. In session `signals_20261128_165855` the first excursion is at 43 s, at x −1,000, z −295, after a hard brake: the heading error grows to +33° while the front grip falls to 0.22 and the steering reaches full lock.
+
+Reading:
+- The first excursion has the same signature as the 640 m stall: front grip falls, the steering is held and the heading error grows, then full lock. It happens earlier in the lap and at a different place, so the 640 m stall is one instance of a failure that starts elsewhere.
+- In session 171751 the trigger is not braking, so the braking-lag hypothesis does not cover it. Steady steering at 40 m/s with the front grip falling is the common factor.
+- The feedforward-plan batch (14:xx) stayed within about 14 m all the way. So the same controller is not always excursion-prone; the recent batches (16:xx to 17:xx) are. Possible causes, not tested: the car setup or fuel state at that time, the controller's state from the earlier session (each session starts from a revert of the game folder, so the cause is likely the game's own state or the weather), or the driver changes made after the 14:xx batch (the yaw-rate option, the throttle hold and the log columns are off by default, but the log columns and the throttle-hold code were added in that period). The last of these must be ruled out first: rerun the 14:xx control arm (the plain committed preset) and check whether it still stays within 14 m.
+
+**Policy from now on:** every stall batch reports excursions with this table, and a result is not counted as a pass unless the car stayed on the road through the zone.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
