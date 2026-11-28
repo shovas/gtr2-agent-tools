@@ -395,7 +395,14 @@ Reading (superseded for the first two bullets, kept for the record):
 - **Stop early:** arm B stops in the zone in its first pair, which rejects the plan share.
 - **Not inferred:** a pass shows only that earlier braking avoids this stall on this layout; it is a planner margin, not the car's real braking capability, and the lap time may get slower.
 
-## Off-road excursions in the stall batches (2026-11-28, `scripts/gtr2-excursions.py`)
+### Result: earlier braking plan (`paired_brakeplan.jsonl`, 2026-11-28)
+
+- **Arm A (designed control):** A1 stopped in the zone at 360 s (x 636, z 444). A3 timed out at 621 s, no stop.
+- **Arm B (`--brake-plan-share 0.7`):** B2 timed out at 621 s, no stop, so it is not a zone stop and the stop rule did not trigger. B4 completed its session at 578 s without a stop.
+- **Excursions (`gtr2-excursions.py`, off the line by more than 8 m):** A1 6, A3 7; B2 7, B4 5. The first excursion in all four sessions is at 32.5 to 32.9 s, before any braking region.
+- **Reading:** the braking share does not change the early excursion, which happens before the braking it targets. The mixed stop outcome is not a clean result: two timeouts and one stop, with no arm passing all four. This does not show the braking plan helps. It is a weak result either way, and the early excursion is the failure to address first.
+
+### Off-road excursions in the stall batches (2026-11-28, `scripts/gtr2-excursions.py`)
 
 Every stall batch was reviewed for excursions off the racing line (lateral error over 8 m, the clean-lap filter), not only for stops. The batches are listed with the excursion count per session:
 
