@@ -3,7 +3,7 @@
 Purpose: unattended lap-time tuning of the analog driver across all layouts. For each layout (skipping those that already have a
 gtr2_ui/runs/tune_<layout>.json, so it can be stopped and restarted) it runs the coordinate search with a trial cap, then writes
 the best values as that layout's entry (key = AIW file stem, lower case; an existing entry's zones and note are kept). Layouts whose
-baseline is not clean are skipped and listed. About 3.5 minutes per trial; leave the PC alone.
+baseline is not clean are skipped and listed. About 3.5 minutes per trial.
 Usage:   scripts\\.venv\\Scripts\\python.exe -I scripts\\gtr2-tune-all.py [--max-trials 7] [--only TEXT,TEXT] [--skip TEXT,TEXT] [--dry-run]
 Example: scripts\\.venv\\Scripts\\python.exe -I scripts\\gtr2-tune-all.py --max-trials 7 --only Brno,Enna
 Log:     gtr2_ui/runs/tune_all.log (one line per layout). Exit 0 when the list is done.

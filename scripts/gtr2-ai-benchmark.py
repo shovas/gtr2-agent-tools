@@ -7,7 +7,7 @@ hands-free driver is compared with).
 Reuses the lap runner's profile writing, launch and clean-up (gtr2-lap-check.py, gtr2-nav-suite.py); the race is the existing Race Weekend tour
 (!SHORTRACE: shortest distance, no opponents; !RACE: the pause menu's Autopilot row, time acceleration, wait for the results). It reports every new
 file the race wrote under UserData and ReplayData (lap times are read from the results/replay files that hold them), then reverts the game folder
-like every other run. Leave the PC alone while it runs. Standard library only (plus the tools it imports).
+like every other run. Standard library only (plus the tools it imports).
 """
 import argparse
 import importlib.util

@@ -205,7 +205,7 @@ def main():
     if missing:
         print("warning: tours not in the suite's ORDER:", ", ".join(missing))
     if a.learn:
-        print("LEARNING MODE for the test size %s: this runs a full navigation sweep of every tour (about 6 to 10 minutes), saves a reference picture of each page it reaches to scripts/gtr2_ui/baselines/local/%s and then computes the page-pair scores (about 4 minutes more). Leave the PC alone while it runs." % (WINDOW_KEY, WINDOW_KEY), flush=True)
+        print("LEARNING MODE for the test size %s: this runs a full navigation sweep of every tour (about 6 to 10 minutes), saves a reference picture of each page it reaches to scripts/gtr2_ui/baselines/local/%s and then computes the page-pair scores (about 4 minutes more)." % (WINDOW_KEY, WINDOW_KEY), flush=True)
     if game_running():
         print("GTR2 is already running; close it first (nothing was started)")
         return 2

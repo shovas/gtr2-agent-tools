@@ -384,7 +384,7 @@ def gather(a):
             "exists" if docs.exists() else "is absent",
             "it will be copied aside, removed, and put back after the game wrote its fresh default config (verified restore)." if docs.exists() else "nothing to move."))
     ans["launch"] = (not a.no_launch) and confirm("   Start the game now for the first-run steps (bootstrap config, then set and verify the window size)? "
-                                                 "Leave the PC alone while it runs (about 2 minutes).", True, a.yes)
+                                                 "About 2 minutes.", True, a.yes)
     state = claude_md_state(root)
     ans["claude_md"] = False
     if not a.no_claude_md and TEMPLATE.is_file():
@@ -504,7 +504,7 @@ def execute(ans):
         r = run([str(VENV_PY), "-I", str(SCRIPTS / "gtr2-nav.py"), "preflight"], cwd=str(root))
         ok &= step("preflight (session, config, no other GTR2, capture)", r.returncode == 0, "" if r.returncode == 0 else r.stdout.strip()[-400:])
     if ans["learn"] and VENV_PY.is_file():
-        say("  learning the reference pictures for %s (a full navigation sweep, about 15 minutes; leave the PC alone)..." % ans["resolution"])
+        say("  learning the reference pictures for %s (a full navigation sweep, about 15 minutes)..." % ans["resolution"])
         r = subprocess.run([str(VENV_PY), "-I", str(SCRIPTS / "gtr2-nav-suite.py"), "--learn"], cwd=str(root))
         ok &= step("reference pictures learned for %s" % ans["resolution"], r.returncode == 0)
     if ans["suite"] and VENV_PY.is_file():

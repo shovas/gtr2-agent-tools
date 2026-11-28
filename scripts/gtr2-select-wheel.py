@@ -2,7 +2,7 @@ r"""Select the wheel (vJoy as JOY1) in the game's Controls page and set the peda
 
 Purpose: enable the wheel in the control mappings the way a player does (Controls > Buttons, the JOY1 name, the "Continue?" tick), through the
 guarded navigator step `!SELECTWHEEL`, and then put the bindings in a known state with gtr2_driving/controls.py (the game resets the pedals to
-its own Y-/Y+ when a controller is selected). Standard library only. Starts the game (leave the PC alone for about 40 s).
+its own Y-/Y+ when a controller is selected). Standard library only. Starts the game (about 40 s).
 Usage:   scripts\.venv\Scripts\python.exe -I scripts\gtr2-select-wheel.py [--preset wheel-split|wheel-combined] [--no-game] [--dry-run]
 Example: scripts\.venv\Scripts\python.exe -I scripts\gtr2-select-wheel.py            (default preset wheel-split: the analog driver's Z/Rx pedals)
 Exit code 0 when the profile ends up on the preset, 1 if not, 2 for a refused start. The profile is NOT reverted: it is the result.
