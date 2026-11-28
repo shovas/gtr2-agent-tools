@@ -34,6 +34,13 @@ Does `--stuck-launch` return a stationary car to normal racing from (a) gravel o
 - If arm A stalls in the first two sessions at either position, stop and record the failure with its signal log. Do not retry the same setting more than twice.
 - A pass is not a claim of general recovery: it covers the two positions tested only.
 
+## Offline recovery-logic test (2026-11-28)
+
+- **Built:** `scripts/gtr2_driving/recovery_model.py`, a replica of the recovery trigger and phases in `scripts/gtr2-drive-lap.py` (stillness timer, reverse, forward, attempt limit, 90 s reset, with the driver's defaults: 2 s stillness, 7 m back-up, 9 s reverse limit, 6 attempts, 90 s window, no trigger before 20 s). Tests: `scripts/test_recovery_model.py`, nine cases, all passing (`python -I scripts\test_recovery_model.py`).
+- **Covered:** the stuck state recorded in `docs/designed-follower-640m-stall.md` (Donington A3: stationary from about 135 s) triggers a reverse about 2 s after stopping; a 1.5 s stop does not; a moving car never triggers; nothing before 20 s; reverse ends at the distance, or at 9 s; the attempt limit gives up; the count resets after 90 s.
+- **Not covered, and not proved:** the model's forward phase ends when the car is moving at 1 m/s or more. The driver's forward phase ends on its own conditions, which the model does not copy. Any change to the driver's recovery block must be mirrored here. The model does not drive the car, so it proves the logic's conditions only, not that recovery works in game.
+- **Still needed:** the in-game test (arms and sessions in this document). The stuck state has to be produced on demand for that, which is still not built.
+
 ## Not yet done
 
 - The harness (step 1) is not built.
