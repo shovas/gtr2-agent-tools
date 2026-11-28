@@ -160,6 +160,12 @@ When the heading error exceeds the guard threshold (12°) above 15 m/s, the guar
 
 Reading: the guard acts often but gently on these logs, so it is not the main speed control at the stall. The fall in heading error may be the car settling on its own, not the guard's doing: these samples are not matched to a no-guard run, and a large heading error tends to shrink without intervention. This is consistent with the earlier guard replications (heading error higher with the guard on at 1150 m), but it does not explain them. Not established.
 
+## Donington baseline with default settings (2026-11-28, `paired_donington_base.jsonl`)
+
+- **Setup:** `gtr2-paired.py --layout Donington4Donington` with no driver flags in either arm (the committed defaults, not the designed follower), two pairs, three laps. Both arms identical, so this is a baseline, not a comparison.
+- **Results:** A1 completed three bend laps (peak yaw 69 °/s, no spin). B2 stopped moving at x −508, z −189. A3 stopped at x −503, z −189. B4 stopped at x −496, z −188. The three stops are within about 12 m of each other, on lap 2.
+- **Reading:** on Donington the default settings stall at one location in three of four sessions. That is the same kind of failure as the Imola 640 m stall, at a different point, and it means Donington cannot yet be used for a plan or a planner comparison. The next step is to test the designed follower with the Imola settings (`--follower designed --st-head-ahead 8 --dyn`) on Donington, as a baseline, before any plan. Not yet run.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
