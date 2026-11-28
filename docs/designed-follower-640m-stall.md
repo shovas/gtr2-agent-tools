@@ -154,6 +154,21 @@ On Donington the yaw-rate-style controller beats the designed follower at grip 9
 - **A1 timeout explained, and a protocol deviation:** `gtr2-paired.py` sets the drive's own budget, `--total`, to `130 × laps + 200` seconds (590 s for three laps). The 1,500 s value I wrote in the pre-registration is only the outer timeout (`--timeout`). So the sessions had a 590 s drive budget, not the 1,500 s the pre-registration promised. A1 ran out of that budget (641 s including start-up), so it is a budget-limited session, not a stall and not a clean control. The three other sessions stopped moving before their budgets ran out (345 s, 366 s, 573 s). The pre-registered "at least 1,500 s" was not implemented; this run cannot test it as written. A rerun needs a change to `gtr2-paired.py`: it builds the drive string itself and hard-codes `--total` from the lap count, so `--drive-args` cannot override it.
 - **Reading:** lowering the planner limit to 11 m/s² does not prevent the 640 m stall, consistent with the earlier rejection of the grip-scaled steering cap. This does not show the planner is correct; it shows that changing the planner's lateral limit alone does not fix this stall.
 
+## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
+
+Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
+
+| Log | Corner samples | Grip 9: above limit (median excess) | Grip 11 | Grip 16 |
+|---|---|---|---|---|
+| 2026-11-26 `201250` (stall) | 299 | 256 (6.6 m/s) | 242 (4.8 m/s) | 173 (1.1 m/s) |
+| 2026-11-28 `113908` | 1072 | 959 (5.2 m/s) | 878 (3.5 m/s) | 523 (−0.1 m/s) |
+
+Reading, with the limits stated:
+- At grip 9 the planner's target at the car's own position is above the curvature limit in 86 to 89 % of tight-corner samples. At grip 16 about half are above it. So the planner's own lateral limit, not only the simulator's, is high enough to make most corner targets infeasible at the grip the car shows near the stall.
+- The test uses the target at the car's current position. If braking starts earlier through a look-ahead, a target above the local limit can still be reached in time, so this is not proof the car is asked to do the impossible. The result shows where the target is above the limit, not that the car cannot follow it.
+- The looser threshold (radius under 200 m) gave larger excesses, but it counts gentle bends where the limit is not the binding constraint. It is not used here.
+- The game's coordinates are assumed to match the waypoint frame; that was not checked sample by sample.
+
 ## Planned versus achieved speed in the logs (2026-11-28, offline, four logs)
 
 Column meanings, checked in `scripts/gtr2-drive-lap.py`: `plan_speed` is the planner's target before the guards (`sig["tv"]`, line 1353); `target_v` is the target after the guards and the plan table (`sig["tvg"]`, line 1371). The throttle and brake use `target_v` (lines 1374 to 1375), so `target_v` is the real demand. `plan_speed` is not.
