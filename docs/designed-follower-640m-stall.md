@@ -164,7 +164,13 @@ Reading: the guard acts often but gently on these logs, so it is not the main sp
 
 - **Setup:** `gtr2-paired.py --layout Donington4Donington` with no driver flags in either arm (the committed defaults, not the designed follower), two pairs, three laps. Both arms identical, so this is a baseline, not a comparison.
 - **Results:** A1 completed three bend laps (peak yaw 69 °/s, no spin). B2 stopped moving at x −508, z −189. A3 stopped at x −503, z −189. B4 stopped at x −496, z −188. The three stops are within about 12 m of each other, on lap 2.
-- **Reading:** on Donington the default settings stall at one location in three of four sessions. That is the same kind of failure as the Imola 640 m stall, at a different point, and it means Donington cannot yet be used for a plan or a planner comparison. The next step is to test the designed follower with the Imola settings (`--follower designed --st-head-ahead 8 --dyn`) on Donington, as a baseline, before any plan. Not yet run.
+- **Reading:** on Donington the default settings stall at one location in three of four sessions. That is the same kind of failure as the Imola 640 m stall, at a different point, and it means Donington cannot yet be used for a plan or a planner comparison. The next step is to test the designed follower with the Imola settings (`--follower designed --st-head-ahead 8 --dyn`) on Donington, as a baseline, before any plan. Run below.
+
+### Designed follower with Imola settings on Donington (`paired_donington_designed.jsonl`)
+
+- **Setup:** `--follower designed --st-head-ahead 8 --dyn` in both arms (a baseline, not a comparison), two pairs, three laps.
+- **Results:** A1 (489 s) and B2 (491 s) and B4 (489 s) completed three bend laps with no spin (peak yaw 35 to 37 °/s). A3 stopped moving at 169 s, at x 90, z 192, on the first lap.
+- **Reading:** three of four sessions completed, against one of four with the default settings (and three stalls at one spot). The designed follower with the Imola settings does better on Donington. The one stall (A3) is at a different spot from the default stalls and occurred early, so it is not the same failure. Four sessions is a small sample; this is a baseline, not a result on the controller. A plan for Donington can now be built from the completed clean laps, but the A3 stall needs its signal log read first.
 
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
