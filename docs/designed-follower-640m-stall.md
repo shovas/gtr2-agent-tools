@@ -356,6 +356,28 @@ Comparing the two:
 
 So the 640 m zone is reached in at least two ways, at different speeds, with different precursors. A single cause (braking, or throttle on a rotated car) would not explain both, and the throttle-hold result fits that: holding power did not stop a run that was already at speed. The fix may need to address the speed the car carries into the zone (the planner's target of 150 m/s on that stretch) rather than one control action. Not established: which of the two is the common cause.
 
+### Planner speed into the zone, 26 November run (offline, scratch script removed)
+
+For each logged sample (508 to 520 s), the maximum curvature over the next 60 waypoints of the Imola racing line gives the speed the upcoming bend allows (sqrt(grip / curvature), at grip 9 and at grip 16):
+
+| t (s) | Car x, z | Speed (m/s) | Planner target (m/s) | Bend limit ahead, grip 9 / grip 16 (m/s) |
+|---|---|---|---|---|
+| 510.9 | 109, 17 | 39.8 | 150 | 60 / 80 |
+| 513.6 | 227, 72 | 52.8 | 150 | 54 / 73 |
+| 514.6 | 268, 103 | 56.3 | 150 | 42 / 56 |
+| 516.4 | 348, 179 | 62.2 | 150 | 42 / 56 |
+| 516.9 | 368, 200 | 63.6 | 150 | 19 / 26 |
+| 517.9 | 409, 245 | 65.9 | 150 | 15 / 20 |
+| 518.3 | 430, 268 | 67.1 | 88 | 15 / 20 |
+| 519.2 | 479, 308 | 67.2 | 75 | 15 / 20 |
+
+Reading:
+- From about 514 s, the planner's cap of 150 m/s (`--speed 150`) stays in place while a bend ahead allows 42 m/s at grip 9 and 56 at grip 16. By 517 s it allows 15 to 26 m/s.
+- The target does fall, to 88 at 518.3 s and 75 at 519.2 s, but the car is still at 67 m/s. Deceleration from 65 to about 20 m/s over the roughly 150 m to that bend needs about 12.6 m/s², which is at the car's braking limit. A tracking lag or a late start makes it infeasible in practice.
+- So the planner is not blind to the bend. It starts braking too late for the deceleration it assumes, because its brake window is short at high speed (25 m plus v²/2a for the planner's assumed a, which is about 180 m at 65 m/s). The fix candidate is a planner that starts braking earlier when the speed is high and the bend limit is far below it. Not yet tested.
+- Caveat: the bend limit here uses the raw curvature and the grip given, not the planner's own lateral model (which uses the live estimate and the push factor). The limit is 20 m/s at grip 16 as well, so the conclusion does not depend on that choice.
+- This is the speed-into-the-zone precursor, consistent with the 26 November high-speed stall and with the planner's targets being high (the earlier target versus curvature analysis).
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
