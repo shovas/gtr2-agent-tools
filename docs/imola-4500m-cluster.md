@@ -64,6 +64,14 @@ Track-limit events near 1,150 m fall on both sides of the road: 1,174 m on the l
 
 Cross-correlation of steering with yaw rate at speed above 40 m/s, scanning lags up to 40 samples. The best lag is 0.24 s in every log (median correlation 0.71). This is close to the 0.3 s in the notes. The scan step is coarse, so the 0.24 s is a lower-resolution estimate, not a precise delay.
 
+## Held-out check of the speed reference (2026-11-28, scratch script removed)
+
+- **Build:** per 25 m bin, the 75th percentile of the median speed across clean laps (no sample under 5 m/s and lateral error within 3 m) from the logs dated 2026-11-20 to 2026-11-25: 107 laps.
+- **Test:** the 96 clean laps from 2026-11-26 to 2026-11-28, which the reference never saw.
+- **Result:** 1,528 bins. Test speed minus reference: median −0.5 m/s, mean absolute 1.0 m/s. Only 3 % of bins were more than 3 m/s below the reference, and no bin was more than 3 m/s above it.
+
+Reading: the reference generalises across sessions on this section, and a car on a clean lap does not exceed it. Limits: one car and setup; the reference is a percentile of what the car achieved, not a proof of what the grip allows; the target is the 75th percentile, so the car sits at or below it most of the time. It is not yet a feedforward speed profile for the planner. Next: test the reference as a feedforward input (speed target) in a session, with the feedback loop on, against the current planner.
+
 ## Not yet done
 
 - Lateral grip of the car was not measured; the 1.2 g figure needs an envelope check (`docs/analog-driving.md`, envelope tool).
