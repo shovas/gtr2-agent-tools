@@ -103,7 +103,12 @@ Reading: the reference generalises across sessions on this section, and a car on
 - **Cluster minimum speed, 4520 to 4600 m** (integrated distance, four laps per session): arm A 18.5 m/s in both sessions (A1 median 18.5, A3 median 18.5). Arm B 22.2 m/s in both (B2 22.2, B4 22.2). A gain of about 3.7 m/s at the cluster, which is well above the 1 m/s the apex test needed. The earlier apex test (arm A 18.1 to 18.2) used the live planner; this plan is what raises the cluster speed.
 - **Reading and limits:** the plan keeps more speed through the cluster than the live planner, and the events do not rise. Four laps per session is still a small sample, and the lap-time gain and the cluster gain both come from one pair of sessions per arm. A further pair, and the same comparison on Donington, are needed before the gain is trusted.
 
-## Not yet done
+### Replication pair (2026-11-28, `paired_planff3.jsonl`, one pair)
+
+- **Sessions:** A1 (`signals_20261128_140754`), B2 (`_141702`). Three bend laps each, no spin, no stall.
+- **Lap times (start to start, laps 2 to 4):** arm A 121.2, 121.2, 121.1 s (median 121.2). Arm B 118.4, 118.7, 140.0 s (median 118.7). B's median is 2.5 s faster, which matches attempt 2.
+- **Unexplained:** B's last timed lap took 140.0 s, about 21 s slower than its other two. Its track-limit events are at 32.1, 160.3 and 383.5 s, so the 383.5 s event falls in that lap, but I have not checked whether it caused the slow lap. Impacts: A 1, B 0.
+- **Reading:** one more pair points the same way (about 2.5 to 3 s faster on the median), so the gain has held in three pairs. The slow B lap is not explained, and it needs the signal log checked before the gain is trusted. Still not tested on Donington.
 
 ## Not yet done
 
