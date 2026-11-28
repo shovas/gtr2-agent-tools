@@ -33,3 +33,22 @@ Source: `signals_20261125_140358.csv`, read sample by sample from 341.0 to 345.2
 - Test: `--trail-floor 0.5` (the brake never below half the pedal). Not valid: the run stopped at the pit exit before reaching 639 to 670 m, because the floor acts from 12 m/s on the pit chain. The control with `--trail-floor 0.0` stopped at 663 m, inside the known zone.
 - Consequence: the limiter's role in the stall is not shown. Next test: the floor only above the pit speed, then a pair.
 - Practical note recorded: the lap check writes its own profile values (Speed Sensitive Steering 0.6, Steer Ratio Speed 25) before every run; a run-changed game folder must be reverted with git before a comparison.
+
+## Designed versus pursuit through the bend (2026-11-25, `docs/follower-redesign-plan.md` lines 111 to 210)
+- Fact: matched by position, designed and pursuit runs are the same to about x 454. The designed run carries speed into the sweeping bend at 409 to 504 m; pursuit brakes earlier and enters about 10 m/s slower.
+- Fact: earlier braking (`--brake-plan-share 0.85`) let the designed follower pass the 640 m zone (five laps). The 640 m stall is at lap distance about **3936 m** (x 642, z 439), not 640 m as first written.
+- Fact: the spin at the 2570 m bend (lap distance about 2570, x -524 to -486, z -31 to -6) is a different problem from the 640 m stall.
+- Fact: zone braking (0.6 at 2300 to 2800 m) spun the car at lap 8 in the same bend: braking into the bend is not the lever.
+- Fact: the designed follower steers 0.43 with heading error 12.7 degrees at the bend entry (its heading is measured at the nearest waypoint, which lags at a bend entry). Pursuit measures against an aim point 60 m ahead and steers 0.04 to 0.17.
+- **Heading measured 8 m ahead** (`--st-head-ahead 8`, earlier-braking base): the bend entry changed as predicted (heading 2 to 3 degrees, steering 0.05 to 0.08), and the car passed the spin bend on every lap (five laps). Laps 129 to 144 s (slower than pursuit's 117 to 120 s). Not a lap-time gain on its own.
+- Fact: a lower lateral prior (`--live-lat 13` against 16) made the laps steadier and slower but did not stop the bend spin. Rejected for that bend.
+- Fact: every lap has the same turn-in at about x -555, z -110. The spin happens when the front tyres saturate: the front grip falls from about 0.9 to 0.4 to 0.6 in 0.3 s; the rear stays at 0.8 to 0.98 until the snap.
+- Fact: the pit-exit stop at x -1015, z -285 (lap 5 of the heading test) is a corner-exit excursion: the live planner's target jumped from 52 to 127 m/s at 731 s while the steering was still full, so the throttle went to full during a corner still curving. A separate problem; the pit-exit stalls at x -992 to -1165 recur in other logs.
+
+## Front-grip steering limit `--fgrip-steer 0.9` (2026-11-25)
+- Version 1 (proportional, all steering scaled by front grip over 0.9): spun on lap 1 (the limit cut counter-steer). Rejected.
+- Version 2 (directional: only steering that adds to the rotation): one clean eight-lap session, then a spin on lap 3 in the repeat. Then a paired test of eight sessions (four control, four treatment): control 0 of 4 sessions with a bend spin; treatment 2 of 4 (Fisher p about 0.5). **Rejected**; the option stays in the tool, off by default.
+- Fact: the spin rate in the bend varies between sessions with the same settings (control peaks 84 to 107 deg/s in one set, 133 deg/s in another): any bend comparison needs at least four sessions per arm.
+
+## Turn-in demand against the front-tyre margin (2026-11-25)
+- Fact: at the first turn-in in the 2570 m bend the demand is the same in every log (steering 0.26 to 0.31, heading error 10 to 12 degrees, speed 30 to 38 m/s). The difference is the front grip in the next 0.6 s: 0.35 to 0.41 in sessions that spun or came close, about 0.75 in sessions that held.
