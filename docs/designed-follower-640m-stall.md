@@ -244,7 +244,17 @@ Reading (simulator only, not game):
 | Pursuit (default settings) | 46 | 51.1 m/s | 46.3 m/s | 5.1 m/s |
 | Designed (Imola settings) | 62 | 52.9 m/s | 46.8 m/s | 4.6 m/s |
 
-Reading: both controllers begin hard braking about 5 m/s above the planner's target, so the late brake in the yaw-rate B4 log is not specific to the yaw-rate follower or to the designed follower. It is a property of the planner's braking request, which both share. The designed follower braked at a similar surplus. Not established: whether that surplus is the cause of the slides, since the slides are in some onsets and not others.
+Reading: both controllers begin hard braking about 5 m/s above the planner's target, so the late brake in the yaw-rate B4 log is not specific to the yaw-rate follower or to the designed follower. It is a property of the planner's braking request, which both share. The designed follower braked at a similar surplus.
+
+**Does the braking surplus predict a slide? (eight Donington logs, 108 hard-brake onsets above 35 m/s, scratch script removed).** A slide is front grip below 0.5 or |yaw rate| above 20 °/s within 2 s of the onset.
+
+| Surplus over target at onset | Onsets | Slide within 2 s |
+|---|---|---|
+| 3 m/s or less | 0 | — |
+| 3 to 6 m/s | 81 | 61 (75 %) |
+| More than 6 m/s | 27 | 9 (33 %) |
+
+Reading: 70 of 108 onsets (65 %) are followed by a slide, so hard braking at these speeds usually slides. But the relation to surplus is not monotonic: larger surplus slides less often. So surplus is not the cause, at least in this form. Likely explanations, not tested: the large-surplus onsets are where the target has just fallen (the car was already slowing, so the front tyres had less load to work with), and the slide criterion also fires on turn-in yaw that is not caused by braking. Not established; the surplus analysis is not evidence that the planner's braking request causes the slides.
 
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
