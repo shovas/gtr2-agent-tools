@@ -256,6 +256,16 @@ Reading: both controllers begin hard braking about 5 m/s above the planner's tar
 
 Reading: 70 of 108 onsets (65 %) are followed by a slide, so hard braking at these speeds usually slides. But the relation to surplus is not monotonic: larger surplus slides less often. So surplus is not the cause, at least in this form. Likely explanations, not tested: the large-surplus onsets are where the target has just fallen (the car was already slowing, so the front tyres had less load to work with), and the slide criterion also fires on turn-in yaw that is not caused by braking. Not established; the surplus analysis is not evidence that the planner's braking request causes the slides.
 
+## Observability: what the game already reports (2026-11-28)
+
+`scripts/gtr2_driving/telemetry.py` decodes, from the game's shared memory, more than the signal log recorded:
+- **Body acceleration:** `accel`, three values in m/s² (lateral, vertical, longitudinal), at byte 164. The vertical value's gravity content is not yet checked.
+- **Per wheel:** `lat` (lateral force, documented as newtons), `load` (tyre load, newtons), `grip` (a fraction), rotation, suspension deflection and ride height, at 67-byte spacing from byte 319. The layout was inferred from the terrain-name offsets and is marked "verify live" in the code.
+
+Until 2026-11-28 the signal log recorded only the grip fraction (as `front_grip`, the minimum of the two front wheels). Lateral force and load were decoded but never written. So the measured lateral friction (lateral force over load) per tyre was available to the driver and absent from every log.
+
+**Change (`be521a7`):** the signal log now writes `lat_fl, lat_fr, lat_rl, lat_rr` (lateral force), `load_fl, load_fr, load_rl, load_rr` (tyre load) and `ax_lat, ax_long, ay_vert` (body acceleration). Units and the wheel layout are unverified until a run writes them; the next step is a short session and a check that loads are of the order of thousands of newtons and forces are of the same order with lateral friction below about 2.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
