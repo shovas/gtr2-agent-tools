@@ -421,6 +421,17 @@ Reading (superseded for the first two bullets, kept for the record):
 - **The 145 m/s target is post-apex, not an entry error (resolved):** the bend's apex is at waypoint 131 (x −863, z 210). At 31.5 s the car is at waypoint 136 (x −877, z 192), already past the apex, and the planner's limit there is the 150 m/s cap, because the road ahead is straight. So the cap is correct for the exit, and the sequence is: the car enters the bend (waypoints 121 to 131) at 45 to 49 m/s, above the 46 to 55 m/s the planner allows and well above the 27 to 37 m/s the tyres can hold; the front grip collapses near the apex; then on the exit the planner releases the throttle to the cap while the car is still sideways. The throttle returns on a car that is rotated, which is the pattern found in the 28 November one-lap analysis.
 - **Not established:** why the front grip falls at 31 s in both arms. The candidates are the bend's curvature and the entry speed (both followers entered at about 45 m/s). The recovery difference is measured; the trigger is not.
 
+## Game test: half the downforce term in the planner (pre-registered, 2026-11-28)
+
+- **Question:** does halving the planner's downforce term (`--live-k`, default 1.8 × 10⁻⁴, the term that raises the assumed lateral grip with speed) reduce the early over-speed entries and the off-road excursions with the designed follower?
+- **Arms:** A, designed with the Imola settings (`--follower designed --st-head-ahead 8 --dyn`), the control (live-k at its default). B, the same with `--live-k 0.9e-4`.
+- **Design:** two pairs, alternating arm order, three laps, runner defaults.
+- **Measured:** the excursion table (`scripts/gtr2-excursions.py`: excursions over 8 m, max lateral error, first off-road time), stops, lap completion, and the entry speed at the bend near x −825 to −863 (the 32 s bend).
+- **Prediction (could fail):** arm B has fewer excursions over 8 m and a lower maximum lateral error than arm A, and a lower entry speed into the bend at 32 s.
+- **Success:** arm B has fewer excursions and a lower maximum lateral error in both pairs, with no new stop.
+- **Stop early:** arm B stops in its first pair with a larger excursion than arm A, which rejects the change.
+- **Not inferred:** the downforce term also sets the planner's speed on fast sections, so a lower value may cost lap time; a pass shows the bend entry improves, not that the lap is faster.
+
 ### Pre-registered: pursuit versus designed, same batch (2026-11-28)
 
 - **Question:** do the designed follower's early excursions (the first off-road event at about 32 to 43 s) appear in pursuit sessions run in the same batch?
