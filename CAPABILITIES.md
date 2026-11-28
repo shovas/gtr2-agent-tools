@@ -24,7 +24,7 @@ What the tools can technically do, with scope, limits and prerequisites. The use
 | Track limits and contacts | implemented | Judged by geometry only: all four tyres beyond the same boundary line. Kerb strikes have no limit; walls and cars fail a lap. |
 | Pit-lane exit and garage exit | partial | Verified on Imola and several layouts with three cars; some layouts still to re-run. |
 | All 34 layouts, Maserati MC12 | implemented | Every layout runs clean with defaults. Other cars untested. |
-| Imola 4 with the Maserati MC12 (tuned) | partial | Best clean no-aids lap about 121 s (target about 111 s: **goal not met**). Corner speeds are planned from geometry and measured grip; no fixed slow zones. Remaining weak spots: the 1100 m chicane, the 3900 m hairpin, recovery after some spins. |
+| Imola 4 with the Maserati MC12 (tuned) | partial | Best confirmed clean lap 1:52.66 (an earlier build; the committed setup's best clean lap in two sessions is 1:52.98; typical clean laps about 2:00; target about 1:50.8: **goal not met**). Corner speeds are planned from geometry and measured grip; no fixed slow zones. Remaining weak spots: the 1100 m chicane, the 3900 m hairpin, recovery after some spins. |
 | Driving analysis tools | implemented | Session reports, vehicle envelope (measured braking, cornering, acceleration per speed), follower simulation, lap estimate, tuning by bisection. |
 | Adaptive meta-controller, learned grip map | experimental | Raises or lowers the planned corner speed per lap; results vary between sessions. |
 
