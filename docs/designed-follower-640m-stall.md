@@ -139,6 +139,21 @@ On Donington the yaw-rate-style controller beats the designed follower at grip 9
 - **Stop early:** if arm B stalls in the first pair, reject the lower limit.
 - **Not inferred:** a pass says the lower limit helps at 640 m only; it does not show the stall mechanism.
 
+### Result (2026-11-28, `paired_livelat_640.jsonl`)
+
+| Session | Arm | Outcome | Position or note |
+|---|---|---|---|
+| A1 | A (`--live-lat 16`) | lap not completed, run ended at 641 s | bend peak yaw 108°/s, no spin; the run's own note says "timeout" although the budget was 1,500 s (unclear, see below) |
+| B2 | B (`--live-lat 11`) | stopped moving | x 661, z 448 (stall zone) |
+| A3 | A | stopped moving | x 667, z 441 (stall zone) |
+| B4 | B | stopped moving | x 671, z 437 (stall zone) |
+
+- **Stop rule:** arm B stalled in the first pair (B2), so the lower planner limit is rejected.
+- **Success rule:** not met. Arm B did not pass 640 m in any session it reached.
+- **Control:** arm A also stalled (A3), so the control is not clean either. The earlier 2-of-4 pass record for this arm is not reproduced: here 0 of 2 control sessions passed the zone, and A1's timeout is unexplained.
+- **Unresolved:** A1 ended at 641 s although the session budget was 1,500 s. Before this result is cited, check the runner's timeout logic. If it ended early for another reason, A1 is not a valid control.
+- **Reading:** lowering the planner limit to 11 m/s² does not prevent the 640 m stall, consistent with the earlier rejection of the grip-scaled steering cap. This does not show the planner is correct; it shows that changing the planner's lateral limit alone does not fix this stall.
+
 ## Planned versus achieved speed in the logs (2026-11-28, offline, four logs)
 
 Column meanings, checked in `scripts/gtr2-drive-lap.py`: `plan_speed` is the planner's target before the guards (`sig["tv"]`, line 1353); `target_v` is the target after the guards and the plan table (`sig["tvg"]`, line 1371). The throttle and brake use `target_v` (lines 1374 to 1375), so `target_v` is the real demand. `plan_speed` is not.
