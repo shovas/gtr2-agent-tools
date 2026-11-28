@@ -25,3 +25,4 @@ What the tools offer, most interesting first. Technical detail is in [CAPABILITI
 - **Crash-dump reader** that explains why the game crashed and keeps only the report.
 - **Lap and session reports** (driving signals, sections, grip, vehicle envelope) for tuning.
 - **Publishing check** that scans the repository for private data before anything is pushed.
+- **Excursion report** for paired test batches (experimental): shows, per session, whether the car left the road and where, so a stall is never counted without its excursion record.
