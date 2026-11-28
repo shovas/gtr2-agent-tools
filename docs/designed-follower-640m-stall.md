@@ -235,7 +235,16 @@ Reading (simulator only, not game):
 - The car then slides off the line (lateral error up to 17.6 m) and keeps moving through the infield at 20 to 50 m/s for about 20 s, with front grip oscillating between 0.2 and 0.98. It stops at x −1,048, z −353 with the heading error at 98° and steering and throttle held at full, a stuck state.
 - **Reading:** this failure begins with heavy braking at high speed, which the controller did not cause (its steering is near zero before the slide). It is the same pattern as the stall: a front-grip collapse under braking into a corner, followed by a slide the controller cannot recover from. It is not the 640 m stall.
 
-**Planner target through the braking (`target_v`, same log):** the target is 121 m/s at x −579 (22.0 s) and drops to 52 m/s by x −633 (23.1 s), with the car at 51 m/s. The planner's braking demand therefore appears only about 50 m before the corner, and the car brakes at full pedal from 51 to 35 m/s within about 1.5 s (roughly 1 g of deceleration). So the brake was requested late, at the point the planner first sees the corner, not through a planned braking ramp. This is a planner look-ahead problem, not a follower problem, and it is consistent with the earlier finding that the planner's targets exceed what the car can hold. Not established: whether the corner was in the planner's map at that distance, and whether the same late demand occurs in the designed-follower runs.
+**Planner target through the braking (`target_v`, same log):** the target is 121 m/s at x −579 (22.0 s) and drops to 52 m/s by x −633 (23.1 s), with the car at 51 m/s. The planner's braking demand therefore appears only about 50 m before the corner, and the car brakes at full pedal from 51 to 35 m/s within about 1.5 s (roughly 1 g of deceleration). So the brake was requested late, at the point the planner first sees the corner, not through a planned braking ramp. This is a planner look-ahead problem, not a follower problem, and it is consistent with the earlier finding that the planner's targets exceed what the car can hold. Not established: whether the corner was in the planner's map at that distance.
+
+**Designed follower versus pursuit: braking onsets on Donington (2026-11-28, four sessions each, scratch script removed).** A hard-brake onset is the first sample where brake reaches 0.9 above 35 m/s.
+
+| Controller (Donington) | Onsets | Median speed | Median target | Median speed minus target |
+|---|---|---|---|---|
+| Pursuit (default settings) | 46 | 51.1 m/s | 46.3 m/s | 5.1 m/s |
+| Designed (Imola settings) | 62 | 52.9 m/s | 46.8 m/s | 4.6 m/s |
+
+Reading: both controllers begin hard braking about 5 m/s above the planner's target, so the late brake in the yaw-rate B4 log is not specific to the yaw-rate follower or to the designed follower. It is a property of the planner's braking request, which both share. The designed follower braked at a similar surplus. Not established: whether that surplus is the cause of the slides, since the slides are in some onsets and not others.
 
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
