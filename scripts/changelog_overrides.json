@@ -1470,5 +1470,341 @@
    "skip",
    ""
   ]
+ ],
+ "6f150db": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "c9d2ca8": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "7e51fef": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "3820175": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "c2df72b": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "296842d": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "fb5e6a2": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "1c42481": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "b310720": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "b751bd6": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "40249bb": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "0d25b52": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "95d4f06": [
+  [
+   "improve",
+   "Excursion report for paired test batches: per session, the off-road excursions and where they start, so a stall is never reported without them"
+  ]
+ ],
+ "0cffd9e": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "a9b0dce": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "d5eae4f": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "fcc7b4c": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "8a89943": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "317fc96": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "0cbad54": [
+  [
+   "improve",
+   "Driver option to hold the throttle while the car is rotated (--throttle-hold, off by default; not yet a working fix)"
+  ]
+ ],
+ "ea68c68": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "486252a": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "601f595": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "ed565df": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "55915dc": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "047e91a": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "be521a7": [
+  [
+   "improve",
+   "Signal logs now record per-wheel lateral force and tyre load, and the body accelerations, as the game reports them"
+  ]
+ ],
+ "519e4a5": [
+  [
+   "improve",
+   "Offline model and tests of the stuck-car recovery logic (a replica; the in-game recovery is unchanged)"
+  ]
+ ],
+ "ae31739": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "3239f30": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "9721e3b": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "0b65e30": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "7e79557": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "ccbf771": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "59fe67b": [
+  [
+   "improve",
+   "Driver option for a curvature-command steering follower (--follower yawrate, off by default; rejected in one game test)"
+  ]
+ ],
+ "179c97a": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "b38a1ef": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "bc4160c": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "ed33400": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "f1ecbb2": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "4b8697a": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "7e986f0": [
+  [
+   "improve",
+   "Paired test runner takes --layout, so the same matched design can run on another track"
+  ]
+ ],
+ "1929b7f": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "b47cd27": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "8a8649d": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "a563c72": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "93265a2": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "46ed627": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "06387f4": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "73f71b9": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "2d0635a": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "2d67766": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "c38db38": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "c0afb6f": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "35b9696": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "380e4dc": [
+  [
+   "skip",
+   ""
+  ]
  ]
 }
