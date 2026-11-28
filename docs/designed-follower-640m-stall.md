@@ -172,6 +172,12 @@ Reading: the guard acts often but gently on these logs, so it is not the main sp
 - **Results:** A1 (489 s) and B2 (491 s) and B4 (489 s) completed three bend laps with no spin (peak yaw 35 to 37 °/s). A3 stopped moving at 169 s, at x 90, z 192, on the first lap.
 - **Reading:** three of four sessions completed, against one of four with the default settings (and three stalls at one spot). The designed follower with the Imola settings does better on Donington. The one stall (A3) is at a different spot from the default stalls and occurred early, so it is not the same failure. Four sessions is a small sample; this is a baseline, not a result on the controller. A plan for Donington can now be built from the completed clean laps, but the A3 stall needs its signal log read first.
 
+### Donington speed plan (2026-11-28, built from clean laps)
+
+- **Plan:** `scripts/gtr2_ui/runs/plan_donington_clean.json` (git-ignored): 159 points over a 3,986 m lap; per 25 m bin, the 75th percentile of the median speed over 15 clean whole laps. Clean means: at least 60 % coverage, peak |lateral error| under 8 m, no speed under 5 m/s. Speed range 12.2 to 65.9 m/s.
+- **Sources:** the eight Donington sessions so far. Their controllers differ (the default settings in both arms of the baseline, and the designed follower with Imola settings in the second run), so the plan is built from mixed controllers. This is a limit.
+- **Pre-registered test (not yet run):** designed follower with Imola settings in both arms; arm B adds `--plan-file` with the absolute path of the plan. Two pairs, three laps. Success: arm B completes all sessions and its clean-lap median is at least 1 s faster than arm A. Stop: any stall in arm B's first pair. Not inferred: a Donington result says nothing about Imola or the 640 m stall.
+
 **A3 signal log read (`signals_20261128_153811.csv`, 2026-11-28):**
 - At about 123 s the car is at 11 to 15 m/s near x 101, z 181 (a slow section, not a fast one). Front grip falls from 0.31 to 0.00, heading error reaches 56°, yaw rate −90°/s, with steering at full lock (+1.0) and the target speed dropping to 4.7 m/s. So the collapse happens at low speed, unlike the Imola stall (45 to 65 m/s).
 - Steering reverses to full lock the other way (−1.0) at about 129 s; the car slows to 0 by about 135 s.
