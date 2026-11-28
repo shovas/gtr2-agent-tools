@@ -107,8 +107,9 @@ Reading: the reference generalises across sessions on this section, and a car on
 
 - **Sessions:** A1 (`signals_20261128_140754`), B2 (`_141702`). Three bend laps each, no spin, no stall.
 - **Lap times (start to start, laps 2 to 4):** arm A 121.2, 121.2, 121.1 s (median 121.2). Arm B 118.4, 118.7, 140.0 s (median 118.7). B's median is 2.5 s faster, which matches attempt 2.
-- **Unexplained:** B's last timed lap took 140.0 s, about 21 s slower than its other two. Its track-limit events are at 32.1, 160.3 and 383.5 s, so the 383.5 s event falls in that lap, but I have not checked whether it caused the slow lap. Impacts: A 1, B 0.
-- **Reading:** one more pair points the same way (about 2.5 to 3 s faster on the median), so the gain has held in three pairs. The slow B lap is not explained, and it needs the signal log checked before the gain is trusted. Still not tested on Donington.
+- **The slow lap is explained:** B's 140.0 s lap (373 to 513 s) peaked at 17.6 m off the line, an excursion; the 383.5 s track-limit event falls in it. The earlier 140.0 s figure in this pair is an excursion lap, not a pace difference.
+- **Clean laps only (peak |lateral error| under 8 m), all six sessions:** arm A has one clean timed lap (121.1 s), because most of its laps peaked at 8 to 11 m off the line. Arm B has seven clean timed laps (117.4 to 119.0 s, median 118.4 s). Arm B is about 2.7 s faster on clean laps, and its laps stay nearer the line (peak about 6 m against about 10 m for arm A).
+- **Reading:** the plan's gain holds on clean laps, and it also keeps the car closer to the line. Arm A's laps were mostly outside the clean filter, so the arm A median (121.2 s) is partly an excursion median. The clean-lap comparison rests on one arm A lap, so the result is a direction, not a measured size. Not tested on Donington.
 
 ## Not yet done
 
