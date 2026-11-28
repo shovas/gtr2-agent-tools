@@ -112,6 +112,8 @@ def main():
     ap.add_argument("--wheel-pedal-bits", type=int, default=8, help="wheel device: throttle/brake/clutch pedal resolution in bits (stock G25/G27 potentiometer pedals: about 8 per community sources, not verified; a Leo Bodnar adapter gives 10, Hall sensor mods 12)")
     ap.add_argument("--analog-slew", type=float, default=3.0, help="analog only: top steering speed in full-lock units per second; 0 = no smoothing (the control loop runs at about 40 Hz measured 2026-11-17; a 100 Hz writer ramps between its commands)")
     ap.add_argument("--analog-accel", type=float, default=20.0, help="analog only: steering acceleration limit, units/s^2 (ramp up to speed, ramp down onto the new position)")
+    ap.add_argument("--throttle-hold", type=float, default=0.0, help="throttle hold: no throttle while the heading error is above this many degrees (0 = off) and the yaw rate above --throttle-hold-yaw (candidate from docs/designed-follower-640m-stall.md, 2026-11-28; not yet tested in game)")
+    ap.add_argument("--throttle-hold-yaw", type=float, default=20.0, help="throttle hold: yaw rate in degrees a second above which the hold applies (with --throttle-hold)")
     ap.add_argument("--yr-kh", type=float, default=0.05, help="yawrate follower only: heading-error gain on the curvature command (follower.yawrate; stable setting per docs/designed-follower-640m-stall.md)")
     ap.add_argument("--yr-kl", type=float, default=0.001, help="yawrate follower only: lateral-error gain on the curvature command (0.002 is unstable at kh 0.05)")
     ap.add_argument("--analog-inertia", type=float, default=1.0, help="analog only: steering rack/hand inertia (resists slowing down and reversing: the wheel carries on; 2.0 = twice as heavy, slower response). 0 = use the plain acceleration-limited follower instead of the rack model")
@@ -1376,6 +1378,8 @@ def main():
                 target_v = plan_at_(chain[k].dist)
             sig["tvg"] = target_v      # the target speed after every guard (the logged plan_speed is before them)
             shared["duty"] = max(0.0, min(1.0, args.throttle_base + args.throttle_gain * (target_v - speed))) if speed > 1.5 else 1.0
+            if args.throttle_hold > 0.0 and abs(herr) > args.throttle_hold and abs(yawrate) > args.throttle_hold_yaw and chain is track.main and rec["phase"] is None:
+                shared["duty"] = 0.0      # throttle hold (--throttle-hold): no power on a car that is rotated and turning; see docs/designed-follower-640m-stall.md
             shared["brake"] = max(0.0, min(args.brake_max, args.brake_gain * (speed - target_v - args.brake_deadband)))
             if args.brake_kin > 0.0 and chain is track.main and box_target is None and not merging and args.live:
                 # kinematic braking: the deceleration needed to reach the limiting corner's speed at its distance, v^2 - vc^2 over 2 d, as a share of the deceleration the car delivers (--brake-kin, about 14 m/s^2
