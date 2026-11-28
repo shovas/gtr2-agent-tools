@@ -384,6 +384,17 @@ Reading (superseded for the first two bullets, kept for the record):
 - Caveat: the bend limit here uses the raw curvature and the grip given, not the planner's own lateral model (which uses the live estimate and the push factor). The limit is 20 m/s at grip 16 as well, so the conclusion does not depend on that choice.
 - This is the speed-into-the-zone precursor, consistent with the 26 November high-speed stall and with the planner's targets being high (the earlier target versus curvature analysis).
 
+## Game test: earlier braking plan (pre-registered, 2026-11-28)
+
+- **Mechanism tested:** the planner's latest-braking envelope assumes the full 11 m/s² deceleration, so the braking point is set with no margin; the pedal then lags and the car arrives over the planned speed. `--brake-plan-share` (default 1.0) is the existing share of the map's deceleration the planner uses; below 1 it brakes earlier.
+- **Question:** does a braking plan with 70 % of the mapped deceleration (`--brake-plan-share 0.7`) stop the designed follower stalling at about 640 m?
+- **Arms:** A, designed with the Imola settings (`--follower designed --st-head-ahead 8 --dyn`), the control. B, the same plus `--brake-plan-share 0.7`. Nothing else changes.
+- **Design:** two pairs, alternating arm order, three laps per session, runner defaults.
+- **Measured:** whether each session passes the zone (x 600 to 680, z 395 to 460) without a stop; the speed at the bend entry (the first corner after the zone, about 220 m past 640 m); the time at which the brake first exceeds 0.5 relative to the bend; lap completion.
+- **Success:** arm B passes the zone in all four sessions, and its entry speed is lower than arm A's.
+- **Stop early:** arm B stops in the zone in its first pair, which rejects the plan share.
+- **Not inferred:** a pass shows only that earlier braking avoids this stall on this layout; it is a planner margin, not the car's real braking capability, and the lap time may get slower.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
