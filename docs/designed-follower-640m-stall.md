@@ -343,6 +343,19 @@ Reading (the ordering is what matters, from one lap):
 - **Reading:** all four sessions stopped in the same zone, at the same place. The hold did not clear it, and it did not change where the car stops. Holding the throttle is not the fix. The earliest precursor (lateral error during braking, then rotation) was not removed by withholding power at the rotated stage, so the failure is earlier in the sequence or does not depend on throttle alone. Not established.
 - **Side note:** A3 left the game on an exit menu after its stall, which the runner reports as "the game is left open: stopping". That is a runner cleanup issue, separate from the controller result. It should be looked at before the next batch.
 
+## Two precursors reach the same zone (2026-11-28, offline, log `signals_20261126_201250`)
+
+The earlier 26 November designed-follower stall (the full-lock sequence above) has no braking before it:
+- From 510 to 518 s the brake is at 0 and the throttle at 1.0. The speed rises from 35 to 67 m/s, with the planner's target at 150 m/s (the cap) for most of that window.
+- The heading error grows only from about 512 s (−4° to +7° at 518 s), with yaw up to −10 °/s, and the front grip stays near 0.98 until about 519 s, when the collapse starts.
+- So this stall is a high-speed run into the zone with the planner asking for full power, not a braking-phase failure.
+
+Comparing the two:
+- **26 November (high speed, no braking):** a full-throttle run to about 66 m/s, a heading error that grows after the speed is high, then the grip collapse and full lock.
+- **28 November, one-lap check (low speed after braking):** heavy braking from 41 to 17 m/s, lateral error from braking, throttle back on while rotated, front tyres at the limit at 17 to 20 m/s.
+
+So the 640 m zone is reached in at least two ways, at different speeds, with different precursors. A single cause (braking, or throttle on a rotated car) would not explain both, and the throttle-hold result fits that: holding power did not stop a run that was already at speed. The fix may need to address the speed the car carries into the zone (the planner's target of 150 m/s on that stretch) rather than one control action. Not established: which of the two is the common cause.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
