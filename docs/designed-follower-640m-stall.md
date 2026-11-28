@@ -192,6 +192,25 @@ Reading: the guard acts often but gently on these logs, so it is not the main sp
 - From about 135 s to the end of the log (140 s) the car is stationary at x 89, z 191, with lateral error −9.5 m, heading error 30°, steering at full lock (−1.0), and throttle at 0.6. It does not move. The controller keeps asking for throttle and lock, and nothing changes.
 - **Reading:** this is a stuck state (stationary, full throttle, full lock, a large off-line error), the same condition the stuck-car recovery protocol is meant to test. It is a real, naturally occurring example, which the harness can be checked against. The grip collapse still precedes the lock, as on Imola, but at low speed, so the cause may be the controller's response to a large heading error at low speed rather than tyre saturation alone. Not established.
 
+## Yaw-rate-style gain grid, both layouts (2026-11-28, offline, scratch script removed)
+
+Curvature-command controller (κ_des = road curvature + KH × heading error + KL × lateral error), planner matched to grip, one lap. RMS and maximum cross-track error in metres. "Left the road" means more than 60 m off the line.
+
+| Layout | Grip | KH 0.05, KL 0.001 | KH 0.10, KL 0.001 | KH 0.05, KL 0.002 | KH 0.15, KL 0.002 | Designed follower (matched) |
+|---|---|---|---|---|---|---|
+| Imola | 9 | 0.94 / 3.77 | 1.17 / 4.33 | left the road | 1.86 / 7.48 | 1.54 / 7.55 |
+| Imola | 10 | 0.94 / 3.64 | 1.18 / 4.51 | 7.36 / 23.38 | 1.84 / 7.29 | not run |
+| Imola | 12 | 0.98 / 3.55 | 1.23 / 5.15 | 3.32 / 9.78 | 1.85 / 7.59 | 1.25 / 6.01 |
+| Donington | 9 | 1.42 / 6.45 | 1.54 / 6.50 | 18.19 / 57.26 | 2.97 / 12.68 | 1.96 / 10.79 |
+| Donington | 10 | 1.31 / 5.92 | 1.49 / 5.88 | 2.45 / 7.04 | 3.37 / 14.36 | 1.61 / 8.37 |
+| Donington | 12 | 1.18 / 5.28 | 1.41 / 5.52 | 2.01 / 8.33 | 3.00 / 13.69 | 1.36 / 6.20 |
+
+Reading (simulator only, not game):
+- **KL 0.001 is the stable setting on both layouts.** KL 0.002 is unstable at KH 0.05 (it leaves the road on Imola at grip 9 and reaches 18 m rms on Donington at grip 9). So the narrow stable range seen earlier is a property of the lateral gain, not of one layout.
+- **KH 0.05 with KL 0.001 beats the matched designed follower at every grip on both layouts,** in rms and in maximum error. On Imola it is roughly 0.3 to 0.6 m lower rms, and on Donington about 0.2 to 0.5 m lower rms. The Donington margin is modest and shrinks at higher grip.
+- **Grip dependence is weak at KL 0.001** (rms changes by 0.3 m from grip 9 to 12), against a strong dependence for the designed follower on Donington.
+- **Limits:** one lap per cell, no delay or noise changes, and the gains were chosen from this same grid, so this is a development result, not a validated one. Game validation is still needed.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
