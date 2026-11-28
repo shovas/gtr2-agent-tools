@@ -371,8 +371,14 @@ For each logged sample (508 to 520 s), the maximum curvature over the next 60 wa
 | 518.3 | 430, 268 | 67.1 | 88 | 15 / 20 |
 | 519.2 | 479, 308 | 67.2 | 75 | 15 / 20 |
 
-Reading:
-- From about 514 s, the planner's cap of 150 m/s (`--speed 150`) stays in place while a bend ahead allows 42 m/s at grip 9 and 56 at grip 16. By 517 s it allows 15 to 26 m/s.
+**Correction (same day, after checking the bend distance and the planner's own function):** the table above used the bend's curvature without its distance. Measured along the line, the sharp bend (curvature above 0.02 1/m) starts 307 m ahead at 516.9 s, 250 m ahead at 517.9 s and 218 m ahead at 518.3 s. At 150 m/s the target is feasible until the bend is within the planner's look-ahead, which is about 217 m at 65 m/s (25 m plus v² over 2 × 11 m/s²). So the planner's target was not infeasible when it was set. The earlier reading below, that the target was infeasible from 514 s, is withdrawn.
+
+What the log does show, with the distances:
+- The bend enters the planner's look-ahead at about 218 m. From there, stopping from 67 m/s to 20 m/s needs about 9 m/s², which is within the planner's 11 m/s² assumption, so the plan was just feasible.
+- The brake pedal stays at 0 until about 519.7 s (roughly 150 m from the bend), and the target falls from 150 to 67 m/s only over 518.3 to 519.7 s. The braking the planner asked for at the look-ahead edge was not applied at the edge. That lag, not the target, is the mismatch: the pedal waits for the speed to exceed the target (the proportional brake term is zero while speed is below target), and the kinematic term is gated on the envelope speed.
+
+Reading (superseded for the first two bullets, kept for the record):
+- From about 514 s, the planner's cap of 150 m/s (`--speed 150`) stays in place while a bend ahead allows 42 m/s at grip 9 and 56 at grip 16. By 517 s it allows 15 to 26 m/s. (These limits are correct for the bend, but the bend was 250 to 307 m away, so they did not yet bind.)
 - The target does fall, to 88 at 518.3 s and 75 at 519.2 s, but the car is still at 67 m/s. Deceleration from 65 to about 20 m/s over the roughly 150 m to that bend needs about 12.6 m/s², which is at the car's braking limit. A tracking lag or a late start makes it infeasible in practice.
 - So the planner is not blind to the bend. It starts braking too late for the deceleration it assumes, because its brake window is short at high speed (25 m plus v²/2a for the planner's assumed a, which is about 180 m at 65 m/s). The fix candidate is a planner that starts braking earlier when the speed is high and the bend limit is far below it. Not yet tested.
 - Caveat: the bend limit here uses the raw curvature and the grip given, not the planner's own lateral model (which uses the live estimate and the push factor). The limit is 20 m/s at grip 16 as well, so the conclusion does not depend on that choice.
