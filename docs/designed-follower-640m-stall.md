@@ -402,6 +402,15 @@ Reading (superseded for the first two bullets, kept for the record):
 - **Excursions (`gtr2-excursions.py`, off the line by more than 8 m):** A1 6, A3 7; B2 7, B4 5. The first excursion in all four sessions is at 32.5 to 32.9 s, before any braking region.
 - **Reading:** the braking share does not change the early excursion, which happens before the braking it targets. The mixed stop outcome is not a clean result: two timeouts and one stop, with no arm passing all four. This does not show the braking plan helps. It is a weak result either way, and the early excursion is the failure to address first.
 
+### Pre-registered: pursuit versus designed, same batch (2026-11-28)
+
+- **Question:** do the designed follower's early excursions (the first off-road event at about 32 to 43 s) appear in pursuit sessions run in the same batch?
+- **Arms:** A, pursuit (the committed preset, no extra flags). B, designed with the Imola settings (`--follower designed --st-head-ahead 8 --dyn`).
+- **Design:** two pairs, alternating arm order, three laps, runner defaults.
+- **Measured:** the excursion table from `scripts/gtr2-excursions.py` (excursions over 8 m, first off-road time), stops, and lap completion.
+- **Prediction (could fail):** if the excursion is caused by the designed follower, arm A has no excursions over 8 m and arm B has several. If both arms excursion-prone, the cause is the layout or conditions, not the follower.
+- **Not inferred:** a difference shows the follower matters for excursions in this batch; it does not show why.
+
 ### Off-road excursions in the stall batches (2026-11-28, `scripts/gtr2-excursions.py`)
 
 Every stall batch was reviewed for excursions off the racing line (lateral error over 8 m, the clean-lap filter), not only for stops. The batches are listed with the excursion count per session:
