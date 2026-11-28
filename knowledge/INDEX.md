@@ -1,16 +1,40 @@
 # Knowledge index
 
-Start here. Then read `SUMMARY.md`, the matching `topics/` file, and the sources listed in `SOURCES.md`.
+Start here. For a substantive task: read this file, then the matching topic (its findings and sources), then the source files it names. Never rely on memory when a source exists. Summary: `SUMMARY.md`. Sources and how deeply each was read: `SOURCES.md`. Corrections: `CHANGELOG.md`.
 
-| Topic | Terms and aliases | Read |
+## Topics by question
+
+| Question | Terms and synonyms | Topic |
 |---|---|---|
-| Imola lap-time gap (1:52.66 vs about 2:00) | selection, tail lap, old build, c9982e5, paired laps | `topics/imola-lap-gap.md` |
-| Excursions at 700 m and 1150 m | track limits, excursion, 700 m, 1150 m, heading error | `topics/excursions.md` |
-| Steering clamp, track-limit guard | steer clamp, limit guard, live-off, front axle | `topics/steering-and-guard.md` |
-| Planned line and tracking | wp_path, planned offset, aim, pursuit, tracking error | `topics/tracking-and-plan.md` |
-| Signal logs and their definitions | signals CSV, lat_err, plan_speed, sign convention, distance axis | `topics/signal-logs.md` |
-| Controller competition (full record) | leaderboard, follower, stanley, designed, pursuit | `docs/controller-competition.md` |
+| Why is the best lap not repeatable? Gap to 1:52.66, selection, tail lap, old build | baseline, c9982e5, 1:52.98, 1:52.66, tail lap, paired laps | `topics/baseline-discrepancy-and-tests.md`, `topics/imola-lap-gap.md` |
+| Where does the car leave the road (700 m, 1150 m, 4500 m, the 525 m mislabel) | track limits, excursion, heading error, lateral error, 1156 m | `topics/excursions.md` |
+| Steering clamp, track-limit guard, front axle, out-lap explanation | steer clamp, limit guard, live-off, front-axle hypothesis | `topics/steering-and-guard.md` |
+| Planned line, tracking error, aim offset, sign conventions | wp_path, planned offset, tracking shortfall, aim, pursuit, plan_speed | `topics/tracking-and-plan.md` |
+| Signal logs: columns, tags, definitions, pitfalls | signals CSV, lat_err, line_off, br tag, distance axis, clean-lap rule | `topics/signal-logs.md` |
+| Driver architecture for lap driving (live mode, maps, gears, hits) | live mode, grip map, braking map, gear choice, steer-id, hit geometry | `topics/live-driving.md` |
+| Live experiments and bisections (push, lat, brake, dyn) | bisect, gallop, push, meta, lookahead, sessions | `topics/live-driving-experiments.md` |
+| Analog driving setup, garage and pit exit, wheel, axes | vJoy, rack model, box plan, XPITOUT, Anderstorp, garage wall | `topics/analog-driving-setup.md` |
+| Imola settings in late 2026 (zones, push cliff, setup, brake feedforward) | zones, push 1.26, setup, tyre, compound, fuel, brake feedforward | `topics/imola-tuning-2026-11-21.md` |
+| No driver aids (Simulation mode): what changed, envelope numbers | no aids, Simulation mode, assist, envelope, guards, ellipse, brake-kin | `topics/no-aids-driving.md` |
+| No-aids Imola progress: autopilot benchmark, learned line, stalls | autopilot, AI benchmark, ILC, anti-stall, wall-clear, no-overlap, steer-gain | `topics/imola-no-aids-progress.md` |
+| Final Imola analog settings and best clean laps (late November) | committed entry, trail circle, trail floor, line-obstacles, rejections | `topics/imola-final-analog-2026-11.md` |
+| Controller competition: framework, frozen plan, paired runs | competition, leaderboard, paired, plan file, kill test | `topics/controller-competition.md` |
+| Designed follower stalls, spin precursor, section and apex tests | designed, 640 m, 2570 m bend, precursor, sideslip, slide release, apex shift | `topics/controller-spins-and-sections.md` |
+| Gears, rpm rule, bend exit, paired-record reconciliation, track-limit maps | gear hunting, neutral, rpm rule, band optimiser, first track-limit events | `topics/gear-shifting-and-excursions.md` |
+| Follower simulator and car model; sideslip; the provoking setting | simulator, model fit, rear grip, sideslip mismatch, fgrip, head-ahead, yaw damping | `topics/follower-model-calibration.md` |
+| Imola 2400 to 2900 m bend: what failed | throttle cap, curvature window, throttle gain, yaw-rise cut, bend | `topics/imola-bend-2400-2900.md` |
+| Driving theory, reference books, radius comparison, parked model | Korf, IRDC, Pacejka, racing line, trail braking, friction circle, MPC | `topics/driving-theory-and-model.md` |
+| UI navigation, tours, guards, suite, start-up delay, recognition, weather | navigator, page recognition, tours, suite, guards, display sleep, weather | `topics/ui-navigation.md` |
+| Launcher, config, VIDEOMODE, layer, resolution tool | launcher, Documents\GTR2, relative paths, VIDEOMODE 18 or 72, layer, resolution | `topics/launcher-and-video-mode.md` |
+| Game install, setup script, default environment, start-up crash | install layout, setup, ENVIRONMENT, crash, minidump, compatibility layer | `topics/game-install-setup-and-crash.md` |
+| Hands-free Time Trial, Driving School challenges, wet levels | Time Trial, Driving School, lessons, Acceleration, wet levels, ghost | `topics/hands-free-and-driving-school.md` |
+| Live monitoring, stop requests, telemetry yaw spikes, sibling repository | stall watcher, stop request, yaw window, dt, sibling conv repo | `topics/tools-monitoring-telemetry-and-references.md` |
 
-Also: `SUMMARY.md` (findings and limits), `SOURCES.md` (paths, authority, examination depth), `CHANGELOG.md` (corrections).
+## Use cases
+- "Why is a lap slow?" Read `topics/no-aids-driving.md` (where the time goes in corners and the follower), then `topics/imola-no-aids-progress.md` (the autopilot benchmark).
+- "Did we already test X?" Search the topic that owns X (table above). Each entry carries a verdict and its date.
+- "What is known about the car's limits?" Read `topics/no-aids-driving.md` (envelope) and `topics/driving-theory-and-model.md` (the model, parked).
+- "How do I run the game safely?" Read `topics/launcher-and-video-mode.md` and `topics/game-install-setup-and-crash.md`.
 
-Use case: a question about why a lap is slow → `topics/imola-lap-gap.md`, then `docs/controller-competition.md`.
+## Source documents (the full list, with reading depth, is in `SOURCES.md`)
+`docs/controller-competition.md`, `docs/analog-driving.md`, `docs/follower-redesign-plan.md`, `docs/imola-slow-corner-2400-2900.md`, `docs/driving-theory.md`, `docs/ui-navigation.md`, `docs/launcher-and-config.md`, `docs/driving-and-driving-school.md`, `docs/setup-and-config.md`, `docs/game-install.md`, `docs/crash-and-compat-layer.md`, `docs/lap-session-monitoring.md`, `docs/telemetry-anomalies.md`, `docs/external-conv-review.md`, `docs/publishing.md`.

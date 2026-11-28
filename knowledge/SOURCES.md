@@ -1,16 +1,27 @@
-# Sources
+# Sources and reading depth (updated 2026-11-28)
 
-Examination depth: `full` = read the whole file; `section` = read the parts named; `analysed` = data analysed by script, not read line by line.
+Depth: `full` = every line read; `full (this session)` = every line read and summarised in a topic; `sections` = parts read, the rest named; `analysed` = data processed by script, not read line by line.
 
-| Path | Subject | Authority | Depth | Indexed |
+| Path | Subject | Authority | Depth | Topic |
 |---|---|---|---|---|
-| `CLAUDE.md` | agent rules, game safety, commands | authoritative | full | yes |
-| `AGENTS.md` | redirect to `CLAUDE.md` (rules merged there, 2026-11-28) | redirect | full | n/a |
-| `docs/controller-competition.md` | controller record, all dated investigations | project record | section (this stretch) | yes |
-| `docs/analog-driving.md` | driving history, aim, steering, guard options | project record | section | partly |
-| `scripts/gtr2-drive-lap.py` | lap driver; steering, guard, live mode, chain, logging | code | section (steering, guard, fast preset) | partly |
-| `scripts/gtr2_driving/track_params.json` | Imola entry | config | full (Imola entry) | yes |
-| `GameData/Locations/Imola/4Imol.AIW` (game folder) | main and pit waypoints, widths, planned offsets | game data | section (waypoints 4400 to 4700 m, parsing) | partly |
-| `scripts/gtr2_ui/runs/signals_*.csv` | per-sample signal logs | data | analysed (476 logs) | yes |
-
-Not yet read: `docs/driving-theory.md`, `docs/imola-slow-corner-2400-2900.md`, `docs/follower-redesign-plan.md`, the reference books in `..\gtr2-agent-tools-reference` (not copied; see `CLAUDE.md`).
+| `CLAUDE.md` | agent rules and the read-before table | authoritative | full | `INDEX.md` |
+| `AGENTS.md` | redirect | redirect | full | n/a |
+| `docs/agent-rules-detail.md`, `docs/fresh-clone.md`, `docs/script-conventions.md`, `docs/execution-modes.md`, `docs/editing-files.md`, `docs/open-items.md`, `docs/changelog-policy.md` | rules moved out of CLAUDE.md | authoritative | full | n/a |
+| `docs/publishing.md` | publishing rules | authoritative | full | n/a |
+| `docs/analog-driving.md` (1,065 lines) | driving history, tuning, every Imola experiment | project record | full (this session) | `analog-driving-setup`, `live-driving`, `live-driving-experiments`, `imola-tuning-2026-11-21`, `no-aids-driving`, `imola-no-aids-progress`, `imola-final-analog-2026-11` |
+| `docs/controller-competition.md` (1,222 lines) | competition, paired runs, 2026-11-27 and 2026-11-28 analyses | project record | full (this session) to line 942; lines 943 to 1222 are this session's own entries, read as written and carried by the topics below | `controller-competition`, `controller-spins-and-sections`, `gear-shifting-and-excursions`, `baseline-discrepancy-and-tests`, `follower-model-calibration`, `imola-bend-2400-2900`, `excursions`, `steering-and-guard`, `tracking-and-plan`, `signal-logs`, `imola-lap-gap` |
+| `docs/follower-redesign-plan.md` (256 lines) | follower redesign plan and tests | project record | full (this session) | `follower-model-calibration` |
+| `docs/imola-slow-corner-2400-2900.md` (149 lines) | bend investigation | project record | full (this session) | `imola-bend-2400-2900` |
+| `docs/driving-theory.md` (146 lines) | theory, reference books, parked model | project record | full (this session) | `driving-theory-and-model` |
+| `docs/ui-navigation.md` (155 lines) | navigator, tours, suite, guards | project record | full (this session) | `ui-navigation` |
+| `docs/launcher-and-config.md` (151 lines) | launcher, config, VIDEOMODE | project record | full (this session) | `launcher-and-video-mode` |
+| `docs/driving-and-driving-school.md` (90 lines) | hands-free driving, Driving School | project record | full (this session) | `hands-free-and-driving-school` |
+| `docs/setup-and-config.md`, `docs/game-install.md`, `docs/crash-and-compat-layer.md` | setup, install, crash | project record | full (this session) | `game-install-setup-and-crash` |
+| `docs/lap-session-monitoring.md`, `docs/telemetry-anomalies.md`, `docs/external-conv-review.md` | monitoring, yaw spikes, sibling repository | project record | full (this session) | `tools-monitoring-telemetry-and-references` |
+| `CAPABILITIES.md`, `FEATURES.md`, `DEPENDENCIES.md` | user-facing inventories | project record | full (this session); corrected 2026-11-28 | n/a |
+| `CHANGES.md` | generated changelog | generated | not summarised (generated from git) | n/a |
+| `scripts/gtr2-drive-lap.py`, `scripts/gtr2_driving/*`, `track_params.json` | driver and config | code | sections (steering, guard, fast preset, chain, sig-log) | `steering-and-guard`, `signal-logs` |
+| `GameData/Locations/Imola/4Imol.AIW` (game folder) | waypoints, widths, planned offsets | game data | sections (4400 to 4700 m; parsing) | `tracking-and-plan` |
+| `scripts/gtr2_ui/runs/signals_*.csv` (476 or more logs) | per-sample signal logs | data | analysed by script | `signal-logs` and every topic with numbers |
+| `scripts/gtr2_ui/runs/lap_results.jsonl`, `paired*.jsonl` | lap and paired records | data | analysed by script (in part) | `baseline-discrepancy-and-tests`, `controller-competition` |
+| `..\gtr2-agent-tools-reference` (three books) | driving theory | reference | sections as cited in `driving-theory.md`; not copied | `driving-theory-and-model` |
