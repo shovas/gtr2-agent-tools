@@ -29,6 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 RUNS = HERE / "gtr2_ui" / "runs"
+LAYOUT = "Imola4Imol"      # the lap check's layout (venue + stem); set by --layout, default Imola
 GAME = Path(ROOT.parent / "gtr2-agent-tools-game")
 PY = HERE / ".venv" / "Scripts" / "python.exe"
 BEND = (-560.0, -470.0, -200.0, 10.0)      # x0, x1, z0, z1 of the 2570 m bend box (lap distance about 2400 to 2650 m)
@@ -91,7 +92,7 @@ def run_session(arm: str, options: str, laps: int, timeout_s: int, n: int = 0) -
     out_path = RUNS / ("paired_%s.out" % sid)
     t0 = time.time()
     with out_path.open("w", encoding="utf-8") as out:
-        subprocess.run([str(PY), "-I", str(HERE / "gtr2-lap-check.py"), "Imola4Imol", "--car", "gt/maserati_mc12", "--input", "wheel",
+        subprocess.run([str(PY), "-I", str(HERE / "gtr2-lap-check.py"), LAYOUT, "--car", "gt/maserati_mc12", "--input", "wheel",
                         "--timeout", str(timeout_s), "--drive-args=" + drive], cwd=str(ROOT), check=False,
                        stdout=out, stderr=subprocess.STDOUT)
     rec.update(seconds=round(time.time() - t0), check_output=out_path.name)
@@ -137,7 +138,10 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=1300, help="seconds allowed per session (default 1300)")
     ap.add_argument("--dry-run", action="store_true", help="print the planned sessions and do nothing else")
     ap.add_argument("--log", default="paired.jsonl", help="records file in gtr2_ui/runs (default paired.jsonl; smoke tests use their own file so they never mix into the comparison)")
+    ap.add_argument("--layout", default="Imola4Imol", help="layout for the lap check, venue plus stem (default Imola4Imol; e.g. Donington4Donington)")
     a = ap.parse_args()
+    global LAYOUT
+    LAYOUT = a.layout
     plan = []
     for i in range(1, a.pairs + 1):
         plan += [("A", a.a), ("B", a.b)]
