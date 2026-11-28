@@ -224,10 +224,16 @@ Reading (simulator only, not game):
 ### Result: yaw-rate versus designed on Imola (`paired_yawrate_imola.jsonl`, 2026-11-28)
 
 - **Arm A (designed, Imola settings):** A1 stopped at 213 s, at x 634, z 444 (just short of the 640 m point). A3 stopped at 339 s, at x 669, z 439 (at the point).
-- **Arm B (yaw-rate, default gains):** B2 stopped at 470 s, at x 663, z 444 (the 640 m point). B4 stopped at 114 s, at x −1,048, z −353, far from the racing line and early in the lap. B4 is a different kind of failure, not the 640 m stall; I have not read its log.
+- **Arm B (yaw-rate, default gains):** B2 stopped at 470 s, at x 663, z 444 (the 640 m point). B4 stopped at 114 s, at x −1,048, z −353, far from the racing line and early in the lap. B4 is a different kind of failure, not the 640 m stall (its log is read below).
 - **Laps:** no session in either arm completed a lap. Bend peak yaw was 0 to 84 °/s.
 - **Stop rule:** arm B stopped at the 640 m point in its first pair (B2), so the yaw-rate follower is rejected as pre-registered.
-- **Reading:** the yaw-rate follower reached the same stall point as the designed follower and did not clear it, which is what the simulator could not predict. The simulator grid does not carry over to the game as tested here. B4's position (x −1,048, z −353) is far from the line and needs its log read before it is interpreted.
+- **Reading:** the yaw-rate follower reached the same stall point as the designed follower and did not clear it, which is what the simulator could not predict. The simulator grid does not carry over to the game as tested here.
+
+**B4 log (`signals_20261128_162707.csv`, out-lap, 2026-11-28):**
+- From the start to about 20 s the car follows the line closely (lateral error under 0.5 m) and speeds up to 51 m/s at about x −573, z 391.
+- At 23.8 s it brakes hard (brake 0.99) at 44 m/s, at x −665, z 372, with steering near zero. Yaw rate then goes to −39 °/s, front grip falls from 0.97 to 0.24 within about 2 s, and the heading error reaches −25°.
+- The car then slides off the line (lateral error up to 17.6 m) and keeps moving through the infield at 20 to 50 m/s for about 20 s, with front grip oscillating between 0.2 and 0.98. It stops at x −1,048, z −353 with the heading error at 98° and steering and throttle held at full, a stuck state.
+- **Reading:** this failure begins with heavy braking at high speed, which the controller did not cause (its steering is near zero before the slide). It is the same pattern as the stall: a front-grip collapse under braking into a corner, followed by a slide the controller cannot recover from. It is not the 640 m stall. The sequence is consistent with braking limits, and the brake demand at 44 m/s needs checking against the planner's target at that point (`target_v`) before any conclusion.
 
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
