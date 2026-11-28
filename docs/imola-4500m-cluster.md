@@ -72,6 +72,17 @@ Cross-correlation of steering with yaw rate at speed above 40 m/s, scanning lags
 
 Reading: the reference generalises across sessions on this section, and a car on a clean lap does not exceed it. Limits: one car and setup; the reference is a percentile of what the car achieved, not a proof of what the grip allows; the target is the 75th percentile, so the car sits at or below it most of the time. It is not yet a feedforward speed profile for the planner. Next: test the reference as a feedforward input (speed target) in a session, with the feedback loop on, against the current planner.
 
+## Game test: whole-lap speed plan as feedforward (pre-registered, 2026-11-28)
+
+- **Plan:** `scripts/gtr2_ui/runs/plan_ff_train.json` (git-ignored, per machine): 197 points, lap length 4,918 m. Per 25 m bin, the 75th percentile of the median speed across 387 whole clean laps from 2026-11-20 to 2026-11-25. Clean means: at least 60 % of the lap covered, 95th-percentile lateral error under 3 m, no speed under 5 m/s.
+- **Question:** does replacing the live speed target with this plan (`--plan-file`) reduce lap time or the number of stalls, with the committed preset unchanged?
+- **Arms:** A, the committed preset (no extra flags). B, the same with `--plan-file scripts/gtr2_ui/runs/plan_ff_train.json`.
+- **Design:** two pairs, alternating arm order, three laps per session, runner defaults (drive budget 590 s).
+- **Measured:** stalls and stops; lap times of completed laps; track-limit events per lap; speed through 4500 m.
+- **Success:** arm B completes its laps with no more stalls than A, and its median lap time is at least 1 s faster.
+- **Stop early:** if arm B stalls in the first pair, reject the plan.
+- **Not inferred:** the plan is built from the same car and setup. It is not a test of the 640 m stall mechanism, and a pass says nothing about other layouts. The validation of this plan on held-out sessions (the 4300–4700 m check above) is partial: only the 4300–4700 m section was checked.
+
 ## Not yet done
 
 - Lateral grip of the car was not measured; the 1.2 g figure needs an envelope check (`docs/analog-driving.md`, envelope tool).
