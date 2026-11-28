@@ -325,6 +325,16 @@ Reading (the ordering is what matters, from one lap):
 
 **What this changes:** the earliest divergence is the braking phase, not the steering reversal and not the speed at 640 m. The stall is a combination of braking while off-line and re-applying throttle while rotated. This matches the mission's question about combined braking and cornering demands. The session did not stall, so this is a precursor and not proof of the stall mechanism. The test that follows from it is a throttle hold: keep the throttle off while the heading error and yaw are above a threshold, in a pre-registered pair. Not run.
 
+## Game test: throttle hold at 640 m (pre-registered, 2026-11-28)
+
+- **Question:** does holding the throttle off while the car is rotated (heading error above 8° and yaw rate above 20 °/s) get the designed follower past the 640 m zone, where it stalls?
+- **Arms:** A, designed with the Imola settings (`--follower designed --st-head-ahead 8 --dyn`), the control that stalls at about 640 m. B, the same plus `--throttle-hold 8 --throttle-hold-yaw 20`. Nothing else changes.
+- **Design:** two pairs, alternating arm order, three laps per session, runner defaults (drive budget 590 s).
+- **Measured:** whether each session passes the zone (x 600 to 680, z 395 to 460) without a stop; the time the throttle is held; the minimum front grip and the peak lateral error in the zone; lap completion.
+- **Success:** arm B passes the zone in all four sessions, and arm A keeps its record (it stalls in the zone in at least one session, as in the earlier controls).
+- **Stop early:** arm B stops in the zone in its first pair, which rejects the hold.
+- **Not inferred:** a pass shows only that the hold avoids this stall on this layout. The hold is a precursor-based guess (the throttle comes back on while the car is rotated), not a confirmed cause, and it can cost speed on the exit of a bend the car would otherwise take.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
