@@ -23,6 +23,10 @@ Guidance for Claude Code in this repository: the always-loaded core. Detail live
 | Driving School, Time Trial | `docs/driving-and-driving-school.md` |
 | Lap session status, stall watcher | `docs/lap-session-monitoring.md` |
 | Imola 2400 to 2900 m | `docs/imola-slow-corner-2400-2900.md` |
+| Imola 4500 m cluster, speed reference | `docs/imola-4500m-cluster.md` |
+| Designed follower 640 m stall | `docs/designed-follower-640m-stall.md` |
+| Stuck-car recovery test | `docs/stuck-car-recovery-test.md` |
+| AI cornering at the 4500 m cluster | `docs/ai-cornering-4500m.md` |
 | Game install layout, shared folder | `docs/game-install.md` |
 | Yaw-rate spikes | `docs/telemetry-anomalies.md` |
 | Sibling conversion repo | `docs/external-conv-review.md` |
@@ -33,7 +37,7 @@ Guidance for Claude Code in this repository: the always-loaded core. Detail live
 - Other agent files (`AGENTS.md`, `GEMINI.md`, `.cursorrules`, ...) carry the same weight. The more specific file wins; ask when unclear.
 - Use only the game folder you were pointed at (`GTR2_ROOT`, `gtr2-tools.json`). One exception: the reference books in `..\gtr2-agent-tools-reference` may be read for driving theory, never copied (`docs/driving-theory.md`).
 - Dependencies: pin in `scripts/requirements.txt`, install into `scripts/.venv`, and say in the script header what each adds. Only `gtr2-setup.py` must stay stdlib-only. `DEPENDENCIES.md` lists them.
-- Commit confident changes (this repo and the game folder separately). **Never push without the user's explicit go-ahead for that push** (`docs/publishing.md`).
+- **Commit after every successful change** (this repo and the game folder separately): a change that works and is verified gets its own commit, not left in the working tree. **Never push without the user's explicit go-ahead for that push** (`docs/publishing.md`).
 - Commit subjects start with `highlight:`, `improve:`, `fix:`, `docs:` or `chore:`. Regenerate `CHANGES.md` after important commits (`docs/changelog-policy.md`).
 - **Evidence first.** Research before reinventing; separate facts, inferences and unknowns; persist until verified or genuinely blocked; never confuse partial progress with success.
 - **Documentation.** Keep `FEATURES.md`, `CAPABILITIES.md` and `DEPENDENCIES.md` in step with each meaningful change. Mark items implemented, experimental, partial, unsupported or planned. Never silently rewrite history.
@@ -55,7 +59,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gtr2-launch.ps1     
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\gtr2-set-resolution.ps1 -Resolution 1280x720 [-Shader 'Auto'] [-Dropdowns|-List|-Status]
 scripts\.venv\Scripts\python.exe -I scripts\test_nav_guards.py          # offline guard tests (84), no game needed except UIData\gtr2ui.mnu
 scripts\.venv\Scripts\python.exe -I scripts\test_garage_map.py          # offline checks of the .gtr/.gmt readers and the garage-wall prediction (needs the Anderstorp files)
-scripts\.venv\Scripts\python.exe -I scripts\gtr2-nav-suite.py           # full UI navigation test, 30 tours, about 330 s: leave the PC alone
+scripts\.venv\Scripts\python.exe -I scripts\gtr2-nav-suite.py           # full UI navigation test, 30 tours, about 330 s
 scripts\.venv\Scripts\python.exe -I scripts\gtr2-nav.py ready|where|goto|path|learn|refine|exit|preflight|diagnose
 scripts\.venv\Scripts\python.exe -I scripts\gtr2-lap-check.py "Imola4Imol" --input analog --quick   # hands-free lap (needs vJoy)
 scripts\.venv\Scripts\python.exe -I scripts\gtr2-weather.py run sunny|rainy|stormy
@@ -68,7 +72,7 @@ Run one tour: `gtr2-nav.py path [--flags] scripts\nav_paths\<tour>.txt` (flags i
 ## Hard-won rules (full text: `docs/agent-rules-detail.md`)
 
 - **Launch only through `scripts\gtr2-launch.ps1`.** It swaps in the game folder's config for `Documents\GTR2` and always restores and verifies it.
-- **One GTR2 at a time.** Leave the PC alone during suites, laps and races: a focus change pauses the simulation.
+- **One GTR2 at a time.** A focus change pauses the simulation.
 - **Choose GTR2Config drop-down entries by text, never by index.** The compatibility layer changes what `VIDEOMODE` means (`docs/crash-and-compat-layer.md`).
 - **A game started after display sleep starts slowly.** The launcher wakes the display (`docs/ui-navigation.md`).
 - **Input:** hardware scancodes only; the game window must be in front; `K` is time acceleration in this setup.
