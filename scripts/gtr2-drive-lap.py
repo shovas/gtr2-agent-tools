@@ -112,6 +112,8 @@ def main():
     ap.add_argument("--wheel-pedal-bits", type=int, default=8, help="wheel device: throttle/brake/clutch pedal resolution in bits (stock G25/G27 potentiometer pedals: about 8 per community sources, not verified; a Leo Bodnar adapter gives 10, Hall sensor mods 12)")
     ap.add_argument("--analog-slew", type=float, default=3.0, help="analog only: top steering speed in full-lock units per second; 0 = no smoothing (the control loop runs at about 40 Hz measured 2026-11-17; a 100 Hz writer ramps between its commands)")
     ap.add_argument("--analog-accel", type=float, default=20.0, help="analog only: steering acceleration limit, units/s^2 (ramp up to speed, ramp down onto the new position)")
+    ap.add_argument("--yr-kh", type=float, default=0.05, help="yawrate follower only: heading-error gain on the curvature command (follower.yawrate; stable setting per docs/designed-follower-640m-stall.md)")
+    ap.add_argument("--yr-kl", type=float, default=0.001, help="yawrate follower only: lateral-error gain on the curvature command (0.002 is unstable at kh 0.05)")
     ap.add_argument("--analog-inertia", type=float, default=1.0, help="analog only: steering rack/hand inertia (resists slowing down and reversing: the wheel carries on; 2.0 = twice as heavy, slower response). 0 = use the plain acceleration-limited follower instead of the rack model")
     ap.add_argument("--analog-friction", type=float, default=1.0, help="analog only: steering rack sliding friction, units/s^2 (drains speed while moving)")
     ap.add_argument("--analog-stiction", type=float, default=1.5, help="analog only: steering breakaway friction, units/s^2 (a push smaller than this does not start the wheel moving; resists accelerating from rest)")
@@ -182,7 +184,7 @@ def main():
     ap.add_argument("--line-opt-zones", type=float, nargs="+", default=[], help="--line-opt only inside these lap-distance ranges: FROM TO [FROM TO ...] in metres (the file line elsewhere, fading over --line-opt-fade)")
     ap.add_argument("--line-opt-fade", type=float, default=100.0)
     ap.add_argument("--line-opt-margin", type=float, default=1.2, help="--line-opt: metres the car's side stays inside each white line")
-    ap.add_argument("--follower", choices=("pursuit", "stanley", "designed"), default="pursuit", help="how the steering follows the line: pursuit (aim at a point look-ahead metres ahead, the proven default) or stanley (cross-track and heading error at the car plus curvature feed-forward, with a steering gain learned from the car's own yaw response)")
+    ap.add_argument("--follower", choices=("pursuit", "stanley", "designed", "yawrate"), default="pursuit", help="how the steering follows the line: pursuit (aim at a point look-ahead metres ahead, the proven default) or stanley (cross-track and heading error at the car plus curvature feed-forward, with a steering gain learned from the car's own yaw response)")
     ap.add_argument("--steer-id", action="store_true", help="identify the steering while driving (yaw rate per steering command per m/s, per 10 m/s speed bin, steady stretches only) and record it in the result; does not change the steering yet. On in live mode")
     ap.add_argument("--brake-ff", type=float, default=0.0, help="brake feedforward share (0 = off): the brake follows the deceleration the planned speed curve asks for (as a share of the planned deceleration) plus the speed-error term")
     ap.add_argument("--live-off", default="", help="live mode: comma-separated live systems to switch off again for a test (grip_map, brake_ctl, brake_adapt, dyn, learn_hits, recover, live, live_fit, gear_opt, limit_guard, steer_id, hit_geometry, lat_guard, trap_escape, brake_margin)")
@@ -1264,7 +1266,11 @@ def main():
                 # more of the lock in slow corners: at 0.6 of the lock the tightest turn the car can make is a radius of about 18 m, the hairpins ask for less; the scale falls back to --analog-steer between --steer-low-v1 and --steer-low-v2
                 fl_ = max(0.0, min(1.0, (speed - args.steer_low_v1) / max(args.steer_low_v2 - args.steer_low_v1, 1.0)))
                 shared["scale"] = args.steer_scale_low + (args.analog_steer - args.steer_scale_low) * fl_
-            if args.follower in ("stanley", "designed") and chain is track.main and not merging and box_target is None:
+            if args.follower == "yawrate" and chain is track.main and not merging and box_target is None:
+                # curvature-command follower (follower.yawrate): no steering-gain learning, no designed limits; see the option's help
+                sig["br"] = "yawrate"  # --sig-log
+                shared["steer"] = follower.yawrate(track, chain, k, x, z, yaw, speed, lat, kh=args.yr_kh, kl=args.yr_kl, wheelbase=args.wheelbase, gain=follower.steer_gain(max(speed, 1.0)))
+            elif args.follower in ("stanley", "designed") and chain is track.main and not merging and box_target is None:
                 # Stanley follower with curvature feed-forward (gtr2_driving/follower.py, tuned offline in gtr2-follower-sim.py): the steering gain is the
                 # measured per speed table; --st-learn adapts it per speed bin from the car's own yaw response (it collapsed once while the car was oscillating)
                 sp = max(speed, 1.0)

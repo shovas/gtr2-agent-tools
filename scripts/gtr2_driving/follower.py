@@ -87,3 +87,20 @@ def designed(track, chain, k, x, z, yaw, speed, yawrate, lat, wn=1.2, zeta=0.9, 
     w_des = math.degrees(sp * kappa)
     cmd = (d_ff + a * psi_e + b * lat) / max(g, 0.02) - (yawrate - w_des) / damp if damp else (d_ff + a * psi_e + b * lat) / max(g, 0.02)
     return max(-1.0, min(1.0, cmd))
+
+
+def yawrate(track, chain, k, x, z, yaw, speed, lat, gain=None, kh=0.05, kl=0.001, preview=0.45, wheelbase=2.7, table=G_TABLE):
+    """Curvature-command follower (offline grid in docs/designed-follower-640m-stall.md, 2026-11-28): the steering angle is
+    atan(L x kappa_des), kappa_des = road curvature over the designed look-ahead + kh x heading error + kl x lateral error, divided by
+    the steering gain. Default gains are the stable setting on both simulated layouts (kl 0.002 is unstable at kh 0.05)."""
+    sp = max(speed, 1.0)
+    w = chain[k]
+    yaw_line = yaw_of(w.hx, w.hz)
+    psi_e = math.radians(wrap(yaw_line - yaw))
+    dff = preview * sp + 4.0
+    pa = track.ahead_point(chain, k, dff, x, z)
+    kappa = math.radians(wrap(yaw_of(pa.hx, pa.hz) - yaw_line)) / dff
+    kappa_des = kappa + kh * psi_e + kl * lat
+    g = gain if gain is not None else steer_gain(sp, table)
+    cmd = math.atan(wheelbase * kappa_des) / max(g, 0.02)
+    return max(-1.0, min(1.0, cmd))
