@@ -172,6 +172,12 @@ Reading: the guard acts often but gently on these logs, so it is not the main sp
 - **Results:** A1 (489 s) and B2 (491 s) and B4 (489 s) completed three bend laps with no spin (peak yaw 35 to 37 °/s). A3 stopped moving at 169 s, at x 90, z 192, on the first lap.
 - **Reading:** three of four sessions completed, against one of four with the default settings (and three stalls at one spot). The designed follower with the Imola settings does better on Donington. The one stall (A3) is at a different spot from the default stalls and occurred early, so it is not the same failure. Four sessions is a small sample; this is a baseline, not a result on the controller. A plan for Donington can now be built from the completed clean laps, but the A3 stall needs its signal log read first.
 
+**A3 signal log read (`signals_20261128_153811.csv`, 2026-11-28):**
+- At about 123 s the car is at 11 to 15 m/s near x 101, z 181 (a slow section, not a fast one). Front grip falls from 0.31 to 0.00, heading error reaches 56°, yaw rate −90°/s, with steering at full lock (+1.0) and the target speed dropping to 4.7 m/s. So the collapse happens at low speed, unlike the Imola stall (45 to 65 m/s).
+- Steering reverses to full lock the other way (−1.0) at about 129 s; the car slows to 0 by about 135 s.
+- From about 135 s to the end of the log (140 s) the car is stationary at x 89, z 191, with lateral error −9.5 m, heading error 30°, steering at full lock (−1.0), and throttle at 0.6. It does not move. The controller keeps asking for throttle and lock, and nothing changes.
+- **Reading:** this is a stuck state (stationary, full throttle, full lock, a large off-line error), the same condition the stuck-car recovery protocol is meant to test. It is a real, naturally occurring example, which the harness can be checked against. The grip collapse still precedes the lock, as on Imola, but at low speed, so the cause may be the controller's response to a large heading error at low speed rather than tyre saturation alone. Not established.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
