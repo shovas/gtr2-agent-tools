@@ -277,7 +277,22 @@ Until 2026-11-28 the signal log recorded only the grip fraction (as `front_grip`
   - Left turns (`ax_lat` above +4 m/s², yaw about −14°/s, n about 730 and 740): front left minus front right −2,366 and −2,298 N; rear −1,888 and −1,886 N.
   
   In both directions the outer wheels (left in a right turn, right in a left turn) carry the extra load, as they should. So the labels front left, front right, rear left, rear right are correct, and the earlier 3,450 N single-sample gap is a load-transfer effect in a turn, not a wrong order. Load transfer estimated at 1.16 g (mass about 1,100 kg, height about 0.4 m, track about 1.5 m) is about 2,900 N per axle, the same order as the observed 2,200 N, so the magnitude also fits.
-- **Consequence:** per-wheel lateral friction (force over load) is usable from these logs. It still needs a whole-log estimate, not one sample.
+- **Consequence:** per-wheel lateral friction (force over load) is usable from these logs.
+
+### Per-wheel lateral friction over the whole check logs (two one-lap sessions, samples above 15 m/s, loads above 1,000 N)
+
+| Wheel | Median | 90th percentile | 99th percentile |
+|---|---|---|---|
+| Front left | 0.30 to 0.31 | 1.06 to 1.11 | 1.49 to 1.51 |
+| Front right | 0.38 | 1.15 to 1.19 | 1.57 to 1.58 |
+| Rear left | 0.26 to 0.27 | 0.92 | 1.31 to 1.36 |
+| Rear right | 0.35 | 0.98 to 1.00 | 1.39 to 1.40 |
+
+The median is low because most samples are on straights; the 99th percentile (about 1.3 to 1.6 on each tyre) is the measured peak lateral friction the tyres reached in these laps. This is a measured game grip, per tyre, from one lap's worth of data.
+
+**An inconsistency to resolve (not yet explained):** the body lateral acceleration (`ax_lat`) peaks at 19.7 to 22.2 m/s² (2.0 to 2.3 g) and its 99th percentile is 16.4 to 17.0 m/s². Four tyres at a peak friction of about 1.5 cannot sum to 2.3 g at a single instant, because the total lateral force is at most the total grip. So either the body acceleration includes spikes (kerb strikes, impacts; `docs/telemetry-anomalies.md`), or the per-wheel lateral forces are not all taken in the same frame at the same instant. The 99th-percentile wheel friction is the safer number until this is checked; the body acceleration peaks should not be used as grip without a check that they are steady, not spikes.
+
+**Consequence for the planner:** the planner's live lateral limit (16 m/s², about 1.6 g) is above the per-tyre peak friction measured here (about 1.5). The per-tyre figure is a lower bound on the car's usable grip if the tyres were not saturated at every sampled peak, so the measured value is not a tight limit. Not established.
 
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
