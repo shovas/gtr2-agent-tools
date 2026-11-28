@@ -37,3 +37,7 @@ Source: `docs/launcher-and-config.md`, all 151 lines (read 2026-11-28). Summary;
 - Fact: a `SDNDTG.DYN` and the movie file change the game's unlock and intro (see the UI navigation topic).
 - Fact: the setup script asks for the shader level (`--shader`, default Auto); `DirectX 9` was tested and reset.
 - Still open: the other install's different VIDEOMODE result; fullscreen; other machines; a real second session racing the launcher; whether the window size depends on the path (it did, for index 18).
+
+## Resolved (2026-11-28, from `docs/crash-and-compat-layer.md`)
+- The "18 versus 72" question is explained by the compatibility layer: it changes the mode list (16-bit entries first, a shift of 54), so the same mode has index 18 without the layer and 72 with it. Index 72 without the layer is out of range (the start-up crash). See `game-install-setup-and-crash.md`.
+- The remaining open point is the 2026-11-10 runs in which fresh copies switched the desktop at 18 without a layer entry.
