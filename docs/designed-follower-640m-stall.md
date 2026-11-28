@@ -165,7 +165,8 @@ Each logged sample within 15 m of the Imola racing line (matched by nearest wayp
 
 Reading, with the limits stated:
 - At grip 9 the planner's target at the car's own position is above the curvature limit in 86 to 89 % of tight-corner samples. At grip 16 about half are above it. So the planner's own lateral limit, not only the simulator's, is high enough to make most corner targets infeasible at the grip the car shows near the stall.
-- The test uses the target at the car's current position. If braking starts earlier through a look-ahead, a target above the local limit can still be reached in time, so this is not proof the car is asked to do the impossible. The result shows where the target is above the limit, not that the car cannot follow it.
+- **Checked in code (`scripts/gtr2-drive-lap.py`, lines 1331 to 1346):** the corner target is `track.speed_limit_live(...)` over a braking window ahead of the car, so it is already a minimum over the upcoming corners, using the live lateral estimate `live["a_lat"]` (preset `--live-lat 16`) and the curvature span `--curv-span 20`. It is then multiplied by `meta["push"]` in session-laps mode. So the comparison above is not against the planner's own limit: the planner uses the live estimate (16 in the preset) and a push factor, not 9 or 11. The grip-16 row (about half above, median near zero) is the comparable one.
+- Consequence: the planner's targets are above the 9 m/s² limit because the planner assumes about 16 m/s² and a push factor. That is a grip assumption, consistent with the mismatch hypothesis, but the grip actually available in the game is still unmeasured.
 - The looser threshold (radius under 200 m) gave larger excesses, but it counts gentle bends where the limit is not the binding constraint. It is not used here.
 - The game's coordinates are assumed to match the waypoint frame; that was not checked sample by sample.
 
