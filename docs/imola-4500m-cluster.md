@@ -95,7 +95,15 @@ Reading: the reference generalises across sessions on this section, and a car on
 - **Stop rule:** not triggered (no stall in arm B's first pair).
 - **Lap times (laps 2 to 4, start to start, from the lap counter):** arm A 121.5, 122.4, 120.3 s (A1) and 120.2, 122.4, 121.8 s (A3), mean 121.4 s. Arm B 119.0, 117.9, 118.3 s (B2) and 117.4, 119.0, 118.0 s (B4), mean 118.3 s. Arm B is about 3.1 s faster on the mean, and faster in both pairs.
 - **Success rule:** met on the pre-registered measure (no more stalls than A, and at least 1 s faster on median lap time).
-- **Caveats:** two pairs only (n = 2 per arm, six timed laps each). Track-limit events per lap were listed as a measure but were not extracted, so the cleanliness of B's laps is not yet checked. The plan was built from the training days and tested on this car, so the test is not held out from the same setup. The gain is not yet replicated. Before this is adopted: count track-limit events, check the 4500 m cluster section speed, and repeat on a further pair.
+- **Caveats:** two pairs only (n = 2 per arm, six timed laps each). The plan was built from the training days and tested on this car, so the test is not held out from the same setup. The gain is not yet replicated.
+
+### Follow-up checks on attempt 2 (2026-11-28, offline)
+
+- **Track-limit events** (from the session headers; the event at about 32 s is the start in every session and is excluded from the timed-lap count): arm A 4 and 4 in the timed laps (A1, A3), arm B 3 and 3 (B2, B4). Impacts in the headers: arm A 0 and 2 (A3), arm B 0 and 0. So arm B is not dirtier, and it has fewer events.
+- **Cluster minimum speed, 4520 to 4600 m** (integrated distance, four laps per session): arm A 18.5 m/s in both sessions (A1 median 18.5, A3 median 18.5). Arm B 22.2 m/s in both (B2 22.2, B4 22.2). A gain of about 3.7 m/s at the cluster, which is well above the 1 m/s the apex test needed. The earlier apex test (arm A 18.1 to 18.2) used the live planner; this plan is what raises the cluster speed.
+- **Reading and limits:** the plan keeps more speed through the cluster than the live planner, and the events do not rise. Four laps per session is still a small sample, and the lap-time gain and the cluster gain both come from one pair of sessions per arm. A further pair, and the same comparison on Donington, are needed before the gain is trusted.
+
+## Not yet done
 
 ## Not yet done
 
