@@ -1,0 +1,150 @@
+# Designed follower: 640 m stall, log analysis
+
+Offline reading of `scripts/gtr2_ui/runs/signals_20261126_201250.csv` (default designed follower, the stall run recorded in `docs/controller-competition.md`, section "The 640 m stall: mechanism and the first test"). Column meanings as in the log header; `herr` is heading error in degrees, `steer` is the command (−1 to +1), `fgrip` is front grip (0 to 1), `lat` is lateral error in metres.
+
+## Sequence (time in seconds, speed in m/s)
+
+| t | speed | yaw (°/s) | front grip | lat (m) | heading error (°) | steer |
+|---|---|---|---|---|---|---|
+| 518.2 | 66.8 | 7.0 | 0.98 | 0.6 | +6.6 | +0.14 |
+| 519.6 | 65.6 | 19.4 | 0.81 | 2.5 | +3.3 | +0.10 |
+| 520.1 | 62.4 | 12.9 | 0.78 | 2.3 | −2.2 | −0.04 |
+| 520.5 | 56.5 | −1.8 | 0.88 | 0.7 | −9.2 | −0.19 |
+| 521.0 | 49.9 | −18.4 | 0.70 | −1.4 | −14.8 | −0.29 |
+| 521.5 | 46.8 | −30.2 | 0.43 | −1.5 | −24.5 | −0.41 |
+| 521.9 | 44.5 | −31.5 | 0.24 | −0.7 | −36.2 | −1.00 |
+| 522.9 | 37.9 | +7.6 | 0.14 | −10.5 | −56.3 | −1.00 |
+| 524.7 | 12.0 | −1.9 | 0.05 | −43.2 | −116.2 | −1.00 |
+
+## What the log shows
+
+1. The car is at about 66 m/s in a fast section. Front grip falls from 0.98 to 0.78 over 2 s while the lateral error grows to 2.5 m.
+2. Steering swings from +0.14 to −0.04 and then to −0.19 within about 0.5 s, while yaw is still positive. The command reverses before the yaw has settled.
+3. Front grip drops from 0.88 to 0.24 between 520.5 and 521.9 s, as yaw goes to −31°/s. The front tyres saturate during the countersteer.
+4. Steering reaches full lock (−1.0) at 521.9 s, when the heading error is −36°. From there the heading error grows without limit (−116° at 524.7 s), so the steering cannot recover the car.
+5. Speed falls from 45 to 12 m/s as the car slides. This is the stall.
+
+## Reading
+
+- The first divergence is the front-grip fall at about 520 s, which precedes the countersteer. The reversal of steering at 520.1 s is the controller's response to a heading error that has already grown, not a cause. This is consistent with the front-grip precursor found at 700 m for pursuit (`docs/analog-driving.md`).
+- The designed follower commands more steering than the front tyres can carry at 45 to 65 m/s. Full lock is reached once the front grip is at 0.24, so the controller is working against a saturated front axle.
+- The preview flag (`--st-head-ahead 8`) reduced the stall but did not remove it: 2 of 4 designed sessions with the flag passed 640 m, and 2 stopped at x 663 to 666, z 441 to 444 (`docs/controller-competition.md`). The flag changes when the heading is measured, not the front-grip limit.
+
+## Not established
+
+- Whether the front-grip fall is caused by the steering reversal, by speed, or by the bend's curvature. The log shows the sequence, not the cause.
+- Whether a steering rate limit or a lower steering gain at this speed would avoid the lock. No test has been run.
+- Only two stall logs were read in this note (`201250` and `193437`); `193437` was not analysed.
+
+## Next test (pre-registered, not run)
+
+- **Question:** does limiting the steering command above 55 m/s prevent the front-grip collapse and full-lock stall at 640 m, with the heading preview kept on?
+- **Arms (corrected 2026-11-28):** the first draft used `--steer-clamp`, which applies only to the pursuit follower, so it could not test the designed follower. The corrected arms: A, `--follower designed --st-head-ahead 8 --dyn` (control). B, the same plus `--fgrip-steer 0.9`, which scales the steering command by measured front grip / 0.9 when grip falls below 0.9 (the mechanism in the log: grip falls before the lock). Nothing else changes. `--dyn` is needed for the grip signal.
+- **Sessions:** two pairs (four sessions), alternating arm order, with the same time budget as the earlier runs and a session time (`--total`) of at least 1,500 s so a slow lap is not cut short.
+- **Measured:** whether each session passes 640 m; minimum front grip between 630 and 680 m; the maximum |steer| and time at full lock; lap completion.
+- **Success:** arm B passes 640 m in all four sessions, and arm A keeps its record (2 of 4 pass). Full-lock time is lower in B.
+- **Stop early:** if arm B stalls in the first pair, stop and reject the cap.
+- **Not inferred:** a pass is evidence the cap avoids this stall only at 640 m; it says nothing about other sections or lap time.
+
+Run 2026-11-28; result below. Launched through the launcher's usual safety rules.
+
+## Offline simulator check (2026-11-28, `scripts/gtr2-follower-sim.py Imola/4Imol --follower designed --laps 1`)
+
+- At the default grip (12 m/s² lateral limit), the simulated designed follower tracks the line with cross-track rms 0.99 m and max 3.3 m; pursuit gives rms 1.95 m and max 8.4 m. So the simulator favours designed, as the 2026-11-25 notes say.
+- The simulator diverges as the grip limit falls: at 11 m/s² max 6.2 m, at 10 max 12.0 m, at 9 max 22.9 m (rms 6.1 m), and at 8 the car leaves the road.
+- The game's stall is at 46 m off the line with full lock. The simulator at 9 m/s² reaches 23 m, which is the same kind of divergence, but the simulator does not show where it happens, and it has no front-grip collapse or steering saturation, so it cannot reproduce the sequence above.
+- Why: `scripts/gtr2-follower-sim.py` (`simulate`, lines 22 to 79) fixes the speed to the planned profile (`speed = vprof[k]`, line 72), so the car never slows as it would in the game (46 to 9 m/s in the stall). Its only grip effect is a yaw-rate cap at lateral acceleration `--grip` (line 65 to 66). A simulator that matched the stall would need a front-grip state and a speed that responds to slide and braking.
+- Speed-loss variant (scratch copy, not committed): speed falls by 0.8 × (lateral acceleration − grip) per second while the car is over the grip limit. Designed max error falls: grip 12 → 2.9 m (was 3.3), grip 10 → 4.9 m (was 12.0), grip 9 → 8.7 m (was 22.9). So a slowdown under slide makes the simulated car track better, the opposite of the game, where the car slows while sliding into the stall. This is a sign the slowdown in the game comes from the front-tyre saturation and the steering lock, not from a simple speed-under-slide rule.
+- Front-tyre variant (scratch copy, not committed): the steering angle is limited so the front lateral acceleration, v²·tan(δ)/L, cannot exceed `--grip` (the usual understeer saturation). Results are identical to the unmodified simulator at grip 12, 10 and 9 (max 3.28, 11.97, 22.87 m). The existing yaw-rate cap already gives this effect, so the front-tyre form adds no new behaviour to the simulator. A real front-grip state (falling grip under load, as the log shows: 0.98 to 0.24) is still missing.
+- Yaw-rate competitor prototype (scratch, removed from the repo): desired yaw rate = speed × road curvature (8 waypoints ahead) plus a correction of KL × lateral error, converted to a steering angle by atan(L·r/v) and divided by the steer-gain table. It left the road at every setting tried (KL 0.1, 0.3, 0.6; grip 12 and 9) and with pure curvature feedforward (KL 0, grip 30), in both sign conventions. The prototype is not validated: the fault is in its units or heading source, not in the idea. The next step is to check its command against the designed follower's command on the same samples before any tuning.
+- Command comparison (same states, grip 12, scratch script removed): at 40 m (38 m/s, bend curvature −0.0054 rad/m) the curvature feedforward asks for a steering angle of 0.0147 rad (command −0.18), while the designed follower commands about −0.006 (0.0005 rad). At 0 m and 40 m the two commands differ by a few hundredths. So the designed follower steers far less than pure curvature feedforward on this section, and its tracking (0.99 m rms) does not come from the curvature term. One of two things is wrong: the simulated yaw does not follow the road curvature the way the car does, or the designed follower's gain table and feedforward are not what I assumed. A single-step unit test of yaw response to a known steering input is the next check.
+- Unit check (scratch, removed): the simulator's heading from yaw matches the track's heading at every checked waypoint (dot product 1.000, so the heading convention is right). A steady steering angle of 1.0° at 38 m/s gives a yaw rate of 14.1°/s, a curvature of 0.0065 rad/m. The road at waypoint 80 curves at 0.0051 rad/m, which needs about 0.79° of steering. So the curvature competitor's magnitude (0.0147 rad, 0.84°) is right, and its sign matches the designed follower's command. The designed follower's applied steering at that point is 0.0005 rad (0.03°), about 30 times too small for the bend, yet it tracks at 0.99 m rms. That mismatch is unexplained. It could come from the delay queue in the simulator (`cmd_eff`, line 59), the gain applied, or the samples printed. Resolving it is the next step before any competitor is judged.
+- **Resolved (scale artefact):** the mismatch came from my comparison, not the designed follower. The designed follower's feedforward uses the road's heading change over its own look-ahead (about 22 to 34 m, `dff = 0.25 v + 4`), where the curvature at waypoint 80 is −0.0013 rad/m, not the −0.0054 rad/m I took from an 8-waypoint (41 m) chord. The heading change over the 41 m chord is concentrated near its end, so the chord averages it down. At waypoint 80 the designed command is ff −0.0036 + heading +0.0028 + lateral +0.0002, divided by the gain, giving −0.009. The curvature competitor used the 41 m chord, so its feedforward was about four times too large at this point. Its failure is probably the look-ahead scale, not the idea; it needs re-running with the designed follower's look-ahead before any judgement.
+- **Re-run with the designed look-ahead (`dff = 0.25 v + 4`), scratch, removed:** the curvature feedforward alone still leaves the road at grip 12 and at grip 9, with the lateral correction at 0 and at 0.5. The designed follower tracks at the same grip. So the difference is the heading feedback term (a × heading error, about 0.0028 at waypoint 80, comparable to the feedforward), not the look-ahead. Feedforward without heading feedback does not hold the car on this line in the simulator. The competitor's failure is therefore the missing feedback term, which is a substantive finding for any yaw-rate design.
+- Delay check: the simulator's transport delay is not the cause. With `--delay 0` the designed follower gives rms 0.85 m (max 3.0 m), against 0.99 m (max 3.3 m) at the default 0.15 s. The delay changes tracking slightly but does not explain a 30-fold gap in the commanded steering.
+- Reading: the simulator is not a predictor of this stall. A grip setting near 9 to 10 m/s² would be needed to reproduce the divergence at all, and that value has not been fitted to the game data. Use the simulator only as a qualitative check until it is.
+
+## Competitor check with an existing heading-feedback follower (2026-11-28, offline)
+
+The committed Stanley follower (`--follower stanley`, which has a heading term) was run in the simulator at the same grips, one lap, default settings:
+
+| Grip (m/s²) | Designed: rms / p95 / max (m) | Stanley: rms / p95 / max (m) |
+|---|---|---|
+| 12 | 0.99 / 1.94 / 3.28 | 1.57 / 3.72 / 6.77 |
+| 10 | 2.66 / 6.61 / 11.97 | 5.08 / 10.80 / 25.01 |
+| 9 | 6.08 / 16.78 / 22.87 | left the road (more than 60 m) |
+
+So the heading feedback alone does not make a follower robust at lower grip in the simulator; designed stays ahead at every grip tested. This is a simulator result only and says nothing about the game stall. The yaw-rate competitor with a heading term is still not built; this check only rules out Stanley as the answer.
+
+## Yaw-rate damping on the designed follower (2026-11-28, offline, `--use-damp`)
+
+The designed follower's existing yaw-rate error term (`--use-damp`: the yaw rate less the rate the line needs, divided by 90) was run at the same grips, one lap:
+
+| Grip (m/s²) | Designed, no yaw damping: rms / p95 / max (m) | Designed with `--use-damp`: rms / p95 / max (m) |
+|---|---|---|
+| 12 | 0.99 / 1.94 / 3.28 | 1.05 / 2.34 / 3.26 |
+| 10 | 2.66 / 6.61 / 11.97 | 1.93 / 2.95 / 12.25 |
+| 9 | 6.08 / 16.78 / 22.87 | 3.71 / 6.04 / 22.82 |
+
+At grip 9 the yaw-rate term cuts rms by about 40 % and p95 by about 60 %, but the maximum excursion is unchanged (22.8 m), so a single large excursion remains. At grip 12 it is slightly worse. This is a simulator result on a fixed-speed bicycle model and is not evidence for the game stall; the game's stall involves front-tyre saturation the model does not have. Not yet tested in game.
+
+**Where the 22.8 m excursion is (grip 9, `--use-damp`, scratch run, removed):** the error first passes 10 m at waypoint 295 (speed 25.0 m/s, lateral −10.1 m, yaw rate −20.6°/s). The maximum, −22.8 m, is at waypoint 307 (speed 39.4 m/s, yaw rate −13.1°/s). So the excursion starts in the slow entry at about 25 m/s and grows as the car accelerates onto the next section. This is the same pattern as the game stall: the car is already off the line before the fast part, and the controller cannot pull it back. It does not show the mechanism. **Feasibility check (scratch run, removed):** the planned speed through waypoints 285 to 297 implies a lateral acceleration (v² × curvature) of 9 to 13 m/s². The simulator's grip in this run is 9 m/s², and the planner was set to 11 m/s² (its default `--lat`). So the plan asks for more lateral load than the simulated car can produce over the whole entry, and the car cannot follow it. The simulator still forces the speed to the plan (`speed = vprof[k]`), so the car is faster than its own yaw response allows, and the error builds from waypoint 295. The 22.8 m maximum at 307 comes after the curvature has ended (lateral load under 1.5 m/s²): the car carries its heading off the line out of the bend. Reading: the excursion is largely a planner-versus-grip mismatch in the simulator, not evidence about the controller. A fair test must plan at the same grip the simulator uses.
+
+**Re-run with the planner at the simulator's grip (`--lat` equal to `--grip`), one lap:**
+
+| Grip (m/s²) | Designed: rms / p95 / max (m) | Designed `--use-damp`: rms / p95 / max (m) |
+|---|---|---|
+| 12 | 1.25 / 2.45 / 6.01 | 1.22 / 2.54 / 5.46 |
+| 10 | 1.39 / 3.10 / 6.88 | 1.25 / 2.48 / 5.88 |
+| 9 | 1.54 / 3.55 / 7.55 | 1.30 / 2.57 / 6.19 |
+
+Matching the planner removes most of the earlier 6 to 23 m errors at grip 9 (the designed follower's maximum falls from 22.9 m to 7.6 m without damping). The yaw-rate term's gain is small once the plan is feasible (grip 9: maximum 7.6 to 6.2 m, rms 1.54 to 1.30 m). So the earlier apparent controller failure at low grip was largely a planning mismatch in the simulator, not the controller's limit. This matters for the game too, as a hypothesis only: the committed Imola preset (`scripts/gtr2_driving/track_params.json`, key `4imol`) plans with `--live-lat 16`, and its `4imol:fixed` variant with `--lat-accel 11`. Neither is the 9 m/s² grip the car shows near the stall, so a planning mismatch of this kind is possible in the game. The game's grip is not measured here, so this stays a hypothesis.
+
+## Yaw-rate-style controller, first simulator scan (2026-11-28, scratch, removed)
+
+A curvature-command controller was built in a scratch copy: steering = atan(L × κ_des) / steer gain, with κ_des = road curvature (look-ahead as in the designed follower) + KH × heading error + KL × lateral error. Planner at the simulator grip (`--lat` = `--grip`), one lap:
+
+| Grip | KH | KL | Result |
+|---|---|---|---|
+| 9 | 0.10 | 0.002 | rms 1.16, p95 2.53, max 4.41 m |
+| 9 | 0.10 | 0.001 | rms 1.17, p95 2.58, max 4.33 m |
+| 9 | 0.08 | 0.002 | rms 1.41, max 5.02 m |
+| 9 | 0.12 | 0.002 | rms 1.42, max 5.34 m |
+| 9 | 0.10 | 0.003 | rms 3.66, max 18.19 m |
+| 9 | 0.10 | 0.005 | left the road |
+| 10 | 0.10 | 0.002 | rms 1.54, max 7.08 m |
+| 12 | 0.10 | 0.002 | rms 1.82, max 8.82 m |
+| 12 | 0.10 | 0.005 | left the road |
+
+Reading: at grip 9 the best setting beats the designed follower with the planner matched (rms 1.16 against 1.54, maximum 4.4 against 7.6 m). But the margin is very narrow: KL 0.003 or 0.005 degrades or leaves the road, and the best setting does worse at grip 10 and 12 than at 9. The gains were chosen by looking at grip 9, so this is fitted to the same data and not validated. It is a simulator result on one lap of one track. Not tested in game. Not a candidate until it holds at several grips and on another layout.
+
+**Second layout (Donington, `4Donington`, same gains, planner matched to grip, one lap):**
+
+| Controller | Grip 9: rms / max (m) | Grip 12: rms / max (m) |
+|---|---|---|
+| Yaw-rate-style, KH 0.1, KL 0.002 | 1.80 / 7.73 | 1.99 / 6.70 |
+| Yaw-rate-style, KH 0.1, KL 0 | 2.37 / 5.57 | not run |
+| Yaw-rate-style, KH 0, KL 0 | left the road | not run |
+| Designed follower | 1.96 / 10.79 | 1.36 / 6.20 |
+
+On Donington the yaw-rate-style controller beats the designed follower at grip 9 (rms 1.80 against 1.96, maximum 7.7 against 10.8 m) but is worse at grip 12 (rms 1.99 against 1.36 m). The lateral term helps at grip 9 (rms 2.37 to 1.80 m). So the gains that looked good on Imola are not a general improvement: the result depends on the layout and the grip. The controller stays on the road in both layouts with a heading term. Simulator only; not tested in game.
+
+## Game test: planner lateral limit (pre-registered, 2026-11-28, running)
+
+- **Question:** does a lower planner lateral limit (`--live-lat`, which the committed Imola preset sets to 16) reduce the designed follower's 640 m stall in the game?
+- **Arms:** A, the designed-follower control used in the earlier 640 m tests (`--follower designed --st-head-ahead 8 --dyn`, with the committed preset's `--live-lat 16`). B, the same with `--live-lat 11`. Nothing else changes.
+- **Design:** two pairs, alternating arm order, three laps per session, session timeout 1,500 s. Command: `gtr2-paired.py --pairs 2 --laps 3 --timeout 1500 --a "--follower designed --st-head-ahead 8 --dyn" --b "--follower designed --st-head-ahead 8 --dyn --live-lat 11" --log paired_livelat_640.jsonl`.
+- **Measured:** whether each session passes 640 m; lap times; spins and stalls; the speed through 4500 m (the cluster) as a check that arm B is not simply slower everywhere.
+- **Success:** arm B passes 640 m in all sessions it reaches, with no more stalls than arm A.
+- **Stop early:** if arm B stalls in the first pair, reject the lower limit.
+- **Not inferred:** a pass says the lower limit helps at 640 m only; it does not show the stall mechanism.
+
+## Attempt to measure the game's lateral ceiling from the logs (scratch, 2026-11-28): the 99th percentile of |speed × yaw rate| above 15 m/s over 479 signal logs has a median of 19.8 m/s² and a maximum of 50.3 m/s². That is above both planner settings and is not usable as a grip ceiling: the yaw-rate spikes known from `docs/telemetry-anomalies.md` dominate the tail. Removing yaw-rate jumps above 5° per sample leaves a median of 17.2 m/s² (maximum 41.1). So the spikes are not the whole story: |speed × yaw rate| is not the lateral acceleration when the car is sliding, because the true value is v × (yaw rate + sideslip rate), and the logs do not carry sideslip rate. The metric is not usable as a grip ceiling as it stands. Not established; the grip hypothesis above remains untested. Simulator only; nothing run in game.
+
+## Result: pair 1 (2026-11-28, `paired_fgrip_steer.jsonl`)
+
+- **Arm A (control), session A1 (`signals_20261128_104759.csv`):** the session ran out of its 1,292 s budget (lap not completed, timeout). Five bend laps, no spin, no stop. The record labels the outcome "stall", but the run message says timeout; the car did not stop.
+- **Arm B (`--fgrip-steer 0.9`), session B2 (`signals_20261128_105425.csv`):** the car stopped moving at x = 656, z = 442 after 384 s, one bend lap, peak yaw 67.6°/s. This is the same stall zone as before (the stall point is x 663 to 667).
+- **Arm A passed the stall zone:** its log has 43 samples within 30 m of the stall point (x 665, z 442), and it ran laps 1 to 6 at speed (39.5 m/s on the last sample). So the control got through 640 m in this session, which is in line with the earlier 2-of-4 pass record for the heading preview, not a fix.
+- **Pre-registered stop rule:** arm B stalled in the first pair, so the cap is rejected. One pair (n = 1 per arm) is not enough to say the heading preview alone works; the earlier record (2 of 4 passed) still stands.
+- **Reading:** scaling the steering by front grip did not remove the stall. The front-grip signal is still a precursor, but a command limit based on it does not prevent the lock.

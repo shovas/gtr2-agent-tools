@@ -1,0 +1,72 @@
+# Imola 4500 m first-gear cluster
+
+Offline analysis of the signal logs (2026-11-28). Scripts were run from the session scratchpad and are not committed. Data: six sessions (`signals_20261127_1*.csv`, laps 1 to 8, 48 laps with full coverage of 4548 to 4686 m), plus one lap-by-lap trace (`signals_20261127_111335.csv`).
+
+## Geometry (AIW waypoints 835 to 890, lap distance from the main branch)
+
+- 4337 to 4385 m: a gentle right-hand curve (heading change up to 3°, road width 5.6 to 9.8 m left).
+- 4532 to 4620 m: a left-right sequence. Heading change of −15° at 4553 m (centreline radius about 19 m), then +13.6° at 4589 m (radius about 21 m). Total turn about 28°. Centreline radius stays between 19 and 28 m over the stretch; the road width at the centre is 4 to 12 m.
+- Grip-limited speed on the centreline at an assumed 1.2 g lateral: 15 to 16 m/s at the two bends. This assumption is mine, not measured.
+
+## Observed maneuver (one lap, `signals_20261127_111335`, lap 1)
+
+| Distance | Speed (m/s) | Gear | Brake | Heading error | Note |
+|---|---|---|---|---|---|
+| 4374 | 58.8 | 4 | 0 | +5.1° | throttle full |
+| 4390 | 57.6 | 4 | 0.39 | +3.0° | brake onset |
+| 4439 | 46.2 | 4 | 0.71 | −0.2° | |
+| 4502 | 35.6 | 3 | 0.66 | −4.0° | |
+| 4533 | 24.5 | 3 | 0.37 | −8.6° | |
+| 4563 | 17.0 | 1 | 0.11 | −19.2° | minimum speed, yaw −38°/s |
+| 4594 | 21.2 | 1 | 0 | +19.1° | the sequence reverses |
+| 4625 | 26.2 | 1 | 0 | +6.8° | |
+| 4640 | 28.7 | 2 | 0 | +1.5° | shift to second |
+
+The heading error swings from −19° to +19° in about 30 m. Steering goes −0.47, then +0.21. Sideslip peaks at 2.5°.
+
+## Measured levers (48 laps, 4548 to 4686 m segment)
+
+- Segment time: median 5.44 s, range 5.22 to 5.68 s.
+- **Entry speed:** −0.046 s per m/s (r = −0.54). Entry speeds run 17 to 22 m/s, so the explainable spread is about 0.2 s.
+- **First gear held at 4563 to 4625 m (11 laps):** median 5.49 s, against 5.44 s for the other 37 laps. The difference is 0.03 to 0.12 s in each entry-speed band. Within lap-to-lap noise and not established.
+- **Brake onset:** the first brake sample above 0.3 is at 4369 to 4428 m (median 4401 m). Segment time vs onset: r = −0.05, no measurable effect. Peak brake is 0.72 to 1.00 (median 0.92).
+
+## Interpretation
+
+- The minimum speed (15 to 18 m/s) is close to the geometry-limited speed at an assumed 1.2 g. The low speed looks physically required by the line, not imposed by the controller. The 1.2 g figure is unverified.
+- The controller's heading error swings by about 40° in 30 m at the two bends. That is the larger anomaly and is a candidate for controller or yaw-response work, not a measured time loss.
+- Gear choice and brake onset are not measurable levers here. Entry speed is the only measured one, worth about 0.05 s per m/s.
+- Recoverable time at the cluster from these data: at most a few tenths of a second, with the entry speed as the main lever. This is an estimate, not a confirmed gain.
+
+## Learned speed reference (first draft, 4300 to 4700 m)
+
+Median speed in 25 m bins over the six sessions, using only laps whose lateral error stayed within 4.5 m through 4300 to 4700 m (a rough clean filter, not the full track-limit rule). Scratchpad: `ff_profile.json`.
+
+| Bin | Median speed (m/s) | Bin | Median speed (m/s) |
+|---|---|---|---|
+| 4300 | 56.3 | 4525 | 19.9 |
+| 4325 | 57.6 | 4550 | 18.6 |
+| 4350 | 58.8 | 4575 | 19.5 |
+| 4375 | 59.7 | 4600 | 22.8 |
+| 4400 | 59.2 | 4625 | 29.0 |
+| 4425 | 51.9 | 4650 | 34.3 |
+| 4450 | 44.7 | 4675 | 38.1 |
+| 4475 | 37.8 | 4700 | — |
+| 4500 | 27.2 | | |
+
+Not validated: the reference comes from the same six sessions it describes, and it has not been tested against independent sessions or in game. It is a starting table for the learned feedforward profile, not a controller change.
+
+## 1150 m side check
+
+Track-limit events near 1,150 m fall on both sides of the road: 1,174 m on the left (offset +6.1 m against a 6.3 m left edge) and 1,215 to 1,246 m on the right (offset −8.5 to −9.5 m against a 5.4 to 5.8 m right edge). The guard-on heading error at 1,100 to 1,200 m (13 to 14° higher, two pairs) is a heading difference, not an edge result, so the side check does not settle its cause.
+
+## Steering-to-yaw lag (system identification, 8 logs)
+
+Cross-correlation of steering with yaw rate at speed above 40 m/s, scanning lags up to 40 samples. The best lag is 0.24 s in every log (median correlation 0.71). This is close to the 0.3 s in the notes. The scan step is coarse, so the 0.24 s is a lower-resolution estimate, not a precise delay.
+
+## Not yet done
+
+- Lateral grip of the car was not measured; the 1.2 g figure needs an envelope check (`docs/analog-driving.md`, envelope tool).
+- The left-hand bend at 4553 m and the right-hand bend at 4589 m were not separated; the heading reversal is one event in the logs.
+- The 4548 m track-limit event (offset −7.46 m against a 7.1 m right edge) is consistent with the boundary, but the cause of the heading swing has not been isolated.
+- No in-game test has been run on this cluster.
