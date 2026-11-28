@@ -272,8 +272,12 @@ Until 2026-11-28 the signal log recorded only the grip fraction (as `front_grip`
 - **Lateral forces:** −1,096 to −5,837 N per tyre. The sum of the four is about −12,600 N against `ax_lat` of −11.4 m/s² (about 1.16 g). That implies a mass of about 1,100 kg, which is plausible for this car, so the forces are newtons and the acceleration is in m/s². ✓ (one sample; to be checked over the whole log)
 - **Lateral friction, force over load, at the sampled instant:** front left −1.16, front right −1.29, rear left −0.87, rear right −0.72. Lateral friction of about 1.2 on the front axle is consistent with the grip assumptions in the planner, but this is one sample.
 - **Vertical acceleration:** `ay_vert` is near zero (−0.37), so the vertical value excludes gravity.
-- **Open:** the front left load (4,302 N) is far above the front right (853 N), a difference of about 3,450 N. Load transfer from a 1.16 g turn would not produce that alone, so the wheel order may not be front left, front right, rear left, rear right. This needs a log with a known left turn and a check of which wheel loads up. Until then the per-wheel labels are not verified, though the totals are.
-- **Consequence:** the mission's measured lateral friction is now obtainable from the logs, but per-wheel results must wait for the wheel-order check.
+- **Wheel order (checked, 2026-11-28, two one-lap sessions):** in a turn the outer wheels carry the extra load. The yaw-rate sign convention is set in `scripts/gtr2_driving/telemetry.py` ("turning left makes it smaller"), so a positive yaw rate is a right turn. Over every sample above 15 m/s with lateral acceleration beyond 4 m/s² in the turn direction:
+  - Right turns (`ax_lat` below −4 m/s², yaw about +13°/s, n about 400 per session): front left minus front right +2,232 and +2,212 N; rear left minus rear right +1,907 and +1,959 N.
+  - Left turns (`ax_lat` above +4 m/s², yaw about −14°/s, n about 730 and 740): front left minus front right −2,366 and −2,298 N; rear −1,888 and −1,886 N.
+  
+  In both directions the outer wheels (left in a right turn, right in a left turn) carry the extra load, as they should. So the labels front left, front right, rear left, rear right are correct, and the earlier 3,450 N single-sample gap is a load-transfer effect in a turn, not a wrong order. Load transfer estimated at 1.16 g (mass about 1,100 kg, height about 0.4 m, track about 1.5 m) is about 2,900 N per axle, the same order as the observed 2,200 N, so the magnitude also fits.
+- **Consequence:** per-wheel lateral friction (force over load) is usable from these logs. It still needs a whole-log estimate, not one sample.
 
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
