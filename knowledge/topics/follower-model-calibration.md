@@ -52,3 +52,13 @@ Source: `signals_20261125_140358.csv`, read sample by sample from 341.0 to 345.2
 
 ## Turn-in demand against the front-tyre margin (2026-11-25)
 - Fact: at the first turn-in in the 2570 m bend the demand is the same in every log (steering 0.26 to 0.31, heading error 10 to 12 degrees, speed 30 to 38 m/s). The difference is the front grip in the next 0.6 s: 0.35 to 0.41 in sessions that spun or came close, about 0.75 in sessions that held.
+
+## The provoking setting: a test bed for the bend spin (2026-11-25 to 26, lines 211 to 256)
+- Fact: the "provoking setting" is braking share 1.0 in 2300 to 2800 m (heading 8 m ahead). It spins the 2570 m bend in three of four sessions (control 0 of 4 at share 0.85). Fisher one-sided p about 0.07. Used as the test bed for later bend fixes.
+- Tested on that bed, all not adopted:
+  - `--fgrip-steer 0.9` (directional): 3 of 8 treatment sessions with a bend spin, about 7% per bend lap against about 11% for the control (not significant).
+  - Heading 16 m ahead (`--st-head-ahead 16`): two bend spins in four sessions, plus an early stall at 640 m. Heading 8 m stays.
+  - Zone braking share 0.6 at 2300 to 2800 m: about 17% per bend lap (two spins in four sessions) and two early stalls at 640 m. Lower entry speed does not reduce the turn-in spin.
+- Paired run 2 through `gtr2-paired.py` (six sessions): arm A (provoking) 2 spins in 5 sessions with bend logs (34 bend laps); arm B (frozen plan from 181941) 0 in 4 (32 bend laps). Below the eight sessions per arm the decision needs.
+- Consequence recorded in the plan: the turn-in front-tyre margin is the mechanism, but a steering-side limit does not remove it reliably; the next lever is the turn-in demand itself, tested on the provoking setting with eight sessions per arm.
+- Status at the end of this plan file: "Not started in code" (the step 1 calibration remained open; the step 2 offline MPC prototype was not built).
