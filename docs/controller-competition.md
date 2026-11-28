@@ -1226,3 +1226,9 @@ Next instrument: add the driver's `chain` state (main or pit) to the branch tag,
 - Guard-on session, laps 0 to 5: 23.2, 22.1, 10.2, 22.6, 19.7, 20.4 degrees (median about 21). Two of six laps had a track-limit event.
 - Difference guard on minus off, about +14 degrees, in the predicted direction and above the 10-degree threshold.
 - **Rule status: not complete.** The pre-registered rule needs two replicate pairs (four sessions); one pair has been run. This is the first replicate, not a verdict. A second pair is needed before the heading observation can be treated as a guard effect.
+
+**Result of the matched guard replication, second pair (2026-11-28, guard off `signals_20261128_012901.csv`, guard on `signals_20261128_014158.csv`, one session each).**
+- Heading error at minimum speed, laps 0 to 5. Guard off: 17.0, 23.1, 9.9, 5.4, 9.3, 7.9 (median 8.6). Guard on: 23.2, 22.5, 21.7, 23.4, 10.2, 19.1 (median 22.1).
+- Difference, guard on minus off, about +13.5 degrees, same direction as the first pair (about +14).
+- **Rule status: met on the median criterion in both pairs.** Both pairs show at least 10 degrees, in the same direction. The per-lap spread overlaps in the first two laps of each session (out lap and one event lap), so the separation is clearest in the median, not in every lap.
+- Interpretation: the guard-on heading error at 1100 to 1200 m is replicated in two matched pairs. It shows a state difference, not yet a cause for lap time or track-limit events.
