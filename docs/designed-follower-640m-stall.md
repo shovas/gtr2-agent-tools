@@ -154,6 +154,12 @@ On Donington the yaw-rate-style controller beats the designed follower at grip 9
 - **A1 timeout explained, and a protocol deviation:** `gtr2-paired.py` sets the drive's own budget, `--total`, to `130 × laps + 200` seconds (590 s for three laps). The 1,500 s value I wrote in the pre-registration is only the outer timeout (`--timeout`). So the sessions had a 590 s drive budget, not the 1,500 s the pre-registration promised. A1 ran out of that budget (641 s including start-up), so it is a budget-limited session, not a stall and not a clean control. The three other sessions stopped moving before their budgets ran out (345 s, 366 s, 573 s). The pre-registered "at least 1,500 s" was not implemented; this run cannot test it as written. A rerun needs a change to `gtr2-paired.py`: it builds the drive string itself and hard-codes `--total` from the lap count, so `--drive-args` cannot override it.
 - **Reading:** lowering the planner limit to 11 m/s² does not prevent the 640 m stall, consistent with the earlier rejection of the grip-scaled steering cap. This does not show the planner is correct; it shows that changing the planner's lateral limit alone does not fix this stall.
 
+## Heading guard in the logs (2026-11-28, offline, three logs, scratch script removed)
+
+When the heading error exceeds the guard threshold (12°) above 15 m/s, the guard cuts the target in 38 to 63 % of samples, with a median cut of 0 to 5 % (ratio 0.95 to 1.00). The heading error one second later is lower in the median (−2.5, −5.0 and −8.9°).
+
+Reading: the guard acts often but gently on these logs, so it is not the main speed control at the stall. The fall in heading error may be the car settling on its own, not the guard's doing: these samples are not matched to a no-guard run, and a large heading error tends to shrink without intervention. This is consistent with the earlier guard replications (heading error higher with the guard on at 1150 m), but it does not explain them. Not established.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
