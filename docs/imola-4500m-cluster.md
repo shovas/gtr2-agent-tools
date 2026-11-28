@@ -111,6 +111,14 @@ Reading: the reference generalises across sessions on this section, and a car on
 - **Clean laps only (peak |lateral error| under 8 m), all six sessions:** arm A has one clean timed lap (121.1 s), because most of its laps peaked at 8 to 11 m off the line. Arm B has seven clean timed laps (117.4 to 119.0 s, median 118.4 s). Arm B is about 2.7 s faster on clean laps, and its laps stay nearer the line (peak about 6 m against about 10 m for arm A).
 - **Reading:** the plan's gain holds on clean laps, and it also keeps the car closer to the line. Arm A's laps were mostly outside the clean filter, so the arm A median (121.2 s) is partly an excursion median. The clean-lap comparison rests on one arm A lap, so the result is a direction, not a measured size. Not tested on Donington.
 
+### Two further pairs (2026-11-28, `paired_planff4.jsonl`)
+
+- **Sessions:** A1 (`signals_20261128_142702`), B2 (`_143545`), A3 (`_144441`), B4 (`_145327`). Three bend laps each; no spin, no stall, no infrastructure failure.
+- **All timed laps (laps 2 to 4 of each session):** arm A median 121.2 s (n = 6). Arm B median 118.0 s (n = 6). About 3.2 s faster.
+- **Clean timed laps (peak |lateral error| under 8 m):** arm A median 121.3 s (n = 3). Arm B median 117.7 s (n = 5). About 3.6 s faster on clean laps.
+- **Lateral behaviour:** arm A's laps peaked at 5.4 to 11.5 m off the line; arm B's at 5.9 to 9.2 m, most at 6 to 7 m. Arm B's peaks are lower in every session except one lap at 9.2 m.
+- **Combined with the earlier pairs:** arm B is faster in every pair (about 2.5 to 3.6 s on the median). Clean-lap counts are still small for arm A (four in total across the batches), so the size of the gain has a wide uncertainty; the direction has held in four pairs. Not yet tested on Donington.
+
 ## Not yet done
 
 - Lateral grip of the car was not measured; the 1.2 g figure needs an envelope check (`docs/analog-driving.md`, envelope tool).
