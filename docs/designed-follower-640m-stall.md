@@ -211,6 +211,16 @@ Reading (simulator only, not game):
 - **Grip dependence is weak at KL 0.001** (rms changes by 0.3 m from grip 9 to 12), against a strong dependence for the designed follower on Donington.
 - **Limits:** one lap per cell, no delay or noise changes, and the gains were chosen from this same grid, so this is a development result, not a validated one. Game validation is still needed.
 
+## Game test: yaw-rate follower on Imola (pre-registered, 2026-11-28)
+
+- **Question:** does the yaw-rate follower (`--follower yawrate`, gains KH 0.05, KL 0.001, the stable setting from the grid) complete laps on Imola where the designed follower with the Imola settings stalls at about 640 m?
+- **Arms:** A, designed with the Imola settings (`--follower designed --st-head-ahead 8 --dyn`). B, `--follower yawrate` with its default gains. Nothing else changes; the committed Imola preset is the lap check's default for both.
+- **Design:** two pairs, alternating arm order, three laps per session, runner defaults (the drive budget is 130 × laps + 200 s, 590 s for three laps).
+- **Measured:** stalls and stops, their positions (the 640 m point is x about 663 to 671, z about 437 to 448); completed laps and their times; peak lateral error per lap.
+- **Success:** arm B completes all four sessions' laps past 640 m with no stop there, and its clean-lap median is no slower than arm A's.
+- **Stop early:** arm B stops at the 640 m point in its first pair, which rejects it.
+- **Not inferred:** a pass shows only that the controller clears this point on this layout; it says nothing about Donington (the simulator's Donington result is not a game result), grip, or the stall mechanism. The grid's gains were chosen on the same simulator, so this is the first real test of them.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
