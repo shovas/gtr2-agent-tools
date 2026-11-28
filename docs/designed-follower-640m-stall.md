@@ -139,6 +139,24 @@ On Donington the yaw-rate-style controller beats the designed follower at grip 9
 - **Stop early:** if arm B stalls in the first pair, reject the lower limit.
 - **Not inferred:** a pass says the lower limit helps at 640 m only; it does not show the stall mechanism.
 
+## Planned versus achieved speed in the logs (2026-11-28, offline, four logs)
+
+Column meanings, checked in `scripts/gtr2-drive-lap.py`: `plan_speed` is the planner's target before the guards (`sig["tv"]`, line 1353); `target_v` is the target after the guards and the plan table (`sig["tvg"]`, line 1371). The throttle and brake use `target_v` (lines 1374 to 1375), so `target_v` is the real demand. `plan_speed` is not.
+
+| Log | Samples above 15 m/s | `target_v` / speed median | `target_v` more than 1.5× speed | `target_v` at 149 m/s or more |
+|---|---|---|---|---|
+| 2026-11-26 `201250` (stall) | 2975 | 2.02 | 58 % | 665 |
+| 2026-11-28 `104759` | 6597 | 1.72 | 54 % | 1435 |
+| 2026-11-28 `105425` | 1987 | 1.96 | 57 % | 290 |
+| 2026-11-28 `113908` | 9411 | 1.67 | 53 % | 1691 |
+
+In the stall log, 508 to 514 s: `target_v` runs 47 to 150 m/s while the car does 23 to 54 m/s, and the throttle is at 0.94 on average. The mean lateral estimate (speed × yaw rate) is small there, so this window is not a bend.
+
+Reading, with the limits stated:
+- Over half the samples carry a target about twice the speed. Much of this is probably the planner asking for acceleration on straights and exits, which is not infeasible. The earlier infeasibility finding (planned speed through 285 to 297 at 9 to 13 m/s²) comes from the offline planner profile, not from these logged targets, so it has not yet been shown in the game.
+- Whether the target is infeasible **in corners** needs the curvature at each logged sample. The logs do not carry it, so the check is not done. The next step is to join each sample to its waypoint curvature (by `x`, `z` or lap distance) and compare `target_v` with the speed the curvature allows, in corners only.
+- Nothing here shows the stall cause. It establishes the column semantics, which the earlier analysis got wrong (it used `plan_speed`).
+
 ## Attempt to measure the game's lateral ceiling from the logs (scratch, 2026-11-28): the 99th percentile of |speed × yaw rate| above 15 m/s over 479 signal logs has a median of 19.8 m/s² and a maximum of 50.3 m/s². That is above both planner settings and is not usable as a grip ceiling: the yaw-rate spikes known from `docs/telemetry-anomalies.md` dominate the tail. Removing yaw-rate jumps above 5° per sample leaves a median of 17.2 m/s² (maximum 41.1). So the spikes are not the whole story: |speed × yaw rate| is not the lateral acceleration when the car is sliding, because the true value is v × (yaw rate + sideslip rate), and the logs do not carry sideslip rate. The metric is not usable as a grip ceiling as it stands. Not established; the grip hypothesis above remains untested. Simulator only; nothing run in game.
 
 ## Result: pair 1 (2026-11-28, `paired_fgrip_steer.jsonl`)
