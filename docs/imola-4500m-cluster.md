@@ -83,6 +83,12 @@ Reading: the reference generalises across sessions on this section, and a car on
 - **Stop early:** if arm B stalls in the first pair, reject the plan.
 - **Not inferred:** the plan is built from the same car and setup. It is not a test of the 640 m stall mechanism, and a pass says nothing about other layouts. The validation of this plan on held-out sessions (the 4300–4700 m check above) is partial: only the 4300–4700 m section was checked.
 
+### Attempt 1 (2026-11-28, `paired_planff.jsonl`): infrastructure failure, not counted
+
+- Arm A sessions A1 (557 s) and A3 (540 s) completed three bend laps each, no spin, no stall.
+- Both arm B sessions (B2, B4) failed before the driver started: `--plan-file` was given a relative path, and the driver resolved it from another working folder (`FileNotFoundError`). Under the runner's rules these are infrastructure failures and do not count.
+- Rerun with the plan file's absolute path, same design, as attempt 2 (`paired_planff2.jsonl`). The attempt-1 arm A sessions are kept as records but are not part of the attempt-2 comparison.
+
 ## Not yet done
 
 - Lateral grip of the car was not measured; the 1.2 g figure needs an envelope check (`docs/analog-driving.md`, envelope tool).
