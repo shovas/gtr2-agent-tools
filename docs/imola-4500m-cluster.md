@@ -89,6 +89,14 @@ Reading: the reference generalises across sessions on this section, and a car on
 - Both arm B sessions (B2, B4) failed before the driver started: `--plan-file` was given a relative path, and the driver resolved it from another working folder (`FileNotFoundError`). Under the runner's rules these are infrastructure failures and do not count.
 - Rerun with the plan file's absolute path, same design, as attempt 2 (`paired_planff2.jsonl`). The attempt-1 arm A sessions are kept as records but are not part of the attempt-2 comparison.
 
+### Attempt 2 result (2026-11-28, `paired_planff2.jsonl`)
+
+- **Sessions:** A1 (`signals_20261128_133143`), B2 (`_134027`), A3 (`_134925`), B4 (`_135810`). Three bend laps each; no spin, no stall, no infrastructure failure.
+- **Stop rule:** not triggered (no stall in arm B's first pair).
+- **Lap times (laps 2 to 4, start to start, from the lap counter):** arm A 121.5, 122.4, 120.3 s (A1) and 120.2, 122.4, 121.8 s (A3), mean 121.4 s. Arm B 119.0, 117.9, 118.3 s (B2) and 117.4, 119.0, 118.0 s (B4), mean 118.3 s. Arm B is about 3.1 s faster on the mean, and faster in both pairs.
+- **Success rule:** met on the pre-registered measure (no more stalls than A, and at least 1 s faster on median lap time).
+- **Caveats:** two pairs only (n = 2 per arm, six timed laps each). Track-limit events per lap were listed as a measure but were not extracted, so the cleanliness of B's laps is not yet checked. The plan was built from the training days and tested on this car, so the test is not held out from the same setup. The gain is not yet replicated. Before this is adopted: count track-limit events, check the 4500 m cluster section speed, and repeat on a further pair.
+
 ## Not yet done
 
 - Lateral grip of the car was not measured; the 1.2 g figure needs an envelope check (`docs/analog-driving.md`, envelope tool).
