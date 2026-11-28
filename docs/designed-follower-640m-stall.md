@@ -335,6 +335,14 @@ Reading (the ordering is what matters, from one lap):
 - **Stop early:** arm B stops in the zone in its first pair, which rejects the hold.
 - **Not inferred:** a pass shows only that the hold avoids this stall on this layout. The hold is a precursor-based guess (the throttle comes back on while the car is rotated), not a confirmed cause, and it can cost speed on the exit of a bend the car would otherwise take.
 
+### Result: throttle hold (`paired_throttlehold.jsonl`, 2026-11-28)
+
+- **Arm A (designed control):** A1 stopped at 389 s, at x 673, z 435 (in the zone). A3 stopped at 378 s, at x 670, z 438 (in the zone); the game was then left open on the exit menu (`CONFIRM_EXIT`), so the session's cleanup did not finish. The stop itself is a zone stall.
+- **Arm B (throttle hold):** B2 stopped at 194 s, at x 669, z 439 (in the zone, in its first pair). B4 stopped at 523 s, at x 668, z 440 (in the zone).
+- **Stop rule:** arm B stopped in the zone in its first pair, so the throttle hold is rejected as pre-registered.
+- **Reading:** all four sessions stopped in the same zone, at the same place. The hold did not clear it, and it did not change where the car stops. Holding the throttle is not the fix. The earliest precursor (lateral error during braking, then rotation) was not removed by withholding power at the rotated stage, so the failure is earlier in the sequence or does not depend on throttle alone. Not established.
+- **Side note:** A3 left the game on an exit menu after its stall, which the runner reports as "the game is left open: stopping". That is a runner cleanup issue, separate from the controller result. It should be looked at before the next batch.
+
 ## Corner feasibility of the logged targets (2026-11-28, offline, scratch script removed)
 
 Each logged sample within 15 m of the Imola racing line (matched by nearest waypoint) and above 15 m/s was joined to the local curvature from the waypoint headings (±3 waypoints). Only corners with curvature above 0.02 1/m (radius under 50 m) were counted. The limit at grip g is sqrt(g / curvature). The question: is the logged `target_v` above the limit at that point?
