@@ -543,3 +543,14 @@ Confidence: established from the two logs (the sequence, the target values, the 
 - **Stop rule:** arm B stopped in the zone in its first pair, so the zone share is rejected. The arm B records are also worse than arm A's: both stopped before the lap finished, and both earlier.
 - **Reading:** braking earlier inside the zone does not keep the front tyres in grip. Every session, both arms, ends at the same point (x 663 to 668, z 439 to 444). The brake is not the limiting factor on this stall; the entry speed and the grip collapse are. This also weakens the earlier "braking window" explanation (step 2 above): earlier braking alone does not prevent the stall.
 - **Not established:** whether the low-speed wobble before the zone (step 1) is the trigger. That is the next thing to test, not the braking.
+
+## Pre-registered: yaw-rate damping of the designed law against the low-speed wobble (2026-11-28)
+
+- **Question:** does damping the designed law's yaw rate (`--st-yaw-damp 90`, the pursuit's damping value) remove the low-speed wobble at x −11 to 7, z −10 to 3, and so keep the car out of the stall at x 620 to 668?
+- **Why this lever:** `--st-yaw-damp` is the designed law's own yaw-rate term (degrees per second per unit of steering, 0 = off). It has been tested offline only. The full yaw-rate follower (`--follower yawrate`, a different law) was rejected in the game, but that test did not change the designed law's own damping term.
+- **Arms:** A, designed with the Imola settings (control, same as the zone test). B, the same plus `--st-yaw-damp 90`. Nothing else changes.
+- **Design:** two pairs, alternating arm order, six laps per session, runner defaults.
+- **Measured:** the bend-entry wobble (peak |yaw rate| and steering reversals at x −11 to 7, z −10 to 3); whether each session passes x 600 to 680, z 395 to 460 without a stop; the minimum front grip between x 600 and 660; time at full lock; lap completion.
+- **Success:** arm B passes the zone in all four sessions and its wobble peak is lower than arm A's in every session.
+- **Stop early:** arm B stops in the zone in its first pair, which rejects the damping.
+- **Not inferred:** a pass shows only that damping the wobble avoids this stall on this layout. It says nothing about lap time, and the wobble may be a symptom and not the trigger.
