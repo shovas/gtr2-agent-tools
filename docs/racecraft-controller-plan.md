@@ -192,3 +192,20 @@ Same approach window for both (x 420 to 600, z 240 to 380, 40 to 70 m/s):
 4. Shifts run only through first gear: the reverse recovery may still use neutral and reverse, as before.
 
 **Not yet applied:** the trail-circle batch is running and reads `scripts/gtr2-drive-lap.py` at the start of each session. Editing the driver now would change the later sessions of that batch. The change waits until the batch has finished and its result is recorded.
+
+### Correction and on-track gear hunting (2026-11-28, user report: hunting after recovering onto the track)
+
+**Correction to the section above:** `--trap-escape` is on by default under `--fast`. The fast settings (`scripts/gtr2-drive-lap.py` around line 431) switch on `gear_opt`, `trap_escape` and `lat_guard`, and `gtr2-lap-check.py` drives with `--fast`. So the trap hold is active on the runs in this log. The off-road problem is therefore not a missing trap hold; it is the shift logic, as below.
+
+**Established (the Imola runs in this log, `--fast` with the track parameters):**
+- The shift logic has two choosers. The gear-optimisation block (`gear_opt`) runs only when the car is on the road chain, not braking hard, and not in an acceleration above 8 m/s². The fallback block (rpm thresholds, `shift_rpm` and `down_rpm`) runs whenever the gear-optimisation block does not, including on the road while braking, and during recovery. The two use different rules, so they can disagree.
+- The gear-optimisation scale is 1.04 when the throttle is above 0.5 and 1.0 below it. So the same speed and rpm give a different gear choice as the throttle flickers. The hysteresis is 1.04 up and 1.15 down, which is narrow for a car whose throttle moves in that range.
+- The shift cooldown is 0.35 s. That is the shortest interval between shifts, so a choice that flips every half second gets through.
+- Evidence: session `shifts_20261128_225245` (the newest one, 68 s) shows up and down shifts alternating every 0.35 to 0.7 s, for example up at 29.74 s, down at 30.85 s, up at 31.57 s, down at 32.03 s, up at 33.52 s. Across the batch, 355 of 908 shifts in `shifts_20261128_214728` are direction flips within 2 s. The signal log for that session has no rows in the 29 to 33 s window, so the throttle and rpm behind the flips are not yet checked.
+
+**Planned fix (after the trail-circle batch has finished, because the driver is read at the start of each session):**
+1. One chooser per state: when `gear_opt` is on, the fallback block does not shift on the road.
+2. Remove the throttle-dependent scale (the 1.04 or 1.0 switch) so the gear choice depends only on speed and rpm, and widen the hysteresis so an upshift and a downshift cannot both win inside one band.
+3. A minimum hold between shifts of about 1.5 s on the road, so the choice can settle.
+4. Off the road (as in the section above): first gear, held, with the throttle set from the rpm at about 65 percent of the limit.
+5. Verify on the logs first: count the flips within 2 s before and after the change, on the same layout, with a paired run.
