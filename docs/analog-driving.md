@@ -1093,3 +1093,7 @@ The trap test's stopping phase commands throttle 0 and brake 0.4 in 1st gear wit
 ### The assist let the clutch out too early (trace with `--sig-low`, 29 Nov)
 
 At 56.04 s the assist works (throttle 0.6, revs 1330 -> 1764) but it ended when the revs passed 1.25 x `--stall-rpm`, the clutch came out over 0.6 s while the harness was still braking to a stop with the throttle at 0 (brake 0.4), and the revs fell 1362 -> 722 -> 121 -> 0 in 0.35 s. A driver stopping keeps the clutch in until the car has stopped: the assist now holds until the revs are back and the car is no longer braking while moving (max 6 s).
+
+### Second trace: the assist now keeps the revs up, then stalls on the release (29 Nov)
+
+With the hold until the car stopped: clutch in at 55.7 s, revs 1333 -> 2341 -> 3533 with throttle 0.6; at 56.3 s the car reaches 0.1 m/s, the assist ends, the clutch comes out over 0.6 s while the harness still holds brake 0.4 in 1st: revs 3533 -> 273 -> 0 in 0.45 s. Letting the clutch out on a braked, stationary car in 1st stalls it. The hold is now tied to the brake (clutch stays in while the brake command is above 0.1).
