@@ -643,3 +643,8 @@ Throttle hold 15 degrees (`designed-hold-nomem`): 1 of 4 finished, as many as `d
 In one session the first pass reached x 598 at 37 m/s against a plan of 30 (7 above) with the pedal at 0.64; the second arrived at 44.7 m/s against 32 (13 above), the pedal began 25 m later and was cut to 0 at x 584 to 598 (trail limiter, heading error 16 degrees).
 Ablation of the lap-to-lap adaptations (2 rounds of 3 laps): designed-nomem 1 of 2 finished; `--live-off brake_adapt` 0 of 2, `--live-off brake_margin` 0 of 2, `--live-off grip_map` 0 of 2. None of the three is the cause; switching them off made the sessions end earlier (x -769 at 77 s; x 622 at 159 s, a first pass).
 Next suspect: the session push factor (`--meta-*`), which rises by 0.02 to 0.04 after each clean lap and scales the planned corner speeds, and the iterative line learning (`--ilc 0.5`). Models `designed-nopush-nomem` (`--meta-max 1.0`) and `designed-noilc-nomem` (`--ilc 0`).
+
+## Push factor and line learning (29 Nov, `paired_push.jsonl`, `--no-memory`, 3 rounds of 3 laps)
+
+designed-nomem 2 of 3 finished; `--meta-max 1.0` (push fixed) 2 of 3; `--ilc 0` 2 of 3. No separation at this sample size. All no-memory results so far for `designed-nomem`: **7 of 21 sessions finished (33 percent)**; the variants that brake harder or switch learning off scored 0 of 4, 0 of 4, 0 of 6 (floor, notrail, the three adaptations), and the frozen driver 0 of 4.
+The two new variants sit at 2 of 3 each, which is inside the noise of a 33 percent baseline; the next run combines them (`designed-calm-nomem`: push fixed and no line learning), the configuration a reliability gate wants anyway because nothing changes from lap to lap.

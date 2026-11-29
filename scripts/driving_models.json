@@ -99,6 +99,11 @@
       "extends": "designed-nomem",
       "options": "--ilc 0",
       "note": "Iterative line learning off: the aim points are not moved by the sideways error of the lap before."
+    },
+    "designed-calm-nomem": {
+      "extends": "designed-nomem",
+      "options": "--meta-max 1.0 --ilc 0",
+      "note": "Fixed push factor and no line learning: the reliability-gate configuration, nothing changes from lap to lap."
     }
   }
 }
