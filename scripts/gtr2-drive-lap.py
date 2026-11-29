@@ -417,6 +417,12 @@ def main():
         ap.parse_known_args(entry["args"].split(), namespace=args)
         args.aiw = keep
         print("tuned settings for %s: %s" % (Path(args.aiw).stem.lower(), entry["args"]), flush=True)
+    if extra or args.tuned:      # the command line wins over the per-track and tuned settings: it is parsed again last, so an explicit flag is not replaced by a stored value (docs/racecraft-controller-plan.md)
+        ap._option_string_actions["--aiw"].required = False
+        keep = args.aiw
+        ap.parse_known_args(sys.argv[1:], namespace=args)
+        args.aiw = keep
+        print("command line applied last: trail_circle=%s" % args.trail_circle, flush=True)
     if args.fast and not args.fixed:      # the default: live, dynamic, feedback driven; the numbers below are only the starting priors the maps adapt from
         if args.kerb_vert_share == 0.5:
             args.kerb_vert_share = 0.35

@@ -164,3 +164,10 @@ Same approach window for both (x 420 to 600, z 240 to 380, 40 to 70 m/s):
 - **Prediction (could fail):** B's approach pedal rises above 0.85 on median and its turn-in speed falls below 40 m/s.
 - **Stop rule:** if B spins or leaves the road before the bend in its first pair, reject the limiter change and fix the yaw on the approach instead (the steering side, which is the follower's job).
 - **Not inferred:** the limiter is a physical limit, not a bug. Removing it trades stopping for stability, so the result only shows whether the approach yaw is what limits the braking.
+
+### Driver fix: the command line now wins over the track and tuned settings (2026-11-28)
+
+- `scripts/gtr2-drive-lap.py` re-applies the command-line options after the track-parameter and tuned-parameter blocks, so an explicit flag is no longer replaced by a stored value. Verified: `--trail-circle 0` with the Imola track parameters prints `command line applied last: trail_circle=0.0` (the stored value was 18), in a `--dry-run` that presses no keys.
+- Behaviour change: a run that passes a flag also set in `track_params.json` now gets the command-line value. The Imola runs in this log (`--follower designed --st-head-ahead 8 --dyn`, `--sig-log`, `--session-laps`) set no conflicting value, so their settings are unchanged.
+- Not yet done: `CHANGES.md` regeneration and the `FEATURES.md` entry, which the changelog policy requires for a tool behaviour change.
+- The pre-registered trail-circle test (above) can now run: arm B `--trail-circle 0`.
