@@ -144,6 +144,11 @@
       "extends": "designed-nomem",
       "options": "--device wheel --offroad-slip --offslip-clutch",
       "note": "As designed-offslipc-nomem on the wheel device: the clutch is an analog pedal on the vJoy RY axis (Clutch In bound in the wheel profile). Untested together with the paired runner."
+    },
+    "designed-lr-nomem": {
+      "extends": "designed-nomem",
+      "options": "--gm-limit 0.16 --gm-down 0.06 --corner-lift-rate 1.0",
+      "note": "Both off-track changes together: the grip map learns from off-tracks and slides (2.2 off-tracks per session against 3.5) and the corner lift triggers on the rate of front grip loss (excursions shallower: mean 5.1 m against 6.5 m)."
     }
   }
 }
