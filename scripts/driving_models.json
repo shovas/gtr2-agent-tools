@@ -19,6 +19,11 @@
       "extends": "designed",
       "options": "--no-corner-lift",
       "note": "The designed follower without the corner throttle lift: the control for the corner-lift test."
+    },
+    "designed-notrail": {
+      "extends": "designed",
+      "options": "--trail-circle 0",
+      "note": "The designed follower with the trail-braking limiter off: tests whether the approach yaw cutting the brake pedal (docs/racecraft-controller-plan.md, Step C) is what lets the car arrive at the 640 m bend too fast."
     }
   }
 }
