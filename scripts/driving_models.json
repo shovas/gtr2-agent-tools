@@ -114,6 +114,11 @@
       "extends": "designed-nomem",
       "options": "--decel 10.5",
       "note": "As decel9 with 10.5 m/s^2."
+    },
+    "designed-noachieved-nomem": {
+      "extends": "designed-nomem",
+      "options": "--no-brake-achieved",
+      "note": "Control for --brake-achieved (the braking map learns the deceleration the car delivered, not only the pedal): the previous braking-map behaviour."
     }
   }
 }

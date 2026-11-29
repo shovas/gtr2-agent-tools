@@ -166,6 +166,8 @@ def main():
     ap.add_argument("--ilc-max", type=float, default=1.5, help="--ilc: the largest aim point shift learned, metres")
     ap.add_argument("--restart-engine", action="store_true", help="--recover: start a stalled engine again with the Starter key (Ignition first on every second try); the lap runner binds both keys (T and Y)")
     ap.add_argument("--anti-stall", action="store_true", help="wheel device: clutch in when the revs fall under --stall-rpm below 20 m/s (a spin with no clutch aid stalls the engine and nothing restarts it)")
+    ap.add_argument("--brake-achieved", action=argparse.BooleanOptionalAction, default=True, help="braking map: a stop that leaves the car more than --brake-short m/s over the planned speed lowers the planned braking of its speed bands to what the car delivered in that stop, and a stop whose pedal a limiter held back never raises it (the old probe read 'pedal never near full' as 'planned too early' even when the limiter, not the planner, kept it low)")
+    ap.add_argument("--brake-short", type=float, default=3.0, help="--brake-achieved: m/s over the planned speed at which a stop counts as not having delivered the planned braking")
     ap.add_argument("--stall-rpm", type=float, default=1300.0)
     ap.add_argument("--spin-gm", type=float, default=0.0, help="--anti-stall with --grip-map: after a spin, the planner's grip factor of the 140 m before it goes down by this fraction (0.04 = 4 percent) for the rest of the session")
     ap.add_argument("--brake-circle", type=float, default=0.0, help="--live: the brake pedal is limited to sqrt(1 - (lateral acceleration used / lateral limit)^2) of --brake-max, the lateral limit being this factor (0.8 to 1.2) times the live grip model; 0 = off")
@@ -834,7 +836,8 @@ def main():
         bcap = {"cap": 1.0}
         padec = {}
         bslip = {}
-        bev = {"on": False, "peak": 0.0, "lock": False, "bands": set()}
+        lim_cut = {"t": -99.0}
+        bev = {"on": False, "peak": 0.0, "lock": False, "bands": set(), "cut": False, "dsum": {}, "short": 0.0}
         learned = []        # (from lap distance, to lap distance, factor)
         meta = {"push": args.meta_start, "step": args.meta_step, "best": None, "best_push": args.meta_start, "t": None, "imp": 0, "lim": 0, "kerb": 0, "laps": []}
         mem_file = Path(__file__).resolve().parent / "gtr2_driving" / "learned" / ("%s_%s.json" % (Path(args.aiw).stem.lower(), (args.car_key or "car").replace("/", "_").lower()))
@@ -1485,6 +1488,8 @@ def main():
             if args.trail_circle > 0.0 and chain is track.main and speed > max(12.0, args.trail_min_speed) and shared["brake"] > 0.0:
                 frac_ = min(1.0, abs(math.radians(yawrate)) * speed / args.trail_circle)
                 shared["brake"] *= max(args.trail_floor, math.sqrt(max(0.0, 1.0 - frac_ * frac_)))
+                if frac_ > 0.3:
+                    lim_cut["t"] = now
             if args.throttle_circle > 0.0 and chain is track.main and speed > 12.0 and shared["duty"] > 0.0:
                 ay_ = speed * abs(math.radians(yawrate))
                 shared["duty"] *= math.sqrt(max(0.0, 1.0 - (ay_ / args.throttle_circle) ** 2))
@@ -1540,14 +1545,25 @@ def main():
                         hb_[1] += -tel["accel"][2]
                         bev["lock"] = bev["lock"] or sf > 2.5 * args.brake_slip      # a front wheel well past the slip the brake holds (the rear axle runs slow in every stop, so only the front counts)
                         bev["bands"].add(int(min(speed, 79.0) // 10))
+                        if args.brake_achieved and speed > 12.0:      # what the car delivered while the pedal was on, per speed band, and how far over the planned speed it still was
+                            ds_ = bev["dsum"].setdefault(int(min(speed, 79.0) // 10), [0, 0.0])
+                            ds_[0] += 1
+                            ds_[1] += max(0.0, -tel["accel"][2])
+                            bev["short"] = max(bev["short"], speed - target_v)
+                        bev["cut"] = bev["cut"] or (args.brake_achieved and now - lim_cut["t"] < 0.3)      # a limiter (trail circle, brake circle) held the pedal back during this stop
                     elif bev["on"] and shared["brake"] < 0.02:
-                        if bev["lock"]:
+                        if args.brake_achieved and bev["short"] > args.brake_short:      # the stop left the car over the planned speed: the braking the plan counted on was not delivered, so plan with what was measured in this stop, whatever held the pedal back
+                            for bb, (n_, s_) in bev["dsum"].items():
+                                if n_ >= 6:
+                                    padec[bb] = max(8.0, min(padec.get(bb, args.decel), 0.5 * padec.get(bb, args.decel) + 0.5 * s_ / n_))
+                            print("t=%5.1f braking left the car %.1f m/s over the plan: planned decel by band %s" % (now - t0, bev["short"], {bb_: round(v_, 1) for bb_, v_ in sorted(padec.items())}), flush=True)
+                        elif bev["lock"]:
                             for bb in bev["bands"]:
                                 padec[bb] = max(8.0, padec.get(bb, args.decel) * 0.95)
-                        elif bev["peak"] < 0.9 and len(bev["bands"]) >= 2:
+                        elif bev["peak"] < 0.9 and len(bev["bands"]) >= 2 and not bev["cut"]:
                             for bb in bev["bands"]:
                                 padec[bb] = min(22.0, padec.get(bb, args.decel) * 1.08)
-                        bev.update(on=False, peak=0.0, lock=False, bands=set())
+                        bev.update(on=False, peak=0.0, lock=False, bands=set(), cut=False, dsum={}, short=0.0)
             if any(any(k_ in sf_ for k_ in KERB_STR) for sf_ in tel["surfaces"]):
                 kerb_until = now + args.kerb_hold
             if args.limit_guard and chain is track.main and speed > 8.0:
@@ -1755,6 +1771,8 @@ def main():
                 lim_c = args.brake_circle * live["a_lat"] * (1.0 + live["kk"] * speed * speed)
                 used_c = min(1.0, abs(math.radians(yawrate) * speed) / max(lim_c, 1.0))
                 shared["brake"] = min(shared["brake"], args.brake_max * math.sqrt(max(0.0, 1.0 - used_c * used_c)))
+                if used_c > 0.3:
+                    lim_cut["t"] = now
             if args.slide_release > 0.0 and chain is track.main and shared["brake"] > 0.2 and mv["slide"] > args.slide_release:      # --slide-release: a slide past the limit releases the brake (the turn-in test, docs/controller-competition.md)
                 shared["brake"] = 0.0
             if args.no_overlap > 0.0 and chain is track.main and rec["phase"] is None and shared["brake"] > args.no_overlap:      # brake and throttle together (the throttle follows the speed error against the current target, the brake the corner ahead): the engine fights the brakes and the front tyres lose grip; with the brake on, the throttle is off
