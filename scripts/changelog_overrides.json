@@ -1806,5 +1806,191 @@
    "skip",
    ""
   ]
+ ],
+ "4c103d3": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "00e587d": [
+  [
+   "improve",
+   "Test batches name the driving models by codename (pursuit, designed, ...) from one list, instead of A and B"
+  ]
+ ],
+ "641b2cf": [
+  [
+   "improve",
+   "A frozen copy of the driver as it was when the pursuit follower was known-good, so later driver changes cannot alter what other models are compared against"
+  ]
+ ],
+ "1bb4a20": [
+  [
+   "improve",
+   "Fast corners: a short throttle lift when the wheels lose grip under power at speed (--no-corner-lift turns it off)"
+  ]
+ ],
+ "83a7176": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "0a768c2": [
+  [
+   "fix",
+   "Gear changes at the rev limiter work in fast corners again, and a downshift under braking is skipped in a hard turn"
+  ]
+ ],
+ "4ec97df": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "c5a9b91": [
+  [
+   "fix",
+   "After leaving the pits the car now changes up through the gears at once, instead of staying in first until it merges"
+  ]
+ ],
+ "f43357a": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "832f7f0": [
+  [
+   "fix",
+   "The car downshifts again while braking into a corner, limited so it cannot over-rev"
+  ]
+ ],
+ "afa1512": [
+  [
+   "fix",
+   "Off the road (sand, gravel) the car holds first gear and a steady engine speed up to 15 m/s, instead of switching up and losing its launch"
+  ]
+ ],
+ "a6c5b31": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "8a8bf9f": [
+  [
+   "fix",
+   "The driver no longer flip-flops between gears on the road: one gear chooser, a steadier choice and a longer hold between shifts"
+  ]
+ ],
+ "b740638": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "0fd1dad": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "7f81a0f": [
+  [
+   "fix",
+   "Options given on the command line now override the per-track settings instead of being silently replaced"
+  ]
+ ],
+ "66b9926": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "a9eceb9": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "c2a2511": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "a9ef738": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "ecc2016": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "e75b8a2": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "a71f8b5": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "50b5399": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "af2db24": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "7509bf4": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "3951629": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "15d915b": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "4f564e4": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "383e66d": [
+  [
+   "skip",
+   ""
+  ]
+ ],
+ "12497b9": [
+  [
+   "skip",
+   ""
+  ]
  ]
 }

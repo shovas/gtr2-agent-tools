@@ -7,6 +7,7 @@ What the tools offer, most interesting first. Technical detail is in [CAPABILITI
 - **Automatic laps with a virtual wheel** (needs vJoy): the car drives a full lap from the pits on the track's racing line, with human-like steering and pedal inputs, and reports lap time, track-limit and contact checks. Imola with the Maserati MC12 is tuned (best confirmed clean lap 1:52.66 from an earlier build; the committed setup's best clean lap in a 10-lap session is 1:59.9, and typical clean laps are about 2:00; the real-life target of about 1:50.8 is **not yet met**); every other layout is driven with defaults (all 34 layouts tested clean with the Maserati; other cars untested).
 - **Honest driving conditions:** the driver runs in Simulation mode with every driving aid off, corner and pit-spot markers hidden, and never reads on-screen hints.
 - **Self-improving driver** (experimental): it learns grip and corner speeds as it drives, recovers from spins and a stuck car, and tools measure the car's real braking, cornering and acceleration limits.
+- **Gear and throttle handling** (experimental): one gear chooser on the road with a steady hold between shifts, first gear held off the road in sand and gravel, upshifts at the rev limiter in fast corners, rev-limited downshifts under braking, and a short throttle lift when the wheels lose grip under power at speed.
 
 ## Use the game without touching it
 
@@ -26,3 +27,4 @@ What the tools offer, most interesting first. Technical detail is in [CAPABILITI
 - **Lap and session reports** (driving signals, sections, grip, vehicle envelope) for tuning.
 - **Publishing check** that scans the repository for private data before anything is pushed.
 - **Excursion report** for paired test batches (experimental): shows, per session, whether the car left the road and where, so a stall is never counted without its excursion record.
+- **Named driving models and a frozen pursuit reference** (experimental): test batches compare models by codename (`pursuit`, `designed`, ...) from one list, and the known-good pursuit driver is kept as a verified frozen copy, so work on one model cannot change what another is compared against.
