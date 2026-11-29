@@ -604,3 +604,10 @@ Six models, two rounds, three laps each: designed on the frozen driver, on the l
 on the frozen driver" was probably carried by the learned state of this machine, not by the frozen code. The designed follower has no reliable lap on Imola
 without learned maps, and the 640 m turn-in is the cause. The regression question is closed; the work is the 640 m stall itself (approach speed, front-grip
 limit at turn-in) and the stalled-engine state that follows it.
+
+## Engine restart in live mode (29 Nov, `paired_restart.jsonl`)
+
+`--restart-engine` is now part of the live systems. In one of four sessions the restart ran (starter at t=399 s, rpm 173; ignition then starter at 403 s; starter at 407 s)
+after the car had been reversed out of a spin at x -512, z -404 on lap 2 (22 m off the line, heading error 125 degrees); the session ended at 407 s, so whether the engine
+came back is **not verified**. Results of the four sessions (designed and frozen, no learned maps): none finished; two stopped in the 640 m zone, one timed out, one
+completed lap 1 (2:15.1) and stopped on lap 2 at x -512, z -404, a third failure spot besides 640 m and x -1000.
