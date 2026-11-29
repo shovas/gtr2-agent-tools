@@ -1493,7 +1493,10 @@ def main():
                 shared["duty"], shared["brake"] = 0.0, 0.4      # trap test: let the trap stop the car
             elif args.trap_escape and chain is track.main and off4 and speed < args.off_gear_max and tel["gear"] >= 1:
                 lim_ = gearcar["limit"] if gearcar else 7500.0
-                shared["duty"] = max(0.15, min(1.0, 0.5 + 3.0 * (args.trap_rpm - tel["rpm"] / lim_)))      # steady engine speed, not a flat throttle: the wheels dig in when the throttle is high and stall when it is low
+                duty_t = max(0.15, min(1.0, 0.5 + 3.0 * (args.trap_rpm - tel["rpm"] / lim_)))      # steady engine speed
+                if min(wl[2]["grip"], wl[3]["grip"]) >= 0.8:      # traction is back on the rear: do not lift to hold the revs (the lift lost the launch, the car lost its momentum); the revs are then held by the speed in the gear
+                    duty_t = max(duty_t, 0.6)
+                shared["duty"] = duty_t      # steady engine speed, not a flat throttle: the wheels dig in when the throttle is high and stall when it is low
                 shared["brake"] = 0.0
             if args.brake_rise > 0.0 and chain is track.main:
                 dt_r = max(0.001, min(0.2, now - brs["t"]))
