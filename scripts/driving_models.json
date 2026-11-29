@@ -119,6 +119,11 @@
       "extends": "designed-nomem",
       "options": "--no-brake-achieved",
       "note": "Control for --brake-achieved (the braking map learns the deceleration the car delivered, not only the pedal): the previous braking-map behaviour."
+    },
+    "designed-learn-nomem": {
+      "extends": "designed-nomem",
+      "options": "--gm-limit 0.16 --gm-down 0.06",
+      "note": "The live grip map responds to an off-track (loses 16 percent on the six bins before it) and to every slide (6 percent): at x -883, z 188 the car leaves the road at the same speed (44 to 45 m/s, plan 46 to 47) on every lap because --gm-limit defaults to 0 (docs/analog-driving.md, 20 Nov: it cost lap time under the pursuit follower). Reliability first: diagnostic of whether learning from the car's own events lowers the off-tracks."
     }
   }
 }
