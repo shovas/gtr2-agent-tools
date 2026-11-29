@@ -206,6 +206,7 @@ def main():
     ap.add_argument("--offslip-clutch-max", type=float, default=0.7, help="--offslip-clutch: deepest slip (1 = pedal fully in)")
     ap.add_argument("--offslip-start", type=float, default=0.7, help="--offroad-slip: the throttle the governor starts from when it takes over")
     ap.add_argument("--offslip-rpm-min", type=float, default=0.3, help="--offroad-slip: engine stall guard, share of the rev limit: below it the throttle goes to at least 0.9 and the clutch comes out, whatever the spin says")
+    ap.add_argument("--offslip-rpm-hold", type=float, default=0.45, help="--offslip-clutch: share of the rev limit the clutch slip tries to keep the engine at or above (an engine dragged below it by the load slips the clutch more and keeps the throttle up; found in the Monza trap traces: 1st gear in sand at 3 m/s with a hard clutch drop bogs from 7000 rpm to a stall in 2 s)")
     ap.add_argument("--offslip-ref", type=float, default=3.0, help="--offroad-slip: car speed floor for the slip ratio, m/s")
     ap.add_argument("--trap-rpm", type=float, default=0.8, help="--trap-escape: engine speed to hold, share of the rev limit")
     ap.add_argument("--off-gear-max", type=float, default=15.0, help="all four tyres off the road: hold 1st gear (no up or down shifts) and hold the engine speed (--trap-escape) below this road speed, m/s; above it the gear optimiser takes over (was 8, which let 2nd lose the launch on gravel and sand)")
@@ -1570,12 +1571,16 @@ def main():
                 offs["t"] = now
                 lim_o = gearcar["limit"] if gearcar else 7500.0
                 low_revs_o = tel["rpm"] / lim_o < args.offslip_rpm_min      # the engine is about to stall (a car crawling in 1st with little spin): the spin signal cannot see this
-                over_o = (spin_o > args.offslip_target or mv["slide"] > args.offslip_slide) and not low_revs_o
+                rpm_sh_o = tel["rpm"] / lim_o
+                deficit_o = max(0.0, (args.offslip_rpm_hold - rpm_sh_o) / 0.1) if args.offslip_clutch else 0.0      # engine bogging under the load of the sand: 0 at the held share of the rev limit, 1 per 10 percent below it
+                over_o = (spin_o > args.offslip_target or mv["slide"] > args.offslip_slide) and not (low_revs_o and not args.offslip_clutch)
                 excess_o = max(0.0, spin_o - args.offslip_target) + (1.0 if mv["slide"] > args.offslip_slide else 0.0)
                 if args.offslip_clutch:      # the clutch meters the torque, so the engine keeps its revs (a throttle cut alone drops the revs, the tyres grip up and the momentum goes): slip the clutch first, cut the throttle only when the clutch is already well in
-                    if over_o:
-                        offs["c"] = min(args.offslip_clutch_max, offs["c"] + args.offslip_clutch_rate * dt_o * (1.0 + excess_o))
-                        if offs["c"] >= 0.8 * args.offslip_clutch_max:
+                    if over_o or deficit_o > 0.0:      # too much spin, or the engine is dragged down: slip the clutch more (it unloads the engine and the tyres); the throttle stays up for a bogging engine
+                        offs["c"] = min(args.offslip_clutch_max, offs["c"] + args.offslip_clutch_rate * dt_o * (1.0 + excess_o + deficit_o))
+                        if deficit_o > 0.0:
+                            offs["d"] = max(offs["d"], 0.9)
+                        elif offs["c"] >= 0.8 * args.offslip_clutch_max:
                             offs["d"] -= args.offslip_down * dt_o * (1.0 + excess_o)
                     else:
                         if offs["c"] > 0.0:
@@ -1589,7 +1594,8 @@ def main():
                     offs["d"] += args.offslip_up * dt_o * (1.0 + 3.0 * max(0.0, 1.0 - max(spin_o, 0.0) / max(args.offslip_target, 1e-6)))      # no spin at all: open fast
                 if low_revs_o:
                     offs["d"] = max(offs["d"], 0.9)
-                    offs["c"] = max(0.0, offs["c"] - 4.0 * args.offslip_clutch_rate * dt_o)      # the clutch out, the engine takes the load
+                    if not args.offslip_clutch:
+                        offs["c"] = max(0.0, offs["c"] - 4.0 * args.offslip_clutch_rate * dt_o)      # the clutch out, the engine takes the load
                 offs["d"] = max(args.offslip_floor, min(1.0, offs["d"]))
                 shared["duty"] = offs["d"]
                 shared["brake"] = 0.0
