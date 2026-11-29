@@ -108,6 +108,13 @@ def driver_path(spec: str) -> str:
             return ""
         out = subprocess.run([sys.executable, "-I", str(ref), "driver"], capture_output=True, text=True, check=False).stdout.strip()
         return out if Path(out).is_file() else ""
+    if spec.startswith("at:"):
+        out = subprocess.run([sys.executable, "-I", str(HERE / "gtr2-pursuit-ref.py"), "at", spec[3:]], capture_output=True, text=True, check=False)
+        path = out.stdout.strip().splitlines()[-1] if out.stdout.strip() else ""
+        if out.returncode or not Path(path).is_file():
+            print("no driver for %s: %s" % (spec, out.stderr.strip()), file=sys.stderr)
+            return ""
+        return path
     p = (ROOT / spec).resolve()
     if not p.is_file():
         print("driver script not found: %s" % p, file=sys.stderr)

@@ -563,3 +563,25 @@ Confidence: established from the two logs (the sequence, the target values, the 
 - **Success criteria as written do not hold:** the pre-registration said arm B passes the zone in "all four sessions". The design was two pairs, so arm B had two sessions, not four. Taken on its own terms, arm B had no zone stall (0 of 2) against two zone stalls for arm A. But the wobble criterion failed: bend peak yaw was 56 and 176 °/s in arm B against 54 and 113 in arm A, so damping did not lower the wobble in every session.
 - **Reading:** a weak sign that damping helps the 640 m point, on n = 2 per arm. Not adopted. It produced a new failure (B2 leaving the road at x −949) that the arm A sessions did not show, so it is not a clean fix.
 - **Next:** the offline grip-usage check in `docs/racecraft-controller-plan.md` (Step A), which does not need the game, before any further game test on this lever.
+
+## Regression: the designed follower got less reliable with the 28 Nov driver changes (2026-11-29, `paired_regression.jsonl` and the sessions since the gear fixes)
+
+**Measured (sessions per model, Imola, three laps, Maserati):**
+
+| model (driver) | sessions | ended in the 640 m zone | ended early near x −1000 (84 to 100 s) | finished with no stall |
+|---|---|---|---|---|
+| `designed-frozen` (frozen driver, 4f564e4) | 3 | 1 | 0 | 2 (126 to 130 s timed laps; one session ended by a kerb impact) |
+| `designed` (live driver, lift on) | 3 | 2 | 1 | 0 |
+| `designed-nolift` (live driver, lift off) | 3 | 3 | 0 | 0 |
+
+Across all sessions since the corner-lift commit (the live driver, 12 sessions of `designed` and `designed-nolift`, plus the trail-circle batch): 0 finished a session without a stall except one 620 s timeout; 5 of 9 sessions with the lift on ended near x −1000 within 100 s, against 0 of 6 without the lift. Before the gear fixes (28 Nov 17:00 to 23:00, the live driver of that time): 2 of 30 designed sessions ended near x −1000.
+
+**Reading (n is small; these are not significance tests):**
+- The designed follower on the frozen driver finished two of three three-lap sessions. On the live driver it finished none of nine, with the lift or without it. The follower is the same; the driver around it changed. So the 28 Nov driver changes made the designed follower worse, most likely the gear changes, because those were the largest edits to behaviour (one chooser, a 1.5 s hold, wider hysteresis, the fallback removed, a corner downshift under braking, first gear held off the road, the limiter upshift).
+- The corner lift is not the cause of the lost reliability (`designed-nolift` is no better), but the five early stalls near x −1000 all had it on, so it stays suspect for that second failure.
+- **Logs:** two early-stall sessions show the front tyres losing grip at 53 to 61 m/s ahead of the bend at x −1000, z −170 (coasting or on a light brake); in one of them a downshift under heavy braking (brake 1.00, steering 0.55) followed 1.6 s later and the car spun. The downshift was not the first loss of grip.
+- **A stuck-car failure shows in every early stall:** the car ends in reverse gear with the engine at about 0 rpm and the throttle at 1.0 for 20 s or more (the engine has stalled and nothing restarts it). That is a separate defect from why the car lost grip.
+
+**Method note:** the paired runner did not find the frozen driver's signal logs (it writes them under its own folder), so the three `designed-frozen` records are marked as infrastructure failures in `paired_regression.jsonl`. They are analysed here from the logs directly. `gtr2-pursuit-ref.py link-runs` now points the frozen folder's `runs` at the live one, so later frozen sessions are recorded normally.
+
+**Next (bisect):** the driver commits between the frozen reference and now, each run as the designed follower: `7f81a0f` (command-line override only), `a6c5b31` (the gear chooser and the fallback removal), `832f7f0` (plus the off-road hold and the corner downshift) and `0a768c2` (plus the pit-exit and review fixes). The first commit at which the designed follower stops finishing sessions is where the regression enters. Models `designed-7f81a0f` and the three that follow, each on its own worktree.

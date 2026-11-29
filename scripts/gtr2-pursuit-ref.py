@@ -44,6 +44,41 @@ def tag_commit() -> str | None:
     return r.stdout.strip() if r.returncode == 0 else None
 
 
+def link_runs(worktree: Path) -> None:
+    """The driver writes its signal and shift logs into its own scripts/gtr2_ui/runs; a junction to the live runs folder puts them where the
+    paired runner looks (without it a frozen driver's sessions are reported as having no signal log)."""
+    live = HERE / "gtr2_ui" / "runs"
+    mine = worktree / "scripts" / "gtr2_ui" / "runs"
+    live.mkdir(parents=True, exist_ok=True)
+    if mine.is_symlink() or (mine.exists() and mine.samefile(live)):
+        return
+    if mine.exists():
+        for f in mine.iterdir():
+            if f.is_file() and not (live / f.name).exists():
+                shutil.copy2(f, live / f.name)
+        shutil.rmtree(mine)
+    subprocess.run(["cmd", "/c", "mklink", "/J", str(mine), str(live)], capture_output=True, text=True, check=False)
+
+
+def at(commit: str) -> int:
+    """A worktree of any commit under .reference/at-<short hash>, for a bisection (print its driver path); same log junction."""
+    r = git("rev-parse", "--verify", "--quiet", commit + "^{commit}")
+    if r.returncode:
+        print("unknown commit %s" % commit, file=sys.stderr)
+        return 1
+    full = r.stdout.strip()
+    wt = ROOT / ".reference" / ("at-" + full[:7])
+    if not (wt / "scripts" / "gtr2-drive-lap.py").exists():
+        wt.parent.mkdir(parents=True, exist_ok=True)
+        w = git("worktree", "add", "--detach", str(wt), full)
+        if w.returncode:
+            print(w.stderr, file=sys.stderr)
+            return 1
+    link_runs(wt)
+    print(wt / "scripts" / "gtr2-drive-lap.py")
+    return 0
+
+
 def setup() -> int:
     if git("cat-file", "-e", COMMIT + "^{commit}").returncode != 0:
         print("commit %s is not in this repository" % COMMIT[:7], file=sys.stderr)
@@ -61,6 +96,7 @@ def setup() -> int:
             print(r.stderr, file=sys.stderr)
             return 1
         print("worktree created at %s" % REF.relative_to(ROOT))
+    link_runs(REF)
     return check()
 
 
@@ -110,6 +146,11 @@ def main() -> int:
         return 0 if DRIVER.exists() else 1
     if cmd == "reset-state":
         return reset_state()
+    if cmd == "link-runs":
+        link_runs(REF)
+        return 0
+    if cmd == "at" and len(sys.argv) > 2:
+        return at(sys.argv[2])
     print(__doc__)
     return 2
 

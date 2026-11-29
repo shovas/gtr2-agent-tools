@@ -29,6 +29,26 @@
       "driver": "frozen:pursuit-reference-2026-11-28",
       "options": "--follower designed --st-head-ahead 8 --dyn",
       "note": "The designed follower on the frozen (pre-28 Nov gear and brake changes) driver: separates the effect of the day's driver changes from the follower itself."
+    },
+    "designed-7f81a0f": {
+      "driver": "at:7f81a0f",
+      "options": "--follower designed --st-head-ahead 8 --dyn",
+      "note": "The designed follower on the driver as of commit 7f81a0f, after the command-line override only (no gear changes yet): a bisection of the 29 Nov regression."
+    },
+    "designed-a6c5b31": {
+      "driver": "at:a6c5b31",
+      "options": "--follower designed --st-head-ahead 8 --dyn",
+      "note": "The designed follower on the driver as of commit a6c5b31, after the gear chooser, hold, hysteresis and the fallback removal: a bisection of the 29 Nov regression."
+    },
+    "designed-832f7f0": {
+      "driver": "at:832f7f0",
+      "options": "--follower designed --st-head-ahead 8 --dyn",
+      "note": "The designed follower on the driver as of commit 832f7f0, after the off-road first-gear hold and the corner downshift under braking: a bisection of the 29 Nov regression."
+    },
+    "designed-0a768c2": {
+      "driver": "at:0a768c2",
+      "options": "--follower designed --st-head-ahead 8 --dyn",
+      "note": "The designed follower on the driver as of commit 0a768c2, after the pit-exit fix and the review fixes (before the corner lift): a bisection of the 29 Nov regression."
     }
   }
 }
