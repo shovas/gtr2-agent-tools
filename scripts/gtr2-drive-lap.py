@@ -192,6 +192,7 @@ def main():
     ap.add_argument("--live-off", default="", help="live mode: comma-separated live systems to switch off again for a test (grip_map, brake_ctl, brake_adapt, dyn, learn_hits, recover, live, live_fit, gear_opt, limit_guard, steer_id, hit_geometry, lat_guard, trap_escape, brake_margin)")
     ap.add_argument("--trap-escape", action="store_true", help="stuck in a gravel or sand trap (all four tyres off the road, below 8 m/s): hold a steady engine speed (--trap-rpm of the rev limit) in the lowest gear instead of the wheel-slip control's throttle cuts; a driver's technique, to be proven by --trap-test. On in live mode when proven")
     ap.add_argument("--trap-rpm", type=float, default=0.8, help="--trap-escape: engine speed to hold, share of the rev limit")
+    ap.add_argument("--off-gear-max", type=float, default=15.0, help="all four tyres off the road: hold 1st gear (no up or down shifts) and hold the engine speed (--trap-escape) below this road speed, m/s; above it the gear optimiser takes over (was 8, which let 2nd lose the launch on gravel and sand)")
     ap.add_argument("--trap-steer", type=float, default=1.0, help="--trap-escape: largest steering (1 = full lock) while crawling in a trap (1 = no limit)")
     ap.add_argument("--trap-patience", type=float, default=1.0, help="--trap-escape: the stall recovery waits this many times longer before reversing out of a trap (the car is creeping, not stuck)")
     ap.add_argument("--trap-test",type=float, default=0.0, help="experiment: at this lap distance (m) on the first lap slow to --trap-speed, steer off to the left until stopped in the trap (all four tyres off the road, below 2 m/s for 1 s), then drive normally and time the escape back onto the road (result trap_test); the run ends after it")
@@ -1471,7 +1472,7 @@ def main():
                         se_until = now + args.slip_ease_hold
                     if now < se_until:
                         shared["duty"] *= args.slip_ease
-                if not (args.trap_escape and off4 and speed < 8.0 and tt["phase"] != 1):
+                if not (args.trap_escape and off4 and speed < args.off_gear_max and tt["phase"] != 1):
                     shared["duty"] *= dyn["tc"]      # in a trap the slip control would cut the throttle on every spin of the wheels: the escape holds the engine speed instead (below)
                 shared["brake"] *= dyn["abs"]
             if args.trail_circle > 0.0 and chain is track.main and speed > max(12.0, args.trail_min_speed) and shared["brake"] > 0.0:
@@ -1490,7 +1491,7 @@ def main():
                         shared["duty"] *= max(0.0, 1.0 - args.yaw_rise_cut * (rate_ - 0.5))
             if chain is track.main and off4 and tt["phase"] == 1:
                 shared["duty"], shared["brake"] = 0.0, 0.4      # trap test: let the trap stop the car
-            elif args.trap_escape and chain is track.main and off4 and speed < 8.0 and tel["gear"] >= 1:
+            elif args.trap_escape and chain is track.main and off4 and speed < args.off_gear_max and tel["gear"] >= 1:
                 lim_ = gearcar["limit"] if gearcar else 7500.0
                 shared["duty"] = max(0.15, min(1.0, 0.5 + 3.0 * (args.trap_rpm - tel["rpm"] / lim_)))      # steady engine speed, not a flat throttle: the wheels dig in when the throttle is high and stall when it is low
                 shared["brake"] = 0.0
@@ -1630,8 +1631,9 @@ def main():
                 print("W %5.2f rpm=%5.0f rot=%s grip=%s load=%s lat=%s defl=%s" % (now - t0, tel["rpm"], ",".join("%.1f" % w["rot"] for w in wl), ",".join("%.2f" % w["grip"] for w in wl), ",".join("%.0f" % w["load"] for w in wl), ",".join("%.0f" % w["lat"] for w in wl), ",".join("%.3f" % w["defl"] for w in wl)), flush=True)
             if rec["phase"] is not None or (args.kerb_mode and now < kerb_until):
                 pass
-            elif gearcar is not None and chain is track.main and off4 and speed < 8.0 and rec["phase"] is None and tel["gear"] != 1 and now - last_shift > 0.5 and not in_lane:      # off the road below 8 m/s: first gear, held (the throttle then follows the rpm, see --trap-escape); no up or down shifts on wheelspin
-                last_shift = now; shift(tel["gear"] < 1)
+            elif gearcar is not None and chain is track.main and off4 and speed < args.off_gear_max and rec["phase"] is None and not in_lane:      # off the road below --off-gear-max: first gear, held (the throttle then follows the rpm, see --trap-escape); no up or down shifts on wheelspin
+                if tel["gear"] != 1 and now - last_shift > 0.5:
+                    last_shift = now; shift(tel["gear"] < 1)
             elif gearcar is not None and now - last_shift > args.gear_cooldown and not in_lane and chain is track.main and shared["brake"] < 0.05 and abs(tel["accel"][0]) < 8.0 and shared["duty"] >= args.gear_model_duty:      # --gear-model-duty: the model path only at or above this throttle duty (0 = always, as before); below it the rpm rule decides
                 gear, rpm = tel["gear"], tel["rpm"]
                 if gear >= 1:
