@@ -1170,6 +1170,7 @@ def main():
                                     gm[bb] = min(gm[bb], max(args.gm_min, meta["best_push"] / meta["push"]))
                             gms["down"] += 1
                     limit_open["seconds"] = round(now - t0 - limit_open["t"], 2)
+                    limit_open["depth"] = round(max(limit_open.get("depth", 0.0), -gap_min), 2)      # how far beyond the line, in metres: the farthest tyre footprint (gap_min is negative beyond the line); a longer excursion is worse than a short one
                     limit_last = now
             if chain is track.main:
                 max_lat = max(max_lat, abs(lat))
@@ -1840,7 +1841,7 @@ def main():
             try:
                 sf_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs" / ("signals_%s.csv" % time.strftime("%Y%m%d_%H%M%S"))
                 with sf_.open("w", encoding="utf-8") as f_:
-                    f_.write("# layout %s car %s; sideslip and yawrate in degrees and degrees/s; events: track limits %s impacts %s\n" % (args.aiw, args.car_key, [(e_.get("t"), e_.get("seconds")) for e_ in limit_events if e_["seconds"] >= 0.06], [(i_["t"], i_["a"]) for i_ in impacts if not i_.get("pit")]))
+                    f_.write("# layout %s car %s; sideslip and yawrate in degrees and degrees/s; events: track limits %s impacts %s depths %s\n" % (args.aiw, args.car_key, [(e_.get("t"), e_.get("seconds")) for e_ in limit_events if e_["seconds"] >= 0.06], [(i_["t"], i_["a"]) for i_ in impacts if not i_.get("pit")], [e_.get("depth") for e_ in limit_events if e_["seconds"] >= 0.06]))
                     f_.write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert\n")
                     for r_ in sig["rows"]:
                         f_.write(",".join(str(v_) for v_ in r_) + "\n")

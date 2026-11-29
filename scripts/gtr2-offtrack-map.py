@@ -41,10 +41,11 @@ def sessions(log: str | None):
             if not sig.exists():
                 continue
             lines = sig.read_text(encoding="utf8", errors="replace").splitlines()
-            m = re.search(r"track limits (\[.*?\]) impacts (\[.*\])", lines[0]) if lines else None
+            m = re.search(r"track limits (\[.*?\]) impacts (\[.*?\])(?: depths (\[.*\]))?\s*$", lines[0]) if lines else None
             if not m:
                 continue
-            yield r, ast.literal_eval(m.group(1)), ast.literal_eval(m.group(2)), lines
+            depths = ast.literal_eval(m.group(3)) if m.group(3) else []      # metres beyond the line per event (logged since 29 Nov; older logs have none)
+            yield r, ast.literal_eval(m.group(1)), ast.literal_eval(m.group(2)), lines, depths
 
 
 def main() -> int:
@@ -53,10 +54,11 @@ def main() -> int:
     ap.add_argument("--log")
     ap.add_argument("--cell", type=float, default=100.0, help="cell size in metres for the location table")
     args = ap.parse_args()
-    per = collections.defaultdict(lambda: [0, 0, 0, 0.0, 0, 0])      # sessions, events, sessions with none, seconds off, impacts, finished
+    per = collections.defaultdict(lambda: [0, 0, 0, 0.0, 0, 0])
+    dep = collections.defaultdict(list)      # metres beyond the line, per model      # sessions, events, sessions with none, seconds off, impacts, finished
     cells = collections.Counter()
     secs = collections.Counter()
-    for r, ev, im, lines in sessions(args.log):
+    for r, ev, im, lines, depths in sessions(args.log):
         m = r["model"]
         if args.model and m != args.model:
             continue
@@ -67,6 +69,7 @@ def main() -> int:
         s[3] += sum(d for _, d in ev)
         s[4] += len(im)
         s[5] += r.get("outcome") is None
+        dep[m] += [d for d in depths if d is not None]
         if args.model:
             rows = list(csv.DictReader(lines[1:]))
             ts = [float(x["t"]) for x in rows]
@@ -75,9 +78,11 @@ def main() -> int:
                 key = (round(float(rows[i]["x"]) / args.cell) * int(args.cell), round(float(rows[i]["z"]) / args.cell) * int(args.cell))
                 cells[key] += 1
                 secs[key] += d
-    print("%-28s %5s %9s %11s %9s %8s %9s" % ("model", "sess", "off-tracks", "per session", "none", "impacts", "finished"))
+    print("%-28s %5s %9s %11s %9s %8s %9s %8s %8s %9s" % ("model", "sess", "off-tracks", "per session", "none", "impacts", "finished", "s/event", "mean m", "max m"))
     for m, s in sorted(per.items()):
-        print("%-28s %5d %9d %11.1f %9d %8d %9d" % (m, s[0], s[1], s[1] / s[0], s[2], s[4], s[5]))
+        d = dep[m]
+        print("%-28s %5d %9d %11.1f %9d %8d %9d %8.1f %8s %9s" % (m, s[0], s[1], s[1] / s[0], s[2], s[4], s[5], s[3] / max(s[1], 1), "%.2f" % (sum(d) / len(d)) if d else "-", "%.2f" % max(d) if d else "-"))
+    print("(mean m / max m: how far beyond the line, from the sessions that logged it; a farther excursion is worse than a near one)")
     if args.model:
         print("\noff-tracks by %.0f m cell (x, z): events, seconds off" % args.cell)
         for k, v in cells.most_common(12):
