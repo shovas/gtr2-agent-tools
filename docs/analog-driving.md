@@ -1085,3 +1085,7 @@ With `--anti-stall --anti-stall-assist` (clutch held in, throttle raised until t
 ### The wheel clutch axis works (probe, 29 Nov): the stalls have another cause
 
 `gtr2-axis-probe.py --axis RY` (Imola, garage, Maserati, `--input wheel`): the telemetry float at byte offset 272 follows the vJoy RY axis exactly: 0.5 (released) -> 0.000, 0.0 -> 1.000, 0.1 -> 0.800 ... 0.4 -> 0.200, and 0 above centre. So RY below centre is the clutch input (1 = pedal fully in), the binding `Control - Clutch In (1, 10)` is right and analog modulation reaches the game. The correction to the previous entry: the clutch is not the problem; why the engine still stalls 0.3 s after the clutch goes in (rpm 1282 -> 172) is open (candidates: no idle control in this sim when the throttle is zero, the vertical hit on the way into the gravel, the throttle the main loop sends while the clutch is in).
+
+### Cause of the trap-harness stalls found (signal log, 29 Nov)
+
+The trap test's stopping phase commands throttle 0 and brake 0.4 in 1st gear with the clutch out (`tt["phase"] == 1` in `gtr2-drive-lap.py`), so the revs fall 2886 -> 1711 -> 0 as the car stops: the harness kills its own engine. The anti-stall assist raised the throttle earlier in the same loop pass and this branch then overwrote it with 0, so the assist could never act. Fixed: the branch now keeps 0.6 throttle while the assist is active. Re-run of the arms pending.
