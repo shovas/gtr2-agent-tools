@@ -202,6 +202,8 @@ def main():
     ap.add_argument("--offslip-clutch", action="store_true", help="--offroad-slip: also meter the torque with the clutch, not only the throttle (user, 29 Nov): wheel device = analog pedal on the vJoy RY axis (needs --device wheel, Clutch In bound to it); keyboard = Q pressed and released in a 0.25 s cycle. The clutch goes in first when the spin is too high, the throttle is cut only when it is already well in")
     ap.add_argument("--offslip-clutch-rate", type=float, default=1.5, help="--offslip-clutch: clutch level change per second")
     ap.add_argument("--offslip-clutch-max", type=float, default=0.7, help="--offslip-clutch: deepest slip (1 = pedal fully in)")
+    ap.add_argument("--offslip-start", type=float, default=0.7, help="--offroad-slip: the throttle the governor starts from when it takes over")
+    ap.add_argument("--offslip-rpm-min", type=float, default=0.3, help="--offroad-slip: engine stall guard, share of the rev limit: below it the throttle goes to at least 0.9 and the clutch comes out, whatever the spin says")
     ap.add_argument("--offslip-ref", type=float, default=3.0, help="--offroad-slip: car speed floor for the slip ratio, m/s")
     ap.add_argument("--trap-rpm", type=float, default=0.8, help="--trap-escape: engine speed to hold, share of the rev limit")
     ap.add_argument("--off-gear-max", type=float, default=15.0, help="all four tyres off the road: hold 1st gear (no up or down shifts) and hold the engine speed (--trap-escape) below this road speed, m/s; above it the gear optimiser takes over (was 8, which let 2nd lose the launch on gravel and sand)")
@@ -1540,9 +1542,13 @@ def main():
                 r_o = sorted(dyn["radius"])[len(dyn["radius"]) // 2] if len(dyn["radius"]) >= 20 else 0.322
                 rim_o = r_o * (abs(wl_o[2]["rot"]) + abs(wl_o[3]["rot"])) / 2.0
                 spin_o = (rim_o - speed) / max(speed, args.offslip_ref)      # slip ratio against a floor speed so a standing car does not divide by zero
+                if now - offs["t"] > 0.5:      # the governor has just taken over: start with enough throttle to keep the engine pulling
+                    offs["d"], offs["c"] = args.offslip_start, 0.0
                 dt_o = max(0.001, min(0.2, now - offs["t"]))
                 offs["t"] = now
-                over_o = spin_o > args.offslip_target or mv["slide"] > args.offslip_slide
+                lim_o = gearcar["limit"] if gearcar else 7500.0
+                low_revs_o = tel["rpm"] / lim_o < args.offslip_rpm_min      # the engine is about to stall (a car crawling in 1st with little spin): the spin signal cannot see this
+                over_o = (spin_o > args.offslip_target or mv["slide"] > args.offslip_slide) and not low_revs_o
                 excess_o = max(0.0, spin_o - args.offslip_target) + (1.0 if mv["slide"] > args.offslip_slide else 0.0)
                 if args.offslip_clutch:      # the clutch meters the torque, so the engine keeps its revs (a throttle cut alone drops the revs, the tyres grip up and the momentum goes): slip the clutch first, cut the throttle only when the clutch is already well in
                     if over_o:
@@ -1558,7 +1564,10 @@ def main():
                 elif over_o:
                     offs["d"] -= args.offslip_down * dt_o * (1.0 + excess_o)
                 else:
-                    offs["d"] += args.offslip_up * dt_o
+                    offs["d"] += args.offslip_up * dt_o * (1.0 + 3.0 * max(0.0, 1.0 - max(spin_o, 0.0) / max(args.offslip_target, 1e-6)))      # no spin at all: open fast
+                if low_revs_o:
+                    offs["d"] = max(offs["d"], 0.9)
+                    offs["c"] = max(0.0, offs["c"] - 4.0 * args.offslip_clutch_rate * dt_o)      # the clutch out, the engine takes the load
                 offs["d"] = max(args.offslip_floor, min(1.0, offs["d"]))
                 shared["duty"] = offs["d"]
                 shared["brake"] = 0.0
