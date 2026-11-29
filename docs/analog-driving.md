@@ -1089,3 +1089,7 @@ With `--anti-stall --anti-stall-assist` (clutch held in, throttle raised until t
 ### Cause of the trap-harness stalls found (signal log, 29 Nov)
 
 The trap test's stopping phase commands throttle 0 and brake 0.4 in 1st gear with the clutch out (`tt["phase"] == 1` in `gtr2-drive-lap.py`), so the revs fall 2886 -> 1711 -> 0 as the car stops: the harness kills its own engine. The anti-stall assist raised the throttle earlier in the same loop pass and this branch then overwrote it with 0, so the assist could never act. Fixed: the branch now keeps 0.6 throttle while the assist is active. Re-run of the arms pending.
+
+### The assist let the clutch out too early (trace with `--sig-low`, 29 Nov)
+
+At 56.04 s the assist works (throttle 0.6, revs 1330 -> 1764) but it ended when the revs passed 1.25 x `--stall-rpm`, the clutch came out over 0.6 s while the harness was still braking to a stop with the throttle at 0 (brake 0.4), and the revs fell 1362 -> 722 -> 121 -> 0 in 0.35 s. A driver stopping keeps the clutch in until the car has stopped: the assist now holds until the revs are back and the car is no longer braking while moving (max 6 s).
