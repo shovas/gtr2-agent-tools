@@ -69,6 +69,11 @@
       "extends": "designed-nomem",
       "options": "--trail-floor 0.8",
       "note": "Trail-braking limiter kept but it cannot cut the pedal below 80 percent: at the 640 m approach the car is 7 to 9 m/s above the plan while the pedal sits at 0.6 to 0.8 (signals 29 Nov)."
+    },
+    "designed-hold-nomem": {
+      "extends": "designed-nomem",
+      "options": "--throttle-hold 15",
+      "note": "No throttle while the heading error is above 15 degrees and the yaw rate above 20 deg/s: in the failed 640 m passes the throttle returns to 1.0 at about 26 degrees of heading error and 35 deg/s of yaw with front grip near 0.3 (signals 29 Nov)."
     }
   }
 }
