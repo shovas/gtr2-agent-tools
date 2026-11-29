@@ -171,3 +171,24 @@ Same approach window for both (x 420 to 600, z 240 to 380, 40 to 70 m/s):
 - Behaviour change: a run that passes a flag also set in `track_params.json` now gets the command-line value. The Imola runs in this log (`--follower designed --st-head-ahead 8 --dyn`, `--sig-log`, `--session-laps`) set no conflicting value, so their settings are unchanged.
 - Not yet done: `CHANGES.md` regeneration and the `FEATURES.md` entry, which the changelog policy requires for a tool behaviour change.
 - The pre-registered trail-circle test (above) can now run: arm B `--trail-circle 0`.
+
+## Gear hunting off the road (user report and code read, 2026-11-28)
+
+**User report:** off the road (grass, gravel), the gearbox runs neutral, 1, 2, 3, 2, 1, neutral without the revs rising enough to move the car. What works: first gear, throttle to 50 to 80 percent of the rev limit (wheels spinning but not fully), not 100 percent.
+
+**Established from the code (`scripts/gtr2-drive-lap.py`):**
+- The gear-optimisation block (around line 1633) runs only on the road chain (`chain is track.main`) and is skipped during a recovery (`rec["phase"] is not None`).
+- The fallback shift block below it (around lines 1649 to 1654) has no such condition. It upshifts when the rpm passes `shift_rpm` (6800 default, 6300 with `--fast`) and downshifts when it falls below `down_rpm` (2800 default, 3000 with `--fast`). Off the road, the driven wheels spin, the rpm climbs to the upshift point, the car gains a gear, the load then pulls the rpm below the downshift point, and the car drops back. That is the 1, 2, 3, 2, 1 sequence the user sees.
+- The reverse recovery (around lines 1686 to 1700) shifts down through neutral to reverse (`gear -1`). Its forward counterpart then starts in neutral and climbs. The neutral step comes from that recovery, not from the fallback block.
+- `--trap-escape` already holds the engine speed at `--trap-rpm` (default 0.8 of the limit) and the throttle around it. It is off by default (it is in neither `track_params.json` nor the campaign arguments). It also does not select first gear itself: it acts only when the gear is 1 or higher (line 1493).
+- Off-road state (`off4`, line 1226) is taken from the tyre surface names. That is for the trap-escape control only; track limits remain geometry-only, as the rule requires.
+
+**Log evidence:** the 25 November session `signals_20261125_153825` shows the stuck pattern (engine rpm 0, gear toggling between -1 and 0 for about 80 s at x −475 to −481, z 0). It shows neutral and reverse, but not the 1 to 3 climb, so it is not the user's exact sequence. No session in the current logs shows the 1, 2, 3, 2, 1 pattern with speed under 8 m/s; the user's case needs a fresh run or a log from their session.
+
+**Planned fix (not yet applied):**
+1. Off the road and below 8 m/s, while recovering or with all four tyres off the road, the shift logic selects first gear and does not shift up or down.
+2. In first gear the pedal is driven by the engine speed: duty = clip(0.5 + 3 × (target − rpm / limit), 0.15, 1.0), with the target at 0.65 of the rev limit (so the wheels spin, not fully). The target is a parameter, not a zone.
+3. The fallback block is skipped in that state, so it cannot upshift on wheelspin.
+4. Shifts run only through first gear: the reverse recovery may still use neutral and reverse, as before.
+
+**Not yet applied:** the trail-circle batch is running and reads `scripts/gtr2-drive-lap.py` at the start of each session. Editing the driver now would change the later sessions of that batch. The change waits until the batch has finished and its result is recorded.
