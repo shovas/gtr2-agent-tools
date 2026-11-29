@@ -1651,6 +1651,12 @@ def main():
                         last_shift = now; shift(True)
                     elif want < gear:
                         last_shift = now; shift(False)
+            elif gearcar is not None and chain is track.main and rec["phase"] is None and not in_lane and shared["brake"] >= 0.05 and tel["gear"] >= 2 and now - last_shift > args.gear_cooldown:      # braking into a corner: the optimiser never downshifts under the brake (above), so the car kept too high a gear for the turn and went wide; a downshift is taken when the lower gear keeps the revs under 85% of the limit (no over-rev, a driven-wheel lock is the risk the 85% guards)
+                gear, rpm = tel["gear"], tel["rpm"]
+                want = cargears.best_gear(gearcar, rpm, gear, 1.0, args.gear_cap, hysteresis=args.gear_up_hyst, down_hysteresis=args.gear_down_hyst, speed=speed, first_max=args.gear_first_max)
+                g_ = gearcar["gears"]
+                if want < gear and rpm * g_[want - 1] / g_[gear - 1] <= 0.85 * gearcar["limit"]:
+                    last_shift = now; shift(False)
             elif now - last_shift > 0.35 and not in_lane and not (args.gear_opt and gearcar is not None):      # with --gear-opt the optimiser is the only chooser on the road (one rule; the rpm rule below is for the other setups); only a debounce (the gear read-back lags the button); the game enforces the shift time
                 gear, rpm = tel["gear"], tel["rpm"]
                 if gear < args.max_gear and rpm > (args.shift_rpms[gear - 1] if args.shift_rpms and gear <= len(args.shift_rpms) else args.shift_rpm):
