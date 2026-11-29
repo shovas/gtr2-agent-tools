@@ -670,3 +670,7 @@ Test (diagnostic): `designed-learn-nomem` (`--gm-limit 0.16 --gm-down 0.06`) aga
 ## --brake-achieved result (29 Nov), judged by off-tracks
 
 Five pairs of three laps (`paired_achieved.jsonl`). designed-nomem (with `--brake-achieved`): 24 off-tracks in 5 sessions (4.8 per session), 0 clean sessions, 5 finished. designed-noachieved-nomem: 29 off-tracks (5.8 per session), 0 clean, 2 finished. Learning the delivered braking helps session completion but does not remove off-tracks: they are not mainly a braking-plan problem. Next: designed-learn-nomem against designed-nomem (the repeated x -883 corner).
+
+### Lead time before an off-track at x -900, z 200 (offline, all signal logs, 29 Nov)
+
+Median state before the start of an off-track there: front grip 0.91 at 3 s, 0.98 at 2 s, 0.50 at 1 s, 0.48 at 0.5 s; |sideslip| 2.6, 0.9, 4.8, 4.8 (units of the log). Front grip collapses inside the last second, so a reaction to the collapse itself comes too late; a live fix has to act on the rate of change of front-grip usage or on the speed against the grip the car is using on the way in. (The over-plan column mixes units and is not used. The event list includes every logged model, so the count is not independent.) Source: ad hoc script, not kept.
