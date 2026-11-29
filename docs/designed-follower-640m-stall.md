@@ -654,3 +654,10 @@ The two new variants sit at 2 of 3 each, which is inside the noise of a 33 perce
 designed-nomem 3 of 5 finished; **designed-calm-nomem (push fixed, no line learning) 0 of 5**, three of them in the 640 m zone at 291 to 577 s and one at x -525, z -409. So nothing that changes from lap to lap is the cause, and removing it does not help.
 `designed-nomem` overall without learned maps: 10 of 26 finished (38 percent). The failure is a per-pass probability at the 640 m bend of roughly one in three to one in two, with arrival overspeed (7 to 13 m/s over the plan at x 598) the one measured difference.
 Next: the planner's braking assumption (`--decel`, 12 m/s^2 in live mode) against the 9.6 m/s^2 the approach achieves: models `designed-decel9-nomem`, `designed-decel10-nomem`.
+
+## Correction: the reliability number is off-tracks, not finished sessions (29 Nov)
+
+Definition (user, restated): an off-track is all four tyres wholly beyond the same boundary line (geometry only); a clean lap has no off-track and no impact (`clean_ = d_imp == 0 and d_lim == 0` in the driver).
+Every "finished" figure above counted sessions that did not stall. Counted by off-tracks (`scripts/gtr2-offtrack-map.py`, track-limit events from the signal log headers), **none of the 31 designed-nomem sessions was clean: 216 off-tracks, 7.0 per session, 1260 s off the road**, including the sessions that finished (4 to 12 off-tracks each).
+Where (100 m cells of x, z, designed-nomem): (-900, 200) 79 events; (-1000, -300) 61; (600, 400) the 640 m bend 35 events (659 s off, the stalls); (-500, -400) 18; (-500, 0) 16.
+So the 640 m stall is the costliest single place in seconds, but the corners at x -900 and x -1000 produce most events. The decel result (4 of 4 finished) must be re-read as off-tracks before it counts. Every batch is judged by off-tracks per lap from now on.

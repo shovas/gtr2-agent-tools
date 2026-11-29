@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Off-tracks per session and where they happen, from the paired runner's records and signal logs.
+
+An off-track is a track-limit event of the driver: all four tyres wholly beyond the same boundary line (geometry only, never the
+road surface). A clean lap has none and no impact. The headline reliability number is therefore NOT "the session finished" but
+off-tracks per timed lap, which must be zero. Every signal log's first line lists the events as (start second, duration) pairs.
+
+Usage (from the repo, signal logs and records live in scripts/gtr2_ui/runs):
+  python -I scripts\\gtr2-offtrack-map.py                       every model, one line each
+  python -I scripts\\gtr2-offtrack-map.py --model designed-nomem  one model, plus the 100 m cells where its off-tracks happen
+  python -I scripts\\gtr2-offtrack-map.py --log paired_achieved.jsonl   only the records of one batch
+Standard library only.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import bisect
+import collections
+import csv
+import json
+import re
+from pathlib import Path
+
+RUNS = Path(__file__).resolve().parent / "gtr2_ui" / "runs"
+
+
+def sessions(log: str | None):
+    files = [RUNS / log] if log else sorted(RUNS.glob("paired_*.jsonl"))
+    for f in files:
+        if not f.exists():
+            continue
+        for line in f.read_text(encoding="utf8", errors="replace").splitlines():
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if not r.get("model") or not r.get("signals"):
+                continue
+            sig = RUNS / r["signals"]
+            if not sig.exists():
+                continue
+            lines = sig.read_text(encoding="utf8", errors="replace").splitlines()
+            m = re.search(r"track limits (\[.*?\]) impacts (\[.*\])", lines[0]) if lines else None
+            if not m:
+                continue
+            yield r, ast.literal_eval(m.group(1)), ast.literal_eval(m.group(2)), lines
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--model")
+    ap.add_argument("--log")
+    ap.add_argument("--cell", type=float, default=100.0, help="cell size in metres for the location table")
+    args = ap.parse_args()
+    per = collections.defaultdict(lambda: [0, 0, 0, 0.0, 0, 0])      # sessions, events, sessions with none, seconds off, impacts, finished
+    cells = collections.Counter()
+    secs = collections.Counter()
+    for r, ev, im, lines in sessions(args.log):
+        m = r["model"]
+        if args.model and m != args.model:
+            continue
+        s = per[m]
+        s[0] += 1
+        s[1] += len(ev)
+        s[2] += not ev
+        s[3] += sum(d for _, d in ev)
+        s[4] += len(im)
+        s[5] += r.get("outcome") is None
+        if args.model:
+            rows = list(csv.DictReader(lines[1:]))
+            ts = [float(x["t"]) for x in rows]
+            for t, d in ev:
+                i = min(bisect.bisect_left(ts, t), len(rows) - 1)
+                key = (round(float(rows[i]["x"]) / args.cell) * int(args.cell), round(float(rows[i]["z"]) / args.cell) * int(args.cell))
+                cells[key] += 1
+                secs[key] += d
+    print("%-28s %5s %9s %11s %9s %8s %9s" % ("model", "sess", "off-tracks", "per session", "none", "impacts", "finished"))
+    for m, s in sorted(per.items()):
+        print("%-28s %5d %9d %11.1f %9d %8d %9d" % (m, s[0], s[1], s[1] / s[0], s[2], s[4], s[5]))
+    if args.model:
+        print("\noff-tracks by %.0f m cell (x, z): events, seconds off" % args.cell)
+        for k, v in cells.most_common(12):
+            print("  %-14s %4d %6.0f" % (k, v, secs[k]))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
