@@ -209,3 +209,21 @@ Same approach window for both (x 420 to 600, z 240 to 380, 40 to 70 m/s):
 3. A minimum hold between shifts of about 1.5 s on the road, so the choice can settle.
 4. Off the road (as in the section above): first gear, held, with the throttle set from the rpm at about 65 percent of the limit.
 5. Verify on the logs first: count the flips within 2 s before and after the change, on the same layout, with a paired run.
+
+## Fast corners without braking: the car runs wide under power (user report, 2026-11-28; logs 220033, 222229, 175731)
+
+**Report:** in a fast corner that needs no braking (a throttle modulation, no downshift), the car does not steer enough towards the track and goes off. The user suggests lifting slightly to keep the steering effective.
+
+**What the logs show (the same bend at x −873 to −883, z 182 to 204, lap 1 to 3, speed 45 to 51 m/s at entry):**
+1. **Full throttle on entry.** Duty is 1.00 when the car is 0.5 to 1 s from the excursion, the steering is still −0.3 to −0.4.
+2. **Rear grip goes first.** Rear grip falls to about 0.0 to 0.5 within 0.5 s, and the driven-wheel slip control then cuts the duty to 0.25 to 0.30 for the rest of the excursion. So the throttle is cut by the slip control, not lifted by the driver.
+3. **Front grip also drops to zero within the same 1 s,** while the car is still at 45 to 50 m/s. The steering then saturates at −1.00 for 2 to 3 s (the designed law winds to full lock, as in the 640 m stall).
+4. **The heading error grows** from about −10° to −25° and the lateral error grows to −10 to −20 m. The car is pushed wide and does not recover.
+5. **The excursion starts with power on, not with a lift.** Each of the five episodes has duty 1.00 at onset.
+
+**What this says (established from the logs, not yet tested):**
+- The primary loss is in the rear axle under power (rear grip to zero), which the slip control handles late and crudely. That is the same power-on mechanism the user suspected.
+- The front grip also drops at the same time, so the steering cannot pull the car back. Lifting would shift load forward and could restore front grip, which is the user's hypothesis. The logs do not yet show whether the front grip recovers if the throttle is lifted at onset.
+- The full-lock steering is a symptom: the designed law commands more steering as the heading error grows, with no grip signal, so it saturates when the front has nothing.
+
+**Pre-registered test to run next (not yet run):** a throttle-lift rule for fast corners. When rear grip falls below 0.6 under power at more than 35 m/s, the duty is lifted to 0.5 for 0.5 s (a lift, not the slip cut). Arm A: current. Arm B: the lift rule. Stop rule: arm B stops or leaves the road in its first pair. Measure: front grip and steering at onset, lateral error, time at full lock.
