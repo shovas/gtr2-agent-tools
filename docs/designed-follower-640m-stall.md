@@ -535,3 +535,11 @@ Confidence: established from the two logs (the sequence, the target values, the 
 - **Stop early:** arm B stops in the zone in its first pair, which rejects the zone share.
 - **Not inferred:** a pass shows only that earlier braking in this zone avoids this stall; it costs lap time, and it says nothing about the wobble in step 1 or about other bends.
 - **Open:** the lap distance of the stall zone must be confirmed from the waypoints before reading the zone numbers; the stall doc's "640 m" is assumed to be lap distance.
+
+### Result: zone braking, 600 to 680 at share 0.6 (`paired_zonebrake_stall.jsonl`, 2026-11-28, rejected)
+
+- **Arm A (control):** A1 timed out at 1010 s (lap not completed, no stop; `signals_20261128_212722`). A3 stopped at x 663, z 444 after 803 s (`signals_20261128_214728`).
+- **Arm B (`--brake-plan-zones 600 680 --brake-plan-zone-share 0.6`):** B2 stopped at x 667, z 440 after 402 s (`signals_20261128_213406`). B4 stopped at x 667, z 441 after 355 s (`signals_20261128_215324`).
+- **Stop rule:** arm B stopped in the zone in its first pair, so the zone share is rejected. The arm B records are also worse than arm A's: both stopped before the lap finished, and both earlier.
+- **Reading:** braking earlier inside the zone does not keep the front tyres in grip. Every session, both arms, ends at the same point (x 663 to 668, z 439 to 444). The brake is not the limiting factor on this stall; the entry speed and the grip collapse are. This also weakens the earlier "braking window" explanation (step 2 above): earlier braking alone does not prevent the stall.
+- **Not established:** whether the low-speed wobble before the zone (step 1) is the trigger. That is the next thing to test, not the braking.
