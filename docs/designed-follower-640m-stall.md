@@ -611,3 +611,15 @@ limit at turn-in) and the stalled-engine state that follows it.
 after the car had been reversed out of a spin at x -512, z -404 on lap 2 (22 m off the line, heading error 125 degrees); the session ended at 407 s, so whether the engine
 came back is **not verified**. Results of the four sessions (designed and frozen, no learned maps): none finished; two stopped in the 640 m zone, one timed out, one
 completed lap 1 (2:15.1) and stopped on lap 2 at x -512, z -404, a third failure spot besides 640 m and x -1000.
+
+## Trail-braking limiter off, clean re-run (29 Nov, `paired_notrail2.jsonl`, `--no-memory`, 4 rounds of 3 laps)
+
+| Model | Sessions | Finished | Failure spots |
+|---|---|---|---|
+| designed-nomem (limiter on) | 4 | **1** (569 s) | 640 zone three times (x 644-667, z 440-451; 283 to 447 s) |
+| designed-notrail-nomem (limiter off) | 4 | 0 | x -985 z -288 at 85 s and 253 s; x -507 z 3 at 388 s; x -523 z -9 at 274 s |
+
+Result: switching the limiter off does not help the 640 m bend (it never got that far in three of four sessions; the car stopped earlier, at the x -1000 spot and
+around x -510, z 0) and it is clearly worse overall. The limiter stays on; the "approach brake is cut by the trail circle" hypothesis is rejected as a fix.
+The first designed session without learned maps that finished three laps (`designed-nomem_4`) shows it is possible: the 640 m failure is a probability per lap, not a certainty.
+Next: compare the approach speed at the 640 m turn-in in the finished session against the three failures (signal logs) to see what separates them.
