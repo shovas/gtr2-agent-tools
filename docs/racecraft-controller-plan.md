@@ -92,3 +92,19 @@ The earlier 3.8 s lead measured the approach before the zone gate. The false-ala
 - **Reading:** on the same gate, usage gives about 1 s of warning before the collapse at 1.2, but it also fires about once or twice per clean lap. At 1.4 it is more specific but gives only about 0.25 s of warning, which is too late for a speed response.
 - **So:** the usage signal is not a clean binary alarm. The earlier lead time of 3.8 s came from a different window and does not hold on the same gate. Step A's acceptance (a lead of at least 0.5 s with no alarms on clean laps) is not met at any threshold.
 - **Next:** do not use usage as a yes-or-no alarm. Test it as a continuous input to the speed governor: how much speed it removes on clean laps against how much it removes before a collapse. That is Step B, offline on the same logs.
+
+## Step B (offline, 2026-11-28): usage as a continuous governor input, and whether the warning is early enough
+
+Method: the speed cut is `k × clip((usage − u0) / (u1 − u0), 0, 1)` with u1 = 1.5. Cost on clean laps: the speed-weighted mean of the cut over the approach gate, as a share of mean speed (a proxy for lap-time cost, not a lap time). Warning on stall logs: the length of the last continuous run above u0 before the collapse, on the same gate. The car's response to the cut is not simulated, so this is an open-loop check.
+
+| u0 | k | clean-lap speed given up (%) | stall warning lead before collapse (s) |
+|---|---|---|---|
+| 1.0 | 0.2 | 0.52 and 0.65 | 0.8 to 1.5 |
+| 1.2 | 0.2 | 0.23 and 0.24 | 0.8 to 1.4 |
+| 1.2 | 0.4 | 0.47 and 0.48 | 0.8 to 1.4 |
+
+**What the warning can buy.** The car is at about 67 m/s when the usage run starts. To shed speed from 67 to a safe entry of about 40 m/s before the collapse takes about 27 m/s of deceleration. At the 14.5 m/s² the stall analysis gives for this bend, that is about 1.9 s, and the braking can not be faster than the brakes allow. The available warning is 0.8 to 1.4 s, so usage feedback alone cannot shed enough speed in time for this entry. The clean-lap cost of the cut is small (under 0.5 percent of speed), so the governor is cheap; it just arrives too late here.
+
+**Reading:** the usage feedback is a useful margin signal for the final second of a corner, but it cannot be the main fix for the 640 m entry. The entry speed itself must be set earlier, by a predictive braking plan that uses the car's measured braking and the grip it has measured, not by a zone. This matches the plan's Layer 2 (speed governor, feedforward from the measured grip and braking) with Layer 4 (usage feedback) as the backstop.
+
+**Limits:** open loop; one bend; two clean sessions. Not a pass or a fail of Step B. It sets what the next test must show: the predictive braking plan must bring the entry speed down before the usage run starts, at a clean-lap cost that stays small.
