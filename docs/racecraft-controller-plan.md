@@ -72,3 +72,9 @@ Method (scratch script, not committed): usage per tyre = |lateral force| / load 
 **Reading:** the lead time criterion passes (3.7 s against the 0.3 s stop line), but the signal is not specific. A usage of 1.0 is common on clean laps, so a governor that slows at usage 1.0 would slow the clean laps too. The front-grip signal is no more specific. Step A is therefore not passed yet. The next offline check needs a false-alarm rate on pre-collapse samples only, at several thresholds (1.2 and 1.4) and with a rate-of-change term, before Step B.
 
 **Confidence:** the lead time is measured on six logs from one bend. The false-alarm numbers are from two clean sessions. Neither is enough to adopt the signal.
+
+### Step A, threshold check (offline, same day)
+
+- Clean zone samples above 25 m/s (pursuit `175731`, `181650`): usage above 1.0 in 20 % (23 of 114), above 1.2 in 6 % (7 of 114), above 1.4 in 1 % (1 of 114).
+- Stall logs, the 3 s before the collapse: above 1.0 in 50 % (76 of 152), above 1.2 in 39 % (60 of 152), above 1.4 in 19 % (29 of 152).
+- **Reading:** 1.2 is the first threshold where the clean-lap rate falls well below the pre-collapse rate (6 % against 39 %). It is a candidate, not a pass: the first-crossing lead (3.5 to 3.8 s at 1.2) was measured over a longer window than this 3 s check, and the clean rate is per sample, not per event. Step A needs the false-alarm count per clean lap, and the lead time at 1.2 over every stall log, before it can pass.
