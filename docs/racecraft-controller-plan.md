@@ -108,3 +108,24 @@ Method: the speed cut is `k × clip((usage − u0) / (u1 − u0), 0, 1)` with u1
 **Reading:** the usage feedback is a useful margin signal for the final second of a corner, but it cannot be the main fix for the 640 m entry. The entry speed itself must be set earlier, by a predictive braking plan that uses the car's measured braking and the grip it has measured, not by a zone. This matches the plan's Layer 2 (speed governor, feedforward from the measured grip and braking) with Layer 4 (usage feedback) as the backstop.
 
 **Limits:** open loop; one bend; two clean sessions. Not a pass or a fail of Step B. It sets what the next test must show: the predictive braking plan must bring the entry speed down before the usage run starts, at a clean-lap cost that stays small.
+
+## Step C (offline, 2026-11-28): the predictive braking plan on the stall logs
+
+Measured braking: the car's own deceleration under hard brake (brake above 0.5, 40 to 70 m/s, clean pursuit logs `175731` and `181650`) has a median of 13.4 m/s² and a 10th percentile of 6.5 m/s² (`ax_long`, 789 samples).
+
+Measured lateral limit at the collapse (six stall logs, the sample when front grip first falls below 0.3 in the zone): the combined acceleration (`ax_lat`, `ax_long`) is 16 to 20 m/s² at 30 to 45 m/s. The car is at its limit there, not well beyond it. The lateral part alone is 15 to 19 m/s².
+
+What the car did on the approach (the same six logs):
+- Brake onset (brake above 0.2) at 179 to 194 m before the collapse, at 67 to 68 m/s.
+- Brake pedal only 0.35 to 0.5 for most of the approach, so the deceleration was about 9.6 m/s² between 67 and 40 m/s over about 150 m. The car can give about 13 m/s² under hard brake; it did not use that margin.
+- Speed at turn-in (steering starts, `steer` about −0.3): 40 to 45 m/s. Brake pedal near 0 by the time full lock is reached.
+
+A lateral limit of about 18.5 m/s² on an 80 m radius (the bend's radius from the stall note) gives a safe entry of about 38 m/s. The car turned in at 40 to 45 m/s, 5 to 15 percent above that, and steered while still near its limit. Combining hard braking with turn-in at that point overloads the front tyres.
+
+**Reading:** the stall is a turn-in speed problem, not an early-warning problem. The approach brake was light (about 9.6 m/s² against 13 m/s² available), so the car arrived at turn-in 5 to 15 percent too fast, and the braking was released at turn-in. The braking plan should end the approach at about 38 m/s, using the measured 13 m/s² and a light pedal early, not a late heavy one.
+
+**Earlier estimate corrected:** Step B's "entry must drop 67 to 40 m/s in about 1 s" was based on the wrong limit. The approach has about 180 m of braking distance, which is enough at 13 m/s².
+
+**Limits:** radius 80 m is the stall note's figure, not measured here. The planner's braking pedal logic (`--brake`, brake shaping) is not yet read, so the cause of the light pedal is not identified. Offline only.
+
+**Next (not yet done):** read the brake pedal's command logic in `scripts/gtr2-drive-lap.py` to find why the approach pedal stays at 0.35 to 0.5. Then test a constant-deceleration approach to 38 m/s, offline on the logs, before any game run.
