@@ -59,6 +59,11 @@
       "extends": "designed-frozen",
       "options": "--no-memory",
       "note": "The designed follower on the frozen driver with the learned maps ignored."
+    },
+    "designed-notrail-nomem": {
+      "extends": "designed-notrail",
+      "options": "--no-memory",
+      "note": "Trail-braking limiter off, learned maps ignored: compared with designed-nomem for the approach-brake question."
     }
   }
 }
