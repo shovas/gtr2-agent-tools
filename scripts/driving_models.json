@@ -32,23 +32,33 @@
     },
     "designed-7f81a0f": {
       "driver": "at:7f81a0f",
-      "options": "--follower designed --st-head-ahead 8 --dyn",
-      "note": "The designed follower on the driver as of commit 7f81a0f, after the command-line override only (no gear changes yet): a bisection of the 29 Nov regression."
+      "options": "--follower designed --st-head-ahead 8 --dyn --no-memory",
+      "note": "The designed follower on the driver as of commit 7f81a0f, after the command-line override only (no gear changes yet): a bisection of the 29 Nov regression. Run with --no-memory: the worktrees start with empty learned maps, the live tree does not, so every model in the bisection ignores them."
     },
     "designed-a6c5b31": {
       "driver": "at:a6c5b31",
-      "options": "--follower designed --st-head-ahead 8 --dyn",
-      "note": "The designed follower on the driver as of commit a6c5b31, after the gear chooser, hold, hysteresis and the fallback removal: a bisection of the 29 Nov regression."
+      "options": "--follower designed --st-head-ahead 8 --dyn --no-memory",
+      "note": "The designed follower on the driver as of commit a6c5b31, after the gear chooser, hold, hysteresis and the fallback removal: a bisection of the 29 Nov regression. Run with --no-memory: the worktrees start with empty learned maps, the live tree does not, so every model in the bisection ignores them."
     },
     "designed-832f7f0": {
       "driver": "at:832f7f0",
-      "options": "--follower designed --st-head-ahead 8 --dyn",
-      "note": "The designed follower on the driver as of commit 832f7f0, after the off-road first-gear hold and the corner downshift under braking: a bisection of the 29 Nov regression."
+      "options": "--follower designed --st-head-ahead 8 --dyn --no-memory",
+      "note": "The designed follower on the driver as of commit 832f7f0, after the off-road first-gear hold and the corner downshift under braking: a bisection of the 29 Nov regression. Run with --no-memory: the worktrees start with empty learned maps, the live tree does not, so every model in the bisection ignores them."
     },
     "designed-0a768c2": {
       "driver": "at:0a768c2",
-      "options": "--follower designed --st-head-ahead 8 --dyn",
-      "note": "The designed follower on the driver as of commit 0a768c2, after the pit-exit fix and the review fixes (before the corner lift): a bisection of the 29 Nov regression."
+      "options": "--follower designed --st-head-ahead 8 --dyn --no-memory",
+      "note": "The designed follower on the driver as of commit 0a768c2, after the pit-exit fix and the review fixes (before the corner lift): a bisection of the 29 Nov regression. Run with --no-memory: the worktrees start with empty learned maps, the live tree does not, so every model in the bisection ignores them."
+    },
+    "designed-nomem": {
+      "extends": "designed",
+      "options": "--no-memory",
+      "note": "The designed follower on the live driver with the learned maps ignored: separates the learned state from the code."
+    },
+    "designed-frozen-nomem": {
+      "extends": "designed-frozen",
+      "options": "--no-memory",
+      "note": "The designed follower on the frozen driver with the learned maps ignored."
     }
   }
 }
