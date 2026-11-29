@@ -666,3 +666,7 @@ So the 640 m stall is the costliest single place in seconds, but the corners at 
 
 In a 3-lap session the same off-track happens at x -883, z 188 on the out lap and every timed lap: 44 to 45 m/s, plan 46.5 / 47.4 / 46.1 m/s on laps 1 to 3, front grip 0.45 to 0.65 at x -850, steering to full lock, 2.3 to 2.8 s beyond the line each time. The plan does not come down after the first off-track because `--gm-limit` (the grip map's response to a track-limit event) has defaulted to 0 since 20 Nov, a lap-time decision made under the pursuit follower (docs/analog-driving.md, "Live push with the grip-map response to track limits switched off"). The corner-lift rule fires (duty 0.5 at t 155.4) but too late: the front grip is already at 0.45.
 Test (diagnostic): `designed-learn-nomem` (`--gm-limit 0.16 --gm-down 0.06`) against `designed-nomem`, judged by off-tracks per session (`gtr2-offtrack-map.py`). If it removes the repeats, the shipped fix is a live one that uses the slide cue before the event (front-grip usage), not a constant.
+
+## --brake-achieved result (29 Nov), judged by off-tracks
+
+Five pairs of three laps (`paired_achieved.jsonl`). designed-nomem (with `--brake-achieved`): 24 off-tracks in 5 sessions (4.8 per session), 0 clean sessions, 5 finished. designed-noachieved-nomem: 29 off-tracks (5.8 per session), 0 clean, 2 finished. Learning the delivered braking helps session completion but does not remove off-tracks: they are not mainly a braking-plan problem. Next: designed-learn-nomem against designed-nomem (the repeated x -883 corner).
