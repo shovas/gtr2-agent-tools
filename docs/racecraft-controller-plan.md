@@ -136,3 +136,31 @@ A lateral limit of about 18.5 m/s² on an 80 m radius (the bend's radius from th
 - **Possible mismatch, not yet confirmed.** The feedforward divides the needed deceleration by 16 m/s², but the car's measured hard-brake deceleration is a median of 13.4 m/s². A 9.6 m/s² need therefore asks for a pedal of about 0.6 from the feedforward alone, while the logs show 0.35 to 0.5 at the same speeds. The gap is either the trail-circle limit, the deadband, or the pedal-to-deceleration map. Which one is not yet known.
 - **To confirm before any test:** (a) that the stall runs used the track params (the driver prints `track params for 4imol: ...` at the start of each session in its own log, which the paired runner overwrote); (b) the pedal-to-deceleration map from the logs (pedal against measured `ax_long` at 40 to 70 m/s, clean laps); (c) the trail-circle effect on the approach (its term is the yaw rate times speed, so it should be near zero on a straight approach).
 - **Not a zone, and not a cap.** The fix, if the mismatch is confirmed, is the brake command's own map: feedforward at the car's measured deceleration instead of an assumed 16, which is a single number from the car, not a lap distance.
+
+### Step C, the approach brake on the same approach (logs, 2026-11-28)
+
+Same approach window for both (x 420 to 600, z 240 to 380, 40 to 70 m/s):
+
+| | pursuit clean (`175731`, `181650`) | designed stall (six logs) |
+|---|---|---|
+| samples braking (pedal above 0.05) | 67 % | 55 % |
+| median pedal when braking | 0.92 | 0.71 |
+| median deceleration when braking (`ax_long`) | 14.7 m/s² | 10.7 m/s² |
+| median `target_v` − speed | +0.6 m/s | −3.8 m/s (target below the car) |
+| median heading error | 3.4° | 7.3° |
+| median yaw rate while braking | 6.5 °/s | 12.3 °/s |
+| median trail-circle factor (`sqrt(1 − (yaw × v / 18)²)`) | 0.95 | 0.73 |
+
+**Reading (established from the logs):** the designed car is 3.8 m/s below its target on the approach, so the speed-error feedback should brake hard, yet the pedal is light. The trail-circle limiter explains the gap: with twice the yaw rate, it cuts the pedal to about 73 % on median. The designed follower's extra yaw on the approach comes from its heading error (7.3 against 3.4 degrees), so the approach brake is being cut by the steering activity the stall is partly caused by.
+
+**Established from the code:** the track parameters for Imola (`4imol`) set `--trail-circle 18`, and the track parameters override the command line. `parse_args` runs first (`scripts/gtr2-drive-lap.py` line 393), then `parse_known_args` applies the track parameters into the same namespace (line 407). So `--trail-circle 0` on the command line is silently replaced by 18. The earlier note that the track parameters are read by default is confirmed.
+
+**Consequence for testing:** a single-variable test of the trail-circle limiter cannot be run with the current command line. The driver needs one change: re-apply the command-line options after the track parameters, so an explicit flag wins. That is a behaviour change for every run that passes a flag also set in `track_params.json`, so it needs a note in `docs/launcher-and-config.md` or the driver's documentation and a check that the existing Imola runs use the same values.
+
+**Pre-registered next test (not run):**
+- **Question:** does the designed follower brake harder on the approach, and enter the bend slower, when the trail-circle limiter is off?
+- **Arms:** A, current designed settings (trail-circle 18 from the track parameters). B, the same with `--trail-circle 0`, which needs the override fix first.
+- **Measured:** approach pedal and deceleration as above, speed at turn-in, front grip minimum, stalls and lap completion.
+- **Prediction (could fail):** B's approach pedal rises above 0.85 on median and its turn-in speed falls below 40 m/s.
+- **Stop rule:** if B spins or leaves the road before the bend in its first pair, reject the limiter change and fix the yaw on the approach instead (the steering side, which is the follower's job).
+- **Not inferred:** the limiter is a physical limit, not a bug. Removing it trades stopping for stability, so the result only shows whether the approach yaw is what limits the braking.
