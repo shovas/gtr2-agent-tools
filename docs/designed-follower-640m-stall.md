@@ -674,3 +674,7 @@ Five pairs of three laps (`paired_achieved.jsonl`). designed-nomem (with `--brak
 ### Lead time before an off-track at x -900, z 200 (offline, all signal logs, 29 Nov)
 
 Median state before the start of an off-track there: front grip 0.91 at 3 s, 0.98 at 2 s, 0.50 at 1 s, 0.48 at 0.5 s; |sideslip| 2.6, 0.9, 4.8, 4.8 (units of the log). Front grip collapses inside the last second, so a reaction to the collapse itself comes too late; a live fix has to act on the rate of change of front-grip usage or on the speed against the grip the car is using on the way in. (The over-plan column mixes units and is not used. The event list includes every logged model, so the count is not independent.) Source: ad hoc script, not kept.
+
+### Design of the next live fix (not built; driver frozen during the learn batch)
+
+The corner lift (`gtr2-drive-lap.py`, near the `--corner-lift` block) triggers on the lowest wheel grip falling below 0.6, which the logs show happens inside the last second, after steering is already at full lock. The cue to use instead is the fall of front grip itself: a smoothed rate of grip loss per second (and the yaw rate the steering is demanding against the lateral acceleration the front tyres are delivering), so the throttle comes off and the line opens while grip is still above 0.8. This uses only the car's own measured state, with no location or constant speed. Test: a model with the rate trigger against designed-nomem, judged by off-tracks per session at x -900 z 200 first.
