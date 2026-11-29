@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Count track-limit and impact events per driver-option group across the paired A/B records.
+r"""Count track-limit and impact events per driver-option group across the paired records (one group per model).
 
 Reads every gtr2_ui/runs/paired*.jsonl record that names a signal log, reads the events in that log's header
 ("events: track limits [(t, s), ...] impacts [(t, a), ...]"), maps each event to its lap in the log, and reports,

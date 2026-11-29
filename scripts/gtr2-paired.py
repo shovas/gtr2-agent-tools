@@ -172,7 +172,7 @@ def summarise(recs: list[dict]) -> str:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Paired A/B lap sessions with bend-spin records.")
+    ap = argparse.ArgumentParser(description="Paired lap sessions of named driving models with bend-spin records.")
     ap.add_argument("--models", nargs="+", help="model codenames to compare, from scripts/driving_models.json (two or more)")
     ap.add_argument("--list", action="store_true", help="list the models and exit")
     ap.add_argument("--pairs", type=int, default=4, help="number of rounds; each round runs every model once (default 4)")
