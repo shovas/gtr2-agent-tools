@@ -816,7 +816,7 @@ def main():
             put(level * (1.0 - (time.time() - t_s) / ramp_s)); time.sleep(0.02)
         put(0.0)
 
-    def clutch_assist(max_s=4.0):
+    def clutch_assist(max_s=6.0):
         """Anti-stall with revs (--anti-stall-assist): the clutch goes in and STAYS in while the throttle (raised by the main loop through shared["assist_until"]) brings the revs back above 1.25 x --stall-rpm, then it is let out over 0.6 s; the plain clutch_slip lets the clutch out after 1 s whatever the revs, which kills an engine that has had no throttle (Monza trap harness, 29 Nov: rpm 1298 -> 124 in 1.3 s)."""
         steps_n = (1 << args.wheel_pedal_bits) - 1
         def put(v):
@@ -824,7 +824,7 @@ def main():
         put(1.0)
         t_s = time.time()
         shared["assist_until"] = t_s + max_s
-        while time.time() - t_s < max_s and shared.get("rpm_now", 0.0) < 1.25 * args.stall_rpm and state["run"]:
+        while time.time() - t_s < max_s and state["run"] and (shared.get("rpm_now", 0.0) < 1.25 * args.stall_rpm or (shared.get("spd_now", 9.0) > 0.3 and shared["brake"] > 0.1)):      # revs back AND the car not still braking to a stop: a driver stopping keeps the clutch in until it has stopped
             time.sleep(0.02)
         shared["assist_until"] = 0.0
         t_s = time.time()
@@ -1549,7 +1549,7 @@ def main():
                     rate_ = (abs(w_) - abs(last_[0])) / (now - last_[1])
                     if rate_ > 0.5:
                         shared["duty"] *= max(0.0, 1.0 - args.yaw_rise_cut * (rate_ - 0.5))
-            shared["rpm_now"] = tel["rpm"]
+            shared["rpm_now"], shared["spd_now"] = tel["rpm"], speed
             shared["clutch"] = None      # set again below only while the off-road governor wants a clutch
             if shared.get("assist_until", 0.0) > time.time():      # --anti-stall-assist: the clutch is in, the engine needs revs to come back
                 shared["duty"] = max(shared["duty"], 0.6)
