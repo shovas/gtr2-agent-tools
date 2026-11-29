@@ -648,3 +648,9 @@ Next suspect: the session push factor (`--meta-*`), which rises by 0.02 to 0.04 
 
 designed-nomem 2 of 3 finished; `--meta-max 1.0` (push fixed) 2 of 3; `--ilc 0` 2 of 3. No separation at this sample size. All no-memory results so far for `designed-nomem`: **7 of 21 sessions finished (33 percent)**; the variants that brake harder or switch learning off scored 0 of 4, 0 of 4, 0 of 6 (floor, notrail, the three adaptations), and the frozen driver 0 of 4.
 The two new variants sit at 2 of 3 each, which is inside the noise of a 33 percent baseline; the next run combines them (`designed-calm-nomem`: push fixed and no line learning), the configuration a reliability gate wants anyway because nothing changes from lap to lap.
+
+## Calm configuration (29 Nov, `paired_calm.jsonl`, `--no-memory`, 5 rounds of 3 laps)
+
+designed-nomem 3 of 5 finished; **designed-calm-nomem (push fixed, no line learning) 0 of 5**, three of them in the 640 m zone at 291 to 577 s and one at x -525, z -409. So nothing that changes from lap to lap is the cause, and removing it does not help.
+`designed-nomem` overall without learned maps: 10 of 26 finished (38 percent). The failure is a per-pass probability at the 640 m bend of roughly one in three to one in two, with arrival overspeed (7 to 13 m/s over the plan at x 598) the one measured difference.
+Next: the planner's braking assumption (`--decel`, 12 m/s^2 in live mode) against the 9.6 m/s^2 the approach achieves: models `designed-decel9-nomem`, `designed-decel10-nomem`.

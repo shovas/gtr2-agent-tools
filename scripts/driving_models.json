@@ -104,6 +104,16 @@
       "extends": "designed-nomem",
       "options": "--meta-max 1.0 --ilc 0",
       "note": "Fixed push factor and no line learning: the reliability-gate configuration, nothing changes from lap to lap."
+    },
+    "designed-decel9-nomem": {
+      "extends": "designed-nomem",
+      "options": "--decel 9",
+      "note": "The planner assumes 9 m/s^2 of braking instead of 12 (live preset): the achieved approach braking is about 9.6 m/s^2 against 13 available, so the plan reaches the 640 m bend about 7 to 13 m/s over."
+    },
+    "designed-decel10-nomem": {
+      "extends": "designed-nomem",
+      "options": "--decel 10.5",
+      "note": "As decel9 with 10.5 m/s^2."
     }
   }
 }
