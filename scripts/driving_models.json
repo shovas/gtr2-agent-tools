@@ -134,6 +134,16 @@
       "extends": "designed-nomem",
       "options": "--offroad-slip",
       "note": "Off the road below 15 m/s: 1st gear held and the throttle governed by the driven wheels spin (target 0.15, cut harder when the car slides over 25 degrees), not an engine speed (user, 29 Nov: the car revs to the limit and spins). Clutch not modulated yet."
+    },
+    "designed-offslipc-nomem": {
+      "extends": "designed-nomem",
+      "options": "--offroad-slip --offslip-clutch",
+      "note": "Off-road wheel-spin governor with the clutch metering the torque; on the stick device the clutch is the keyboard Q pressed and released in a 0.25 s cycle (on-off)."
+    },
+    "designed-offslipw-nomem": {
+      "extends": "designed-nomem",
+      "options": "--device wheel --offroad-slip --offslip-clutch",
+      "note": "As designed-offslipc-nomem on the wheel device: the clutch is an analog pedal on the vJoy RY axis (Clutch In bound in the wheel profile). Untested together with the paired runner."
     }
   }
 }
