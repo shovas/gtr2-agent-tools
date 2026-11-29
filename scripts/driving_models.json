@@ -64,6 +64,11 @@
       "extends": "designed-notrail",
       "options": "--no-memory",
       "note": "Trail-braking limiter off, learned maps ignored: compared with designed-nomem for the approach-brake question."
+    },
+    "designed-floor-nomem": {
+      "extends": "designed-nomem",
+      "options": "--trail-floor 0.8",
+      "note": "Trail-braking limiter kept but it cannot cut the pedal below 80 percent: at the 640 m approach the car is 7 to 9 m/s above the plan while the pedal sits at 0.6 to 0.8 (signals 29 Nov)."
     }
   }
 }
