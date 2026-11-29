@@ -1649,7 +1649,7 @@ def main():
                         last_shift = now; shift(True)
                     elif want < gear:
                         last_shift = now; shift(False)
-            elif now - last_shift > 0.35 and not in_lane and not (args.gear_opt and gearcar is not None and chain is track.main):      # with --gear-opt the optimiser is the only chooser on the road (one rule; the rpm rule below is for the other setups); only a debounce (the gear read-back lags the button); the game enforces the shift time
+            elif now - last_shift > 0.35 and not in_lane and not (args.gear_opt and gearcar is not None):      # with --gear-opt the optimiser is the only chooser on the road (one rule; the rpm rule below is for the other setups); only a debounce (the gear read-back lags the button); the game enforces the shift time
                 gear, rpm = tel["gear"], tel["rpm"]
                 if gear < args.max_gear and rpm > (args.shift_rpms[gear - 1] if args.shift_rpms and gear <= len(args.shift_rpms) else args.shift_rpm):
                     last_shift = now; shift(True)
