@@ -585,3 +585,22 @@ Across all sessions since the corner-lift commit (the live driver, 12 sessions o
 **Method note:** the paired runner did not find the frozen driver's signal logs (it writes them under its own folder), so the three `designed-frozen` records are marked as infrastructure failures in `paired_regression.jsonl`. They are analysed here from the logs directly. `gtr2-pursuit-ref.py link-runs` now points the frozen folder's `runs` at the live one, so later frozen sessions are recorded normally.
 
 **Next (bisect):** the driver commits between the frozen reference and now, each run as the designed follower: `7f81a0f` (command-line override only), `a6c5b31` (the gear chooser and the fallback removal), `832f7f0` (plus the off-road hold and the corner downshift) and `0a768c2` (plus the pit-exit and review fixes). The first commit at which the designed follower stops finishing sessions is where the regression enters. Models `designed-7f81a0f` and the three that follow, each on its own worktree.
+
+## Bisection result (29 Nov, `paired_bisect.jsonl`, all with `--no-memory`)
+
+Six models, two rounds, three laps each: designed on the frozen driver, on the live driver, and on the driver at `7f81a0f`, `a6c5b31`, `832f7f0` and `0a768c2`.
+**All 12 sessions failed, 11 of them in the 640 m zone** (x 621 to 671, z 436 to 455); the twelfth (`7f81a0f`, second round) timed out. Seconds before the failure: 157 to 874.
+
+| Model | Session 1 | Session 2 |
+|---|---|---|
+| designed-frozen-nomem | 640 zone, 283 s | 640 zone, 279 s |
+| designed-nomem (live) | 640 zone, 296 s | 640 zone, 445 s |
+| designed-7f81a0f | 640 zone, 562 s | timeout, 620 s |
+| designed-a6c5b31 | 640 zone, 566 s | 640 zone, 290 s |
+| designed-832f7f0 | 640 zone, 857 s | 640 zone, 174 s |
+| designed-0a768c2 | 640 zone, 874 s | 640 zone, 157 s |
+
+**Conclusion.** No driver commit introduced the failure: the frozen driver fails the same way once the learned maps are ignored. The earlier "2 of 3 finished
+on the frozen driver" was probably carried by the learned state of this machine, not by the frozen code. The designed follower has no reliable lap on Imola
+without learned maps, and the 640 m turn-in is the cause. The regression question is closed; the work is the 640 m stall itself (approach speed, front-grip
+limit at turn-in) and the stalled-engine state that follows it.
