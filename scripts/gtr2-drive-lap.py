@@ -824,7 +824,7 @@ def main():
         put(1.0)
         t_s = time.time()
         shared["assist_until"] = t_s + max_s
-        while time.time() - t_s < max_s and state["run"] and (shared.get("rpm_now", 0.0) < 1.25 * args.stall_rpm or (shared.get("spd_now", 9.0) > 0.3 and shared["brake"] > 0.1)):      # revs back AND the car not still braking to a stop: a driver stopping keeps the clutch in until it has stopped
+        while time.time() - t_s < max_s and state["run"] and (shared.get("rpm_now", 0.0) < 1.25 * args.stall_rpm or shared["brake"] > 0.1):      # revs back AND the brake off: a driver with a foot on the brake keeps the clutch in (letting it out on a braked car in 1st stalls the engine)
             time.sleep(0.02)
         shared["assist_until"] = 0.0
         t_s = time.time()
