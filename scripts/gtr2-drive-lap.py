@@ -199,6 +199,7 @@ def main():
     ap.add_argument("--corner-lift-speed", type=float, default=35.0, help="--corner-lift: only above this road speed, m/s")
     ap.add_argument("--corner-lift-grip", type=float, default=0.6, help="--corner-lift: the lowest wheel grip fraction that triggers the lift")
     ap.add_argument("--corner-lift-duty", type=float, default=0.5, help="--corner-lift: the throttle ceiling during the lift")
+    ap.add_argument("--corner-lift-rate", type=float, default=0.0, help="--corner-lift: also lift when the front grip is falling faster than this many fractions per second (smoothed) and is below 0.9, so the lift comes before the grip has collapsed (0 = off)")
     ap.add_argument("--corner-lift-hold", type=float, default=0.5, help="--corner-lift: seconds the lift is held after the trigger")
     ap.add_argument("--trap-steer", type=float, default=1.0, help="--trap-escape: largest steering (1 = full lock) while crawling in a trap (1 = no limit)")
     ap.add_argument("--trap-patience", type=float, default=1.0, help="--trap-escape: the stall recovery waits this many times longer before reversing out of a trap (the car is creeping, not stuck)")
@@ -567,7 +568,7 @@ def main():
     # bay's side wall (Imola: two impacts of 16 and 72 m/s^2 within 4 m). The AIW's pit-stop waypoints (branch 2 and up) sit in front of
     # each box; drive straight at the nearest one that is ahead of the car, then hand over to the pit lane line.
     box_target, merging = None, False
-    lift_st = {"until": 0.0}      # --corner-lift: the time the throttle ceiling lasts to
+    lift_st = {"until": 0.0, "g": None, "t": 0.0, "rate": 0.0}      # --corner-lift: the time the throttle ceiling lasts to
     if chain0 is track.pit and d0 > 5 and not args.no_box_path and args.input == "analog":   # keyboard steering cannot make the turn in the room (radius about 11 m against 7.7 m): see CLAUDE.md
         cands = []
         for w in track.wps:
@@ -1508,7 +1509,12 @@ def main():
                 shared["duty"] = max(0.15, min(1.0, 0.5 + 3.0 * (args.trap_rpm - tel["rpm"] / lim_)))      # steady engine speed, not a flat throttle: the wheels dig in when the throttle is high and stall when it is low (a floor at rear grip 0.8 was tried on 28 Nov and removed: in 1st below 15 m/s the revs stay under 54 percent with traction, so the rule never lifted there)
                 shared["brake"] = 0.0
             if args.corner_lift and chain is track.main and speed > args.corner_lift_speed and shared["brake"] < 0.05 and tel.get("wheels"):
-                if min(w_["grip"] for w_ in tel["wheels"]) < args.corner_lift_grip and shared["duty"] > args.corner_lift_duty:
+                g_now = min(w_["grip"] for w_ in tel["wheels"][:2])      # front tyres
+                if lift_st["g"] is not None and now > lift_st["t"]:      # smoothed fall of front grip per second: the cue comes before the grip has collapsed
+                    lift_st["rate"] = 0.7 * lift_st["rate"] + 0.3 * (lift_st["g"] - g_now) / (now - lift_st["t"])
+                lift_st["g"], lift_st["t"] = g_now, now
+                early_ = args.corner_lift_rate > 0.0 and lift_st["rate"] > args.corner_lift_rate and g_now < 0.9
+                if (min(w_["grip"] for w_ in tel["wheels"]) < args.corner_lift_grip or early_) and shared["duty"] > args.corner_lift_duty:
                     lift_st["until"] = now + args.corner_lift_hold
                 if now < lift_st["until"]:
                     shared["duty"] = min(shared["duty"], args.corner_lift_duty)
