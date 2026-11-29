@@ -554,3 +554,12 @@ Confidence: established from the two logs (the sequence, the target values, the 
 - **Success:** arm B passes the zone in all four sessions and its wobble peak is lower than arm A's in every session.
 - **Stop early:** arm B stops in the zone in its first pair, which rejects the damping.
 - **Not inferred:** a pass shows only that damping the wobble avoids this stall on this layout. It says nothing about lap time, and the wobble may be a symptom and not the trigger.
+
+### Result: yaw-rate damping of the designed law (`paired_yawdamp_stall.jsonl`, 2026-11-28, inconclusive, not adopted)
+
+- **Arm A (control, no damping):** A1 stopped in the zone on lap 1 at x 673, z 435 (`signals_20261128_220033`, front grip 0.00 in the zone). A3 stopped in the zone on lap 3 at x 642, z 436 (`signals_20261128_222229`, front grip 0.00 in the zone). Both arm A sessions stalled in the zone.
+- **Arm B (`--st-yaw-damp 90`):** B2 passed the zone on lap 1 (front grip down to 0.23 there), then stopped on lap 2 far from the zone at x −949, z 17 (`signals_20261128_220626`). B4 reached lap 6 and timed out at 980 s (`signals_20261128_223920`), with front grip reaching 0.00 in the zone on some laps but no stop there.
+- **Stop rule:** not triggered. Arm B's first pair stopped at x −949, not in the zone.
+- **Success criteria as written do not hold:** the pre-registration said arm B passes the zone in "all four sessions". The design was two pairs, so arm B had two sessions, not four. Taken on its own terms, arm B had no zone stall (0 of 2) against two zone stalls for arm A. But the wobble criterion failed: bend peak yaw was 56 and 176 °/s in arm B against 54 and 113 in arm A, so damping did not lower the wobble in every session.
+- **Reading:** a weak sign that damping helps the 640 m point, on n = 2 per arm. Not adopted. It produced a new failure (B2 leaving the road at x −949) that the arm A sessions did not show, so it is not a clean fix.
+- **Next:** the offline grip-usage check in `docs/racecraft-controller-plan.md` (Step A), which does not need the game, before any further game test on this lever.
