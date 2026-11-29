@@ -1554,7 +1554,7 @@ def main():
                 shared["duty"] = max(shared["duty"], 0.6)
                 shared["brake"] = 0.0
             if chain is track.main and off4 and tt["phase"] == 1:
-                shared["duty"], shared["brake"] = 0.0, 0.4      # trap test: let the trap stop the car
+                shared["duty"], shared["brake"] = (0.6 if shared.get("assist_until", 0.0) > time.time() else 0.0), 0.4      # trap test: let the trap stop the car (the anti-stall assist keeps the revs up while the clutch is in)
             elif args.offroad_slip and chain is track.main and off4 and speed < args.off_gear_max and tel["gear"] >= 1 and tel.get("wheels"):
                 # all four tyres off the road, 1st gear held: the throttle follows the DRIVEN-WHEEL SPIN (rim speed over car speed), not an engine speed. Spin above the target ->
                 # ease off at once; spin below it and the car still straight -> open up slowly. Heading lost (the car slides sideways because the spinning tyres cannot hold the line) -> cut harder.
