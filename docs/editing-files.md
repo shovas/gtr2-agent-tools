@@ -8,5 +8,7 @@ Read this before editing any file, especially CRLF scripts and game text or bina
 ## Working notes (game files)
 
 - Content files (`.gdb`, `.txt`, `.AIW`, `.cam`, `.grd`, `.PLR`, `Config.ini`) are text and safe to edit/diff; `.gtr`, `.gmt`, `.dds`, `.LMA`, `.tyr`, `.dmg`, `.bik` etc. are mostly binary or tool-generated. Some `.txt` files in `Support/` use legacy (non-UTF-8) encoding – preserve bytes when editing.
-- Commit to git after every successful change you are confident in. The whole install (~1.6 GB, ~4000 files, mostly binary) is tracked, so `git add` specific paths for routine changes. Autocrlf is off and the tracked `.gitattributes` sets `* -text` (plus text diffs for `Config.ini`, `*.PLR`, `raceresults.txt`); do not let line endings change.
+- **Writing back in Python on Windows:** `open(...).write()` and `Path.write_text()` in default text mode write CRLF, so a file that is LF in git shows every line as changed. Edit a file that is LF in git with bytes (`read_bytes`/`write_bytes`) or `newline='
+'`, then check `git diff --stat`.
+- Commit to git each completed change (`CLAUDE.md` defines complete). The whole install (~1.6 GB, ~4000 files, mostly binary) is tracked, so `git add` specific paths for routine changes. Autocrlf is off and the tracked `.gitattributes` sets `* -text` (plus text diffs for `Config.ini`, `*.PLR`, `raceresults.txt`); do not let line endings change.
 - Adding a track or car generally means adding its folder under `Locations/` or `Teams/` **and** referencing it from a `.gdb` game mode; check an existing entry as the template.
