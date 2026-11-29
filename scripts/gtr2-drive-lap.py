@@ -168,6 +168,7 @@ def main():
     ap.add_argument("--anti-stall", action="store_true", help="wheel device: clutch in when the revs fall under --stall-rpm below 20 m/s (a spin with no clutch aid stalls the engine and nothing restarts it)")
     ap.add_argument("--brake-achieved", action=argparse.BooleanOptionalAction, default=True, help="braking map: a stop that leaves the car more than --brake-short m/s over the planned speed lowers the planned braking of its speed bands to what the car delivered in that stop, and a stop whose pedal a limiter held back never raises it (the old probe read 'pedal never near full' as 'planned too early' even when the limiter, not the planner, kept it low)")
     ap.add_argument("--brake-short", type=float, default=3.0, help="--brake-achieved: m/s over the planned speed at which a stop counts as not having delivered the planned braking")
+    ap.add_argument("--anti-stall-assist", action="store_true", help="--anti-stall: keep the clutch in with the throttle raised until the revs are back above 1.25 x --stall-rpm (or 4 s), then let it out; without it the clutch is out again after 1 s whatever the revs and the engine can still die (wheel device)")
     ap.add_argument("--stall-rpm", type=float, default=1300.0)
     ap.add_argument("--spin-gm", type=float, default=0.0, help="--anti-stall with --grip-map: after a spin, the planner's grip factor of the 140 m before it goes down by this fraction (0.04 = 4 percent) for the rest of the session")
     ap.add_argument("--brake-circle", type=float, default=0.0, help="--live: the brake pedal is limited to sqrt(1 - (lateral acceleration used / lateral limit)^2) of --brake-max, the lateral limit being this factor (0.8 to 1.2) times the live grip model; 0 = off")
@@ -812,6 +813,22 @@ def main():
         t_s = time.time()
         while time.time() - t_s < ramp_s:
             put(level * (1.0 - (time.time() - t_s) / ramp_s)); time.sleep(0.02)
+        put(0.0)
+
+    def clutch_assist(max_s=4.0):
+        """Anti-stall with revs (--anti-stall-assist): the clutch goes in and STAYS in while the throttle (raised by the main loop through shared["assist_until"]) brings the revs back above 1.25 x --stall-rpm, then it is let out over 0.6 s; the plain clutch_slip lets the clutch out after 1 s whatever the revs, which kills an engine that has had no throttle (Monza trap harness, 29 Nov: rpm 1298 -> 124 in 1.3 s)."""
+        steps_n = (1 << args.wheel_pedal_bits) - 1
+        def put(v):
+            joy.axis("RY", 0.5 - 0.5 * round(v * steps_n) / steps_n)
+        put(1.0)
+        t_s = time.time()
+        shared["assist_until"] = t_s + max_s
+        while time.time() - t_s < max_s and shared.get("rpm_now", 0.0) < 1.25 * args.stall_rpm and state["run"]:
+            time.sleep(0.02)
+        shared["assist_until"] = 0.0
+        t_s = time.time()
+        while time.time() - t_s < 0.6:
+            put(1.0 - (time.time() - t_s) / 0.6); time.sleep(0.02)
         put(0.0)
 
     threads = []
@@ -1531,7 +1548,11 @@ def main():
                     rate_ = (abs(w_) - abs(last_[0])) / (now - last_[1])
                     if rate_ > 0.5:
                         shared["duty"] *= max(0.0, 1.0 - args.yaw_rise_cut * (rate_ - 0.5))
+            shared["rpm_now"] = tel["rpm"]
             shared["clutch"] = None      # set again below only while the off-road governor wants a clutch
+            if shared.get("assist_until", 0.0) > time.time():      # --anti-stall-assist: the clutch is in, the engine needs revs to come back
+                shared["duty"] = max(shared["duty"], 0.6)
+                shared["brake"] = 0.0
             if chain is track.main and off4 and tt["phase"] == 1:
                 shared["duty"], shared["brake"] = 0.0, 0.4      # trap test: let the trap stop the car
             elif args.offroad_slip and chain is track.main and off4 and speed < args.off_gear_max and tel["gear"] >= 1 and tel.get("wheels"):
@@ -1779,7 +1800,7 @@ def main():
                         gm[bb] = max(args.gm_min, gm.get(bb, 1.0) * (1.0 - args.spin_gm))
                     print("t=%5.1f spin (%.0f degrees sideways at %.0f m/s) at lap distance %d: the grip factor of the 140 m before it down by %.0f percent" % (now - t0, mv["slide"], speed, w.dist, 100 * args.spin_gm), flush=True)
                 print("t=%5.1f revs %.0f at %.1f m/s: clutch in so the engine does not stall" % (now - t0, tel["rpm"], speed), flush=True)
-                threading.Thread(target=clutch_slip, args=(1.0, 1.0, 0.5)).start()
+                threading.Thread(target=clutch_assist if args.anti_stall_assist else clutch_slip, **({} if args.anti_stall_assist else {"args": (1.0, 1.0, 0.5)})).start()
             if args.restart_engine and speed < 1.0 and tel["rpm"] < 200.0 and now - t0 > 20.0 and now - rec.get("t_start", -99.0) > 4.0:      # a stalled engine: the Starter first (the ignition is normally still on), the Ignition and then the Starter when the revs do not come back
                 rec["t_start"] = now
                 rec["start_n"] = rec.get("start_n", 0) + 1
