@@ -190,7 +190,7 @@ def main():
     ap.add_argument("--steer-id", action="store_true", help="identify the steering while driving (yaw rate per steering command per m/s, per 10 m/s speed bin, steady stretches only) and record it in the result; does not change the steering yet. On in live mode")
     ap.add_argument("--brake-ff", type=float, default=0.0, help="brake feedforward share (0 = off): the brake follows the deceleration the planned speed curve asks for (as a share of the planned deceleration) plus the speed-error term")
     ap.add_argument("--live-off", default="", help="live mode: comma-separated live systems to switch off again for a test (grip_map, brake_ctl, brake_adapt, dyn, learn_hits, recover, live, live_fit, gear_opt, limit_guard, steer_id, hit_geometry, lat_guard, trap_escape, brake_margin)")
-    ap.add_argument("--trap-escape", action="store_true", help="stuck in a gravel or sand trap (all four tyres off the road, below 8 m/s): hold a steady engine speed (--trap-rpm of the rev limit) in the lowest gear instead of the wheel-slip control's throttle cuts; a driver's technique, to be proven by --trap-test. On in live mode when proven")
+    ap.add_argument("--trap-escape", action="store_true", help="stuck in a gravel or sand trap (all four tyres off the road, below --off-gear-max m/s): hold a steady engine speed (--trap-rpm of the rev limit) in the lowest gear instead of the wheel-slip control's throttle cuts; a driver's technique, to be proven by --trap-test. On in live mode when proven")
     ap.add_argument("--trap-rpm", type=float, default=0.8, help="--trap-escape: engine speed to hold, share of the rev limit")
     ap.add_argument("--off-gear-max", type=float, default=15.0, help="all four tyres off the road: hold 1st gear (no up or down shifts) and hold the engine speed (--trap-escape) below this road speed, m/s; above it the gear optimiser takes over (was 8, which let 2nd lose the launch on gravel and sand)")
     ap.add_argument("--trap-steer", type=float, default=1.0, help="--trap-escape: largest steering (1 = full lock) while crawling in a trap (1 = no limit)")
@@ -226,7 +226,7 @@ def main():
     ap.add_argument("--st-wn", type=float, default=1.2, help="--follower designed: closed loop natural frequency, rad/s (gains are designed from speed: a = 2 zeta wn L / v, b = wn^2 L / v^2)")
     ap.add_argument("--plan-file", default="", help="a saved speed plan (JSON {\"dist\": [...], \"v\": [...]}, lap distance in metres and target speed in m/s, as written from a signal log's target_v column): on the main chain the target speed is this table at the car's lap distance, replacing the planner's live target, so two sessions can share one plan (empty = off)")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
-    ap.add_argument("--gear-cooldown", type=float, default=1.5, help="seconds after a shift before the gear-choice logic may shift again (default 0.35, as before); the shift hunting (about 65 shifts per lap) is tested with a longer cooldown")
+    ap.add_argument("--gear-cooldown", type=float, default=1.5, help="seconds after a shift before the gear optimiser may shift again (default 1.5; it was 0.35 until 28 Nov, which let the choice hunt, about 65 shifts per lap); a downshift under the brake and a rev-limiter upshift use their own shorter gaps")
     ap.add_argument("--apex-shift", type=float, default=0.0, help="metres of lateral aim offset (positive = physical left) between --apex-from and --apex-to lap distance: a wider arc through the apex (0 = off, as before)")
     ap.add_argument("--apex-from", type=float, default=1150.0, help="lap distance (m) where --apex-shift starts")
     ap.add_argument("--apex-to", type=float, default=1200.0, help="lap distance (m) where --apex-shift ends")
@@ -423,7 +423,8 @@ def main():
         keep = args.aiw
         ap.parse_known_args(sys.argv[1:], namespace=args)
         args.aiw = keep
-        print("command line applied last: trail_circle=%s" % args.trail_circle, flush=True)
+        args.slow_zone = [z_ for i_, z_ in enumerate(args.slow_zone) if z_ not in args.slow_zone[:i_]]      # re-parsing the command line appends its --slow-zone entries a second time
+        print("command line options applied after the track parameters", flush=True)
     if args.fast and not args.fixed:      # the default: live, dynamic, feedback driven; the numbers below are only the starting priors the maps adapt from
         if args.kerb_vert_share == 0.5:
             args.kerb_vert_share = 0.35
@@ -1493,10 +1494,7 @@ def main():
                 shared["duty"], shared["brake"] = 0.0, 0.4      # trap test: let the trap stop the car
             elif args.trap_escape and chain is track.main and off4 and speed < args.off_gear_max and tel["gear"] >= 1:
                 lim_ = gearcar["limit"] if gearcar else 7500.0
-                duty_t = max(0.15, min(1.0, 0.5 + 3.0 * (args.trap_rpm - tel["rpm"] / lim_)))      # steady engine speed
-                if min(wl[2]["grip"], wl[3]["grip"]) >= 0.8:      # traction is back on the rear: do not lift to hold the revs (the lift lost the launch, the car lost its momentum); the revs are then held by the speed in the gear
-                    duty_t = max(duty_t, 0.6)
-                shared["duty"] = duty_t      # steady engine speed, not a flat throttle: the wheels dig in when the throttle is high and stall when it is low
+                shared["duty"] = max(0.15, min(1.0, 0.5 + 3.0 * (args.trap_rpm - tel["rpm"] / lim_)))      # steady engine speed, not a flat throttle: the wheels dig in when the throttle is high and stall when it is low (a floor at rear grip 0.8 was tried on 28 Nov and removed: in 1st below 15 m/s the revs stay under 54 percent with traction, so the rule never lifted there)
                 shared["brake"] = 0.0
             if args.brake_rise > 0.0 and chain is track.main:
                 dt_r = max(0.001, min(0.2, now - brs["t"]))
@@ -1635,8 +1633,10 @@ def main():
             if rec["phase"] is not None or (args.kerb_mode and now < kerb_until):
                 pass
             elif gearcar is not None and chain is track.main and off4 and speed < args.off_gear_max and rec["phase"] is None and not in_lane:      # off the road below --off-gear-max: first gear, held (the throttle then follows the rpm, see --trap-escape); no up or down shifts on wheelspin
-                if tel["gear"] != 1 and now - last_shift > 0.5:
+                if tel["gear"] != 1 and now - last_shift > 1.0:      # a gear read of 0 appears during a shift: a second after the last command, not 0.5
                     last_shift = now; shift(tel["gear"] < 1)
+            elif gearcar is not None and (chain is track.main or chain is track.pit) and not in_lane and 1 <= tel["gear"] < len(gearcar["gears"]) and tel["rpm"] > 0.97 * gearcar["limit"] and shared["duty"] > 0.5 and now - last_shift > 0.5:      # on the rev limiter under power: upshift whatever the lateral load or the pedals (the rpm fallback did this before the optimiser became the only chooser; the optimiser is blocked above 8 m/s^2 lateral, so fast corners sat on the limiter)
+                last_shift = now; shift(True)
             elif gearcar is not None and now - last_shift > args.gear_cooldown and not in_lane and (chain is track.main or chain is track.pit) and shared["brake"] < 0.05 and abs(tel["accel"][0]) < 8.0 and shared["duty"] >= args.gear_model_duty:      # --gear-model-duty: the model path only at or above this throttle duty (0 = always, as before); below it the rpm rule decides
                 gear, rpm = tel["gear"], tel["rpm"]
                 if gear >= 1:
@@ -1654,7 +1654,7 @@ def main():
                         last_shift = now; shift(True)
                     elif want < gear:
                         last_shift = now; shift(False)
-            elif gearcar is not None and chain is track.main and rec["phase"] is None and not in_lane and shared["brake"] >= 0.05 and tel["gear"] >= 2 and now - last_shift > args.gear_cooldown:      # braking into a corner: the optimiser never downshifts under the brake (above), so the car kept too high a gear for the turn and went wide; a downshift is taken when the lower gear keeps the revs under 85% of the limit (no over-rev, a driven-wheel lock is the risk the 85% guards)
+            elif gearcar is not None and chain is track.main and rec["phase"] is None and not in_lane and shared["brake"] >= 0.05 and abs(tel["accel"][0]) < 8.0 and tel["gear"] >= 2 and now - last_shift > 0.5:      # braking into a corner: the optimiser never downshifts under the brake (above), so the car kept too high a gear for the turn and went wide; a downshift is taken when the lower gear keeps the revs under 85% of the limit (no over-rev, a driven-wheel lock is the risk the 85% guards)
                 gear, rpm = tel["gear"], tel["rpm"]
                 want = cargears.best_gear(gearcar, rpm, gear, 1.0, args.gear_cap, hysteresis=args.gear_up_hyst, down_hysteresis=args.gear_down_hyst, speed=speed, first_max=args.gear_first_max)
                 g_ = gearcar["gears"]
