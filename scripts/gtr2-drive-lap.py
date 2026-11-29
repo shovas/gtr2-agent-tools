@@ -169,6 +169,7 @@ def main():
     ap.add_argument("--brake-achieved", action=argparse.BooleanOptionalAction, default=True, help="braking map: a stop that leaves the car more than --brake-short m/s over the planned speed lowers the planned braking of its speed bands to what the car delivered in that stop, and a stop whose pedal a limiter held back never raises it (the old probe read 'pedal never near full' as 'planned too early' even when the limiter, not the planner, kept it low)")
     ap.add_argument("--brake-short", type=float, default=3.0, help="--brake-achieved: m/s over the planned speed at which a stop counts as not having delivered the planned braking")
     ap.add_argument("--anti-stall-assist", action="store_true", help="--anti-stall: keep the clutch in with the throttle raised until the revs are back above 1.25 x --stall-rpm (or 4 s), then let it out; without it the clutch is out again after 1 s whatever the revs and the engine can still die (wheel device)")
+    ap.add_argument("--sig-low", action="store_true", help="signal log: also write the rows below 8 m/s and while the car creeps (the default skips them), to see a stall or a launch")
     ap.add_argument("--stall-rpm", type=float, default=1300.0)
     ap.add_argument("--spin-gm", type=float, default=0.0, help="--anti-stall with --grip-map: after a spin, the planner's grip factor of the 140 m before it goes down by this fraction (0.04 = 4 percent) for the rest of the session")
     ap.add_argument("--brake-circle", type=float, default=0.0, help="--live: the brake pedal is limited to sqrt(1 - (lateral acceleration used / lateral limit)^2) of --brake-max, the lateral limit being this factor (0.8 to 1.2) times the live grip model; 0 = off")
@@ -991,9 +992,9 @@ def main():
             if args.sig_log:
                 if sig["prev"] is None or now - sig["prev"][2] >= 0.1:
                     stuck_ = now - last_move > 3.0      # keep logging while the car is stuck (the recovery attempts)
-                    if sig["prev"] is not None and (speed > 8.0 or stuck_):
+                    if sig["prev"] is not None and (speed > 8.0 or stuck_ or args.sig_low):
                         mvx, mvz = x - sig["prev"][0], z - sig["prev"][1]
-                        if mvx * mvx + mvz * mvz > 0.25 or stuck_:
+                        if mvx * mvx + mvz * mvz > 0.25 or stuck_ or args.sig_low:
                             wl_ = tel["wheels"]
                             sig["rows"].append((round(now - t0, 2), round(speed, 1), round(wrap(track.yaw_of(mvx, mvz) - yaw), 1), round(yawrate, 1), round(min(w_["grip"] for w_ in wl_[:2]), 2), round(min(w_["grip"] for w_ in wl_[2:]), 2), tel["lap"], int(x), int(z), round(sig.get("tv", 0.0), 1), tel["gear"], int(tel["rpm"]), round(shared["duty"], 2), round(shared["brake"], 2), round(sig.get("lat", 0.0), 2), round(sig.get("line", 0.0), 2), round(sig.get("tvg", 0.0), 1), round(herr, 1), round(shared["steer"], 2), round(sig.get("aim", 0.0), 2), sig.get("br", ""), *[round(w_["lat"], 1) for w_ in tel["wheels"]], *[round(w_["load"], 1) for w_ in tel["wheels"]], round(tel["accel"][0], 2), round(tel["accel"][2], 2), round(tel["accel"][1], 2)))
                     sig["prev"] = (x, z, now)
