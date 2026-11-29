@@ -1097,3 +1097,7 @@ At 56.04 s the assist works (throttle 0.6, revs 1330 -> 1764) but it ended when 
 ### Second trace: the assist now keeps the revs up, then stalls on the release (29 Nov)
 
 With the hold until the car stopped: clutch in at 55.7 s, revs 1333 -> 2341 -> 3533 with throttle 0.6; at 56.3 s the car reaches 0.1 m/s, the assist ends, the clutch comes out over 0.6 s while the harness still holds brake 0.4 in 1st: revs 3533 -> 273 -> 0 in 0.45 s. Letting the clutch out on a braked, stationary car in 1st stalls it. The hold is now tied to the brake (clutch stays in while the brake command is above 0.1).
+
+### Third trace: the engine survives the stop, then bogs in the sand (29 Nov)
+
+After the assist fixes the engine lives through the stop (revs 7432 with the clutch in, throttle 0.6). At the escape the clutch comes out at 57.43 s: the car lurches to 2.7 m/s and the revs fall 7201 -> 4034 -> 1582 -> 834 -> 241 -> 0 in 2 s with the throttle at 1.0: the sand drag at a crawl in 1st stalls a hard clutch drop. This is what clutch modulation is for. `--offslip-clutch` now also slips the clutch (and keeps the throttle at 0.9 or more) when the engine falls below `--offslip-rpm-hold` (0.45 of the rev limit) under load, and lets it out as the revs recover; the earlier stall guard released the clutch, which is the wrong direction for a bogging engine (kept only for the no-clutch mode, where a standing car needs the throttle).
