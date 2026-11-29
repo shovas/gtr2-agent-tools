@@ -623,3 +623,16 @@ Result: switching the limiter off does not help the 640 m bend (it never got tha
 around x -510, z 0) and it is clearly worse overall. The limiter stays on; the "approach brake is cut by the trail circle" hypothesis is rejected as a fix.
 The first designed session without learned maps that finished three laps (`designed-nomem_4`) shows it is possible: the 640 m failure is a probability per lap, not a certainty.
 Next: compare the approach speed at the 640 m turn-in in the finished session against the three failures (signal logs) to see what separates them.
+
+## Trail limiter floor 0.8 (29 Nov, `paired_floor.jsonl`, `--no-memory`, 4 rounds of 3 laps)
+
+Signals of the 640 m approach (`signals_*`, all sessions): the car is 7 to 9 m/s above the planned speed from x 540 to 620 (for example 40.6 against 33.7 m/s at x 586) while the pedal sits at 0.6 to 0.8; front grip collapses at about x 616, z 376 in finished and failed passes alike, with the speed at x 620 no lower in the finished passes (28 to 31 m/s) than in the failed ones (27 to 29 m/s). Hypothesis: the limiter holds the pedal back.
+
+| Model | Sessions | Finished | Failure spots |
+|---|---|---|---|
+| designed-nomem | 4 | **2** (540, 550 s) | 640 zone twice (x 620-645, z 454-455) |
+| designed-floor-nomem (`--trail-floor 0.8`) | 4 | 0 | x -977..-987, z -280..-292 at 84 to 220 s three times; one timeout |
+
+Rejected: braking harder on the approach does not remove the 640 m failure, it moves it to the x -985 bend (the same place the limiter-off model failed). Both "more brake" variants fail there early; the limiter protects that bend.
+Across the three no-memory batches the live designed follower finished 3 of 8 sessions (all laps clean enough to count); the 640 m bend is a coin flip per session, not a certainty.
+The overspeed is real but not the discriminator; the next look is the turn-in itself (steering command and heading error in the 1.5 s before front grip collapses) in finished against failed passes, and the x -985 bend under hard braking.
