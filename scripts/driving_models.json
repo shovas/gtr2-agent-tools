@@ -74,6 +74,21 @@
       "extends": "designed-nomem",
       "options": "--throttle-hold 15",
       "note": "No throttle while the heading error is above 15 degrees and the yaw rate above 20 deg/s: in the failed 640 m passes the throttle returns to 1.0 at about 26 degrees of heading error and 35 deg/s of yaw with front grip near 0.3 (signals 29 Nov)."
+    },
+    "designed-noadapt-nomem": {
+      "extends": "designed-nomem",
+      "options": "--live-off brake_adapt",
+      "note": "Braking map learning off: in the second pass of the 640 m bend the car brakes about 25 m later and arrives 13 m/s over the plan with the pedal at 0, against 7 m/s in the first pass (signals 29 Nov); tests whether the lap-1 adaptation raises the braking number."
+    },
+    "designed-nobm-nomem": {
+      "extends": "designed-nomem",
+      "options": "--live-off brake_margin",
+      "note": "Per-corner brake marker off: same lap-2 question, the other lap-to-lap adaptation of the braking point."
+    },
+    "designed-nogm-nomem": {
+      "extends": "designed-nomem",
+      "options": "--live-off grip_map",
+      "note": "Cornering grip map learning off: same lap-2 question, the third lap-to-lap adaptation."
     }
   }
 }
