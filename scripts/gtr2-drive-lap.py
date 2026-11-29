@@ -193,6 +193,11 @@ def main():
     ap.add_argument("--trap-escape", action="store_true", help="stuck in a gravel or sand trap (all four tyres off the road, below --off-gear-max m/s): hold a steady engine speed (--trap-rpm of the rev limit) in the lowest gear instead of the wheel-slip control's throttle cuts; a driver's technique, to be proven by --trap-test. On in live mode when proven")
     ap.add_argument("--trap-rpm", type=float, default=0.8, help="--trap-escape: engine speed to hold, share of the rev limit")
     ap.add_argument("--off-gear-max", type=float, default=15.0, help="all four tyres off the road: hold 1st gear (no up or down shifts) and hold the engine speed (--trap-escape) below this road speed, m/s; above it the gear optimiser takes over (was 8, which let 2nd lose the launch on gravel and sand)")
+    ap.add_argument("--corner-lift", action="store_true", help="test: on the road above --corner-lift-speed, under power and off the brake, when the lowest wheel grip falls below --corner-lift-grip the throttle is held at no more than --corner-lift-duty for --corner-lift-hold seconds (a lift, not the wheel-slip cut): the fast corner that runs wide under power, docs/racecraft-controller-plan.md")
+    ap.add_argument("--corner-lift-speed", type=float, default=35.0, help="--corner-lift: only above this road speed, m/s")
+    ap.add_argument("--corner-lift-grip", type=float, default=0.6, help="--corner-lift: the lowest wheel grip fraction that triggers the lift")
+    ap.add_argument("--corner-lift-duty", type=float, default=0.5, help="--corner-lift: the throttle ceiling during the lift")
+    ap.add_argument("--corner-lift-hold", type=float, default=0.5, help="--corner-lift: seconds the lift is held after the trigger")
     ap.add_argument("--trap-steer", type=float, default=1.0, help="--trap-escape: largest steering (1 = full lock) while crawling in a trap (1 = no limit)")
     ap.add_argument("--trap-patience", type=float, default=1.0, help="--trap-escape: the stall recovery waits this many times longer before reversing out of a trap (the car is creeping, not stuck)")
     ap.add_argument("--trap-test",type=float, default=0.0, help="experiment: at this lap distance (m) on the first lap slow to --trap-speed, steer off to the left until stopped in the trap (all four tyres off the road, below 2 m/s for 1 s), then drive normally and time the escape back onto the road (result trap_test); the run ends after it")
@@ -560,6 +565,7 @@ def main():
     # bay's side wall (Imola: two impacts of 16 and 72 m/s^2 within 4 m). The AIW's pit-stop waypoints (branch 2 and up) sit in front of
     # each box; drive straight at the nearest one that is ahead of the car, then hand over to the pit lane line.
     box_target, merging = None, False
+    lift_st = {"until": 0.0}      # --corner-lift: the time the throttle ceiling lasts to
     if chain0 is track.pit and d0 > 5 and not args.no_box_path and args.input == "analog":   # keyboard steering cannot make the turn in the room (radius about 11 m against 7.7 m): see CLAUDE.md
         cands = []
         for w in track.wps:
@@ -1496,6 +1502,11 @@ def main():
                 lim_ = gearcar["limit"] if gearcar else 7500.0
                 shared["duty"] = max(0.15, min(1.0, 0.5 + 3.0 * (args.trap_rpm - tel["rpm"] / lim_)))      # steady engine speed, not a flat throttle: the wheels dig in when the throttle is high and stall when it is low (a floor at rear grip 0.8 was tried on 28 Nov and removed: in 1st below 15 m/s the revs stay under 54 percent with traction, so the rule never lifted there)
                 shared["brake"] = 0.0
+            if args.corner_lift and chain is track.main and speed > args.corner_lift_speed and shared["brake"] < 0.05 and tel.get("wheels"):
+                if min(w_["grip"] for w_ in tel["wheels"]) < args.corner_lift_grip and shared["duty"] > args.corner_lift_duty:
+                    lift_st["until"] = now + args.corner_lift_hold
+                if now < lift_st["until"]:
+                    shared["duty"] = min(shared["duty"], args.corner_lift_duty)
             if args.brake_rise > 0.0 and chain is track.main:
                 dt_r = max(0.001, min(0.2, now - brs["t"]))
                 brs["t"] = now

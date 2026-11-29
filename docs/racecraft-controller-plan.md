@@ -227,3 +227,7 @@ Same approach window for both (x 420 to 600, z 240 to 380, 40 to 70 m/s):
 - The full-lock steering is a symptom: the designed law commands more steering as the heading error grows, with no grip signal, so it saturates when the front has nothing.
 
 **Pre-registered test to run next (not yet run):** a throttle-lift rule for fast corners. When rear grip falls below 0.6 under power at more than 35 m/s, the duty is lifted to 0.5 for 0.5 s (a lift, not the slip cut). Arm A: current. Arm B: the lift rule. Stop rule: arm B stops or leaves the road in its first pair. Measure: front grip and steering at onset, lateral error, time at full lock.
+
+### The corner-lift option exists (2026-11-28, `--corner-lift`, off by default)
+
+The throttle-lift test pre-registered above is now runnable: `--corner-lift` caps the throttle at `--corner-lift-duty` (0.5) for `--corner-lift-hold` (0.5 s) when the lowest wheel grip falls below `--corner-lift-grip` (0.6) above `--corner-lift-speed` (35 m/s), off the brake. Arm B of the test is the designed Imola settings plus `--corner-lift`. Not yet run in the game; the trigger values are the pre-registration's, not tuned. A trigger on the lowest of all four wheels (not only the rear) was chosen because front and rear grip fall within the same second in the logged episodes.
