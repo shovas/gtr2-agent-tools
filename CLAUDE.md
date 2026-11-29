@@ -18,6 +18,7 @@ Guidance for Claude Code in this repository: the always-loaded core. Detail live
 | Menus, page recognition, tours | `docs/ui-navigation.md` |
 | Driving laps, steering, tuning, vJoy | `docs/analog-driving.md`, `docs/controller-competition.md` |
 | Driving theory, tyre physics | `docs/driving-theory.md` |
+| Comparing against pursuit, or changing the shared driver | `docs/pursuit-reference.md` |
 | Designed-follower redesign | `docs/follower-redesign-plan.md` |
 | Setup script, `gtr2-tools.json` | `docs/setup-and-config.md` |
 | Driving School, Time Trial | `docs/driving-and-driving-school.md` |

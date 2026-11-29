@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import subprocess
 import sys
@@ -75,9 +76,11 @@ def wait_game_closed(seconds: int = 90) -> bool:
     return True
 
 
-def run_session(arm: str, options: str, laps: int, timeout_s: int, n: int = 0) -> dict:
+def run_session(arm: str, options: str, laps: int, timeout_s: int, n: int = 0, driver: str = "") -> dict:
     sid = "%s%d_%s" % (arm, n, time.strftime("%Y%m%d%H%M%S"))     # unique id: a result can be traced to its own check output
     rec = {"arm": arm, "options": options, "sid": sid, "n": n, "laps": laps}
+    if driver:
+        rec["driver"] = driver      # a frozen driver (scripts/gtr2-pursuit-ref.py): the lap check takes it from GTR2_DRIVER_SCRIPT
     closed = wait_game_closed(30)
     if not closed:      # a stalled session can leave the game open: close it with the documented recovery, then check again
         subprocess.run([str(PY), "-I", str(HERE / "gtr2-recover.py"), "--force", "--revert"], cwd=str(ROOT), check=False,
@@ -94,7 +97,7 @@ def run_session(arm: str, options: str, laps: int, timeout_s: int, n: int = 0) -
     with out_path.open("w", encoding="utf-8") as out:
         subprocess.run([str(PY), "-I", str(HERE / "gtr2-lap-check.py"), LAYOUT, "--car", "gt/maserati_mc12", "--input", "wheel",
                         "--timeout", str(timeout_s), "--drive-args=" + drive], cwd=str(ROOT), check=False,
-                       stdout=out, stderr=subprocess.STDOUT)
+                       stdout=out, stderr=subprocess.STDOUT, env=({**os.environ, "GTR2_DRIVER_SCRIPT": driver} if driver else None))
     rec.update(seconds=round(time.time() - t0), check_output=out_path.name)
     text = out_path.read_text(encoding="utf-8", errors="replace")
     refusal = next((ln for ln in text.splitlines() if any(r in ln for r in REFUSALS)), None)
@@ -133,6 +136,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Paired A/B lap sessions with bend-spin records.")
     ap.add_argument("--a", required=True, help="driver options for arm A (quoted)")
     ap.add_argument("--b", required=True, help="driver options for arm B (quoted)")
+    ap.add_argument("--a-driver", default="", help="driver script for arm A (default: the live scripts/gtr2-drive-lap.py); e.g. the frozen pursuit reference from gtr2-pursuit-ref.py driver")
+    ap.add_argument("--b-driver", default="", help="driver script for arm B (default: the live driver)")
     ap.add_argument("--pairs", type=int, default=4, help="number of A-then-B pairs (default 4: eight sessions)")
     ap.add_argument("--laps", type=int, default=8, help="timed laps per session (default 8)")
     ap.add_argument("--timeout", type=int, default=1300, help="seconds allowed per session (default 1300)")
@@ -144,10 +149,10 @@ def main() -> int:
     LAYOUT = a.layout
     plan = []
     for i in range(1, a.pairs + 1):
-        plan += [("A", a.a), ("B", a.b)]
+        plan += [("A", a.a, a.a_driver), ("B", a.b, a.b_driver)]
     if a.dry_run:
-        for n, (arm, opts) in enumerate(plan, 1):
-            print("%d %s: --session-laps %d %s --sig-log" % (n, arm, a.laps, opts))
+        for n, (arm, opts, drv) in enumerate(plan, 1):
+            print("%d %s: --session-laps %d %s --sig-log%s" % (n, arm, a.laps, opts, ("  [driver %s]" % drv) if drv else ""))
         print("%d sessions; each reverts the game folder first" % len(plan))
         return 0
     if not PY.exists():
@@ -156,8 +161,12 @@ def main() -> int:
     log = RUNS / a.log
     RUNS.mkdir(parents=True, exist_ok=True)
     recs = []
-    for n, (arm, opts) in enumerate(plan, 1):
-        rec = run_session(arm, opts, a.laps, a.timeout, n)
+    for drv in {d for _, _, d in plan if d}:
+        if not Path(drv).is_file():
+            print("driver script not found: %s" % drv, file=sys.stderr)
+            return 1
+    for n, (arm, opts, drv) in enumerate(plan, 1):
+        rec = run_session(arm, opts, a.laps, a.timeout, n, drv)
         recs.append(rec)
         with log.open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
