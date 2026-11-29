@@ -78,3 +78,17 @@ Method (scratch script, not committed): usage per tyre = |lateral force| / load 
 - Clean zone samples above 25 m/s (pursuit `175731`, `181650`): usage above 1.0 in 20 % (23 of 114), above 1.2 in 6 % (7 of 114), above 1.4 in 1 % (1 of 114).
 - Stall logs, the 3 s before the collapse: above 1.0 in 50 % (76 of 152), above 1.2 in 39 % (60 of 152), above 1.4 in 19 % (29 of 152).
 - **Reading:** 1.2 is the first threshold where the clean-lap rate falls well below the pre-collapse rate (6 % against 39 %). It is a candidate, not a pass: the first-crossing lead (3.5 to 3.8 s at 1.2) was measured over a longer window than this 3 s check, and the clean rate is per sample, not per event. Step A needs the false-alarm count per clean lap, and the lead time at 1.2 over every stall log, before it can pass.
+
+### Step A, per-event false alarms on one approach gate (offline, same day; supersedes the 3.8 s lead above)
+
+The earlier 3.8 s lead measured the approach before the zone gate. The false-alarm count used the zone gate. Those windows differ, so neither figure was comparable. This check uses one gate for both: x 480 to 660, z 290 to 420, above 25 m/s. Rising edges of usage (lateral force over load, larger front tyre) above each threshold.
+
+| threshold | clean laps, pursuit `175731` and `181650` (3 laps each) | stall logs, last edge before the collapse (s) |
+|---|---|---|
+| 1.0 | 8 and 11 edges (about 3 per lap) | 0.8 to 1.5 |
+| 1.2 | 5 and 3 edges (about 1.3 per lap) | 0.8 to 1.4 |
+| 1.4 | 2 and 2 edges (under 1 per lap) | 0.2 to 0.4 |
+
+- **Reading:** on the same gate, usage gives about 1 s of warning before the collapse at 1.2, but it also fires about once or twice per clean lap. At 1.4 it is more specific but gives only about 0.25 s of warning, which is too late for a speed response.
+- **So:** the usage signal is not a clean binary alarm. The earlier lead time of 3.8 s came from a different window and does not hold on the same gate. Step A's acceptance (a lead of at least 0.5 s with no alarms on clean laps) is not met at any threshold.
+- **Next:** do not use usage as a yes-or-no alarm. Test it as a continuous input to the speed governor: how much speed it removes on clean laps against how much it removes before a collapse. That is Step B, offline on the same logs.
