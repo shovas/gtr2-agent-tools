@@ -129,6 +129,11 @@
       "extends": "designed-nomem",
       "options": "--corner-lift-rate 1.0",
       "note": "Corner lift also fires when the smoothed front grip falls faster than 1.0 per second below 0.9, so the throttle comes off before the grip has collapsed (front grip 0.98 at 2 s, 0.5 at 1 s before the off-tracks at x -900, z 200)."
+    },
+    "designed-offslip-nomem": {
+      "extends": "designed-nomem",
+      "options": "--offroad-slip",
+      "note": "Off the road below 15 m/s: 1st gear held and the throttle governed by the driven wheels spin (target 0.15, cut harder when the car slides over 25 degrees), not an engine speed (user, 29 Nov: the car revs to the limit and spins). Clutch not modulated yet."
     }
   }
 }

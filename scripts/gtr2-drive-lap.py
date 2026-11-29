@@ -193,6 +193,13 @@ def main():
     ap.add_argument("--brake-ff", type=float, default=0.0, help="brake feedforward share (0 = off): the brake follows the deceleration the planned speed curve asks for (as a share of the planned deceleration) plus the speed-error term")
     ap.add_argument("--live-off", default="", help="live mode: comma-separated live systems to switch off again for a test (grip_map, brake_ctl, brake_adapt, dyn, learn_hits, recover, live, live_fit, gear_opt, limit_guard, steer_id, hit_geometry, lat_guard, trap_escape, brake_margin, restart_engine)")
     ap.add_argument("--trap-escape", action="store_true", help="stuck in a gravel or sand trap (all four tyres off the road, below --off-gear-max m/s): hold a steady engine speed (--trap-rpm of the rev limit) in the lowest gear instead of the wheel-slip control's throttle cuts; a driver's technique, to be proven by --trap-test. On in live mode when proven")
+    ap.add_argument("--offroad-slip", action="store_true", help="all four tyres off the road below --off-gear-max m/s: hold 1st gear and govern the throttle by the driven wheels' spin (rim speed against car speed) instead of an engine speed: ease off when the spin is above --offslip-target or the car slides sideways more than --offslip-slide degrees, open up slowly otherwise, never below --offslip-floor; replaces the rev-limited spinning (user, 29 Nov). The clutch is not modulated yet")
+    ap.add_argument("--offslip-target", type=float, default=0.15, help="--offroad-slip: driven-wheel slip ratio to hold (loose surfaces peak at a low slip; an experiment value, judged by the exit)")
+    ap.add_argument("--offslip-slide", type=float, default=25.0, help="--offroad-slip: degrees between heading and direction of travel above which the throttle is cut harder (the steering cannot hold the heading)")
+    ap.add_argument("--offslip-up", type=float, default=0.6, help="--offroad-slip: throttle opening rate per second while the spin is under the target")
+    ap.add_argument("--offslip-down", type=float, default=2.5, help="--offroad-slip: throttle closing rate per second (scaled up with the excess spin)")
+    ap.add_argument("--offslip-floor", type=float, default=0.2, help="--offroad-slip: lowest throttle: under it the tyres grip up and the engine labours")
+    ap.add_argument("--offslip-ref", type=float, default=3.0, help="--offroad-slip: car speed floor for the slip ratio, m/s")
     ap.add_argument("--trap-rpm", type=float, default=0.8, help="--trap-escape: engine speed to hold, share of the rev limit")
     ap.add_argument("--off-gear-max", type=float, default=15.0, help="all four tyres off the road: hold 1st gear (no up or down shifts) and hold the engine speed (--trap-escape) below this road speed, m/s; above it the gear optimiser takes over (was 8, which let 2nd lose the launch on gravel and sand)")
     ap.add_argument("--corner-lift", action=argparse.BooleanOptionalAction, default=True, help="on by default since 28 Nov (--no-corner-lift for the old behaviour): on the road above --corner-lift-speed, under power and off the brake, when the lowest wheel grip falls below --corner-lift-grip the throttle is held at no more than --corner-lift-duty for --corner-lift-hold seconds (a lift, not the wheel-slip cut): the fast corner that runs wide under power, docs/racecraft-controller-plan.md")
@@ -568,7 +575,8 @@ def main():
     # bay's side wall (Imola: two impacts of 16 and 72 m/s^2 within 4 m). The AIW's pit-stop waypoints (branch 2 and up) sit in front of
     # each box; drive straight at the nearest one that is ahead of the car, then hand over to the pit lane line.
     box_target, merging = None, False
-    lift_st = {"until": 0.0, "g": None, "t": 0.0, "rate": 0.0}      # --corner-lift: the time the throttle ceiling lasts to
+    lift_st = {"until": 0.0, "g": None, "t": 0.0, "rate": 0.0}
+    offs = {"d": 0.4, "t": 0.0}      # --offroad-slip: the throttle the spin governor holds      # --corner-lift: the time the throttle ceiling lasts to
     if chain0 is track.pit and d0 > 5 and not args.no_box_path and args.input == "analog":   # keyboard steering cannot make the turn in the room (radius about 11 m against 7.7 m): see CLAUDE.md
         cands = []
         for w in track.wps:
@@ -1484,7 +1492,7 @@ def main():
                         se_until = now + args.slip_ease_hold
                     if now < se_until:
                         shared["duty"] *= args.slip_ease
-                if not (args.trap_escape and off4 and speed < args.off_gear_max and tt["phase"] != 1):
+                if not ((args.trap_escape or args.offroad_slip) and off4 and speed < args.off_gear_max and tt["phase"] != 1):
                     shared["duty"] *= dyn["tc"]      # in a trap the slip control would cut the throttle on every spin of the wheels: the escape holds the engine speed instead (below)
                 shared["brake"] *= dyn["abs"]
             if args.trail_circle > 0.0 and chain is track.main and speed > max(12.0, args.trail_min_speed) and shared["brake"] > 0.0:
@@ -1505,6 +1513,23 @@ def main():
                         shared["duty"] *= max(0.0, 1.0 - args.yaw_rise_cut * (rate_ - 0.5))
             if chain is track.main and off4 and tt["phase"] == 1:
                 shared["duty"], shared["brake"] = 0.0, 0.4      # trap test: let the trap stop the car
+            elif args.offroad_slip and chain is track.main and off4 and speed < args.off_gear_max and tel["gear"] >= 1 and tel.get("wheels"):
+                # all four tyres off the road, 1st gear held: the throttle follows the DRIVEN-WHEEL SPIN (rim speed over car speed), not an engine speed. Spin above the target ->
+                # ease off at once; spin below it and the car still straight -> open up slowly. Heading lost (the car slides sideways because the spinning tyres cannot hold the line) -> cut harder.
+                # The floor keeps the engine pulling: below it the tyres grip up and the momentum is lost (user, 29 Nov).
+                wl_o = tel["wheels"]
+                r_o = sorted(dyn["radius"])[len(dyn["radius"]) // 2] if len(dyn["radius"]) >= 20 else 0.322
+                rim_o = r_o * (abs(wl_o[2]["rot"]) + abs(wl_o[3]["rot"])) / 2.0
+                spin_o = (rim_o - speed) / max(speed, args.offslip_ref)      # slip ratio against a floor speed so a standing car does not divide by zero
+                dt_o = max(0.001, min(0.2, now - offs["t"]))
+                offs["t"] = now
+                if spin_o > args.offslip_target or mv["slide"] > args.offslip_slide:
+                    offs["d"] -= args.offslip_down * dt_o * (1.0 + max(0.0, spin_o - args.offslip_target) + (1.0 if mv["slide"] > args.offslip_slide else 0.0))
+                else:
+                    offs["d"] += args.offslip_up * dt_o
+                offs["d"] = max(args.offslip_floor, min(1.0, offs["d"]))
+                shared["duty"] = offs["d"]
+                shared["brake"] = 0.0
             elif args.trap_escape and chain is track.main and off4 and speed < args.off_gear_max and tel["gear"] >= 1:
                 lim_ = gearcar["limit"] if gearcar else 7500.0
                 shared["duty"] = max(0.15, min(1.0, 0.5 + 3.0 * (args.trap_rpm - tel["rpm"] / lim_)))      # steady engine speed, not a flat throttle: the wheels dig in when the throttle is high and stall when it is low (a floor at rear grip 0.8 was tried on 28 Nov and removed: in 1st below 15 m/s the revs stay under 54 percent with traction, so the rule never lifted there)
