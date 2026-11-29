@@ -6,7 +6,9 @@ this file is optional.
 ## The one rule
 
 **Never push without the user's explicit go-ahead for that push, given in the current conversation.** An earlier "yes" does not
-cover a later push; a request to commit is not a request to push. Never force-push, rewrite published history, change the remote,
+cover a later push; a request to commit is not a request to push. A conditional go-ahead ("push if the checks pass") counts only
+when every check it names has passed in this conversation; the push then follows in the same turn. If a check fails, or the
+checks named are unclear, do not push: report the result and ask. Never force-push, rewrite published history, change the remote,
 change the repository's visibility or enable GitHub features (Pages, Actions, releases) without a separate explicit yes naming that
 action.
 
