@@ -1634,7 +1634,7 @@ def main():
             elif gearcar is not None and chain is track.main and off4 and speed < args.off_gear_max and rec["phase"] is None and not in_lane:      # off the road below --off-gear-max: first gear, held (the throttle then follows the rpm, see --trap-escape); no up or down shifts on wheelspin
                 if tel["gear"] != 1 and now - last_shift > 0.5:
                     last_shift = now; shift(tel["gear"] < 1)
-            elif gearcar is not None and now - last_shift > args.gear_cooldown and not in_lane and chain is track.main and shared["brake"] < 0.05 and abs(tel["accel"][0]) < 8.0 and shared["duty"] >= args.gear_model_duty:      # --gear-model-duty: the model path only at or above this throttle duty (0 = always, as before); below it the rpm rule decides
+            elif gearcar is not None and now - last_shift > args.gear_cooldown and not in_lane and (chain is track.main or chain is track.pit) and shared["brake"] < 0.05 and abs(tel["accel"][0]) < 8.0 and shared["duty"] >= args.gear_model_duty:      # --gear-model-duty: the model path only at or above this throttle duty (0 = always, as before); below it the rpm rule decides
                 gear, rpm = tel["gear"], tel["rpm"]
                 if gear >= 1:
                     scale = 1.0      # one scale at every throttle position: the 1.04 scale above half throttle flipped the choice as the pedal moved (shift hunting, 28 Nov)
