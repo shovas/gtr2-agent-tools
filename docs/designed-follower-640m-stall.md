@@ -636,3 +636,10 @@ Signals of the 640 m approach (`signals_*`, all sessions): the car is 7 to 9 m/s
 Rejected: braking harder on the approach does not remove the 640 m failure, it moves it to the x -985 bend (the same place the limiter-off model failed). Both "more brake" variants fail there early; the limiter protects that bend.
 Across the three no-memory batches the live designed follower finished 3 of 8 sessions (all laps clean enough to count); the 640 m bend is a coin flip per session, not a certainty.
 The overspeed is real but not the discriminator; the next look is the turn-in itself (steering command and heading error in the 1.5 s before front grip collapses) in finished against failed passes, and the x -985 bend under hard braking.
+
+## Second pass fails, first pass passes (29 Nov, `paired_hold.jsonl`, `paired_lap2.jsonl`, `--no-memory`)
+
+Throttle hold 15 degrees (`designed-hold-nomem`): 1 of 4 finished, as many as `designed-nomem` (1 of 4); no effect. The 640 m failures happen on the second pass through the bend (about 245 s into the log), not the first.
+In one session the first pass reached x 598 at 37 m/s against a plan of 30 (7 above) with the pedal at 0.64; the second arrived at 44.7 m/s against 32 (13 above), the pedal began 25 m later and was cut to 0 at x 584 to 598 (trail limiter, heading error 16 degrees).
+Ablation of the lap-to-lap adaptations (2 rounds of 3 laps): designed-nomem 1 of 2 finished; `--live-off brake_adapt` 0 of 2, `--live-off brake_margin` 0 of 2, `--live-off grip_map` 0 of 2. None of the three is the cause; switching them off made the sessions end earlier (x -769 at 77 s; x 622 at 159 s, a first pass).
+Next suspect: the session push factor (`--meta-*`), which rises by 0.02 to 0.04 after each clean lap and scales the planned corner speeds, and the iterative line learning (`--ilc 0.5`). Models `designed-nopush-nomem` (`--meta-max 1.0`) and `designed-noilc-nomem` (`--ilc 0`).
