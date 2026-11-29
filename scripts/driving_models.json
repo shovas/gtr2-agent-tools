@@ -1,0 +1,24 @@
+{
+  "models": {
+    "pursuit": {
+      "driver": "frozen:pursuit-reference-2026-11-28",
+      "options": "",
+      "note": "The known-good pursuit follower on the frozen driver (docs/pursuit-reference.md). The comparison target. Never edit the frozen copy."
+    },
+    "pursuit-live": {
+      "driver": "live",
+      "options": "",
+      "note": "Pursuit on the current live driver, to see whether shared-driver changes have moved it away from the frozen reference."
+    },
+    "designed": {
+      "driver": "live",
+      "options": "--follower designed --st-head-ahead 8 --dyn",
+      "note": "The designed follower with the Imola settings, on the live driver (corner lift on by default)."
+    },
+    "designed-nolift": {
+      "extends": "designed",
+      "options": "--no-corner-lift",
+      "note": "The designed follower without the corner throttle lift: the control for the corner-lift test."
+    }
+  }
+}

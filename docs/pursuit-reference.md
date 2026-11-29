@@ -18,11 +18,11 @@ The runners stay current. Only the driver comes from the frozen copy, through `G
 
 ```powershell
 scripts\.venv\Scripts\python.exe -I scripts\gtr2-pursuit-ref.py check
-$d = scripts\.venv\Scripts\python.exe -I scripts\gtr2-pursuit-ref.py driver
-scripts\.venv\Scripts\python.exe -I scripts\gtr2-paired.py --a "" --a-driver $d --b "--follower designed --st-head-ahead 8 --dyn" --pairs 4 --laps 3 --log paired_ref.jsonl
+scripts\.venv\Scripts\python.exe -I scripts\gtr2-paired.py --list
+scripts\.venv\Scripts\python.exe -I scripts\gtr2-paired.py --models pursuit designed --pairs 4 --laps 3 --log paired_ref.jsonl
 ```
 
-Arm A is then pursuit on the frozen driver; arm B is whatever the live driver does. Each record in the log carries a `driver` field for arm A. Run `check` before every reference batch; it exits 1 if anything moved.
+Models are codenames from `scripts/driving_models.json`, not A and B: `pursuit` is the known-good follower on the frozen driver, `pursuit-live` is pursuit on the current driver (to see whether shared-driver changes have moved it), `designed` is the designed follower on the live driver, and `designed-nolift` is a named variant (a model can `extend` another). Add a new codename there for every new driving model or variant. Every record carries the model name in `arm` and `model`, and a `driver` field when a frozen driver was used. The runner verifies the frozen driver itself before a `pursuit` batch (`gtr2-pursuit-ref.py check`) and refuses to start if it moved. Each round runs every model once in an order that rotates, so each model goes first in turn.
 
 ## What is not frozen, and what that means
 
@@ -35,4 +35,4 @@ Arm A is then pursuit on the frozen driver; arm B is whatever the live driver do
 
 1. Do not edit anything under `.reference/`. `check` fails if the worktree is dirty.
 2. Do not move the tag. If a newer pursuit reference is needed, create a new tag and a new worktree with a new date, and keep the old one.
-3. A designed-versus-pursuit comparison names the driver of each arm in its record. If an arm has no `driver` field it used the live driver, and it is not the reference.
+3. A comparison against pursuit uses the model `pursuit`. Records that name `pursuit-live`, or that have no `driver` field, used the live driver and are not the reference.

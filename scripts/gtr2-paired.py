@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Paired (A B A B ...) lap sessions for a comparison, with a per-session record and a per-arm summary.
+"""Paired lap sessions for a comparison of driving models, with a per-session record and a per-model summary.
 
-Runs `gtr2-lap-check.py` for each session of two driver-option sets, alternating A and B, reverts the game folder's run-generated files
+A model is a codename from scripts/driving_models.json (for example `pursuit`, `designed`): a driver script (the live one or a frozen
+copy) plus driver options. Each round runs every model once through `gtr2-lap-check.py`, in an order that rotates by one every round so
+each model goes first in turn; reverts the game folder's run-generated files
 before each session (the lap check refuses to start with them), and reads the session's signal log (`--sig-log` is added). For each
 session it records whether the car spun in the 2570 m bend (yaw rate of 120 deg/s or more inside the box x -560..-470, z -200..10),
 the laps through the bend and the worst yaw rate, and appends one JSON line per session to `gtr2_ui/runs/paired.jsonl`. The summary
@@ -9,10 +11,11 @@ per arm is the number of sessions with a bend spin and the spin rate per bend la
 (eight is the working minimum, see docs/follower-redesign-plan.md).
 
 Usage:
-  python -I scripts\\gtr2-paired.py --a "--follower designed --st-head-ahead 8" --b "--follower designed --st-head-ahead 16" --pairs 4 --laps 8
+  python -I scripts\\gtr2-paired.py --models pursuit designed --pairs 4 --laps 8
+  python -I scripts\\gtr2-paired.py --list                    (the models and what each one is)
   python -I scripts\\gtr2-paired.py ... --dry-run     (prints the planned runs, runs nothing)
 
-Adds only the listed driver options; the layout, car and input are the lap check's defaults for Imola 4Imol with the wheel.
+Adds only the model's driver options; the layout, car and input are the lap check's defaults for Imola 4Imol with the wheel.
 Standard library only.
 """
 from __future__ import annotations
@@ -76,8 +79,44 @@ def wait_game_closed(seconds: int = 90) -> bool:
     return True
 
 
+MODELS_FILE = HERE / "driving_models.json"
+
+
+def load_models() -> dict:
+    return json.loads(MODELS_FILE.read_text(encoding="utf-8"))["models"]
+
+
+def resolve(name: str, models: dict, seen: tuple = ()) -> dict:
+    """The options and driver of a model, following `extends` (the base's options first, the model's after)."""
+    if name in seen:
+        raise ValueError("models extend each other in a loop: %s" % " -> ".join(seen + (name,)))
+    m = models[name]
+    base = resolve(m["extends"], models, seen + (name,)) if m.get("extends") else {"options": "", "driver": "live"}
+    return {"options": (base["options"] + " " + m.get("options", "")).strip(), "driver": m.get("driver", base["driver"])}
+
+
+def driver_path(spec: str) -> str:
+    """The driver script for a model's driver spec: "live" is the current scripts/gtr2-drive-lap.py (returned as ""), "frozen:<tag>" is
+    the frozen copy, which is verified first (gtr2-pursuit-ref.py check), anything else is a path relative to the repository."""
+    if spec in ("", "live"):
+        return ""
+    if spec.startswith("frozen:"):
+        ref = HERE / "gtr2-pursuit-ref.py"
+        chk = subprocess.run([sys.executable, "-I", str(ref), "check"], capture_output=True, text=True, check=False)
+        if chk.returncode:
+            print("the frozen driver failed its check, no session started:\n" + chk.stdout + chk.stderr, file=sys.stderr)
+            return ""
+        out = subprocess.run([sys.executable, "-I", str(ref), "driver"], capture_output=True, text=True, check=False).stdout.strip()
+        return out if Path(out).is_file() else ""
+    p = (ROOT / spec).resolve()
+    if not p.is_file():
+        print("driver script not found: %s" % p, file=sys.stderr)
+        return ""
+    return str(p)
+
+
 def run_session(arm: str, options: str, laps: int, timeout_s: int, n: int = 0, driver: str = "") -> dict:
-    sid = "%s%d_%s" % (arm, n, time.strftime("%Y%m%d%H%M%S"))     # unique id: a result can be traced to its own check output
+    sid = "%s_%d_%s" % (arm, n, time.strftime("%Y%m%d%H%M%S"))     # unique id: a result can be traced to its own check output
     rec = {"arm": arm, "options": options, "sid": sid, "n": n, "laps": laps}
     if driver:
         rec["driver"] = driver      # a frozen driver (scripts/gtr2-pursuit-ref.py): the lap check takes it from GTR2_DRIVER_SCRIPT
@@ -134,11 +173,9 @@ def summarise(recs: list[dict]) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Paired A/B lap sessions with bend-spin records.")
-    ap.add_argument("--a", required=True, help="driver options for arm A (quoted)")
-    ap.add_argument("--b", required=True, help="driver options for arm B (quoted)")
-    ap.add_argument("--a-driver", default="", help="driver script for arm A (default: the live scripts/gtr2-drive-lap.py); e.g. the frozen pursuit reference from gtr2-pursuit-ref.py driver")
-    ap.add_argument("--b-driver", default="", help="driver script for arm B (default: the live driver)")
-    ap.add_argument("--pairs", type=int, default=4, help="number of A-then-B pairs (default 4: eight sessions)")
+    ap.add_argument("--models", nargs="+", help="model codenames to compare, from scripts/driving_models.json (two or more)")
+    ap.add_argument("--list", action="store_true", help="list the models and exit")
+    ap.add_argument("--pairs", type=int, default=4, help="number of rounds; each round runs every model once (default 4)")
     ap.add_argument("--laps", type=int, default=8, help="timed laps per session (default 8)")
     ap.add_argument("--timeout", type=int, default=1300, help="seconds allowed per session (default 1300)")
     ap.add_argument("--dry-run", action="store_true", help="print the planned sessions and do nothing else")
@@ -147,9 +184,25 @@ def main() -> int:
     a = ap.parse_args()
     global LAYOUT
     LAYOUT = a.layout
+    models = load_models()
+    if a.list:
+        for name in models:
+            r = resolve(name, models)
+            print("%-16s driver %-40s options %s\n%-16s %s" % (name, r["driver"], r["options"] or "(none)", "", models[name].get("note", "")))
+        return 0
+    if not a.models or len(a.models) < 2:
+        print("give two or more models with --models (see --list)", file=sys.stderr)
+        return 1
+    unknown = [m for m in a.models if m not in models]
+    if unknown:
+        print("unknown model(s): %s (see --list)" % ", ".join(unknown), file=sys.stderr)
+        return 1
+    res = {m: resolve(m, models) for m in a.models}
     plan = []
-    for i in range(1, a.pairs + 1):
-        plan += [("A", a.a, a.a_driver), ("B", a.b, a.b_driver)]
+    for i in range(a.pairs):
+        k = i % len(a.models)
+        for m in a.models[k:] + a.models[:k]:
+            plan.append((m, res[m]["options"], res[m]["driver"]))
     if a.dry_run:
         for n, (arm, opts, drv) in enumerate(plan, 1):
             print("%d %s: --session-laps %d %s --sig-log%s" % (n, arm, a.laps, opts, ("  [driver %s]" % drv) if drv else ""))
@@ -161,12 +214,14 @@ def main() -> int:
     log = RUNS / a.log
     RUNS.mkdir(parents=True, exist_ok=True)
     recs = []
-    for drv in {d for _, _, d in plan if d}:
-        if not Path(drv).is_file():
-            print("driver script not found: %s" % drv, file=sys.stderr)
+    paths = {}
+    for drv in {d for _, _, d in plan if d not in ("", "live")}:
+        paths[drv] = driver_path(drv)
+        if not paths[drv]:
             return 1
     for n, (arm, opts, drv) in enumerate(plan, 1):
-        rec = run_session(arm, opts, a.laps, a.timeout, n, drv)
+        rec = run_session(arm, opts, a.laps, a.timeout, n, paths.get(drv, ""))
+        rec["model"] = arm
         recs.append(rec)
         with log.open("a", encoding="utf-8") as f:
             f.write(json.dumps(rec) + "\n")
