@@ -56,3 +56,19 @@ Every zone test has tried to move the same static envelope. None could work, bec
 ## Status
 
 - Not started in code. The zone-braking test (rejected, `docs/designed-follower-640m-stall.md`) and the yaw-damping test (pre-registered, running) stay as they are; they are measurements, not the new architecture.
+
+## Step A result (offline, 2026-11-28): the usage signal leads the collapse, but it also fires on clean laps
+
+Method (scratch script, not committed): usage per tyre = |lateral force| / load (`lat_fl`, `lat_fr` over `load_fl`, `load_fr`, loads above 200 N); the front usage is the larger of the two front tyres. Collapse = first sample in the zone (x 580 to 700, z 390 to 460) above 25 m/s with front grip below 0.3.
+
+**Lead on the six designed stall logs** (`205927`, `210947`, `212722`, `214728`, `220033`, `222229`):
+- Usage above 1.0: 3.7 to 4.0 s before the collapse, on every log (one exception: `220626` at 3.7 s).
+- Logged front grip below 0.7: 3.2 to 3.5 s before the collapse. The usage signal leads the logged front grip by only about 0.5 s, so it adds little over the front-grip signal the driver already logs.
+
+**False alarm on clean laps** (zone samples above 25 m/s, x 600 to 680, z 380 to 460):
+- Pursuit clean runs `175731` and `181650`: usage above 1.0 on 11 and 12 of 58 and 56 samples (about 20 percent), with no collapse.
+- Designed stall logs, zone samples: usage above 1.0 on 24 of 52, 15 of 36 and 29 of 61 (about 40 to 48 percent). This comparison is biased: the stall logs' zone samples include the collapse itself, so the percentages are not a fair false-alarm rate.
+
+**Reading:** the lead time criterion passes (3.7 s against the 0.3 s stop line), but the signal is not specific. A usage of 1.0 is common on clean laps, so a governor that slows at usage 1.0 would slow the clean laps too. The front-grip signal is no more specific. Step A is therefore not passed yet. The next offline check needs a false-alarm rate on pre-collapse samples only, at several thresholds (1.2 and 1.4) and with a rate-of-change term, before Step B.
+
+**Confidence:** the lead time is measured on six logs from one bend. The false-alarm numbers are from two clean sessions. Neither is enough to adopt the signal.
