@@ -509,3 +509,29 @@ Reading, with the limits stated:
 - **Arm A passed the stall zone:** its log has 43 samples within 30 m of the stall point (x 665, z 442), and it ran laps 1 to 6 at speed (39.5 m/s on the last sample). So the control got through 640 m in this session, which is in line with the earlier 2-of-4 pass record for the heading preview, not a fix.
 - **Pre-registered stop rule:** arm B stalled in the first pair, so the cap is rejected. One pair (n = 1 per arm) is not enough to say the heading preview alone works; the earlier record (2 of 4 passed) still stands.
 - **Reading:** scaling the steering by front grip did not remove the stall. The front-grip signal is still a precursor, but a command limit based on it does not prevent the lock.
+
+## Repeat of the designed stall with signal logs (2026-11-28, paired runner, two sessions, six laps, `paired_designed_repeat.jsonl`)
+
+Two sessions with the same designed settings (`--follower designed --st-head-ahead 8 --dyn`) both stalled in the zone: A1 at x 668, z 439 after 744 s (`signals_20261128_205927`), and B2 at x 634, z 434 after 620 s (`signals_20261128_210947`). Both logs are complete through the stall.
+
+Sequence (same in both, first session shown at 0.3 s resolution where it matters):
+
+1. **Low-speed wobble before the stall zone (both runs).** At x about −11 to 7, z −10 to 3, at 15 to 20 m/s, the steering alternates (+0.5 then −0.3 in about 1.4 s) and yaw swings to ±35 to 40°/s, with front grip down to 0.68 to 0.75. The car recovers in about 2 s. Not fatal on its own, but it happens in both runs at the same place.
+2. **Late braking into the bend at x 480 to 620.** The car is on the straight at 62 to 68 m/s. The planner's target stays at its 150 m/s cap until about 672 s (A1) or 519 s (B2). It falls to 98, then 69, then 45, and then 8 m/s only about 150 m before the corner. The brake first exceeds 0.5 only at x 562 (A1) or x 571 (B2). This is a deceleration of about 14.5 m/s² (67 m/s down to 8 m/s over about 153 m), against 11 m/s² in the planner.
+3. **Front grip collapses on entry.** Front grip falls from 0.92 to 0.17 (A1) and from 0.85 to 0.21 (B2) at 45 m/s, while the steering is still at about −0.3 and the heading error is −14 to −45°.
+4. **Full lock and stall.** Steering reaches −1.00 within 0.1 s of the grip collapse, the heading error grows past −85°, and the car stops in the gravel at x 633 to 668.
+
+The planner arithmetic at the braking point: `25 + v^2 / (2 × 11)` gives a window of about 223 m at 66 m/s, and the bend lies about 245 m ahead at x 412, z 249 (the point where the target first drops). So the window is about 25 m short for this bend. The `--brake-plan-share 0.7` test (above) was run on the 32 s excursion and does not test this window.
+
+Confidence: established from the two logs (the sequence, the target values, the grip values). Not yet established: that a longer braking window, or a planner deceleration of about 14.5 m/s², is what keeps the car out of the grip collapse, and that the low-speed wobble in step 1 has no part in it.
+
+### Pre-registered next test: zone braking in the stall zone (2026-11-28)
+
+- **Question:** does braking earlier only in the stall zone (the braking horizon inside lap distance 600 to 680 m) keep the designed follower out of the front-grip collapse at x 620 to 640?
+- **Arms:** A, designed with the Imola settings (control). B, the same plus `--brake-plan-zones 600 680 --brake-plan-zone-share 0.6`. Nothing else changes.
+- **Design:** two pairs, alternating arm order, six laps per session, runner defaults.
+- **Measured:** whether each session passes x 600 to 680, z 395 to 460 without a stop; the planner target at x 480 to 520 and the brake at x 540 to 580; the minimum front grip between x 600 and 660; the time at full lock; lap completion; the excursion count (`gtr2-excursions.py`).
+- **Success:** arm B passes the zone in all four sessions, its front grip stays above 0.5 through the bend, and its time at full lock is lower than arm A's.
+- **Stop early:** arm B stops in the zone in its first pair, which rejects the zone share.
+- **Not inferred:** a pass shows only that earlier braking in this zone avoids this stall; it costs lap time, and it says nothing about the wobble in step 1 or about other bends.
+- **Open:** the lap distance of the stall zone must be confirmed from the waypoints before reading the zone numbers; the stall doc's "640 m" is assumed to be lap distance.
