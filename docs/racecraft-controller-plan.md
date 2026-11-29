@@ -1,0 +1,58 @@
+# Racecraft controller plan: from static maps to state feedback
+
+Written 2026-11-28. This is a plan, not a result. It replaces the zone and cap style of fix (braking share by lap-distance zone, steering caps, speed curves) with a driver that reads its own state and acts on it. The designed follower stays the steering law; this plan is about what decides the speed and the line around it.
+
+## Why the zone fixes keep failing
+
+What the driver does now (`scripts/gtr2-drive-lap.py`, `scripts/gtr2_driving/`):
+
+- **Speed is a feedforward map.** The corner target is `track.speed_limit_live(...)` over a braking window of 25 m plus v² over 2 × 11 m/s², with an assumed lateral grip of 16 m/s² and a downforce term. Nothing measures whether that grip is there.
+- **Feedback is slip only.** `--dyn` cuts the throttle on wheel slip and the brake on a locking wheel. It does not know how much of the tyre's grip is in use, so it reacts only when the tyre has already lost it.
+- **Learning is per zone.** `--learn-hits`, `--brake-adapt` and the braking share store numbers by lap-distance range. They fit the zone where they were learned, and they break at the next bend.
+- **Result:** the 640 m stall sequence (see `docs/designed-follower-640m-stall.md`): the car enters at 67 m/s, the target falls only 150 m before the bend, front grip goes from 0.92 to 0.17 on entry, and the steering reaches full lock within 0.1 s. No signal in the loop warned that the tyres were near their limit before that.
+
+Every zone test has tried to move the same static envelope. None could work, because the envelope is not what changes: the tyre's available grip changes with load, temperature, wear, surface and the car's heading. A zone is a guess at where that happens.
+
+## What racecraft needs the driver to know
+
+1. **Its own grip use, now.** Per tyre, the lateral and longitudinal force as a share of the friction limit. The game reports per-wheel lateral friction, loads and slip (`lat_fl`…`lat_rr`, `load_fl`…`load_rr`, `front_grip`, `rear_grip`, `ax_lat`, `ax_long`, `ay_vert`; see the observability section of the stall note). The friction-ellipse usage is the state the controller should steer by.
+2. **Its grip limit, learned, not assumed.** A running estimate of the peak lateral and longitudinal acceleration the car achieves at each speed and load band, updated by the car's own peaks, with decay where it is not reached. This replaces the constant 16 m/s² and the downforce term.
+3. **Its braking, measured.** The deceleration the car actually achieves on the brake at this speed, from its own data. This replaces the 11 m/s² constant in every braking window.
+4. **Where it is on the track.** Lap distance, curvature ahead and its width (from the AIW and `gtr2_driving/limits.py`), the racing line offset, and the corner phase: approach, brake, turn-in, apex, exit, acceleration straight.
+5. **Momentum and direction.** Speed, yaw rate, sideslip, and the rate of change of front grip and heading error. A growing sideslip with falling front grip is a precursor; the controller should respond to the rate, not the value.
+
+## Architecture (four layers, each testable alone)
+
+**Layer 1, state (`gtr2_driving/state.py`, new).** Reads each telemetry tick and produces: per-tyre usage, sideslip, yaw rate, the grip-limit estimate, the braking estimate, and the corner phase. Pure functions of the logged signals, so it can be run offline on every existing signal log. No steering decisions.
+
+**Layer 2, speed governor (`gtr2_driving/speed.py`, new).** Sets the target speed from the state. The braking envelope uses the measured deceleration: `v_allow(d) = sqrt(v_corner² + 2 · a_brake_est · d)`, where `d` is the distance to the corner's entry. The corner's speed comes from the grip estimate and the friction ellipse, not the constant. Throttle is set from the traction usage of the driven wheels, so exit power is limited by the rear's remaining grip, not by a cap.
+
+**Layer 3, steering (`follower`).** The designed law stays, now with a horizon: the steering candidates are scored over about 0.5 to 1 s of the car's predicted path (the calibrated steering lag), with a penalty for front-tyre usage above a margin and for lateral error. This is the MPC step in `docs/follower-redesign-plan.md`, moved from an offline study into the live loop.
+
+**Layer 4, arbitration.** When front usage rises above the margin, the governor reduces speed first, because speed reduces lateral demand faster than steering does. Steering is only reduced when speed reduction cannot keep usage in the margin. This is the feedback loop the stall lacked: the grip collapse is preceded by a rising usage signal, and the response is slowing before the steer.
+
+## Build order (each step must pass before the next)
+
+**Step A, offline, no game (cheapest, highest information).** Implement Layer 1 and run it on the existing signal logs (about 20 designed and pursuit logs in `scripts/gtr2_ui/runs/`). Acceptance: the front-usage signal rises at least 0.5 s before the front-grip collapse in the stall logs (`signals_20261126_201250`, `205927`, `210947`), and does not rise above the margin on the clean laps by more than a stated share. If the lead time is not there, the signal is not useful; stop and revise the state definition, do not add a zone.
+
+**Step B, offline, speed governor.** Implement Layer 2 on the logged states and replay the target speed against the logged speed. Acceptance: in the stall logs, the governor's target at the 640 m entry is below the speed at which the logged usage crosses the margin, with a braking distance that the logged car actually achieved.
+
+**Step C, game, one layer at a time.** Layer 2 alone (governor replaces the planner's corner target, follower unchanged). Six-lap sessions, pairs against the current designed setting, early stop on the first off-track or stall, as in the existing loop. Acceptance: no stall in the zone in four sessions, and lap time within 3 s of the current designed clean laps. Only then Layer 4 arbitration.
+
+**Step D, the feedback loop's learning.** Grip and braking estimates update per session; the first two laps of each session are the learning laps (tyres peak at laps 2 to 3). Lap-time measurements remain single flying laps from the pits, as the existing memory rule says.
+
+## What this plan does not do
+
+- It does not fix the low-speed wobble by itself. The wobble may be the steering law's own response at 15 to 20 m/s; Step A should show whether its usage signal leads it.
+- It does not model the spin in the simulator. Step 1 of the redesign plan (the rear-slip calibration) is still needed before any simulator result on spins counts.
+- It does not replace the pursuit follower in the comparison. Pursuit is the reference, not something to iterate on.
+
+## Stop rules
+
+- If Step A's lead time is below 0.3 s on the stall logs, the usage signal is not the precursor. Record that, and rebuild the state from the per-tyre lateral and longitudinal forces before any game test.
+- If Step C fails the stop rule (a stall in the zone in the first pair), revert to the current planner and record which layer failed.
+- No new zone, cap or per-lap-distance table is added as a fix. If a zone seems needed, that is the sign the state is missing a signal; find the signal.
+
+## Status
+
+- Not started in code. The zone-braking test (rejected, `docs/designed-follower-640m-stall.md`) and the yaw-damping test (pre-registered, running) stay as they are; they are measurements, not the new architecture.
