@@ -225,7 +225,7 @@ def main():
     ap.add_argument("--st-wn", type=float, default=1.2, help="--follower designed: closed loop natural frequency, rad/s (gains are designed from speed: a = 2 zeta wn L / v, b = wn^2 L / v^2)")
     ap.add_argument("--plan-file", default="", help="a saved speed plan (JSON {\"dist\": [...], \"v\": [...]}, lap distance in metres and target speed in m/s, as written from a signal log's target_v column): on the main chain the target speed is this table at the car's lap distance, replacing the planner's live target, so two sessions can share one plan (empty = off)")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
-    ap.add_argument("--gear-cooldown", type=float, default=0.35, help="seconds after a shift before the gear-choice logic may shift again (default 0.35, as before); the shift hunting (about 65 shifts per lap) is tested with a longer cooldown")
+    ap.add_argument("--gear-cooldown", type=float, default=1.5, help="seconds after a shift before the gear-choice logic may shift again (default 0.35, as before); the shift hunting (about 65 shifts per lap) is tested with a longer cooldown")
     ap.add_argument("--apex-shift", type=float, default=0.0, help="metres of lateral aim offset (positive = physical left) between --apex-from and --apex-to lap distance: a wider arc through the apex (0 = off, as before)")
     ap.add_argument("--apex-from", type=float, default=1150.0, help="lap distance (m) where --apex-shift starts")
     ap.add_argument("--apex-to", type=float, default=1200.0, help="lap distance (m) where --apex-shift ends")
@@ -294,8 +294,8 @@ def main():
     ap.add_argument("--lift-zone", type=float, nargs=2, default=None, metavar=("FROM","TO"), help="test: the throttle may not fall faster than --lift-rate inside this lap-distance range (metres)")
     ap.add_argument("--lift-rate", type=float, default=0.0, help="test: the largest fall of the throttle per second inside --lift-zone (duty units per second; 0 = off)")
     ap.add_argument("--gear-model-duty", type=float, default=0.0, help="with --gear-opt: the thrust model chooses gears only at throttle duty at or above this (0 = always, as before); below it the rpm rule decides (the hybrid test: 0.9)")
-    ap.add_argument("--gear-up-hyst", type=float, default=1.04, help="with --gear-opt: an upshift must give this much more wheel thrust than the current gear (1.04 = as before); a weak upshift margin lets the car climb straight back after a downshift (the hunting)")
-    ap.add_argument("--gear-down-hyst", type=float, default=1.15, help="with --gear-opt: a downshift must give this much more wheel thrust than the current gear (1.04 = the old rule)")
+    ap.add_argument("--gear-up-hyst", type=float, default=1.10, help="with --gear-opt: an upshift must give this much more wheel thrust than the current gear (1.04 = as before); a weak upshift margin lets the car climb straight back after a downshift (the hunting)")
+    ap.add_argument("--gear-down-hyst", type=float, default=1.25, help="with --gear-opt: a downshift must give this much more wheel thrust than the current gear (1.04 = the old rule)")
     ap.add_argument("--gear-first-max", type=float, default=8.0, help="with --gear-opt: no downshift into 1st above this speed, m/s (99 = the old rule)")
     ap.add_argument("--gear-opt", action="store_true", help="pick the gear with the most wheel thrust from the car's own torque curve and gear ratios (down under braking for the corner exit speed), instead of upshift at a fixed rpm and downshift below --down-rpm")
     ap.add_argument("--aim-comp-max", type=float, default=2.5, help="the most --aim-comp moves the aim point, metres")
@@ -1630,10 +1630,13 @@ def main():
                 print("W %5.2f rpm=%5.0f rot=%s grip=%s load=%s lat=%s defl=%s" % (now - t0, tel["rpm"], ",".join("%.1f" % w["rot"] for w in wl), ",".join("%.2f" % w["grip"] for w in wl), ",".join("%.0f" % w["load"] for w in wl), ",".join("%.0f" % w["lat"] for w in wl), ",".join("%.3f" % w["defl"] for w in wl)), flush=True)
             if rec["phase"] is not None or (args.kerb_mode and now < kerb_until):
                 pass
+            elif gearcar is not None and chain is track.main and off4 and speed < 8.0 and rec["phase"] is None and tel["gear"] != 1 and now - last_shift > 0.5 and not in_lane:      # off the road below 8 m/s: first gear, held (the throttle then follows the rpm, see --trap-escape); no up or down shifts on wheelspin
+                last_shift = now; shift(tel["gear"] < 1)
             elif gearcar is not None and now - last_shift > args.gear_cooldown and not in_lane and chain is track.main and shared["brake"] < 0.05 and abs(tel["accel"][0]) < 8.0 and shared["duty"] >= args.gear_model_duty:      # --gear-model-duty: the model path only at or above this throttle duty (0 = always, as before); below it the rpm rule decides
                 gear, rpm = tel["gear"], tel["rpm"]
                 if gear >= 1:
-                    scale = 1.04 if shared["duty"] > 0.5 else 1.0      # accelerating: the revs are about to rise. No gear change under braking or in a hard corner: a downshift without a rev-matching blip locks the rear wheels (tried: a spin at (-512, -401))
+                    scale = 1.0      # one scale at every throttle position: the 1.04 scale above half throttle flipped the choice as the pedal moved (shift hunting, 28 Nov)
+                    # accelerating: the revs are about to rise. No gear change under braking or in a hard corner: a downshift without a rev-matching blip locks the rear wheels (tried: a spin at (-512, -401))
                     want = cargears.best_gear(gearcar, rpm, gear, scale, args.gear_cap, hysteresis=args.gear_up_hyst, down_hysteresis=args.gear_down_hyst, speed=speed, first_max=args.gear_first_max)
                     if args.no_downshift_zone and args.no_downshift_zone[0] <= w.dist <= args.no_downshift_zone[1] and want < gear:      # --no-downshift-zone: test only, no downshift inside the distance range
                         want = gear
@@ -1646,7 +1649,7 @@ def main():
                         last_shift = now; shift(True)
                     elif want < gear:
                         last_shift = now; shift(False)
-            elif now - last_shift > 0.35 and not in_lane:      # only a debounce (the gear read-back lags the button); the game enforces the shift time
+            elif now - last_shift > 0.35 and not in_lane and not (args.gear_opt and gearcar is not None and chain is track.main):      # with --gear-opt the optimiser is the only chooser on the road (one rule; the rpm rule below is for the other setups); only a debounce (the gear read-back lags the button); the game enforces the shift time
                 gear, rpm = tel["gear"], tel["rpm"]
                 if gear < args.max_gear and rpm > (args.shift_rpms[gear - 1] if args.shift_rpms and gear <= len(args.shift_rpms) else args.shift_rpm):
                     last_shift = now; shift(True)
