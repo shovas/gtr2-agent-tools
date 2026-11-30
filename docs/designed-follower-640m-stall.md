@@ -733,3 +733,14 @@ Next: the corner plan must lower itself from the front grip the car measures on 
 ## The ratchet before the first off-track (gate batch 2, 29 Nov)
 
 In the five gate sessions that ended at an off-track, the laps before it were clean and each raised both the session push factor (1.00, 1.02, 1.06, ...) and the mean grip-map factor (1.04 to 1.14; the map may climb to 1.6) while lap times fell from about 125 s to 121 s. The first off-track follows in lap 4 or 5, in two corners where front grip was already about 0.4 on lap 1 (x -550, x -1000). So the ramp is exploring until it fails: a clean lap with the front grip at 0.4 is a lap with no margin, but the ramp counts it as headroom. Live fix to try after the control: raise the push and the map only when the lap's tightest front grip stayed above a margin the car measured (signal-driven), and lower them when it did not. Control: `designed-lrh-calm-gate-nomem` (`--meta-max 1.0 --gm-max 1.0`, a diagnostic, not a fix).
+
+## Gate batches 3 and 4 (29 to 30 Nov): first clean six-lap session, and the braking-distance cause
+
+Gate batch 3 (`paired_gate3.jsonl`), designed-lrh with the push and grip factor capped at 1.0 (`calm`) against `--meta-hold-slide` (`hold`), sessions end at the first counted off-track:
+- calm: 1 session, all six laps, one 0.07 s touch at x 47, z 358 (2.4 m deep, 19 to 21 m/s, front grip 0 on the exit); a second brief touch at the same place stayed under the 0.06 s threshold.
+- hold: 2 sessions, each ended by a 0.07 s touch of 2.4 to 2.5 m (x 47, z 358 in lap 5; x -540, z -426 in lap 5).
+All three are tiny against the earlier 3 to 23 m excursions. Gate batch 4 (`paired_gate4.jsonl`) first session, calm: 922 s, zero off-tracks, 2 kerb impacts only: the first clean six-lap session of the designed follower (one session, not a result).
+
+Cause of the lap-5 failure of the hold arm at x -550: the car enters at 44.5 m/s against about 35 m/s in lap 1. A slide cuts the grip map bins `b-2 .. b` (60 m) by `--gm-down`, but the speed must be shed over the braking distance (44 to 36 m/s at 1.2 g takes about 130 m), so the entry bins keep rising by `--gm-up` (+0.10 per clean pass near the limit) while only the bins at the slide are cut. `--gm-back-live` (new, opt-in) walks back along the car's own bin entry speeds to where it was last no faster than at the slide (at most 10 bins) and cuts those too. Test: model `designed-lrh-back-gate-nomem` against the calm control (batch 4).
+
+Operating note: a gate session ends at the first off-track of at least 0.06 s; events under that threshold (0.07 s is the shortest counted) show in `events_live.log` as OFFTRACK lines but do not stop the run, so read the count from `live_status.json` (`offtracks`).
