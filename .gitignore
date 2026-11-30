@@ -11,3 +11,5 @@ scripts/gtr2_ui/pair_scores_*.json
 scripts/gtr2_driving/line_cache/
 scripts/gtr2_driving/learned/
 .reference/
+# FreeFileSync database of the sync tool (per machine)
+sync.ffs_db
