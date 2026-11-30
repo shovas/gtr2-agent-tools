@@ -329,6 +329,16 @@
       "extends": "designed-lrh-pvs35-gate-nomem",
       "options": "",
       "note": "Alias of designed-lrh-pvs35-gate-nomem for a pure pvs35 batch."
+    },
+    "designed-lrh-pvs25-gate-nomem": {
+      "extends": "designed-lrh-pvs-gate-nomem",
+      "options": "--corner-lift-speed 25",
+      "note": "pvs with the corner lift above 25 m/s (bisection between 12 and 35): at 35 the laps are 121.7 to 122.8 s (4 s faster than pvs at 126.4 s) but the x -515, z -23 corner (28 to 29 m/s) fails in laps 1 and 5; the chicane (20 m/s) no longer needs the lift since the preview fix."
+    },
+    "designed-lrh-pvs25b-gate-nomem": {
+      "extends": "designed-lrh-pvs25-gate-nomem",
+      "options": "",
+      "note": "Alias of designed-lrh-pvs25-gate-nomem for a pure batch."
     }
   }
 }
