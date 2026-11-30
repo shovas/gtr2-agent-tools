@@ -703,3 +703,18 @@ designed-nomem: 24 off-tracks in 5 sessions (4.8 per session), 0 clean, 1 impact
 | designed-nomem | 6.0 (30 in 5) | 0 | 3 | 6.55 m | 15.42 m |
 
 The two changes combine: fewer off-tracks (as grip learning alone) and shallower excursions (as the rate lift alone). Still no clean session, so the reliability gate is not met. Next: look at where the remaining 12 events cluster (`gtr2-offtrack-map.py --model designed-lr-nomem --log paired_lr.jsonl`).
+
+## Throttle hold on top of the combined model: zero off-tracks (29 Nov, paired_lrh.jsonl)
+
+`designed-lrh-nomem` (`--gm-limit 0.16 --gm-down 0.06 --corner-lift-rate 1.0 --throttle-hold 15`) against `designed-lr-nomem`, 5 pairs of 3 laps, all finished:
+
+| model | off-tracks / session | clean sessions | impacts | mean / max depth |
+|---|---|---|---|---|
+| designed-lrh-nomem | 0.0 (0 in 5) | 5 | 6 | - |
+| designed-lr-nomem | 2.0 (10 in 5) | 0 | 4 | 5.6 / 6.5 m |
+
+Cause that led here (signals, 5 lr sessions, all lap 1): at x -586 to -540, z -474 to -430 the front grip sits at 0.45 for 1.5 s, the plan speed jumps to 80 to 99 m/s (no corner ahead), the throttle returns to 0.5 while the heading error is -20 deg and the steering is at -1.0, and the lateral error grows to -8 m. The throttle hold (heading error above 15 deg with yaw above 20 deg/s) removes that push. It is the existing live trigger, not a zone.
+
+All 6 impacts are `Kerbs21` at x -4, z -1 (the start/finish chicane kerb, 61 to 85 m/s^2). Under the 19 Nov rule (kerbs are fine; only walls and cars are impacts) all 5 sessions are clean. The same kerb is hit by the pursuit arms (94 of 146 older sessions with an impact at the line), so it is shared and not a designed-follower defect; the car arrives at 20 to 22 m/s with front grip gone and 13 m/s^2 lateral, 3 m wide of the line. `gtr2-offtrack-map.py` still counts kerb impacts as impacts (the signal header carries no object name): read its impact column as kerb plus others.
+
+Next: the reliability gate, five consecutive six-lap sessions with zero off-tracks on this frozen commit.
