@@ -379,6 +379,16 @@
       "extends": "designed-lrh-pvs25eh-gate-nomem",
       "options": "",
       "note": "Alias of pvs25eh."
+    },
+    "designed-lrh-pvs25s7-gate-nomem": {
+      "extends": "designed-lrh-pvs25-gate-nomem",
+      "options": "--brake-plan-share 0.7",
+      "note": "pvs25 with the planner using 70 percent of the braking map (default 1.0). At the 2570 m hairpin the plan follows a smooth envelope (53.9 m/s at x -540, 41.9 at the bend exit, 28.8 at x -527, about 18 at the turn-in) that needs about 7 m/s^2 for most of the approach and about 11 m/s^2 in the last 25 m, which the car cannot deliver there (front grip 0, limiter bits 2, 4, 8): it is 11 m/s over the plan 15 m before the hairpin. Planning with a smaller share brakes earlier everywhere (a global cost, tested for lap time and clean rate)."
+    },
+    "designed-lrh-pvs25s7b-gate-nomem": {
+      "extends": "designed-lrh-pvs25s7-gate-nomem",
+      "options": "",
+      "note": "Alias of pvs25s7."
     }
   }
 }
