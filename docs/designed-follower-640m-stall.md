@@ -772,3 +772,9 @@ Offline check with the track code: the AIW waypoints the designed follower drive
 ## Batch 12 (30 Nov): lat15 rejected; the braking number is a third ratchet
 
 `designed-lrh-lat15-gate-nomem` (`--st-lat-scale 1.5`) ended both sessions in lap 1 at the chicane (2.33 and 2.35 m): rejected. `ha4` (`--st-head-ahead 4`): x -518, z -28 in lap 4 (4.6 m) and the chicane in lap 5 (2.5 m): no gain. Control `noilc`: x -539 in lap 5 (2.6 m, the fourth lap-5 touch there) and a full spin in lap 3 at x -550 to -500 (yaw 74 to 82 deg/s, sideslip -19 deg): the car arrives 2 to 8 m/s over the plan with the brake at 0 (the trail-circle limiter cuts the pedal while front grip is 0.3 to 0.4) and the brake comes on at 0.17 to 0.71 when the yaw is already 25 to 38 deg/s. The learned mean braking number rises across clean laps in the same sessions (8.2, 10.5, 12.4 m/s^2): a third lap-to-lap ratchet (grip map, push, braking number). Test: `designed-lrh-noadapt-gate-nomem` (`--live-off brake_adapt`) against the control.
+
+## Rejected: braking-number adaptation off; back to the caps (batch 13, 30 Nov)
+
+`designed-lrh-noadapt-gate-nomem` (`--live-off brake_adapt`) ended both sessions on the OUT lap at x -742, z 327 (54 s, 3.7 m, 26 to 27 m/s): without the adaptation the first braking zone is taken with the unadapted braking number; rejected. The control touched x 632, z 422 in lap 1 (3.3 m).
+
+Step back: counting every gate session since batch 3, the calm arm (`--meta-max 1.0 --gm-max 1.0` on lrh) has 2 clean six-lap sessions in 4 (the others a 0.07 s chicane touch in lap 6 and, in batch 3, lap 6), while every arm built on top of it (back, lowlift, undolow, liftoff, noilc, edge, grip, wn, margin, p95, ha4, lat15, noadapt) has 0 clean in about 25 sessions. The grip map ceiling (default 1.6) is the difference to isolate: `designed-lrh-gmcap-gate-nomem` (`--gm-max 1.0` on the noilc lineage), `designed-lrh-gm115-gate-nomem` (1.15) against `calm`.

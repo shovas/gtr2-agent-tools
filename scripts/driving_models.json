@@ -254,6 +254,16 @@
       "extends": "designed-lrh-noilc-gate-nomem",
       "options": "--live-off brake_adapt",
       "note": "noilc with the lap-to-lap braking-number adaptation off: in the gate sessions the mean learned braking number rises on clean laps (8.2, 10.5, 12.4 m/s^2 within one session) and in lap 3 to 5 the car arrives 2 to 8 m/s over the plan at x -550 to -500 with the pedal cut by the trail-circle limiter on a front grip of 0.3 to 0.4, then spins. A third lap-to-lap ratchet after the grip map and the push."
+    },
+    "designed-lrh-gmcap-gate-nomem": {
+      "extends": "designed-lrh-noilc-gate-nomem",
+      "options": "--gm-max 1.0",
+      "note": "noilc lineage with only the grip-map ceiling at 1.0 (the calm arm also caps the push, which stays at 1.0 anyway in this lineage because of --meta-hold-slide): separates the grip-map raise from everything else in the calm arm, the only arm with clean six-lap sessions (2 of 4) against 0 of 9 for the later arms."
+    },
+    "designed-lrh-gm115-gate-nomem": {
+      "extends": "designed-lrh-noilc-gate-nomem",
+      "options": "--gm-max 1.15",
+      "note": "As gmcap with the grip-map ceiling at 1.15: how much raise the corners tolerate."
     }
   }
 }
