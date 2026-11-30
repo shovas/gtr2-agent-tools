@@ -219,6 +219,11 @@
       "extends": "designed-lrh-noilc-gate-nomem",
       "options": "--gm-up-grip 0.75",
       "note": "noilc plus: a grip-map bin is raised only if the outer front tyre kept a mean grip of at least 0.75 over the bin. At the x -550 approach the mean front grip falls with each lap (0.79, 0.73, 0.71, 0.67, 0.63, 0.64) while the bins climb to 1.2 to 1.4; the car runs wide in lap 5. The raise stops once the margin is gone."
+    },
+    "designed-lrh-wn-gate-nomem": {
+      "extends": "designed-lrh-noilc-gate-nomem",
+      "options": "--st-wn 1.6",
+      "note": "noilc with a faster steering loop (natural frequency 1.6 rad/s instead of 1.2; the gains scale with wn and 1/v^2): the x 47, z 357 chicane (about 20 m radius, 19 to 21 m/s) asks for two turn-ins in about 3 s and the car runs 4 m wide on the outside of both, which a loop with about 1 s response cannot track. Never tested before (no result in the docs)."
     }
   }
 }
