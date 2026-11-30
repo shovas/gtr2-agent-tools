@@ -223,7 +223,7 @@ class Track:
             j = nj
         return best, at
 
-    def speed_limit_live(self, chain, k, metres, a_lat, kk, a_brk, span=12.0, kb=0.0, scale=None, bmargin=None, ellipse=False, rawcap=0.0):
+    def speed_limit_live(self, chain, k, metres, a_lat, kk, a_brk, span=12.0, kb=0.0, scale=None, bmargin=None, ellipse=False, rawcap=0.0, ehold=0.0):
         """Like speed_limit, with grip that grows with speed (downforce): cornering grip a_lat * (1 + kk v^2) and braking grip
         a_brk * (1 + kk v^2). A corner of curvature c is taken at v^2 c = a_lat (1 + kk v^2), i.e. v = sqrt(a_lat / (c - a_lat kk));
         braking towards it from further back follows v^2 + 1/kk = (v_c^2 + 1/kk) exp(2 a_brk kk d). Returns (speed now, distance)."""
@@ -281,6 +281,11 @@ class Track:
                 for _ in range(2):
                     vm = 0.5 * (v_i + v_next)
                     use = (vm * vm * c_i) / max(al_i * (1.0 + kk * vm * vm), 1e-6)
+                    if ehold > 0.0:      # the car is still leaving a loaded corner (grip not back, yaw not gone): the cornering use of the points up to ehold metres behind this one still takes braking capacity
+                        jj = i - 1
+                        while jj >= 0 and d_i - prof[jj][0] <= ehold:
+                            use = max(use, (vm * vm * prof[jj][1]) / max(prof[jj][2] * (1.0 + kk * vm * vm), 1e-6))
+                            jj -= 1
                     a_av = a_brk * (1.0 + kb * vm * vm) * math.sqrt(max(0.0, 1.0 - min(1.0, use) ** 2))
                     v_i = math.sqrt(v_next * v_next + 2.0 * max(a_av, 0.5) * ds_i)
                 v_next = min(vc_i, v_i)

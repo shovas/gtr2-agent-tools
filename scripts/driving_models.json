@@ -369,6 +369,16 @@
       "extends": "designed-lrh-pvs25k11-gate-nomem",
       "options": "",
       "note": "Alias of pvs25k11."
+    },
+    "designed-lrh-pvs25eh-gate-nomem": {
+      "extends": "designed-lrh-pvs25-gate-nomem",
+      "options": "--ellipse-hold 30",
+      "note": "pvs25 with the planner's friction ellipse carrying the cornering load of the points up to 30 m behind (a car leaving a bend has front grip 0.3 to 0.5 and cannot brake at the full number at once): at the 2556, -105 bend exit the car is at 42.7 m/s on a planned 41 and the 2570 m hairpin (17 m/s) 83 m further on spins it; the brake number (pvs25k11) and the ellipse alone (already on in the 4imol entry) made no difference."
+    },
+    "designed-lrh-pvs25ehb-gate-nomem": {
+      "extends": "designed-lrh-pvs25eh-gate-nomem",
+      "options": "",
+      "note": "Alias of pvs25eh."
     }
   }
 }

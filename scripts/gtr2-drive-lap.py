@@ -176,6 +176,7 @@ def main():
     ap.add_argument("--st-preview-slow", type=float, default=None, help="--follower designed: the feed-forward preview (seconds of travel) at low speed, blended up to --st-preview between --st-slow-v0 and --st-slow-v1 m/s (off = --st-preview at every speed); 0.2 everywhere failed the 38 m/s corner at x -880 on the out lap")
     ap.add_argument("--st-slow-v0", type=float, default=20.0)
     ap.add_argument("--st-slow-v1", type=float, default=30.0)
+    ap.add_argument("--ellipse-hold", type=float, default=0.0, help="--ellipse: metres after a loaded corner over which its cornering use still takes braking capacity (the car leaves a bend with the front grip at 0.3 to 0.5 and cannot brake at the full number at once); 0 = off")
     ap.add_argument("--stop-after-offtracks", type=int, default=0, help="end the session (normal cleanup, outcome \"stop: N off-tracks\") once this many track-limit events of at least 0.06 s have happened; 0 = never. For gate batches: a failed gate need not run its remaining laps")
     ap.add_argument("--sig-low", action="store_true", help="signal log: also write the rows below 8 m/s and while the car creeps (the default skips them), to see a stall or a launch")
     ap.add_argument("--stall-rpm", type=float, default=1300.0)
@@ -1445,7 +1446,7 @@ def main():
             if args.live and chain is track.main:
                 a_brk_p = decel_plan if args.brake_adapt else live["a_brk"]      # the braking map's number when it is on
                 window = 25.0 + speed * speed / (2.0 * a_brk_p * (1.0 + args.live_brake_k * speed * speed)) + (max(bmar.values()) if bmar else 0.0)
-                corner_v, ld_ = track.speed_limit_live(chain, k, window, live["a_lat"], live["kk"], a_brk_p, span=args.curv_span, ellipse=args.ellipse, rawcap=args.raw_cap, kb=args.live_brake_k, scale=zone_factor if (args.slow_zone or learned or args.grip_map) else None, bmargin=(lambda w_: bmar.get(int(w_.dist // 40), 0.0)) if bmar else None)
+                corner_v, ld_ = track.speed_limit_live(chain, k, window, live["a_lat"], live["kk"], a_brk_p, span=args.curv_span, ellipse=args.ellipse, rawcap=args.raw_cap, kb=args.live_brake_k, scale=zone_factor if (args.slow_zone or learned or args.grip_map) else None, bmargin=(lambda w_: bmar.get(int(w_.dist // 40), 0.0)) if bmar else None, ehold=args.ellipse_hold)
                 sig["ld"] = ld_      # distance to the point that sets the speed now (sig-log ld)
                 sig["lvc"], _ = track.speed_limit_live(chain, k, 4.0, live["a_lat"], live["kk"], a_brk_p, span=args.curv_span, ellipse=False, rawcap=args.raw_cap, kb=args.live_brake_k, scale=zone_factor if (args.slow_zone or learned or args.grip_map) else None)      # the corner speed at the car's own waypoint before the push and the look-ahead (sig-log lvc)
             else:
