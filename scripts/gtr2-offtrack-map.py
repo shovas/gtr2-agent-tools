@@ -48,13 +48,28 @@ def sessions(log: str | None):
             yield r, ast.literal_eval(m.group(1)), ast.literal_eval(m.group(2)), lines, depths
 
 
+def impact_loss(rows, ts, t: float) -> float:
+    """Speed lost to an impact beyond what the braking before it predicts, in m/s: 0 for a seam or a kerb (one spike, no lasting speed change), large for a wall or a car.
+    Before: speed 0.3 to 0.1 s ahead of the spike and its trend over the second before (only braking counts); after: the lowest speed 0.1 to 1.0 s later."""
+    def at(a, b):
+        i, j = bisect.bisect_left(ts, a), bisect.bisect_right(ts, b)
+        return [float(x["speed"]) for x in rows[i:j]]
+    pre, early, post = at(t - 0.3, t - 0.1), at(t - 1.1, t - 0.9), at(t + 0.1, t + 1.0)
+    if not pre or not post:
+        return 0.0
+    v0 = sum(pre) / len(pre)
+    trend = min(0.0, v0 - sum(early) / len(early)) if early else 0.0      # m/s lost over the second before the spike (braking), never a gain
+    return max(0.0, v0 + trend - min(post))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model")
     ap.add_argument("--log")
+    ap.add_argument("--hit-loss", type=float, default=4.0, help="speed loss in m/s beyond the braking trend over which an impact counts as a real hit; below it the impact is a seam or kerb")
     ap.add_argument("--cell", type=float, default=100.0, help="cell size in metres for the location table")
     args = ap.parse_args()
-    per = collections.defaultdict(lambda: [0, 0, 0, 0.0, 0, 0])
+    per = collections.defaultdict(lambda: [0, 0, 0, 0.0, 0, 0, 0])      # sessions, events, sessions with none, seconds off, impacts, finished, seams and kerbs
     dep = collections.defaultdict(list)      # metres beyond the line, per model      # sessions, events, sessions with none, seconds off, impacts, finished
     cells = collections.Counter()
     secs = collections.Counter()
@@ -67,7 +82,11 @@ def main() -> int:
         s[1] += len(ev)
         s[2] += not ev
         s[3] += sum(d for _, d in ev)
-        s[4] += len(im)
+        rws = list(csv.DictReader(lines[1:]))
+        tss = [float(x["t"]) for x in rws]
+        real = [i for i in im if impact_loss(rws, tss, i[0]) >= args.hit_loss]
+        s[4] += len(real)
+        s[6] += len(im) - len(real)
         s[5] += r.get("outcome") is None
         dep[m] += [d for d in depths if d is not None]
         if args.model:
@@ -78,11 +97,11 @@ def main() -> int:
                 key = (round(float(rows[i]["x"]) / args.cell) * int(args.cell), round(float(rows[i]["z"]) / args.cell) * int(args.cell))
                 cells[key] += 1
                 secs[key] += d
-    print("%-28s %5s %9s %11s %9s %8s %9s %8s %8s %9s" % ("model", "sess", "off-tracks", "per session", "none", "impacts", "finished", "s/event", "mean m", "max m"))
+    print("%-28s %5s %9s %11s %9s %8s %5s %9s %8s %8s %9s" % ("model", "sess", "off-tracks", "per session", "none", "impacts", "seams", "finished", "s/event", "mean m", "max m"))
     for m, s in sorted(per.items()):
         d = dep[m]
-        print("%-28s %5d %9d %11.1f %9d %8d %9d %8.1f %8s %9s" % (m, s[0], s[1], s[1] / s[0], s[2], s[4], s[5], s[3] / max(s[1], 1), "%.2f" % (sum(d) / len(d)) if d else "-", "%.2f" % max(d) if d else "-"))
-    print("(mean m / max m: how far beyond the line, from the sessions that logged it; a farther excursion is worse than a near one)")
+        print("%-28s %5d %9d %11.1f %9d %8d %5d %9d %8.1f %8s %9s" % (m, s[0], s[1], s[1] / s[0], s[2], s[4], s[6], s[5], s[3] / max(s[1], 1), "%.2f" % (sum(d) / len(d)) if d else "-", "%.2f" % max(d) if d else "-"))
+    print("(impacts = real hits, speed lost beyond the braking trend; seams = seam or kerb spikes with no lasting loss. mean m / max m: how far beyond the line, from the sessions that logged it; a farther excursion is worse than a near one)")
     if args.model:
         print("\noff-tracks by %.0f m cell (x, z): events, seconds off" % args.cell)
         for k, v in cells.most_common(12):
