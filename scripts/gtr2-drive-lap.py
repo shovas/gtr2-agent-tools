@@ -172,6 +172,7 @@ def main():
     ap.add_argument("--meta-hold-slide", action="store_true", help="the session push is not raised after a clean lap in which the car slid (an outer tyre under --gm-slide grip while loaded) in any 20 m bin: a clean lap with no grip margin is not headroom")
     ap.add_argument("--gm-back-live", action="store_true", help="--grip-map: a slide cuts the bins back to where the car was last no faster than at the slide (from its own speed at each bin entry, at most 10 bins), not only the two before it: the speed must be shed over the braking distance, not 40 m")
     ap.add_argument("--gm-undo-raise", action="store_true", help="--grip-map: a slide cuts a bin from the value it had before this pass raised it (+--gm-up), so the raise and the cut do not net to a gain: the entry bins rose +0.10 per clean pass and the slide cut only 6 percent, so the approach speed crept up every lap")
+    ap.add_argument("--gm-up-grip", type=float, default=0.0, help="--grip-map: a bin is raised only if the outer front tyre kept at least this mean grip fraction over the bin (0 = off): a bin passed with the front tyre near its limit has no margin to raise, even if it did not slide (below the --gm-slide cut-off); the entry bins at x -550 climbed to 1.2-1.4 on clean laps and the car then ran wide in lap 5")
     ap.add_argument("--stop-after-offtracks", type=int, default=0, help="end the session (normal cleanup, outcome \"stop: N off-tracks\") once this many track-limit events of at least 0.06 s have happened; 0 = never. For gate batches: a failed gate need not run its remaining laps")
     ap.add_argument("--sig-low", action="store_true", help="signal log: also write the rows below 8 m/s and while the car creeps (the default skips them), to see a stall or a launch")
     ap.add_argument("--stall-rpm", type=float, default=1300.0)
@@ -1720,16 +1721,18 @@ def main():
                 if b_now != gms["bin"]:
                     gms.setdefault("hist", {})[b_now] = speed      # the speed at the entry of each 20 m bin on this pass
                 if gms["bin"] is not None and b_now != gms["bin"]:      # a 20 m bin is done: raise its factor if the car used the grip cleanly
-                    if not gms["slid"] and not gms["wide"] and gms["use"] >= args.gm_use:
+                    if not gms["slid"] and not gms["wide"] and gms["use"] >= args.gm_use and (args.gm_up_grip <= 0.0 or gms.get("gc", 0) == 0 or gms.get("gs", 0.0) / gms["gc"] >= args.gm_up_grip):
                         gms.setdefault("pre", {})[gms["bin"]] = (tel["lap"], gm.get(gms["bin"], 1.0))      # the value before this pass raised it (--gm-undo-raise)
                         gm[gms["bin"]] = min(args.gm_max, gm.get(gms["bin"], 1.0) + args.gm_up)
                         gms["up"] += 1
                     elif not gms["slid"] and not gms["wide"] and gm.get(gms["bin"], 1.0) < 1.0:      # a clean pass heals an earlier penalty even where the grip was not used fully
                         gm[gms["bin"]] = min(1.0, gm[gms["bin"]] + args.gm_heal)
-                    gms.update(use=0.0, slid=False, wide=False)
+                    gms.update(use=0.0, slid=False, wide=False, gs=0.0, gc=0)
                 gms["bin"] = b_now
                 gms["use"] = max(gms["use"], abs(tel["accel"][0]) / max(cap_g, 1.0))
                 front = wl_g[0] if wl_g[0]["load"] >= wl_g[1]["load"] else wl_g[1]
+                gms["gs"] = gms.get("gs", 0.0) + front["grip"]      # mean outer-front grip over the bin (--gm-up-grip)
+                gms["gc"] = gms.get("gc", 0) + 1
                 rear = wl_g[2] if wl_g[2]["load"] >= wl_g[3]["load"] else wl_g[3]
                 loaded = abs(tel["accel"][0]) > 0.5 * cap_g
                 if loaded:      # distribution of the outer tyres' grip fraction against the lateral load (what "sliding" looks like on this car)
