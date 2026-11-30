@@ -309,6 +309,16 @@
       "extends": "designed-lrh-pvsmem-gate",
       "options": "",
       "note": "Alias of designed-lrh-pvsmem-gate so that gtr2-paired.py can run consecutive memory sessions (two or more models)."
+    },
+    "designed-lrh-p106-gate-nomem": {
+      "extends": "designed-lrh-pvs-gate-nomem",
+      "options": "--meta-start 1.06 --meta-min 1.0",
+      "note": "pvs with the session push starting at 1.06 instead of 1.0 (--meta-hold-slide keeps it from climbing after a lap with slid bins). Offline per-50 m comparison with the pursuit reference: the 4 to 7 s gap is in the 30 to 55+ m/s stretches (speed 1.2 to 2.4 m/s, about 4 percent, lower), none in the slow corners: the signature of a planner push 1.0 against about 1.1. Bisection step one; if it holds the gate, try 1.10."
+    },
+    "designed-lrh-p106b-gate-nomem": {
+      "extends": "designed-lrh-p106-gate-nomem",
+      "options": "",
+      "note": "Alias of designed-lrh-p106-gate-nomem for a pure p106 batch (gtr2-paired.py needs two or more models)."
     }
   }
 }
