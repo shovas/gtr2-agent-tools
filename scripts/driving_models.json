@@ -209,6 +209,11 @@
       "extends": "designed-lrh-undolow-gate-nomem",
       "options": "--ilc 0",
       "note": "undolow with the iterative line learning off: the touches at the x 47, z 357 chicane (a 20 m radius left-right at 19 to 21 m/s, geometry limit about 16 m/s) come in laps 3 to 6 after clean laps, never lap 1, so something that learns lap to lap may be moving the aim into the edge."
+    },
+    "designed-lrh-edge-gate-nomem": {
+      "extends": "designed-lrh-undolow-gate-nomem",
+      "options": "--edge-guard 6 --edge-room 1.5",
+      "note": "undolow plus the live edge guard (extra heading correction back towards the line, and a speed cut, while the car's side is within 1.5 m of a white line): in the x 47, z 357 chicane the car centre passes within 0.4 to 1 m of the left boundary at x 72 to 79 and 0.7 m beyond the right one at x 47 (a lateral error of 4 m is a touch); earlier tests of the guard (lap times, other settings) showed no gain, never judged by off-tracks."
     }
   }
 }
