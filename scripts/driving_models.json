@@ -359,6 +359,16 @@
       "extends": "designed-lrh-pvs25tf-gate-nomem",
       "options": "",
       "note": "Alias of pvs25tf."
+    },
+    "designed-lrh-pvs25k11-gate-nomem": {
+      "extends": "designed-lrh-pvs25-gate-nomem",
+      "options": "--brake-kin 11",
+      "note": "pvs25 with the kinematic brake number at 11 m/s^2 instead of 16 (the 4imol entry): the pedal is (v^2 - vc^2) / (2 d) / that number, i.e. it assumes the car delivers 16 m/s^2 at a full pedal; the achieved braking number of these sessions is 8 to 12 (brake_mean) and at the 2570 m hairpin approach 55.6 to 42.8 m/s over 2 s is 6.4 m/s^2 at pedals of 0.45 to 0.57: the pedal comes out about 30 percent short, the car arrives over the corner speed and the hairpin spins it."
+    },
+    "designed-lrh-pvs25k11b-gate-nomem": {
+      "extends": "designed-lrh-pvs25k11-gate-nomem",
+      "options": "",
+      "note": "Alias of pvs25k11."
     }
   }
 }
