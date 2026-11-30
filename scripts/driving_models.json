@@ -339,6 +339,16 @@
       "extends": "designed-lrh-pvs25-gate-nomem",
       "options": "",
       "note": "Alias of designed-lrh-pvs25-gate-nomem for a pure batch."
+    },
+    "designed-lrh-pvs25e-gate-nomem": {
+      "extends": "designed-lrh-pvs25-gate-nomem",
+      "options": "--ellipse",
+      "note": "pvs25 with the friction-ellipse braking envelope (braking limited by the cornering load already used): the x -515, z -23 failure is the 2570 m hairpin (turn 41 to 44 degrees in 12 m, corner speed 17 m/s) 90 m after a bend taken at 41 m/s; the plan needs 8 m/s^2 over a stretch where the car is still cornering (front grip 0.3 to 0.5) and the limiters remove the pedal (brake0 1.0 becomes 0.0 to 0.27)."
+    },
+    "designed-lrh-pvs25eb-gate-nomem": {
+      "extends": "designed-lrh-pvs25e-gate-nomem",
+      "options": "",
+      "note": "Alias of pvs25e."
     }
   }
 }
