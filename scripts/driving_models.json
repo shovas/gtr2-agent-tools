@@ -279,6 +279,11 @@
       "extends": "designed-lrh-gm115-gate-nomem",
       "options": "--st-preview-slow 0.15",
       "note": "gm115 base with a speed-blended feed-forward preview: 0.15 s of travel at or below 20 m/s (the x 47, z 357 chicane at 19 to 21 m/s), the default 0.45 s from 30 m/s up (the x -880 out-lap corner at 38 m/s, where preview 0.2 and 0.3 ended every session)."
+    },
+    "designed-lrh-pvs-nobm-gate-nomem": {
+      "extends": "designed-lrh-pvs-gate-nomem",
+      "options": "--live-off brake_margin",
+      "note": "pvs with the per-corner brake marker learning off: in a failing lap-2 pass before x 630, z 400 the car is still at 61.4 m/s at x 517 with the pedal at 0.58 where a normal pass is already at 49.7 m/s (braking about 80 m earlier), arrives 12 m/s over the plan and runs 8.6 m wide; 2 of 195 passes. A fourth lap-to-lap ratchet candidate (the marker lets the car brake later on clean laps)."
     }
   }
 }
