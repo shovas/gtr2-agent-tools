@@ -169,6 +169,7 @@ def main():
     ap.add_argument("--brake-achieved", action=argparse.BooleanOptionalAction, default=True, help="braking map: a stop that leaves the car more than --brake-short m/s over the planned speed lowers the planned braking of its speed bands to what the car delivered in that stop, and a stop whose pedal a limiter held back never raises it (the old probe read 'pedal never near full' as 'planned too early' even when the limiter, not the planner, kept it low)")
     ap.add_argument("--brake-short", type=float, default=3.0, help="--brake-achieved: m/s over the planned speed at which a stop counts as not having delivered the planned braking")
     ap.add_argument("--anti-stall-assist", action="store_true", help="--anti-stall: keep the clutch in with the throttle raised until the revs are back above 1.25 x --stall-rpm (or 4 s), then let it out; without it the clutch is out again after 1 s whatever the revs and the engine can still die (wheel device)")
+    ap.add_argument("--stop-after-offtracks", type=int, default=0, help="end the session (normal cleanup, outcome \"stop: N off-tracks\") once this many track-limit events of at least 0.06 s have happened; 0 = never. For gate batches: a failed gate need not run its remaining laps")
     ap.add_argument("--sig-low", action="store_true", help="signal log: also write the rows below 8 m/s and while the car creeps (the default skips them), to see a stall or a launch")
     ap.add_argument("--stall-rpm", type=float, default=1300.0)
     ap.add_argument("--spin-gm", type=float, default=0.0, help="--anti-stall with --grip-map: after a spin, the planner's grip factor of the 140 m before it goes down by this fraction (0.04 = 4 percent) for the rest of the session")
@@ -1889,7 +1890,9 @@ def main():
                 wd_["t"] = now
                 try:
                     st_ = {"time": round(now, 2), "run_s": round(now - t0, 1), "lap": tel["lap"], "speed": round(speed, 1), "gear": tel["gear"],
-                           "x": round(x, 1), "z": round(z, 1), "still_s": round(now - last_move, 1), "recover_attempts": rec["n"], "recovering": rec["phase"] is not None}
+                           "x": round(x, 1), "z": round(z, 1), "still_s": round(now - last_move, 1), "recover_attempts": rec["n"], "recovering": rec["phase"] is not None,
+                           "offtracks": len([e_ for e_ in limit_events if e_["seconds"] >= 0.06]), "off_now": limit_open is not None and now - limit_last < 0.5,
+                           "impacts": len([i_ for i_ in impacts if not i_.get("pit")]), "depth_max": max([e_.get("depth", 0.0) for e_ in limit_events] or [0.0])}
                     tmp_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs" / "live_status.json.tmp"
                     tmp_.write_text(json.dumps(st_), encoding="utf-8")
                     os.replace(tmp_, tmp_.with_suffix(""))
@@ -1907,6 +1910,9 @@ def main():
                         pass
                     result["outcome"] = "stop requested: " + why_
                     break
+            if args.stop_after_offtracks > 0 and len([e_ for e_ in limit_events if e_["seconds"] >= 0.06]) >= args.stop_after_offtracks and (limit_open is None or now - limit_last > 0.5):
+                result["outcome"] = "stop: %d off-track(s)" % args.stop_after_offtracks
+                break
             if now - last_move > 8.0:
                 result["outcome"] = "stopped moving at x=%.0f z=%.0f" % (x, z); break
             time.sleep(0.02)

@@ -154,6 +154,16 @@
       "extends": "designed-lr-nomem",
       "options": "--throttle-hold 15",
       "note": "Combined model plus the throttle hold: at x -550, z -450 on lap 1 the throttle returns to 0.5 (plan jumps to 80+ m/s) while the heading error is -20 degrees, steering saturated and front grip about 0.45, and the car runs 8 m wide (5 of 12 lr off-tracks)."
+    },
+    "designed-lrh-gate-nomem": {
+      "extends": "designed-lrh-nomem",
+      "options": "--stop-after-offtracks 1",
+      "note": "Gate variant of designed-lrh-nomem: the session ends at the first completed off-track, since one off-track already fails a gate session (user rule: no wasted hours on a failed gate)."
+    },
+    "designed-lr-gate-nomem": {
+      "extends": "designed-lr-nomem",
+      "options": "--stop-after-offtracks 1",
+      "note": "Gate variant of designed-lr-nomem (ends at the first completed off-track)."
     }
   }
 }
