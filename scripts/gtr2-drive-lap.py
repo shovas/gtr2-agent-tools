@@ -169,6 +169,7 @@ def main():
     ap.add_argument("--brake-achieved", action=argparse.BooleanOptionalAction, default=True, help="braking map: a stop that leaves the car more than --brake-short m/s over the planned speed lowers the planned braking of its speed bands to what the car delivered in that stop, and a stop whose pedal a limiter held back never raises it (the old probe read 'pedal never near full' as 'planned too early' even when the limiter, not the planner, kept it low)")
     ap.add_argument("--brake-short", type=float, default=3.0, help="--brake-achieved: m/s over the planned speed at which a stop counts as not having delivered the planned braking")
     ap.add_argument("--anti-stall-assist", action="store_true", help="--anti-stall: keep the clutch in with the throttle raised until the revs are back above 1.25 x --stall-rpm (or 4 s), then let it out; without it the clutch is out again after 1 s whatever the revs and the engine can still die (wheel device)")
+    ap.add_argument("--meta-hold-slide", action="store_true", help="the session push is not raised after a clean lap in which the car slid (an outer tyre under --gm-slide grip while loaded) in any 20 m bin: a clean lap with no grip margin is not headroom")
     ap.add_argument("--stop-after-offtracks", type=int, default=0, help="end the session (normal cleanup, outcome \"stop: N off-tracks\") once this many track-limit events of at least 0.06 s have happened; 0 = never. For gate batches: a failed gate need not run its remaining laps")
     ap.add_argument("--sig-low", action="store_true", help="signal log: also write the rows below 8 m/s and while the car creeps (the default skips them), to see a stall or a launch")
     ap.add_argument("--stall-rpm", type=float, default=1300.0)
@@ -1056,6 +1057,8 @@ def main():
                                     ilc["corr"][k_] = max(-args.ilc_max, min(args.ilc_max, args.ilc_keep * ilc["corr"].get(k_, 0.0) - args.ilc * sum(v_) / len(v_)))
                             print("ILC: %d bins learned, largest shift %.1f m" % (len(ilc["corr"]), max([abs(c_) for c_ in ilc["corr"].values()] or [0.0])), flush=True)
                         used_ = meta["push"]
+                        slid_ = gms["down"] - meta.get("down0", 0)      # bins the car slid in during this lap
+                        meta["down0"] = gms["down"]
                         if clean_:
                             meta["bad"] = 0
                             meta["run"] = meta.get("run", 0) + 1
@@ -1083,6 +1086,9 @@ def main():
                                 meta["step"] = max(0.004, meta["step"] * 0.7)
                             else:
                                 meta["push"] = 0.5 * (meta["best_push"] + used_)      # unclean above the best clean push: bisection, the next lap tries half way between the two
+                        if args.meta_hold_slide and clean_ and slid_ > 0 and meta["push"] > used_:
+                            print("SESSION hold: %d slid bin(s) in a clean lap, push held at %.3f (would be %.3f)" % (slid_, used_, meta["push"]), flush=True)
+                            meta["push"] = used_
                         gmv_ = list(gm.values())
                         diag_ = {"gm_mean": round(sum(gmv_) / len(gmv_), 3) if gmv_ else 1.0, "gm_min": round(min(gmv_), 2) if gmv_ else 1.0, "learned": len(learned), "learned_min": round(min([f_ for _, _, f_ in learned], default=1.0), 2),
                                  "brake_mean": round(sum(padec.values()) / len(padec), 2) if padec else None, "tyre_wear": round(sum(w_["wear"] for w_ in tel["wheels"]) / 4, 4), "tyre_temp": round(sum(sum(w_["temps"]) / 3 for w_ in tel["wheels"]) / 4, 1)}
