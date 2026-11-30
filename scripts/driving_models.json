@@ -284,6 +284,11 @@
       "extends": "designed-lrh-pvs-gate-nomem",
       "options": "--live-off brake_margin",
       "note": "WEAK hypothesis, kept for the record: pvs with the per-corner brake marker off. The marker only moves braking EARLIER after a track-limit event and heals back to the baseline, so it cannot cause the late braking seen in the 2 of 195 passes before x 630, z 400 (61.4 m/s at x 517 with the pedal at 0.58 where a normal pass is at 49.7 m/s); the learned braking number (`brake_adapt`, `--brake-achieved`) is the more likely lever. Do not run before the pvs gate."
+    },
+    "designed-lrh-pvsb-gate-nomem": {
+      "extends": "designed-lrh-pvs-gate-nomem",
+      "options": "",
+      "note": "An alias of designed-lrh-pvs-gate-nomem with identical options, only so that gtr2-paired.py (two or more models) can run a gate of consecutive pvs sessions: the reliability gate is five consecutive clean six-lap sessions of one configuration on a frozen commit."
     }
   }
 }
