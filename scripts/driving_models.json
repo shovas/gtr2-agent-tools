@@ -149,6 +149,11 @@
       "extends": "designed-nomem",
       "options": "--gm-limit 0.16 --gm-down 0.06 --corner-lift-rate 1.0",
       "note": "Both off-track changes together: the grip map learns from off-tracks and slides (2.2 off-tracks per session against 3.5) and the corner lift triggers on the rate of front grip loss (excursions shallower: mean 5.1 m against 6.5 m)."
+    },
+    "designed-lrh-nomem": {
+      "extends": "designed-lr-nomem",
+      "options": "--throttle-hold 15",
+      "note": "Combined model plus the throttle hold: at x -550, z -450 on lap 1 the throttle returns to 0.5 (plan jumps to 80+ m/s) while the heading error is -20 degrees, steering saturated and front grip about 0.45, and the car runs 8 m wide (5 of 12 lr off-tracks)."
     }
   }
 }
