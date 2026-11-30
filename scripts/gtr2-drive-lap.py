@@ -965,14 +965,14 @@ def main():
         bff = {"t": 0.0, "tv": 0.0, "a": 0.0}      # brake feedforward state (--brake-ff)
         se_until = 0.0      # --slip-ease: the throttle ease holds until this time
         brs = {"t": 0.0, "v": 0.0}      # --brake-rise: the pedal's last value and time
-        sig = {"prev": None, "rows": []}      # --sig-log
+        sig = {"prev": None, "rows": [], "lim": 0}      # --sig-log
         runs_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs"
         live_f = {"sig": None, "ev": None}      # real-time logs (policy 29 Nov): one flushed line per signal row and per event, so a test can be watched and stopped while it runs
         try:
             live_f["ev"] = (runs_ / "events_live.log").open("w", encoding="utf-8", buffering=1)
             if args.sig_log:
                 live_f["sig"] = (runs_ / "signals_live.csv").open("w", encoding="utf-8", buffering=1)
-                live_f["sig"].write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert\n")
+                live_f["sig"].write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert,lvc,ld,duty0,brake0,lim\n")
         except OSError:
             pass
 
@@ -1021,7 +1021,7 @@ def main():
                         mvx, mvz = x - sig["prev"][0], z - sig["prev"][1]
                         if mvx * mvx + mvz * mvz > 0.25 or stuck_ or args.sig_low:
                             wl_ = tel["wheels"]
-                            sig["rows"].append((round(now - t0, 2), round(speed, 1), round(wrap(track.yaw_of(mvx, mvz) - yaw), 1), round(yawrate, 1), round(min(w_["grip"] for w_ in wl_[:2]), 2), round(min(w_["grip"] for w_ in wl_[2:]), 2), tel["lap"], int(x), int(z), round(sig.get("tv", 0.0), 1), tel["gear"], int(tel["rpm"]), round(shared["duty"], 2), round(shared["brake"], 2), round(sig.get("lat", 0.0), 2), round(sig.get("line", 0.0), 2), round(sig.get("tvg", 0.0), 1), round(herr, 1), round(shared["steer"], 2), round(sig.get("aim", 0.0), 2), sig.get("br", ""), *[round(w_["lat"], 1) for w_ in tel["wheels"]], *[round(w_["load"], 1) for w_ in tel["wheels"]], round(tel["accel"][0], 2), round(tel["accel"][2], 2), round(tel["accel"][1], 2)))
+                            sig["rows"].append((round(now - t0, 2), round(speed, 1), round(wrap(track.yaw_of(mvx, mvz) - yaw), 1), round(yawrate, 1), round(min(w_["grip"] for w_ in wl_[:2]), 2), round(min(w_["grip"] for w_ in wl_[2:]), 2), tel["lap"], int(x), int(z), round(sig.get("tv", 0.0), 1), tel["gear"], int(tel["rpm"]), round(shared["duty"], 2), round(shared["brake"], 2), round(sig.get("lat", 0.0), 2), round(sig.get("line", 0.0), 2), round(sig.get("tvg", 0.0), 1), round(herr, 1), round(shared["steer"], 2), round(sig.get("aim", 0.0), 2), sig.get("br", ""), *[round(w_["lat"], 1) for w_ in tel["wheels"]], *[round(w_["load"], 1) for w_ in tel["wheels"]], round(tel["accel"][0], 2), round(tel["accel"][2], 2), round(tel["accel"][1], 2), round(sig.get("lvc", 0.0), 1), round(sig.get("ld", 0.0), 1), round(sig.get("duty0", 0.0), 2), round(sig.get("brake0", 0.0), 2), int(sig.get("lim", 0))))
                             if live_f["sig"] is not None:
                                 try:
                                     live_f["sig"].write(",".join(str(v_) for v_ in sig["rows"][-1]) + "\n")
@@ -1445,7 +1445,9 @@ def main():
             if args.live and chain is track.main:
                 a_brk_p = decel_plan if args.brake_adapt else live["a_brk"]      # the braking map's number when it is on
                 window = 25.0 + speed * speed / (2.0 * a_brk_p * (1.0 + args.live_brake_k * speed * speed)) + (max(bmar.values()) if bmar else 0.0)
-                corner_v, _ = track.speed_limit_live(chain, k, window, live["a_lat"], live["kk"], a_brk_p, span=args.curv_span, ellipse=args.ellipse, rawcap=args.raw_cap, kb=args.live_brake_k, scale=zone_factor if (args.slow_zone or learned or args.grip_map) else None, bmargin=(lambda w_: bmar.get(int(w_.dist // 40), 0.0)) if bmar else None)
+                corner_v, ld_ = track.speed_limit_live(chain, k, window, live["a_lat"], live["kk"], a_brk_p, span=args.curv_span, ellipse=args.ellipse, rawcap=args.raw_cap, kb=args.live_brake_k, scale=zone_factor if (args.slow_zone or learned or args.grip_map) else None, bmargin=(lambda w_: bmar.get(int(w_.dist // 40), 0.0)) if bmar else None)
+                sig["ld"] = ld_      # distance to the point that sets the speed now (sig-log ld)
+                sig["lvc"], _ = track.speed_limit_live(chain, k, 4.0, live["a_lat"], live["kk"], a_brk_p, span=args.curv_span, ellipse=False, rawcap=args.raw_cap, kb=args.live_brake_k, scale=zone_factor if (args.slow_zone or learned or args.grip_map) else None)      # the corner speed at the car's own waypoint before the push and the look-ahead (sig-log lvc)
             else:
                 corner_v, _ = track.speed_limit(joined if (chain is track.pit and joined) else chain, k, window, args.pit_lat_accel if chain is track.pit else (lat_at if zones else ((lambda w: args.lat_accel * zone_factor(w)) if (args.slow_zone or learned or args.grip_map) else args.lat_accel)), decel_plan, tight_radius=args.tight_radius, tight_speed=args.tight_speed)
             if args.grip_map and chain is track.main and last_lap == start_lap:
@@ -1480,9 +1482,13 @@ def main():
                 target_v = plan_at_(chain[k].dist)
             sig["tvg"] = target_v      # the target speed after every guard (the logged plan_speed is before them)
             shared["duty"] = max(0.0, min(1.0, args.throttle_base + args.throttle_gain * (target_v - speed))) if speed > 1.5 else 1.0
+            sig["duty0"] = shared["duty"]      # the throttle command before the limiters (sig-log column duty0); lim is a bit mask of the limiters that acted: 1 throttle hold, 2 dyn throttle cut, 4 dyn brake cut, 8 trail circle, 16 corner lift
+            sig["lim"] = 0
             if args.throttle_hold > 0.0 and abs(herr) > args.throttle_hold and abs(yawrate) > args.throttle_hold_yaw and chain is track.main and rec["phase"] is None:
+                sig["lim"] |= 1
                 shared["duty"] = 0.0      # throttle hold (--throttle-hold): no power on a car that is rotated and turning; see docs/designed-follower-640m-stall.md
             shared["brake"] = max(0.0, min(args.brake_max, args.brake_gain * (speed - target_v - args.brake_deadband)))
+            sig["brake0"] = shared["brake"]
             if args.brake_kin > 0.0 and chain is track.main and box_target is None and not merging and args.live:
                 # kinematic braking: the deceleration needed to reach the limiting corner's speed at its distance, v^2 - vc^2 over 2 d, as a share of the deceleration the car delivers (--brake-kin, about 14 m/s^2
                 # measured at 10 to 60 m/s); the pedal starts where the planner's envelope starts and follows the need, instead of waiting for a speed error
@@ -1570,11 +1576,16 @@ def main():
                 if not ((args.trap_escape or args.offroad_slip) and off4 and speed < args.off_gear_max and tt["phase"] != 1):
                     shared["duty"] *= dyn["tc"]      # in a trap the slip control would cut the throttle on every spin of the wheels: the escape holds the engine speed instead (below)
                 shared["brake"] *= dyn["abs"]
+                if dyn["tc"] < 0.9:
+                    sig["lim"] |= 2
+                if dyn["abs"] < 0.9:
+                    sig["lim"] |= 4
             if args.trail_circle > 0.0 and chain is track.main and speed > max(12.0, args.trail_min_speed) and shared["brake"] > 0.0:
                 frac_ = min(1.0, abs(math.radians(yawrate)) * speed / args.trail_circle)
                 shared["brake"] *= max(args.trail_floor, math.sqrt(max(0.0, 1.0 - frac_ * frac_)))
                 if frac_ > 0.3:
                     lim_cut["t"] = now
+                    sig["lim"] |= 8
             if args.throttle_circle > 0.0 and chain is track.main and speed > 12.0 and shared["duty"] > 0.0:
                 ay_ = speed * abs(math.radians(yawrate))
                 shared["duty"] *= math.sqrt(max(0.0, 1.0 - (ay_ / args.throttle_circle) ** 2))
@@ -1649,6 +1660,7 @@ def main():
                     lift_st["until"] = now + args.corner_lift_hold
                 if now < lift_st["until"]:
                     shared["duty"] = min(shared["duty"], args.corner_lift_duty)
+                    sig["lim"] |= 16
             if args.brake_rise > 0.0 and chain is track.main:
                 dt_r = max(0.001, min(0.2, now - brs["t"]))
                 brs["t"] = now
@@ -1994,7 +2006,7 @@ def main():
                 sf_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs" / ("signals_%s.csv" % time.strftime("%Y%m%d_%H%M%S"))
                 with sf_.open("w", encoding="utf-8") as f_:
                     f_.write("# layout %s car %s; sideslip and yawrate in degrees and degrees/s; events: track limits %s impacts %s depths %s\n" % (args.aiw, args.car_key, [(e_.get("t"), e_.get("seconds")) for e_ in limit_events if e_["seconds"] >= 0.06], [(i_["t"], i_["a"]) for i_ in impacts if not i_.get("pit")], [e_.get("depth") for e_ in limit_events if e_["seconds"] >= 0.06]))
-                    f_.write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert\n")
+                    f_.write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert,lvc,ld,duty0,brake0,lim\n")
                     for r_ in sig["rows"]:
                         f_.write(",".join(str(v_) for v_ in r_) + "\n")
                 print("signals logged to %s (%d rows)" % (sf_.name, len(sig["rows"])), flush=True)

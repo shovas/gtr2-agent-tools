@@ -319,6 +319,16 @@
       "extends": "designed-lrh-p106-gate-nomem",
       "options": "",
       "note": "Alias of designed-lrh-p106-gate-nomem for a pure p106 batch (gtr2-paired.py needs two or more models)."
+    },
+    "designed-lrh-pvs35-gate-nomem": {
+      "extends": "designed-lrh-pvs-gate-nomem",
+      "options": "--corner-lift-speed 35",
+      "note": "pvs with the corner lift back at its default (only above 35 m/s). New sig-log columns show that in lap 1 the car runs more than 3 m/s below its local corner speed in 76 percent of the corner rows with a mean throttle command of 0.72 and only 0.42 after the limiters, the corner lift being the largest (125 rows, ceiling 0.5), then trail circle and throttle hold. The low-speed lift (`--corner-lift-speed 12`) was added to attack the chicane; the shorter feed-forward preview fixed that, so it may now only cost pace."
+    },
+    "designed-lrh-pvs35b-gate-nomem": {
+      "extends": "designed-lrh-pvs35-gate-nomem",
+      "options": "",
+      "note": "Alias of designed-lrh-pvs35-gate-nomem for a pure pvs35 batch."
     }
   }
 }
