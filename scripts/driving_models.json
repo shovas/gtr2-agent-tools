@@ -239,6 +239,16 @@
       "extends": "designed-lrh-noilc-gate-nomem",
       "options": "--meta-start 0.9 --meta-max 0.9 --meta-min 0.85",
       "note": "As p95 with the push held at 0.9."
+    },
+    "designed-lrh-ha4-gate-nomem": {
+      "extends": "designed-lrh-noilc-gate-nomem",
+      "options": "--st-head-ahead 4",
+      "note": "noilc with the heading error measured to the line 4 m ahead instead of 8: in the x 47, z 357 chicane the car's centre swings 4 m either side of the centreline at 16 and at 21 m/s alike (touch depth 2.2 to 2.6 m in every arm, a 5 percent slower plan did not help), which points to the steering geometry cutting the chicane, not speed."
+    },
+    "designed-lrh-lat15-gate-nomem": {
+      "extends": "designed-lrh-noilc-gate-nomem",
+      "options": "--st-lat-scale 1.5",
+      "note": "noilc with the position term of the designed steering law 1.5 times stronger (it weakens with speed): the car swings 4 m either side of the line in the chicane."
     }
   }
 }
