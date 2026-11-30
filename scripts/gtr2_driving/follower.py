@@ -55,6 +55,9 @@ def stanley(track, chain, k, x, z, yaw, speed, yawrate, lat, k_cross=1.0, ks=3.0
     yaw_line = yaw_of(w.hx, w.hz)
     psi_e = math.radians(wrap(yaw_line - yaw))
     e_term = math.atan2(k_cross * lat, sp + ks)
+    if preview_slow is not None:      # a shorter feed-forward lead at low speed (full lead from slow_v1 up): the steering leads the road by preview x speed + 4 m, a large phase error in a chicane taken at 20 m/s
+        mix = max(0.0, min(1.0, (sp - slow_v0) / max(slow_v1 - slow_v0, 1e-6)))
+        preview = preview_slow + (preview - preview_slow) * mix
     dff = preview * sp + 4.0
     pa = track.ahead_point(chain, k, dff, x, z)
     kappa = math.radians(wrap(yaw_of(pa.hx, pa.hz) - yaw_line)) / dff
@@ -65,7 +68,7 @@ def stanley(track, chain, k, x, z, yaw, speed, yawrate, lat, k_cross=1.0, ks=3.0
     return max(-1.0, min(1.0, cmd))
 
 
-def designed(track, chain, k, x, z, yaw, speed, yawrate, lat, wn=1.2, zeta=0.9, ff=1.0, preview=0.25, damp=0.0, wheelbase=2.7, table=G_TABLE, gain=None, head_ahead=0.0, lat_scale=1.0):
+def designed(track, chain, k, x, z, yaw, speed, yawrate, lat, wn=1.2, zeta=0.9, ff=1.0, preview=0.25, damp=0.0, wheelbase=2.7, table=G_TABLE, gain=None, head_ahead=0.0, lat_scale=1.0, preview_slow=None, slow_v0=20.0, slow_v1=30.0):
     """Stanley-like follower with gains designed from speed: lateral error e and heading error psi obey
     e'' = -(v a / L) e' - (v^2 b / L) e, so a = 2 zeta wn L / v and b = wn^2 L / v^2 give the closed loop natural frequency wn (rad/s) and
     damping zeta whatever the speed (the plain Stanley gains are far too high at speed once the steering path has a delay)."""

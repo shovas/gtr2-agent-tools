@@ -173,6 +173,9 @@ def main():
     ap.add_argument("--gm-back-live", action="store_true", help="--grip-map: a slide cuts the bins back to where the car was last no faster than at the slide (from its own speed at each bin entry, at most 10 bins), not only the two before it: the speed must be shed over the braking distance, not 40 m")
     ap.add_argument("--gm-undo-raise", action="store_true", help="--grip-map: a slide cuts a bin from the value it had before this pass raised it (+--gm-up), so the raise and the cut do not net to a gain: the entry bins rose +0.10 per clean pass and the slide cut only 6 percent, so the approach speed crept up every lap")
     ap.add_argument("--gm-up-grip", type=float, default=0.0, help="--grip-map: a bin is raised only if the outer front tyre kept at least this mean grip fraction over the bin (0 = off): a bin passed with the front tyre near its limit has no margin to raise, even if it did not slide (below the --gm-slide cut-off); the entry bins at x -550 climbed to 1.2-1.4 on clean laps and the car then ran wide in lap 5")
+    ap.add_argument("--st-preview-slow", type=float, default=None, help="--follower designed: the feed-forward preview (seconds of travel) at low speed, blended up to --st-preview between --st-slow-v0 and --st-slow-v1 m/s (off = --st-preview at every speed); 0.2 everywhere failed the 38 m/s corner at x -880 on the out lap")
+    ap.add_argument("--st-slow-v0", type=float, default=20.0)
+    ap.add_argument("--st-slow-v1", type=float, default=30.0)
     ap.add_argument("--stop-after-offtracks", type=int, default=0, help="end the session (normal cleanup, outcome \"stop: N off-tracks\") once this many track-limit events of at least 0.06 s have happened; 0 = never. For gate batches: a failed gate need not run its remaining laps")
     ap.add_argument("--sig-low", action="store_true", help="signal log: also write the rows below 8 m/s and while the car creeps (the default skips them), to see a stall or a launch")
     ap.add_argument("--stall-rpm", type=float, default=1300.0)
@@ -1389,7 +1392,7 @@ def main():
                             gl = stn["g"][b]
                 if args.follower == "designed":
                     sig["br"] = "designed"  # --sig-log
-                    shared["steer"] = follower.designed(track, chain, k, x, z, yaw, speed, yawrate, lat, wn=args.st_wn, zeta=args.st_zeta, ff=args.st_ff, preview=args.st_preview, wheelbase=args.wheelbase, gain=gl, head_ahead=args.st_head_ahead, lat_scale=args.st_lat_scale, damp=args.st_yaw_damp)
+                    shared["steer"] = follower.designed(track, chain, k, x, z, yaw, speed, yawrate, lat, wn=args.st_wn, zeta=args.st_zeta, ff=args.st_ff, preview=args.st_preview, wheelbase=args.wheelbase, gain=gl, head_ahead=args.st_head_ahead, lat_scale=args.st_lat_scale, damp=args.st_yaw_damp, preview_slow=args.st_preview_slow, slow_v0=args.st_slow_v0, slow_v1=args.st_slow_v1)
                     shared["steer"] = designed_limits_(shared["steer"], speed, yawrate, shared.get("fgrip"))      # the designed follower's post-call limits (one place, see designed_limits_)
                 else:
                     shared["steer"] = follower.stanley(track, chain, k, x, z, yaw, speed, yawrate, lat, k_cross=args.st_k, ks=args.st_ks, ff=args.st_ff, preview=args.st_preview, damp=args.st_damp, wheelbase=args.wheelbase, gain=gl)

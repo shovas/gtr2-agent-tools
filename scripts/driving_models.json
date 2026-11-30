@@ -274,6 +274,11 @@
       "extends": "designed-lrh-gm115-gate-nomem",
       "options": "--st-preview 0.3",
       "note": "As pv2 with 0.3 s."
+    },
+    "designed-lrh-pvs-gate-nomem": {
+      "extends": "designed-lrh-gm115-gate-nomem",
+      "options": "--st-preview-slow 0.15",
+      "note": "gm115 base with a speed-blended feed-forward preview: 0.15 s of travel at or below 20 m/s (the x 47, z 357 chicane at 19 to 21 m/s), the default 0.45 s from 30 m/s up (the x -880 out-lap corner at 38 m/s, where preview 0.2 and 0.3 ended every session)."
     }
   }
 }
