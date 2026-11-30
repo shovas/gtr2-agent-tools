@@ -55,9 +55,6 @@ def stanley(track, chain, k, x, z, yaw, speed, yawrate, lat, k_cross=1.0, ks=3.0
     yaw_line = yaw_of(w.hx, w.hz)
     psi_e = math.radians(wrap(yaw_line - yaw))
     e_term = math.atan2(k_cross * lat, sp + ks)
-    if preview_slow is not None:      # a shorter feed-forward lead at low speed (full lead from slow_v1 up): the steering leads the road by preview x speed + 4 m, a large phase error in a chicane taken at 20 m/s
-        mix = max(0.0, min(1.0, (sp - slow_v0) / max(slow_v1 - slow_v0, 1e-6)))
-        preview = preview_slow + (preview - preview_slow) * mix
     dff = preview * sp + 4.0
     pa = track.ahead_point(chain, k, dff, x, z)
     kappa = math.radians(wrap(yaw_of(pa.hx, pa.hz) - yaw_line)) / dff
@@ -82,6 +79,9 @@ def designed(track, chain, k, x, z, yaw, speed, yawrate, lat, wn=1.2, zeta=0.9, 
     psi_e = math.radians(wrap(yaw_line - yaw))
     a = min(2.0 * zeta * wn * wheelbase / max(sp, 3.0), 1.0)
     b = min(wn * wn * wheelbase / (max(sp, 3.0) ** 2), 0.08) * lat_scale      # lat_scale: test of the weak lateral term at speed (1.0 = designed as before)
+    if preview_slow is not None:      # a shorter feed-forward lead at low speed (full lead from slow_v1 up): the steering leads the road by preview x speed + 4 m, a large phase error in a chicane taken at 20 m/s
+        mix = max(0.0, min(1.0, (sp - slow_v0) / max(slow_v1 - slow_v0, 1e-6)))
+        preview = preview_slow + (preview - preview_slow) * mix
     dff = preview * sp + 4.0
     pa = track.ahead_point(chain, k, dff, x, z)
     kappa = math.radians(wrap(yaw_of(pa.hx, pa.hz) - yaw_line)) / dff
