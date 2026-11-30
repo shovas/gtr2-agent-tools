@@ -283,7 +283,7 @@
     "designed-lrh-pvs-nobm-gate-nomem": {
       "extends": "designed-lrh-pvs-gate-nomem",
       "options": "--live-off brake_margin",
-      "note": "pvs with the per-corner brake marker learning off: in a failing lap-2 pass before x 630, z 400 the car is still at 61.4 m/s at x 517 with the pedal at 0.58 where a normal pass is already at 49.7 m/s (braking about 80 m earlier), arrives 12 m/s over the plan and runs 8.6 m wide; 2 of 195 passes. A fourth lap-to-lap ratchet candidate (the marker lets the car brake later on clean laps)."
+      "note": "WEAK hypothesis, kept for the record: pvs with the per-corner brake marker off. The marker only moves braking EARLIER after a track-limit event and heals back to the baseline, so it cannot cause the late braking seen in the 2 of 195 passes before x 630, z 400 (61.4 m/s at x 517 with the pedal at 0.58 where a normal pass is at 49.7 m/s); the learned braking number (`brake_adapt`, `--brake-achieved`) is the more likely lever. Do not run before the pvs gate."
     }
   }
 }
