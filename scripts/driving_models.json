@@ -164,6 +164,11 @@
       "extends": "designed-lr-nomem",
       "options": "--stop-after-offtracks 1",
       "note": "Gate variant of designed-lr-nomem (ends at the first completed off-track)."
+    },
+    "designed-lrhs-gate-nomem": {
+      "extends": "designed-lrh-gate-nomem",
+      "options": "--gm-down 0.08 --gm-sev 3",
+      "note": "Gate variant with severity-scaled grip learning: a slide at front grip 0.38 (x -550, laps 4 and 5) cuts the three bins by 14 percent instead of 6, so the learned corner speed falls faster than the session push factor rises. Learning rate, not a zone."
     }
   }
 }
