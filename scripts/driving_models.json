@@ -289,6 +289,16 @@
       "extends": "designed-lrh-pvs-gate-nomem",
       "options": "",
       "note": "An alias of designed-lrh-pvs-gate-nomem with identical options, only so that gtr2-paired.py (two or more models) can run a gate of consecutive pvs sessions: the reliability gate is five consecutive clean six-lap sessions of one configuration on a frozen commit."
+    },
+    "designed-lrh-pvsfree-gate-nomem": {
+      "extends": "designed-lrh-gate-nomem",
+      "options": "--corner-lift-speed 12 --ilc 0 --gm-back-live --gm-undo-raise --st-preview-slow 0.15",
+      "note": "The pvs configuration without the reliability caps: no --meta-hold-slide (the session push may climb) and no grip-map ceiling (default 1.6). pvs laps are 125 to 128 s against 118.5 to 121.7 s for the pursuit reference, a thin loss of 0.2 to 0.35 s in nearly every 50 m stretch (a global pace limit from the caps). Question: with the chicane cut fixed, do the ratchets stay safe (gate: stop at the first off-track) and how much of the 4 to 7 s do they give back."
+    },
+    "designed-lrh-pvsfree13-gate-nomem": {
+      "extends": "designed-lrh-pvsfree-gate-nomem",
+      "options": "--gm-max 1.3",
+      "note": "pvsfree with the grip-map ceiling at 1.3: the middle ground between pvs (1.15, push held) and the full ratchet."
     }
   }
 }
