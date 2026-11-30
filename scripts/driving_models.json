@@ -249,6 +249,11 @@
       "extends": "designed-lrh-noilc-gate-nomem",
       "options": "--st-lat-scale 1.5",
       "note": "noilc with the position term of the designed steering law 1.5 times stronger (it weakens with speed): the car swings 4 m either side of the line in the chicane."
+    },
+    "designed-lrh-noadapt-gate-nomem": {
+      "extends": "designed-lrh-noilc-gate-nomem",
+      "options": "--live-off brake_adapt",
+      "note": "noilc with the lap-to-lap braking-number adaptation off: in the gate sessions the mean learned braking number rises on clean laps (8.2, 10.5, 12.4 m/s^2 within one session) and in lap 3 to 5 the car arrives 2 to 8 m/s over the plan at x -550 to -500 with the pedal cut by the trail-circle limiter on a front grip of 0.3 to 0.4, then spins. A third lap-to-lap ratchet after the grip map and the push."
     }
   }
 }
