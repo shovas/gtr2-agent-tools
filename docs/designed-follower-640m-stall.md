@@ -806,3 +806,16 @@ Open: the lap-1 braking zone before x 630 (plan 28 m/s, car 40; the trail-circle
 **Late braking before the x 630, z 400 corner (30 Nov, 2 of 195 passes):** in the two failing passes the car is at 38 to 40 m/s at x 598 (normal passes 22 to 26 m/s), 11 to 12 m/s over the plan, with front grip 0 and a lateral error of 8 m. Approach of the failing pass (signals 093513, lap 2): 61.4 m/s at x 517 with the pedal at 0.58; the normal pass (034222, lap 3) is at 49.7 m/s at x 525, so it started braking about 80 m earlier. The brake marker (`--brake-margin`) cannot explain it (it only moves braking earlier); candidates: the learned braking number (`padec`, `--brake-achieved`) rising on clean laps, and the brake-onset lag of the pedal ramp. Rate about 1 percent of passes (6 percent of sessions): after the pvs gate base is chosen.
 
 Batch 16 final (valid `pvs` sessions 6, 7, 10; sessions 2 and 3 ran before the fix): session 6 ended in the lap-1 braking zone before x 630 (28 m/s, 4.2 m); sessions 7 and 10 clean six laps with zero off-tracks and zero impacts, chicane amplitude +-1.0 to +-1.9 m. `gm115` controls: sessions 1, 5, 9 clean (the first two with 2 and 0 kerb impacts), sessions 4 and 8 chicane touches (laps 5 and 6). Next batch (`paired_gate17.jsonl`): `pvs` against `gm115`, five pairs, to measure the clean rate.
+
+## Gate: five clean six-lap sessions in a row (batch 17, 30 Nov)
+
+`paired_gate17.jsonl`, six laps, `--stop-after-offtracks 1`, no memory, Imola 4 / Maserati MC12:
+
+| arm | sessions | clean (zero off-tracks) | zero impacts of any kind |
+|---|---|---|---|
+| `designed-lrh-pvs-gate-nomem` | 5 | 5 | 5 |
+| `designed-lrh-gm115-gate-nomem` (control) | 5 | 2 | 2 |
+
+`pvs` = the `gm115` base (grip-map ceiling 1.15, push held, grip learning from off-tracks and slides, rate lift, throttle hold, no ILC) plus `--st-preview-slow 0.15` (the feed-forward preview 0.15 s up to 20 m/s, blended to the default 0.45 s at 30 m/s). The driver code did not change between the first and the last of these sessions (only models and docs); the five `pvs` sessions are therefore five consecutive clean six-lap sessions of one configuration on one commit: the reliability gate (docs/open-items) is met on this sample. Counting every valid `pvs` session since the fix: 9 clean of 10 (the one failure: the lap-1 braking zone before x 630, z 400, 28 m/s, 4.2 m).
+
+Caveats: sessions are no-memory (`--no-memory`, learned maps ignored); the gate session stops at the first counted off-track, so a session with brief uncounted touches (under 0.06 s) is counted clean; five sessions cannot show a clean rate near 85 percent (the 95 percent lower bound of 5 of 5 is about 55 percent). Confirmation batch: `paired_gate18.jsonl`, pvs against its alias, ten sessions.
