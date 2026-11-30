@@ -171,6 +171,7 @@ def main():
     ap.add_argument("--anti-stall-assist", action="store_true", help="--anti-stall: keep the clutch in with the throttle raised until the revs are back above 1.25 x --stall-rpm (or 4 s), then let it out; without it the clutch is out again after 1 s whatever the revs and the engine can still die (wheel device)")
     ap.add_argument("--meta-hold-slide", action="store_true", help="the session push is not raised after a clean lap in which the car slid (an outer tyre under --gm-slide grip while loaded) in any 20 m bin: a clean lap with no grip margin is not headroom")
     ap.add_argument("--gm-back-live", action="store_true", help="--grip-map: a slide cuts the bins back to where the car was last no faster than at the slide (from its own speed at each bin entry, at most 10 bins), not only the two before it: the speed must be shed over the braking distance, not 40 m")
+    ap.add_argument("--gm-undo-raise", action="store_true", help="--grip-map: a slide cuts a bin from the value it had before this pass raised it (+--gm-up), so the raise and the cut do not net to a gain: the entry bins rose +0.10 per clean pass and the slide cut only 6 percent, so the approach speed crept up every lap")
     ap.add_argument("--stop-after-offtracks", type=int, default=0, help="end the session (normal cleanup, outcome \"stop: N off-tracks\") once this many track-limit events of at least 0.06 s have happened; 0 = never. For gate batches: a failed gate need not run its remaining laps")
     ap.add_argument("--sig-low", action="store_true", help="signal log: also write the rows below 8 m/s and while the car creeps (the default skips them), to see a stall or a launch")
     ap.add_argument("--stall-rpm", type=float, default=1300.0)
@@ -1720,6 +1721,7 @@ def main():
                     gms.setdefault("hist", {})[b_now] = speed      # the speed at the entry of each 20 m bin on this pass
                 if gms["bin"] is not None and b_now != gms["bin"]:      # a 20 m bin is done: raise its factor if the car used the grip cleanly
                     if not gms["slid"] and not gms["wide"] and gms["use"] >= args.gm_use:
+                        gms.setdefault("pre", {})[gms["bin"]] = (tel["lap"], gm.get(gms["bin"], 1.0))      # the value before this pass raised it (--gm-undo-raise)
                         gm[gms["bin"]] = min(args.gm_max, gm.get(gms["bin"], 1.0) + args.gm_up)
                         gms["up"] += 1
                     elif not gms["slid"] and not gms["wide"] and gm.get(gms["bin"], 1.0) < 1.0:      # a clean pass heals an earlier penalty even where the grip was not used fully
@@ -1754,7 +1756,12 @@ def main():
                                     break
                                 back_ = max(back_, k_)
                         for bb in range(b_now - back_, b_now + 1):
-                            gm[bb] = max(args.gm_min, gm.get(bb, 1.0) * (1.0 - inc_))
+                            base_ = gm.get(bb, 1.0)
+                            if args.gm_undo_raise:
+                                pre_ = gms.get("pre", {}).get(bb)
+                                if pre_ is not None and pre_[0] == tel["lap"]:
+                                    base_ = min(base_, pre_[1])
+                            gm[bb] = max(args.gm_min, base_ * (1.0 - inc_))
             if args.live and chain is track.main and speed > 8.0:
                 wl = tel["wheels"]
                 dtl = max(0.001, min(0.2, now - live["t"]))

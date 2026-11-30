@@ -189,6 +189,11 @@
       "extends": "designed-lrh-back-gate-nomem",
       "options": "--corner-lift-speed 12",
       "note": "Back arm with the grip-driven corner lift active above 12 m/s instead of 35: the x 47, z 357 chicane is taken at 19 to 21 m/s with front grip down to 0 on the exit and the car still accelerating (19.2 to 21.0 m/s), and the lift (front grip below 0.6 or falling fast) never fires below 35 m/s. All three batch-4 failures were this chicane (0.07 s, 2.2 to 2.5 m)."
+    },
+    "designed-lrh-undo-gate-nomem": {
+      "extends": "designed-lrh-back-gate-nomem",
+      "options": "--gm-undo-raise",
+      "note": "Back arm plus the slide cutting from the pre-raise value: the entry bins gain +0.10 per clean pass near the limit and a slide cuts only 6 percent, so the x -550 approach speed climbs about 4 percent a lap (35 m/s in lap 1, 46 in lap 5) until the car understeers off at 0.07 s and 2.3 m."
     }
   }
 }
