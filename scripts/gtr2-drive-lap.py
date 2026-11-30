@@ -1933,7 +1933,7 @@ def main():
                         pass
                     result["outcome"] = "stop requested: " + why_
                     break
-            if args.stop_after_offtracks > 0 and len([e_ for e_ in limit_events if e_["seconds"] >= 0.06]) >= args.stop_after_offtracks and (limit_open is None or now - limit_last > 0.5):
+            if args.stop_after_offtracks > 0 and len([e_ for e_ in limit_events if e_["seconds"] >= 0.06]) >= args.stop_after_offtracks:
                 result["outcome"] = "stop: %d off-track(s)" % args.stop_after_offtracks
                 break
             if now - last_move > 8.0:
