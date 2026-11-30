@@ -204,6 +204,11 @@
       "extends": "designed-lrh-undolow-gate-nomem",
       "options": "--corner-lift-duty 0.0",
       "note": "undolow with the corner lift taking the throttle fully off (ceiling 0 instead of 0.5): in the x 47, z 357 chicane the lift caps the throttle at 0.5 and the car still holds 18.8 to 20.1 m/s while running 4 m wide on the outside of both turns at 1.3 g."
+    },
+    "designed-lrh-noilc-gate-nomem": {
+      "extends": "designed-lrh-undolow-gate-nomem",
+      "options": "--ilc 0",
+      "note": "undolow with the iterative line learning off: the touches at the x 47, z 357 chicane (a 20 m radius left-right at 19 to 21 m/s, geometry limit about 16 m/s) come in laps 3 to 6 after clean laps, never lap 1, so something that learns lap to lap may be moving the aim into the edge."
     }
   }
 }
