@@ -389,6 +389,16 @@
       "extends": "designed-lrh-pvs25s7-gate-nomem",
       "options": "",
       "note": "Alias of pvs25s7."
+    },
+    "designed-lrh-pvs25s85-gate-nomem": {
+      "extends": "designed-lrh-pvs25-gate-nomem",
+      "options": "--brake-plan-share 0.85",
+      "note": "Bisection between pvs25s7 (share 0.7: 5 of 5 clean, 126.05 s mean lap) and pvs25 (share 1.0: 122 to 124 s laps, the 2570 m hairpin fails in laps 1 to 5)."
+    },
+    "designed-lrh-pvs25s85b-gate-nomem": {
+      "extends": "designed-lrh-pvs25s85-gate-nomem",
+      "options": "",
+      "note": "Alias of pvs25s85."
     }
   }
 }
