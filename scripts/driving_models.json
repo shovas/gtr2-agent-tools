@@ -229,6 +229,16 @@
       "extends": "designed-lrh-noilc-gate-nomem",
       "options": "--line-smooth 1 --line-margin 2.5",
       "note": "noilc with the line clamped to stay 2.5 m inside the road edges (one smoothing pass): the AIW line the designed follower drives passes within 0.4 to 1 m of the white lines in the x 47, z 357 chicane (0.7 m beyond the right boundary at the touch point), so a lateral error of 2 m crosses it. A global rule from the track widths, not a zone."
+    },
+    "designed-lrh-p95-gate-nomem": {
+      "extends": "designed-lrh-noilc-gate-nomem",
+      "options": "--meta-start 0.95 --meta-max 0.95 --meta-min 0.9",
+      "note": "Sensitivity diagnostic, not a fix: the session push held at 0.95. The planner takes the chicane at x 47, z 357 right at the car's lateral limit (about 13.7 m/s^2 needed at 19 m/s on a 26 m radius against 14 available) and the AIW line is the road centre with 4 to 7 m of room each side, so a lateral error of 4 m is a touch. If 5 percent less speed removes the touches, the live fix is a margin from the measured grip headroom."
+    },
+    "designed-lrh-p90-gate-nomem": {
+      "extends": "designed-lrh-noilc-gate-nomem",
+      "options": "--meta-start 0.9 --meta-max 0.9 --meta-min 0.85",
+      "note": "As p95 with the push held at 0.9."
     }
   }
 }
