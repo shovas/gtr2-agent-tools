@@ -172,8 +172,8 @@
     },
     "designed-lrh-calm-gate-nomem": {
       "extends": "designed-lrh-gate-nomem",
-      "options": "--meta-max 1.0",
-      "note": "Gate variant of designed-lrh-nomem with the session push factor capped at 1.0: tests whether the failures in laps 4 to 6 (x -550 entered faster than in lap 1 with front grip 0.4) come from the rising push factor or from the plan itself."
+      "options": "--meta-max 1.0 --gm-max 1.0",
+      "note": "Diagnostic, not a fix (no blanket caps): gate variant of designed-lrh-nomem with the session push factor and the grip-map factor both capped at 1.0. In the gate sessions the push climbs 1.0, 1.02, 1.06 and the mean grip factor 1.04 to 1.14 on clean laps (lap times 125 s to 121 s) and the first off-track follows in laps 4 to 6; this tests whether the ratchet is the cause."
     }
   }
 }
