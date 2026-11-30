@@ -692,3 +692,14 @@ Judging runs by count alone hides how far the car leaves. The driver now records
 ## --corner-lift-rate 1.0 result (29 Nov, five pairs of three laps, `paired_rate3.jsonl`, depth logged)
 
 designed-nomem: 24 off-tracks in 5 sessions (4.8 per session), 0 clean, 1 impact, mean depth beyond the line 6.50 m, maximum 14.72 m. designed-rate-nomem: 24 off-tracks (4.8 per session), 0 clean, 0 impacts, mean depth 5.13 m, maximum 7.31 m. The count does not move; the excursions are shallower (mean 21 percent less, maximum half). One batch of five, so the depth difference is a hint, not a result. The rate trigger acts only in throttle-on corners, so it cannot be expected to remove the braking-entry off-tracks at x -500 and x -1000. Next: the off-road governor (--offroad-slip) on the Monza 4 trap harness, then the learn model with depth logged.
+
+## Combined grip learning and rate lift (29 Nov, paired_lr.jsonl)
+
+`designed-lr-nomem` (`--gm-limit 0.16 --gm-down 0.06 --corner-lift-rate 1.0`) against `designed-nomem`, 5 pairs of 3 laps, all sessions finished:
+
+| model | off-tracks / session | clean sessions | impacts | mean depth | max depth |
+|---|---|---|---|---|---|
+| designed-lr-nomem | 2.4 (12 in 5) | 0 | 2 | 5.31 m | 8.19 m |
+| designed-nomem | 6.0 (30 in 5) | 0 | 3 | 6.55 m | 15.42 m |
+
+The two changes combine: fewer off-tracks (as grip learning alone) and shallower excursions (as the rate lift alone). Still no clean session, so the reliability gate is not met. Next: look at where the remaining 12 events cluster (`gtr2-offtrack-map.py --model designed-lr-nomem --log paired_lr.jsonl`).
