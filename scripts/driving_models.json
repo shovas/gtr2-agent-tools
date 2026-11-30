@@ -169,6 +169,11 @@
       "extends": "designed-lrh-gate-nomem",
       "options": "--gm-down 0.08 --gm-sev 3",
       "note": "Gate variant with severity-scaled grip learning: a slide at front grip 0.38 (x -550, laps 4 and 5) cuts the three bins by 14 percent instead of 6, so the learned corner speed falls faster than the session push factor rises. Learning rate, not a zone."
+    },
+    "designed-lrh-calm-gate-nomem": {
+      "extends": "designed-lrh-gate-nomem",
+      "options": "--meta-max 1.0",
+      "note": "Gate variant of designed-lrh-nomem with the session push factor capped at 1.0: tests whether the failures in laps 4 to 6 (x -550 entered faster than in lap 1 with front grip 0.4) come from the rising push factor or from the plan itself."
     }
   }
 }
