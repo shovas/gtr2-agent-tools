@@ -299,6 +299,16 @@
       "extends": "designed-lrh-pvsfree-gate-nomem",
       "options": "--gm-max 1.3",
       "note": "pvsfree with the grip-map ceiling at 1.3: the middle ground between pvs (1.15, push held) and the full ratchet."
+    },
+    "designed-lrh-pvsmem-gate": {
+      "extends": "designed",
+      "options": "--gm-limit 0.16 --gm-down 0.06 --corner-lift-rate 1.0 --throttle-hold 15 --stop-after-offtracks 1 --meta-hold-slide --gm-back-live --gm-undo-raise --corner-lift-speed 12 --ilc 0 --gm-max 1.15 --st-preview-slow 0.15",
+      "note": "The pvs configuration WITH the learned maps (no --no-memory): loads and saves scripts/gtr2_driving/learned/4imol_gt_maserati_mc12.json (restore it with git afterwards). The pursuit reference laps (118.5 to 121.7 s) ran with the learned maps, all pvs gate sessions (125 to 128 s) without; pvsfree showed the reliability caps do not set the pace (125.4 to 127.9 s with the push free). Sessions are not independent: each saves what it learned."
+    },
+    "designed-lrh-pvsmemb-gate": {
+      "extends": "designed-lrh-pvsmem-gate",
+      "options": "",
+      "note": "Alias of designed-lrh-pvsmem-gate so that gtr2-paired.py can run consecutive memory sessions (two or more models)."
     }
   }
 }
