@@ -959,6 +959,22 @@ def main():
         se_until = 0.0      # --slip-ease: the throttle ease holds until this time
         brs = {"t": 0.0, "v": 0.0}      # --brake-rise: the pedal's last value and time
         sig = {"prev": None, "rows": []}      # --sig-log
+        runs_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs"
+        live_f = {"sig": None, "ev": None}      # real-time logs (policy 29 Nov): one flushed line per signal row and per event, so a test can be watched and stopped while it runs
+        try:
+            live_f["ev"] = (runs_ / "events_live.log").open("w", encoding="utf-8", buffering=1)
+            if args.sig_log:
+                live_f["sig"] = (runs_ / "signals_live.csv").open("w", encoding="utf-8", buffering=1)
+                live_f["sig"].write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert\n")
+        except OSError:
+            pass
+
+        def live_event(kind, t_, x_, z_, speed_, info_=""):
+            try:
+                if live_f["ev"] is not None:
+                    live_f["ev"].write("%.2f %s x=%.0f z=%.0f v=%.1f %s\n" % (t_, kind, x_, z_, speed_, info_))
+            except OSError:
+                pass
         sid = {"hist": [], "k": {}}      # steering identification (--steer-id): samples of yaw rate per steering command per m/s, by speed bin
         stn = {"g": {},"last": 0.0, "hist": [], "lat2": 0.0, "lat_n": 0, "lats": []}      # Stanley follower: learned steering gain per speed bin, cross-track statistics
         gearcar = cargears.load(args.car_key) if args.gear_opt and args.car_key else None
@@ -999,6 +1015,11 @@ def main():
                         if mvx * mvx + mvz * mvz > 0.25 or stuck_ or args.sig_low:
                             wl_ = tel["wheels"]
                             sig["rows"].append((round(now - t0, 2), round(speed, 1), round(wrap(track.yaw_of(mvx, mvz) - yaw), 1), round(yawrate, 1), round(min(w_["grip"] for w_ in wl_[:2]), 2), round(min(w_["grip"] for w_ in wl_[2:]), 2), tel["lap"], int(x), int(z), round(sig.get("tv", 0.0), 1), tel["gear"], int(tel["rpm"]), round(shared["duty"], 2), round(shared["brake"], 2), round(sig.get("lat", 0.0), 2), round(sig.get("line", 0.0), 2), round(sig.get("tvg", 0.0), 1), round(herr, 1), round(shared["steer"], 2), round(sig.get("aim", 0.0), 2), sig.get("br", ""), *[round(w_["lat"], 1) for w_ in tel["wheels"]], *[round(w_["load"], 1) for w_ in tel["wheels"]], round(tel["accel"][0], 2), round(tel["accel"][2], 2), round(tel["accel"][1], 2)))
+                            if live_f["sig"] is not None:
+                                try:
+                                    live_f["sig"].write(",".join(str(v_) for v_ in sig["rows"][-1]) + "\n")
+                                except OSError:
+                                    live_f["sig"] = None
                     sig["prev"] = (x, z, now)
             if args.focus_test:
                 if ft["phase"] == 0 and now - t0 > args.focus_test[0] and speed > 25:
@@ -1156,6 +1177,7 @@ def main():
             elif a_h > (args.impact_track if (args.impact_track > 0 and chain is track.main) else args.impact_accel) and now - last_impact > 0.3 and spiky:
                 last_impact = now
                 impacts.append({"t": round(now - t0, 2), "x": round(x, 1), "z": round(z, 1), "a": round(a_h, 1), "pit": chain is track.pit, "gap": None if geo_gap is None else round(geo_gap, 2), "obj": geo_name})
+                live_event("IMPACT", now - t0, x, z, speed, "a=%.0f obj=%s pit=%s lap=%d" % (a_h, geo_name, chain is track.pit, tel["lap"]))
                 if chain is track.main and args.wall_clear > 0.0:
                     wall_hits.append((w.dist, track.lateral(w, x, z)))
                     print("t=%5.1f learned a wall at %.0f m, %.1f m from the centre line: the aim stays %.1f m clear" % (now - t0, w.dist, wall_hits[-1][1], args.wall_clear), flush=True)
@@ -1200,6 +1222,7 @@ def main():
                     if limit_open is None or now - limit_last > 0.5:
                         limit_open = {"t": round(now - t0, 2), "x": round(x, 1), "z": round(z, 1), "dist": int(w.dist), "seconds": 0.0, "surface": ",".join(sorted(set(tel["surfaces"])))}
                         limit_events.append(limit_open)
+                        live_event("OFFTRACK", now - t0, x, z, speed, "lap=%d" % tel["lap"])
                         if now - bz["t"] < 4.0 and bz["v0"] >= args.bm_min_speed and tt["phase"] == 0 and last_lap != start_lap:      # off the road soon after hard braking: the braking for this corner was too late (Monza 4, first chicane: ran through into the gravel)
                             lo_b, hi_b = int(min(speed, 79.0) // 10), int(min(bz["v0"], 79.0) // 10)
                             if args.brake_adapt and padec and args.limit_brake_pen > 0:

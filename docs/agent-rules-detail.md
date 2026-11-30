@@ -28,3 +28,7 @@ The full text of the rules summarised in `CLAUDE.md`. Read the matching section 
 - **Crash dumps** (`UserData\Log\Minidump\*.dmp`, ~230 MB): analyse with `gtr2-crash-report.py`; only the report is kept, never the dump (the suite deletes dumps after writing a report to `scripts/gtr2_ui/runs/crashes/`).
 - **Shared folder:** `Documents\GTR2` is shared with any other GTR2 install; never edit it by hand; check drift with `Tools\DocumentsGTR2.ps1` before and after anything that launches the game.
 - The game folder has `SDNDTG.DYN` (empty marker: unlocks championships) and `MovieFiles\SimBin.bik.disabled` (intro movie off). The Steam files `installscript.vdf`/`SteamInstallscript.vdf` must not be edited (signed).
+
+## Real-time logging (user, 29 Nov)
+
+In-game activity logs in real time wherever possible: one flushed line per second or per event, never only at the end of a session. `gtr2-drive-lap.py` writes `gtr2_ui/runs/live_status.json` (every second: lap, speed, position, off-track count, off-track now, impacts, deepest excursion), `signals_live.csv` (each signal row as made, with `--sig-log`) and `events_live.log` (one line per off-track start and impact). A test is set up with a stop condition (`--stop-after-offtracks N` for gate sessions) and watched with a monitor that checks at least every minute, so a failed run is stopped at once instead of costing hours. The end-of-session `signals_*.csv` with its event header stays the permanent record.
