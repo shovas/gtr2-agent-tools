@@ -199,6 +199,11 @@
       "extends": "designed-lrh-lowlift-gate-nomem",
       "options": "--gm-undo-raise",
       "note": "Both live fixes: the grip-driven corner lift above 12 m/s (x 47 chicane) and the slide cutting from the pre-raise grip-map value (x -550 approach)."
+    },
+    "designed-lrh-liftoff-gate-nomem": {
+      "extends": "designed-lrh-undolow-gate-nomem",
+      "options": "--corner-lift-duty 0.0",
+      "note": "undolow with the corner lift taking the throttle fully off (ceiling 0 instead of 0.5): in the x 47, z 357 chicane the lift caps the throttle at 0.5 and the car still holds 18.8 to 20.1 m/s while running 4 m wide on the outside of both turns at 1.3 g."
     }
   }
 }
