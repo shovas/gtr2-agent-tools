@@ -224,6 +224,11 @@
       "extends": "designed-lrh-noilc-gate-nomem",
       "options": "--st-wn 1.6",
       "note": "noilc with a faster steering loop (natural frequency 1.6 rad/s instead of 1.2; the gains scale with wn and 1/v^2): the x 47, z 357 chicane (about 20 m radius, 19 to 21 m/s) asks for two turn-ins in about 3 s and the car runs 4 m wide on the outside of both, which a loop with about 1 s response cannot track. Never tested before (no result in the docs)."
+    },
+    "designed-lrh-margin-gate-nomem": {
+      "extends": "designed-lrh-noilc-gate-nomem",
+      "options": "--line-smooth 1 --line-margin 2.5",
+      "note": "noilc with the line clamped to stay 2.5 m inside the road edges (one smoothing pass): the AIW line the designed follower drives passes within 0.4 to 1 m of the white lines in the x 47, z 357 chicane (0.7 m beyond the right boundary at the touch point), so a lateral error of 2 m crosses it. A global rule from the track widths, not a zone."
     }
   }
 }
