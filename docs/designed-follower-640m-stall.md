@@ -788,3 +788,9 @@ Mechanism suspected: `follower.designed` reads the road curvature for its feed-f
 ## Batch 15: a short preview breaks the 38 m/s out-lap corner (30 Nov)
 
 `--st-preview 0.2` (`pv2`) and `0.3` (`pv3`) ended every session on the out lap at x -880, z 190 to 198 (37.9 to 39.0 m/s, 3.2 m, 0.07 s): the feed-forward lead is needed at that speed. The `gm115` control touched the chicane in lap 4. New: `--st-preview-slow 0.15` blends the preview from 0.15 s at 20 m/s and below up to the default 0.45 s at 30 m/s and above (`follower.designed(preview_slow, slow_v0, slow_v1)`); model `designed-lrh-pvs-gate-nomem` against `gm115`. Untested.
+
+## The chicane cut equals the feed-forward lead; the first `pvs` run was a control (30 Nov)
+
+Offline on a clean control pass (`signals` of batch 16 session 1, lap 2, x 40 to 115): the lateral error follows `-kappa x dff^2 / 2` (kappa the feed-forward curvature, `dff = preview x speed + 4` the lead distance) with a lag of about one lead: the "cut" is -4.7 m at x 80 (left turn) and the car reaches lat +4.3 m at x 69; the cut is +4.2 m at x 59 and the car reaches lat -3.65 m at x 48. 164 chicane passes (batches 8 to 16): the centre is beyond the right white line in 97 percent of them by 0.64 m on average (sd 0.34 m); all four tyres are out only when it is beyond by about 1.1 m or more (about one pass in ten, the observed counted touches). Lateral amplitude in the chicane is +4.0 to +4.5 / -3.3 to -4.1 m in every lap of both batch-16 sessions.
+
+Bug: the `--st-preview-slow` patch first landed in `follower.stanley` (the first match) and not in `follower.designed`, so batch 16 session 2 (`pvs`: chicane touch in lap 6 with the same amplitude as the control) was a control run, not a test, and the Stanley follower would have raised a NameError. Moved into `designed` (commit "fix: --st-preview-slow ..."); sessions started after that commit test it. Disregard `pvs` session 2.
