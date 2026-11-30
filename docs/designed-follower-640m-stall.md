@@ -720,3 +720,10 @@ All 6 impacts are `Kerbs21` at x -4, z -1 (the start/finish chicane kerb, 61 to 
 Next: the reliability gate, five consecutive six-lap sessions with zero off-tracks on this frozen commit.
 
 **Impact classification (user, 29 Nov):** some impacts while on track are geometry seams in the collision mesh (see "Seam bumps" in `docs/analog-driving.md`), not real contact. Judge an impact as a failure only when it is a wall, barrier or car with a lasting speed loss or heading change; a single spike with no speed change afterwards, and kerbs, do not count. The `Kerbs21` hits at the start/finish chicane (x -4, z -1) fall in that class. TODO for the offtrack tool: classify impacts by speed loss in the 1 s after the spike (from the signal log) and report seams and kerbs apart from real hits.
+
+## Gate batch, partial read (29 Nov, paired_gate.jsonl, 7 of 10 sessions, 6 laps)
+
+The zero off-tracks of the 3-lap batch does not hold over six laps. designed-lrh-nomem: 3 off-tracks in 3 sessions (1.0 per session, 0 clean of 3), designed-lr-nomem: 12 in 4 sessions (3.0 per session). The lrh events come on laps 4 to 6 (560 s, 687 s, 783 s), never in laps 1 to 3:
+- x -550, z -450 (laps 4 and 5): throttle already 0 under the hold, but the car arrives faster than in lap 1 (39 to 41 m/s at x -600, against 34) with the plan at 45 to 50 m/s, front grip 0.38 for the whole approach and heading error -26 deg; steering saturates and the lateral error reaches -7 m. The hold cannot save a car that enters this fast: the later-lap speed (session push factor) outruns the grip that lap 1 already showed at 0.45.
+- x -1000, z -295 (lap 6, 16 s off, depth 23 m, session ended early): braking 52 to 36 m/s with heading error up to +31 deg and steering 1.0.
+Next: the corner plan must lower itself from the front grip the car measures on the way in (grip 0.4 for a second means the plan speed is too high), live, not by a zone; the push factor rising per lap is what exposes this. The signal logs and event lists are written when a session ends, so a session in progress cannot be read.
