@@ -179,6 +179,11 @@
       "extends": "designed-lrh-gate-nomem",
       "options": "--meta-hold-slide",
       "note": "Gate variant of designed-lrh-nomem: a clean lap in which the car slid (outer tyre under 0.5 grip while loaded) in any 20 m bin does not raise the session push (signal-driven ramp: no climb without grip margin)."
+    },
+    "designed-lrh-back-gate-nomem": {
+      "extends": "designed-lrh-hold-gate-nomem",
+      "options": "--gm-back-live",
+      "note": "Hold arm plus the slide cutting the grip map bins back along the braking distance (from the car's own entry speeds), not only 40 m: in lap 5 the car enters the x -550 corner at 44.5 m/s against about 35 in lap 1 because the entry bins keep rising +0.10 per clean pass while only the three bins at the slide are cut."
     }
   }
 }
