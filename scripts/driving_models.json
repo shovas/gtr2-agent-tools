@@ -349,6 +349,16 @@
       "extends": "designed-lrh-pvs25e-gate-nomem",
       "options": "",
       "note": "Alias of pvs25e."
+    },
+    "designed-lrh-pvs25tf-gate-nomem": {
+      "extends": "designed-lrh-pvs25-gate-nomem",
+      "options": "--trail-floor 0.6",
+      "note": "pvs25 with the trail-braking limiter unable to cut the pedal below 60 percent: at the x -556, z -105 bend exit before the 2570 m hairpin the trail circle (lim bit 8) and then the dyn cuts reduce a brake command of 0.45 to 1.0 to 0.0 to 0.27 for about 2 s while the car is 5 to 10 m/s over the corner speed; the friction ellipse (pvs25e) changed nothing."
+    },
+    "designed-lrh-pvs25tfb-gate-nomem": {
+      "extends": "designed-lrh-pvs25tf-gate-nomem",
+      "options": "",
+      "note": "Alias of pvs25tf."
     }
   }
 }
