@@ -570,6 +570,16 @@
       "options": "",
       "note": "Alias of designed-pvs35rg-gu80-gm105-lf10-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gu80-gm105-ug85-mem-gate": {
+      "extends": "designed-pvs35rg-gu80-mem-gate",
+      "options": "--gm-max 1.05 --gm-up-grip 0.85",
+      "note": "Reliability step (2026-12-01): gu80 with the cap 1.05 and a bin raised only if the front tyre kept at least 0.85 mean grip over it. The slow out lap passes the S before the 2570 m hairpin with front grip 0.64 to 0.68 (the earlier gate of 0.6 let it raise those bins to 1.05 before lap 1, which then failed), so with 0.85 those bins stay at their start and only bins with real margin rise above 1.0."
+    },
+    "designed-pvs35rg-gu80-gm105-ug85-memb-gate": {
+      "extends": "designed-pvs35rg-gu80-gm105-ug85-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs35rg-gu80-gm105-ug85-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-lrh-pvs30rg-gate-nomem": {
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--corner-lift-speed 30",
