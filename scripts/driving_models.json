@@ -590,6 +590,16 @@
       "options": "",
       "note": "Alias of designed-pvs35rg-gu80-bg35-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gu80-bg30-mem-gate": {
+      "extends": "designed-pvs35rg-gu80-mem-gate",
+      "options": "--brake-gain 0.30",
+      "note": "Pace ladder (2026-12-01): bisection of the brake gain between the clean 0.25 (gu80, 1:58.8 mean) and 0.35 (lap 1 about 1 s faster, one of two sessions off at the S before the 2570 m hairpin)."
+    },
+    "designed-pvs35rg-gu80-bg30-memb-gate": {
+      "extends": "designed-pvs35rg-gu80-bg30-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs35rg-gu80-bg30-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-lrh-pvs30rg-gate-nomem": {
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--corner-lift-speed 30",
