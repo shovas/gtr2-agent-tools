@@ -480,6 +480,16 @@
       "options": "",
       "note": "Alias of designed-pvs35rg-gu80-ug85-eh60-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs40rg-gu80-ug85-eh60-mem-gate": {
+      "extends": "designed-pvs35rg-gu80-ug85-eh60-mem-gate",
+      "options": "--corner-lift-speed 40",
+      "note": "Faster step (2026-12-01) on the clean ellipse-hold 60 base (4 of 4 at 1:59.5): the corner lift only above 40 m/s, the ladder having stopped at 35."
+    },
+    "designed-pvs40rg-gu80-ug85-eh60-memb-gate": {
+      "extends": "designed-pvs40rg-gu80-ug85-eh60-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs40rg-gu80-ug85-eh60-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
