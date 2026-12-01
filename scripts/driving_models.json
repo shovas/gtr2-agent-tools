@@ -560,6 +560,16 @@
       "options": "",
       "note": "Alias of designed-pvs35rg-gu80-gd03-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gu80-gm105-lf10-mem-gate": {
+      "extends": "designed-pvs35rg-gu80-mem-gate",
+      "options": "--gm-max 1.05 --lat-free 1.0 --lat-span 6",
+      "note": "Reliability step (2026-12-01): the faster configuration (grip cap 1.05, which failed 7 of 8 sessions) with the live run-wide guard starting at 1.0 m off the line instead of 2.5 m (span 6 m instead of 8). In the failing and the clean laps alike the car runs 2.7 to 3.4 m wide through the right-hander before the 2570 m hairpin with the fronts at 0.4 to 0.5 grip for 80 m; the default guard only starts at 2.5 m, too late to give the hairpin entry room."
+    },
+    "designed-pvs35rg-gu80-gm105-lf10-memb-gate": {
+      "extends": "designed-pvs35rg-gu80-gm105-lf10-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs35rg-gu80-gm105-lf10-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-lrh-pvs30rg-gate-nomem": {
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--corner-lift-speed 30",
