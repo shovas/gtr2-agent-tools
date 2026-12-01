@@ -500,6 +500,16 @@
       "options": "",
       "note": "Alias of designed-pvs35rg-gm1025-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rs-mem-gate": {
+      "extends": "designed-pvs35rg-mem-gate",
+      "options": "--brake-share-ratio 1.8 2.4 0.8",
+      "note": "Pace ladder (2026-12-01): pvs35rg-mem (clean 4 of 4, 1:59.5) with the ratio rule starting at 1.8 and bottoming at 0.8: less early braking before big speed drops. The no-memory screening of this rule (pvs25rs) was too noisy to judge."
+    },
+    "designed-pvs35rs-memb-gate": {
+      "extends": "designed-pvs35rs-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs35rs-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-lrh-pvs30rg-gate-nomem": {
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--corner-lift-speed 30",
