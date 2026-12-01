@@ -225,7 +225,7 @@ def main():
     ap.add_argument("--corner-lift-grip", type=float, default=0.6, help="--corner-lift: the lowest wheel grip fraction that triggers the lift")
     ap.add_argument("--corner-lift-duty", type=float, default=0.5, help="--corner-lift: the throttle ceiling during the lift")
     ap.add_argument("--corner-lift-rate", type=float, default=0.0, help="--corner-lift: also lift when the front grip is falling faster than this many fractions per second (smoothed) and is below 0.9, so the lift comes before the grip has collapsed (0 = off)")
-    ap.add_argument("--corner-lift-hold", type=float, default=0.5, help="--corner-lift: seconds the lift is held after the trigger")
+    ap.add_argument("--corner-lift-hold", type=float, default=0.5, help="--corner-lift: seconds the lift is held after the trigger"); ap.add_argument("--overload-cap", type=float, default=0.0, help="live main track: while the front grip is below --overload-grip and a corner limit applies at the car's own waypoint (sig-log lvc under 100 m/s), the target speed is held at that limit times (1 + this fraction), so a car whose fronts are already overloaded brakes towards the local limit instead of taking the plan that assumed grip (0 = off; docs/designed-follower-640m-stall.md, 2026-12-01: the bend before the 2570 m hairpin)"); ap.add_argument("--overload-grip", type=float, default=0.55, help="--overload-cap: the front grip fraction below which the cap applies")
     ap.add_argument("--trap-steer", type=float, default=1.0, help="--trap-escape: largest steering (1 = full lock) while crawling in a trap (1 = no limit)")
     ap.add_argument("--trap-patience", type=float, default=1.0, help="--trap-escape: the stall recovery waits this many times longer before reversing out of a trap (the car is creeping, not stuck)")
     ap.add_argument("--trap-test",type=float, default=0.0, help="experiment: at this lap distance (m) on the first lap slow to --trap-speed, steer off to the left until stopped in the trap (all four tyres off the road, below 2 m/s for 1 s), then drive normally and time the escape back onto the road (result trap_test); the run ends after it")
@@ -1489,10 +1489,11 @@ def main():
                 target_v = min(target_v, args.trap_speed)      # trap test: arrive and run off slowly
             if plan_tab_ is not None and chain is track.main:      # --plan-file: the saved plan replaces the live target at this lap distance
                 target_v = plan_at_(chain[k].dist)
+            if args.overload_cap > 0.0 and chain is track.main and speed > 20.0 and tel.get("wheels") and min(w_["grip"] for w_ in tel["wheels"][:2]) < args.overload_grip and sig.get("lvc", 150.0) < 100.0: target_v = min(target_v, max(sig["lvc"], 8.0) * (1.0 + args.overload_cap)); sig["ovl"] = 1      # --overload-cap: fronts overloaded, so no more than the local corner limit asks (limiter bit 32, set where lim is reset)
             sig["tvg"] = target_v      # the target speed after every guard (the logged plan_speed is before them)
             shared["duty"] = max(0.0, min(1.0, args.throttle_base + args.throttle_gain * (target_v - speed))) if speed > 1.5 else 1.0
             sig["duty0"] = shared["duty"]      # the throttle command before the limiters (sig-log column duty0); lim is a bit mask of the limiters that acted: 1 throttle hold, 2 dyn throttle cut, 4 dyn brake cut, 8 trail circle, 16 corner lift
-            sig["lim"] = 0
+            sig["lim"] = 32 if sig.pop("ovl", 0) else 0
             if args.throttle_hold > 0.0 and abs(herr) > args.throttle_hold and abs(yawrate) > args.throttle_hold_yaw and chain is track.main and rec["phase"] is None:
                 sig["lim"] |= 1
                 shared["duty"] = 0.0      # throttle hold (--throttle-hold): no power on a car that is rotated and turning; see docs/designed-follower-640m-stall.md

@@ -470,6 +470,16 @@
       "options": "",
       "note": "Alias of designed-pvs35rg-gm105-bs55-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gm105-ovl-mem-gate": {
+      "extends": "designed-pvs35rg-gm105-mem-gate",
+      "options": "--overload-cap 0.03",
+      "note": "Reliability step (2026-12-01): pvs35rg-gm105-mem failed at the bend before the 2570 m hairpin because the car took the plan speed (45 m/s) with the fronts already overloaded (grip 0.43) and 5 m/s above the local corner limit. --overload-cap 0.03: while front grip is below 0.55 the target speed is held at the local corner limit plus 3 percent."
+    },
+    "designed-pvs35rg-gm105-ovl-memb-gate": {
+      "extends": "designed-pvs35rg-gm105-ovl-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs35rg-gm105-ovl-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-lrh-pvs30rg-gate-nomem": {
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--corner-lift-speed 30",
