@@ -445,6 +445,16 @@
       "options": "--corner-lift-speed 35",
       "note": "Pace ladder after pvs30rg (2026-11-30): the corner lift above 35 m/s (the default, i.e. almost no corner lift), the upper bound of the lift-speed bracket. pvs35 without the brake-share rule spun at the 2570 m hairpin."
     },
+    "designed-lrh-pvs30rg-gm105-gate-nomem": {
+      "extends": "designed-lrh-pvs30rg-gate-nomem",
+      "options": "--gm-max 1.05",
+      "note": "Pace ladder (2026-11-30): pvs30rg with the grip-map cap at 1.05 instead of 1.0. Lower end of the bracket 1.0 (clean) to 1.15 (the x -1000 failures returned when the cap was released, batch 19)."
+    },
+    "designed-lrh-pvs30rg-gm110-gate-nomem": {
+      "extends": "designed-lrh-pvs30rg-gate-nomem",
+      "options": "--gm-max 1.10",
+      "note": "Pace ladder (2026-11-30): pvs30rg with the grip-map cap at 1.10, the middle of the bracket 1.0 to 1.15."
+    },
     "designed-lrh-pvs32rg-gate-nomem": {
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--corner-lift-speed 32",
