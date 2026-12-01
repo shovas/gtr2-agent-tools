@@ -439,6 +439,16 @@
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--brake-share-ratio 1.8 2.4 0.8",
       "note": "Lap-time screening of pvs25rg: the ratio rule starts at 1.8 and bottoms at a share of 0.8 instead of 1.6 and 0.7 (earlier braking only before the hairpin-sized drops, and less of it)."
+    },
+    "designed-lrh-pvs35rg-gate-nomem": {
+      "extends": "designed-lrh-pvs25rg-gate-nomem",
+      "options": "--corner-lift-speed 35",
+      "note": "Pace ladder after pvs30rg (2026-11-30): the corner lift above 35 m/s (the default, i.e. almost no corner lift), the upper bound of the lift-speed bracket. pvs35 without the brake-share rule spun at the 2570 m hairpin."
+    },
+    "designed-lrh-pvs32rg-gate-nomem": {
+      "extends": "designed-lrh-pvs25rg-gate-nomem",
+      "options": "--corner-lift-speed 32",
+      "note": "Pace ladder after pvs30rg (2026-11-30): the corner lift above 32 m/s, the first bisection point between the clean 30 and the 35 upper bound."
     }
   }
 }
