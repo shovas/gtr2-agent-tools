@@ -429,6 +429,16 @@
       "extends": "designed-pvs25rg-mem-gate",
       "options": "",
       "note": "Alias of designed-pvs25rg-mem-gate for gtr2-paired.py (two or more models)."
+    },
+    "designed-lrh-pvs30rg-gate-nomem": {
+      "extends": "designed-lrh-pvs25rg-gate-nomem",
+      "options": "--corner-lift-speed 30",
+      "note": "Lap-time screening of pvs25rg: the corner lift above 30 m/s instead of 25 (less lift, more throttle in the 25 to 30 m/s corners)."
+    },
+    "designed-lrh-pvs25rs-gate-nomem": {
+      "extends": "designed-lrh-pvs25rg-gate-nomem",
+      "options": "--brake-share-ratio 1.8 2.4 0.8",
+      "note": "Lap-time screening of pvs25rg: the ratio rule starts at 1.8 and bottoms at a share of 0.8 instead of 1.6 and 0.7 (earlier braking only before the hairpin-sized drops, and less of it)."
     }
   }
 }
