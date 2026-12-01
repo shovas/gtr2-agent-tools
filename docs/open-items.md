@@ -21,5 +21,5 @@ Read this before choosing the next task. Moved verbatim from `CLAUDE.md`.
 ## Imola, one car and track (roadmap set 2026-12-01): see the handover in `docs/designed-follower-640m-stall.md`
 
 - **Done:** reliability on Imola with the Maserati (`designed-pvs25rg-mem-gate`, 11 of 11 clean sessions; mean lap 121.95 s with carried maps).
-- **Next:** pace screening (`pvs30rg`, `pvs25rs` against the control, 4 laps each, not yet run), then the pursuit-pace gap (0 to 3 s), then real-life pace.
+- **Next:** confirm `pvs30rg` with one more session (screened 2026-11-30: 2:01.6 against 2:02.9 for the control, clean; `pvs25rs` dropped), then the pursuit-pace gap (0 to 3 s), then real-life pace.
 - **Not started:** other tracks and cars (Donington smoke test stopped at the user's request).

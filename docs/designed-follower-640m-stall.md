@@ -11,7 +11,12 @@
 - **Step 3, real-life pace: open.** Reference notes in memory (`goal-imola-maserati-within-5s`): pole-level about 106 to 107 s.
 - **Other tracks and cars: open.** The Donington smoke test was started and stopped at the user's request; it recorded nothing.
 
-**Started, not recorded**
+**Pace screening result (2026-11-30, `paired_screen1.jsonl`, one session per arm, 4 laps, no memory)**
+
+- All three sessions clean (no track-limit violation, 0 spins). Mean of laps 2 to 4: control `pvs25rg` 2:02.9 (123.8, 122.3, 122.5 s), `pvs30rg` **2:01.6** (122.9, 120.9, 121.0 s; 1 kerb strike), `pvs25rs` 2:02.8 (124.1, 122.2, 122.1 s). Peak bend yaw: 72.0, 72.5 and 82.1 deg/s.
+- By the decision rule (clean and at least 0.7 s per lap faster): `pvs30rg` is 1.3 s faster and gets one more session; `pvs25rs` is 0.05 s faster and is dropped. One session per arm, so the 1.3 s may include noise.
+
+**Earlier note (superseded by the result above)**
 
 - Pace screening (4 laps each, no memory): `pvs25rg` control, `designed-lrh-pvs30rg-gate-nomem` (lift above 30 m/s), `designed-lrh-pvs25rs-gate-nomem` (ratio rule 1.8 to 2.4, floor 0.8). Killed at the first session for maintenance; no `paired_screen1.jsonl` exists. Both screening models are committed (`49b9555`) and untested.
 
