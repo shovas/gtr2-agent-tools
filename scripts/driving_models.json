@@ -460,6 +460,16 @@
       "options": "",
       "note": "Alias of designed-pvs25rg-gu80-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gu80-ug85-mem-gate": {
+      "extends": "designed-pvs35rg-gu80-mem-gate",
+      "options": "--gm-up-grip 0.85",
+      "note": "Reliability step (2026-12-01): the fast raise (gu80) only on bins where the outer front tyre kept at least 0.85 grip, so the S bins (front grip 0.42 to 0.49) are not raised; the raise rate above 0.10 failed at the S in about half of its sessions."
+    },
+    "designed-pvs35rg-gu80-ug85-memb-gate": {
+      "extends": "designed-pvs35rg-gu80-ug85-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs35rg-gu80-ug85-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
