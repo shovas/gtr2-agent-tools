@@ -470,6 +470,16 @@
       "options": "",
       "note": "Alias of designed-pvs35rg-gu80-ug85-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gu80-ug85-eh60-mem-gate": {
+      "extends": "designed-pvs35rg-gu80-ug85-mem-gate",
+      "options": "--ellipse-hold 60",
+      "note": "Reliability step (2026-12-01): bend-entry plan. Trace of the S failures: after the right-hand bend the car is at 41 m/s with fronts at 0.3 to 0.5 and the plan asks for about 13 m/s^2 over the last 40 m to the hairpin; the cornering load of the bend (about 70 m) must take braking capacity there, so the plan sheds speed earlier."
+    },
+    "designed-pvs35rg-gu80-ug85-eh60-memb-gate": {
+      "extends": "designed-pvs35rg-gu80-ug85-eh60-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs35rg-gu80-ug85-eh60-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
