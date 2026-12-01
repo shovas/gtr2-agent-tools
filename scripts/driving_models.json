@@ -460,6 +460,16 @@
       "options": "",
       "note": "Alias of designed-pvs35rg-gm105-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gm105-bs55-mem-gate": {
+      "extends": "designed-pvs35rg-gm105-mem-gate",
+      "options": "--brake-share-ratio 1.6 2.4 0.55",
+      "note": "Reliability step (2026-12-01): pvs35rg-gm105-mem spun or went off at the 2570 m hairpin in both sessions (arrival at 43 m/s, front grip 0.45 and falling). The braking-plan share floor falls from 0.7 to 0.55, which acts only on drops of about 2.4 times the slowest planned speed ahead and beyond (the hairpin), so the car brakes earlier there."
+    },
+    "designed-pvs35rg-gm105-bs55-memb-gate": {
+      "extends": "designed-pvs35rg-gm105-bs55-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs35rg-gm105-bs55-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-lrh-pvs30rg-gate-nomem": {
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--corner-lift-speed 30",
