@@ -450,6 +450,16 @@
       "options": "",
       "note": "Alias of designed-pvs30rg-gu80-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs25rg-gu80-mem-gate": {
+      "extends": "designed-pvs25rg-mem-gate",
+      "options": "--gm-up 0.8",
+      "note": "Reliability step (2026-12-01): the clean base (lift above 25 m/s) with the fast grip raise, to split the raise from the lift speed (pvs30rg-gu80 failed 3 of 4)."
+    },
+    "designed-pvs25rg-gu80-memb-gate": {
+      "extends": "designed-pvs25rg-gu80-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs25rg-gu80-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
