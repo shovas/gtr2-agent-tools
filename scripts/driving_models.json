@@ -409,6 +409,16 @@
       "extends": "designed-lrh-pvs25r-gate-nomem",
       "options": "",
       "note": "Alias of pvs25r."
+    },
+    "designed-lrh-pvs25rg-gate-nomem": {
+      "extends": "designed-lrh-pvs25r-gate-nomem",
+      "options": "--gm-max 1.0",
+      "note": "pvs25r plus the grip-map ceiling at 1.0: in the failing pvs25r session the speed at the bend exit before the hairpin was 36.9, 39.4 and 44.3 m/s in laps 1, 2 and 3 (the ratio rule engaged: lap 1 is below the usual 42), the lap-to-lap growth of the bend's planned speed (grip bins up to 1.15, the live lateral estimate) outran the braking the hairpin needs."
+    },
+    "designed-lrh-pvs25rgb-gate-nomem": {
+      "extends": "designed-lrh-pvs25rg-gate-nomem",
+      "options": "",
+      "note": "Alias of pvs25rg."
     }
   }
 }
