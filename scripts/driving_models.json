@@ -480,6 +480,16 @@
       "options": "",
       "note": "Alias of designed-pvs35rg-gm105-ovl-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gm105-ug60-mem-gate": {
+      "extends": "designed-pvs35rg-gm105-mem-gate",
+      "options": "--gm-up-grip 0.6",
+      "note": "Reliability step (2026-12-01): pvs35rg-gm105-mem fails at the bend before the 2570 m hairpin; the cap 1.05 lets the grip map raise the entry bins on the slow out lap although the front tyre has no margin there (front grip 0.9 to 0.35 within 0.7 s). --gm-up-grip 0.6: a bin is raised only if the outer front tyre kept at least 0.6 mean grip over it. The --overload-cap 0.03 run (paired_ladder8) failed the same way, so that option stays off."
+    },
+    "designed-pvs35rg-gm105-ug60-memb-gate": {
+      "extends": "designed-pvs35rg-gm105-ug60-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs35rg-gm105-ug60-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-lrh-pvs30rg-gate-nomem": {
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--corner-lift-speed 30",
