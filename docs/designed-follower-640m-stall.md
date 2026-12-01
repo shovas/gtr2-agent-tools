@@ -20,6 +20,7 @@
 
 - Mean of laps 2 to 4 (m:ss.s): `pvs32rg` 2:02.9, `pvs35rg` 2:02.5 (2 kerb strikes), both clean; `pvs30rg` with `--gm-max 1.05` 2:02.9, clean. All within about 1 s of the control (2:02.9), so lift speed 25 to 35 m/s and a grip cap of 1.0 to 1.05 are not pace levers. The 1.3 s of `pvs30rg` is probably noise (about 1 s between sessions).
 - `pvs30rg` with `--gm-max 1.10`: **off-track in lap 3** at the 2570 m hairpin (x -514, z -21, 4.9 m beyond the line, front grip 0.21 to 0.29, sideslip -17 degrees at 36 m/s going in); laps 1 and 2 were 2:03.5 and 2:02.7, no faster than the clean arms. Reliability boundary of the grip cap: between 1.05 (clean) and 1.10 (hairpin spin), with no pace gain on either side. Both models stay committed; the cap stays at 1.0.
+- **`designed-pvs30rg-mem-gate` (carried maps, two sessions of 8 laps, 2026-12-01, `paired_ladder3.jsonl`): clean, 2 of 2.** Laps 1 to 8: session 1 2:01.2, 2:01.1, 2:01.1, 2:00.8, 2:01.0, 2:01.1, 2:00.9, 2:00.7 (mean 2:01.0); session 2 2:01.6, 2:01.1, 2:00.9, 2:00.9, 2:00.7, 2:00.7, 2:00.9, 2:00.7 (mean 2:00.9). About 1.0 s faster than `pvs25rg-mem` (mean 2:01.95) with a spread of about 0.3 s per lap, much steadier than the no-memory sessions, so carried maps are the low-noise setting for comparing arms. Peak bend yaw 76 and 83 deg/s. Current best clean pace on the production path.
 - Next lever: use the `lvc`, `lim`, `brake0` and `brake` columns to find where a lap loses time against pursuit, not another global cap.
 
 **Earlier note (superseded by the result above)**
