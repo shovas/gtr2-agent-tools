@@ -540,6 +540,16 @@
       "options": "",
       "note": "Alias of designed-pvs35rg-gu80-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gu80-os100-mem-gate": {
+      "extends": "designed-pvs35rg-gu80-mem-gate",
+      "options": "--outlap-scale 1.0",
+      "note": "Pace ladder (2026-12-01): gu80 (clean, 1:58.8 mean) with the out lap driven at the full planned corner and braking speeds instead of 0.97 of them, so the maps learn at race speed and lap 1 starts nearer the pace of laps 5 to 8. Risk: cold tyres on the out lap."
+    },
+    "designed-pvs35rg-gu80-os100-memb-gate": {
+      "extends": "designed-pvs35rg-gu80-os100-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs35rg-gu80-os100-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-lrh-pvs30rg-gate-nomem": {
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--corner-lift-speed 30",
