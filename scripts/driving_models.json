@@ -399,6 +399,16 @@
       "extends": "designed-lrh-pvs25s85-gate-nomem",
       "options": "",
       "note": "Alias of pvs25s85."
+    },
+    "designed-lrh-pvs25r-gate-nomem": {
+      "extends": "designed-lrh-pvs25-gate-nomem",
+      "options": "--brake-share-ratio 1.6 2.4 0.7",
+      "note": "The braking plan share falls from 1.0 to 0.7 only as the speed to shed grows from 1.6 to 2.4 times the slowest planned speed ahead (the 2570 m hairpin is about 2.4: 42 m/s at the bend exit against 17.9, ordinary corners 1.3 to 1.8), instead of 0.7 everywhere (pvs25s7: 5 of 5 clean, 126.05 s, all the lift's pace given back) or 1.0 (pvs25: 122 to 124 s, the hairpin fails)."
+    },
+    "designed-lrh-pvs25rb-gate-nomem": {
+      "extends": "designed-lrh-pvs25r-gate-nomem",
+      "options": "",
+      "note": "Alias of pvs25r."
     }
   }
 }

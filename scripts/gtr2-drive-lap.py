@@ -177,6 +177,7 @@ def main():
     ap.add_argument("--st-slow-v0", type=float, default=20.0)
     ap.add_argument("--st-slow-v1", type=float, default=30.0)
     ap.add_argument("--ellipse-hold", type=float, default=0.0, help="--ellipse: metres after a loaded corner over which its cornering use still takes braking capacity (the car leaves a bend with the front grip at 0.3 to 0.5 and cannot brake at the full number at once); 0 = off")
+    ap.add_argument("--brake-share-ratio", type=float, nargs=3, default=None, metavar=("R0","R1","SMIN"), help="--ellipse: the planner uses a smaller share of the braking map the more speed it has to shed: no change while the speed is under R0 times the slowest planned speed ahead, linear down to the share SMIN at R1 times (the 2570 m hairpin is a ratio of about 2.4, ordinary corners 1.3 to 1.8): braking is planned earlier only where the late braking of a big speed drop overlaps cornering the car cannot brake in")
     ap.add_argument("--stop-after-offtracks", type=int, default=0, help="end the session (normal cleanup, outcome \"stop: N off-tracks\") once this many track-limit events of at least 0.06 s have happened; 0 = never. For gate batches: a failed gate need not run its remaining laps")
     ap.add_argument("--sig-low", action="store_true", help="signal log: also write the rows below 8 m/s and while the car creeps (the default skips them), to see a stall or a launch")
     ap.add_argument("--stall-rpm", type=float, default=1300.0)
@@ -1442,6 +1443,13 @@ def main():
                 db = lambda sp_: int(min(sp_, 79.0) // 10)
                 decel_plan = min(padec.get(db(speed), args.decel), padec.get(db(speed / 2.0), args.decel))
                 decel_plan *= bpz_share(chain, k, speed, decel_plan)      # plan with part of what the map says the car can do: the pedal only acts on a speed error, so a plan at the limit is reached late
+                if args.brake_share_ratio is not None and chain is track.main:
+                    prof_r = getattr(track, "last_profile", None)
+                    if prof_r:
+                        r0_, r1_, smin_ = args.brake_share_ratio
+                        ratio_ = speed / max(min(v_ for _, v_ in prof_r), 5.0)
+                        if ratio_ > r0_:
+                            decel_plan *= 1.0 - (1.0 - smin_) * min(1.0, (ratio_ - r0_) / max(r1_ - r0_, 1e-6))
             window = 25.0 + speed * speed / (2.0 * decel_plan)
             if args.live and chain is track.main:
                 a_brk_p = decel_plan if args.brake_adapt else live["a_brk"]      # the braking map's number when it is on
