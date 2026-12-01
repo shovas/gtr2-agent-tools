@@ -1,5 +1,49 @@
 # Designed follower: 640 m stall, log analysis
 
+## HANDOVER (for compaction): read this first
+
+**Goal (user, 2026-12-01):** one car and track, Imola with the Maserati MC12 (`gt/maserati_mc12`). (1) As reliable as the pursuit follower. (2) Then speed up to pursuit lap times. (3) Then real-life lap times. User rule: short sessions, just enough to decide, then the next step ([[quick-sessions-faster-iteration]]).
+
+**Status**
+
+- **Step 1, reliability: met on the sample.** Production configuration `designed-pvs25rg-mem-gate` (learned maps carried between sessions). Options: `--follower designed --st-head-ahead 8 --dyn --gm-limit 0.16 --gm-down 0.06 --corner-lift-rate 1.0 --throttle-hold 15 --stop-after-offtracks 1 --meta-hold-slide --gm-back-live --gm-undo-raise --ilc 0 --st-preview-slow 0.15 --corner-lift-speed 25 --brake-share-ratio 1.6 2.4 0.7 --gm-max 1.0`. Clean (zero off-tracks, zero impacts) in 11 of 11 sessions: 5 from empty maps (laps 2 to 6 mean 122.7 s), 6 with carried maps (mean 121.95 s, best 121.4 s), two of those eight laps long, flat to lap 8.
+- **Step 2, pursuit pace: open.** Gap 0 to 3 s (pursuit 118.5 to 121.7 s, older sessions with other settings; the pursuit follower has not been rerun in the game, per the user's rule).
+- **Step 3, real-life pace: open.** Reference notes in memory (`goal-imola-maserati-within-5s`): pole-level about 106 to 107 s.
+- **Other tracks and cars: open.** The Donington smoke test was started and stopped at the user's request; it recorded nothing.
+
+**Started, not recorded**
+
+- Pace screening (4 laps each, no memory): `pvs25rg` control, `designed-lrh-pvs30rg-gate-nomem` (lift above 30 m/s), `designed-lrh-pvs25rs-gate-nomem` (ratio rule 1.8 to 2.4, floor 0.8). Killed at the first session for maintenance; no `paired_screen1.jsonl` exists. Both screening models are committed (`49b9555`) and untested.
+
+**Settled mechanisms (evidence in the sections below)**
+
+- **Chicane cut** at x 47, z 357 (plus or minus 4 m): the feed-forward lead, `preview x speed + 4` m. The short lead at low speed (`--st-preview-slow 0.15`) cut it to about plus or minus 1.5 m (batch 16).
+- **2570 m hairpin spin** (x -515, z -23): the plan asks for about 11 m/s² in its last 25 m with front grip near zero. The corner lift above 25 m/s and the ratio-based braking share keep it feasible (batches 22 to 31).
+- **Lap-to-lap ratchets:** grip-map raise, session push, braking number. The caps (`--gm-max 1.0`, `--meta-hold-slide`, the ratio rule) hold them; releasing them brings back the x -1000 failures (batch 19).
+- **Global braking share:** 0.7 is clean but gives pace back; 0.85 fails at the hairpin (batches 28, 29). The ratio rule is the variant that keeps both.
+- **Bend before the hairpin:** exit speed rises 36.7 to 43.5 m/s over six laps in an empty-map session, but is flat at 42.4 m/s with carried maps (batch 32, 33).
+
+**Rejected or not adopted (do not retry without new evidence)**
+
+Lift-off ceiling 0; edge guard; `--ilc 0` alone; `--st-wn 1.6`; `--st-lat-scale 1.5`; `--st-head-ahead 4`; line margin (the line is the road centre); push 0.95 and 0.90; flat preview 0.2 or 0.3 (breaks the 38 m/s corner at x -880); `--gm-up-grip 0.75`; `--gm-back-live` or `--gm-undo-raise` alone; `--brake-kin 11`; `--ellipse` on the 4imol entry (already on there); `--ellipse-hold 30` (1 clean of 3, opt-in only); `--trail-floor 0.6`; push 1.06 to 1.10 (same laps); learned maps from the pursuit era (slower: 126.7 to 131.6 s, batch 20).
+
+**Operational state at the end of the session**
+
+- Nothing is running: no game, no test runner, no monitor. The `Documents\GTR2` config matches its snapshot, with no launcher lock or backup left.
+- Game folder: `UserData/LOG/` is the game's own untracked output; the profile and replays are reverted.
+- Learned Imola file `scripts/gtr2_driving/learned/4imol_gt_maserati_mc12.json` is the one the pvs25rg test sessions built (push 1.054, braking numbers about 8.2 m/s², best 121.57 s). The pursuit-era file is kept as `4imol_gt_maserati_mc12.json.pre-pvs25rg.bak` (the learned folder is git-ignored).
+- Repository: `origin/main` is at `49b9555`. The 17 commits from this session were pushed after the checks passed (84 guard tests, publish scanner 0 blocks and 0 review items, changelog check). The branch is level with the remote.
+- Scheduled tasks: none. Hooks: none found in the project or user settings. The old `/goal` was cleared.
+
+**Next, when the user says maintenance is over**
+
+1. Run the pace screening: `designed-lrh-pvs25rg-gate-nomem` (control), `designed-lrh-pvs30rg-gate-nomem`, `designed-lrh-pvs25rs-gate-nomem`, 4 laps each, no memory, `--stop-after-offtracks 1`. Decision rule: an arm that is clean and at least 0.7 s per lap faster over laps 2 to 4 gets one more session; otherwise it is dropped.
+2. If nothing beats the control, step 2 needs a new lever. Candidates: the exit speed of the bend before the hairpin, and the hairpin's own braking. Use the `lvc`, `lim`, `brake0` and `brake` columns to see which limiter holds the car.
+3. Donington only after Imola step 2, and only if the user asks.
+
+> Superseded: the section "State at the end of 1 Dec" below was accurate on 1 December. This handover replaces it. It is kept for the record, not rewritten.
+
+
 Offline reading of `scripts/gtr2_ui/runs/signals_20261126_201250.csv` (default designed follower, the stall run recorded in `docs/controller-competition.md`, section "The 640 m stall: mechanism and the first test"). Column meanings as in the log header; `herr` is heading error in degrees, `steer` is the command (−1 to +1), `fgrip` is front grip (0 to 1), `lat` is lateral error in metres.
 
 ## Sequence (time in seconds, speed in m/s)
@@ -854,7 +898,7 @@ Plan against speed (offline, batch 21 session 1, laps 3 to 5): inconclusive. The
 
 `--trail-floor 0.6` (batch 25, `pvs25tf`): session 1 touched the hairpin again in lap 2 (4.35 m, 24.2 m/s). The trace shows a spin, not understeer: after the bend (x -556, z -101, 40 m/s) the brake command rises to 0.66 and 1.0 but the pedal stays at 0.55, 0.19, 0.18, 0.22 (lim 14 and 15: dyn throttle cut, dyn brake cut, trail circle); the heading error goes -6.7, -28.3, -54.5 deg in about 1 s (the car rotates into the hairpin while braking hard), front grip 0.21 to 0. This is the braking-into-turn-in grip collapse at the 2570 m bend of `docs/controller-competition.md` (26 Nov). Not solved: the floor, `--ellipse` and the push do not remove it. Candidates for the next session: release the brake before the turn-in (the existing `--slide-release`, `--no-downshift-zone` and `--lift-zone` tests are recorded in docs/controller-competition.md), brake earlier in the bend (the kinematic braking `--brake-kin`), or keep the lift at 12 m/s (pvs: no failure there in 11 sessions, laps 4 s slower).
 
-## State at the end of 1 Dec
+## State at the end of 1 Dec (superseded by the handover above)
 
 Reliable and clean (11 of 11 sessions): `designed-lrh-pvs-gate-nomem`, laps 125 to 128 s. Faster (121.7 to 124 s) but the 2570 m hairpin spin returns in lap 1 to 5: `pvs35` (lift at 35 m/s), `pvs25`, `pvs25e`, `pvs25tf`. The corner lift above 12 m/s is what holds the hairpin and costs about 4 s: the lap time is traded for the spin. New columns in `--sig-log` (`lvc`, `duty0`, `brake0`, `lim`) show which limiter acts. Next speed lever: a rule that keeps the lift where the car arrives at a corner faster than it can brake for, instead of everywhere above a speed.
 

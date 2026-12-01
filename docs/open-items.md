@@ -17,3 +17,9 @@ Read this before choosing the next task. Moved verbatim from `CLAUDE.md`.
 - **Runner:** after a stall the game can be left on its exit menu (`CONFIRM_EXIT`); the cleanup does not finish.
 - **Donington:** pursuit has not been run there in a matched batch; the designed follower is not a reliable baseline there either.
 - **Simulator:** no front-tyre state and no excursion; it cannot predict the failures above.
+
+## Imola, one car and track (roadmap set 2026-12-01): see the handover in `docs/designed-follower-640m-stall.md`
+
+- **Done:** reliability on Imola with the Maserati (`designed-pvs25rg-mem-gate`, 11 of 11 clean sessions; mean lap 121.95 s with carried maps).
+- **Next:** pace screening (`pvs30rg`, `pvs25rs` against the control, 4 laps each, not yet run), then the pursuit-pace gap (0 to 3 s), then real-life pace.
+- **Not started:** other tracks and cars (Donington smoke test stopped at the user's request).
