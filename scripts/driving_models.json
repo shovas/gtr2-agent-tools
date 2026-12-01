@@ -530,6 +530,16 @@
       "options": "",
       "note": "Alias of designed-pvs35rg-gu40-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gu80-mem-gate": {
+      "extends": "designed-pvs35rg-mem-gate",
+      "options": "--gm-up 0.8",
+      "note": "Pace ladder (2026-12-01): next step above the clean gu40 (--gm-up 0.4, 1:59.0 mean): the grip map reaches the cap in one clean pass of a bin."
+    },
+    "designed-pvs35rg-gu80-memb-gate": {
+      "extends": "designed-pvs35rg-gu80-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs35rg-gu80-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-lrh-pvs30rg-gate-nomem": {
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--corner-lift-speed 30",
