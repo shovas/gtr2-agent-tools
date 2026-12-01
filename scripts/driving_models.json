@@ -419,6 +419,16 @@
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "",
       "note": "Alias of pvs25rg."
+    },
+    "designed-pvs25rg-mem-gate": {
+      "extends": "designed",
+      "options": "--gm-limit 0.16 --gm-down 0.06 --corner-lift-rate 1.0 --throttle-hold 15 --stop-after-offtracks 1 --meta-hold-slide --gm-back-live --gm-undo-raise --ilc 0 --st-preview-slow 0.15 --corner-lift-speed 25 --brake-share-ratio 1.6 2.4 0.7 --gm-max 1.0",
+      "note": "pvs25rg WITH the learned maps (no --no-memory): the production path, sessions carry what they learn (grip bins, braking numbers, push) into the next. The first session starts from an empty memory file (the old file is moved aside and restored after the test). Question: does the configuration stay clean and fast when the sessions build on each other, which every gate session so far did not."
+    },
+    "designed-pvs25rg-memb-gate": {
+      "extends": "designed-pvs25rg-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs25rg-mem-gate for gtr2-paired.py (two or more models)."
     }
   }
 }
