@@ -490,6 +490,16 @@
       "options": "",
       "note": "Alias of designed-pvs35rg-gm105-ug60-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gm1025-mem-gate": {
+      "extends": "designed-pvs35rg-mem-gate",
+      "options": "--gm-max 1.025",
+      "note": "Pace ladder (2026-12-01): bisection of the grip-map cap between the clean 1.0 (4 of 4 sessions) and the failing 1.05 (7 of 8 failed at the bend before the 2570 m hairpin)."
+    },
+    "designed-pvs35rg-gm1025-memb-gate": {
+      "extends": "designed-pvs35rg-gm1025-mem-gate",
+      "options": "",
+      "note": "Alias of designed-pvs35rg-gm1025-mem-gate for gtr2-paired.py (two or more models)."
+    },
     "designed-lrh-pvs30rg-gate-nomem": {
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--corner-lift-speed 30",
