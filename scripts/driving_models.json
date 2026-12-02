@@ -730,6 +730,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39us-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39-mem-gate",
+      "options": "--gm-up-slow 0.1",
+      "note": "Driver fix (2026-12-02): a bin cut after this session raised it climbs back at 0.1 per clean pass (not 0.8), after the trace showed the planned speed at the S swinging 40 to 46 m/s between laps 2 and 3 and 6 and 7."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39us-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39us-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
