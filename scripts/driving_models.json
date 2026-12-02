@@ -750,6 +750,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us-mem-gate",
+      "options": "--gm-max 1.05",
+      "note": "Speed ramp (2026-12-02): grip cap 1.05 with the slow recovery of cut bins (the cap broke at the S without it)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
