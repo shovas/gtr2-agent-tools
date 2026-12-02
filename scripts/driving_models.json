@@ -580,6 +580,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm105-bg30-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm1025-bg30-mem-gate",
+      "options": "--gm-max 1.05",
+      "note": "Speed ramp (2026-12-01): cap 1.05 on the lift 38 / brake gain 0.30 base (1.0375 clean at 1:58.5)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm105-bg30-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm105-bg30-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
