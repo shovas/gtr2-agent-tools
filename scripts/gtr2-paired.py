@@ -166,6 +166,67 @@ def run_session(arm: str, options: str, laps: int, timeout_s: int, n: int = 0, d
     return rec
 
 
+def flying_laps(signals: str) -> list[float]:
+    """Durations of the flying laps of a session (the out lap and a last partial lap left out), from its signal log."""
+    rows = [r for r in csv.reader(l for l in (RUNS / signals).open(encoding="utf-8", errors="replace") if not l.startswith("#"))]
+    if len(rows) < 2:
+        return []
+    h = rows[0]
+    ti, li = h.index("t"), h.index("lap")
+    first: dict[int, float] = {}
+    for r in rows[1:]:
+        try:
+            first.setdefault(int(r[li]), float(r[ti]))
+        except (ValueError, IndexError):
+            continue
+    ks = sorted(first)
+    return [round(first[b] - first[a], 2) for a, b in zip(ks[1:], ks[2:])]      # lap 1 is the out lap; the last lap has no end stamp
+
+
+def screen(a, models: dict, res: dict, paths: dict, log: Path) -> int:
+    """One session per candidate against one session of the base (the first model), then a second session only for a candidate that is clean
+    and faster by --min-gain on the mean of its flying laps (--confirm). A queue of candidates runs unattended; --stop-after-failures
+    consecutive driving failures end it early. The gate is on pace only: reliability is read from the session itself (clean or not)."""
+    base, cands = a.models[0], a.models[1:]
+    rows, fails = [], 0
+    def one(m: str, n: int) -> dict:
+        rec = run_session(m, res[m]["options"], a.laps, a.timeout, n, paths.get(res[m]["driver"], ""))
+        rec["model"] = m
+        laps = flying_laps(rec["signals"]) if rec.get("signals") else []
+        rec["flying"] = laps
+        rec["clean"] = bool(laps) and not rec.get("stall") and not rec.get("infra")
+        rec["mean"] = round(sum(laps) / len(laps), 2) if rec["clean"] and laps else None
+        with log.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec) + "\n")
+        print("%d %s: %s" % (n, m, ("clean, flying mean %.2f s over %d laps" % (rec["mean"], len(laps))) if rec["clean"] else ("FAILED: %s" % (rec.get("stall") or rec.get("error") or "no laps"))), flush=True)
+        return rec
+    ref = one(base, 1)
+    if not ref["clean"]:
+        print("the base session was not clean: screening against it is meaningless; stopping", flush=True)
+        return 1
+    n = 1
+    for m in cands:
+        n += 1
+        r = one(m, n)
+        fails = 0 if r["clean"] else fails + 1
+        gain = round(ref["mean"] - r["mean"], 2) if r["clean"] else None
+        verdict = "failed" if not r["clean"] else ("faster by %.2f s" % gain if gain >= a.min_gain else "no gain (%.2f s)" % gain)
+        if r["clean"] and gain >= a.min_gain and a.confirm:
+            n += 1
+            r2 = one(m, n)
+            if r2["clean"]:
+                both = round(ref["mean"] - (r["mean"] + r2["mean"]) / 2.0, 2)
+                verdict = "confirmed, faster by %.2f s over two clean sessions" % both if both >= a.min_gain else "confirm session gain only %.2f s" % both
+            else:
+                verdict = "second session FAILED: not reliable"
+        rows.append((m, verdict))
+        if fails >= a.stop_after_failures:
+            print("%d failures in a row: queue stopped" % fails, flush=True)
+            break
+    print("\nbase %s: flying mean %.2f s\n%s" % (base, ref["mean"], "\n".join("  %-60s %s" % row for row in rows)), flush=True)
+    return 0
+
+
 def summarise(recs: list[dict]) -> str:
     out = []
     for arm in sorted(set(r["arm"] for r in recs)):
@@ -188,9 +249,23 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="print the planned sessions and do nothing else")
     ap.add_argument("--log", default="paired.jsonl", help="records file in gtr2_ui/runs (default paired.jsonl; smoke tests use their own file so they never mix into the comparison)")
     ap.add_argument("--layout", default="Imola4Imol", help="layout for the lap check, venue plus stem (default Imola4Imol; e.g. Donington4Donington)")
+    ap.add_argument("--screen", action="store_true", help="screening mode: the first model is the base, the others are candidates; one session each, then a second only for a clean candidate faster by --min-gain (--confirm). Reads the flying-lap mean from the signal log")
+    ap.add_argument("--min-gain", type=float, default=0.1, help="--screen: the mean flying-lap gain over the base that counts as faster, seconds (default 0.1, user rule 2026-12-02)")
+    ap.add_argument("--confirm", action="store_true", help="--screen: run a second session of a candidate that passed the gate")
+    ap.add_argument("--stop-after-failures", type=int, default=3, help="--screen: stop the queue after this many failed candidate sessions in a row")
+    ap.add_argument("--queue", help="a JSON file with the screening run so it can be left unattended: {\"base\": model, \"candidates\": [models], \"laps\": 8, \"min_gain\": 0.1, \"confirm\": true, \"stop_after_failures\": 3, \"log\": file}")
     a = ap.parse_args()
     global LAYOUT
     LAYOUT = a.layout
+    if a.queue:
+        q = json.loads(Path(a.queue).read_text(encoding="utf-8"))
+        a.screen = True
+        a.models = [q["base"]] + list(q["candidates"])
+        a.laps = q.get("laps", a.laps)
+        a.min_gain = q.get("min_gain", a.min_gain)
+        a.confirm = q.get("confirm", a.confirm)
+        a.stop_after_failures = q.get("stop_after_failures", a.stop_after_failures)
+        a.log = q.get("log", a.log)
     models = load_models()
     if a.list:
         for name in models:
@@ -205,6 +280,20 @@ def main() -> int:
         print("unknown model(s): %s (see --list)" % ", ".join(unknown), file=sys.stderr)
         return 1
     res = {m: resolve(m, models) for m in a.models}
+    if a.screen:
+        if a.dry_run:
+            for n, m in enumerate(a.models, 1):
+                print("%d %s %s: --session-laps %d %s --sig-log" % (n, "base" if n == 1 else "candidate", m, a.laps, res[m]["options"]))
+            print("one session each; a candidate with a clean mean at least %.2f s under the base%s" % (a.min_gain, " gets a second session" if a.confirm else ""))
+            return 0
+        if not PY.exists():
+            print("scripts\\.venv is missing: run gtr2-setup.py first", file=sys.stderr)
+            return 1
+        RUNS.mkdir(parents=True, exist_ok=True)
+        paths = {d: driver_path(d) for d in {res[m]["driver"] for m in a.models} if d not in ("", "live")}
+        if not all(paths.values()):
+            return 1
+        return screen(a, models, res, paths, RUNS / a.log)
     plan = []
     for i in range(a.pairs):
         k = i % len(a.models)
