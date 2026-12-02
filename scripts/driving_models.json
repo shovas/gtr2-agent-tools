@@ -500,6 +500,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gu80-ug85-eh60-gm1025-mem-gate": {
+      "extends": "designed-pvs35rg-gu80-ug85-eh60-mem-gate",
+      "options": "--gm-max 1.025",
+      "note": "Speed ramp (2026-12-01): half step of the cap on the eh60 base (cap 1.05 broke the S entry speed in 1 of 2)."
+    },
+    "designed-pvs35rg-gu80-ug85-eh60-gm1025-memb-gate": {
+      "extends": "designed-pvs35rg-gu80-ug85-eh60-gm1025-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
