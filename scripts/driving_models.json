@@ -630,6 +630,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm105-bg30-ll60b12-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm105-bg30-mem-gate",
+      "options": "--gm-low-grip 0.6 --gm-low-back 12",
+      "note": "Bend-entry design step (2026-12-02): the look-back of 120 m (ll60) was 1 of 2; the entry speed feeding the bend is raised in the braking zone further back, so 240 m."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm105-bg30-ll60b12-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm105-bg30-ll60b12-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
