@@ -700,6 +700,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103-mem-gate",
+      "options": "--corner-lift-speed 39",
+      "note": "Speed ramp (2026-12-02): lift above 39 m/s on the clean cap 1.03 base (lift 40 broke in the out lap at x -890, lift 38 is the base)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
