@@ -790,6 +790,11 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39p109o38-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39p109-mem-gate",
+      "options": "--outlap-lift-speed 38",
+      "note": "Reliability step (2026-12-02): the push held at 1.09 gave a clean session at 1:58.24 (0.4 s faster than us105) and a failure in the out lap at x -890, z 171; the out lap keeps the lift at 38."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",

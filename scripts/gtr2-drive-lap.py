@@ -356,6 +356,7 @@ def main():
     ap.add_argument("--gm-limit", type=float, default=0.0, help="--grip-map: factor loss on the six 20 m bins before a track-limit event (all four tyres beyond the white line)")
     ap.add_argument("--gm-slide", type=float, default=0.50, help="--grip-map: grip fraction of an outer tyre under which it counts as sliding")
     ap.add_argument("--gm-line", type=float, default=1.5, help="--grip-map: metres off the line beyond which a bin counts as run wide")
+    ap.add_argument("--outlap-lift-speed", type=float, default=0.0, help="live mode: the corner lift speed (--corner-lift-speed) during the out lap only (0 = the same as the timed laps): a higher lift speed for the timed laps broke in the out lap at the bend x -890, z 170 and in the first bend after the pit exit, where the maps are not learned yet")
     ap.add_argument("--outlap-scale", type=float, default=0.97, help="live mode: the out lap (before the first lap change) is driven at this share of the planned corner and braking speeds: it is not a valid lap (cold tyres), it only teaches the maps")
     ap.add_argument("--mem-decay", type=float, default=0.0, help="--grip-map memory: at the start of a session every carried grip factor below 1.0 gains this much (up to 1.0), so penalties of earlier sessions fade unless the car slides there again; a lap 1 that crawled on a penalised bin never healed it (0 = off)")
     ap.add_argument("--fresh-memory", action="store_true", help="live mode: ignore the remembered maps at the start but save what this session learned over them (a campaign's first session)")
@@ -1668,7 +1669,7 @@ def main():
                 lim_ = gearcar["limit"] if gearcar else 7500.0
                 shared["duty"] = max(0.15, min(1.0, 0.5 + 3.0 * (args.trap_rpm - tel["rpm"] / lim_)))      # steady engine speed, not a flat throttle: the wheels dig in when the throttle is high and stall when it is low (a floor at rear grip 0.8 was tried on 28 Nov and removed: in 1st below 15 m/s the revs stay under 54 percent with traction, so the rule never lifted there)
                 shared["brake"] = 0.0
-            if args.corner_lift and chain is track.main and speed > args.corner_lift_speed and shared["brake"] < 0.05 and tel.get("wheels"):
+            if args.corner_lift and chain is track.main and speed > (args.outlap_lift_speed if args.outlap_lift_speed > 0.0 and last_lap == start_lap else args.corner_lift_speed) and shared["brake"] < 0.05 and tel.get("wheels"):
                 g_now = min(w_["grip"] for w_ in tel["wheels"][:2])      # front tyres
                 if lift_st["g"] is not None and now > lift_st["t"]:      # smoothed fall of front grip per second: the cue comes before the grip has collapsed
                     lift_st["rate"] = 0.7 * lift_st["rate"] + 0.3 * (lift_st["g"] - g_now) / (now - lift_st["t"])
