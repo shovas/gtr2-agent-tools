@@ -710,6 +710,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39ll-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39-mem-gate",
+      "options": "--gm-low-grip 0.6 --gm-low-back 12",
+      "note": "Reliability step (2026-12-02): the look-back that undoes the grip raises of the 12 bins before a loaded bin with low front grip, on the lift 39 base that broke at the S in 1 of 2."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39ll-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39ll-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
