@@ -720,6 +720,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39ua-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39-mem-gate",
+      "options": "--gm-up-ahead 8 0.5",
+      "note": "Driver fix (2026-12-02): no grip raise in a bin while a bin within 160 m ahead was passed with outer-front grip below 0.5 earlier in the session, so the entry to the S before the hairpin stops gaining speed lap by lap."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39ua-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-g103l39ua-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
