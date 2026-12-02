@@ -550,6 +550,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs40rg-gu80-ug85-eh60-gm1025-bg30-ovl-mem-gate": {
+      "extends": "designed-pvs40rg-gu80-ug85-eh60-gm1025-bg30-mem-gate",
+      "options": "--overload-cap 0.03 --overload-grip 0.7",
+      "note": "Reliability step (2026-12-01): lift 40 breaks at the bend x -820 to -886 where the plan is 4 m/s above the local corner limit and the fronts fall to 0.55 then 0.00; the overload cap limits the target to 1.03 times the local limit when the fronts are below 0.7."
+    },
+    "designed-pvs40rg-gu80-ug85-eh60-gm1025-bg30-ovl-memb-gate": {
+      "extends": "designed-pvs40rg-gu80-ug85-eh60-gm1025-bg30-ovl-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
