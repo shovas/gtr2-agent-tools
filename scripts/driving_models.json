@@ -670,6 +670,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-md05-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-mem-gate",
+      "options": "--mem-decay 0.05",
+      "note": "Speed ramp (2026-12-02): carried penalties fade by 0.05 per session (0.15 lost the S, 0 of 2, but gave a best lap of 1:57.8)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-md05-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-md05-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
