@@ -173,6 +173,8 @@ def main():
     ap.add_argument("--gm-back-live", action="store_true", help="--grip-map: a slide cuts the bins back to where the car was last no faster than at the slide (from its own speed at each bin entry, at most 10 bins), not only the two before it: the speed must be shed over the braking distance, not 40 m")
     ap.add_argument("--gm-undo-raise", action="store_true", help="--grip-map: a slide cuts a bin from the value it had before this pass raised it (+--gm-up), so the raise and the cut do not net to a gain: the entry bins rose +0.10 per clean pass and the slide cut only 6 percent, so the approach speed crept up every lap")
     ap.add_argument("--gm-up-grip", type=float, default=0.0, help="--grip-map: a bin is raised only if the outer front tyre kept at least this mean grip fraction over the bin (0 = off): a bin passed with the front tyre near its limit has no margin to raise, even if it did not slide (below the --gm-slide cut-off); the entry bins at x -550 climbed to 1.2-1.4 on clean laps and the car then ran wide in lap 5")
+    ap.add_argument("--gm-low-grip", type=float, default=0.0, help="--grip-map: a loaded 20 m bin whose outer front tyre kept less than this mean grip fraction takes back this pass's raises of the --gm-low-back bins before it (the entry that fed it speed); 0 = off")
+    ap.add_argument("--gm-low-back", type=int, default=6, help="--gm-low-grip: how many bins before the loaded one are taken back (20 m each)")
     ap.add_argument("--st-preview-slow", type=float, default=None, help="--follower designed: the feed-forward preview (seconds of travel) at low speed, blended up to --st-preview between --st-slow-v0 and --st-slow-v1 m/s (off = --st-preview at every speed); 0.2 everywhere failed the 38 m/s corner at x -880 on the out lap")
     ap.add_argument("--st-slow-v0", type=float, default=20.0)
     ap.add_argument("--st-slow-v1", type=float, default=30.0)
@@ -1752,6 +1754,11 @@ def main():
                         gms["up"] += 1
                     elif not gms["slid"] and not gms["wide"] and gm.get(gms["bin"], 1.0) < 1.0:      # a clean pass heals an earlier penalty even where the grip was not used fully
                         gm[gms["bin"]] = min(1.0, gm[gms["bin"]] + args.gm_heal)
+                    if args.gm_low_grip > 0.0 and gms.get("gc", 0) > 0 and gms.get("gs", 0.0) / gms["gc"] < args.gm_low_grip and gms["use"] >= args.gm_use:      # --gm-low-grip: this bin loaded the front tyres to the limit: the raises of the bins just before it (the entry that fed it speed) are taken back
+                        for bb_ in range(gms["bin"] - args.gm_low_back, gms["bin"]):
+                            pre_ = gms.get("pre", {}).get(bb_)
+                            if pre_ is not None and pre_[0] == tel["lap"]:
+                                gm[bb_] = min(gm.get(bb_, 1.0), pre_[1])
                     gms.update(use=0.0, slid=False, wide=False, gs=0.0, gc=0)
                 gms["bin"] = b_now
                 gms["use"] = max(gms["use"], abs(tel["accel"][0]) / max(cap_g, 1.0))

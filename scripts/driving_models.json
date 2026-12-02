@@ -620,6 +620,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm105-bg30-ll60-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm105-bg30-mem-gate",
+      "options": "--gm-low-grip 0.6 --gm-low-back 6",
+      "note": "Bend-entry design step (2026-12-02): at the cap 1.05 the right-hander before the 2570 m hairpin is entered at 45 m/s with the fronts at 0.4; a loaded bin whose outer front grip stays under 0.6 takes back the pass raises of the six bins (120 m) before it."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm105-bg30-ll60-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm105-bg30-ll60-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
