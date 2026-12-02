@@ -660,6 +660,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-md15-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-mem-gate",
+      "options": "--mem-decay 0.15",
+      "note": "Repair on load (2026-12-02): penalties in the carried map fade by 0.15 at each session start; lap 1 had lost 5 s crawling on hairpin-approach bins stuck at the floor."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-md15-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-md15-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",

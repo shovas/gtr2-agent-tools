@@ -355,6 +355,7 @@ def main():
     ap.add_argument("--gm-slide", type=float, default=0.50, help="--grip-map: grip fraction of an outer tyre under which it counts as sliding")
     ap.add_argument("--gm-line", type=float, default=1.5, help="--grip-map: metres off the line beyond which a bin counts as run wide")
     ap.add_argument("--outlap-scale", type=float, default=0.97, help="live mode: the out lap (before the first lap change) is driven at this share of the planned corner and braking speeds: it is not a valid lap (cold tyres), it only teaches the maps")
+    ap.add_argument("--mem-decay", type=float, default=0.0, help="--grip-map memory: at the start of a session every carried grip factor below 1.0 gains this much (up to 1.0), so penalties of earlier sessions fade unless the car slides there again; a lap 1 that crawled on a penalised bin never healed it (0 = off)")
     ap.add_argument("--fresh-memory", action="store_true", help="live mode: ignore the remembered maps at the start but save what this session learned over them (a campaign's first session)")
     ap.add_argument("--sig-log", action="store_true", help="E1 (instrument only, no control change): log 10 times a second the sideslip angle (velocity direction against heading), yaw rate, front and rear grip fractions, speed and lap distance to runs/signals_<time>.csv, with the track-limit and impact events, to check whether those cues lead a slide")
     ap.add_argument("--slip-ease", type=float, default=1.0, help="E-next from E1: while the rear grip fraction is under 0.5 with the yaw rate over 15 deg/s at speed (the cue that led 11 of 13 track-limit events by 1 to 2 s), scale the throttle by this (e.g. 0.8) and hold it for --slip-ease-hold seconds; 1.0 = off")
@@ -909,6 +910,8 @@ def main():
             try:
                 mem = json.loads(mem_file.read_text())
                 gm.update({int(k_): float(v_) for k_, v_ in mem.get("gm", {}).items()})
+                if args.mem_decay > 0.0:      # --mem-decay: penalties of earlier sessions fade at the start of each session (a slide writes a penalty, a crawl on it never heals it)
+                    gm.update({k_: min(1.0, v_ + args.mem_decay) for k_, v_ in gm.items() if v_ < 1.0})
                 padec.update({int(k_): float(v_) for k_, v_ in mem.get("padec", {}).items()})
                 if args.session_laps > 0 and mem.get("meta"):      # a later session (fresh tyres) starts from the push that worked, with a small step
                     meta["push"] = meta["best_push"] = min(args.meta_max, max(args.meta_min, float(mem["meta"].get("push", args.meta_start))))
