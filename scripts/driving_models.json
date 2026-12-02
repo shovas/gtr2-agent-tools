@@ -810,6 +810,26 @@
       "options": "--ellipse-hold 100",
       "note": "Speed ramp (2026-12-02): ellipse hold 100 on the clean p109o38 base."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38bg35-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39p109o38-mem-gate",
+      "options": "--brake-gain 0.35",
+      "note": "Speed ramp (2026-12-02): brake gain 0.35 on the p109o38 base (no gain on the earlier base)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39p109o38-mem-gate",
+      "options": "--brake-share-ratio 1.8 2.4 0.8",
+      "note": "Speed ramp (2026-12-02): less early braking (share 0.8 at large speed to shed) on the p109o38 base."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38ug80-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39p109o38-mem-gate",
+      "options": "--gm-up-grip 0.8",
+      "note": "Speed ramp (2026-12-02): the grip raise gate at 0.8 on the p109o38 base."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38sp10-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39p109o38-mem-gate",
+      "options": "--st-preview-slow 0.10",
+      "note": "Speed ramp (2026-12-02): steering preview at slow speed 0.10 (0.15 is the base) on the p109o38 base."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
