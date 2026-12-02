@@ -600,6 +600,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh120-gm105-bg30-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm105-bg30-mem-gate",
+      "options": "--ellipse-hold 120",
+      "note": "Reliability step (2026-12-01): cap 1.05 with the ellipse hold 90 was 1 of 2 (60 was 0 of 2); 120 m."
+    },
+    "designed-pvs38rg-gu80-ug85-eh120-gm105-bg30-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh120-gm105-bg30-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
