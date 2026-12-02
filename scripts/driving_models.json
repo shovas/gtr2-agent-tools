@@ -510,6 +510,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gu80-ug85-eh60-gm1025-bg30-mem-gate": {
+      "extends": "designed-pvs35rg-gu80-ug85-eh60-gm1025-mem-gate",
+      "options": "--brake-gain 0.30",
+      "note": "Speed ramp (2026-12-01): brake gain 0.30 on the cap 1.025 eh60 base (it failed in lap 1 at the S on the old base)."
+    },
+    "designed-pvs35rg-gu80-ug85-eh60-gm1025-bg30-memb-gate": {
+      "extends": "designed-pvs35rg-gu80-ug85-eh60-gm1025-bg30-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
