@@ -770,6 +770,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39m10-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39-mem-gate",
+      "options": "--outlap-scale 0.97 --meta-max 1.0",
+      "note": "Reliability step (2026-12-02): the session push (meta) is capped at 1.0. The trace of the lift 39 failure shows the planned speed at the S swinging 36 to 42 m/s between laps even with the slow recovery; the push gallops up after clean laps and backs off after a slow one, which is such a swing. Out lap back at 0.97."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39m10-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39m10-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
