@@ -560,6 +560,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs40rg-gu80-ug85-eh60-gm1025-bg30-os94-mem-gate": {
+      "extends": "designed-pvs40rg-gu80-ug85-eh60-gm1025-bg30-mem-gate",
+      "options": "--outlap-scale 0.94",
+      "note": "Reliability step (2026-12-01): lift 40 breaks in the out lap at the bend x -820 to -886; the out lap speed does not carry into the timed laps (outlap-scale 1.0 gave no gain), so slow only the out lap."
+    },
+    "designed-pvs40rg-gu80-ug85-eh60-gm1025-bg30-os94-memb-gate": {
+      "extends": "designed-pvs40rg-gu80-ug85-eh60-gm1025-bg30-os94-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
