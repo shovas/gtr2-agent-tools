@@ -780,6 +780,16 @@
       "options": "",
       "note": "Alias for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39p109-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39-mem-gate",
+      "options": "--outlap-scale 0.97 --meta-start 1.09 --meta-step 0 --meta-step-max 0 --meta-max 1.1",
+      "note": "Reliability step (2026-12-02): the session push held at 1.09 (no gallop). Capped at 1.0 it was clean but 3.5 s slower, so the push is the pace; the swing is its gallop."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39p109-memb-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39p109-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
