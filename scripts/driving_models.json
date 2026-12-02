@@ -490,6 +490,16 @@
       "options": "",
       "note": "Alias of designed-pvs40rg-gu80-ug85-eh60-mem-gate for gtr2-paired.py (two or more models)."
     },
+    "designed-pvs35rg-gu80-ug85-eh60-gm105-mem-gate": {
+      "extends": "designed-pvs35rg-gu80-ug85-eh60-mem-gate",
+      "options": "--gm-max 1.05",
+      "note": "Speed ramp (2026-12-01): grip cap 1.05 on the eh60 base, which fixed the S where the cap failed before."
+    },
+    "designed-pvs35rg-gu80-ug85-eh60-gm105-memb-gate": {
+      "extends": "designed-pvs35rg-gu80-ug85-eh60-gm105-mem-gate",
+      "options": "",
+      "note": "Alias for gtr2-paired.py (two or more models)."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
