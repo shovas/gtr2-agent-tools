@@ -795,6 +795,21 @@
       "options": "--outlap-lift-speed 38",
       "note": "Reliability step (2026-12-02): the push held at 1.09 gave a clean session at 1:58.24 (0.4 s faster than us105) and a failure in the out lap at x -890, z 171; the out lap keeps the lift at 38."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38l40-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39p109o38-mem-gate",
+      "options": "--corner-lift-speed 40",
+      "note": "Speed ramp (2026-12-02): lift above 40 on the clean p109o38 base (the push is held, the out lap lifts at 38)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38k111-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39p109o38-mem-gate",
+      "options": "--meta-start 1.11 --meta-max 1.12",
+      "note": "Speed ramp (2026-12-02): the held push raised from 1.09 to 1.11 on the clean p109o38 base."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38e100-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-us105l39p109o38-mem-gate",
+      "options": "--ellipse-hold 100",
+      "note": "Speed ramp (2026-12-02): ellipse hold 100 on the clean p109o38 base."
+    },
     "designed-pvs35rg-mem-gate": {
       "extends": "designed-pvs25rg-mem-gate",
       "options": "--corner-lift-speed 35",
