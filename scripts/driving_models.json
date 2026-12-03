@@ -980,6 +980,16 @@
       "options": "--st-zeta 0.9",
       "note": "Speed ramp (2026-12-03): steering damping 0.9 (default 0.8) on the sp21 base."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21z09lb-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
+      "options": "--st-zeta 0.9 --gm-low-grip 0.6 --gm-low-back 12",
+      "note": "Reliability step (2026-12-03): damping 0.9 with the low-grip back-off, aimed at the S failure of z09."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21wz-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
+      "options": "--st-wn 1.4 --st-zeta 0.9",
+      "note": "Speed ramp (2026-12-03): both steering loop near-misses together."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
