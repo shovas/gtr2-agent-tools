@@ -940,6 +940,16 @@
       "options": "--gm-down 0.04",
       "note": "Speed ramp (2026-12-03): grip map back-off 0.04 instead of 0.06 on the os90 base."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04gd02-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04-mem-gate",
+      "options": "--gm-down 0.02",
+      "note": "Speed ramp (2026-12-03): grip map back-off 0.02 on the gd04 base."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04-mem-gate",
+      "options": "--st-preview-slow 0.18",
+      "note": "Speed ramp (2026-12-03): steering preview 0.18 on the gd04 base."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
