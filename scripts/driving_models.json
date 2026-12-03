@@ -1070,6 +1070,16 @@
       "options": "--gm-min 0.45",
       "note": "Speed ramp (2026-12-03): grip map floor 0.45 on sv2."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2hz85-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--brake-plan-zones 2850 3080 --brake-plan-zone-share 0.85",
+      "note": "Speed ramp (2026-12-03): brake earlier into the 3000 m hairpin (lap 2850 to 3080 m), share 0.85: the car enters at 31 to 34 m/s with the front sliding and crawls through at 14.5 m/s (AI 26)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2hz70-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--brake-plan-zones 2850 3080 --brake-plan-zone-share 0.7",
+      "note": "Speed ramp (2026-12-03): as hz85 with share 0.7."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
