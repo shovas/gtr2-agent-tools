@@ -1080,6 +1080,16 @@
       "options": "--brake-plan-zones 2850 3080 --brake-plan-zone-share 0.7",
       "note": "Speed ramp (2026-12-03): as hz85 with share 0.7."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2lo12-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--line-opt --line-opt-zones 3030 3220 --line-opt-margin 1.2",
+      "note": "Speed ramp (2026-12-03): the time-optimal racing line only through the 3000 m chicane (lap 3030 to 3220 m): our line has a 19 m radius there, planned minimum 16 m/s against the AI 26.8."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2lo20-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--line-opt --line-opt-zones 3030 3220 --line-opt-margin 2.0",
+      "note": "Speed ramp (2026-12-03): as lo12 with 2.0 m to the white lines (kerbs and bollards inside the chicane)."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
