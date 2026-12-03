@@ -281,6 +281,7 @@ def main():
     ap.add_argument("--st-damp", type=float, default=90.0, help="--follower stanley: yaw-rate error damping, degrees per second per unit of steering")
     ap.add_argument("--wheelbase", type=float, default=2.7, help="wheelbase in metres, for --follower stanley")
     ap.add_argument("--line-smooth", type=int, default=0, help="passes of racing-line smoothing (0 = follow the AIW line as it is); a smoother line has lower curvature, so the speed planner allows more speed")
+    ap.add_argument("--line-smooth-zones", type=float, nargs="+", default=[], help="with --line-smooth: smooth the line only inside these lap-distance ranges FROM TO [FROM TO ...] in metres (the file line elsewhere); the AI takes the 3000 m chicane at a radius of about 60 m where the file line has 24 m")
     ap.add_argument("--line-pin", type=float, default=0.0, help="with --line-smooth: keep the AIW line where the corner radius is under this many metres (tight chicanes have kerbs and bollards inside; 0 = smooth everywhere)")
     ap.add_argument("--line-margin", type=float, default=1.8, help="metres to stay inside the road edges when --line-smooth moves the line")
     ap.add_argument("--shift-rpms", type=float, nargs="+", default=None, metavar="RPM", help="upshift rpm for each gear (1>2, 2>3, ...), e.g. from gtr2-shift-points.py; overrides --shift-rpm")
@@ -550,7 +551,7 @@ def main():
         racingline.apply(track, offs_)
         print("the game's dry line applied: offsets %.1f to %.1f m (mean abs %.1f)" % (offs_.min(), offs_.max(), abs(offs_).mean()), flush=True)
     if args.line_smooth > 0 and not args.dry_line:
-        print("racing line smoothed (%d passes, margin %.1f m): largest move %.1f m" % (args.line_smooth, args.line_margin, track.smooth_line(track.main, args.line_smooth, args.line_margin, pin_radius=args.line_pin)), flush=True)
+        print("racing line smoothed (%d passes, margin %.1f m): largest move %.1f m" % (args.line_smooth, args.line_margin, track.smooth_line(track.main, args.line_smooth, args.line_margin, pin_radius=args.line_pin, zones=list(zip(args.line_smooth_zones[0::2], args.line_smooth_zones[1::2])) or None)), flush=True)
     tm = telemetry.Telemetry()
     first = tm.read()
     STAGE("telemetry_first_read")

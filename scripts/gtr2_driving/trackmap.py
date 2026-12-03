@@ -156,7 +156,7 @@ class Track:
             total += seg
             j = nj
 
-    def smooth_line(self, chain=None, iters=200, margin=1.8, alpha=0.5, pin_radius=0.0, pin_pad=6):
+    def smooth_line(self, chain=None, iters=200, margin=1.8, alpha=0.5, pin_radius=0.0, pin_pad=6, zones=None):
         """Replace the racing line by a smoother, shorter one that stays `margin` metres inside the road edges.
 
         Each pass moves every waypoint towards the midpoint of its two neighbours (which straightens bends and cuts corners)
@@ -166,7 +166,10 @@ class Track:
 
         pin_radius > 0 keeps the AIW line where the corner radius (over 12 m of line) is under that many metres, plus
         pin_pad waypoints either side: a tight chicane has kerbs, bollards and tyre stacks inside it that a straightened line
-        would drive over, so there the AI's own line is kept."""
+        would drive over, so there the AI's own line is kept.
+
+        zones, a list of (from, to) lap distances in metres, limits the smoothing to those ranges: every waypoint outside them keeps the
+        file line (the line eases into the smoothed one over the neighbouring waypoints, as in any pinned stretch)."""
         chain = self.main if chain is None else chain
         n = len(chain)
         pinned = [False] * n
@@ -181,6 +184,10 @@ class Track:
                 if ang > 1e-4 and tot / ang < pin_radius:
                     for d in range(-pin_pad, pin_pad + 1):
                         pinned[(i + d) % n] = True
+        if zones:
+            for i, w in enumerate(chain):
+                if not any(a_ <= w.dist <= b_ for a_, b_ in zones):
+                    pinned[i] = True
         for w in chain:
             if not hasattr(w, "rhx"):
                 w.rhx, w.rhz = w.hx, w.hz      # the file line's own heading, kept for the planner's corner-speed cap (speed_limit_live rawcap)
