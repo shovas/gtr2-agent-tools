@@ -950,6 +950,16 @@
       "options": "--st-preview-slow 0.18",
       "note": "Speed ramp (2026-12-03): steering preview 0.18 on the gd04 base."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18-mem-gate",
+      "options": "--st-preview-slow 0.21",
+      "note": "Speed ramp (2026-12-03): steering preview 0.21 on the sp18 base."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp24-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18-mem-gate",
+      "options": "--st-preview-slow 0.24",
+      "note": "Speed ramp (2026-12-03): steering preview 0.24 on the sp18 base."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
