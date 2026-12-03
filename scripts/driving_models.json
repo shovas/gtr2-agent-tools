@@ -850,6 +850,16 @@
       "options": "--gm-max 1.025",
       "note": "Speed ramp (2026-12-02): grip cap 1.025 on r9, the lower step of the same test."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025r11o94-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025-mem-gate",
+      "options": "--brake-share-ratio 2.2 2.4 1.0 --outlap-scale 0.94",
+      "note": "Speed ramp (2026-12-02): ratio 2.2 share 1.0 with out lap scale 0.94 on the g1025 base."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025k111o94-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025-mem-gate",
+      "options": "--meta-start 1.11 --meta-max 1.12 --outlap-scale 0.94",
+      "note": "Speed ramp (2026-12-02): push 1.11 with out lap scale 0.94 on the g1025 base."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
