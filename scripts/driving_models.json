@@ -970,6 +970,16 @@
       "options": "--st-preview-slow 0.27 --outlap-st-preview-slow 0.21",
       "note": "Speed ramp (2026-12-03): steering preview 0.27 for the timed laps, the out lap keeps 0.21."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21wn14-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
+      "options": "--st-wn 1.4",
+      "note": "Speed ramp (2026-12-03): steering natural frequency 1.4 rad/s (default 1.2) on the sp21 base."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21z09-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
+      "options": "--st-zeta 0.9",
+      "note": "Speed ramp (2026-12-03): steering damping 0.9 (default 0.8) on the sp21 base."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
