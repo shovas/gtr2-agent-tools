@@ -1020,6 +1020,16 @@
       "options": "--brake-plan-zones 450 700 --brake-plan-zone-share 0.7",
       "note": "Speed ramp (2026-12-03): as bz85 with share 0.7."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21gd06-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
+      "options": "--gm-down 0.06",
+      "note": "Reliability step (2026-12-03): grip map back-off 0.06 (base 0.04), lowers the plan faster after a front grip loss at the x -888 bend."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21gd08-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
+      "options": "--gm-down 0.08",
+      "note": "Reliability step (2026-12-03): grip map back-off 0.08."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
