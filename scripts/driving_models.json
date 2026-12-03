@@ -1040,6 +1040,16 @@
       "options": "--gm-min 0.45",
       "note": "Speed ramp (2026-12-03): grip map floor 0.45."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21l193-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
+      "options": "--lap1-slip-scale 0.93",
+      "note": "Reliability step (2026-12-03): the first flying lap slows the plan by 7 percent after each front grip loss (floor 0.85), as the out lap does; the base fails at x -888 in that lap."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21l190-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
+      "options": "--lap1-slip-scale 0.9",
+      "note": "Reliability step (2026-12-03): as l193 with 10 percent."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",

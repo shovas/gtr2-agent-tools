@@ -359,6 +359,7 @@ def main():
     ap.add_argument("--outlap-lift-speed", type=float, default=0.0, help="live mode: the corner lift speed (--corner-lift-speed) during the out lap only (0 = the same as the timed laps): a higher lift speed for the timed laps broke in the out lap at the bend x -890, z 170 and in the first bend after the pit exit, where the maps are not learned yet")
     ap.add_argument("--outlap-brake-share-ratio", type=float, nargs=3, default=None, metavar=("R0","R1","SMIN"), help="live mode: --brake-share-ratio for the out lap only (cold tyres and brakes: a special case, not a flying lap): the timed laps can use a later braking ratio without the out lap reaching it")
     ap.add_argument("--outlap-corner-lift-rate", type=float, default=0.0, help="live mode: --corner-lift-rate for the out lap only (0 = the same as the timed laps): cold tyres and brakes make the out lap a special case")
+    ap.add_argument("--lap1-slip-scale", type=float, default=0.0, help="live mode: the first flying lap (cold tyres still): each time a front tyre's grip falls below 0.5 (at most every 2 s) the plan speed on that lap falls to this fraction of itself, down to 0.85; 0 = off (the out lap has its own --outlap-slip-scale)")
     ap.add_argument("--outlap-slip-scale", type=float, default=0.0, help="live mode: out lap only (cold tyres and brakes make it a special case): every time a tyre's measured grip falls below 0.5 (at most once in 2 s) the out lap's planned corner speeds are multiplied by this factor for the rest of the lap (0 = off): the out lap slows down after it has shown it has less grip than planned, then the timed laps run on the maps it taught")
     ap.add_argument("--outlap-st-preview-slow", type=float, default=-1.0, help="--follower designed: --st-preview-slow for the out lap only (negative = the same as the timed laps): cold tyres make the out lap a special case, so a steering preview that suits the timed laps need not reach it")
     ap.add_argument("--outlap-scale", type=float, default=0.97, help="live mode: the out lap (before the first lap change) is driven at this share of the planned corner and braking speeds: it is not a valid lap (cold tyres), it only teaches the maps")
@@ -606,6 +607,7 @@ def main():
     box_target, merging = None, False
     lift_st = {"until": 0.0, "g": None, "t": 0.0, "rate": 0.0}
     outpen = {"f": 1.0, "t": -99.0}      # --outlap-slip-scale: the out lap's running speed factor after grip losses
+    lap1pen = {"f": 1.0, "t": -99.0, "lap": -1}      # --lap1-slip-scale: the first flying lap's running speed factor after front grip losses
     offs = {"d": 0.4, "t": 0.0, "c": 0.0}      # --offroad-slip: the throttle the spin governor holds      # --corner-lift: the time the throttle ceiling lasts to
     if chain0 is track.pit and d0 > 5 and not args.no_box_path and args.input == "analog":   # keyboard steering cannot make the turn in the room (radius about 11 m against 7.7 m): see CLAUDE.md
         cands = []
@@ -1480,6 +1482,12 @@ def main():
                     print("t=%5.1f out lap slip: front grip below 0.5 at x %.0f z %.0f, the out lap plan is now x %.2f" % (now - t0, tel["pos"][0], tel["pos"][2], args.outlap_scale * outpen["f"]), flush=True)
                 corner_v *= args.outlap_scale * outpen["f"]
             elif args.session_laps > 0 and chain is track.main:
+                if args.lap1_slip_scale > 0.0 and last_lap == start_lap + 1:
+                    if tel.get("wheels") and min(w_["grip"] for w_ in tel["wheels"][:2]) < 0.5 and now - lap1pen["t"] > 2.0 and lap1pen["f"] > 0.85:
+                        lap1pen["f"] = max(0.85, lap1pen["f"] * args.lap1_slip_scale)
+                        lap1pen["t"] = now
+                        print("t=%5.1f lap 1 slip: front grip below 0.5 at x %.0f z %.0f, the lap 1 plan is now x %.2f" % (now - t0, tel["pos"][0], tel["pos"][2], lap1pen["f"]), flush=True)
+                    corner_v *= lap1pen["f"]
                 corner_v *= meta["push"]
             in_lane = chain is track.pit and (lane_end_k is None or k <= lane_end_k)
             if chain is track.pit and not in_lane and not lane_end_said:
