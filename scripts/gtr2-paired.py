@@ -145,6 +145,13 @@ def run_session(arm: str, options: str, laps: int, timeout_s: int, n: int = 0, d
                         "--timeout", str(timeout_s), "--drive-args=" + drive], cwd=str(ROOT), check=False,
                        stdout=out, stderr=subprocess.STDOUT, env=({**os.environ, "GTR2_DRIVER_SCRIPT": driver} if driver else None))
     rec.update(seconds=round(time.time() - t0), check_output=out_path.name)
+    drive_log = RUNS / "lap_drive.log"      # the next session overwrites it: keep this session's copy so a failure keeps its trace and place
+    if drive_log.exists():
+        try:
+            (RUNS / ("paired_%s.drive.log" % sid)).write_bytes(drive_log.read_bytes())
+            rec["drive_log"] = "paired_%s.drive.log" % sid
+        except OSError:
+            pass
     text = out_path.read_text(encoding="utf-8", errors="replace")
     refusal = next((ln for ln in text.splitlines() if any(r in ln for r in REFUSALS)), None)
     new = sorted(set(RUNS.glob("signals_*.csv")) - before, key=lambda p: p.stat().st_mtime)
