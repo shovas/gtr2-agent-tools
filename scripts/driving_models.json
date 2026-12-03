@@ -860,6 +860,21 @@
       "options": "--meta-start 1.11 --meta-max 1.12 --outlap-scale 0.94",
       "note": "Speed ramp (2026-12-02): push 1.11 with out lap scale 0.94 on the g1025 base."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025eh45-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025-mem-gate",
+      "options": "--ellipse-hold 45",
+      "note": "Speed ramp (2026-12-02): ellipse hold 45 on the g1025 base."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025ha10-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025-mem-gate",
+      "options": "--st-head-ahead 10",
+      "note": "Speed ramp (2026-12-02): head-ahead 10 on the g1025 base."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025th10-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025-mem-gate",
+      "options": "--throttle-hold 10",
+      "note": "Speed ramp (2026-12-02): throttle hold 10 on the g1025 base."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
