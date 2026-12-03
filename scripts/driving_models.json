@@ -840,6 +840,16 @@
       "options": "--outlap-scale 0.94",
       "note": "Speed ramp (2026-12-02): push 1.11 with the out lap scale back at 0.94 (the k111 out lap broke at x -890, z 165)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1037-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate",
+      "options": "--gm-max 1.0375",
+      "note": "Speed ramp (2026-12-02): grip cap back to 1.0375 on r9: the r9 failure at lap 8 came with the plan speed rising in laps 6 to 8 at the S (54.9 to 58.0 m/s at x -537)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate",
+      "options": "--gm-max 1.025",
+      "note": "Speed ramp (2026-12-02): grip cap 1.025 on r9, the lower step of the same test."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
