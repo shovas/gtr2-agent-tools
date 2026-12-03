@@ -1010,6 +1010,16 @@
       "options": "--lookahead 5 1.3",
       "note": "Speed ramp (2026-12-03): steering look-ahead 5 m + 1.3 s of speed (default 1.2) on sp21."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21bz85-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
+      "options": "--brake-plan-zones 450 700 --brake-plan-zone-share 0.85",
+      "note": "Speed ramp (2026-12-03): brake earlier into the bend at x -890 (lap 450 to 700 m), share 0.85. In slow laps the front grip drops to 0 there at the highest plan speed; fast laps keep 0.35 at the lowest."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21bz70-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
+      "options": "--brake-plan-zones 450 700 --brake-plan-zone-share 0.7",
+      "note": "Speed ramp (2026-12-03): as bz85 with share 0.7."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
