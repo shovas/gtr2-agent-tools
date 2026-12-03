@@ -72,6 +72,23 @@ licence exposure of this repository, so:
 5. Only after a clear yes: `git push` (plain, to the branch named). Report the result. Do not tag, release or open pull requests
    unless asked.
 
+## Enforced by a git hook (not by memory)
+
+The rules above are checked by code, so neither a person nor an agent has to remember them. `.githooks/pre-push` (tracked) runs
+`scripts/pre-push-check.py`; install it once per clone with `python -I scripts\gtr2-install-hooks.py` (it sets `core.hooksPath`;
+`--status` reports whether it is active). The hook blocks the push unless all of these hold:
+
+1. No ref is deleted, no tag is pushed, and every update is a fast-forward (no force push, no rewritten history).
+2. **The user's go-ahead exists for exactly this push:** `.git/push-approval.json`, written by `python -I scripts\gtr2-push-approve.py`
+   for the current commit and branch, at most 30 minutes old, single use (the hook deletes it once the checks pass). **Only the
+   user runs `gtr2-push-approve.py`; an agent never does, and never uses `git push --no-verify`.** A "yes" in conversation is what
+   the user acts on by running it; the agent shows the push (step 4 of the procedure), then waits.
+3. The offline tests pass, the scanner finds no BLOCK and `changelog.py --check` needs no tag (steps 1 to 3 of the procedure).
+
+Logic and tests: `scripts/pre-push-check.py`, `scripts/test_pre_push_check.py`. Limits: a hook is local to a clone, and `--no-verify`
+skips it; it is a guard against forgetting, not against a person who means to bypass it. Server-side protection (a protected
+branch) would need a GitHub setting, which needs the user's separate yes.
+
 ## If something sensitive was pushed
 
 Stop. Tell the user what and where. Do not try to fix it on your own: removing it from the latest commit does not remove it from
