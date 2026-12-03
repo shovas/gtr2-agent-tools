@@ -357,6 +357,7 @@ def main():
     ap.add_argument("--gm-slide", type=float, default=0.50, help="--grip-map: grip fraction of an outer tyre under which it counts as sliding")
     ap.add_argument("--gm-line", type=float, default=1.5, help="--grip-map: metres off the line beyond which a bin counts as run wide")
     ap.add_argument("--outlap-lift-speed", type=float, default=0.0, help="live mode: the corner lift speed (--corner-lift-speed) during the out lap only (0 = the same as the timed laps): a higher lift speed for the timed laps broke in the out lap at the bend x -890, z 170 and in the first bend after the pit exit, where the maps are not learned yet")
+    ap.add_argument("--outlap-brake-share-ratio", type=float, nargs=3, default=None, metavar=("R0","R1","SMIN"), help="live mode: --brake-share-ratio for the out lap only (cold tyres and brakes: a special case, not a flying lap): the timed laps can use a later braking ratio without the out lap reaching it")
     ap.add_argument("--outlap-scale", type=float, default=0.97, help="live mode: the out lap (before the first lap change) is driven at this share of the planned corner and braking speeds: it is not a valid lap (cold tyres), it only teaches the maps")
     ap.add_argument("--mem-decay", type=float, default=0.0, help="--grip-map memory: at the start of a session every carried grip factor below 1.0 gains this much (up to 1.0), so penalties of earlier sessions fade unless the car slides there again; a lap 1 that crawled on a penalised bin never healed it (0 = off)")
     ap.add_argument("--fresh-memory", action="store_true", help="live mode: ignore the remembered maps at the start but save what this session learned over them (a campaign's first session)")
@@ -1455,7 +1456,7 @@ def main():
                 if args.brake_share_ratio is not None and chain is track.main:
                     prof_r = getattr(track, "last_profile", None)
                     if prof_r:
-                        r0_, r1_, smin_ = args.brake_share_ratio
+                        r0_, r1_, smin_ = args.outlap_brake_share_ratio if (args.outlap_brake_share_ratio is not None and last_lap == start_lap) else args.brake_share_ratio
                         ratio_ = speed / max(min(v_ for _, v_ in prof_r), 5.0)
                         if ratio_ > r0_:
                             decel_plan *= 1.0 - (1.0 - smin_) * min(1.0, (ratio_ - r0_) / max(r1_ - r0_, 1e-6))

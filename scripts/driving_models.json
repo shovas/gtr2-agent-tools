@@ -875,6 +875,11 @@
       "options": "--throttle-hold 10",
       "note": "Speed ramp (2026-12-02): throttle hold 10 on the g1025 base."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025r11ob-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025-mem-gate",
+      "options": "--brake-share-ratio 2.2 2.4 1.0 --outlap-brake-share-ratio 2.0 2.4 0.9",
+      "note": "Speed ramp (2026-12-02): ratio 2.2 share 1.0 for the timed laps, the out lap keeps ratio 2.0 share 0.9 (out lap special case, user 2026-12-02)."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
