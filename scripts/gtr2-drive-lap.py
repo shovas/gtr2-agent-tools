@@ -359,6 +359,7 @@ def main():
     ap.add_argument("--outlap-lift-speed", type=float, default=0.0, help="live mode: the corner lift speed (--corner-lift-speed) during the out lap only (0 = the same as the timed laps): a higher lift speed for the timed laps broke in the out lap at the bend x -890, z 170 and in the first bend after the pit exit, where the maps are not learned yet")
     ap.add_argument("--outlap-brake-share-ratio", type=float, nargs=3, default=None, metavar=("R0","R1","SMIN"), help="live mode: --brake-share-ratio for the out lap only (cold tyres and brakes: a special case, not a flying lap): the timed laps can use a later braking ratio without the out lap reaching it")
     ap.add_argument("--outlap-corner-lift-rate", type=float, default=0.0, help="live mode: --corner-lift-rate for the out lap only (0 = the same as the timed laps): cold tyres and brakes make the out lap a special case")
+    ap.add_argument("--outlap-slip-scale", type=float, default=0.0, help="live mode: out lap only (cold tyres and brakes make it a special case): every time a tyre's measured grip falls below 0.5 (at most once in 2 s) the out lap's planned corner speeds are multiplied by this factor for the rest of the lap (0 = off): the out lap slows down after it has shown it has less grip than planned, then the timed laps run on the maps it taught")
     ap.add_argument("--outlap-scale", type=float, default=0.97, help="live mode: the out lap (before the first lap change) is driven at this share of the planned corner and braking speeds: it is not a valid lap (cold tyres), it only teaches the maps")
     ap.add_argument("--mem-decay", type=float, default=0.0, help="--grip-map memory: at the start of a session every carried grip factor below 1.0 gains this much (up to 1.0), so penalties of earlier sessions fade unless the car slides there again; a lap 1 that crawled on a penalised bin never healed it (0 = off)")
     ap.add_argument("--fresh-memory", action="store_true", help="live mode: ignore the remembered maps at the start but save what this session learned over them (a campaign's first session)")
@@ -603,6 +604,7 @@ def main():
     # each box; drive straight at the nearest one that is ahead of the car, then hand over to the pit lane line.
     box_target, merging = None, False
     lift_st = {"until": 0.0, "g": None, "t": 0.0, "rate": 0.0}
+    outpen = {"f": 1.0, "t": -99.0}      # --outlap-slip-scale: the out lap's running speed factor after grip losses
     offs = {"d": 0.4, "t": 0.0, "c": 0.0}      # --offroad-slip: the throttle the spin governor holds      # --corner-lift: the time the throttle ceiling lasts to
     if chain0 is track.pit and d0 > 5 and not args.no_box_path and args.input == "analog":   # keyboard steering cannot make the turn in the room (radius about 11 m against 7.7 m): see CLAUDE.md
         cands = []
@@ -1471,7 +1473,10 @@ def main():
             else:
                 corner_v, _ = track.speed_limit(joined if (chain is track.pit and joined) else chain, k, window, args.pit_lat_accel if chain is track.pit else (lat_at if zones else ((lambda w: args.lat_accel * zone_factor(w)) if (args.slow_zone or learned or args.grip_map) else args.lat_accel)), decel_plan, tight_radius=args.tight_radius, tight_speed=args.tight_speed)
             if args.grip_map and chain is track.main and last_lap == start_lap:
-                corner_v *= args.outlap_scale
+                if args.outlap_slip_scale > 0.0 and tel.get("wheels") and min(w_["grip"] for w_ in tel["wheels"]) < 0.5 and now - outpen["t"] > 2.0:
+                    outpen["f"] *= args.outlap_slip_scale
+                    outpen["t"] = now
+                corner_v *= args.outlap_scale * outpen["f"]
             elif args.session_laps > 0 and chain is track.main:
                 corner_v *= meta["push"]
             in_lane = chain is track.pit and (lane_end_k is None or k <= lane_end_k)

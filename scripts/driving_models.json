@@ -900,6 +900,16 @@
       "options": "--corner-lift-rate 1.5 --outlap-corner-lift-rate 1.0",
       "note": "Speed ramp (2026-12-03): corner lift rate 1.5 for the timed laps, the out lap keeps 1.0 (out lap special case)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025-mem-gate",
+      "options": "--outlap-slip-scale 0.96",
+      "note": "Speed ramp (2026-12-03): out lap slows by 4 percent each time a tyre's grip falls below 0.5 (out lap special case)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025oslr15ob-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os-mem-gate",
+      "options": "--corner-lift-rate 1.5 --outlap-corner-lift-rate 1.0",
+      "note": "Speed ramp (2026-12-03): corner lift rate 1.5 for the timed laps, the out lap keeps 1.0, on the out lap slip scale base."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
