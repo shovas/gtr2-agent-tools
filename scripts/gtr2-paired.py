@@ -252,7 +252,7 @@ def main() -> int:
     ap.add_argument("--list", action="store_true", help="list the models and exit")
     ap.add_argument("--pairs", type=int, default=4, help="number of rounds; each round runs every model once (default 4)")
     ap.add_argument("--laps", type=int, default=10, help="timed (flying) laps per session (default 10, the acceptance gate: one session of 10 flying laps, all clean)")
-    ap.add_argument("--timeout", type=int, default=1300, help="seconds allowed per session (default 1300)")
+    ap.add_argument("--timeout", type=int, default=1600, help="seconds allowed per session (default 1600: the out lap about 165 s plus 10 flying laps of about 120 s)")
     ap.add_argument("--dry-run", action="store_true", help="print the planned sessions and do nothing else")
     ap.add_argument("--log", default="paired.jsonl", help="records file in gtr2_ui/runs (default paired.jsonl; smoke tests use their own file so they never mix into the comparison)")
     ap.add_argument("--layout", default="Imola4Imol", help="layout for the lap check, venue plus stem (default Imola4Imol; e.g. Donington4Donington)")
