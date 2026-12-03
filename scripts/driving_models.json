@@ -1090,6 +1090,16 @@
       "options": "--line-opt --line-opt-zones 3030 3220 --line-opt-margin 2.0",
       "note": "Speed ramp (2026-12-03): as lo12 with 2.0 m to the white lines (kerbs and bollards inside the chicane)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2axl-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--apex-shift 2.0 --apex-from 3060 --apex-to 3140 --apex-taper 40",
+      "note": "Speed ramp (2026-12-03): aim 2 m to the physical left through the 3000 m chicane (lap 3060 to 3140 m, eased out over 40 m)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2axr-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--apex-shift -2.0 --apex-from 3060 --apex-to 3140 --apex-taper 40",
+      "note": "Speed ramp (2026-12-03): as axl, 2 m to the right."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
