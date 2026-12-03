@@ -880,6 +880,21 @@
       "options": "--brake-share-ratio 2.2 2.4 1.0 --outlap-brake-share-ratio 2.0 2.4 0.9",
       "note": "Speed ramp (2026-12-02): ratio 2.2 share 1.0 for the timed laps, the out lap keeps ratio 2.0 share 0.9 (out lap special case, user 2026-12-02)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025k110-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025-mem-gate",
+      "options": "--meta-start 1.10 --meta-max 1.11",
+      "note": "Speed ramp (2026-12-03): held push 1.10 on the g1025 base."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025lr15-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025-mem-gate",
+      "options": "--corner-lift-rate 1.5",
+      "note": "Speed ramp (2026-12-03): corner lift rate 1.5 on the g1025 base."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025gl20-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025-mem-gate",
+      "options": "--gm-limit 0.20",
+      "note": "Speed ramp (2026-12-03): grip map limit 0.20 on the g1025 base."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
