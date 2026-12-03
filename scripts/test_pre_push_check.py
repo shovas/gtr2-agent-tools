@@ -87,9 +87,10 @@ class Gate(unittest.TestCase):
 
     def test_evaluate_stops_at_first_failing_stage(self):
         self.assertTrue(pp.evaluate([self.line(pp.ZERO, self.c1)], self.w, checks=False)[0].startswith("refs/heads/main: deleting"))
-        self.assertTrue("no push approval" in pp.evaluate([self.line(self.c2, self.c1)], self.w, now=1100.0, checks=False)[0])
+        self.assertEqual(pp.evaluate([self.line(self.c2, self.c1)], self.w, checks=False, require_approval=False), [])     # default: the checks decide
+        self.assertTrue("no push approval" in pp.evaluate([self.line(self.c2, self.c1)], self.w, now=1100.0, checks=False, require_approval=True)[0])
         self.approve()
-        self.assertEqual(pp.evaluate([self.line(self.c2, self.c1)], self.w, now=1100.0, checks=False), [])
+        self.assertEqual(pp.evaluate([self.line(self.c2, self.c1)], self.w, now=1100.0, checks=False, require_approval=True), [])
 
 
 if __name__ == "__main__":

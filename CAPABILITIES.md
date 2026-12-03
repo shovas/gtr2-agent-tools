@@ -52,4 +52,4 @@ Driving conditions are fixed: Simulation mode, all assists off, corner and pit-s
 
 ## Publishing safety
 
-- `publish-check.py` scans the files and history for private data and lists what would be published (**implemented**); the procedure is in `docs/publishing.md`. A tracked `pre-push` git hook enforces it: no deletes, tags or force pushes, a single-use user approval for the exact commit, passing offline tests, scanner and changelog check (**implemented**; install with `gtr2-install-hooks.py`).
+- `publish-check.py` scans the files and history for private data and lists what would be published (**implemented**); the procedure is in `docs/publishing.md`. A tracked `pre-push` git hook enforces it: no deletes, tags or force pushes, an optional single-use user approval (off by default), passing offline tests, scanner and changelog check (**implemented**; install with `gtr2-install-hooks.py`).

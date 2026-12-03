@@ -76,10 +76,10 @@ licence exposure of this repository, so:
 
 The rules above are checked by code, so neither a person nor an agent has to remember them. `.githooks/pre-push` (tracked) runs
 `scripts/pre-push-check.py`; install it once per clone with `python -I scripts\gtr2-install-hooks.py` (it sets `core.hooksPath`;
-`--status` reports whether it is active). The hook blocks the push unless all of these hold:
+`--status` reports whether it is active). The hook blocks the push unless all of these hold (the hook cannot see the conversation: **the written rule above, the user's go-ahead for each push, still binds every agent**):
 
 1. No ref is deleted, no tag is pushed, and every update is a fast-forward (no force push, no rewritten history).
-2. **The user's go-ahead exists for exactly this push:** `.git/push-approval.json`, written by `python -I scripts\gtr2-push-approve.py`
+2. **Optional, off by default (owner decision 2026-12-03: approved if the checks pass; set `GTR2_PUSH_REQUIRE_APPROVAL=1` to require it): the user's go-ahead exists for exactly this push:** `.git/push-approval.json`, written by `python -I scripts\gtr2-push-approve.py`
    for the current commit and branch, at most 30 minutes old, single use (the hook deletes it once the checks pass). **Only the
    user runs `gtr2-push-approve.py`; an agent never does, and never uses `git push --no-verify`.** A "yes" in conversation is what
    the user acts on by running it; the agent shows the push (step 4 of the procedure), then waits.

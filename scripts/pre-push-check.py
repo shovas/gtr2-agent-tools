@@ -4,16 +4,18 @@ git runs it (through `.githooks/pre-push`, installed by `scripts/gtr2-install-ho
 `<local ref> <local sha> <remote ref> <remote sha>`. It blocks the push (exit 1) unless ALL of these hold:
 
   1. no ref is deleted, no tag is pushed, and every update is a fast-forward (no force push, no rewritten history);
-  2. a human approval exists for exactly this commit and ref: `.git/push-approval.json`, written by `scripts/gtr2-push-approve.py`
-     (which only the user runs), at most 30 minutes old, single use (this hook deletes it once the checks pass);
+  2. (optional, off by default; set GTR2_PUSH_REQUIRE_APPROVAL=1 to turn it on) a human approval exists for exactly this commit
+     and ref: `.git/push-approval.json`, written by `scripts/gtr2-push-approve.py`, at most 30 minutes old, single use;
   3. the offline tests pass (`scripts/test_nav_guards.py`);
   4. the privacy scanner finds no BLOCK (`scripts/publish-check.py`);
   5. the changelog needs no tag (`scripts/changelog.py --check`).
 
-The approval stands for "the user's explicit go-ahead for this push". Only the user may bypass the hook, with `git push --no-verify`.
+By default the checks decide (owner decision, 2026-12-03: approved if the checks pass). The user's go-ahead in conversation stays the rule for
+an agent (docs/publishing.md); the hook does not see the conversation. Only the user may bypass the hook, with `git push --no-verify`.
 Standard library plus git only.
 """
 import json
+import os
 import subprocess
 import sys
 import time
@@ -97,9 +99,11 @@ def run_checks():
     return problems
 
 
-def evaluate(lines, cwd=None, now=None, checks=True):
+def evaluate(lines, cwd=None, now=None, checks=True, require_approval=None):
+    if require_approval is None:
+        require_approval = os.environ.get("GTR2_PUSH_REQUIRE_APPROVAL") == "1"
     problems = structural_problems(lines, cwd)
-    if not problems:
+    if require_approval and not problems:
         problems += approval_problems(lines, cwd, now)
     if not problems and checks:
         problems += run_checks()
@@ -116,8 +120,8 @@ def main():
         for p in problems:
             print("  - " + p, file=sys.stderr)
         return 1
-    (git_dir() / APPROVAL_NAME).unlink(missing_ok=True)      # single use
-    print("pre-push: all checks passed, approval consumed")
+    (git_dir() / APPROVAL_NAME).unlink(missing_ok=True)      # a token, if one was written, is single use
+    print("pre-push: all checks passed")
     return 0
 
 
