@@ -196,7 +196,13 @@ def screen(a, models: dict, res: dict, paths: dict, log: Path) -> int:
     consecutive driving failures end it early. The gate is on pace only: reliability is read from the session itself (clean or not)."""
     base, cands = a.models[0], a.models[1:]
     rows, fails = [], 0
+    # Every session rewrites the learned grip map, so a later session of the queue would start from a map the earlier ones changed (a bias
+    # against every candidate that runs after the base). Screening restores the map to its state at the start of the queue before each session.
+    map_file = HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.json"
+    map_snap = map_file.read_bytes() if (map_file.exists() and not a.no_map_restore) else None
     def one(m: str, n: int) -> dict:
+        if map_snap is not None:
+            map_file.write_bytes(map_snap)
         rec = run_session(m, res[m]["options"], a.laps, a.timeout, n, paths.get(res[m]["driver"], ""))
         rec["model"] = m
         laps = flying_laps(rec["signals"]) if rec.get("signals") else []
@@ -258,6 +264,7 @@ def main() -> int:
     ap.add_argument("--layout", default="Imola4Imol", help="layout for the lap check, venue plus stem (default Imola4Imol; e.g. Donington4Donington)")
     ap.add_argument("--screen", action="store_true", help="screening mode: the first model is the base, the others are candidates; one session each (the gate, user rule 2026-12-03: one session of 10 flying laps, all clean, mean at least --min-gain under the base; no confirmation session unless --confirm is given). Reads the flying-lap mean from the signal log")
     ap.add_argument("--min-gain", type=float, default=0.1, help="--screen: the mean flying-lap gain over the base that counts as faster, seconds (default 0.1, user rule 2026-12-02)")
+    ap.add_argument("--no-map-restore", action="store_true", help="--screen: do NOT restore the learned grip map before each session (by default every session starts from the map as it was at the start of the queue, so the order of the sessions does not bias the comparison)")
     ap.add_argument("--confirm", action="store_true", help="--screen: opt-in only (off by default since 2026-12-03): run a second session of a candidate that passed the gate")
     ap.add_argument("--stop-after-failures", type=int, default=3, help="--screen: stop the queue after this many failed candidate sessions in a row")
     ap.add_argument("--queue", help="a JSON file with the screening run so it can be left unattended: {\"base\": model, \"candidates\": [models], \"laps\": 10, \"min_gain\": 0.1, \"confirm\": false, \"stop_after_failures\": 3, \"log\": file}")
