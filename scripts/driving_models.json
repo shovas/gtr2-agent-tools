@@ -930,6 +930,16 @@
       "options": "--corner-lift-rate 1.5 --outlap-corner-lift-rate 1.0",
       "note": "Speed ramp (2026-12-03): corner lift rate 1.5 for the timed laps, the out lap keeps 1.0, on the os90 base."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90sp20-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90-mem-gate",
+      "options": "--st-preview-slow 0.20",
+      "note": "Speed ramp (2026-12-03): steering preview 0.20 on the os90 base (0.10 failed, so the other direction)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90-mem-gate",
+      "options": "--gm-down 0.04",
+      "note": "Speed ramp (2026-12-03): grip map back-off 0.04 instead of 0.06 on the os90 base."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
