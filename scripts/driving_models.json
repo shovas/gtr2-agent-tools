@@ -895,6 +895,11 @@
       "options": "--gm-limit 0.20",
       "note": "Speed ramp (2026-12-03): grip map limit 0.20 on the g1025 base."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025lr15ob-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025-mem-gate",
+      "options": "--corner-lift-rate 1.5 --outlap-corner-lift-rate 1.0",
+      "note": "Speed ramp (2026-12-03): corner lift rate 1.5 for the timed laps, the out lap keeps 1.0 (out lap special case)."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
