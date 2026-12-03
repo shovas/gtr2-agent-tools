@@ -1473,9 +1473,10 @@ def main():
             else:
                 corner_v, _ = track.speed_limit(joined if (chain is track.pit and joined) else chain, k, window, args.pit_lat_accel if chain is track.pit else (lat_at if zones else ((lambda w: args.lat_accel * zone_factor(w)) if (args.slow_zone or learned or args.grip_map) else args.lat_accel)), decel_plan, tight_radius=args.tight_radius, tight_speed=args.tight_speed)
             if args.grip_map and chain is track.main and last_lap == start_lap:
-                if args.outlap_slip_scale > 0.0 and tel.get("wheels") and min(w_["grip"] for w_ in tel["wheels"]) < 0.5 and now - outpen["t"] > 2.0:
-                    outpen["f"] *= args.outlap_slip_scale
+                if args.outlap_slip_scale > 0.0 and tel.get("wheels") and min(w_["grip"] for w_ in tel["wheels"][:2]) < 0.5 and now - outpen["t"] > 2.0 and outpen["f"] > 0.8:      # the front tyres only, and not below 0.8 of the plan: a rear dip on a kerb must not make the out lap crawl
+                    outpen["f"] = max(0.8, outpen["f"] * args.outlap_slip_scale)
                     outpen["t"] = now
+                    print("t=%5.1f out lap slip: front grip below 0.5 at x %.0f z %.0f, the out lap plan is now x %.2f" % (now - t0, tel["pos"][0], tel["pos"][2], args.outlap_scale * outpen["f"]), flush=True)
                 corner_v *= args.outlap_scale * outpen["f"]
             elif args.session_laps > 0 and chain is track.main:
                 corner_v *= meta["push"]
