@@ -830,6 +830,16 @@
       "options": "--meta-start 1.11 --meta-max 1.12",
       "note": "Speed ramp (2026-12-02): held push 1.11 on the s8 base."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9r11o94-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9r11-mem-gate",
+      "options": "--outlap-scale 0.94",
+      "note": "Speed ramp (2026-12-02): ratio 2.2 share 1.0 with the out lap scale back at 0.94 (the r11 out lap broke at x -890, z 165)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9k111o94-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9k111-mem-gate",
+      "options": "--outlap-scale 0.94",
+      "note": "Speed ramp (2026-12-02): push 1.11 with the out lap scale back at 0.94 (the k111 out lap broke at x -890, z 165)."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
