@@ -1030,6 +1030,16 @@
       "options": "--gm-down 0.08",
       "note": "Reliability step (2026-12-03): grip map back-off 0.08."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21gm50-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
+      "options": "--gm-min 0.5",
+      "note": "Speed ramp (2026-12-03): grip map floor 0.5 (base 0.6): in the 3000 m hairpin the front slides at the plan speed already at the floor."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21gm45-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
+      "options": "--gm-min 0.45",
+      "note": "Speed ramp (2026-12-03): grip map floor 0.45."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
