@@ -1100,6 +1100,16 @@
       "options": "--apex-shift -2.0 --apex-from 3060 --apex-to 3140 --apex-taper 40",
       "note": "Speed ramp (2026-12-03): as axl, 2 m to the right."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2sz18-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--line-smooth 200 --line-smooth-zones 3030 3220 --line-margin 1.8",
+      "note": "Speed ramp (2026-12-03): the line smoothed only through the 3000 m chicane (lap 3030 to 3220 m): offline the minimum radius rises from 17.4 m to 29.4 m (AI path about 60 m), a move of up to 5 m, 1.8 m inside the road edges."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2sz10-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--line-smooth 200 --line-smooth-zones 3030 3220 --line-margin 1.0",
+      "note": "Speed ramp (2026-12-03): as sz18 with 1.0 m inside the road edges: radius 32.9 m, move up to 5.8 m."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8-mem-gate",
       "options": "--brake-share-ratio 2.0 2.4 0.9",
