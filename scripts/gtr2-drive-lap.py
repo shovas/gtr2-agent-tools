@@ -997,7 +997,7 @@ def main():
             live_f["ev"] = (runs_ / "events_live.log").open("w", encoding="utf-8", buffering=1)
             if args.sig_log:
                 live_f["sig"] = (runs_ / "signals_live.csv").open("w", encoding="utf-8", buffering=1)
-                live_f["sig"].write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert,lvc,ld,duty0,brake0,lim\n")
+                live_f["sig"].write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert,lvc,ld,duty0,brake0,lim,a_lat,kk,gscale\n")
         except OSError:
             pass
 
@@ -1046,7 +1046,7 @@ def main():
                         mvx, mvz = x - sig["prev"][0], z - sig["prev"][1]
                         if mvx * mvx + mvz * mvz > 0.25 or stuck_ or args.sig_low:
                             wl_ = tel["wheels"]
-                            sig["rows"].append((round(now - t0, 2), round(speed, 1), round(wrap(track.yaw_of(mvx, mvz) - yaw), 1), round(yawrate, 1), round(min(w_["grip"] for w_ in wl_[:2]), 2), round(min(w_["grip"] for w_ in wl_[2:]), 2), tel["lap"], int(x), int(z), round(sig.get("tv", 0.0), 1), tel["gear"], int(tel["rpm"]), round(shared["duty"], 2), round(shared["brake"], 2), round(sig.get("lat", 0.0), 2), round(sig.get("line", 0.0), 2), round(sig.get("tvg", 0.0), 1), round(herr, 1), round(shared["steer"], 2), round(sig.get("aim", 0.0), 2), sig.get("br", ""), *[round(w_["lat"], 1) for w_ in tel["wheels"]], *[round(w_["load"], 1) for w_ in tel["wheels"]], round(tel["accel"][0], 2), round(tel["accel"][2], 2), round(tel["accel"][1], 2), round(sig.get("lvc", 0.0), 1), round(sig.get("ld", 0.0), 1), round(sig.get("duty0", 0.0), 2), round(sig.get("brake0", 0.0), 2), int(sig.get("lim", 0))))
+                            sig["rows"].append((round(now - t0, 2), round(speed, 1), round(wrap(track.yaw_of(mvx, mvz) - yaw), 1), round(yawrate, 1), round(min(w_["grip"] for w_ in wl_[:2]), 2), round(min(w_["grip"] for w_ in wl_[2:]), 2), tel["lap"], int(x), int(z), round(sig.get("tv", 0.0), 1), tel["gear"], int(tel["rpm"]), round(shared["duty"], 2), round(shared["brake"], 2), round(sig.get("lat", 0.0), 2), round(sig.get("line", 0.0), 2), round(sig.get("tvg", 0.0), 1), round(herr, 1), round(shared["steer"], 2), round(sig.get("aim", 0.0), 2), sig.get("br", ""), *[round(w_["lat"], 1) for w_ in tel["wheels"]], *[round(w_["load"], 1) for w_ in tel["wheels"]], round(tel["accel"][0], 2), round(tel["accel"][2], 2), round(tel["accel"][1], 2), round(sig.get("lvc", 0.0), 1), round(sig.get("ld", 0.0), 1), round(sig.get("duty0", 0.0), 2), round(sig.get("brake0", 0.0), 2), int(sig.get("lim", 0)), round(live["a_lat"], 2), round(live["kk"] * 1e4, 2), round(sig.get("gs", 1.0), 3)))
                             if live_f["sig"] is not None:
                                 try:
                                     live_f["sig"].write(",".join(str(v_) for v_ in sig["rows"][-1]) + "\n")
@@ -1480,6 +1480,7 @@ def main():
                 corner_v, ld_ = track.speed_limit_live(chain, k, window, live["a_lat"], live["kk"], a_brk_p, span=args.curv_span, ellipse=args.ellipse, rawcap=args.raw_cap, kb=args.live_brake_k, scale=zone_factor if (args.slow_zone or learned or args.grip_map) else None, bmargin=(lambda w_: bmar.get(int(w_.dist // 40), 0.0)) if bmar else None, ehold=args.ellipse_hold)
                 sig["ld"] = ld_      # distance to the point that sets the speed now (sig-log ld)
                 sig["lvc"], _ = track.speed_limit_live(chain, k, 4.0, live["a_lat"], live["kk"], a_brk_p, span=args.curv_span, ellipse=False, rawcap=args.raw_cap, kb=args.live_brake_k, scale=zone_factor if (args.slow_zone or learned or args.grip_map) else None)      # the corner speed at the car's own waypoint before the push and the look-ahead (sig-log lvc)
+                sig["gs"] = zone_factor(chain[k]) if (args.slow_zone or learned or args.grip_map) else 1.0      # the learned grip scale at this waypoint (sig-log gscale)
             else:
                 corner_v, _ = track.speed_limit(joined if (chain is track.pit and joined) else chain, k, window, args.pit_lat_accel if chain is track.pit else (lat_at if zones else ((lambda w: args.lat_accel * zone_factor(w)) if (args.slow_zone or learned or args.grip_map) else args.lat_accel)), decel_plan, tight_radius=args.tight_radius, tight_speed=args.tight_speed)
             if args.grip_map and chain is track.main and last_lap == start_lap:
@@ -2063,7 +2064,7 @@ def main():
                 sf_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs" / ("signals_%s.csv" % time.strftime("%Y%m%d_%H%M%S"))
                 with sf_.open("w", encoding="utf-8") as f_:
                     f_.write("# layout %s car %s; sideslip and yawrate in degrees and degrees/s; events: track limits %s impacts %s depths %s\n" % (args.aiw, args.car_key, [(e_.get("t"), e_.get("seconds")) for e_ in limit_events if e_["seconds"] >= 0.06], [(i_["t"], i_["a"]) for i_ in impacts if not i_.get("pit")], [e_.get("depth") for e_ in limit_events if e_["seconds"] >= 0.06]))
-                    f_.write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert,lvc,ld,duty0,brake0,lim\n")
+                    f_.write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert,lvc,ld,duty0,brake0,lim,a_lat,kk,gscale\n")
                     for r_ in sig["rows"]:
                         f_.write(",".join(str(v_) for v_ in r_) + "\n")
                 print("signals logged to %s (%d rows)" % (sf_.name, len(sig["rows"])), flush=True)
