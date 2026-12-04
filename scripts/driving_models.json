@@ -1095,6 +1095,16 @@
       "options": "--yaw-rise-cut 2",
       "note": "2026-12-04: cut the drive only while the yaw rate rises fast (the chicane apex trace: 26 to 42 deg/s in 0.35 s on full throttle), K = 2; not a global limit."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2rc30-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--raw-cap 0.3",
+      "note": "2026-12-04: at the x -888 bend the plan speed is 150 (no limit: the smoothed line plus downforce grip gives a corner speed above the cap) while the car runs 43 m/s with front grip 0.4 to 0; cap the planned corner speed at 0.3 above the file line corner speed."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2rc15-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--raw-cap 0.15",
+      "note": "2026-12-04: at the x -888 bend the plan speed is 150 (no limit: the smoothed line plus downforce grip gives a corner speed above the cap) while the car runs 43 m/s with front grip 0.4 to 0; cap the planned corner speed at 0.15 above the file line corner speed."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
