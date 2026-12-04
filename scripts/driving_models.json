@@ -1105,6 +1105,16 @@
       "options": "--raw-cap 0.15",
       "note": "2026-12-04: at the x -888 bend the plan speed is 150 (no limit: the smoothed line plus downforce grip gives a corner speed above the cap) while the car runs 43 m/s with front grip 0.4 to 0; cap the planned corner speed at 0.15 above the file line corner speed."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2ll14-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--live-lat 14",
+      "note": "2026-12-04: starting cornering grip 14 m/s^2 instead of 16 (the planner gives the x -888 bend a corner speed above 59 m/s while the cold front tyres lose grip at 43)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2ll15-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--live-lat 15",
+      "note": "2026-12-04: starting cornering grip 15 m/s^2 instead of 16 (the planner gives the x -888 bend a corner speed above 59 m/s while the cold front tyres lose grip at 43)."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
