@@ -1130,6 +1130,16 @@
       "options": "--gm-up-outlap-cap 0.9",
       "note": "2026-12-04: the out lap raises a grip bin only up to 0.9 (gentler than sv2go, which allows none), to win back the lap 1 time."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gobc10-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2go-mem-gate",
+      "options": "--brake-circle 1.0",
+      "note": "2026-12-04: brake pedal limited by the cornering load in use (friction circle, factor 1.0); the chicane entry brakes at 0.9 with 0.36 lock and slides."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gobc12-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2go-mem-gate",
+      "options": "--brake-circle 1.2",
+      "note": "2026-12-04: brake pedal limited by the cornering load in use (friction circle, factor 1.2); the chicane entry brakes at 0.9 with 0.36 lock and slides."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
