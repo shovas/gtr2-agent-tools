@@ -1115,6 +1115,11 @@
       "options": "--live-lat 15",
       "note": "2026-12-04: starting cornering grip 15 m/s^2 instead of 16 (the planner gives the x -888 bend a corner speed above 59 m/s while the cold front tyres lose grip at 43)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2go-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--gm-up-outlap-off",
+      "note": "2026-12-04: the out lap raises the x -888 bend bins from the 0.6 floor to the cap at 39.6 m/s, flying lap 1 then arrives at 43 m/s with the plan crediting 22 m/s^2; no raise in the out lap."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
