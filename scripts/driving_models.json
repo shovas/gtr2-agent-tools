@@ -1050,6 +1050,16 @@
       "options": "--lap1-slip-scale 0.9",
       "note": "Reliability step (2026-12-03): as l193 with 10 percent."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2tc20-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--trail-circle 20",
+      "note": "Trail-brake limiter test (2026-12-04): the limiter bit is set in many flying-lap stops (pedal 0.34 to 0.52, 8 to 9 m/s^2); circle 20 m/s^2 instead of 18 releases the brake later in the turn-in."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2tc22-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--trail-circle 22",
+      "note": "Trail-brake limiter test (2026-12-04): the limiter bit is set in many flying-lap stops (pedal 0.34 to 0.52, 8 to 9 m/s^2); circle 22 m/s^2 instead of 18 releases the brake later in the turn-in."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
