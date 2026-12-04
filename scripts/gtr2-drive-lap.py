@@ -360,6 +360,7 @@ def main():
     ap.add_argument("--outlap-lift-speed", type=float, default=0.0, help="live mode: the corner lift speed (--corner-lift-speed) during the out lap only (0 = the same as the timed laps): a higher lift speed for the timed laps broke in the out lap at the bend x -890, z 170 and in the first bend after the pit exit, where the maps are not learned yet")
     ap.add_argument("--outlap-brake-share-ratio", type=float, nargs=3, default=None, metavar=("R0","R1","SMIN"), help="live mode: --brake-share-ratio for the out lap only (cold tyres and brakes: a special case, not a flying lap): the timed laps can use a later braking ratio without the out lap reaching it")
     ap.add_argument("--outlap-corner-lift-rate", type=float, default=0.0, help="live mode: --corner-lift-rate for the out lap only (0 = the same as the timed laps): cold tyres and brakes make the out lap a special case")
+    ap.add_argument("--lap1-slip-laps", type=int, default=1, help="with --lap1-slip-scale: the number of flying laps it applies to (default 1; the speed factor carries from lap to lap; at the x -888 bend the first two flying laps slide 6 to 7 m, lap 1 alone only moved lap 2)")
     ap.add_argument("--lap1-slip-scale", type=float, default=0.0, help="live mode: the first flying lap (cold tyres still): each time a front tyre's grip falls below 0.5 (at most every 2 s) the plan speed on that lap falls to this fraction of itself, down to 0.85; 0 = off (the out lap has its own --outlap-slip-scale)")
     ap.add_argument("--outlap-slip-scale", type=float, default=0.0, help="live mode: out lap only (cold tyres and brakes make it a special case): every time a tyre's measured grip falls below 0.5 (at most once in 2 s) the out lap's planned corner speeds are multiplied by this factor for the rest of the lap (0 = off): the out lap slows down after it has shown it has less grip than planned, then the timed laps run on the maps it taught")
     ap.add_argument("--outlap-st-preview-slow", type=float, default=-1.0, help="--follower designed: --st-preview-slow for the out lap only (negative = the same as the timed laps): cold tyres make the out lap a special case, so a steering preview that suits the timed laps need not reach it")
@@ -1484,7 +1485,7 @@ def main():
                     print("t=%5.1f out lap slip: front grip below 0.5 at x %.0f z %.0f, the out lap plan is now x %.2f" % (now - t0, tel["pos"][0], tel["pos"][2], args.outlap_scale * outpen["f"]), flush=True)
                 corner_v *= args.outlap_scale * outpen["f"]
             elif args.session_laps > 0 and chain is track.main:
-                if args.lap1_slip_scale > 0.0 and last_lap == start_lap + 1:
+                if args.lap1_slip_scale > 0.0 and start_lap + 1 <= last_lap <= start_lap + args.lap1_slip_laps:
                     if tel.get("wheels") and min(w_["grip"] for w_ in tel["wheels"][:2]) < 0.5 and now - lap1pen["t"] > 2.0 and lap1pen["f"] > 0.85:
                         lap1pen["f"] = max(0.85, lap1pen["f"] * args.lap1_slip_scale)
                         lap1pen["t"] = now

@@ -1105,6 +1105,16 @@
       "options": "--line-smooth 200 --line-smooth-zones 3030 3220 --line-margin 1.8",
       "note": "Speed ramp (2026-12-03): the line smoothed only through the 3000 m chicane (lap 3030 to 3220 m): offline the minimum radius rises from 17.4 m to 29.4 m (AI path about 60 m), a move of up to 5 m, 1.8 m inside the road edges."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2l2a-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--lap1-slip-scale 0.93 --lap1-slip-laps 2",
+      "note": "Reliability step (2026-12-03): the first-lap slip logic (front grip below 0.5 lowers the plan by 7 percent, floor 0.85) also in flying lap 2, the factor carried from lap 1. Lap 1 alone cut the slide at the x -888 bend from 6.5 to 3.4 m but the bend failed in lap 2 (6.9 m)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2l2b-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--lap1-slip-scale 0.96 --lap1-slip-laps 2",
+      "note": "Reliability step (2026-12-03): the first-lap slip logic (front grip below 0.5 lowers the plan by 4 percent, floor 0.85) also in flying lap 2, the factor carried from lap 1. Lap 1 alone cut the slide at the x -888 bend from 6.5 to 3.4 m but the bend failed in lap 2 (6.9 m)."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2sz10-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
       "options": "--line-smooth 200 --line-smooth-zones 3030 3220 --line-margin 1.0",
