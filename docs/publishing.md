@@ -8,7 +8,7 @@ this file is optional.
 **Never push without the user's explicit go-ahead for that push, given in the current conversation.** An earlier "yes" does not
 cover a later push; a request to commit is not a request to push. A conditional go-ahead ("push if the checks pass") counts only
 when every check it names has passed in this conversation; the push then follows in the same turn. If a check fails, or the
-checks named are unclear, do not push: report the result and ask. Never force-push, rewrite published history, change the remote,
+checks named are unclear, do not push: report the result. **Do not ask whether to push, offer a push button or end a turn with a push question (user rule, 2026-12-03): the user decides when to push and says so; until then unpushed commits are only reported as a count.** Never force-push, rewrite published history, change the remote,
 change the repository's visibility or enable GitHub features (Pages, Actions, releases) without a separate explicit yes naming that
 action.
 
@@ -58,7 +58,7 @@ licence exposure of this repository, so:
   scanner therefore no longer raises a REVIEW item for them. Agents still look at each new picture before it is committed (no
   player name, no profile name, no path, no other window), and do not add pictures beyond the existing set without asking.
 
-## Procedure before a push (an agent does all of this, then waits for the yes)
+## Procedure for a push the user has asked for (an agent does all of this once, in the same turn as the request)
 
 1. `git status` is clean or only has files that belong in the push; run the offline tests
    (`scripts\.venv\Scripts\python.exe -I scripts\test_nav_guards.py`).
@@ -66,10 +66,9 @@ licence exposure of this repository, so:
    public release or a visibility change, `python -I scripts\publish-check.py --all-history`. Exit code 1 means a BLOCK: do not
    push; fix (a removed line is not enough if the string is in history: say so and ask). REVIEW items need a human decision.
 3. Check that `CHANGES.md` is current: it is regenerated with each commit that records important progress (`scripts\changelog.py --write`, committed with that commit or as `changelog:` right after it). If it is stale, regenerate it and commit it as `changelog:` before the push.
-4. Show the user: the commits that would be pushed (`git log origin/main..HEAD --oneline`), the scanner's output, the remote URL and
-   branch, and whether the repository is public or private. Ask for the final approval in those words ("push N commits to
-   <remote>/<branch>: yes?").
-5. Only after a clear yes: `git push` (plain, to the branch named). Report the result. Do not tag, release or open pull requests
+4. Report to the user: the commits pushed (`git log origin/main..HEAD --oneline`), the scanner's output, the remote URL and
+   branch, and whether the repository is public or private. No confirmation question: the user's request is the go-ahead.
+5. `git push` (plain, to the branch named). Report the result. Do not tag, release or open pull requests
    unless asked.
 
 ## Enforced by a git hook (not by memory)
@@ -82,7 +81,7 @@ The rules above are checked by code, so neither a person nor an agent has to rem
 2. **Optional, off by default (owner decision 2026-12-03: approved if the checks pass; set `GTR2_PUSH_REQUIRE_APPROVAL=1` to require it): the user's go-ahead exists for exactly this push:** `.git/push-approval.json`, written by `python -I scripts\gtr2-push-approve.py`
    for the current commit and branch, at most 30 minutes old, single use (the hook deletes it once the checks pass). **Only the
    user runs `gtr2-push-approve.py`; an agent never does, and never uses `git push --no-verify`.** A "yes" in conversation is what
-   the user acts on by running it; the agent shows the push (step 4 of the procedure), then waits.
+   the user acts on by running it; the agent reports the push (step 4 of the procedure).
 3. The offline tests pass, the scanner finds no BLOCK and `changelog.py --check` needs no tag (steps 1 to 3 of the procedure).
 
 Logic and tests: `scripts/pre-push-check.py`, `scripts/test_pre_push_check.py`. Limits: a hook is local to a clone, and `--no-verify`
