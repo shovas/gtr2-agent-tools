@@ -167,6 +167,7 @@ def main():
     ap.add_argument("--restart-engine", action="store_true", help="--recover: start a stalled engine again with the Starter key (Ignition first on every second try); the lap runner binds both keys (T and Y)")
     ap.add_argument("--anti-stall", action="store_true", help="wheel device: clutch in when the revs fall under --stall-rpm below 20 m/s (a spin with no clutch aid stalls the engine and nothing restarts it)")
     ap.add_argument("--brake-achieved", action=argparse.BooleanOptionalAction, default=True, help="braking map: a stop that leaves the car more than --brake-short m/s over the planned speed lowers the planned braking of its speed bands to what the car delivered in that stop, and a stop whose pedal a limiter held back never raises it (the old probe read 'pedal never near full' as 'planned too early' even when the limiter, not the planner, kept it low)")
+    ap.add_argument("--brake-learn-full-only", action="store_true", help="--brake-achieved: a stop whose pedal never reached 0.9 says nothing about what the car can brake (the plan asked for less than the car had), so it does not lower the learned braking numbers")
     ap.add_argument("--brake-short", type=float, default=3.0, help="--brake-achieved: m/s over the planned speed at which a stop counts as not having delivered the planned braking")
     ap.add_argument("--anti-stall-assist", action="store_true", help="--anti-stall: keep the clutch in with the throttle raised until the revs are back above 1.25 x --stall-rpm (or 4 s), then let it out; without it the clutch is out again after 1 s whatever the revs and the engine can still die (wheel device)")
     ap.add_argument("--meta-hold-slide", action="store_true", help="the session push is not raised after a clean lap in which the car slid (an outer tyre under --gm-slide grip while loaded) in any 20 m bin: a clean lap with no grip margin is not headroom")
@@ -1747,7 +1748,7 @@ def main():
                     elif bev["on"] and shared["brake"] < 0.02:
                         if args.brake_learn_skip_outlap and last_lap == start_lap:      # the out lap runs cold brakes and cold tyres: its stops say little about the braking the flying laps have (the map fell to the 8 m/s^2 floor in every band after the out lap's first stops)
                             pass
-                        elif args.brake_achieved and bev["short"] > args.brake_short:      # the stop left the car over the planned speed: the braking the plan counted on was not delivered, so plan with what was measured in this stop, whatever held the pedal back
+                        elif args.brake_achieved and bev["short"] > args.brake_short and not (args.brake_learn_full_only and bev["peak"] < 0.9):      # the stop left the car over the planned speed: the braking the plan counted on was not delivered, so plan with what was measured in this stop, whatever held the pedal back
                             for bb, (n_, s_) in bev["dsum"].items():
                                 if n_ >= 6:
                                     padec[bb] = max(8.0, min(padec.get(bb, args.decel), 0.5 * padec.get(bb, args.decel) + 0.5 * s_ / n_))

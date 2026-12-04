@@ -1060,6 +1060,11 @@
       "options": "--trail-circle 22",
       "note": "Trail-brake limiter test (2026-12-04): the limiter bit is set in many flying-lap stops (pedal 0.34 to 0.52, 8 to 9 m/s^2); circle 22 m/s^2 instead of 18 releases the brake later in the turn-in."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2bf-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--brake-learn-full-only",
+      "note": "2026-12-04: a stop whose pedal stayed under 0.9 does not lower the learned braking numbers."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
