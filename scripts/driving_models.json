@@ -1075,6 +1075,16 @@
       "options": "--throttle-circle 20",
       "note": "2026-12-04: the chicane trace shows full throttle at 0.5 lock in 2nd gear at the first apex (3105 m), the rear grip falls to 0.5; throttle scaled by sqrt(1 - (lateral accel / 20)^2)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2tg14-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--throttle-circle 14 --throttle-circle-gear-max 2",
+      "note": "2026-12-04: throttle circle 14 m/s^2 in 1st and 2nd gear only (the 3100 m chicane apex), not in every corner."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2tg17-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--throttle-circle 17 --throttle-circle-gear-max 2",
+      "note": "2026-12-04: throttle circle 17 m/s^2 in 1st and 2nd gear only (the 3100 m chicane apex), not in every corner."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",

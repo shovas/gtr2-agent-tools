@@ -320,6 +320,7 @@ def main():
     ap.add_argument("--designed-cap", type=float, default=0.0, help="--follower designed: cap on the magnitude of the steering command above --designed-cap-speed (0 = off). The designed gains divide by the speed steering gain, so at 46 m/s a 23 deg heading error already commands about -0.9 (the 2026-11-25 lap-1 spin)")
     ap.add_argument("--designed-cap-speed", type=float, default=35.0, help="--designed-cap: the speed above which the cap applies (m/s)")
     ap.add_argument("--yaw-rise-cut", type=float, default=0.0, help="drive cut while the yaw rate is rising fast: the drive is scaled by 1 - K x (yaw acceleration - 0.5 rad/s^2), measured from the game's yaw rate (0 = off); the 2026-11-25 log had full throttle as the brake came off at 2467 m and yaw went from 15 to 41 deg/s by 2492 m")
+    ap.add_argument("--throttle-circle-gear-max", type=int, default=0, help="--throttle-circle acts only in this gear or lower (0 = every gear): the chicane at 3100 m is taken in 2nd gear, where the throttle step breaks the rear loose; a global circle cost 1.2 to 2.5 s in queue 56")
     ap.add_argument("--throttle-circle", type=float, default=0.0, help="friction circle on the throttle: the drive is scaled by sqrt(1 - (v x yaw rate / this)^2) in m/s^2 (0 = off); a throttle step in a corner with lateral load left over the grip breaks the rear loose (2026-11-25 log: full throttle at 36 m/s when the brake came off at 2467 m, sideslip -2.5 to -4.5 deg and yaw 41 deg/s at 2492 m)")
     ap.add_argument("--dyn-min", type=float, default=0.25, help="--dyn: lowest throttle scale")
     ap.add_argument("--dyn-min-brake", type=float, default=0.3, help="--dyn: lowest brake scale")
@@ -1631,7 +1632,7 @@ def main():
                 if frac_ > 0.3:
                     lim_cut["t"] = now
                     sig["lim"] |= 8
-            if args.throttle_circle > 0.0 and chain is track.main and speed > 12.0 and shared["duty"] > 0.0:
+            if args.throttle_circle > 0.0 and chain is track.main and speed > 12.0 and shared["duty"] > 0.0 and (args.throttle_circle_gear_max <= 0 or tel["gear"] <= args.throttle_circle_gear_max):
                 ay_ = speed * abs(math.radians(yawrate))
                 shared["duty"] *= math.sqrt(max(0.0, 1.0 - (ay_ / args.throttle_circle) ** 2))
             if args.yaw_rise_cut > 0.0 and chain is track.main and speed > 12.0:
