@@ -214,6 +214,13 @@ def screen(a, models: dict, res: dict, paths: dict, log: Path) -> int:
         print("%d %s: %s" % (n, m, ("clean, flying mean %.2f s over %d laps" % (rec["mean"], len(laps))) if rec["clean"] else ("FAILED: %s" % (rec.get("stall") or rec.get("error") or "no laps"))), flush=True)
         return rec
     ref = one(base, 1)
+    tries = 0
+    while not ref["clean"] and tries < a.base_retries and not ref.get("infra"):
+        # the x -888 bend fails in the first flying lap in about 1 of 4 sessions even for the base (2026-12-03): a failed base is rerun
+        # (each failure ends its session at the first off-track, a few minutes) instead of ending the queue
+        tries += 1
+        print("the base session failed at an off-track: rerunning it (%d of %d)" % (tries, a.base_retries), flush=True)
+        ref = one(base, 1)
     if not ref["clean"]:
         print("the base session was not clean: screening against it is meaningless; stopping", flush=True)
         return 1
@@ -266,6 +273,7 @@ def main() -> int:
     ap.add_argument("--min-gain", type=float, default=0.1, help="--screen: the mean flying-lap gain over the base that counts as faster, seconds (default 0.1, user rule 2026-12-02)")
     ap.add_argument("--no-map-restore", action="store_true", help="--screen: do NOT restore the learned grip map before each session (by default every session starts from the map as it was at the start of the queue, so the order of the sessions does not bias the comparison)")
     ap.add_argument("--confirm", action="store_true", help="--screen: opt-in only (off by default since 2026-12-03): run a second session of a candidate that passed the gate")
+    ap.add_argument("--base-retries", type=int, default=2, help="--screen: rerun a base session that went off track up to this many times before the queue stops (default 2: the x -888 bend fails about 1 session in 4 even for the base)")
     ap.add_argument("--stop-after-failures", type=int, default=3, help="--screen: stop the queue after this many failed candidate sessions in a row")
     ap.add_argument("--queue", help="a JSON file with the screening run so it can be left unattended: {\"base\": model, \"candidates\": [models], \"laps\": 10, \"min_gain\": 0.1, \"confirm\": false, \"stop_after_failures\": 3, \"log\": file}")
     a = ap.parse_args()
@@ -279,6 +287,7 @@ def main() -> int:
         a.min_gain = q.get("min_gain", a.min_gain)
         a.confirm = q.get("confirm", a.confirm)
         a.stop_after_failures = q.get("stop_after_failures", a.stop_after_failures)
+        a.base_retries = q.get("base_retries", a.base_retries)
         a.log = q.get("log", a.log)
     models = load_models()
     if a.list:
