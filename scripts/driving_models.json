@@ -1125,6 +1125,11 @@
       "options": "--lap1-slip-scale 0.93 --lap1-slip-laps 2 --lap1-slip-decay 8",
       "note": "Reliability step (2026-12-03): as sv2l2a (slip logic in flying laps 1 and 2) but the speed factor fades back to 1 with a 8 s time constant, so it covers the next stretch only. sv2l2a cut the x -888 bend slide to 3.4 and 2.5 m but cost 7 s a lap in laps 1 and 2."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2bo-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--brake-learn-skip-outlap",
+      "note": "Speed ramp (2026-12-04): the out lap does not lower the learned braking numbers. The braking map sat at the 8 m/s^2 floor in every band (the car brakes at 14 to 17 in a straight line; the AI at the 3000 m chicane 19, we plan about 10 and start 40 m earlier); every out lap set it there after its first stops. Used with a map seeded above the floor."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2sz10-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
       "options": "--line-smooth 200 --line-smooth-zones 3030 3220 --line-margin 1.0",

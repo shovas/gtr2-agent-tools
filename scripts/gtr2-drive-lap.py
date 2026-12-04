@@ -407,6 +407,7 @@ def main():
     ap.add_argument("--learn-hits", action="store_true", help="a hard hit (impact or kerb strike over --learn-min m/s^2) makes the planner take that stretch of the lap slower from then on (the out lap teaches the flying lap); nothing is set per track")
     ap.add_argument("--learn-heal", type=float, default=0.05, help="--learn-hits in a lap session: each lap gives the zones learned from hits this much of their factor back")
     ap.add_argument("--learn-kerb-min", type=float, default=35.0, help="--learn-hits: a kerb strike must be at least this hard (m/s^2) to take a stretch slower and the braking number down; ordinary kerb strikes, 14 to 30, do not (impacts still teach from --learn-min)")
+    ap.add_argument("--brake-learn-skip-outlap", action="store_true", help="--brake-adapt: the out lap does not lower the learned braking numbers (cold brakes and tyres: its stops fell short of the plan and set every band to the 8 m/s^2 floor)")
     ap.add_argument("--brake-heal", type=float, default=0.03, help="--brake-adapt in a lap session: each clean lap raises every learned braking number by this share (hits under braking lower them)")
     ap.add_argument("--learn-min", type=float, default=20.0)
     ap.add_argument("--debug-stop", type=float, nargs=2, metavar=("AT", "SECONDS"), default=None, help="test hook: at AT seconds brake to a stop and hold for SECONDS, to exercise --recover")
@@ -1744,7 +1745,9 @@ def main():
                             bev["short"] = max(bev["short"], speed - target_v)
                         bev["cut"] = bev["cut"] or (args.brake_achieved and now - lim_cut["t"] < 0.3)      # a limiter (trail circle, brake circle) held the pedal back during this stop
                     elif bev["on"] and shared["brake"] < 0.02:
-                        if args.brake_achieved and bev["short"] > args.brake_short:      # the stop left the car over the planned speed: the braking the plan counted on was not delivered, so plan with what was measured in this stop, whatever held the pedal back
+                        if args.brake_learn_skip_outlap and last_lap == start_lap:      # the out lap runs cold brakes and cold tyres: its stops say little about the braking the flying laps have (the map fell to the 8 m/s^2 floor in every band after the out lap's first stops)
+                            pass
+                        elif args.brake_achieved and bev["short"] > args.brake_short:      # the stop left the car over the planned speed: the braking the plan counted on was not delivered, so plan with what was measured in this stop, whatever held the pedal back
                             for bb, (n_, s_) in bev["dsum"].items():
                                 if n_ >= 6:
                                     padec[bb] = max(8.0, min(padec.get(bb, args.decel), 0.5 * padec.get(bb, args.decel) + 0.5 * s_ / n_))
