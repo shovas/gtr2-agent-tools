@@ -66,7 +66,7 @@ licence exposure of this repository, so:
    public release or a visibility change, `python -I scripts\publish-check.py --all-history`. Exit code 1 means a BLOCK: do not
    push; fix (a removed line is not enough if the string is in history: say so and ask). REVIEW items need a human decision.
 3. Check that `CHANGES.md` is current: it is regenerated with each commit that records important progress (`scripts\changelog.py --write`, committed with that commit or as `changelog:` right after it). If it is stale, regenerate it and commit it as `changelog:` before the push.
-4. Report to the user: the commits pushed (`git log origin/main..HEAD --oneline`), the scanner's output, the remote URL and
+4. Report to the user: **how many commits were pushed** (count them before the push with `git rev-list --count origin/main..HEAD`, and say it in the reply, e.g. "pushed 10 commits, 976be1c..b767a81"), the commits (`git log origin/main..HEAD --oneline`), the scanner's output, the remote URL and
    branch, and whether the repository is public or private. No confirmation question: the user's request is the go-ahead.
 5. `git push` (plain, to the branch named). Report the result. Do not tag, release or open pull requests
    unless asked.
