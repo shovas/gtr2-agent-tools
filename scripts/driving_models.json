@@ -1085,6 +1085,16 @@
       "options": "--throttle-circle 17 --throttle-circle-gear-max 2",
       "note": "2026-12-04: throttle circle 17 m/s^2 in 1st and 2nd gear only (the 3100 m chicane apex), not in every corner."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2yr1-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--yaw-rise-cut 1",
+      "note": "2026-12-04: cut the drive only while the yaw rate rises fast (the chicane apex trace: 26 to 42 deg/s in 0.35 s on full throttle), K = 1; not a global limit."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2yr2-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--yaw-rise-cut 2",
+      "note": "2026-12-04: cut the drive only while the yaw rate rises fast (the chicane apex trace: 26 to 42 deg/s in 0.35 s on full throttle), K = 2; not a global limit."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
