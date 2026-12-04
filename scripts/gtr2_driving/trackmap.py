@@ -239,7 +239,7 @@ class Track:
             j = nj
         return best, at
 
-    def speed_limit_live(self, chain, k, metres, a_lat, kk, a_brk, span=12.0, kb=0.0, scale=None, bmargin=None, ellipse=False, rawcap=0.0, ehold=0.0):
+    def speed_limit_live(self, chain, k, metres, a_lat, kk, a_brk, span=12.0, kb=0.0, scale=None, bmargin=None, ellipse=False, rawcap=0.0, ehold=0.0, accel=0.0, v_now=0.0):
         """Like speed_limit, with grip that grows with speed (downforce): cornering grip a_lat * (1 + kk v^2) and braking grip
         a_brk * (1 + kk v^2). A corner of curvature c is taken at v^2 c = a_lat (1 + kk v^2), i.e. v = sqrt(a_lat / (c - a_lat kk));
         braking towards it from further back follows v^2 + 1/kk = (v_c^2 + 1/kk) exp(2 a_brk kk d). Returns (speed now, distance)."""
@@ -309,6 +309,12 @@ class Track:
             profile.reverse()
             self.last_profile = profile
             best, at = profile[0][1], 0.0
+            if accel > 0.0 and v_now > 5.0:
+                # --accel-ellipse: the same friction ellipse for the drive: the cornering load in use now leaves only sqrt(1 - use^2) of the drive acceleration, so the plan cannot ask for more speed 0.3 s ahead than the car can add
+                d0, c0, al0, vc0 = prof[0]
+                use0 = min(1.0, (v_now * v_now * c0) / max(al0 * (1.0 + kk * v_now * v_now), 1e-6))
+                a_acc = accel * math.sqrt(max(0.0, 1.0 - use0 * use0))
+                best = min(best, math.sqrt(v_now * v_now + 2.0 * a_acc * max(5.0, v_now * 0.3)))
         return best, at
 
     def speed_limit(self, chain, k, metres, lat_accel, decel, span=12.0, tight_radius=0.0, tight_speed=99.0):

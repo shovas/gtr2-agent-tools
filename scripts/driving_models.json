@@ -1140,6 +1140,16 @@
       "options": "--brake-circle 1.2",
       "note": "2026-12-04: brake pedal limited by the cornering load in use (friction circle, factor 1.2); the chicane entry brakes at 0.9 with 0.36 lock and slides."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2goae6-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2go-mem-gate",
+      "options": "--accel-ellipse 6",
+      "note": "2026-12-04: the plan 0.3 s ahead is capped by what the drive can add with the cornering load in use (peak 6 m/s^2); the chicane between two close apexes asks for 22 m/s at 17 and loses all front grip."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2goae8-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2go-mem-gate",
+      "options": "--accel-ellipse 8",
+      "note": "2026-12-04: the plan 0.3 s ahead is capped by what the drive can add with the cornering load in use (peak 8 m/s^2); the chicane between two close apexes asks for 22 m/s at 17 and loses all front grip."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
