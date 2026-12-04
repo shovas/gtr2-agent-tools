@@ -156,7 +156,7 @@ class Track:
             total += seg
             j = nj
 
-    def smooth_line(self, chain=None, iters=200, margin=1.8, alpha=0.5, pin_radius=0.0, pin_pad=6, zones=None):
+    def smooth_line(self, chain=None, iters=200, margin=1.8, alpha=0.5, pin_radius=0.0, pin_pad=6, zones=None, base_iters=25, base_margin=1.8):
         """Replace the racing line by a smoother, shorter one that stays `margin` metres inside the road edges.
 
         Each pass moves every waypoint towards the midpoint of its two neighbours (which straightens bends and cuts corners)
@@ -184,16 +184,21 @@ class Track:
                 if ang > 1e-4 and tot / ang < pin_radius:
                     for d in range(-pin_pad, pin_pad + 1):
                         pinned[(i + d) % n] = True
+        keep = list(pinned)
+        inzone = [True] * n
         if zones:
-            for i, w in enumerate(chain):
-                if not any(a_ <= w.dist <= b_ for a_, b_ in zones):
-                    pinned[i] = True
+            # outside the zones the line is smoothed as without zones (base_iters passes, base_margin, curvature pins); inside, for iters passes, margin, no pins
+            keep = list(pinned)
+            inzone = [any(a_ <= w.dist <= b_ for a_, b_ in zones) for w in chain]
+            for i in range(n):
+                if inzone[i]:
+                    pinned[i] = False
         for w in chain:
             if not hasattr(w, "rhx"):
                 w.rhx, w.rhz = w.hx, w.hz      # the file line's own heading, kept for the planner's corner-speed cap (speed_limit_live rawcap)
         base = [(w.x, w.z, w.hx, w.hz, getattr(w, "uleft", w.left), getattr(w, "uright", w.right)) for w in chain]
         off = [0.0] * n                 # sideways shift of each waypoint, positive to the road's right (the sign of lateral())
-        for _ in range(iters):
+        for it_ in range(iters):
             pos = [(b[0] + o * -b[3], b[1] + o * b[2]) for b, o in zip(base, off)]
             for i in range(n):
                 a, c = pos[(i - 1) % n], pos[(i + 1) % n]
@@ -201,6 +206,10 @@ class Track:
                 x0, z0, hx, hz, left, right = base[i]
                 want = (mx - x0) * -hz + (mz - z0) * hx
                 o = off[i] + alpha * (want - off[i])
+                if not inzone[i]:
+                    if it_ < base_iters:
+                        off[i] = 0.0 if keep[i] else (max(-(right - base_margin), min(left - base_margin, o)) if left > base_margin and right > base_margin else 0.0)
+                    continue
                 off[i] = 0.0 if pinned[i] else (max(-(right - margin), min(left - margin, o)) if left > margin and right > margin else 0.0)      # positive = the car's physical left, limited by the left width
         for w, b, o in zip(chain, base, off):
             w.x, w.z = b[0] + o * -b[3], b[1] + o * b[2]

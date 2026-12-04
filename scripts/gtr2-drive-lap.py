@@ -551,11 +551,7 @@ def main():
         racingline.apply(track, offs_)
         print("the game's dry line applied: offsets %.1f to %.1f m (mean abs %.1f)" % (offs_.min(), offs_.max(), abs(offs_).mean()), flush=True)
     if args.line_smooth > 0 and not args.dry_line:
-        if args.line_smooth_zones:
-            track.smooth_line(track.main, 25, 1.8, pin_radius=args.line_pin)  # base line as before; the zone pass below works on top, unpinned
-            zone_pin = 0.0
-        else:
-            zone_pin = args.line_pin
+        zone_pin = args.line_pin
         print("racing line smoothed (%d passes, margin %.1f m): largest move %.1f m" % (args.line_smooth, args.line_margin, track.smooth_line(track.main, args.line_smooth, args.line_margin, pin_radius=zone_pin, zones=list(zip(args.line_smooth_zones[0::2], args.line_smooth_zones[1::2])) or None)), flush=True)
     tm = telemetry.Telemetry()
     first = tm.read()
