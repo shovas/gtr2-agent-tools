@@ -1115,6 +1115,16 @@
       "options": "--lap1-slip-scale 0.96 --lap1-slip-laps 2",
       "note": "Reliability step (2026-12-03): the first-lap slip logic (front grip below 0.5 lowers the plan by 4 percent, floor 0.85) also in flying lap 2, the factor carried from lap 1. Lap 1 alone cut the slide at the x -888 bend from 6.5 to 3.4 m but the bend failed in lap 2 (6.9 m)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2l2d4-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--lap1-slip-scale 0.93 --lap1-slip-laps 2 --lap1-slip-decay 4",
+      "note": "Reliability step (2026-12-03): as sv2l2a (slip logic in flying laps 1 and 2) but the speed factor fades back to 1 with a 4 s time constant, so it covers the next stretch only. sv2l2a cut the x -888 bend slide to 3.4 and 2.5 m but cost 7 s a lap in laps 1 and 2."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2l2d8-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
+      "options": "--lap1-slip-scale 0.93 --lap1-slip-laps 2 --lap1-slip-decay 8",
+      "note": "Reliability step (2026-12-03): as sv2l2a (slip logic in flying laps 1 and 2) but the speed factor fades back to 1 with a 8 s time constant, so it covers the next stretch only. sv2l2a cut the x -888 bend slide to 3.4 and 2.5 m but cost 7 s a lap in laps 1 and 2."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2sz10-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate",
       "options": "--line-smooth 200 --line-smooth-zones 3030 3220 --line-margin 1.0",
