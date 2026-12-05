@@ -1208,12 +1208,12 @@
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowosl45-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate",
       "options": "--analog-slew 4.5",
-      "note": "2026-12-05: top steering speed 4.5 full-lock units per second (default 3.0), to test whether the steering response is what makes the follower cut the 3000 m chicane bends by 2 to 3 m. Experiment only: the input model stays human-like unless the lap shows a clear gain."
+      "note": "2026-12-05: top steering speed 4.5 full-lock units per second (default 3.0), to test whether the steering response is what makes the follower cut the 3000 m chicane bends by 2 to 3 m. NO EFFECT: the paired runs use the wheel device, which does not read this option. Experiment only: the input model stays human-like unless the lap shows a clear gain."
     },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowosl60-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate",
       "options": "--analog-slew 6.0",
-      "note": "2026-12-05: top steering speed 6.0 full-lock units per second (default 3.0), to test whether the steering response is what makes the follower cut the 3000 m chicane bends by 2 to 3 m. Experiment only: the input model stays human-like unless the lap shows a clear gain."
+      "note": "2026-12-05: top steering speed 6.0 full-lock units per second (default 3.0), to test whether the steering response is what makes the follower cut the 3000 m chicane bends by 2 to 3 m. NO EFFECT: the paired runs use the wheel device, which does not read this option. Experiment only: the input model stays human-like unless the lap shows a clear gain."
     },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowoac2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate",

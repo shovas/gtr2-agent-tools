@@ -19,7 +19,7 @@ end; its "HANDOVER (for compaction)" section at the top is from 2026-12-01 and i
 - "Faster" means one session of 10 flying laps, all clean, mean at least 0.1 s under the same-queue base. The user declined a
   stricter gate ("No, keep rule", 2026-12-04).
 - AI physics are simplified, but a human can match its lap times: never close a corner as unreachable on that ground.
-- No blanket fixes; keep human-like inputs (the steering slew stays 3.0); kerb strikes are acceptable; track limits by geometry only.
+- No blanket fixes; keep human-like inputs (the steering speed stays as it is: 2.22 units/s with the wheel device); kerb strikes are acceptable; track limits by geometry only.
 - Lap times as m:ss.s; temperatures in Celsius.
 
 ## Working base
@@ -50,7 +50,7 @@ queues 76 and 77. Real references: FIA GT 2005 pole 1:45.8, best MC12 qualifying
 | 68 to 73 | brake circle, drive cap (`--accel-ellipse`, `--accel-near`, `--accel-final`), push fade (`--push-gm`) | no gain, off track, or slower (single-session "gains" against a slow base were noise) |
 | 76, 77 | `--gm-wide-ok` | adopted (`sv2gowo`) |
 | 79, 81, 82 | `--aim-comp-max` 3.5 / 4.5; `--aim-comp` 2.0 / 3.0 | no repeatable gain (`ac2` three sessions 1:56.9) |
-| 80 | `--analog-slew` 4.5 / 6.0 | no gain beyond noise |
+| 80 | `--analog-slew` 4.5 / 6.0 | **null test** (found 2026-12-05): the option is ignored with the wheel device, so all three sessions ran the same settings (1:56.9 to 1:57.1) |
 | 83, 84 | `--line-seed-dry` | 0.33 s once, 0.02 s on repeat, then one off track at the x -888 bend (flying lap 1) |
 | 85 | `--apex-shift` 3105 to 3140 m | hit the **first** chicane bend by mistake; slower |
 | 86, 87 | `--apex-shift` 3145 to 3185 m, with `--steer-gain 14` | 0.05 to 0.09 s, path barely moved |
