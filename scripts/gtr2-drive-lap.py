@@ -186,6 +186,7 @@ def main():
     ap.add_argument("--accel-ellipse", type=float, default=0.0, help="--ellipse: peak drive acceleration m/s^2 (0 = off); the planned speed 0.3 s ahead is capped at what the car can add with the cornering load in use (friction ellipse for the drive), so the plan does not ask for speed between two close apexes where the tyres are already at the limit (Imola chicane, 3060 to 3200 m)")
     ap.add_argument("--accel-near", type=float, default=0.0, help="--accel-ellipse acts only where a corner speed below 0.97 times the car speed lies within this many metres ahead (the next apex is close); 0 = everywhere")
     ap.add_argument("--accel-final", action="store_true", help="--accel-ellipse: apply the drive cap after the push, out-lap and lap 1 factors (queue 71: the push raised the capped plan back above the car speed)")
+    ap.add_argument("--push-gm", type=float, nargs=2, default=None, metavar=("LO", "HI"), help="--grip-map: the session push factor fades linearly to 1 as the learned grip scale of the bin falls from HI to LO (0.6 is the floor): the chicane apex bins sit at the floor after slides and the push raised their plan from 14.4 to 15.7 m/s")
     ap.add_argument("--ellipse-hold", type=float, default=0.0, help="--ellipse: metres after a loaded corner over which its cornering use still takes braking capacity (the car leaves a bend with the front grip at 0.3 to 0.5 and cannot brake at the full number at once); 0 = off")
     ap.add_argument("--brake-share-ratio", type=float, nargs=3, default=None, metavar=("R0","R1","SMIN"), help="--ellipse: the planner uses a smaller share of the braking map the more speed it has to shed: no change while the speed is under R0 times the slowest planned speed ahead, linear down to the share SMIN at R1 times (the 2570 m hairpin is a ratio of about 2.4, ordinary corners 1.3 to 1.8): braking is planned earlier only where the late braking of a big speed drop overlaps cornering the car cannot brake in")
     ap.add_argument("--stop-after-offtracks", type=int, default=0, help="end the session (normal cleanup, outcome \"stop: N off-tracks\") once this many track-limit events of at least 0.06 s have happened; 0 = never. For gate batches: a failed gate need not run its remaining laps")
@@ -1505,7 +1506,10 @@ def main():
                         lap1pen["t"] = now
                         print("t=%5.1f lap 1 slip: front grip below 0.5 at x %.0f z %.0f, the lap 1 plan is now x %.2f" % (now - t0, tel["pos"][0], tel["pos"][2], lap1pen["f"]), flush=True)
                     corner_v *= lap1pen["f"]
-                corner_v *= meta["push"]
+                push_ = meta["push"]
+                if args.push_gm and sig.get("gs", 1.0) < args.push_gm[1]:      # --push-gm: the push fades out where the learned grip scale of this bin is low (it fell after slides there)
+                    push_ = 1.0 + (push_ - 1.0) * max(0.0, (sig.get("gs", 1.0) - args.push_gm[0]) / max(args.push_gm[1] - args.push_gm[0], 1e-6))
+                corner_v *= push_
             in_lane = chain is track.pit and (lane_end_k is None or k <= lane_end_k)
             if chain is track.pit and not in_lane and not lane_end_said:
                 lane_end_said = True
