@@ -3252,5 +3252,6 @@
   "1756ed5": [["skip", ""]],
   "973a0ef": [["improve", "Experimental: a model of the car can be fitted from recorded laps; it predicts ordinary driving about a second ahead, but not yet slides. The driver does not use it."]],
   "fe09bbb": [["skip", ""]],
-  "a92695d": [["improve", "Experimental: the driver can record the car's motion on every control step, for building the next driving model."]]
+  "a92695d": [["improve", "Experimental: the driver can record the car's motion on every control step, for building the next driving model."]],
+  "687cffc": [["skip", ""]]
 }
