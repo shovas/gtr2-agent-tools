@@ -12,6 +12,7 @@ Guidance for Claude Code in this repository: the always-loaded core. Detail live
 | Committing, or changing `CHANGES.md` | `docs/changelog-policy.md` |
 | `gtr2-tools.json` missing (fresh clone) | `docs/fresh-clone.md` |
 | Choosing the next task | `docs/open-items.md` |
+| Resuming from a previous session | `docs/session-handoff.md` |
 | Any push or publication | `docs/publishing.md` |
 | Full text of the rules below | `docs/agent-rules-detail.md` |
 | Game launch, window, resolution, crashes | `docs/launcher-and-config.md`, `docs/crash-and-compat-layer.md` |

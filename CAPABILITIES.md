@@ -46,6 +46,9 @@ What the tools can technically do, with scope, limits and prerequisites. The use
 | Yaw-rate follower (`--follower yawrate`) | experimental | Curvature-command follower, off by default. Simulator grid stable at the default gains on two layouts; rejected in one game batch (stopped at the 640 m point). |
 | Throttle hold (`--throttle-hold`) | experimental | Holds the throttle while heading error and yaw are high; off by default. Rejected in one game batch (all four sessions stopped in the zone). |
 | Stuck-car recovery logic (offline) | experimental | `scripts/gtr2_driving/recovery_model.py` replicates the driver's trigger and phases; nine tests in `scripts/test_recovery_model.py`. Not the game code; no on-demand stuck car in game yet. |
+| `--gm-up-outlap-off` | implemented, gate-tested | The out lap raises no grip-map bin. Imola: 13 of 13 clean 10-lap sessions at 1:57.2 mean where the model without it failed in 13 of 26; flying lap 1 about 0.5 s slower. |
+| `--gm-wide-ok` | implemented, gate-tested | A bin run wide of the line may still rise when load carried and grip left allow. Imola: 14 of 14 clean at 1:57.0 mean (0.2 s under the base without it on the pools, 0.16 s over four same-queue pairs). |
+| `--gm-trace`, `--gm-up-outlap-cap`, `--accel-ellipse` (`--accel-near`, `--accel-final`), `--push-gm` | experimental | Diagnosis (`--gm-trace`) or levers that gave no gain or left the road; off by default. |
 | Adaptive meta-controller, learned grip map | experimental | Raises or lowers the planned corner speed per lap; results vary between sessions. |
 
 Driving conditions are fixed: Simulation mode, all assists off, corner and pit-spot markers off. The driver never reads on-screen indicators.

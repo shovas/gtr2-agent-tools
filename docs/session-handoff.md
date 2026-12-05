@@ -1,0 +1,106 @@
+# Session handoff (2026-12-05)
+
+Read this first when resuming the Imola lap-time work. Full logbook: `docs/designed-follower-640m-stall.md` (the dated bullets at the
+end; its "HANDOVER (for compaction)" section at the top is from 2026-12-01 and is superseded by this file).
+
+## State at handoff
+
+- **Paused by the user** ("Pause everything", then the "follow your plan" goal was cleared). Start no game session or queue until the
+  user asks for work.
+- No test running; no GTR2 or Python process at handoff. Game repository clean. `Documents\GTR2` drift: only the known harmless
+  `UserData\Log\weather.txt` ("only in snapshot").
+- Tools repository: clean after the handoff commits, **not pushed** (more than 57 commits ahead of `origin/main`;
+  count with `git rev-list --count origin/main..HEAD`). Push only on a new push request from the user (`docs/publishing.md`).
+- `test_nav_guards.py`: 84 tests OK; `changelog.py --check`: nothing to tag.
+
+## Scope and user rules in force
+
+- One car and track: Imola (`4imol`), `gt/maserati_mc12`. Order: reliability, then pursuit pace, then real-life pace.
+- "Faster" means one session of 10 flying laps, all clean, mean at least 0.1 s under the same-queue base. The user declined a
+  stricter gate ("No, keep rule", 2026-12-04).
+- AI physics are simplified, but a human can match its lap times: never close a corner as unreachable on that ground.
+- No blanket fixes; keep human-like inputs (the steering slew stays 3.0); kerb strikes are acceptable; track limits by geometry only.
+- Lap times as m:ss.s; temperatures in Celsius.
+
+## Working base
+
+`designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate` ("`sv2gowo`"; the short names below
+replace the `sv2...` tail). `sv2gowo` extends `sv2go` extends `sv2`.
+
+- `sv2go` = `sv2` + `--gm-up-outlap-off` (the out lap raises no grip-map bin). Cost: flying lap 1 about 0.5 s slower; open.
+- `sv2gowo` = `sv2go` + `--gm-wide-ok` (a bin run wide of the line may still rise when the load carried and grip left allow).
+
+Pooled 10-lap sessions from `screen50` to `screen88` (flying means):
+
+| Model | Clean 10-lap sessions | Mean | Std | Range | Failed sessions |
+|---|---|---|---|---|---|
+| `sv2` | 13 | 1:57.3 (117.32 s) | 0.13 | 117.07 to 117.59 | 13 (queues 55 to 64) |
+| `sv2go` | 13 | 1:57.2 (117.19 s) | 0.11 | 117.06 to 117.43 | 0 |
+| `sv2gowo` | 14 | 1:57.0 (116.99 s) | 0.10 | 116.81 to 117.13 | 0 |
+
+`sv2gowo` against `sv2go`: 0.20 s on the pools (mostly different queues, not randomised), 0.16 s over the four same-queue pairs of
+queues 76 and 77. Real references: FIA GT 2005 pole 1:45.8, best MC12 qualifying 1:46.2: about 11 s to go.
+
+## Screening results since 2026-12-04 (not adopted unless said)
+
+| Queue | Lever | Result |
+|---|---|---|
+| 65, 66 | `--gm-up-outlap-off` | adopted (`sv2go`) |
+| 67 | out lap raise capped at 0.8 / 0.9 | both off track at the x -888 bend |
+| 68 to 73 | brake circle, drive cap (`--accel-ellipse`, `--accel-near`, `--accel-final`), push fade (`--push-gm`) | no gain, off track, or slower (single-session "gains" against a slow base were noise) |
+| 76, 77 | `--gm-wide-ok` | adopted (`sv2gowo`) |
+| 79, 81, 82 | `--aim-comp-max` 3.5 / 4.5; `--aim-comp` 2.0 / 3.0 | no repeatable gain (`ac2` three sessions 1:56.9) |
+| 80 | `--analog-slew` 4.5 / 6.0 | no gain beyond noise |
+| 83, 84 | `--line-seed-dry` | 0.33 s once, 0.02 s on repeat, then one off track at the x -888 bend (flying lap 1) |
+| 85 | `--apex-shift` 3105 to 3140 m | hit the **first** chicane bend by mistake; slower |
+| 86, 87 | `--apex-shift` 3145 to 3185 m, with `--steer-gain 14` | 0.05 to 0.09 s, path barely moved |
+| 88 | `--line-opt-margin 0.9` (base 1.6) | 0.49 s slower |
+
+## The 3000 m chicane (x -70 to 65; the largest known loss against the AI)
+
+Measured:
+- Car minimum on `sv2gowo` about 15.4 to 16.2 m/s at x 10; AI benchmark about 26 m/s (`gtr2_ui/runs/ai_imola_mc12.csv`).
+- Lateral error against the line about -1.9 m at x -10 (first bend, right) and +2.7 m at x 20 (second bend, left): inside of both.
+  Positive `lat_err` is the car's physical left.
+- The car reaches the second apex about 10 m before the AI does (one AI-lap comparison).
+- Aim distances are look-ahead distances: an aim offset at 3105 to 3140 m acts on the first bend, 3145 to 3185 m on the second.
+- With an aim offset in the second bend the heading error changes by 5 to 6 degrees; steering, yaw rate and path hardly change.
+- Grip-map bins 153 and 156 slide on most passes (`--gm-trace 150 160`, queue 78); 157 and 158 rise under `--gm-wide-ok`.
+
+Inferences, not proven: the car is near its lateral limit in the second bend (about 22 m radius at 16 m/s, about 1.2 g); the yaw
+damping term of `follower.pursuit_steer` limits what an aim offset can do; a faster path needs a different line through both bends.
+
+Not tried: a hand-set sideways offset of the line itself through both bends (needs a small new option; `racingline.apply` shifts the
+waypoints, `w.off` positive to the physical left as used in `gtr2-drive-lap.py`: check the sign before use). Only reading had been
+done when the user paused. Expectation is low: smoothing the whole chicane (queue 44) raised the minimum speed without a lap gain.
+
+## Corrections to statements made during the session
+
+- The `sv2gowo` gain was repeatedly called "about 0.1 s, marginal". The full pool says 0.20 s (0.16 s same-queue).
+- The earlier zone tests `sv2lo12` / `sv2lo20` do **not** close the margin lever: their `--line-opt-zones 3030 3220` replaced all
+  four optimised stretches (`sv2lo12` clean but 2.4 s slower, `sv2lo20` off track). Only queue 88 (margin 0.9, all zones) is clean evidence.
+- `--line-seed-dry` seeds the optimiser used in all four zones (1050-1550, 2950-3250, 3750-4100, 4350-4700 m), not the chicane only.
+- Queue 85 did not test the second bend (see above).
+
+## Open items
+
+- Lap 1 cost of `sv2go` / `sv2gowo` (about 0.5 s).
+- Chicane line (above), only if the user asks.
+- Grip-map floor bins remaining elsewhere (146 to 153, 188 to 191, 34, 36 at the time of `sv2go`'s adoption; recheck the map).
+- `FEATURES.md` / `CAPABILITIES.md` list the new options only briefly; many closed-lever models remain in `driving_models.json`.
+
+## How to run a screening queue
+
+From `scripts/`, with `GTR2_ROOT` or `gtr2-tools.json` set and vJoy available:
+
+1. Restore the learned map: `gtr2_driving/learned/4imol_gt_maserati_mc12.json.pre-padec11.bak` over
+   `gtr2_driving/learned/4imol_gt_maserati_mc12.json` (git-ignored, per machine; the current file is the state after queue 88).
+2. Queue file (JSON, in `gtr2_ui/runs/`): `{"base", "candidates": [at least one], "laps": 10, "min_gain": 0.1, "confirm": false,
+   "stop_after_failures": 3, "base_retries": 2, "log": "screenN.jsonl"}`.
+3. `.venv/Scripts/python.exe -I gtr2-paired.py --queue gtr2_ui/runs/queueN.json > gtr2_ui/runs/screenN.out 2>&1`, in the
+   background; about 23 minutes per 10-lap session. The summary starts with a line beginning `base `.
+4. Signals: `gtr2_ui/runs/signals_<time>.csv` (first line is a comment, header on line 2; no lap-distance column; `aim`, `lat_err`,
+   `gscale`, `cv0`, `cv1`, `ofg`, `org` are logged).
+
+Editing: `driving_models.json` by text insertion before the `...sv2-mem-gate` entry (never reserialise it); the same for
+`changelog_overrides.json` (docs and research commits get `[["skip", ""]]`). Scripts are CRLF: `docs/editing-files.md`.
