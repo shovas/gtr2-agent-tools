@@ -1215,6 +1215,16 @@
       "options": "--analog-slew 6.0",
       "note": "2026-12-05: top steering speed 6.0 full-lock units per second (default 3.0), to test whether the steering response is what makes the follower cut the 3000 m chicane bends by 2 to 3 m. Experiment only: the input model stays human-like unless the lap shows a clear gain."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowoac2-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate",
+      "options": "--aim-comp 2.0 --aim-comp-max 4.5",
+      "note": "2026-12-05: aim compensation factor 2.0 (default 1.0) with the cap raised to 4.5 m: against the AI path the car takes the second chicane bend about 10 m too early (z -12.6 at x 20, AI -12.5 at x 30; lateral error +2.8 m inside)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowoac3-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate",
+      "options": "--aim-comp 3.0 --aim-comp-max 4.5",
+      "note": "2026-12-05: aim compensation factor 3.0 (default 1.0) with the cap raised to 4.5 m: against the AI path the car takes the second chicane bend about 10 m too early (z -12.6 at x 20, AI -12.5 at x 30; lateral error +2.8 m inside)."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
