@@ -158,6 +158,31 @@ A failed gate stops the work there and is recorded. Numbers marked * are proposa
 
 Until step 10 passes, `sv2gowo` stays the production base.
 
+## Step 2 preparation (2026-12-05, nothing run)
+
+**Slide provocation, built and not yet run.** `gtr2-explore.py` starts nothing without `--run`; the first session needs the user's
+agreement. It overrides the pedals only (`gtr2_driving/horizon/provoke.py`, driver option `--provoke`): from 2600 to 2690 m of lap
+distance (apex and exit of the slow right-hander at about 2624 m, 16 m/s) a level per flying lap, either throttle at least the level
+(`--kind power`: 0.5, 0.65, 0.8, 0.9, 1.0 in normal mode) or throttle off and brake at least the level (`--kind brake`: from a plain
+lift to 0.4). The pedals go back to the driver at 18 deg of sideslip, above 30 m/s or below 15 deg/s of yaw; nothing happens on the
+out lap or after any impact; the session stops after 3 off-tracks; the learned map and game folder are put back. A rough check of the
+track's structures found none within 30 m outside that corner (unverified in the game). Checked offline only (`test_horizon.py`, dry
+run). Not built: the steering sweeps and steps of the experiments table.
+
+**Road-wheel angle: the car files were checked, as the experiments table asks.** The car file's default steering lock is 15 deg
+(`SteerLockRange` 5.0 + 0.5 x setting 20). The fitted effective angle at full command is:
+
+| Speed, m/s | 15 | 25 | 35 | 45 | 55 | 70 |
+|---|---|---|---|---|---|---|
+| Fitted road-wheel angle, deg | 16.4 | 8.6 | 6.4 | 4.8 | 3.6 | 2.8 |
+
+- Fact: the lap check writes `Speed Sensitive Steering="0.6"` and `Steer Ratio Speed="25"` for every run, wheel runs included
+  (`DRIVING_PROFILE` in `gtr2-lap-check.py`, written for the keyboard; recorded in `lap_results.jsonl` for the 2026-12-05 session). The
+  profile as committed holds 0.1. `docs/analog-driving.md` still says 0.1 and 0 for this profile: not true of lap-check runs.
+- Inference: this setting is the main reason the angle falls with speed; the fit cannot separate it from compliance or tyre effects.
+- Open, for the user: whether speed-sensitive steering counts as a driving aid under the Simulation-mode rule. Nothing was changed.
+  Changing it changes the steering gain every tuned model relies on.
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.

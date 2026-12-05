@@ -38,7 +38,7 @@ import racingline  # noqa: E402
 import follower  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 import horizon  # noqa: E402
-from horizon import fulllog  # noqa: E402
+from horizon import fulllog, provoke  # noqa: E402
 import telemetry  # noqa: E402
 import vjoy  # noqa: E402
 import trackmap  # noqa: E402
@@ -381,6 +381,10 @@ def main():
     ap.add_argument("--outlap-scale", type=float, default=0.97, help="live mode: the out lap (before the first lap change) is driven at this share of the planned corner and braking speeds: it is not a valid lap (cold tyres), it only teaches the maps")
     ap.add_argument("--mem-decay", type=float, default=0.0, help="--grip-map memory: at the start of a session every carried grip factor below 1.0 gains this much (up to 1.0), so penalties of earlier sessions fade unless the car slides there again; a lap 1 that crawled on a penalised bin never healed it (0 = off)")
     ap.add_argument("--fresh-memory", action="store_true", help="live mode: ignore the remembered maps at the start but save what this session learned over them (a campaign's first session)")
+    ap.add_argument("--provoke", type=float, nargs=2, default=None, metavar=("FROM", "TO"), help="exploration only (docs/third-model-plan.md step 2, gtr2-explore.py): override the pedals in this lap-distance stretch to make the rear slide, one level of --provoke-levels per flying lap; off = absent")
+    ap.add_argument("--provoke-kind", choices=("power", "brake"), default="power", help="--provoke: throttle at least the level, or throttle off and brake at least the level")
+    ap.add_argument("--provoke-levels", type=float, nargs="+", default=[0.6, 0.8, 1.0], help="--provoke: pedal level on flying lap 1, 2, ...; none after the last")
+    ap.add_argument("--provoke-abort", type=float, default=18.0, help="--provoke: sideslip in degrees at which the pedals go back to the driver for the rest of the pass")
     ap.add_argument("--full-log", action="store_true", help="instrument only: one row per control loop (local velocity, acceleration, rotation, the game's own inputs, commands, axis positions, wheels) to runs/full_<time>.csv, written while driving")
     ap.add_argument("--sig-log", action="store_true", help="E1 (instrument only, no control change): log 10 times a second the sideslip angle (velocity direction against heading), yaw rate, front and rear grip fractions, speed and lap distance to runs/signals_<time>.csv, with the track-limit and impact events, to check whether those cues lead a slide")
     ap.add_argument("--slip-ease", type=float, default=1.0, help="E-next from E1: while the rear grip fraction is under 0.5 with the yaw rate over 15 deg/s at speed (the cue that led 11 of 13 track-limit events by 1 to 2 s), scale the throttle by this (e.g. 0.8) and hold it for --slip-ease-hold seconds; 1.0 = off")
@@ -961,6 +965,7 @@ def main():
         sig = {"prev": None, "rows": [], "lim": 0}      # --sig-log
         runs_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs"
         flog = fulllog.FullLog(runs_ / ("full_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "layout %s car %s" % (args.aiw, args.car_key)) if args.full_log else None
+        prov = provoke.Provoker(args.provoke[0], args.provoke[1], args.provoke_kind, args.provoke_levels, abort_deg=args.provoke_abort) if args.provoke else None
         live_f = {"sig": None, "ev": None}      # real-time logs (policy 29 Nov): one flushed line per signal row and per event, so a test can be watched and stopped while it runs
         try:
             live_f["ev"] = (runs_ / "events_live.log").open("w", encoding="utf-8", buffering=1)
@@ -1985,6 +1990,11 @@ def main():
                 shared["duty"] = 0.0
             if args.stuck_launch and rec.get("launch", 0.0) > now and speed < 5.0 and tel["gear"] >= 1:
                 shared["duty"] = max(0.2, min(1.0, 0.5 + 3.0 * (args.stuck_rpm - tel["rpm"] / (gearcar["limit"] if gearcar else 7500.0))))      # after a recovery: pull away in 1st on the engine speed, not on a full throttle
+            if prov is not None and chain is track.main and rec["phase"] is None:      # exploration sessions only (--provoke): last word on the pedals
+                shared["duty"], shared["brake"] = prov.update(tel["lap"] - start_lap, track.main[k].dist, speed, yawrate, math.degrees(math.atan2(-tel["vel"][0], -tel["vel"][2])), len([i_ for i_ in impacts if not i_.get("pit")]), shared["duty"], shared["brake"])
+                for e_ in prov.take_events():
+                    print("PROVOKE " + e_, flush=True)
+                    live_event("PROVOKE", now - t0, x, z, speed, e_)
             if n % args.every == 0:
                 print("t=%5.1f %s k=%3d lat=%+5.1f herr=%+6.1f v=%4.1f->%4.1f gear=%d lap=%d" % (
                     now - t0, "main" if chain is track.main else "pit ", k, lat, herr, speed, target_v, tel["gear"], tel["lap"]), flush=True)

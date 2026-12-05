@@ -13,7 +13,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "gtr2_driving"))
 import horizon  # noqa: E402
-from horizon import fulllog  # noqa: E402
+from horizon import fulllog, provoke  # noqa: E402
 from horizon import model as hm  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 
@@ -89,12 +89,34 @@ def check_full_log():
     assert row[fulllog.COLUMNS.index("vz")] == "-40.0000" and row[fulllog.COLUMNS.index("surface_rr")] == "ROAD;CONC"
 
 
+def check_provoke():
+    p = provoke.Provoker(2600.0, 2690.0, "power", [0.6, 1.0], abort_deg=18.0)
+    go = lambda lap, dist, beta=2.0, yaw=40.0, speed=18.0, impacts=0: p.update(lap, dist, speed, yaw, beta, impacts, 0.3, 0.1)
+    same = (0.3, 0.1)
+    assert go(0, 2620) == same, "never on the out lap"
+    assert go(1, 2500) == same and go(1, 2620, yaw=5.0) == same and go(1, 2620, speed=45.0) == same
+    assert go(1, 2620) == (0.6, 0.0) and go(1, 2640, beta=19.0) == same and go(1, 2660, beta=4.0) == same, "released for the rest of the pass"
+    assert go(1, 2700) == same and any("released at the limit" in e for e in p.take_events())
+    assert go(2, 2620) == (1.0, 0.0) and go(2, 2700) == same and go(3, 2620) == same, "no level past the last"
+    q = provoke.Provoker(2600.0, 2690.0, "brake", [0.0, 0.4])
+    assert q.update(2, 2620, 18.0, -40.0, -3.0, 0, 0.5, 0.1) == (0.0, 0.4)
+    assert q.update(2, 2630, 18.0, -40.0, -3.0, 1, 0.5, 0.1) == (0.5, 0.1), "an impact ends it"
+    assert q.update(2, 2640, 18.0, -40.0, -3.0, 1, 0.5, 0.1) == (0.5, 0.1)
+    for bad in (dict(start=5.0, end=1.0, kind="power", levels=[0.5]), dict(start=1.0, end=5.0, kind="spin", levels=[0.5]),
+                dict(start=1.0, end=5.0, kind="power", levels=[1.5])):
+        try:
+            provoke.Provoker(**bad)
+        except ValueError:
+            continue
+        raise AssertionError("accepted %s" % bad)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     args = ap.parse_args()
     t0, failed = time.time(), 0
-    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log)
+    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke)
     for check in checks:
         try:
             check()

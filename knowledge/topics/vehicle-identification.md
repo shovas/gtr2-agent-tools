@@ -21,6 +21,12 @@ logs of Imola with the Maserati; no game run.
 - Fact: plugin fields verified live: rotation rate y is the yaw rate (offset 212), the game's steering, throttle and brake inputs
   (offset 260) equal the axes sent, speed (236). Offset 0 is a 0.5 s timer. Advance between reads is a multiple of 2.5 ms.
 
+## Steering angle and step 2 preparation (2026-12-05)
+- Fact: car file lock 15 deg (default setting); fitted full-command angle 16.4 deg at 15 m/s falling to 2.8 at 70.
+- Fact: lap-check runs, wheel included, set Speed Sensitive Steering 0.6 and Steer Ratio Speed 25; the profile holds 0.1.
+- Unknown: how much of the fall is that setting; whether the user counts it as an aid (asked in `docs/open-items.md`).
+- Fact: `gtr2-explore.py` (slide provocation) is built and checked offline; never run.
+
 ## Pitfalls
 - The `sideslip` column is biased in turns (chord against current heading); `horizon/logs.py` corrects it.
 - Fitting only to simulation error flattens the rear tyre curve and inflates yaw inertia: good ordinary prediction, no slides.

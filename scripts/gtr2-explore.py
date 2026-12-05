@@ -1,0 +1,109 @@
+r"""One exploration session for step 2 of docs/third-model-plan.md: provoke slides in one stretch of a corner, a pedal level per flying
+lap (gtr2_driving/horizon/provoke.py), with the full-rate log on. Off-tracks are expected, the session stops after --offtracks of
+them, and it never counts as evaluation. The learned grip map and the game folder are put back afterwards.
+
+WITHOUT --run NOTHING IS STARTED: the plan is printed. An exploration session needs the user's agreement first.
+
+Modes (docs/execution-modes.md) set the levels: quick 3 flying laps, normal 5, full 7 (full only on the user's request). A game
+session takes minutes in every mode (about 165 s for the out lap and 120 s per flying lap).
+
+Standard library only.
+
+Usage:  scripts\.venv\Scripts\python.exe -I scripts\gtr2-explore.py [--mode quick|normal|full] [--kind power|brake]
+            [--stretch FROM TO] [--offtracks N] [--run]
+"""
+import argparse
+import importlib.util
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "gtr2_driving"))
+from horizon import provoke  # noqa: E402
+
+BASE = "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate"
+STRETCH = (2600.0, 2690.0)      # Imola, apex and exit of the slow right-hander at about 2624 m (16 m/s)
+LEVELS = {"power": {"quick": (0.6, 0.8, 1.0), "normal": (0.5, 0.65, 0.8, 0.9, 1.0), "full": (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)},
+          "brake": {"quick": (0.0, 0.2, 0.35), "normal": (0.0, 0.1, 0.2, 0.3, 0.4), "full": (0.0, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5)}}
+LEARNED = HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.json"
+
+
+def load_paired():
+    spec = importlib.util.spec_from_file_location("paired", HERE / "gtr2-paired.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def drive_args(options, stretch, kind, levels, offtracks):
+    """the driver's arguments; the later --follower and --stop-after-offtracks replace the base model's."""
+    laps = len(levels)
+    return ("--session-laps %d --total %d %s --follower horizon --stop-after-offtracks %d --provoke %g %g --provoke-kind %s --provoke-levels %s --sig-log"
+            % (laps, 130 * laps + 200, options, offtracks, stretch[0], stretch[1], kind, " ".join("%g" % v for v in levels)))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
+    ap.add_argument("--kind", choices=("power", "brake"), default="power")
+    ap.add_argument("--stretch", type=float, nargs=2, default=list(STRETCH), metavar=("FROM", "TO"), help="lap distance, metres")
+    ap.add_argument("--offtracks", type=int, default=3, help="the session stops after this many off-tracks")
+    ap.add_argument("--run", action="store_true", help="start the game session (only with the user's agreement)")
+    args = ap.parse_args()
+    levels = LEVELS[args.kind][args.mode]
+    provoke.Provoker(args.stretch[0], args.stretch[1], args.kind, levels)      # refuses a bad plan before anything else
+    if args.offtracks < 1:
+        raise SystemExit("--offtracks must be at least 1: every exploration session needs a stop condition")
+    paired = load_paired()
+    drive = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, levels, args.offtracks)
+    print("exploration (mode %s): %s provocation at %g to %g m, levels %s over %d flying laps; stops after %d off-track(s) or the end"
+          % (args.mode, args.kind, args.stretch[0], args.stretch[1], " ".join("%g" % v for v in levels), len(levels), args.offtracks))
+    if not args.run:
+        print("driver arguments: %s" % drive)
+        print("nothing started (give --run, after the user's agreement)")
+        return 0
+    if paired.game_running():
+        raise SystemExit("GTR2 is already running: nothing started")
+    dirty = subprocess.run(["git", "-C", str(paired.GAME), "status", "--porcelain", "--", "UserData", "ReplayData"], capture_output=True, text=True, check=True).stdout
+    if dirty.strip():
+        raise SystemExit("the game folder has uncommitted UserData or ReplayData changes: nothing started")
+    stamp = time.strftime("%Y%m%d_%H%M%S")
+    keep = LEARNED.with_name(LEARNED.name + ".explore_%s.bak" % stamp)
+    if LEARNED.exists():
+        shutil.copyfile(LEARNED, keep)
+    runs = HERE / "gtr2_ui" / "runs"
+    before = set(runs.glob("signals_*.csv")) | set(runs.glob("full_*.csv"))
+    out = runs / ("explore_%s.out" % stamp)
+    laps = len(levels)
+    try:
+        print("starting; live output in %s" % out.name, flush=True)
+        with out.open("w", encoding="utf-8") as f:
+            code = subprocess.run([str(paired.PY), "-I", str(HERE / "gtr2-lap-check.py"), paired.LAYOUT, "--car", "gt/maserati_mc12", "--input", "wheel",
+                                   "--timeout", str(130 * laps + 500), "--drive-args=" + drive], cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
+    finally:
+        if keep.exists():
+            shutil.copyfile(keep, LEARNED)
+        closed = paired.wait_game_closed(60)
+        if closed:
+            paired.revert_game()
+        print("learned map put back; game folder %s" % ("reverted" if closed else "NOT reverted: GTR2 is still running"), flush=True)
+    new = sorted(p.name for p in (set(runs.glob("signals_*.csv")) | set(runs.glob("full_*.csv"))) - before)
+    drive_log = runs / "lap_drive.log"
+    events = []
+    if drive_log.exists():
+        shutil.copyfile(drive_log, runs / ("explore_%s.drive.log" % stamp))
+        events = [ln for ln in drive_log.read_text(encoding="utf-8", errors="replace").splitlines() if ln.startswith("PROVOKE")]
+    with (runs / "explore.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"stamp": stamp, "mode": args.mode, "kind": args.kind, "stretch": args.stretch, "levels": levels,
+                            "lap_check": code, "logs": new, "events": events}) + "\n")
+    print("\n".join(events) or "no provocation events")
+    print("logs: %s; lap check returned %d (off-tracks are expected and do not count)" % (", ".join(new) or "none", code))
+    return 0 if new else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
