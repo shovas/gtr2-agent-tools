@@ -25,7 +25,7 @@ scripts\.venv\Scripts\pip install -r scripts\requirements.txt
 
 | Package | Pinned | Used by | Required? |
 |---|---|---|---|
-| numpy | 2.5.4 | page recognition (`gtr2_ui/pagerec.py`), pause-menu reader, `gtr2-nav.py`, the suite | yes, for navigation and the suite |
+| numpy | 2.5.4 | page recognition (`gtr2_ui/pagerec.py`), pause-menu reader, `gtr2-nav.py`, the suite; the car identification (`gtr2-vehicle-id.py`, `gtr2_driving/horizon/`, `test_horizon.py`) | yes, for navigation, the suite and the car identification |
 | pillow | 13.0.0 | the same (image handling, baselines, diagnostic pictures) | yes, for navigation and the suite |
 | mss | 10.2.0 | screen capture in `gtr2-nav.py` | yes, for navigation and the suite |
 | capstone | 5.0.9 | disassembly in the crash report (`gtr2-crash-report.py`) | optional: the report works without it, minus the disassembly |
@@ -43,5 +43,6 @@ Adding a dependency: pin the exact version in `scripts\requirements.txt`, say in
 | Menu navigation, the full navigation suite, hover and control checks | the above + Python 3.11+, numpy, pillow, mss, git |
 | Telemetry lap driving with the keyboard | the above (no vJoy) |
 | Analog driving (`--input analog`, `gtr2-lap-check.py`) | the above + vJoy |
+| Car identification from signal logs (`gtr2-vehicle-id.py`, `test_horizon.py`) | Python, numpy, recorded signal logs and the game's car and track files (no game run, no vJoy) |
 | Weather forcing, file watching | Python (standard library) |
 | Crash reports (`gtr2-crash-report.py`) | Python; capstone and pefile for the full report |

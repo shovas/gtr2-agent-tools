@@ -1,6 +1,7 @@
 # Third driving model: `horizon` (plan, revision 2, 2026-12-05)
 
-Status: **planned**. Nothing here is implemented in the repository. Revision 2 rewrites revision 1 (commit `4507176`) after the user
+Status: **in progress**. Step 1 has run: two of its three gate criteria pass and the slide replay fails (result below); steps 2 onward
+have not started. Revision 2 rewrites revision 1 (commit `4507176`) after the user
 supplied a written review of the `designed` architecture (an outside assessment made from a description, not from the source code).
 Also used: `docs/session-handoff.md`, `docs/follower-redesign-plan.md`, `docs/racecraft-controller-plan.md`, `docs/driving-theory.md`,
 and new offline checks of the signal logs (below).
@@ -120,8 +121,10 @@ the model's force at that slip and load:
 
 Only samples with enough slip to be informative may raise or lower the peak estimate.
 
-**Human-like inputs.** The existing rack model, steering slew (3.0) and pedal slew stay, and the controller predicts through them.
-They move from inside `gtr2-drive-lap.py` into a module (parity test required).
+**Human-like inputs.** The existing rack model, steering speed and pedal slew stay, and the controller predicts through them. With the
+wheel device the steering speed is 2.22 full-lock units per second (1000 deg/s of the hand over 450 deg to full lock); `--analog-slew`
+(3.0) applies to the stick device only. The models now live in `scripts/gtr2_driving/inputs.py` (checked offline against outputs recorded
+from the code before the move; not yet run in the game).
 
 ## Experiments in the game (only for gaps step 1 shows)
 
@@ -154,6 +157,52 @@ A failed gate stops the work there and is recorded. Numbers marked * are proposa
 | 10 | Promotion | paired queues | equal sessions per arm, all failures counted: at least as reliable and faster |
 
 Until step 10 passes, `sv2gowo` stays the production base.
+
+## Step 1 result (2026-12-05, no game run)
+
+`gtr2-vehicle-id.py --mode normal` (about 130 s): fit on 24 logs (168,736 rows) of 11-29 to 12-02; test on 14 logs (155,508 rows) of
+12-04 and 12-05, 5000 windows replayed open loop from the logged inputs through the driver's rack model.
+
+| Held-out windows, 1.0 s ahead | n | Model: position median / p95, yaw rate, sideslip | Holding the start values |
+|---|---|---|---|
+| all | 5000 | 0.27 / 0.81 m, 0.72 deg/s, 0.13 deg | 2.57 / 5.24 m, 6.65, 0.79 |
+| cornering (yaw over 12 deg/s) | 2012 | 0.41 / 0.97 m, 1.66, 0.27 | 3.15 / 5.31 m, 13.70, 1.35 |
+| sideslip over 4 deg | 1054 | 0.39 / 0.93 m, 2.17, 0.56 | 3.15 / 5.20 m, 11.60, 2.52 |
+| braking | 1106 | 0.31 / 0.81 m, 1.15, 0.23 | 4.18 / 5.79 m, 10.35, 1.22 |
+
+Yaw-rate rms is 2.84 deg/s against 18.36. A start state that uses nothing after the row's own time gives 0.28 / 0.84 m.
+
+| Gate criterion | Verdict |
+|---|---|
+| position 1.0 s ahead, median under 1.0 m | pass (0.27 m) |
+| yaw rate and sideslip clearly better than holding (read here as at most half the median error) | pass |
+| on recorded spins the rear saturates before the yaw runs away (read here as: no later than 0.1 s after the log passes 10 deg, in most onsets) | **fail**: 0 of 74 |
+
+The 74 onsets (sideslip leaving 6 deg after 1.5 s of calm and passing 10) come from dates not fitted; logged peak within 1 s has a median
+of 12.6 deg, the refined model's 4.8. 28 begin with the car more than 1 m inside both boundary lines, 46 at or beyond a line.
+
+| Variant | Rear in time: inside (28) | At a line (46) | Calm windows that slide anyway (of 4831) | Yaw error 1.0 s, sideslip over 4 deg |
+|---|---|---|---|---|
+| axle curves fitted to wheel forces only | 12 | 21 | 915 | 13.8 deg/s |
+| then refined on simulation error (the tool's result) | 0 | 0 | 0 | 2.2 |
+| curves kept from the force fit, yaw damping term added, yaw inertia fixed* | 4 | 6 | 1 | 2.6 |
+| the same, with the fit dates' own slides weighted 6 times* | 7 | 16 | 13 | 2.9 |
+| everything refined, yaw inertia fixed, damping, slides 6 times* | 0 | 0 | 189 | 4.3 |
+
+\* scratch variants, not in the repository; the damping term was removed again.
+
+- Fact: no variant both finds most slides and stays quiet in calm driving. The force-only fit finds 33 of 74 but also slides in 19 percent
+  of calm windows, so its hits are weak evidence.
+- Fact: the refinement removes the rear curve's peak (C = 1.0) and raises yaw inertia to 1.72 times the car file's value; with inertia
+  fixed, the added damping did not make up for it.
+- Fact: the fit dates hold 409 rows with rear slip over 8 deg and 250 over 10, out of 168,736. The 90 m/s wheel angle is not identified
+  (higher than at 70 m/s).
+- Inference: the model lacks high-slip data, and perhaps a yaw term (differential or aligning moment); most onsets at a line add a surface
+  it cannot see. Which of these decides the failure is unknown.
+
+**Consequence.** The model is usable as a predictor in the ordinary range and must not be trusted to foresee a slide. By the rule above,
+steps 2 onward do not proceed as if step 1 had passed. The remedy the plan names is step 2's progressive provocation in a slow corner, an
+exploration session, which needs the user's agreement first. Step 0 does not depend on this gate and provides the full-rate data.
 
 ## Evaluation
 
@@ -189,7 +238,7 @@ zones as a fix; live logging every second and `--stop-after-offtracks`; one car 
 
 ## Decisions for the user (defaults if none are given)
 
-1. Start steps 1 and 3 offline now? (Work is paused; no game run until asked.)
+1. Start steps 1 and 3 offline now? (Step 1 started on 2026-12-05 at the user's request to continue the plan; step 3 waits for step 1.)
 2. Exploration sessions where an off-track is allowed and not counted (default: ask before the first).
 3. Dependencies: numpy only (default).
 4. Name `horizon` and input limits unchanged (default).

@@ -36,6 +36,7 @@ import pitzones  # noqa: E402
 import cargears  # noqa: E402
 import racingline  # noqa: E402
 import follower  # noqa: E402
+from inputs import Follower, RackModel  # noqa: E402
 import telemetry  # noqa: E402
 import vjoy  # noqa: E402
 import trackmap  # noqa: E402
@@ -687,53 +688,6 @@ def main():
     shared = {"duty": 1.0, "steer": 0.0, "brake": 0.0, "gear": 1, "wt": time.time(), "scale": args.analog_steer}
     analog = args.input == "analog"
     joy = vjoy.VJoy(1).__enter__() if analog else None
-
-    class Follower:
-        """Moves a value toward a goal like a hand: speeds up (limited acceleration), then slows so it stops on the goal.
-        Each tick the wanted speed is the largest one that can still be stopped in the remaining distance, capped at vmax; the
-        speed itself changes by at most amax*dt. vmax <= 0 turns the smoothing off (the value follows the goal at once)."""
-        def __init__(self, vmax, amax, lo, hi):
-            self.vmax, self.amax, self.lo, self.hi, self.x, self.v = vmax, amax, lo, hi, 0.0, 0.0
-
-        def step(self, goal, dt):
-            goal = max(self.lo, min(self.hi, goal))
-            if self.vmax <= 0:
-                self.x = goal
-                return goal
-            err = goal - self.x
-            want = math.copysign(min(self.vmax, math.sqrt(2.0 * self.amax * abs(err))), err)
-            dv = self.amax * dt
-            self.v += max(-dv, min(dv, want - self.v))
-            self.x += self.v * dt
-            if abs(goal - self.x) < 1e-3 and abs(self.v) < dv:
-                self.x, self.v = goal, 0.0
-            self.x = max(self.lo, min(self.hi, self.x))
-            return self.x
-
-    class RackModel:
-        """Steering as a hand driving a rack: a spring toward the goal (natural frequency wn/sqrt(inertia), damping ratio 0.9) acting on
-        an inertia, with sliding friction that drains speed and a breakaway (stiction) threshold a push must exceed to start the wheel
-        moving from rest. Speed is capped at vmax like the follower. Units are full-lock fractions and seconds."""
-        def __init__(self, vmax, inertia, friction, stiction, wn, lo=-1.0, hi=1.0):
-            self.vmax, self.fc, self.fs, self.lo, self.hi = vmax, friction, stiction, lo, hi
-            self.wn = wn / math.sqrt(inertia)
-            self.x = self.v = 0.0
-
-        def step(self, goal, dt):
-            goal = max(self.lo, min(self.hi, goal))
-            drive = self.wn ** 2 * (goal - self.x) - 2.0 * 0.9 * self.wn * self.v
-            if abs(self.v) < 1e-4 and abs(drive) <= self.fs:
-                self.v = 0.0                          # stuck: the push does not break the friction away
-            else:
-                self.v += drive * dt
-                drag = self.fc * dt                   # sliding friction opposes the motion and cannot reverse it
-                self.v = math.copysign(max(0.0, abs(self.v) - drag), self.v)
-                if self.vmax > 0:
-                    self.v = max(-self.vmax, min(self.vmax, self.v))
-            self.x = max(self.lo, min(self.hi, self.x + self.v * dt))
-            if self.x <= self.lo or self.x >= self.hi:
-                self.v = 0.0
-            return self.x
 
     def pedal(m):
         return (RackModel(args.analog_pedal_slew, m[0], m[1], m[2], m[3], 0.0, 1.0) if m[0] > 0

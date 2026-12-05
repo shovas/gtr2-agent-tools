@@ -49,7 +49,8 @@ What the tools can technically do, with scope, limits and prerequisites. The use
 | `--gm-up-outlap-off` | implemented, gate-tested | The out lap raises no grip-map bin. Imola: 13 of 13 clean 10-lap sessions at 1:57.2 mean where the model without it failed in 13 of 26; flying lap 1 about 0.5 s slower. |
 | `--gm-wide-ok` | implemented, gate-tested | A bin run wide of the line may still rise when load carried and grip left allow. Imola: 14 of 14 clean at 1:57.0 mean (0.2 s under the base without it on the pools, 0.16 s over four same-queue pairs). |
 | `--gm-trace`, `--gm-up-outlap-cap`, `--accel-ellipse` (`--accel-near`, `--accel-final`), `--push-gm` | experimental | Diagnosis (`--gm-trace`) or levers that gave no gain or left the road; off by default. |
-| Third driving model `horizon` (identified car model, trajectory planner, predictive steering and pedals, grip learned from measured tyre force) | planned | Plan only, nothing implemented: `docs/third-model-plan.md` (revision 2). |
+| Third driving model `horizon` (identified car model, trajectory planner, predictive steering and pedals, grip learned from measured tyre force) | planned | Not drivable. Only the car identification exists (row below): `docs/third-model-plan.md` (revision 2). |
+| Car identification from signal logs (`gtr2-vehicle-id.py`, Imola with the Maserati) | experimental | 1.0 s ahead on unfitted sessions: median position error 0.27 m, yaw rate 0.72 deg/s. Does **not** foresee slides (0 of 74 recorded onsets). No game run needed; the driver does not use it. |
 | Adaptive meta-controller, learned grip map | experimental | Raises or lowers the planned corner speed per lap; results vary between sessions. |
 
 Driving conditions are fixed: Simulation mode, all assists off, corner and pit-spot markers off. The driver never reads on-screen indicators.
