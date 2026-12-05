@@ -1255,6 +1255,11 @@
       "options": "--steer-gain 14",
       "note": "2026-12-05: as bs35 with a stronger heading-error gain (14 degrees per full lock instead of 20): in the second chicane bend the aim offset changes the heading error by 5 to 6 degrees but the steering barely moves, because the yaw damping term (yaw rate / 90) is as large as the heading error term at 16 to 18 m/s."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowolm09-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate",
+      "options": "--line-opt-margin 0.9",
+      "note": "2026-12-05: the line optimiser keeps the car 0.9 m inside the white lines instead of its entry value, so the chicane line (and the other optimised stretches) can use more road width: the car is at its lateral limit at a 22 m radius where the AI drives about 60 m."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
