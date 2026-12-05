@@ -37,6 +37,8 @@ import cargears  # noqa: E402
 import racingline  # noqa: E402
 import follower  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
+import horizon  # noqa: E402
+from horizon import fulllog  # noqa: E402
 import telemetry  # noqa: E402
 import vjoy  # noqa: E402
 import trackmap  # noqa: E402
@@ -214,7 +216,7 @@ def main():
     ap.add_argument("--line-opt-zones", type=float, nargs="+", default=[], help="--line-opt only inside these lap-distance ranges: FROM TO [FROM TO ...] in metres (the file line elsewhere, fading over --line-opt-fade)")
     ap.add_argument("--line-opt-fade", type=float, default=100.0)
     ap.add_argument("--line-opt-margin", type=float, default=1.2, help="--line-opt: metres the car's side stays inside each white line")
-    ap.add_argument("--follower", choices=("pursuit", "stanley", "designed", "yawrate"), default="pursuit", help="how the steering follows the line: pursuit (aim at a point look-ahead metres ahead, the proven default) or stanley (cross-track and heading error at the car plus curvature feed-forward, with a steering gain learned from the car's own yaw response)")
+    ap.add_argument("--follower", choices=("pursuit", "stanley", "designed", "yawrate", "horizon"), default="pursuit", help="how the steering follows the line: horizon (the third model, docs/third-model-plan.md; so far it drives exactly as designed and writes the full-rate log), pursuit (aim at a point look-ahead metres ahead, the proven default) or stanley (cross-track and heading error at the car plus curvature feed-forward, with a steering gain learned from the car's own yaw response)")
     ap.add_argument("--steer-id", action="store_true", help="identify the steering while driving (yaw rate per steering command per m/s, per 10 m/s speed bin, steady stretches only) and record it in the result; does not change the steering yet. On in live mode")
     ap.add_argument("--brake-ff", type=float, default=0.0, help="brake feedforward share (0 = off): the brake follows the deceleration the planned speed curve asks for (as a share of the planned deceleration) plus the speed-error term")
     ap.add_argument("--live-off", default="", help="live mode: comma-separated live systems to switch off again for a test (grip_map, brake_ctl, brake_adapt, dyn, learn_hits, recover, live, live_fit, gear_opt, limit_guard, steer_id, hit_geometry, lat_guard, trap_escape, brake_margin, restart_engine)")
@@ -379,6 +381,7 @@ def main():
     ap.add_argument("--outlap-scale", type=float, default=0.97, help="live mode: the out lap (before the first lap change) is driven at this share of the planned corner and braking speeds: it is not a valid lap (cold tyres), it only teaches the maps")
     ap.add_argument("--mem-decay", type=float, default=0.0, help="--grip-map memory: at the start of a session every carried grip factor below 1.0 gains this much (up to 1.0), so penalties of earlier sessions fade unless the car slides there again; a lap 1 that crawled on a penalised bin never healed it (0 = off)")
     ap.add_argument("--fresh-memory", action="store_true", help="live mode: ignore the remembered maps at the start but save what this session learned over them (a campaign's first session)")
+    ap.add_argument("--full-log", action="store_true", help="instrument only: one row per control loop (local velocity, acceleration, rotation, the game's own inputs, commands, axis positions, wheels) to runs/full_<time>.csv, written while driving")
     ap.add_argument("--sig-log", action="store_true", help="E1 (instrument only, no control change): log 10 times a second the sideslip angle (velocity direction against heading), yaw rate, front and rear grip fractions, speed and lap distance to runs/signals_<time>.csv, with the track-limit and impact events, to check whether those cues lead a slide")
     ap.add_argument("--slip-ease", type=float, default=1.0, help="E-next from E1: while the rear grip fraction is under 0.5 with the yaw rate over 15 deg/s at speed (the cue that led 11 of 13 track-limit events by 1 to 2 s), scale the throttle by this (e.g. 0.8) and hold it for --slip-ease-hold seconds; 1.0 = off")
     ap.add_argument("--slip-ease-hold", type=float, default=1.0, help="--slip-ease: seconds the ease stays after the cue")
@@ -485,6 +488,8 @@ def main():
         args.aiw = keep
         args.slow_zone = [z_ for i_, z_ in enumerate(args.slow_zone) if z_ not in args.slow_zone[:i_]]      # re-parsing the command line appends its --slow-zone entries a second time
         print("command line options applied after the track parameters", flush=True)
+    if horizon.delegate(args):
+        print("follower horizon (step 0 of docs/third-model-plan.md): drives as designed, full-rate log on", flush=True)
     if args.fast and not args.fixed:      # the default: live, dynamic, feedback driven; the numbers below are only the starting priors the maps adapt from
         if args.kerb_vert_share == 0.5:
             args.kerb_vert_share = 0.35
@@ -722,6 +727,7 @@ def main():
             th, br = round(th * ps_n) / ps_n, round(br * ps_n) / ps_n
         joy.axis("Z", 0.5 - 0.5 * th)
         joy.axis("RX", 0.5 - 0.5 * br)
+        shared["pos"] = (2.0 * xa - 1.0, th, br)      # the axis positions as sent (--full-log)
         cl_ = shared.get("clutch")
         if wheel_dev and (cl_ is not None or shared.get("clutch_on")):      # the off-road governor's clutch (--offslip-clutch): an analog pedal on the RY axis, bound to Clutch In in the wheel profile; released once when the governor lets go
             ps_c = (1 << args.wheel_pedal_bits) - 1
@@ -954,6 +960,7 @@ def main():
         brs = {"t": 0.0, "v": 0.0}      # --brake-rise: the pedal's last value and time
         sig = {"prev": None, "rows": [], "lim": 0}      # --sig-log
         runs_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs"
+        flog = fulllog.FullLog(runs_ / ("full_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "layout %s car %s" % (args.aiw, args.car_key)) if args.full_log else None
         live_f = {"sig": None, "ev": None}      # real-time logs (policy 29 Nov): one flushed line per signal row and per event, so a test can be watched and stopped while it runs
         try:
             live_f["ev"] = (runs_ / "events_live.log").open("w", encoding="utf-8", buffering=1)
@@ -1001,6 +1008,8 @@ def main():
             else:
                 yawrate = 0.0 if prev_yaw is None else wrap(yaw - prev_yaw) / dt
             prev_yaw, prev_t = yaw, now
+            if flog is not None:
+                flog.row(now - t0, tel, shared)
             if args.sig_log:
                 if sig["prev"] is None or now - sig["prev"][2] >= 0.1:
                     stuck_ = now - last_move > 3.0      # keep logging while the car is stuck (the recovery attempts)
@@ -2032,6 +2041,9 @@ def main():
                              "events": [e_ for e_ in geo["events"] if e_["seconds"] >= 0.06][:10], "surface_off_margin_m": ([mg[0], mg[len(mg) // 10], mg[len(mg) // 2], mg[-1]] if mg else None),
                              "gap_any_tyre_off_road_surface(min,p5,p50,p95,n)": (lambda v_: [v_[0], v_[len(v_) // 20], v_[len(v_) // 2], v_[-1 - len(v_) // 20], len(v_)] if v_ else None)(sorted(geo.get("m_off", []))),
                              "gap_all_tyres_on_road_surface(min,p5,p50,p95,n)": (lambda v_: [v_[0], v_[len(v_) // 20], v_[len(v_) // 2], v_[-1 - len(v_) // 20], len(v_)] if v_ else None)(sorted(geo.get("m_on", [])))}
+        if flog is not None:
+            flog.close()
+            print("full log: %d rows" % flog.rows, flush=True)
         if args.sig_log and sig["rows"]:
             try:
                 sf_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs" / ("signals_%s.csv" % time.strftime("%Y%m%d_%H%M%S"))

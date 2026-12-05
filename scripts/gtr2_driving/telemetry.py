@@ -7,6 +7,10 @@ The mapping "$rFactorShared$" (40960 bytes) starts with the rFactor 1 TelemInfoV
     176 float[9] orientation matrix (floats, not rFactor 1's doubles: found by watching which floats change while driving)
 Offsets past the names are checked against the game by `python telemetry.py` (a live read) before anything relies on them.
 Gear (int) at 240 and engine rpm (float) at 244 (found by pressing Alt once and watching what changed).
+From the shared-memory plugin's rFactor 1 layout (checked live with gtr2-fulllog-check.py): 212 float[3] local rotation rate rad/s,
+224 float[3] rotational acceleration, 236 float speed, 260 float[4] the game's own throttle, brake, steering and clutch inputs,
+276 float steering arm force; 0 float "deltaTime" (measured: a timer restarting about every 0.5 s, not the interval between updates).
+The surface names are read from one byte early (the last byte of the wear float leads them); readers match substrings.
 The four wheels' ground names are at 366, 433, 500 and 567 (67 bytes apart; "ROAD,CONC" in the pit lane).
 Only reads; the plugin owns the memory.
 """
@@ -54,6 +58,12 @@ class Telemetry:
         o = struct.unpack_from("<9f", raw, 176)
         accel = struct.unpack_from("<3f", raw, 164)   # local acceleration m/s^2 (x lateral, y vertical, z longitudinal): spikes show impacts
         yaw = math.degrees(math.atan2(o[2], o[0]))     # heading; turning left makes it smaller
+        game_dt, = struct.unpack_from("<f", raw, 0)
+        rot = struct.unpack_from("<3f", raw, 212)
+        rotacc = struct.unpack_from("<3f", raw, 224)
+        speed_field, = struct.unpack_from("<f", raw, 236)
+        inputs = struct.unpack_from("<4f", raw, 260)
+        arm, = struct.unpack_from("<f", raw, 276)
         surfaces = [raw[at:at + 16].split(b"\0")[0].decode("latin1") for at in (366, 433, 500, 567)]
         # per wheel (rFactor 1 TelemWheel, 67 bytes each, first at 319, floats): rotation rad/s, suspension deflection, ride height,
         # tyre load N, lateral force N, grip fraction, brake temp, pressure, 3 tyre temps, wear, then the 16 byte terrain name read above.
@@ -63,6 +73,7 @@ class Telemetry:
             f = struct.unpack_from("<12f", raw, 319 + 67 * w)
             wheels.append({"rot": f[0], "defl": f[1], "ride": f[2], "load": f[3], "lat": f[4], "grip": f[5], "btemp": f[6], "press": f[7], "temps": f[8:11], "wear": f[11]})
         return {"lap": lap, "pos": pos, "vel": vel, "speed": speed, "yaw": yaw, "surfaces": surfaces, "wheels": wheels, "dump": raw[250:700], "gear": gear, "rpm": rpm, "accel": accel,
+                "game_dt": game_dt, "rot": rot, "rotacc": rotacc, "speed_field": speed_field, "inputs": inputs, "arm": arm,
                 "vehicle": raw[12:76].split(b"\0")[0].decode("latin1"), "track": raw[76:140].split(b"\0")[0].decode("latin1")}
 
 

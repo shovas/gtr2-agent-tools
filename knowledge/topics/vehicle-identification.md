@@ -15,6 +15,12 @@ logs of Imola with the Maserati; no game run.
 - Fact: 46 of the 74 onsets begin at or beyond a boundary line. Fit dates hold only 250 rows with rear slip over 10 deg.
 - Unknown: whether more high-slip data, a differential or aligning-moment term, or surface knowledge is what is missing.
 
+## The full-rate log (step 0, one 3-lap session, clean, 2026-12-05)
+- Fact: `--follower horizon` drives as `designed` and writes one row per loop (23.4 ms median); loop period unchanged.
+- Fact: sideslip from local velocity agrees with the corrected column to 0.04 deg; the logged column is 1.29 deg off in turns.
+- Fact: plugin fields verified live: rotation rate y is the yaw rate (offset 212), the game's steering, throttle and brake inputs
+  (offset 260) equal the axes sent, speed (236). Offset 0 is a 0.5 s timer. Advance between reads is a multiple of 2.5 ms.
+
 ## Pitfalls
 - The `sideslip` column is biased in turns (chord against current heading); `horizon/logs.py` corrects it.
 - Fitting only to simulation error flattens the rear tyre curve and inflates yaw inertia: good ordinary prediction, no slides.

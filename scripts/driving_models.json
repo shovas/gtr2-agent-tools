@@ -1185,6 +1185,11 @@
       "options": "--gm-trace 150 160",
       "note": "2026-12-04: diagnosis only, prints the grip map decision of bins 150 to 160 (the chicane) on every pass."
     },
+    "horizon-step0": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate",
+      "options": "--follower horizon",
+      "note": "2026-12-05: step 0 of docs/third-model-plan.md: drives exactly as sv2gowo and writes the full-rate log (runs/full_<time>.csv)."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2go-mem-gate",
       "options": "--gm-wide-ok",

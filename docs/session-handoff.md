@@ -5,6 +5,10 @@ end; its "HANDOVER (for compaction)" section at the top is from 2026-12-01 and i
 
 ## State at handoff
 
+- **Later on 2026-12-05** (the user asked to continue the new model plan): `horizon` steps 1 and 0 ran, including one 3-lap session
+  (clean, 1:58.3, 1:56.9, 1:56.6); learned map and game folder put back. Next: `docs/third-model-plan.md`, the exploration session
+  that needs the user's agreement. The older bullets below describe the pause before that.
+
 - **Paused by the user** ("Pause everything", then the "follow your plan" goal was cleared). Start no game session or queue until the
   user asks for work.
 - No test running; no GTR2 or Python process at handoff. Game repository clean. `Documents\GTR2` drift: only the known harmless

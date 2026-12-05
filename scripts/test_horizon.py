@@ -12,6 +12,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "gtr2_driving"))
+import horizon  # noqa: E402
+from horizon import fulllog  # noqa: E402
 from horizon import model as hm  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 
@@ -68,19 +70,39 @@ def check_signs():
     assert braking["u"][0, -1] < 30.0 < 40.0 < run(0.0, 1.0)["u"][0, -1]
 
 
+def check_delegate():
+    from argparse import Namespace
+    a = Namespace(follower="horizon", full_log=False, steer_gain=20.0)
+    assert horizon.delegate(a) and vars(a) == {"follower": "designed", "full_log": True, "steer_gain": 20.0}
+    for name in ("designed", "pursuit"):
+        a = Namespace(follower=name, full_log=False, steer_gain=20.0)
+        assert not horizon.delegate(a) and vars(a) == {"follower": name, "full_log": False, "steer_gain": 20.0}
+
+
+def check_full_log():
+    wheel = {"rot": -100.0, "defl": 0.01, "ride": 0.05, "load": 4000.0, "lat": -1000.0, "grip": 0.5, "temps": (350.0, 351.0, 352.0)}
+    tel = {"game_dt": 0.011, "lap": 1, "pos": (1.0, 2.0, 3.0), "vel": (0.5, 0.0, -40.0), "accel": (1.0, 0.0, -2.0), "yaw": 12.0,
+           "rot": (0.0, 0.2, 0.0), "rotacc": (0.0, 0.0, 0.0), "speed_field": 40.0, "gear": 4, "rpm": 6000.0, "inputs": (1.0, 0.0, 0.1, 0.0),
+           "arm": 3.0, "wheels": [wheel] * 4, "surfaces": ["ROAD,CONC"] * 4}
+    row = fulllog.format_row(1.0, tel, {"steer": 0.1, "duty": 1.0, "brake": 0.0}).split(",")
+    assert len(row) == len(fulllog.COLUMNS), (len(row), len(fulllog.COLUMNS))
+    assert row[fulllog.COLUMNS.index("vz")] == "-40.0000" and row[fulllog.COLUMNS.index("surface_rr")] == "ROAD;CONC"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     args = ap.parse_args()
     t0, failed = time.time(), 0
-    for check in (check_inputs, check_vector_rack, check_signs):
+    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log)
+    for check in checks:
         try:
             check()
             print("ok    %s" % check.__name__)
         except AssertionError as e:
             failed += 1
             print("FAIL  %s %s" % (check.__name__, e))
-    print("mode %s, %.1f s: 3 checks, %d failed; nothing skipped" % (args.mode, time.time() - t0, failed))
+    print("mode %s, %.1f s: %d checks, %d failed; nothing skipped" % (args.mode, time.time() - t0, len(checks), failed))
     return 1 if failed else 0
 
 

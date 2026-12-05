@@ -25,7 +25,7 @@ scripts\.venv\Scripts\pip install -r scripts\requirements.txt
 
 | Package | Pinned | Used by | Required? |
 |---|---|---|---|
-| numpy | 2.5.4 | page recognition (`gtr2_ui/pagerec.py`), pause-menu reader, `gtr2-nav.py`, the suite; the car identification (`gtr2-vehicle-id.py`, `gtr2_driving/horizon/`, `test_horizon.py`) | yes, for navigation, the suite and the car identification |
+| numpy | 2.5.4 | page recognition (`gtr2_ui/pagerec.py`), pause-menu reader, `gtr2-nav.py`, the suite; the car identification (`gtr2-vehicle-id.py`, `gtr2-fulllog-check.py`, `gtr2_driving/horizon/`, `test_horizon.py`) | yes, for navigation, the suite and the car identification |
 | pillow | 13.0.0 | the same (image handling, baselines, diagnostic pictures) | yes, for navigation and the suite |
 | mss | 10.2.0 | screen capture in `gtr2-nav.py` | yes, for navigation and the suite |
 | capstone | 5.0.9 | disassembly in the crash report (`gtr2-crash-report.py`) | optional: the report works without it, minus the disassembly |

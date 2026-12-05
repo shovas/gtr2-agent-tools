@@ -55,3 +55,6 @@ The one-read estimator's worst case is set by the 0.1 deg resolution divided by 
 turn it is offset by about minus yaw rate times half the row interval (about 1.4 deg at 23 deg/s). Straight-line samples are unaffected.
 Correct offline with `sideslip + yawrate * dt / 2`; a direct value would come from the local velocity in `telemetry.py` (`vel`), not
 logged today. Details: `docs/third-model-plan.md`.
+
+Confirmed in the game on 2026-12-05 (full-rate log, local velocity): in turns the logged column is 1.29 deg (median) from the direct
+sideslip; the corrected column agrees with it to 0.04 deg overall and 0.11 deg in turns. The `sideslip` column itself is unchanged.

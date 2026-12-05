@@ -1,7 +1,7 @@
 # Third driving model: `horizon` (plan, revision 2, 2026-12-05)
 
-Status: **in progress**. Step 1 has run: two of its three gate criteria pass and the slide replay fails (result below); steps 2 onward
-have not started. Revision 2 rewrites revision 1 (commit `4507176`) after the user
+Status: **in progress**. Step 0 has run and passes its measured checks; step 1 has run: two of its three gate criteria pass and the
+slide replay fails (results below). Steps 2 onward have not started. Revision 2 rewrites revision 1 (commit `4507176`) after the user
 supplied a written review of the `designed` architecture (an outside assessment made from a description, not from the source code).
 Also used: `docs/session-handoff.md`, `docs/follower-redesign-plan.md`, `docs/racecraft-controller-plan.md`, `docs/driving-theory.md`,
 and new offline checks of the signal logs (below).
@@ -124,7 +124,7 @@ Only samples with enough slip to be informative may raise or lower the peak esti
 **Human-like inputs.** The existing rack model, steering speed and pedal slew stay, and the controller predicts through them. With the
 wheel device the steering speed is 2.22 full-lock units per second (1000 deg/s of the hand over 450 deg to full lock); `--analog-slew`
 (3.0) applies to the stick device only. The models now live in `scripts/gtr2_driving/inputs.py` (checked offline against outputs recorded
-from the code before the move; not yet run in the game).
+from the code before the move, and driven in the step 0 session).
 
 ## Experiments in the game (only for gaps step 1 shows)
 
@@ -157,6 +157,29 @@ A failed gate stops the work there and is recorded. Numbers marked * are proposa
 | 10 | Promotion | paired queues | equal sessions per arm, all failures counted: at least as reliable and faster |
 
 Until step 10 passes, `sv2gowo` stays the production base.
+
+## Step 0 result (2026-12-05, one session of three flying laps)
+
+Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.
+`gtr2-fulllog-check.py` on `full_20261205_161827.csv` (22,026 rows).
+
+| Gate criterion | Result | Verdict |
+|---|---|---|
+| commands identical offline on a replayed state stream | no replay was built (the control loop is one block that cannot yet be fed a recorded stream); instead the switch is shown to change only `follower` and `full_log`, so the same code runs (`test_horizon.py`) | met by construction, not by replay |
+| clean session | flying laps 1:58.3, 1:56.9, 1:56.6; no off-track, impact or kerb strike | pass |
+| loop period unchanged | 23.34 ms against 23.33 ms in five `sv2gowo` sessions (from the status lines); in the full log median 23.4, p99 25.9, max 35.0 ms | pass |
+| direct sideslip agrees with the corrected column within 0.5 deg | median difference 0.04 deg (in turns 0.11, bias -0.03) | pass |
+
+What the session established:
+- Fact: the logged `sideslip` column is off by 1.29 deg (median, in turns, with the yaw direction) from the sideslip of the local
+  velocity; the correction used in step 1 removes it.
+- Fact: the plugin gives the yaw rate (local rotation, y: correlation 0.993 with the heading rate, slope 0.980) and the game's own
+  steering, throttle and brake inputs, which equal the axis positions sent (correlation and slope 1.000, best delay 0 at the loop's
+  resolution).
+- Fact: the time the car advances between two rows is a whole number of 2.5 ms steps. Inference: the telemetry is refreshed every
+  physics step (400 Hz), far more often than the 43 Hz loop reads it.
+- Fact: the field at offset 0 is a timer that restarts about every 0.5 s, not the interval between updates.
+- Not measured: filtering or delay inside the game between its input fields and the road wheels.
 
 ## Step 1 result (2026-12-05, no game run)
 
@@ -202,7 +225,7 @@ of 12.6 deg, the refined model's 4.8. 28 begin with the car more than 1 m inside
 
 **Consequence.** The model is usable as a predictor in the ordinary range and must not be trusted to foresee a slide. By the rule above,
 steps 2 onward do not proceed as if step 1 had passed. The remedy the plan names is step 2's progressive provocation in a slow corner, an
-exploration session, which needs the user's agreement first. Step 0 does not depend on this gate and provides the full-rate data.
+exploration session, which needs the user's agreement first. Step 0 does not depend on this gate; it ran afterwards (above).
 
 ## Evaluation
 
