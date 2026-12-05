@@ -1180,6 +1180,11 @@
       "options": "--push-gm 0.6 0.95",
       "note": "2026-12-04: the push factor fades to 1 as the learned grip scale of the bin falls from 0.95 to 0.6 (the chicane apex bins at the floor)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2got-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2go-mem-gate",
+      "options": "--gm-trace 150 160",
+      "note": "2026-12-04: diagnosis only, prints the grip map decision of bins 150 to 160 (the chicane) on every pass."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
