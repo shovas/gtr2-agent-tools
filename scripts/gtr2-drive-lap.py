@@ -1003,7 +1003,7 @@ def main():
             live_f["ev"] = (runs_ / "events_live.log").open("w", encoding="utf-8", buffering=1)
             if args.sig_log:
                 live_f["sig"] = (runs_ / "signals_live.csv").open("w", encoding="utf-8", buffering=1)
-                live_f["sig"].write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert,lvc,ld,duty0,brake0,lim,a_lat,kk,gscale,cv0,cv1\n")
+                live_f["sig"].write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert,lvc,ld,duty0,brake0,lim,a_lat,kk,gscale,cv0,cv1,ofg,org\n")
         except OSError:
             pass
 
@@ -1052,7 +1052,7 @@ def main():
                         mvx, mvz = x - sig["prev"][0], z - sig["prev"][1]
                         if mvx * mvx + mvz * mvz > 0.25 or stuck_ or args.sig_low:
                             wl_ = tel["wheels"]
-                            sig["rows"].append((round(now - t0, 2), round(speed, 1), round(wrap(track.yaw_of(mvx, mvz) - yaw), 1), round(yawrate, 1), round(min(w_["grip"] for w_ in wl_[:2]), 2), round(min(w_["grip"] for w_ in wl_[2:]), 2), tel["lap"], int(x), int(z), round(sig.get("tv", 0.0), 1), tel["gear"], int(tel["rpm"]), round(shared["duty"], 2), round(shared["brake"], 2), round(sig.get("lat", 0.0), 2), round(sig.get("line", 0.0), 2), round(sig.get("tvg", 0.0), 1), round(herr, 1), round(shared["steer"], 2), round(sig.get("aim", 0.0), 2), sig.get("br", ""), *[round(w_["lat"], 1) for w_ in tel["wheels"]], *[round(w_["load"], 1) for w_ in tel["wheels"]], round(tel["accel"][0], 2), round(tel["accel"][2], 2), round(tel["accel"][1], 2), round(sig.get("lvc", 0.0), 1), round(sig.get("ld", 0.0), 1), round(sig.get("duty0", 0.0), 2), round(sig.get("brake0", 0.0), 2), int(sig.get("lim", 0)), round(live["a_lat"], 2), round(live["kk"] * 1e4, 2), round(sig.get("gs", 1.0), 3), round(sig.get("cv0", 0.0), 1), round(sig.get("cv1", 0.0), 1)))
+                            sig["rows"].append((round(now - t0, 2), round(speed, 1), round(wrap(track.yaw_of(mvx, mvz) - yaw), 1), round(yawrate, 1), round(min(w_["grip"] for w_ in wl_[:2]), 2), round(min(w_["grip"] for w_ in wl_[2:]), 2), tel["lap"], int(x), int(z), round(sig.get("tv", 0.0), 1), tel["gear"], int(tel["rpm"]), round(shared["duty"], 2), round(shared["brake"], 2), round(sig.get("lat", 0.0), 2), round(sig.get("line", 0.0), 2), round(sig.get("tvg", 0.0), 1), round(herr, 1), round(shared["steer"], 2), round(sig.get("aim", 0.0), 2), sig.get("br", ""), *[round(w_["lat"], 1) for w_ in tel["wheels"]], *[round(w_["load"], 1) for w_ in tel["wheels"]], round(tel["accel"][0], 2), round(tel["accel"][2], 2), round(tel["accel"][1], 2), round(sig.get("lvc", 0.0), 1), round(sig.get("ld", 0.0), 1), round(sig.get("duty0", 0.0), 2), round(sig.get("brake0", 0.0), 2), int(sig.get("lim", 0)), round(live["a_lat"], 2), round(live["kk"] * 1e4, 2), round(sig.get("gs", 1.0), 3), round(sig.get("cv0", 0.0), 1), round(sig.get("cv1", 0.0), 1), round(sig.get("ofg", -1.0), 2), round(sig.get("org", -1.0), 2)))
                             if live_f["sig"] is not None:
                                 try:
                                     live_f["sig"].write(",".join(str(v_) for v_ in sig["rows"][-1]) + "\n")
@@ -1821,6 +1821,7 @@ def main():
                 gms["gs"] = gms.get("gs", 0.0) + front["grip"]      # mean outer-front grip over the bin (--gm-up-grip)
                 gms["gc"] = gms.get("gc", 0) + 1
                 rear = wl_g[2] if wl_g[2]["load"] >= wl_g[3]["load"] else wl_g[3]
+                sig["ofg"], sig["org"] = front["grip"], rear["grip"]      # the outer (loaded) front and rear tyre grip the grip map uses (sig-log ofg, org); the logged front_grip is the minimum of both front wheels, which reads 0 when the inner wheel is unloaded on a kerb
                 loaded = abs(tel["accel"][0]) > 0.5 * cap_g
                 if loaded:      # distribution of the outer tyres' grip fraction against the lateral load (what "sliding" looks like on this car)
                     for nm_, wh_ in (("f", front), ("r", rear)):
@@ -2078,7 +2079,7 @@ def main():
                 sf_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs" / ("signals_%s.csv" % time.strftime("%Y%m%d_%H%M%S"))
                 with sf_.open("w", encoding="utf-8") as f_:
                     f_.write("# layout %s car %s; sideslip and yawrate in degrees and degrees/s; events: track limits %s impacts %s depths %s\n" % (args.aiw, args.car_key, [(e_.get("t"), e_.get("seconds")) for e_ in limit_events if e_["seconds"] >= 0.06], [(i_["t"], i_["a"]) for i_ in impacts if not i_.get("pit")], [e_.get("depth") for e_ in limit_events if e_["seconds"] >= 0.06]))
-                    f_.write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert,lvc,ld,duty0,brake0,lim,a_lat,kk,gscale,cv0,cv1\n")
+                    f_.write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert,lvc,ld,duty0,brake0,lim,a_lat,kk,gscale,cv0,cv1,ofg,org\n")
                     for r_ in sig["rows"]:
                         f_.write(",".join(str(v_) for v_ in r_) + "\n")
                 print("signals logged to %s (%d rows)" % (sf_.name, len(sig["rows"])), flush=True)
