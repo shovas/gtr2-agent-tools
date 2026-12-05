@@ -1250,6 +1250,11 @@
       "options": "--apex-shift -3.5 --apex-from 3145 --apex-to 3185 --apex-taper 10",
       "note": "2026-12-05: the aim point of the SECOND chicane bend (left turn, aim distance 3145 to 3185 m: the signals show the aim offset at the car x -30 to 0 for 3105 to 3140, which is the first bend) moves -3.5 m to the physical right (the outside). The as2 and as35 models hit the first bend by mistake."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowobs35sg14-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowobs35-mem-gate",
+      "options": "--steer-gain 14",
+      "note": "2026-12-05: as bs35 with a stronger heading-error gain (14 degrees per full lock instead of 20): in the second chicane bend the aim offset changes the heading error by 5 to 6 degrees but the steering barely moves, because the yaw damping term (yaw rate / 90) is as large as the heading error term at 16 to 18 m/s."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
