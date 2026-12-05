@@ -1160,6 +1160,16 @@
       "options": "--accel-ellipse 8 --accel-near 25",
       "note": "2026-12-04: drive ellipse cap 8 m/s^2 only where the next apex (corner speed below 0.97 of the car speed) is within 25 m: the chicane; queue 69 without the condition broke the x -888 bend."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2goaf6-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2go-mem-gate",
+      "options": "--accel-ellipse 6 --accel-near 25 --accel-final",
+      "note": "2026-12-04: the drive cap 6 m/s^2 near a close apex, applied after the push factor (before it the push lifted the capped plan above the car speed)."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2goaf8-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2go-mem-gate",
+      "options": "--accel-ellipse 8 --accel-near 25 --accel-final",
+      "note": "2026-12-04: the drive cap 8 m/s^2 near a close apex, applied after the push factor (before it the push lifted the capped plan above the car speed)."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",

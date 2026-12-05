@@ -255,6 +255,7 @@ class Track:
         best, at, m = 150.0, 0.0, 0
         self.last_limit = None
         self.last_profile = None
+        self.last_acap = None
         inv = 1.0 / max(kk, 1e-9)
         prof = []      # ellipse: (distance, curvature, cornering grip, corner speed) per point
         for d, a in pts:
@@ -314,7 +315,8 @@ class Track:
                 d0, c0, al0, vc0 = prof[0]
                 use0 = min(1.0, (v_now * v_now * c0) / max(al0 * (1.0 + kk * v_now * v_now), 1e-6))
                 a_acc = accel * math.sqrt(max(0.0, 1.0 - use0 * use0))
-                best = min(best, math.sqrt(v_now * v_now + 2.0 * a_acc * max(5.0, v_now * 0.3)))
+                self.last_acap = math.sqrt(v_now * v_now + 2.0 * a_acc * max(5.0, v_now * 0.3))      # the cap itself, for the driver to apply after its factors (--accel-final)
+                best = min(best, self.last_acap)
         return best, at
 
     def speed_limit(self, chain, k, metres, lat_accel, decel, span=12.0, tight_radius=0.0, tight_speed=99.0):

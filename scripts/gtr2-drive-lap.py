@@ -185,6 +185,7 @@ def main():
     ap.add_argument("--st-slow-v1", type=float, default=30.0)
     ap.add_argument("--accel-ellipse", type=float, default=0.0, help="--ellipse: peak drive acceleration m/s^2 (0 = off); the planned speed 0.3 s ahead is capped at what the car can add with the cornering load in use (friction ellipse for the drive), so the plan does not ask for speed between two close apexes where the tyres are already at the limit (Imola chicane, 3060 to 3200 m)")
     ap.add_argument("--accel-near", type=float, default=0.0, help="--accel-ellipse acts only where a corner speed below 0.97 times the car speed lies within this many metres ahead (the next apex is close); 0 = everywhere")
+    ap.add_argument("--accel-final", action="store_true", help="--accel-ellipse: apply the drive cap after the push, out-lap and lap 1 factors (queue 71: the push raised the capped plan back above the car speed)")
     ap.add_argument("--ellipse-hold", type=float, default=0.0, help="--ellipse: metres after a loaded corner over which its cornering use still takes braking capacity (the car leaves a bend with the front grip at 0.3 to 0.5 and cannot brake at the full number at once); 0 = off")
     ap.add_argument("--brake-share-ratio", type=float, nargs=3, default=None, metavar=("R0","R1","SMIN"), help="--ellipse: the planner uses a smaller share of the braking map the more speed it has to shed: no change while the speed is under R0 times the slowest planned speed ahead, linear down to the share SMIN at R1 times (the 2570 m hairpin is a ratio of about 2.4, ordinary corners 1.3 to 1.8): braking is planned earlier only where the late braking of a big speed drop overlaps cornering the car cannot brake in")
     ap.add_argument("--stop-after-offtracks", type=int, default=0, help="end the session (normal cleanup, outcome \"stop: N off-tracks\") once this many track-limit events of at least 0.06 s have happened; 0 = never. For gate batches: a failed gate need not run its remaining laps")
@@ -1512,6 +1513,8 @@ def main():
             vmax = args.pit_speed if in_lane else args.speed
             if chain is track.pit and abs(lat) > 3.0:
                 vmax = min(vmax, 5.0)
+            if args.accel_final and chain is track.main and getattr(track, "last_acap", None) is not None:
+                corner_v = min(corner_v, track.last_acap)      # --accel-final: the drive cap applies to the final plan, after the push and lap factors
             sig["cv1"] = corner_v      # after the factors (sig-log cv1)
             target_v = max(3.0, min(vmax, corner_v))
             sig["lat"] = lat; sig["line"] = lat_here; sig["tv"] = target_v    # --sig-log: the planned speed
