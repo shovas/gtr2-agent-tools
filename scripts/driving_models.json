@@ -1150,6 +1150,16 @@
       "options": "--accel-ellipse 8",
       "note": "2026-12-04: the plan 0.3 s ahead is capped by what the drive can add with the cornering load in use (peak 8 m/s^2); the chicane between two close apexes asks for 22 m/s at 17 and loses all front grip."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2goan6-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2go-mem-gate",
+      "options": "--accel-ellipse 6 --accel-near 25",
+      "note": "2026-12-04: drive ellipse cap 6 m/s^2 only where the next apex (corner speed below 0.97 of the car speed) is within 25 m: the chicane; queue 69 without the condition broke the x -888 bend."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2goan8-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2go-mem-gate",
+      "options": "--accel-ellipse 8 --accel-near 25",
+      "note": "2026-12-04: drive ellipse cap 8 m/s^2 only where the next apex (corner speed below 0.97 of the car speed) is within 25 m: the chicane; queue 69 without the condition broke the x -888 bend."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
