@@ -6,7 +6,7 @@ this file is optional.
 ## The one rule
 
 **Never push without the user's explicit go-ahead for that push, given in the current conversation.** An earlier "yes" does not
-cover a later push; a request to commit is not a request to push. A conditional go-ahead ("push if the checks pass") counts only
+cover a later push: every earlier push approval (this session, an earlier session, a standing habit of pushing after a queue or a commit) is spent when that push is done and grants nothing for a new one. An agent never pushes on its own initiative, not at the end of a task, not after tests pass, not because the previous push was approved. Only a new push request from the user, made after the last push, is a go-ahead ("git push", "push now"); a request to commit is not a request to push. A conditional go-ahead ("push if the checks pass") counts only
 when every check it names has passed in this conversation; the push then follows in the same turn. If a check fails, or the
 checks named are unclear, do not push: report the result. **Do not ask whether to push, offer a push button or end a turn with a push question (user rule, 2026-12-03): the user decides when to push and says so; until then unpushed commits are only reported as a count.** Never force-push, rewrite published history, change the remote,
 change the repository's visibility or enable GitHub features (Pages, Actions, releases) without a separate explicit yes naming that
