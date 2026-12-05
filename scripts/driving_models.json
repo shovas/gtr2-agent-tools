@@ -1230,6 +1230,16 @@
       "options": "--line-seed-dry",
       "note": "2026-12-05: the line optimiser starts from the game's own dry line (the in-game AI path) in its zones, which include the 3000 m chicane (2950 to 3250 m); the AI reaches the second apex about 10 m later than the car does."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowoas2-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate",
+      "options": "--apex-shift -2.0 --apex-from 3105 --apex-to 3140 --apex-taper 15",
+      "note": "2026-12-05: the aim point of the second chicane bend (left turn, lap 3105 to 3140 m) moves -2.0 m to the physical right (the outside), so the car reaches the apex later: against the AI path our apex is about 10 m early and the car runs 2.8 m inside the line."
+    },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowoas35-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate",
+      "options": "--apex-shift -3.5 --apex-from 3105 --apex-to 3140 --apex-taper 15",
+      "note": "2026-12-05: the aim point of the second chicane bend (left turn, lap 3105 to 3140 m) moves -3.5 m to the physical right (the outside), so the car reaches the apex later: against the AI path our apex is about 10 m early and the car runs 2.8 m inside the line."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
