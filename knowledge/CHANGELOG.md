@@ -12,3 +12,4 @@
   - The clamp "could not bind on the out lap" explanation is not supported: the car is on the racing line at every excursion sample (1ba6d40). The clamp did bind on 187 samples in its final run (9bd5c86).
   - The earlier "the 42% tracking figure is an artefact" concern was tested: the logged aim offset does not explain the shortfall (22b0f96).
 - 2026-11-28: full knowledge update: every project doc read (docs/ and the user-facing docs); a topic for each area; summary, index and sources rebuilt; check-knowledge.py added. Corrections: CAPABILITIES Imola figure changed from 121 s to the confirmed 1:52.66 and committed 1:52.98; VIDEOMODE 18 versus 72 explained by the compatibility layer (the mode list shifts by 54).
+- 2026-12-05: correction: the logged sideslip is biased in turns (chord against current heading); the sideslip-mismatch findings of 2026-11-25 used it. New topic note in `follower-model-calibration`; plan in `docs/third-model-plan.md`.

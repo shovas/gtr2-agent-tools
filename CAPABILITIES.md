@@ -49,7 +49,7 @@ What the tools can technically do, with scope, limits and prerequisites. The use
 | `--gm-up-outlap-off` | implemented, gate-tested | The out lap raises no grip-map bin. Imola: 13 of 13 clean 10-lap sessions at 1:57.2 mean where the model without it failed in 13 of 26; flying lap 1 about 0.5 s slower. |
 | `--gm-wide-ok` | implemented, gate-tested | A bin run wide of the line may still rise when load carried and grip left allow. Imola: 14 of 14 clean at 1:57.0 mean (0.2 s under the base without it on the pools, 0.16 s over four same-queue pairs). |
 | `--gm-trace`, `--gm-up-outlap-cap`, `--accel-ellipse` (`--accel-near`, `--accel-final`), `--push-gm` | experimental | Diagnosis (`--gm-trace`) or levers that gave no gain or left the road; off by default. |
-| Third driving model `horizon` (short-horizon controller, one grip budget, estimated capacity maps) | planned | Plan only, nothing implemented: `docs/third-model-plan.md`. |
+| Third driving model `horizon` (identified car model, trajectory planner, predictive steering and pedals, grip learned from measured tyre force) | planned | Plan only, nothing implemented: `docs/third-model-plan.md` (revision 2). |
 | Adaptive meta-controller, learned grip map | experimental | Raises or lowers the planned corner speed per lap; results vary between sessions. |
 
 Driving conditions are fixed: Simulation mode, all assists off, corner and pit-spot markers off. The driver never reads on-screen indicators.

@@ -62,3 +62,7 @@ Source: `signals_20261125_140358.csv`, read sample by sample from 341.0 to 345.2
 - Paired run 2 through `gtr2-paired.py` (six sessions): arm A (provoking) 2 spins in 5 sessions with bend logs (34 bend laps); arm B (frozen plan from 181941) 0 in 4 (32 bend laps). Below the eight sessions per arm the decision needs.
 - Consequence recorded in the plan: the turn-in front-tyre margin is the mechanism, but a steering-side limit does not remove it reliably; the next lever is the turn-in demand itself, tested on the provoking setting with eight sessions per arm.
 - Status at the end of this plan file: "Not started in code" (the step 1 calibration remained open; the step 2 offline MPC prototype was not built).
+
+## Correction (2026-12-05)
+- Fact (code): the logged `sideslip` is chord direction from the previous row minus the current heading, so it reads low in turns by about yaw rate x half the row interval. The straight-line check above could not detect it. Part of the 4 to 5 degree gap is therefore measurement (inference).
+- Fact (offline, 2026-12-05): per-wheel force and load columns, unused by the earlier fits, give smooth saturating axle curves; not yet a prediction test. See `docs/third-model-plan.md`.

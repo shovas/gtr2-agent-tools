@@ -1,102 +1,209 @@
-# Third driving model: `horizon` (plan, 2026-12-05)
+# Third driving model: `horizon` (plan, revision 2, 2026-12-05)
 
-Status: **planned**. Nothing below is implemented. Source: a text the user supplied on 2026-12-05 describing the current tooling as a
-closed loop (launch and menus; sense, plan, act; learning maps; judging; experiments), with the request to make a third driving model
-incorporating those ideas. Also read: `docs/session-handoff.md`, `docs/follower-redesign-plan.md`, `docs/driving-theory.md`.
+Status: **planned**. Nothing here is implemented in the repository. Revision 2 rewrites revision 1 (commit `4507176`) after the user
+supplied a written review of the `designed` architecture (an outside assessment made from a description, not from the source code).
+Also used: `docs/session-handoff.md`, `docs/follower-redesign-plan.md`, `docs/racecraft-controller-plan.md`, `docs/driving-theory.md`,
+and new offline checks of the signal logs (below).
 
-## What "third" means
+## Goal
+
+A third model that learns **how the car responds**, then predicts, chooses steering and pedals together, watches the result and
+corrects. `designed` mainly learns **how fast each place may be taken** and corrects exceptions with limiters.
 
 | Model | What it is | Role |
 |---|---|---|
-| `pursuit` (frozen reference) | aim-point follower | fixed yardstick; not run in the game (user rule) |
-| `designed` (working base `...sv2gowo...`) | follower plus planner plus many limiters and maps, inside `gtr2-drive-lap.py` (about 340 options) | production baseline: 1:57.0, 14 of 14 clean 10-lap sessions |
-| **`horizon` (new)** | one estimator, one grip budget, a short-horizon controller for steering and pedals together | the challenger |
+| `pursuit` (frozen) | aim-point follower | fixed yardstick; not run in the game (user rule) |
+| `designed` (base `...sv2gowo-mem-gate`) | follower, planner, limiters and maps in `gtr2-drive-lap.py` | production base and fallback: 1:57.0, 14 of 14 clean 10-lap sessions |
+| `horizon` (new) | identified car model, trajectory planner, predictive controller, learning from measured tyre forces | challenger |
 
-The interpretation that the third model keeps the loop of the supplied text and rebuilds its driving core is mine.
+## What changed since revision 1
 
-## The ideas of the text, and what `horizon` does with each
+1. **Car identification is back, as step 1.** Revision 1 kept the model to the ordinary range because the offline fit had stalled. That
+   fit used only speed, steering, brake, yaw rate and sideslip. The logs since 2026-11-28 also hold per-wheel lateral force and load,
+   which it never used.
+2. The controller maximises progress inside the track corridor, with a terminal value from the planner, instead of tracking a line.
+3. Local grip is learned from measured tyre force against the model, so a slide is attributed before anything is lowered.
+4. Targeted manoeuvres in the game fill measured gaps in the data.
+5. Evaluation reports control quality and prediction error beside lap time.
 
-| Stage | Today (`designed`) | `horizon` |
-|---|---|---|
-| Launch and menus | launcher, navigator, tours | **reused unchanged** |
-| Sensing | telemetry read inside the loop; grip, sideslip, heading error | `estimator`: one state record per cycle (pose, speed, yaw rate, sideslip, per-wheel load and grip, accelerations), logged at full loop rate |
-| Track model | AIW waypoints, smoothed and optimised line, one sideways offset | `corridor`: left and right usable limits per metre from the same geometry as the judge; the line is a result of planning, not an input |
-| Planner | curvature and learned grip to a speed limit, backward braking pass | `planner`: speed and sideways offset together over the corridor, with the car's curvature-rate limit (steering slew and yaw lag) inside the optimisation, so it never plans a line the controller cannot hold |
-| Follower and pedals | steering law with preview; pedals from speed error, then ABS, traction control, trail circle, throttle circle, corner lift | `controller`: over a 1.0 to 1.5 s horizon, choose steering and pedal sequences together; one friction budget replaces the stacked cornering/braking limiters; software wheel-slip control stays as the last layer |
-| Learning | grip multiplier per 20 m bin (raise, back off), braking map per speed band, session push | `envelope`: per 20 m bin and speed band, an **estimate with uncertainty** of lateral, braking and drive capacity actually delivered; no raise/lower ratchet, no global push multiplier; plus lap-to-lap correction of the offset (iterative learning) |
-| Judging | geometry track limits, impacts, live files, stop conditions | **reused unchanged** |
-| Experiments | model registry, paired queue, 0.1 s gate | **reused unchanged**; `horizon` gets its own model names and learned-map file |
+## New evidence (offline, 2026-12-05, no game run)
 
-## Lessons the design must answer (measured on `designed`)
+Scratch scripts, not in the repository; step 1 turns them into a committed tool. Filters: Imola, Maserati, flying laps; for the tyre
+curves speed over 15 m/s and brake under 0.05.
 
-1. An aim offset in the second chicane bend changed the heading error by 5 to 6 degrees and hardly changed steering or path: a
-   one-point aim law has little authority there. `horizon` commands a path over time instead.
-2. The line optimiser knows nothing of what the follower can hold; a wider optimiser margin was 0.49 s slower. Line and tracking
-   limits must be solved together.
-3. Many limiters act on the same grip separately, and several tested caps gave nothing or left the road. One budget, one place.
-4. The grip map needed special rules (no raise in the out lap; allow a raise when wide): both were adopted. The new estimator must
-   carry these from the start: out-lap samples are marked cold, and "wide" is judged with load and remaining grip.
-5. Offline tyre-model fitting stalled: yaw rate was explained at about 89 to 92 percent, sideslip and the rear limit were not, and
-   the simulator never reproduced the game's spin. **`horizon` must not depend on a simulator to find the limit.** Its model covers
-   only the ordinary range; the limit comes from measured capacity and live wheel signals.
-6. Signal logs are about 8 rows a second (median 0.12 s) while the loop runs faster: too coarse for response fitting.
+| Check | Result |
+|---|---|
+| Logs with wheel force and load columns (all layouts and cars) | 716 files, about 4.5 million rows (about 150 hours at 0.12 s) |
+| Sum of the four lateral forces against logged lateral acceleration (8 logs of 2026-12-05, 90,905 rows) | correlation 1.000; slope gives a mass of 1274 kg |
+| Total tyre load against speed (same logs) | 12446 + 2.512 v^2 N: downforce is measured directly; front share at low speed 0.42 |
+| Rear axle force over load, median, by kinematic slip angle (same logs, slip corrected as below) | 0.43 at 1 to 2 deg, 0.80 at 2 to 3, 1.00 at 3 to 4, 1.34 at 4 to 6, 1.51 at 6 to 9 |
+| Front axle, same | 0.63, 1.12, 1.30, 1.43, 1.45 |
+| One curve per axle, fitted on 25 sessions of 11-29 to 12-03 (175,451 rows), scored on 8 sessions of 12-05 (86,878 rows) | R2 rear 0.975, front 0.829 |
+
+Limits of these numbers:
+- The slip angle formula contains the yaw rate, which also moves with the force, so part of each R2 is built in. With the uncorrected
+  sideslip column the scores are higher (0.986 and 0.955), which shows exactly this. **They are not a prediction test**; step 1's gate is.
+- The front curve is not identified: the steering-to-wheel-angle table includes understeer, and scaling it by 1.5 raises the front R2
+  to 0.918. Some fitted shape values sit at the edge of the search range.
+- Slip beyond 9 deg is nearly absent in those 8 logs (54 rear samples, fewer than 50 front).
+
+**A measurement bias found on the way.** The `sideslip` column is the direction of the chord from the previous log row (at least 0.1 s
+earlier) minus the heading now (`gtr2-drive-lap.py`, since commit `108255c`). In a turn it reads low by about yaw rate times half the
+row interval: about 1.4 deg at 23 deg/s. Adding it back lowers the median |sideslip| in turns from 3.50 to 2.09 deg. The earlier
+"the model cannot produce the car's 4 to 5 deg sideslip" finding was made against this column, so part of that gap was measurement
+(inference). The straight-line check could not see it, because yaw rate is zero there. The telemetry already reads the car's local
+velocity (`telemetry.py`, `vel`), which gives sideslip directly; it is not logged.
+
+**Compute check.** A numpy rollout of a simplified single-track model (steps of 50 ms, one thread, game not running) took 6.2 ms
+median (6.3 ms p99) for 256 candidate sequences of 1.5 s, and 12.3 ms (12.9) for 1024. A sampled predictive controller at 20 to 30 Hz
+looks feasible without a new dependency. Not measured: the same with the game running.
+
+## The review against this project
+
+| Review point | Verdict | Project evidence | In `horizon` |
+|---|---|---|---|
+| Learns limits, not dynamics | agree | grip map and braking map; 17 of the 156 bins in the carried map sit at the 0.6 floor | car model plus local grip estimate |
+| Steering and pedals separate, joined by limiters | agree | pedal caps in queues 68 to 73 gave no gain or left the road | one controller, one tyre model |
+| Rules added per symptom | agree | about 340 driver options | no gear, speed or place rules |
+| Racing line too restrictive | partly known already | a time-optimal search exists (`--line-opt`); on 2026-11-23 its slow-corner radii were 18 to 38 m against the AI's 30 to 63 m; a line nearer the edges (margin 0.9 m, not 1.6) was 0.49 s slower | line, speed and what the car can hold are solved together |
+| A slide lowering grip blames the car for control errors | agree | a bin run wide could not rise until `--gm-wide-ok` | attribution from measured force (below) |
+| Identify the car first | agree, and cheaper than assumed | table above | steps 1 and 2 |
+| Predictive control | agree, with a terminal value | braking from 80 to 25 m/s at 13 m/s^2 takes over 4 s, far beyond a 1.5 s horizon | step 5 onward |
+| Learn from previous laps (ILC, LMPC) | later | `--ilc` exists (aim point shift only) | step 9 |
+| Reinforcement learning | not planned | one game instance in real time | revisit only if the model route fails |
+| Do not judge by lap time alone | agree for reporting | adoption rule is the user's | extra metrics reported, rule unchanged |
+| Reruns of a failed base bias the comparison | confirmed | `gtr2-paired.py` reruns a failed base up to `base_retries`; a failed candidate is final | promotion uses equal sessions per arm, every failure counted |
+| Do not end exploration at the first off-track | needs the user's agreement | off-tracks per lap is the reliability measure | exploration sessions kept apart from evaluation |
+| Test other cars and tracks | principle only | current scope is Imola with the Maserati | nothing location-specific in the code |
+
+Corrections to the review: the control loop runs at about 43 Hz (a separate thread writes the axes at 100 Hz), not 100 Hz; line
+optimisation, iterative learning, steering identification and friction-circle pedal limits already exist in some form.
 
 ## Architecture
 
-New package `scripts/gtr2_driving/horizon/`, standard library plus the pinned numpy:
+```
+telemetry -> estimator -> predictive controller (20-30 Hz) -> fast correction (every loop) -> input model -> vJoy
+                 |                  ^        ^                                                      |
+                 v                  |        |                                                      v
+          flags, attribution -> car model <- local grip        planner (trajectory, speed)       the game
+                 |                                                     ^
+                 +--------- between sessions: refit, input learning, best clean laps ----------------+
+guard: outside what the model knows -> hand over to designed's follower and recovery
+```
 
-- `estimator.py`: telemetry to state; filtered yaw rate, sideslip, slip signals; sample quality flags (cold, kerb, impact, off road).
-- `corridor.py`: usable width per metre (reuses `trackmap`, `limits`, `usable`).
-- `response.py`: yaw rate per steering command by speed, and steering and pedal lag, identified live; an uncertainty per speed band.
-- `envelope.py`: capacity estimates; priors from the logs; updated per sample, trusted in proportion to the evidence.
-- `planner.py`: speed profile and offset over the next several hundred metres; replanned a few times a second.
-- `controller.py`: receding-horizon search (sampled sequences, numpy) with cost on progress, corridor margin, budget use and input change.
-- `guard.py`: when the state leaves the model's range (slide, off road, stale telemetry), hand over to the existing recovery logic.
+New package `scripts/gtr2_driving/horizon/`; standard library and the pinned numpy.
 
-The driver loop talks to it through one call: `state in, (steer, throttle, brake, gear request, log fields) out`, behind
-`--follower horizon`. Existing `pursuit` and `designed` paths are not changed; a parity test proves it.
+| Module | Content |
+|---|---|
+| `estimator.py` | one state per loop: position along and across the track, heading error, longitudinal and lateral velocity (from local velocity), yaw rate, actuator states, per-wheel load, force, grip fraction and slip ratio, gear, rpm; quality flags (cold, kerb, impact, off road, stale) |
+| `model.py` | track-coordinate single-track model: load = static + downforce + transfer; one saturating curve per axle; drive from gear, rpm and throttle; braking from pedal and speed; combined-slip coupling; steering and pedal delay and lag; a small linear or binned residual fitted to one-step errors; a coverage table saying where data exist |
+| `grip.py` | per 20 m, a friction scale on the tyre curves with a variance; a global scale for tyres and fuel; event attribution |
+| `corridor.py` | usable width per metre from the judge's geometry and the car's wheel positions |
+| `planner.py` | minimum-time offset and speed over the corridor, using the model's combined acceleration limits and the steering rate and yaw lag, so it cannot plan a path the car cannot follow |
+| `controller.py` | sampled sequences of steering, throttle and brake, warm-started, rolled out through the input model and car model; first action applied, then solved again |
+| `learn.py` | between sessions: residual refit, a repeatable-error input correction per 10 m, states and times from clean laps for the terminal value |
+| `guard.py` | handover to `designed` when slip is beyond the identified range, the car is off road, telemetry is stale, the solve overruns or the prediction error stays high; wheel-slip control remains the last layer |
 
-## Rules it inherits
+**Controller objective.** Progress along the track at the end of the horizon, plus a terminal value (the planner's time-to-go and
+speed limit there; later also recorded clean laps), minus costs for leaving the corridor, entering slip the data do not cover, and
+fast input changes. The corridor margin grows with the model's uncertainty. The planned line is a guide, not a target.
 
-Simulation mode with no game assists; track limits by geometry; human-like inputs (the same steering rack model, slew and pedal
-slew); no constants, floors or zones as a fix (priors must be replaced by live estimates, and the log says which is in use); live
-logging every second and `--stop-after-offtracks`; times as m:ss.s.
+**Attribution (replaces "slid, so lower the grip").** At each slide, wide run or off-track, compare the force each axle delivered with
+the model's force at that slip and load:
+
+| Finding | Meaning | Update |
+|---|---|---|
+| less force than predicted | the place or the tyres have less grip | lower the local scale |
+| force as predicted, at the peak | the plan or controller asked too much | fix planner or cost; grip unchanged |
+| force as predicted, below the peak, path error | tracking or timing error | model delay or controller |
+| kerb, impact or off-road flag | disturbance | sample excluded |
+
+Only samples with enough slip to be informative may raise or lower the peak estimate.
+
+**Human-like inputs.** The existing rack model, steering slew (3.0) and pedal slew stay, and the controller predicts through them.
+They move from inside `gtr2-drive-lap.py` into a module (parity test required).
+
+## Experiments in the game (only for gaps step 1 shows)
+
+| Likely gap | Manoeuvre |
+|---|---|
+| road-wheel angle per steering command (check the car files first) | slow, steady steering sweeps |
+| steering delay and yaw response | steering steps at three speeds |
+| rear slip beyond 9 deg and recovery | progressive provocation in a slow corner |
+| throttle and lift mid-corner, by gear | constant radius, pedal steps |
+| braking while cornering | straight braking, then braking with fixed lock |
+
+These are exploration sessions with their own stop conditions and live logs; they never count as evaluation.
 
 ## Steps and gates
 
-Each step ends in a measured result. A failed gate stops the work there and is recorded. The numbers marked * are proposals to confirm.
+A failed gate stops the work there and is recorded. Numbers marked * are proposals to confirm.
 
 | Step | Work | Game time | Gate |
 |---|---|---|---|
-| 0 | Interface, `--follower horizon` delegating to `designed`; full-rate state logging | one parity session | commands identical offline on a replayed state stream; clean session; loop period unchanged |
-| 1 | `response.py` and a replay harness: predict position 0.5 and 1.0 s ahead from logged inputs, on sessions not used to fit | none after step 0's logs | median position error at 1.0 s under 1.0 m*, and clearly better than holding the current yaw rate |
-| 2 | `envelope.py` offline on the logs | none | its capacity estimate is stable across sessions, and is low before the recorded slides and off-tracks more often than elsewhere |
-| 3 | `planner.py` in shadow: plans while `designed` drives | one session | replan within its time budget; planned speeds do not exceed what clean laps delivered by more than 5 percent* without evidence |
-| 4 | `controller.py` in shadow | one to two sessions | compute time 99th percentile under 10 ms*; no effect on the loop; large disagreements with `designed` explained |
-| 5 | Controller steers, `designed` pedals and plan | screening | 10 flying laps, all clean |
-| 6 | Controller steers and drives the pedals | screening plus repeats | clean in 3 of 3* sessions |
-| 7 | Joint line and speed planning switched on (chicane first as the test case, not as a special rule) | screening | the user's rule: all clean and at least 0.1 s under the same-queue base |
-| 8 | Envelope learning across sessions; promotion decision | paired queues | at least as reliable as the base over an equal number of sessions, and faster |
+| 0 | Full-rate log (every loop): local velocity, accelerations, per-wheel values with rotation; check whether the plugin gives yaw rate and the game's own pedal and steering values; measure loop period and telemetry update rate; `--follower horizon` delegating to `designed`; input models to a module | one session | commands identical offline on a replayed state stream; clean session; loop period unchanged; direct sideslip agrees with the corrected column within 0.5 deg* |
+| 1 | `gtr2-vehicle-id.py` on existing logs: load and downforce, axle curves, wheel angle, drive, brake, combined slip, lags; replay harness | none (can start before step 0) | on sessions not used to fit: median position error 1.0 s ahead under 1.0 m*, yaw rate and sideslip clearly better than holding the current yaw rate; on recorded spins the model shows the rear saturating before the yaw runs away |
+| 2 | Targeted experiments, refit | one to three exploration sessions* | each chosen gap closes on a held-out repeat |
+| 3 | `grip.py` and attribution on the logs | none | local scales stable across sessions; force deficits precede recorded off-tracks more often than elsewhere; the floor bins are explained one way or the other |
+| 4 | `planner.py` offline | none | no planned speed over what clean laps delivered by more than 5 percent* without force evidence; slow-corner radii and lap estimate compared with the AI and driven laps |
+| 5 | `controller.py` against the identified model with disturbed grip and delay (a test for faults, not a way to find the limit) | none | stays in the corridor with grip 10 percent* off; compute time measured |
+| 6 | Shadow mode while `designed` drives, controller in its own process if needed | one to two sessions | 99th percentile solve under 20 ms* with the game running; loop period unchanged; large disagreements explained |
+| 7 | Controller steers; `designed` pedals and plan | screening | 10 flying laps, all clean |
+| 8 | Controller steers and drives the pedals, `designed` speed plan as terminal value | screening and repeats | clean in 3 of 3* sessions |
+| 9 | `horizon` planner and progress objective; then lap-to-lap learning | screening | the user's rule: all clean, mean at least 0.1 s under the same-queue base |
+| 10 | Promotion | paired queues | equal sessions per arm, all failures counted: at least as reliable and faster |
 
-Until step 8 passes, `sv2gowo` stays the production base.
+Until step 10 passes, `sv2gowo` stays the production base.
+
+## Evaluation
+
+The adoption rule is unchanged. Each session also reports: mean, median, best and spread of flying laps; off-tracks, impacts and depth;
+steering reversals and pedal changes per lap; share of the identified tyre force used; smallest boundary margin; prediction error at
+0.5 and 1.0 s; share of time handed to the guard. `horizon` has its own learned file, which `gtr2-paired.py` must snapshot and restore
+like the `designed` map (today it restores only that one). Every record says which estimates were priors and which were measured.
+
+## Rules it inherits
+
+Simulation mode with no game assists; track limits by geometry; kerb strikes acceptable; human-like inputs; no constants, floors or
+zones as a fix; live logging every second and `--stop-after-offtracks`; one car and track; times as m:ss.s.
+
+## Lessons from `designed` the design must answer
+
+1. An aim offset in the second chicane bend moved the heading error 5 to 6 degrees and hardly changed steering or path.
+2. The line optimiser knows nothing of what the follower can hold.
+3. Many limiters act on the same grip separately.
+4. The grip map needed special rules (no raise in the out lap; raise when wide). Cold samples are flagged from the start here.
+5. No offline model has yet reproduced the game's spin. Until one does, the limit comes from measured force and live wheel signals.
+6. Signal logs are about 8 rows a second: too coarse for delays.
+7. A first state-feedback plan (`docs/racecraft-controller-plan.md`, 2026-11-28) found that tyre use alone is not a clean alarm (about
+   1.3 crossings a clean lap at the 1.2 threshold) and warns about 1 s ahead, too late to set the entry speed. The state must feed a
+   prediction, not a trigger.
 
 ## Risks
 
-- Python timing in the control loop (step 4 measures it before anything depends on it).
-- The response model is only valid below the limit; a controller can steer confidently into the region it does not know. The corridor
-  margin must grow with the model's uncertainty.
-- Learning with uncertainty may need more laps than the ratchet maps to reach the same pace.
-- The gain is not known in advance. Today's gap to the real pole (1:45.8) is about 11 s; nothing here proves how much of it a better
-  controller recovers.
+- The new fits may not survive the multi-step prediction test; the front axle in particular.
+- A predictive controller can steer confidently into slip it has no data for; the guard and growing margin are the answer, untested.
+- Python timing and thread contention with the game running.
+- Learning with uncertainty may take more laps than the ratchet maps to reach the same pace.
+- The gain is unknown. The gap to the real qualifying pole (1:45.8) is about 11 s; nothing here shows how much of it this recovers.
 
-## Decisions for the user (defaults used if none are given)
+## Decisions for the user (defaults if none are given)
 
-1. Name `horizon` (default).
-2. Human-like input limits stay as they are (default: yes).
-3. New runtime dependency beyond numpy, for a faster solver (default: none).
+1. Start steps 1 and 3 offline now? (Work is paused; no game run until asked.)
+2. Exploration sessions where an off-track is allowed and not counted (default: ask before the first).
+3. Dependencies: numpy only (default).
+4. Name `horizon` and input limits unchanged (default).
 
-## Corrections to the supplied text
+## Sources and how far they were read
 
-It is a summary written earlier in this project and is partly dated or simplified: the grip map is per 20 m of lap distance, not per
-waypoint; the braking map is per speed band; pedals are set in the driver loop, not by the follower module; its "today's example"
-(throttle circle, `--yaw-rise-cut`) is old work, see `docs/session-handoff.md` for the current state.
+| Source | Read | Used for |
+|---|---|---|
+| user-supplied review (2026-12-05) | full | the table above |
+| `docs/racecraft-controller-plan.md` | full | earlier state-feedback plan and its offline results |
+| [Liniger et al., 1:43 racing](https://arxiv.org/abs/1711.07300) | abstract, implementation, comparison and timing tables | contouring control; its long horizon avoided the badly placed entries of the short one; mean QP solve about 15 ms |
+| [Rosolia and Borrelli, LMPC](https://arxiv.org/abs/1901.08184) | abstract, results, conclusion | model and safe set from earlier laps; horizon 12 at 10 Hz, 1:10 car, converged after 29 laps |
+| [TUM trajectory optimisation](https://github.com/TUMFTM/global_racetrajectory_optimization) | README and requirements | method reference only: developed on Python 3.7 with old pinned packages, LGPL-3.0 |
+| [Kapania and Gerdes, ILC](https://arxiv.org/abs/1902.00611) | abstract here; HTML on 2026-11-23 | input learning from lap to lap |
+| Kabzan et al., learning-based MPC (2019) | search summary only | nominal model plus a learned residual |
+| Williams et al., sampled predictive control (MPPI) | search summary only | controller by sampling |
+| Kritayakirana and Gerdes; Gran Turismo Sophy | not read for this plan | cited by the review |

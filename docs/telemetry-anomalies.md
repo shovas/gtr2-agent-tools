@@ -48,3 +48,10 @@ The one-read estimator's worst case is set by the 0.1 deg resolution divided by 
 - `plan_speed` is the live planner's value, which the frozen plan does not replace. Its large values (127 to 145 m/s) sit at the start of lap 1 and on the main straight, where the live planner has no limit, while `target_v` follows the frozen plan.
 - Of the large differences, 81 and 75 are in the pit-exit box (x below -850, z below -250), which is a separate chain: the plan only covers the main chain.
 - Consequence: the acceptance check must compare `target_v` between the two sessions (both plan-applied), not against `plan_speed`, and must exclude the pit chain. The median difference between the two applied targets was 0.00 m/s (the earlier acceptance result); the outliers at a few points still need the lap-distance binning at the lap boundary checked.
+
+## The logged sideslip reads low in turns (found 2026-12-05, from code and logs)
+
+`sideslip` in the signal logs is the direction of the chord from the previous row (at least 0.1 s earlier) minus the heading now, so in a
+turn it is offset by about minus yaw rate times half the row interval (about 1.4 deg at 23 deg/s). Straight-line samples are unaffected.
+Correct offline with `sideslip + yawrate * dt / 2`; a direct value would come from the local velocity in `telemetry.py` (`vel`), not
+logged today. Details: `docs/third-model-plan.md`.
