@@ -3249,5 +3249,7 @@
   "09f6496": [["skip", ""]],
   "ccf59e4": [["skip", ""]],
   "3f4bec9": [["skip", ""]],
-  "1756ed5": [["skip", ""]]
+  "1756ed5": [["skip", ""]],
+  "973a0ef": [["improve", "Experimental: a model of the car can be fitted from recorded laps; it predicts ordinary driving about a second ahead, but not yet slides. The driver does not use it."]],
+  "fe09bbb": [["skip", ""]]
 }
