@@ -1225,6 +1225,11 @@
       "options": "--aim-comp 3.0 --aim-comp-max 4.5",
       "note": "2026-12-05: aim compensation factor 3.0 (default 1.0) with the cap raised to 4.5 m: against the AI path the car takes the second chicane bend about 10 m too early (z -12.6 at x 20, AI -12.5 at x 30; lateral error +2.8 m inside)."
     },
+    "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowosd-mem-gate": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate",
+      "options": "--line-seed-dry",
+      "note": "2026-12-05: the line optimiser starts from the game's own dry line (the in-game AI path) in its zones, which include the 3000 m chicane (2950 to 3250 m); the AI reaches the second apex about 10 m later than the car does."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21-mem-gate",
       "options": "--gm-sev 2",
