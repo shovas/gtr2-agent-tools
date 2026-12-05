@@ -26,3 +26,4 @@ Read this before choosing the next task. Moved verbatim from `CLAUDE.md`.
 - **Next:** confirm `pvs30rg` with one more session (screened 2026-11-30: 2:01.6 against 2:02.9 for the control, clean; `pvs25rs` dropped), then the pursuit-pace gap (0 to 3 s), then real-life pace.
 - **Not started:** other tracks and cars (Donington smoke test stopped at the user's request).
 - **Resume point (2026-12-05): `docs/session-handoff.md`.** Work paused by the user. Working base `...sp21sv2gowo-mem-gate`: 14 of 14 clean 10-lap sessions, mean 1:57.0. The 3000 m chicane is still the largest known loss against the AI; the parameter levers tried gave no repeatable gain. Not tried: a hand-set offset of the line through both bends. Open: the lap 1 cost (about 0.5 s).
+- **Third driving model `horizon`: planned 2026-12-05, not started.** Steps and gates in `docs/third-model-plan.md`; step 0 (interface and full-rate logging) is first.
