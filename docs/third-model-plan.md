@@ -558,6 +558,12 @@ laps. With the same controller settings the controller on both steering and peda
 brake release it planned itself, and at 2100 m the two disagree (the slide starts as the brake is released). **Step 7 as written is therefore not met, and not reachable by tuning the steering side**; the steering-only
 arrangement is a mismatch, and step 8 (one planner for the pedals and the steering) is the arrangement that works. This is recorded as a failed gate of step 7 with that explanation, not a pass.
 
+**An offline screen that reproduces the 2100 m failure, and its limit (sessions 19 and 20, 2026-12-06):** `gtr2-controller-check.py --grip 0.75 --section 1850 450 --lead 300` on a plant with 0.75 of the model's grip separates the settings
+the game separated at that corner: under-speed weight 0.05 is clean (3.7 m from the line), 0.25 and 0.15 go out (6.4 and 4.5 m), as does a heading weight of 1.5, a corridor margin of 1.5, a control rate weight of 4 and a slip cap of 4 degrees.
+Planning under 0.75 and 0.6 with the weight at 0.25 was the one candidate clean at plant grips 0.7 and 0.75 on that section (17.2 s against 17.4 s for the baseline), but **game session 20 with it went off-track on lap 1 at x -488, z 0** (about 1000 m, a spin from 17.5 m/s, 40 sideslip
+hand-backs): a different corner. A whole lap at plant grips 0.75 and 0.7 (offline) shows the baseline (0.05, 0.85 and 0.7) clean at 0.75 (124.9 s) and spinning at 0.7, the candidate clean at 0.75 (121.4 s) and out at 0.7: neither is robust to 0.7 of the model's grip, and the section
+screen alone missed the corner the game failed at. Whole-lap screens at 0.75 and 0.7 are the minimum before a game session. Reverted: the committed settings (0.05, 0.85 and 0.7, 5 degree cap) stay.
+
 Tried and rejected offline (not in the code): separate grip scales for the two axles, front 0.85 and 0.7 with the rear at 1.0 and 0.9 (the rear
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.
