@@ -7,7 +7,7 @@ Agent tools for *GTR 2 - FIA GT Racing Game* (Windows) that let an AI agent run 
 ## Before you start
 
 - **Status:** developed and tested on one Windows 10 machine with the Steam release of the game. Setup on other machines (no Steam, no vJoy, a game folder that is not a git repository) is untested.
-- **Requirements:** Windows 10/11, Python 3.11+, git, PowerShell 5.1, the game, and optionally vJoy for hands-free driving. The full list and which feature needs what is in [DEPENDENCIES.md](DEPENDENCIES.md); `python scripts\gtr2-setup.py --check-deps` shows what your machine already has.
+- **Requirements:** Windows 10/11, Python 3.11+, git, PowerShell 5.1, the game, and optionally vJoy for hands-free driving and the Visual C++ 2015-2022 x64 Redistributable (https://aka.ms/vs/17/release/vc_redist.x64.exe) for the compiled driving controller (without it the controller falls back to a slower numpy version; the x86 2015-2022 and the 2013 x86 and x64 redistributables are optional). The full list and which feature needs what is in [DEPENDENCIES.md](DEPENDENCIES.md); `python scripts\gtr2-setup.py --check-deps` shows what your machine already has.
 - **vJoy** (optional) is a kernel driver: installing it needs administrator rights, and your game profile's controls have to be bound to it. Everything except analog driving works without it.
 
 ## What to expect

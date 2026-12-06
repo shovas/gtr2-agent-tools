@@ -151,6 +151,13 @@ def profiles(root):
     return sorted(d.name for d in ud.iterdir() if d.is_dir() and (d / (d.name + ".PLR")).is_file())
 
 
+def vc_runtime(version, x64):
+    """Whether a Microsoft Visual C++ runtime is installed, by its DLL: msvcp140.dll (2015-2022) or msvcp120.dll (2013), in System32 (64 bit) or SysWOW64 (32 bit)."""
+    root = Path(os.environ.get("SystemRoot", r"C:\Windows"))
+    dll = {"2015": "msvcp140.dll", "2013": "msvcp120.dll"}[version]
+    return (root / ("System32" if x64 else "SysWOW64") / dll).is_file()
+
+
 def vjoy_installed():
     for p in (os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")):
         if p and (Path(p) / "vJoy").is_dir():
@@ -243,6 +250,10 @@ def requirements():
     cands = detect_game_roots()
     rows.append(("GTR 2 (Steam app %s)" % STEAM_APP, "yes", ("found: %s" % cands[0]) if cands else "not detected (you will be asked for the folder)"))
     rows.append(("vJoy 2.1.8 (driver)", "analog driving only", "installed" if vjoy_installed() else "not installed"))
+    ok = lambda b: "installed" if b else "not installed"
+    rows.append(("Visual C++ 2015-2022 runtime, x64", "compiled controller (numba) only", ok(vc_runtime("2015", True)) + (" (https://aka.ms/vs/17/release/vc_redist.x64.exe)" if not vc_runtime("2015", True) else "")))
+    rows.append(("Visual C++ 2015-2022 runtime, x86", "optional", ok(vc_runtime("2015", False))))
+    rows.append(("Visual C++ 2013 runtime, x86 and x64", "optional", "x86 %s, x64 %s" % (ok(vc_runtime("2013", False)), ok(vc_runtime("2013", True)))))
     want = []
     for line in (SCRIPTS / "requirements.txt").read_text(encoding="utf-8").splitlines():
         m = re.match(r"\s*([A-Za-z0-9_.-]+)\s*==\s*([^\s#]+)", line)
