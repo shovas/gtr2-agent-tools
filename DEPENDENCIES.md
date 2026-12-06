@@ -30,6 +30,7 @@ scripts\.venv\Scripts\pip install -r scripts\requirements.txt
 | mss | 10.2.0 | screen capture in `gtr2-nav.py` | yes, for navigation and the suite |
 | capstone | 5.0.9 | disassembly in the crash report (`gtr2-crash-report.py`) | optional: the report works without it, minus the disassembly |
 | pefile | 2024.8.26 | PE section names in the crash report | optional, same |
+| numba (with llvmlite 0.50.0) | 0.68.1 | a compiled rollout for the `horizon` controller (planned; `gtr2_driving/horizon/`): a solve of about 1 ms instead of 11 ms | optional, installed 2026-12-06 at the user's request. **Needs the x64 Microsoft Visual C++ runtime (`MSVCP140.dll`)**; without it `import numba` fails with "DLL load failed while importing _typeconv" (this machine: not yet working) |
 
 Everything else (the launcher, the resolution tool, the weather and file tools, the telemetry lap driver, the setup script, the crash-dump reader) uses only the standard library and PowerShell. `gtr2-setup.py` itself must stay standard-library only: it runs before the environment exists.
 
