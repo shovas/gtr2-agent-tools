@@ -15,7 +15,7 @@ import cargears  # noqa: E402
 from horizon import shadow  # noqa: E402
 from horizon.controller import Controller, Path as TrackPath  # noqa: E402
 
-HEAD = "wall,t,lap,s,speed,plan,off,driver_steer,driver_pedal,prop_steer,prop_pedal,solve_ms,latency_ms,gear"
+HEAD = "wall,t,lap,s,speed,plan,off,driver_steer,driver_pedal,prop_steer,prop_pedal,solve_ms,latency_ms,gear,pred_ar_03,pred_ar_06,pred_ar_max_deg,pred_u_06"
 
 
 def load_path(file, half_width=4.0):
@@ -64,12 +64,14 @@ def main():
         pk = shadow.unpack(data)
         st = shadow.state(pk)
         steer, pedal = ctl.solve(st)
+        pr = ctl.predict(st)
+        k3, k6 = min(int(round(0.3 / ctl.dt)), len(pr) - 1), min(int(round(0.6 / ctl.dt)), len(pr) - 1)
         done = time.time()
         idx, off, _, sp = path.locate(np.array([st["X"]]), np.array([st["Y"]]), np.array([ctl.idx]))
         lat.append(1000.0 * (done - pk["wall"]))
-        out.write("%.3f,%.3f,%d,%.1f,%.2f,%.2f,%.2f,%.4f,%.4f,%.4f,%.4f,%.2f,%.1f,%d\n" % (
+        out.write("%.3f,%.3f,%d,%.1f,%.2f,%.2f,%.2f,%.4f,%.4f,%.4f,%.4f,%.2f,%.1f,%d,%.2f,%.2f,%.2f,%.2f\n" % (
             pk["wall"], pk["t"], pk["lap"], float(sp[0]) % path.length, st["u"], float(path.v_at(sp[0])), float(off[0]), pk["cmd_steer"], pk["cmd_pedal"],
-            steer, pedal, ctl.solve_ms[-1], lat[-1], pk["gear"]))
+            steer, pedal, ctl.solve_ms[-1], lat[-1], pk["gear"], np.degrees(pr[k3, 6]), np.degrees(pr[k6, 6]), np.degrees(np.abs(pr[:, 6]).max()), pr[k6, 3]))
         try:
             sys.stdout.buffer.write(shadow.REPLY.pack(pk["wall"], ctl.solve_ms[-1], float(off[0]), *[float(v) for v in ctl.plan[0]], *[float(v) for v in ctl.plan[1]]))
             sys.stdout.buffer.flush()

@@ -262,6 +262,7 @@ class Controller:
             Y = Y + dt * (u * cos_psi - ww * sin_psi)
             psi = psi + dt * r
             rec[i] = (X, Y, psi, u, r, alpha_f, alpha_r, ww)
+        self._rec = rec
         # the path lookups and the costs for every step at once; the car is looked for around where its arc length says it is
         X, Y, psi, u, r, af, ar, _ = (rec[:, j].T for j in range(8))             # rows x steps
         path = self.path
@@ -286,6 +287,15 @@ class Controller:
         prev = np.stack([np.full(n, st["steer_goal"]), np.full(n, st["pedal_goal"])], 1)[:, :, None]
         act = np.diff(np.concatenate([prev, np.stack([steer_k, pedal_k], 1)], 2), axis=2)
         return cost + w["rate"] * np.sum(act ** 2, axis=(1, 2))
+
+    def predict(self, st):
+        """the plan the last solve left (`self.plan`), rolled out once at the model's own grip: rows of (X, Y, psi, u, r, front slip, rear slip, sideways speed) per prediction step, for logging."""
+        saved, self.grips = self.grips, np.array([1.0])
+        try:
+            self._rollout_cost(st, self.plan[0][None], self.plan[1][None], np.array([1.0]), self.idx)
+        finally:
+            self.grips = saved
+        return self._rec[:, :, 0]
 
     def _score(self, st, steer_k, pedal_k, idx0):
         """candidates x scenarios -> blended cost per candidate."""
