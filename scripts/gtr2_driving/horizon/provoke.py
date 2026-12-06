@@ -4,13 +4,14 @@ is never touched. Exploration sessions are not evaluation and need the user's ag
 
 kind "power": the throttle is at least the lap's level and the brake is off (power oversteer).
 kind "brake": the throttle is off and the brake is at least the lap's level (trail braking; level 0 = a lift).
-Nothing is overridden on the out lap, outside the stretch, above `vmax`, while the car is hardly turning, after the pass reached
-`abort_deg` of sideslip, past the last level, or after any impact in the session.
+Nothing is overridden on the out lap, outside the stretch, above `vmax` or below `vmin`, while the car is hardly turning, after the pass
+reached `abort_deg` of sideslip, past the last level, after any impact in the session, or on a second visit of the stretch in the same lap
+(a lap's level is used once: the first session of 2026-12-06 spun the car at 9.6 m/s on a second visit, after it had left the track).
 """
 
 
 class Provoker:
-    def __init__(self, start, end, kind, levels, abort_deg=18.0, vmax=30.0, yaw_min=15.0):
+    def __init__(self, start, end, kind, levels, abort_deg=18.0, vmax=30.0, yaw_min=15.0, vmin=12.0):
         if kind not in ("power", "brake"):
             raise ValueError("kind is power or brake, not %r" % kind)
         if not 0.0 <= start < end:
@@ -18,7 +19,8 @@ class Provoker:
         if not levels or any(not 0.0 <= v <= 1.0 for v in levels):
             raise ValueError("levels are pedal positions from 0 to 1")
         self.start, self.end, self.kind, self.levels = start, end, kind, list(levels)
-        self.abort_deg, self.vmax, self.yaw_min = abort_deg, vmax, yaw_min
+        self.abort_deg, self.vmax, self.yaw_min, self.vmin = abort_deg, vmax, yaw_min, vmin
+        self.spent = set()       # laps whose level has been used
         self.now = None          # the pass in progress
         self.off = False         # set by an impact, for the rest of the session
         self.passes = []         # finished passes
@@ -32,6 +34,7 @@ class Provoker:
         p, self.now = self.now, None
         if p is not None:
             self.passes.append(p)
+            self.spent.add(p["lap"])
             self._events.append("lap %d level %.2f: overridden in %d loops, peak sideslip %.1f deg%s" % (
                 p["lap"], p["level"], p["loops"], p["peak"], ", released at the limit" if p["aborted"] else ""))
 
@@ -42,7 +45,7 @@ class Provoker:
             self._events.append("off for the rest of the session: impact")
         if not self.start <= dist <= self.end or (self.now is not None and lap != self.now["lap"]):
             self._finish()
-        if not self.start <= dist <= self.end or self.off or not 1 <= lap <= len(self.levels):
+        if not self.start <= dist <= self.end or self.off or not 1 <= lap <= len(self.levels) or lap in self.spent:
             return duty, brake
         if self.now is None:
             self.now = {"lap": lap, "level": self.levels[lap - 1], "loops": 0, "peak": 0.0, "aborted": False}
@@ -51,7 +54,7 @@ class Provoker:
         if abs(beta) >= self.abort_deg and not p["aborted"]:
             p["aborted"] = True
             self._events.append("lap %d: sideslip %.1f deg, pedals handed back" % (lap, beta))
-        if p["aborted"] or speed > self.vmax or abs(yawrate) < self.yaw_min:
+        if p["aborted"] or not self.vmin <= speed <= self.vmax or abs(yawrate) < self.yaw_min:
             return duty, brake
         p["loops"] += 1
         if self.kind == "power":

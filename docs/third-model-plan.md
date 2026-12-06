@@ -214,6 +214,32 @@ driving but belongs in the automated driving logic.
 - **Not done:** a new 10-lap baseline session; the 55 m/s and 15 m/s table values; the slide provocation session at the new setting
   (next; it was stopped before driving when the aid was named, so no data of it was taken with the aid on).
 
+## Step 2 first slide session (2026-12-06, steering aid off, `gtr2-explore.py --mode normal`)
+
+Model `sv2gowo-sss0`, power provocation at 2600 to 2690 m of lap distance (the apex and exit of the right-hander at x -500, z 3, about
+20 m/s, second gear), one level per flying lap, stop after 3 off-tracks. Files: `full_20261206_005622.csv`, `signals_20261206_010836.csv`,
+`explore_20261206_005604.*`. The session ended on its stop condition; the learned map and the game folder were put back.
+
+| Flying lap | Throttle at least | Peak steering | Peak sideslip | What happened |
+|---|---|---|---|---|
+| 1 | 0.50 | 0.69 | 5.9 deg | a small slide, the driver unwound the steering, clean lap 1:58.0 |
+| 2 | 0.65 | 0.67 | 10.7 deg | a larger slide held for about 1.5 s; the driver counter-steered to -0.39 and kept the car on track, clean lap 1:57.5 |
+| 3 | 0.80 | 0.67 | 18.6 deg at release | sideslip -6, -15, -29, -44 deg at 0.3 s steps: a spin, off the track, stopped at 457 s |
+| 4 | 0.90 | 0.62 | 18.5 deg at release | -13, -30, -51, -76 deg at 0.3 s steps: a spin, off the track |
+
+- Facts (read from the full log): the slide starts at the apex (steering 0.6 to 0.7, rear lateral force 11 to 12 kN on 8.4 to 9.2 kN of
+  rear load, so about 1.3 of load) and grows with the throttle level; between 0.65 and 0.8 it stops being recoverable by the driver's
+  counter-steer. Once past 15 deg the sideslip grows by about 30 to 40 deg per 0.3 s. Rear wheels turned only 15 to 19 percent faster
+  than the ground speed when the slide began (0.8 and 0.9 levels): this is lateral breakaway, not wheelspin. The steering reversal took
+  0.6 s at the human rate (2.2 per second), which is the same time the car needed to go from 6 to 29 deg.
+- Inference: a model that is to catch this must see the onset (the first 5 to 10 deg) and act within about 0.2 s; reading the slide
+  at 15 deg is too late. Not tested: whether the step 1 model (fitted with the aid on) predicts these passes; the refit and the held-out
+  repeat the step 2 gate asks for are not done, so **the gate is open**, not failed.
+- A flaw found: the third level was applied again when the car, after leaving the track, drove through the stretch a second time in
+  the same lap, at 9.6 m/s, and spun (179.6 deg peak sideslip). That pass is not slide data. Fixed in `provoke.py` (a lap's level is used
+  once; no provocation below 12 m/s); the table above leaves it out.
+- Stop condition worked: 3 off-tracks (the two after lap 3's slide and one after lap 4's). About 15 minutes of game time.
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.

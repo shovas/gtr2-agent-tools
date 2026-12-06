@@ -17,3 +17,4 @@
 - 2026-12-05: step 0 session of the `horizon` plan: the sideslip bias confirmed in the game (1.29 deg in turns); telemetry offsets for rotation rate, speed and the game's inputs verified; offset 0 is not the update interval.
 - 2026-12-05: correction: `docs/analog-driving.md` gives Speed Sensitive Steering 0.1 and Steer Ratio Speed 0 for the driving profile; lap-check runs set 0.6 and 25, wheel runs included (recorded in `lap_results.jsonl`).
 - 2026-12-06: speed sensitive steering and Steer Ratio Speed are 0 in lap-check runs (user: an aid); `follower.G_TABLE` rescaled from the measured yaw response; new topic text in `docs/third-model-plan.md`.
+- 2026-12-06: first slide-provocation session (steering aid off): levels 0.5 and 0.65 recoverable, 0.8 and 0.9 spins; provoker fixed (one use of a lap's level, no provocation below 12 m/s). `docs/third-model-plan.md`.

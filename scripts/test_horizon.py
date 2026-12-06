@@ -95,8 +95,10 @@ def check_provoke():
     same = (0.3, 0.1)
     assert go(0, 2620) == same, "never on the out lap"
     assert go(1, 2500) == same and go(1, 2620, yaw=5.0) == same and go(1, 2620, speed=45.0) == same
+    assert go(1, 2620, speed=8.0) == same, "not below the minimum speed"
     assert go(1, 2620) == (0.6, 0.0) and go(1, 2640, beta=19.0) == same and go(1, 2660, beta=4.0) == same, "released for the rest of the pass"
     assert go(1, 2700) == same and any("released at the limit" in e for e in p.take_events())
+    assert go(1, 2620) == same, "a lap's level is used once: no second visit in the same lap"
     assert go(2, 2620) == (1.0, 0.0) and go(2, 2700) == same and go(3, 2620) == same, "no level past the last"
     q = provoke.Provoker(2600.0, 2690.0, "brake", [0.0, 0.4])
     assert q.update(2, 2620, 18.0, -40.0, -3.0, 0, 0.5, 0.1) == (0.0, 0.4)
