@@ -3253,5 +3253,6 @@
   "973a0ef": [["improve", "Experimental: a model of the car can be fitted from recorded laps; it predicts ordinary driving about a second ahead, but not yet slides. The driver does not use it."]],
   "fe09bbb": [["skip", ""]],
   "a92695d": [["improve", "Experimental: the driver can record the car's motion on every control step, for building the next driving model."]],
-  "687cffc": [["skip", ""]]
+  "687cffc": [["skip", ""]],
+  "540bbb9": [["improve", "Driving runs now have speed sensitive steering off (it is a driving aid): the lap check sets it and the low speed lock override to 0, the driver's steering gain by speed was measured again, and the garage exit turns earlier."]]
 }
