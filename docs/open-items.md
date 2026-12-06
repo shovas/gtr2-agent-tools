@@ -9,6 +9,7 @@ Read this before choosing the next task. Moved verbatim from `CLAUDE.md`.
 - Setup script untested on a machine without Steam/vJoy, with a non-git game folder, and its venv step.
 - First-run bootstrap tested with the real game once; `Documents\GTR2` weather.txt drift (`only in snapshot`) is the known harmless drift.
 
+- **Planned (user request 2026-12-06): session-only memory for the driving models** (no stored learned maps loaded from disk; memory builds lap by lap from the out lap; slower out lap from live tyre and brake state; audit of what is loaded today; cold baselines first). `docs/third-model-plan.md`, "Session memory investigation".
 - **Planned (user request 2026-12-06): foresight for the `horizon` controller** (what a human carries ahead: longer preview, memory of the previous lap, live surprise; oracle test first, offline). `docs/third-model-plan.md`, "Foresight investigation".
 - **Planned (user request 2026-12-06): sample-rate investigation for the `horizon` controller** (real solve interval 47 ms, not 40; offline bisection first, then at most four game sessions). `docs/third-model-plan.md`, "Sample-rate investigation".
 
