@@ -3269,5 +3269,6 @@
   "8a8f177": [["improve", "Experimental: the next driving model's controller can be told which grip values to plan under (explore option --grips). A test at more optimistic values gave no speed gain."]],
   "fa5e25f": [["improve", "New offline tool that compares the front tyres' measured force with the car model's, per 100 metres of the lap. It found the front grip matches the model except under braking at the 3000 metre chicane."]],
   "b51fbc5": [["improve", "Experimental: the next driving model's controller now plans with the same gears the driver uses; in the game its three flying laps were clean and about 4 seconds faster."]],
-  "8b57a77": [["improve", "Experimental: the next driving model's controller now keeps the tyre slip lower; ten flying laps in a row were clean. It is still about 6 seconds a lap slower than the current driver."]]
+  "8b57a77": [["improve", "Experimental: the next driving model's controller now keeps the tyre slip lower; ten flying laps in a row were clean. It is still about 6 seconds a lap slower than the current driver."]],
+  "54d8bf8": [["skip", ""]]
 }
