@@ -61,6 +61,7 @@ def main():
     ap.add_argument("--control", action="store_true", help="--kind none: step 7 of docs/third-model-plan.md: the horizon controller steers the flying laps (the driver keeps the pedals and takes the steering back when it must); a stop condition (--offtracks) is mandatory as always")
     ap.add_argument("--grips", type=float, nargs="+", default=None, help="--control: the grip scales the controller plans under (default 0.85 0.7)")
     ap.add_argument("--pedals", action="store_true", help="--control: the controller also drives the throttle and the brake (step 8)")
+    ap.add_argument("--extra", default="", help="more driver arguments, appended last so they win (the rate options of docs/horizon-human-model-program.md, e.g. \"--loop-hz 0 --axis-hz 0 --horizon-hz 25\" for the old 43 Hz loop; every session with --follower horizon now defaults to 100 Hz)")
     ap.add_argument("--run", action="store_true", help="start the game session (only with the user's agreement)")
     args = ap.parse_args()
     levels = LEVELS[args.kind][args.mode]
@@ -74,6 +75,8 @@ def main():
         raise SystemExit("--offtracks must be at least 1: every exploration session needs a stop condition")
     paired = load_paired()
     drive = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, levels, args.offtracks, args.shadow and args.kind == "none", args.control and args.kind == "none", args.pedals, args.grips)
+    if args.extra:
+        drive += " " + args.extra
     if args.kind == "none":
         print("plain session (mode %s): %d flying laps, no provocation; stops after %d off-track(s) or the end" % (args.mode, len(levels), args.offtracks))
     else:

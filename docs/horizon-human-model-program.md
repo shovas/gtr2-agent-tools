@@ -185,10 +185,68 @@ The first version of this file was written from recollection; this table was mad
 - **Guard (hand-back):** the driver returns control to `designed` when the controller's answer is stale, the car is more than 4.5 m from the path or the sideslip exceeds 10 degrees.
 - **Session, event, practice, timed:** see "Event memory and practice sessions".
 
-## 11. Status of the 100 Hz work (section 5, R-series)
+## 11. The 100 Hz work (section 5, R-series): inventory, what is built, results
 
-Started 2026-12-06 after the prompt of 16:48. Findings from R0 so far (offline, no game): the solve costs 10.7 ms median (11.4 ms at the 99th percentile) at 96 candidates and
-the extra rollout the worker does for the prediction log costs 4.8 ms, so one packet costs about 15.5 ms and **one worker cannot keep up with a 10 ms interval**. The cost is
-mostly the fixed per-step overhead of 25 numpy steps: 64, 48 and 32 candidates take 8.9, 7.3 and 6.4 ms. Ways to 100 Hz without a new dependency: fold the prediction log into the same batched rollout
-(saves 4.8 ms), more than one worker staggered, a shorter plan (fewer steps) as a bisection variable. A compiled rollout (numba, a new dependency, not installed) would reach
-about 1 ms but needs the user's decision on the dependency. Details and results follow in this section as they come.
+**Every rate in the `horizon` run, with its option and its default now** (default 100 Hz wherever a rate exists, for `--horizon-steer` or `--follower horizon`; the old
+values are `--loop-hz 0 --axis-hz 0 --horizon-hz 25`, and `gtr2-explore.py --extra "..."` passes them):
+| Rate | Old | Option | Default for `horizon` | Status |
+|---|---|---|---|---|
+| Main loop of the driver (telemetry read, `designed`'s pedals and guards, estimator, command interpolation, full log) | 43 Hz (`sleep(0.02)` + 3.3 ms work) | `--loop-hz` (0 = old sleep) | 100, paced by a deadline | built; the spike test's 12-sample window made a window in time so impact judging does not change with the loop rate |
+| Axis thread (input model, vJoy write) | `sleep(0.01)` + work (not measured under load) | `--axis-hz` (0 = old) | 100, deadline | built |
+| State packets to the controller | every 2nd loop, 47 ms | `--horizon-hz` | the loop rate | built; gate at 0.85 of the period against jitter |
+| Controller solvers | 1 process, 11 ms a solve | `--horizon-workers` | 1 (use 2 for 100 Hz) | built; answers kept by the newest state |
+| Worker input | every packet queued | (always) | newest state only, older dropped | built |
+| Warm start shift | nominal 40 ms | (always) | the measured time between solves | built (the old shift lagged 7 ms a solve) |
+| Prediction log (extra rollout 4.8 ms) | every solve | `--predict-every` | 1 (4 for 100 Hz runs) | built |
+| Prediction step of the plan | 0.06 s | `--horizon-dt` | 0.06 | built as an option; 0.01 s (100 Hz) is six times the rollout cost, to be measured, not yet run |
+| Look-ahead | 1.5 s | `--horizon-len` | 1.5 | built as an option |
+| Plan knots | 6 over the look-ahead | (fixed `KNOTS = 6`, the reply format) | 6 | not configurable yet |
+| Offline plant | 100 Hz | `--plant-hz` | 100 | not built |
+| Signal log (`--sig-log`) | 10 Hz | none | 10 | a log, not a driving loop; not changed |
+| Answer age guard | 0.15 s | none | 0.15 | not a rate |
+The main loop's other logic (the `designed` pedals, the guards, the clean-lap judging) runs in that same loop, so it also runs at 100 Hz now; its time constants were already in
+seconds (`dt` measured, windows in time) apart from the one sample window changed above. R3 compares the judging counts (impacts, kerb strikes, track limits) at 100 Hz and at the old rate.
+
+**R0, results so far (offline, no game):** the solve is 10.7 ms median (11.4 ms at the 99th percentile) at 96 candidates, mostly fixed per-step overhead (64, 48, 32 candidates:
+8.9, 7.3, 6.4 ms); the extra rollout for the prediction log costs 4.8 ms. `scripts/gtr2-rate-check.py` streams a recorded lap in real time through the driver's own pipe and worker
+processes (10 s each, prediction logged every 4th solve). **Age of the freshest answer when the driver looks at it**, which is what the car feels:
+| packets Hz | workers | answers per s | age median / 95th / max, ms |
+|---|---|---|---|
+| 25 | 1 | 24.5 | 39.9 / 40.4 / 40.5 |
+| 50 | 1 | 48.8 | 20.2 / 20.2 / 20.5 |
+| 100 | 1 | 79.7 (203 of 1001 states dropped) | 20.3 / 30.1 / 30.6 |
+| 100 | 2 | 97.6 | 19.9 / 20.3 / 30.0 |
+| 100 | 3 | 97.6 | 19.9 / 20.3 / 30.5 |
+So 100 Hz answers need **two** workers (one gives 80 a second), a third adds nothing; the answer's age halves from about 40 ms (the old 25 Hz setting) to about 20 ms. No new dependency was needed.
+A compiled rollout (numba, available for this Python, **not installed**: a new dependency and a download need the user's decision) would cut a solve to about 1 ms and make 200 to 400 Hz possible.
+
+**R3, first game session (2026-12-06, 3 flying laps, loop, axis thread and packets at 100 Hz, two workers, steering and pedals, stop at the first off-track):** all three laps clean
+(123.49, 120.95, 120.76 s; no impacts, no track-limit violations, one kerb strike a lap), no off-track. The driver's loop held 10.0 ms median (full log). The controller steered 36,584 loops
+and was handed back for 177 loops of sideslip over 10 degrees: that is three events of about 0.6 s at x -580, z -468 (one a lap); the counter counts loops, so the 46 of session 24 (at 23 ms)
+and the 177 (at 10 ms) are both about 1 to 2 seconds of hand-back. Two workers made 52,594 solves (about 100 a second together), 74 states dropped; **the solve slowed under the load of the whole run:
+median 12.2 ms (10.7 offline), 99th percentile 21 ms, longest 90 to 100 ms** (the game, the driver at 100 Hz and two solvers share the cores). Laps 2 and 3 were about 1 s faster than session 24's
+(121.9 s); three laps are not a comparison. The CPU of this run was not logged (the monitor of section 12 came after); the user heard the machine's fan at maximum during it.
+Not yet done: the paired A/B (old rates against 100 Hz), the 10-lap session with the CPU log, the bisection of lower rates.
+
+## 12. CPU load and the fan (user, 2026-12-06)
+
+The user heard the CPU fan at maximum during the 100 Hz session and asked whether the change is the likely cause, and to record a note and log the CPU. Answer: **probably yes, not yet measured.**
+The 100 Hz run roughly doubles the work: the driver's loop runs 2.3 times as often with 3.3 ms of work each (about a third of a core, plus the 100 Hz axis thread), two solver processes
+each solve about 50 times a second at 11 to 12 ms (about 0.6 of a core each), and the game itself is heavy. Total demand is around 2 to 2.5 cores on top of the game's, on an 8 core
+machine; the earlier runs had one solver at 21 solves a second (0.25 of a core). It is accepted for now (user), with these watches:
+- **The driver now logs the CPU once a second** (`gtr2_driving/cpumon.py`, `runs/cpu_<time>.csv`, standard library only): the whole machine busy percent, the driver, the solvers and the game in percent of one core, and the driver's loop period
+  (median, 99th percentile, longest) over the same second; `live_status.json` carries the totals, and a summary line is printed at the end of each run.
+- **What would be harm:** the loop period at 100 Hz rising above 12 ms at the 99th percentile (starved), the solve time above the interval it must meet, the game's frame rate or the
+  game's own physics falling behind (the game's core percentage flat at its limit while the machine is saturated), thermal throttling (not measured: temperature sensors are not read; if
+  the loop period shows slow seconds while the machine is not saturated, look at throttling).
+- **How to read it:** a loop period that stays at 10 ms with the machine under about 80 percent busy is healthy; solvers above 100 percent of a core in total is the cost of 100 Hz answers; a lower setting
+  (`--horizon-workers 1`, `--horizon-hz 50`, `--loop-hz 50`) is the remedy and the bisection of section 5 finds the cheapest rate that is not worse. A compiled rollout (numba) cuts the solver
+  load to a fraction (the user said yes to installing it on 2026-12-06; see below).
+
+## 13. Gear hunting on the out lap (user, 2026-12-06)
+
+The user saw the driver shift 4-5-6-5-4 (or 5-6-5-6) repeatedly on a straight and recalled earlier work. Found in the full logs of session 24 (43 Hz) and of the 100 Hz session: **it is not new and not from the loop rate**; it happens on the
+out lap at the pit-exit straight at x 28 to 130, z -12 to 27, speed 13 to 24 m/s: after a shift the clutch is in (`g_clutch` 1.0) with the throttle at 100 percent, the engine flares to the limiter (7433 rpm), and the
+rev-limiter rule (`rpm` above 0.97 of the limit, duty above 0.5, 0.5 s after the last shift) upshifts again, 4 to 5 to 6, at 13 to 18 m/s where the speed implies only 1,300 to 1,500 rpm; the optimiser then shifts back down
+(6 to 5 to 4) when the revs fall. The earlier work: the `--limiter-sanity` option (2026-12-02) is exactly this guard (from 3rd gear the rpm the speed and gear imply must be above a share of the limit), and it was left **off by default** after
+a pair of sessions showed no lap time gain (then a lap 1 loss was found to come from the carried grip map). **Changed now: `--limiter-sanity` defaults to 0.5.** Verified offline only so far (the logged rpm against the rpm implied by speed and gear); the next game session shows the out lap's gear trace.

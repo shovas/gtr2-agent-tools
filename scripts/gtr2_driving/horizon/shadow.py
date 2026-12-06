@@ -35,31 +35,43 @@ def unpack(data):
 
 def state(p):
     """the controller's state from a decoded packet."""
-    return {"X": p["X"], "Y": p["Y"], "psi": p["psi"], "u": p["u"], "w": p["w"], "r": p["r"],
+    return {"t": p["t"], "X": p["X"], "Y": p["Y"], "psi": p["psi"], "u": p["u"], "w": p["w"], "r": p["r"],
             "rack": (p["pos_steer"] / max(p["scale"], 0.05) if p["scale"] else p["pos_steer"], 0.0, p["pos_duty"], 0.0, p["pos_brake"], 0.0), "steer_goal": p["cmd_steer"], "pedal_goal": p["cmd_pedal"]}
 
 
 class Shadow:
-    def __init__(self, model, path_file, car_key, out_csv, period=0.04, python=None, feed_every=None, grips=None):
-        """period: the controller's solve period (its warm start moves on by this much per solve); feed_every: the least time between packets."""
+    def __init__(self, model, path_file, car_key, out_csv, period=0.04, python=None, feed_every=None, grips=None, workers=1, predict_every=1, dt=None, horizon=None):
+        """period: the controller's solve period (its warm start moves on by this much per solve until it has measured the real one); feed_every: the
+        least time between packets; workers: solver processes fed in turn (each solve takes longer than a 100 Hz period, so several run staggered and the
+        driver steers by the freshest answer); predict_every: a worker logs its predicted slip every this many solves (the extra rollout costs 4.8 ms)."""
         self.period, self.last, self.sent, self.dead = period if feed_every is None else feed_every, -1e9, 0, False
-        self.proc = subprocess.Popen([python or sys.executable, "-I", str(WORKER), "--model", str(model), "--path", str(path_file), "--car", car_key,
-                                      "--out", str(out_csv), "--period", str(period)] + (["--grips"] + [str(g) for g in grips] if grips else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
-        self.plan = None            # the latest answer: (time of the state, solve ms, distance from the path, steering knots, pedal knots)
+        self.procs = []
+        out_csv = Path(out_csv)
+        for k in range(max(1, workers)):
+            out = out_csv if k == 0 else out_csv.with_name("%s_w%d%s" % (out_csv.stem, k, out_csv.suffix))
+            self.procs.append(subprocess.Popen([python or sys.executable, "-I", str(WORKER), "--model", str(model), "--path", str(path_file), "--car", car_key,
+                                                "--out", str(out), "--period", str(period * max(1, workers)), "--predict-every", str(predict_every)]
+                                               + (["--dt", str(dt)] if dt else []) + (["--horizon", str(horizon)] if horizon else [])
+                                               + (["--grips"] + [str(g) for g in grips] if grips else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0))
+        self.proc = self.procs[0]
+        self.knot_dt = (horizon or 1.5) / (KNOTS - 1)           # seconds between the plan's knots
+        self.plan = None            # the freshest answer: (time of the state, solve ms, distance from the path, steering knots, pedal knots)
         self.answers = 0
-        threading.Thread(target=self._read, daemon=True).start()
+        for pr in self.procs:
+            threading.Thread(target=self._read, args=(pr,), daemon=True).start()
 
-    def _read(self):
-        """the worker's answers; read always, so the pipe never fills, whether or not anything steers by them."""
+    def _read(self, proc):
+        """a worker's answers; read always, so the pipe never fills, whether or not anything steers by them. The plan kept is the one made from the newest state."""
         while True:
             data = b""
             while len(data) < REPLY.size:
-                chunk = self.proc.stdout.read(REPLY.size - len(data))
+                chunk = proc.stdout.read(REPLY.size - len(data))
                 if not chunk:
                     return
                 data += chunk
             v = REPLY.unpack(data)
-            self.plan = (v[0], v[1], v[2], v[3:3 + KNOTS], v[3 + KNOTS:])
+            if self.plan is None or v[0] > self.plan[0]:
+                self.plan = (v[0], v[1], v[2], v[3:3 + KNOTS], v[3 + KNOTS:])
             self.answers += 1
 
     def steer_at(self, now, max_age=0.15):
@@ -71,29 +83,31 @@ class Shadow:
         age = now - p[0]
         if age > max_age or age < -0.01:
             return None
-        x = max(age, 0.0) / KNOT_DT
+        x = max(age, 0.0) / self.knot_dt
         i = min(int(x), KNOTS - 2)
         f = min(x - i, 1.0)
         return p[3][i] * (1.0 - f) + p[3][i + 1] * f, age, p[2], p[4][i] * (1.0 - f) + p[4][i + 1] * f
 
     def feed(self, t, tel, shared):
-        if self.dead or t - self.last < self.period:
+        if self.dead or t - self.last < 0.85 * self.period:         # a little under the period, so the jitter of a loop paced at the same rate does not skip every other packet
             return
         self.last = t
         try:
-            self.proc.stdin.write(packet(t, tel, shared))
+            self.procs[self.sent % len(self.procs)].stdin.write(packet(t, tel, shared))
             self.sent += 1
         except (OSError, ValueError) as e:       # a worker that died never stops a drive
             self.dead = True
             print("shadow worker stopped after %d packets (%s: %s)" % (self.sent, type(e).__name__, e), flush=True)
 
     def close(self):
-        try:
-            self.proc.stdin.close()
-        except (OSError, ValueError):
-            pass
-        try:
-            self.proc.wait(timeout=15)
-        except subprocess.TimeoutExpired:
-            self.proc.kill()
-            print("shadow worker killed after 15 s", flush=True)
+        for pr in self.procs:
+            try:
+                pr.stdin.close()
+            except (OSError, ValueError):
+                pass
+        for pr in self.procs:
+            try:
+                pr.wait(timeout=15)
+            except subprocess.TimeoutExpired:
+                pr.kill()
+                print("shadow worker killed after 15 s", flush=True)

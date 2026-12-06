@@ -5,6 +5,7 @@ be run by hand with a recorded stream (`gtr2-shadow-replay.py --pipe`). Needs nu
 import argparse
 import json
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -42,10 +43,13 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--period", type=float, default=0.04)
     ap.add_argument("--grips", type=float, nargs="+", default=None, help="the grip scales every candidate is evaluated under (default: the controller's)")
+    ap.add_argument("--dt", type=float, default=None, help="the controller's prediction step, s (default 0.06)")
+    ap.add_argument("--horizon", type=float, default=None, help="the controller's look-ahead, s (default 1.5)")
+    ap.add_argument("--predict-every", type=int, default=1, help="log the predicted slip every this many solves (the extra rollout costs about 5 ms)")
     args = ap.parse_args()
     p = json.loads(Path(args.model).read_text())
     path = load_path(args.path)
-    ctl = Controller(p, cargears.load(args.car), path, period=args.period, **({"grips": tuple(args.grips)} if args.grips else {}))
+    ctl = Controller(p, cargears.load(args.car), path, period=args.period, **({"grips": tuple(args.grips)} if args.grips else {}), **({"dt": args.dt} if args.dt else {}), **({"horizon": args.horizon} if args.horizon else {}))
     warm = dict(zip(shadow.FIELDS, [0.0] * 2 + [float(path.X[0]), float(path.Y[0]), float(path.psi[0]), 30.0] + [0.0] * (len(shadow.FIELDS) - 6)))      # one solve to load everything
     ctl.solve(shadow.state(warm))
     ctl.solve_ms.clear()
@@ -57,21 +61,47 @@ def main():
     last_flush, n = 0.0, 0
     lat = []
     stream = sys.stdin.buffer
+    box = {"data": None, "eof": False, "dropped": 0}
+    cv = threading.Condition()
+
+    def reader():
+        """always the newest state: a packet that arrives while a solve is running replaces an older one that was not taken (a queue would only add latency)."""
+        while True:
+            d = read_exact(stream, shadow.PACK.size)
+            with cv:
+                if d is None:
+                    box["eof"] = True
+                else:
+                    if box["data"] is not None:
+                        box["dropped"] += 1
+                    box["data"] = d
+                cv.notify()
+            if d is None:
+                return
+    threading.Thread(target=reader, daemon=True).start()
+    nan = float("nan")
     while True:
-        data = read_exact(stream, shadow.PACK.size)
+        with cv:
+            while box["data"] is None and not box["eof"]:
+                cv.wait()
+            data, box["data"] = box["data"], None
         if data is None:
             break
         pk = shadow.unpack(data)
         st = shadow.state(pk)
         steer, pedal = ctl.solve(st)
-        pr = ctl.predict(st)
-        k3, k6 = min(int(round(0.3 / ctl.dt)), len(pr) - 1), min(int(round(0.6 / ctl.dt)), len(pr) - 1)
+        if n % max(1, args.predict_every) == 0:
+            pr = ctl.predict(st)
+            k3, k6 = min(int(round(0.3 / ctl.dt)), len(pr) - 1), min(int(round(0.6 / ctl.dt)), len(pr) - 1)
+            pred = (np.degrees(pr[k3, 6]), np.degrees(pr[k6, 6]), np.degrees(np.abs(pr[:, 6]).max()), pr[k6, 3])
+        else:
+            pred = (nan, nan, nan, nan)
         done = time.time()
         idx, off, _, sp = path.locate(np.array([st["X"]]), np.array([st["Y"]]), np.array([ctl.idx]))
         lat.append(1000.0 * (done - pk["wall"]))
         out.write("%.3f,%.3f,%d,%.1f,%.2f,%.2f,%.2f,%.4f,%.4f,%.4f,%.4f,%.2f,%.1f,%d,%.2f,%.2f,%.2f,%.2f\n" % (
             pk["wall"], pk["t"], pk["lap"], float(sp[0]) % path.length, st["u"], float(path.v_at(sp[0])), float(off[0]), pk["cmd_steer"], pk["cmd_pedal"],
-            steer, pedal, ctl.solve_ms[-1], lat[-1], pk["gear"], np.degrees(pr[k3, 6]), np.degrees(pr[k6, 6]), np.degrees(np.abs(pr[:, 6]).max()), pr[k6, 3]))
+            steer, pedal, ctl.solve_ms[-1], lat[-1], pk["gear"], *pred))
         try:
             sys.stdout.buffer.write(shadow.REPLY.pack(pk["wall"], ctl.solve_ms[-1], float(off[0]), *[float(v) for v in ctl.plan[0]], *[float(v) for v in ctl.plan[1]]))
             sys.stdout.buffer.flush()
@@ -84,8 +114,8 @@ def main():
     out.close()
     ms = np.array(ctl.solve_ms) if ctl.solve_ms else np.zeros(1)
     lat = np.array(lat) if lat else np.zeros(1)
-    print("shadow: %d solves; solve median %.1f ms, 99th %.1f ms, max %.1f ms; packet to answer median %.1f ms, 99th %.1f ms, max %.1f ms; log %s"
-          % (n, np.median(ms), np.percentile(ms, 99), ms.max(), np.median(lat), np.percentile(lat, 99), lat.max(), args.out), file=sys.stderr, flush=True)
+    print("shadow: %d solves, %d states dropped (a newer one had arrived); solve median %.1f ms, 99th %.1f ms, max %.1f ms; packet to answer median %.1f ms, 99th %.1f ms, max %.1f ms; log %s"
+          % (n, box["dropped"], np.median(ms), np.percentile(ms, 99), ms.max(), np.median(lat), np.percentile(lat, 99), lat.max(), args.out), file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":

@@ -40,6 +40,7 @@ from inputs import Follower, RackModel  # noqa: E402
 import horizon  # noqa: E402
 from horizon import fulllog, provoke, shadow  # noqa: E402
 import telemetry  # noqa: E402
+import cpumon  # noqa: E402
 import vjoy  # noqa: E402
 import trackmap  # noqa: E402
 
@@ -276,7 +277,7 @@ def main():
     ap.add_argument("--plan-file", default="", help="a saved speed plan (JSON {\"dist\": [...], \"v\": [...]}, lap distance in metres and target speed in m/s, as written from a signal log's target_v column): on the main chain the target speed is this table at the car's lap distance, replacing the planner's live target, so two sessions can share one plan (empty = off)")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
     ap.add_argument("--gear-cooldown", type=float, default=1.5, help="seconds after a shift before the gear optimiser may shift again (default 1.5; it was 0.35 until 28 Nov, which let the choice hunt, about 65 shifts per lap); a downshift under the brake and a rev-limiter upshift use their own shorter gaps")
-    ap.add_argument("--limiter-sanity", type=float, default=0.0, help="the rev-limiter upshift (gear 3 and up) only fires when the rpm the speed and gear imply is above this share of the rev limit (0 = off); a stuck rpm read of 7432 after a shift made the car climb to 6th gear at 15 m/s in lap 1")
+    ap.add_argument("--limiter-sanity", type=float, default=0.5, help="the rev-limiter upshift (gear 3 and up) only fires when the rpm the speed and gear imply is above this share of the rev limit (0 = off). Default 0.5 since 2026-12-06: after a shift the clutch is in at full throttle and the engine flares to the limiter (7433 rpm) at 10 to 13 m/s, which made the rule upshift 4-5-6 and back on the out lap; it was off by default before")
     ap.add_argument("--apex-shift", type=float, default=0.0, help="metres of lateral aim offset (positive = physical left) between --apex-from and --apex-to lap distance: a wider arc through the apex (0 = off, as before)")
     ap.add_argument("--apex-from", type=float, default=1150.0, help="lap distance (m) where --apex-shift starts")
     ap.add_argument("--apex-to", type=float, default=1200.0, help="lap distance (m) where --apex-shift ends")
@@ -387,6 +388,13 @@ def main():
     ap.add_argument("--horizon-grips", type=float, nargs="+", default=None, help="--shadow, --horizon-steer: the grip scales the controller plans under (default 0.85 0.7; 1.0 0.88 went off at 2100 m, docs/third-model-plan.md, step 7 and 8 result)")
     ap.add_argument("--horizon-off", type=float, default=4.5, help="--horizon-steer: hand the steering back when the car is this many metres from the controller's path")
     ap.add_argument("--horizon-beta", type=float, default=10.0, help="--horizon-steer: hand the steering back at this sideslip, degrees")
+    ap.add_argument("--loop-hz", type=float, default=None, help="the main loop's rate, Hz, paced by a deadline (docs/horizon-human-model-program.md, R-series). Default: 100 with the horizon driving model (--horizon-steer or --follower horizon), the old 20 ms sleep (about 43 Hz) otherwise; 0 = the old sleep")
+    ap.add_argument("--axis-hz", type=float, default=None, help="the rate of the thread that writes the vJoy axes through the input model, Hz. Default: 100 with the horizon driving model, the old 10 ms sleep otherwise")
+    ap.add_argument("--horizon-hz", type=float, default=None, help="--shadow, --horizon-steer: how often the state is sent to the controller, Hz (the least time between packets; a worker that is busy drops older states). Default: the loop rate with the horizon driving model, 25 otherwise")
+    ap.add_argument("--horizon-workers", type=int, default=1, help="--shadow, --horizon-steer: controller processes fed in turn; one solve takes about 11 ms, so a 100 Hz answer rate needs two or more")
+    ap.add_argument("--horizon-dt", type=float, default=None, help="--shadow, --horizon-steer: the controller's prediction step, s (default 0.06; 0.01 is the 100 Hz step, with 6 times the rollout cost)")
+    ap.add_argument("--horizon-len", type=float, default=None, help="--shadow, --horizon-steer: the controller's look-ahead, s (default 1.5)")
+    ap.add_argument("--predict-every", type=int, default=1, help="--shadow: a worker logs its predicted slip every this many solves (the extra rollout costs about 5 ms)")
     ap.add_argument("--shadow-model", default=str(Path(__file__).resolve().parent / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_model_sss0all.json"), help="--shadow: the fitted car model")
     ap.add_argument("--shadow-path", default=str(Path(__file__).resolve().parent / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_path.npz"), help="--shadow: the lap path and planned speeds (gtr2-plan-check.py --save-path)")
     ap.add_argument("--provoke", type=float, nargs=2, default=None, metavar=("FROM", "TO"), help="exploration only (docs/third-model-plan.md step 2, gtr2-explore.py): override the pedals in this lap-distance stretch to make the rear slide, one level of --provoke-levels per flying lap; off = absent")
@@ -756,9 +764,19 @@ def main():
             press_key("q", hold=hold_)
             time.sleep(max(0.0, 0.25 - hold_ / 1000.0))
 
+    horizon_run = bool(args.horizon_steer or args.follower == "horizon")
+    loop_hz = args.loop_hz if args.loop_hz is not None else (100.0 if horizon_run else 0.0)
+    axis_hz = args.axis_hz if args.axis_hz is not None else (100.0 if horizon_run else 0.0)
+
     def analog_loop():
+        nxt = time.perf_counter()
         while state["run"]:
-            drive_analog(); time.sleep(0.01)
+            drive_analog()
+            if axis_hz > 0:      # paced by a deadline, so the rate is the asked one and not 10 ms plus the work
+                nxt = max(nxt + 1.0 / axis_hz, time.perf_counter())
+                time.sleep(max(0.0, nxt - time.perf_counter()))
+            else:
+                time.sleep(0.01)
 
     def shift(up):
         try:      # the commanded shift, on the signal log's clock (for shift-timing analysis, not the game's gear field); a logging problem must never stop a drive
@@ -979,7 +997,8 @@ def main():
             args.shadow = True
         if args.shadow:
             try:
-                shd = shadow.Shadow(args.shadow_model, args.shadow_path, args.car_key, runs_ / ("shadow_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), grips=args.horizon_grips)
+                shd = shadow.Shadow(args.shadow_model, args.shadow_path, args.car_key, runs_ / ("shadow_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), grips=args.horizon_grips,
+                                     period=1.0 / (args.horizon_hz if args.horizon_hz else (loop_hz if horizon_run and loop_hz > 0 else 25.0)), workers=max(1, args.horizon_workers), predict_every=max(1, args.predict_every), dt=args.horizon_dt, horizon=args.horizon_len)
                 print("shadow mode: horizon controller in its own process, log %s" % "shadow_*.csv", flush=True)
             except Exception as e:      # never stop a drive for it
                 print("shadow mode not started (%s: %s)" % (type(e).__name__, e), flush=True)
@@ -1013,11 +1032,18 @@ def main():
         STAGE_MOVED = []
         merged_at = None
         ft = {"phase": 0, "until": 0.0, "proc": None, "sum": [[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]], "prev": None}
+        lp = {"next": time.perf_counter()}
+        cpu = cpumon.CpuMonitor(runs_ / ("cpu_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), solver_pids=lambda: [pr_.pid for pr_ in shd.procs] if shd is not None else [])
+        cpu_loop, cpu_prev = [], [None]
+        print("loop rate: %s, axis thread: %s, controller packets: %s" % ("%.0f Hz" % loop_hz if loop_hz > 0 else "old sleep (about 43 Hz)", "%.0f Hz" % axis_hz if axis_hz > 0 else "old sleep", "%.0f Hz, %d worker(s)" % (args.horizon_hz or (loop_hz if horizon_run and loop_hz > 0 else 25.0), args.horizon_workers)), flush=True)
         while state["run"] and time.time() - t0 < args.total:
             tel = tm.read()
             if tel is None:
                 time.sleep(0.05); continue
             now = time.time()
+            if cpu_prev[0] is not None:
+                cpu_loop.append(1000.0 * (now - cpu_prev[0]))
+            cpu_prev[0] = now
             if tel["speed"] > 0.3 and not STAGE_MOVED:
                 STAGE_MOVED.append(1); STAGE("first_movement")
             x, z = tel["pos"][0], tel["pos"][2]
@@ -1170,8 +1196,10 @@ def main():
             peak_all = max(peak_all, a_h)
             hist = shared.setdefault("a_hist", [])
             base = sorted(hist[-6:])[len(hist[-6:]) // 2] if hist else a_h
-            hist.append(a_h)
-            del hist[:-12]
+            if now - shared.get("hist_t", -9.0) >= 0.02:      # the window of the spike test is in time (about 0.28 s at the old loop), not in samples: a faster loop keeps the same window
+                shared["hist_t"] = now
+                hist.append(a_h)
+                del hist[:-12]
             spiky = args.impact_spike <= 0 or a_h - base >= args.impact_spike or a_h > 2 * args.impact_accel      # a sustained load (cornering at 1.3 g, braking) is not a collision: only a jump over the last half second counts
             if chain is track.pit:
                 peak_pit = max(peak_pit, a_h)
@@ -2045,11 +2073,15 @@ def main():
             args._wd = wd_
             if now - wd_["t"] > 1.0:
                 wd_["t"] = now
+                cpu_row = cpu.sample(cpu_loop)
+                cpu_loop.clear()
                 try:
                     st_ = {"time": round(now, 2), "run_s": round(now - t0, 1), "lap": tel["lap"], "speed": round(speed, 1), "gear": tel["gear"],
                            "x": round(x, 1), "z": round(z, 1), "still_s": round(now - last_move, 1), "recover_attempts": rec["n"], "recovering": rec["phase"] is not None,
                            "offtracks": len([e_ for e_ in limit_events if e_["seconds"] >= 0.06]), "off_now": limit_open is not None and now - limit_last < 0.5,
                            "impacts": len([i_ for i_ in impacts if not i_.get("pit")]), "depth_max": max([e_.get("depth", 0.0) for e_ in limit_events] or [0.0])}
+                    if cpu_row:
+                        st_.update(cpu_total_pct=round(cpu_row[1]), cpu_driver_core_pct=round(cpu_row[2]), cpu_solvers_core_pct=round(cpu_row[3]), cpu_game_core_pct=round(cpu_row[4]) if cpu_row[4] == cpu_row[4] else None, loop_ms_median=round(cpu_row[5], 1))
                     tmp_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs" / "live_status.json.tmp"
                     tmp_.write_text(json.dumps(st_), encoding="utf-8")
                     os.replace(tmp_, tmp_.with_suffix(""))
@@ -2072,7 +2104,11 @@ def main():
                 break
             if now - last_move > 8.0:
                 result["outcome"] = "stopped moving at x=%.0f z=%.0f" % (x, z); break
-            time.sleep(0.02)
+            if loop_hz > 0:      # paced by a deadline; late means no sleep and no catching up
+                lp["next"] = max(lp["next"] + 1.0 / loop_hz, time.perf_counter())
+                time.sleep(max(0.0, lp["next"] - time.perf_counter()))
+            else:
+                time.sleep(0.02)
         if state["aborted"]:
             result["outcome"] = "aborted: " + state["aborted"]
         if args.focus_test:
@@ -2097,6 +2133,12 @@ def main():
         if flog is not None:
             flog.close()
             print("full log: %d rows" % flog.rows, flush=True)
+        try:
+            print(cpu.summary(), flush=True)
+            result["cpu"] = cpu.summary()
+            cpu.close()
+        except NameError:
+            pass
         if shd is not None:
             shd.close()
             if args.horizon_steer:

@@ -325,7 +325,13 @@ class Controller:
             self.mean = cand[best].mean(0)
         self.plan = self.mean.copy()            # the whole sequence, knot 0 now, knots `horizon / (knots - 1)` apart
         a = self.mean[:, 0].copy()              # first knot: steering and pedal goals for the next period
-        shift = self.period / self.horizon * (self.knots - 1)           # knots to move on by the next solve
+        el, t_now = self.period, st.get("t")             # the warm start moves on by the time that really passed between the last two solves (the next one is expected the same), the nominal period only before there are two
+        if t_now is not None:
+            last = getattr(self, "_t_last", None)
+            if last is not None and 0.0 < t_now - last < 0.5:
+                el = t_now - last
+            self._t_last = t_now
+        shift = el / self.horizon * (self.knots - 1)           # knots to move on by the next solve
         pos = np.minimum(np.arange(self.knots) + shift, self.knots - 1.0)
         self.mean = np.stack([np.interp(pos, np.arange(self.knots), row) for row in self.mean])
         self.solve_ms.append(1000.0 * (time.perf_counter() - t0))

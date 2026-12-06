@@ -201,6 +201,7 @@ def check_shadow():
     assert shadow.unpack(shadow.packet(0.0, tel, shared))["u"] == 1.0, "no division by a standstill"
     assert len(shadow.packet(0.0, tel, shared)) == 8 * len(shadow.FIELDS)
     sh = object.__new__(shadow.Shadow)
+    sh.knot_dt = 0.3
     sh.plan = (100.0, 11.0, 0.5, (0.0, 0.6, 0.6, 0.0, -0.6, -0.6), (1.0, 0.4, 0.4, 0.0, -1.0, -1.0))
     goal, age, off, pedal = sh.steer_at(100.1)
     assert abs(goal - 0.2) < 1e-9 and abs(age - 0.1) < 1e-9 and off == 0.5 and abs(pedal - 0.8) < 1e-9, "interpolated between the first two knots"
@@ -210,12 +211,63 @@ def check_shadow():
     assert r[:3] == (1.0, 2.0, 3.0) and r[3:9] == tuple(float(i) for i in range(6)) and len(r) == 15
 
 
+def check_rates():
+    """the rate options (docs/horizon-human-model-program.md): the warm start moves on by the time that really passed between solves, a worker keeps only
+    the newest state, several workers keep the plan made from the newest state, the driver's options exist."""
+    s, x, z, kap = circle()
+    v = planner.profile(P, CAR, s, kap)
+    path = controller.Path(s, x, z, kap, v, 4.0)
+    def shifted(dt_real):
+        ctl = controller.Controller(P, CAR, path, k=24, seed=3, period=0.04, dt=0.04)
+        car = plant.Plant(P, CAR, path.X[0], path.Y[0], path.psi[0], 0.7 * float(v[0]), grip=0.9)
+        st = car.state()
+        st["t"] = 10.0
+        ctl.solve(st)
+        st["t"] = 10.0 + dt_real
+        ctl.mean[:] = 0.0
+        ctl.mean[0, :] = 0.0
+        ctl.mean[:, 3] = 0.5                                              # a plan with a feature at knot 3
+        ctl.mean[:, 4:] = 0.0
+        ctl.iterations = 0                                                # no sampling: only the shift of the warm start is tested
+        ctl.solve(st)
+        return ctl.mean[0].copy()
+    slow, fast = shifted(0.1), shifted(0.01)
+    assert slow[2] > fast[2] + 0.05, "a longer time between solves moves the plan on further (%s against %s)" % (slow, fast)
+    import io, subprocess
+    src = (Path(__file__).resolve().parent / "gtr2_driving" / "horizon" / "shadow_worker.py").read_text()
+    assert "box[\"dropped\"]" in src and "predict-every" in src, "the worker takes the newest state and logs the prediction only every n-th solve"
+    sh = object.__new__(shadow.Shadow)
+    sh.plan, sh.procs = None, []
+    class Pipe:
+        def __init__(self, items):
+            self.buf = b"".join(shadow.REPLY.pack(*it, *range(6), *range(6)) for it in items)
+        def read(self, n):
+            out, self.buf = self.buf[:n], self.buf[n:]
+            return out
+    class Proc:
+        def __init__(self, items):
+            self.stdout = Pipe(items)
+    sh.answers = 0
+    sh._read(Proc([(5.0, 1.0, 0.0), (7.0, 1.0, 0.0)]))
+    sh._read(Proc([(6.0, 1.0, 0.0)]))
+    assert sh.plan[0] == 7.0 and sh.answers == 3, "the plan kept is the one made from the newest state, whichever worker answered last"
+    import cpumon
+    mon = cpumon.CpuMonitor(None)
+    mon.sample([10.0])
+    row = mon.sample([10.0, 11.0, 30.0])
+    assert row is not None and 0.0 <= row[1] <= 100.0 and row[2] >= 0.0 and row[5] == 11.0 and row[7] == 30.0, row
+    assert "loop period median" in mon.summary()
+    help_ = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve().parent / "gtr2-drive-lap.py"), "--help"], capture_output=True, text=True).stdout
+    for opt in ("--loop-hz", "--axis-hz", "--horizon-hz", "--horizon-workers", "--horizon-dt", "--horizon-len", "--predict-every"):
+        assert opt in help_, opt
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     args = ap.parse_args()
     t0, failed = time.time(), 0
-    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller, check_shadow)
+    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller, check_shadow, check_rates)
     for check in checks:
         try:
             check()
