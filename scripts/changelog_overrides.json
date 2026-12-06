@@ -1,3275 +1,3946 @@
 {
- "ea885d9": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "61c3984": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "555e2ee": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4c90c8d": [
-  [
-   "highlight",
-   "The GTR 2 agent tools: a safe launcher, window and resolution setup, a menu navigator with page recognition, a hands-free lap driver, weather forcing and a crash-dump reader"
-  ]
- ],
- "a3296c2": [
-  [
-   "docs",
-   "Window size read from the config, a tools table and first-steps notes"
-  ]
- ],
- "68bd63a": [
-  [
-   "highlight",
-   "Works on any screen size: reference pictures per test size (1280x720 ships), with a one-time learning sweep for other sizes"
-  ]
- ],
- "87d1279": [
-  [
-   "highlight",
-   "The wheel is selected in the game's controls automatically; drive with --input wheel"
-  ]
- ],
- "bdc26c0": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "9514299": [
-  [
-   "highlight",
-   "The car starts moving 40% sooner after DRIVE (9.2 s down to 5.6 s)"
-  ]
- ],
- "102dfe6": [
-  [
-   "improve",
-   "A quick garage-exit check tests every car's exit in about 35 s; all 24 cars pass at Imola"
-  ]
- ],
- "3859357": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ce1fa90": [
-  [
-   "highlight",
-   "Stick and wheel are separate driving profiles: the wheel steers at hand speed over 900 degrees of rotation"
-  ]
- ],
- "0cb86c1": [
-  [
-   "highlight",
-   "The wheel profile has real throttle, brake and clutch pedals"
+  "ea885d9": [
+    [
+      "skip",
+      ""
+    ]
   ],
-  [
-   "improve",
-   "One command (gtr2-recover.py) cleans up after an interrupted run"
+  "61c3984": [
+    [
+      "skip",
+      ""
+    ]
   ],
-  [
-   "fix",
-   "The Controls page is recognised again when the wheel is selected"
-  ]
- ],
- "817d73b": [
-  [
-   "fix",
-   "The Anderstorp 3 garage exit no longer clips the pillar between the bays"
-  ]
- ],
- "b785372": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "231e6a6": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "95d8341": [
-  [
-   "highlight",
-   "Cars leave the garage on their own without hitting the garage walls, at every track layout (all 34 pass)"
-  ]
- ],
- "1edef43": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e396d8f": [
-  [
-   "fix",
-   "The car is no longer jolted when leaving the garage at Zhuhai 4"
-  ]
- ],
- "ec13967": [
-  [
-   "improve",
-   "The lap check can run every car at every track layout in one go"
-  ]
- ],
- "9527a80": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "bcb67b0": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ac0e363": [
-  [
-   "improve",
-   "Smoother steering on laps, and a lap with a hit on the track no longer counts as clean"
-  ]
- ],
- "115b6a0": [
-  [
-   "improve",
-   "Small seams in the track surface are no longer mistaken for crashes"
-  ]
- ],
- "81e0d98": [
-  [
-   "fix",
-   "Full laps now pass at Anderstorp S and Zhuhai 4 (slower through the hairpins)"
-  ]
- ],
- "15a853b": [
-  [
-   "docs",
-   "Rules for what may be published, and a privacy check to run before pushing"
-  ]
- ],
- "77029d0": [
-  [
-   "improve",
-   "Laps no longer count the car's own hard braking and cornering as a crash"
-  ]
- ],
- "b11f3c6": [
-  [
-   "highlight",
-   "Imola 4 laps are about 4% faster: later, harder braking into the chicane and quicker cornering"
-  ]
- ],
- "14da41e": [
-  [
-   "highlight",
-   "Imola 4 laps are 5% faster again (the car accelerates harder out of slow corners); the gap to real GT1 lap times has been measured"
-  ]
- ],
- "e2204df": [
-  [
-   "highlight",
-   "Laps are judged by real track limits (all four wheels beyond the white line), not by touching grass"
+  "555e2ee": [
+    [
+      "skip",
+      ""
+    ]
   ],
-  [
-   "highlight",
-   "Imola 4 flying lap in the Maserati: 2:32.9 down to 2:06 (real GT1 pole about 1:46)"
-  ]
- ],
- "f570480": [
-  [
-   "highlight",
-   "The driver watches the wheels while driving: it eases the throttle on wheelspin and the brake on a locking wheel, so top speed and braking are no longer capped"
+  "4c90c8d": [
+    [
+      "highlight",
+      "The GTR 2 agent tools: a safe launcher, window and resolution setup, a menu navigator with page recognition, a hands-free lap driver, weather forcing and a crash-dump reader"
+    ]
   ],
-  [
-   "improve",
-   "Shift points are worked out from each car's own engine and gear files (gtr2-shift-points.py)"
-  ]
- ],
- "a9d1307": [
-  [
-   "improve",
-   "A lap-time estimator and several new driving options (live grip, gear choice, edge guard) for chasing real lap times; Imola 4 stays clean at 2:07"
-  ]
- ],
- "5031fd9": [
-  [
-   "improve",
-   "A racing-line optimiser that finds a fast line from any track's width and the car's grip (off by default: the driver cannot follow its lines precisely enough yet)"
-  ]
- ],
- "243dade": [
-  [
-   "highlight",
-   "The car can reverse out when it gets stuck against a wall and carries on"
+  "a3296c2": [
+    [
+      "docs",
+      "Window size read from the config, a tools table and first-steps notes"
+    ]
   ],
-  [
-   "improve",
-   "A better steering follower (about 40% less drift from the racing line) and a simulator to tune it; kerb and braking options for chasing faster laps"
+  "68bd63a": [
+    [
+      "highlight",
+      "Works on any screen size: reference pictures per test size (1280x720 ships), with a one-time learning sweep for other sizes"
+    ]
+  ],
+  "87d1279": [
+    [
+      "highlight",
+      "The wheel is selected in the game's controls automatically; drive with --input wheel"
+    ]
+  ],
+  "bdc26c0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9514299": [
+    [
+      "highlight",
+      "The car starts moving 40% sooner after DRIVE (9.2 s down to 5.6 s)"
+    ]
+  ],
+  "102dfe6": [
+    [
+      "improve",
+      "A quick garage-exit check tests every car's exit in about 35 s; all 24 cars pass at Imola"
+    ]
+  ],
+  "3859357": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ce1fa90": [
+    [
+      "highlight",
+      "Stick and wheel are separate driving profiles: the wheel steers at hand speed over 900 degrees of rotation"
+    ]
+  ],
+  "0cb86c1": [
+    [
+      "highlight",
+      "The wheel profile has real throttle, brake and clutch pedals"
+    ],
+    [
+      "improve",
+      "One command (gtr2-recover.py) cleans up after an interrupted run"
+    ],
+    [
+      "fix",
+      "The Controls page is recognised again when the wheel is selected"
+    ]
+  ],
+  "817d73b": [
+    [
+      "fix",
+      "The Anderstorp 3 garage exit no longer clips the pillar between the bays"
+    ]
+  ],
+  "b785372": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "231e6a6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "95d8341": [
+    [
+      "highlight",
+      "Cars leave the garage on their own without hitting the garage walls, at every track layout (all 34 pass)"
+    ]
+  ],
+  "1edef43": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e396d8f": [
+    [
+      "fix",
+      "The car is no longer jolted when leaving the garage at Zhuhai 4"
+    ]
+  ],
+  "ec13967": [
+    [
+      "improve",
+      "The lap check can run every car at every track layout in one go"
+    ]
+  ],
+  "9527a80": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "bcb67b0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ac0e363": [
+    [
+      "improve",
+      "Smoother steering on laps, and a lap with a hit on the track no longer counts as clean"
+    ]
+  ],
+  "115b6a0": [
+    [
+      "improve",
+      "Small seams in the track surface are no longer mistaken for crashes"
+    ]
+  ],
+  "81e0d98": [
+    [
+      "fix",
+      "Full laps now pass at Anderstorp S and Zhuhai 4 (slower through the hairpins)"
+    ]
+  ],
+  "15a853b": [
+    [
+      "docs",
+      "Rules for what may be published, and a privacy check to run before pushing"
+    ]
+  ],
+  "77029d0": [
+    [
+      "improve",
+      "Laps no longer count the car's own hard braking and cornering as a crash"
+    ]
+  ],
+  "b11f3c6": [
+    [
+      "highlight",
+      "Imola 4 laps are about 4% faster: later, harder braking into the chicane and quicker cornering"
+    ]
+  ],
+  "14da41e": [
+    [
+      "highlight",
+      "Imola 4 laps are 5% faster again (the car accelerates harder out of slow corners); the gap to real GT1 lap times has been measured"
+    ]
+  ],
+  "e2204df": [
+    [
+      "highlight",
+      "Laps are judged by real track limits (all four wheels beyond the white line), not by touching grass"
+    ],
+    [
+      "highlight",
+      "Imola 4 flying lap in the Maserati: 2:32.9 down to 2:06 (real GT1 pole about 1:46)"
+    ]
+  ],
+  "f570480": [
+    [
+      "highlight",
+      "The driver watches the wheels while driving: it eases the throttle on wheelspin and the brake on a locking wheel, so top speed and braking are no longer capped"
+    ],
+    [
+      "improve",
+      "Shift points are worked out from each car's own engine and gear files (gtr2-shift-points.py)"
+    ]
+  ],
+  "a9d1307": [
+    [
+      "improve",
+      "A lap-time estimator and several new driving options (live grip, gear choice, edge guard) for chasing real lap times; Imola 4 stays clean at 2:07"
+    ]
+  ],
+  "5031fd9": [
+    [
+      "improve",
+      "A racing-line optimiser that finds a fast line from any track's width and the car's grip (off by default: the driver cannot follow its lines precisely enough yet)"
+    ]
+  ],
+  "243dade": [
+    [
+      "highlight",
+      "The car can reverse out when it gets stuck against a wall and carries on"
+    ],
+    [
+      "improve",
+      "A better steering follower (about 40% less drift from the racing line) and a simulator to tune it; kerb and braking options for chasing faster laps"
+    ]
+  ],
+  "4d8fa23": [
+    [
+      "highlight",
+      "The automatic driver now runs in Simulation mode with every driving aid off (steering, brake, stability, traction, clutch, invulnerability): the lap times are slower but the car is driven honestly."
+    ]
+  ],
+  "7b4d4b8": [
+    [
+      "highlight",
+      "The Imola driver no longer needs fixed slow zones: it plans its own corner speeds."
+    ]
+  ],
+  "432cd37": [
+    [
+      "improve",
+      "New tool that measures how hard the car really brakes, corners and accelerates from the driving logs."
+    ]
+  ],
+  "deddaac": [
+    [
+      "improve",
+      "Software ABS and traction control in the Imola set-up, and the car recovers after a spin so a session can finish."
+    ]
+  ],
+  "1f889d1": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d88a7a7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c83a599": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b5ea964": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c95839b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ed1e571": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e1e2e47": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c4b2fbf": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b77a725": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e961c49": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "db5e4d6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "0870623": [
+    [
+      "highlight",
+      "Setup now sets the default game environment for you: Simulation mode, every driving aid off, and the corner and pit-spot marker graphics off."
+    ]
+  ],
+  "895628a": [
+    [
+      "improve",
+      "The Imola driver plans its braking with a friction ellipse (braking is limited by the cornering load already used) and brakes along that plan: clean 10-lap sessions without any fixed slow zones."
+    ]
+  ],
+  "519a076": [
+    [
+      "improve",
+      "Higher starting grip numbers for Imola: about 1 s faster laps."
+    ]
+  ],
+  "ad4f4d7": [
+    [
+      "improve",
+      "A stuck car now pulls away in reverse and first gear with held engine speed and a slipped clutch."
+    ]
+  ],
+  "3c591ee": [
+    [
+      "improve",
+      "The recovery after a spin counts its attempts per incident and backs up further when the car faces backwards."
+    ]
+  ],
+  "e070e39": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7dac475": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "cbeb7e2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ed7e03e": [
+    [
+      "highlight",
+      "The racing line now keeps clear of kerb blocks and other structures that stand inside the road width, read from the track's own collision meshes: Imola's apex kerb no longer gets hit."
+    ]
+  ],
+  "55de499": [
+    [
+      "highlight",
+      "Three causes of incidents fixed (apex-kerb hits, spins that stalled the engine, brake and throttle at the same time): 10 of 10 clean laps at Imola."
+    ]
+  ],
+  "23714f7": [
+    [
+      "highlight",
+      "The driver learns the line lap by lap: the repeatable corner cut of the steering shrinks."
+    ]
+  ],
+  "af42eb7": [
+    [
+      "highlight",
+      "Imola: a higher corner-grip estimate and a gentler starting push keep the first lap clean."
+    ]
+  ],
+  "9a948ee": [
+    [
+      "highlight",
+      "New AI benchmark script: the game's own autopilot laps the Maserati at Imola, so our laps can be compared with it."
+    ]
+  ],
+  "8457c75": [
+    [
+      "highlight",
+      "Imola chicanes and hairpins are driven on the optimised line (kerb riding, wide entry, late apex)."
+    ]
+  ],
+  "cb7b127": [
+    [
+      "improve",
+      "New telemetry recorder and a lap comparison per 100 m."
+    ]
+  ],
+  "45e8bb2": [
+    [
+      "improve",
+      "The driver learns walls from impacts and clutches in when the car starts to spin."
+    ]
+  ],
+  "001d1f5": [
+    [
+      "improve",
+      "The clutch goes in before a spin can stall the engine."
+    ]
+  ],
+  "5003d87": [
+    [
+      "fix",
+      "The lap campaign rebuilds the finished laps from the driver log when a session ends inside a lap."
+    ]
+  ],
+  "7fd85b0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2bc4a23": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d56cb48": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2f61366": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d0ce681": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b7d374f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7fd4a93": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "15848b4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "eab25b0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "219033d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "427b7a6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ec4e2be": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6adeda7": [
+    [
+      "highlight",
+      "Imola with the Maserati: the driver pushes harder (cap 1.15 instead of 1.10), best clean lap 1:54.7, laps 0.2 to 0.4 s faster"
+    ]
+  ],
+  "5f5af2f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2febce8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7612605": [
+    [
+      "docs",
+      "The stops on lap 14 of long sessions are the fuel running out (about 12 laps on 50 litres), not a driving fault"
+    ]
+  ],
+  "bceec89": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "083f0e2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "0fea712": [
+    [
+      "highlight",
+      "Imola with the Maserati: tighter trail-braking limit, best clean lap 1:54.4, laps at full push about 0.35 s faster"
+    ]
+  ],
+  "bafcb98": [
+    [
+      "highlight",
+      "Imola with the Maserati: the brake may now be released fully in the corners, best clean lap 1:53.7, laps about 1 s faster"
+    ]
+  ],
+  "f76cd9d": [
+    [
+      "improve",
+      "New offline tool that fits a car model to a recorded driving session (steering response, tyre grip) without the game"
+    ]
+  ],
+  "da2e34a": [
+    [
+      "improve",
+      "The session report lists the time lost in every 100 m of the lap"
+    ]
+  ],
+  "a47393a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "af41c5e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1eae034": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "aa43b7e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "36c2677": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c0f5457": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "eabeb29": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8f1a281": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b20d5ea": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5b92277": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a19bd05": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e25622a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "21f0883": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f0afc98": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7f86cea": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1b43c21": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "bf6f8d3": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e009c12": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "24006fb": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ab7cb08": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "58b7a26": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "88b2e06": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6d92ad7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d658754": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7ccb429": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8af2d44": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "161cfc2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5af938c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "67405ab": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f1da540": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4e557c9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e2d2aeb": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8b9ffe7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "65c8da9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1ba6d40": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6a83f57": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fa7bcfe": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ba4bdcc": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ed01d88": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "09c9db5": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8ba2d07": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "13c0783": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "0d4161e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e1a6477": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "26e8449": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "33f84da": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "22b0f96": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9f5a737": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9544863": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7c325c3": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "182eab2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "92b3643": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "95b03cf": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "85706cb": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2e02111": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fc7d66a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "46a5e5a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "bc6d96a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6bd3909": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "56f9eb2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2fd0f4f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "44d933c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6f47a52": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ae10fd4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "cd7f632": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c149246": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ca935b6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f56ad6d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "38ef598": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e0229e4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2f5951b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "782144d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "66f2a44": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c7c2ad2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8bcbb2c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "cd3d879": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6e0564e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "06403a4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "15f39c8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ebdc695": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e0265df": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5f1e276": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d1c39eb": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "dc29b3a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "624573e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "aea9e92": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "94d4a08": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "bfa85c7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8f87e9a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a33bad9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "34c2313": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "07c34d2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7670050": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "97fb538": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "17cd31d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "efcf4f1": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "dc1075c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9c01ed9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e8ba29d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2a31d0d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4639e53": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "68744f3": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fd0369e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "76930f7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fcf6e55": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7877551": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e73c79a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1df8cd7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5ec4910": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d8a6aee": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "dd50826": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7241d1f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "85f2aaf": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6864a38": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3acc178": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4fc09bd": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "81e25a7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fcb4294": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "28e26ff": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "dee841a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ce4f884": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "bc83043": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a70316b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2edab31": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "043db73": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2530ac4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d7104e7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b72172f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3b8b7d4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "60ef5e8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "950dd06": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "83e2a29": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b108b2c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "146c04e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1b53e9d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "648021f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8b7cd43": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "bbf19de": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1b2ca39": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "666c299": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "58649f8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "14ed202": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b314c09": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6bc1133": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1f3e4c8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a561557": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d8de688": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c57a38d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f073cf8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ccecf91": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c42354e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9bd5c86": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "eb62f89": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6f150db": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c9d2ca8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7e51fef": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3820175": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c2df72b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "296842d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fb5e6a2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1c42481": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b310720": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b751bd6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "40249bb": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "0d25b52": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "95d4f06": [
+    [
+      "improve",
+      "Excursion report for paired test batches: per session, the off-road excursions and where they start, so a stall is never reported without them"
+    ]
+  ],
+  "0cffd9e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a9b0dce": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d5eae4f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fcc7b4c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8a89943": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "317fc96": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "0cbad54": [
+    [
+      "improve",
+      "Driver option to hold the throttle while the car is rotated (--throttle-hold, off by default; not yet a working fix)"
+    ]
+  ],
+  "ea68c68": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "486252a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "601f595": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ed565df": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "55915dc": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "047e91a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "be521a7": [
+    [
+      "improve",
+      "Signal logs now record per-wheel lateral force and tyre load, and the body accelerations, as the game reports them"
+    ]
+  ],
+  "519e4a5": [
+    [
+      "improve",
+      "Offline model and tests of the stuck-car recovery logic (a replica; the in-game recovery is unchanged)"
+    ]
+  ],
+  "ae31739": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3239f30": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9721e3b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "0b65e30": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7e79557": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ccbf771": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "59fe67b": [
+    [
+      "improve",
+      "Driver option for a curvature-command steering follower (--follower yawrate, off by default; rejected in one game test)"
+    ]
+  ],
+  "179c97a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b38a1ef": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "bc4160c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ed33400": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f1ecbb2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4b8697a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7e986f0": [
+    [
+      "improve",
+      "Paired test runner takes --layout, so the same matched design can run on another track"
+    ]
+  ],
+  "1929b7f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b47cd27": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8a8649d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a563c72": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "93265a2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "46ed627": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "06387f4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "73f71b9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2d0635a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2d67766": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c38db38": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c0afb6f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "35b9696": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "380e4dc": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4c103d3": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "00e587d": [
+    [
+      "improve",
+      "Test batches name the driving models by codename (pursuit, designed, ...) from one list, instead of A and B"
+    ]
+  ],
+  "641b2cf": [
+    [
+      "improve",
+      "A frozen copy of the driver as it was when the pursuit follower was known-good, so later driver changes cannot alter what other models are compared against"
+    ]
+  ],
+  "1bb4a20": [
+    [
+      "improve",
+      "Fast corners: a short throttle lift when the wheels lose grip under power at speed (--no-corner-lift turns it off)"
+    ]
+  ],
+  "83a7176": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "0a768c2": [
+    [
+      "fix",
+      "Gear changes at the rev limiter work in fast corners again, and a downshift under braking is skipped in a hard turn"
+    ]
+  ],
+  "4ec97df": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c5a9b91": [
+    [
+      "fix",
+      "After leaving the pits the car now changes up through the gears at once, instead of staying in first until it merges"
+    ]
+  ],
+  "f43357a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "832f7f0": [
+    [
+      "fix",
+      "The car downshifts again while braking into a corner, limited so it cannot over-rev"
+    ]
+  ],
+  "afa1512": [
+    [
+      "fix",
+      "Off the road (sand, gravel) the car holds first gear and a steady engine speed up to 15 m/s, instead of switching up and losing its launch"
+    ]
+  ],
+  "a6c5b31": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8a8bf9f": [
+    [
+      "fix",
+      "The driver no longer flip-flops between gears on the road: one gear chooser, a steadier choice and a longer hold between shifts"
+    ]
+  ],
+  "b740638": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "0fd1dad": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7f81a0f": [
+    [
+      "fix",
+      "Options given on the command line now override the per-track settings instead of being silently replaced"
+    ]
+  ],
+  "66b9926": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a9eceb9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c2a2511": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a9ef738": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ecc2016": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e75b8a2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a71f8b5": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "50b5399": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "af2db24": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7509bf4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3951629": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "15d915b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4f564e4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "383e66d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "12497b9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e506120": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c5548df": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4511175": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "89eecae": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4cb5c64": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1e4c95a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8ccbf66": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a4212c6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "56ee67f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b562cd3": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7a729f7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b185f3b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a3e7256": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8a02536": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c6f937f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3886139": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "496e63a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "22cc4bd": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e0e5de6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3298caa": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "46c46aa": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2f038ca": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "881e147": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "44cabb2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "625160c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "bebb1e4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ae1775e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4005c6d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b36b9c5": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9bc5e3f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "cef784b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8866ae7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "64b1a88": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5495df4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b9dd757": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3cb615b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "79b0aa1": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d642c2b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c5c24cf": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "99adf46": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "bc089d1": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2a5462d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fe65972": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "27a7e9c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "144b51a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "97fc720": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4ced7e7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5e94a31": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4a36c45": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "693e5b8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e2272a3": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8234344": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "aebb2c0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c1bc4ae": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9b69725": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5b421aa": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "71667d4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "947ba03": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ed08ec7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9344e03": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6b41e7b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "23579c6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "589faf8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "52beb18": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "0360789": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "24faedd": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1773e1c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "605aef4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f49c477": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e779ea6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1213c33": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5ac2edb": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b0db3ac": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fcfd402": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4482d48": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d11fa6a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6420236": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3250d1b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a4441b3": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "44fb1f5": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a058d89": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7f68aa9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a6e53aa": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1ba34dc": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fdeead6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5f200da": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "60058b5": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4a4ed90": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c247f6e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2d6de2e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f496e83": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6e58d7e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "50bd138": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f0a872a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fc6503d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e3609ba": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a2ef3f4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8ca1e2d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "44b9fe8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1ca18a0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f981c4f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6d34269": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d7c3b90": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c11a583": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4e5daba": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "be32920": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ad9a215": [
+    [
+      "docs",
+      "The README opens with a short plain description: agent tools that let an AI agent run the game, with a virtual-wheel driver."
+    ]
+  ],
+  "f684198": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1c444af": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fdbb9bf": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a1bc126": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8fea38f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a6aa729": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2a54f06": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c49e826": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2bd7e9d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9884a10": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "053eab0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f19a86c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "dad040c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "408d573": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "09cfa4a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7a80e14": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8b460e5": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "13653f9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "cdabee0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1e6bf56": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "45ec781": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7cae916": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5e02ccf": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5da2a72": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "dd16fb8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "eee7226": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "91b1961": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b3dce03": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b64c198": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "365b632": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "cbfbd48": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ced54cb": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9b70820": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f769c88": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "89fe34d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "628a765": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2b5525e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1387c5f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e6b4e91": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "85065a3": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5705e21": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "aca930a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d7a8bd4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "feb4e86": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "06d37a5": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "062b553": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f3a18b0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1585ec1": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2202763": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "218ce13": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a2fe332": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c2fde14": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e54ed63": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d67a292": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "aa51fde": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c7464a0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f6be2cf": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e89f34b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8d980f0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "42d75b4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "caea923": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "34b9501": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d669ad8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4690d76": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7b82eec": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8c26054": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5e840a8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f47289c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "269f4c5": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b59d996": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "236b841": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2f3c217": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "56a932d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "0eeceda": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4e7bb01": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "740cf0c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1cde109": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "13b47a0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "11bc7da": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "dc33549": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2a08b1c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f461790": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d2ebffa": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "06e2238": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4a0ec61": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6654fb2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8dc0a6f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f2fc9b4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8128873": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e839979": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "137fa46": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e1da7b9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "dc57de2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "180bb26": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6c34ba6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "afe4627": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "79fbdc9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d6441de": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2b6aa77": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3e7a30f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9a0a1bc": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "92f349e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8ad8873": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "dcf7c13": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "611abab": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3dcf2f8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4179084": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1f546d9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3f7ad21": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a915123": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5f94479": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "558564b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5d517fe": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "191afa7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "74568d2": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2bbbc6a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7607443": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f8fa5bb": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7cfccfa": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5aec2d9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4762de1": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6df4006": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8ca1bc4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "de69639": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b902b55": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "77bbb57": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5e0efba": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ce329bc": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2d9739c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c726b6d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d8f3946": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ddcee45": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8787c1f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a71127d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "833bf3c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "07cfa16": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fb45117": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "25b4b92": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d3cafa9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c897de7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d2e4211": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4cf6023": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "59d60be": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8b8fc16": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "346d017": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "58c0954": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7c42cd8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e1f6952": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "165960c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9ae53e9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "0e939f8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "133ccfe": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "45e5a51": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a2b7ee3": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "15f5124": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a12bf74": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d959414": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6d1923d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "87c4a83": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "32ee145": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b890dec": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e5a984c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b502128": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4263515": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1269377": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2e0a3c8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6ee04f7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "04a5036": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b9039bd": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7835787": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4403a64": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7c50901": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a8dcb63": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "799042c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "acd210a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "13226e3": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5b03a07": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "20dfd3a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b979d32": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "41b0536": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1b955b9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "e22dd2f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "429fb10": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6c39d7c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "838ed7d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9392ade": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5b6aee1": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "09cf140": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "539fdc3": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "0be3e1c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c57e5e7": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "09f6496": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ccf59e4": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3f4bec9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "1756ed5": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "973a0ef": [
+    [
+      "improve",
+      "Experimental: a model of the car can be fitted from recorded laps; it predicts ordinary driving about a second ahead, but not yet slides. The driver does not use it."
+    ]
+  ],
+  "fe09bbb": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a92695d": [
+    [
+      "improve",
+      "Experimental: the driver can record the car's motion on every control step, for building the next driving model."
+    ]
+  ],
+  "687cffc": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "540bbb9": [
+    [
+      "improve",
+      "Driving runs now have speed sensitive steering off (it is a driving aid): the lap check sets it and the low speed lock override to 0, the driver's steering gain by speed was measured again, and the garage exit turns earlier."
+    ]
+  ],
+  "8e02f42": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ffebfb8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f879ece": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f11b2d8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "b1a7c56": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "90152df": [
+    [
+      "improve",
+      "Experimental: an offline tool that estimates local rear-axle grip from measured force, per 20 m of lap, for the next driving model. The driver does not use it."
+    ]
+  ],
+  "29c26c5": [
+    [
+      "improve",
+      "Experimental: an offline speed profile of the fitted car model along a driven lap, compared with the speeds clean laps delivered, for the next driving model. The driver does not use it."
+    ]
+  ],
+  "d1ecd4b": [
+    [
+      "improve",
+      "Experimental: an offline predictive controller for the next driving model, tested against the fitted car model with less grip and more actuator delay. The driver does not use it yet."
+    ]
+  ],
+  "b64562e": [
+    [
+      "improve",
+      "Experimental: a shadow mode (driver option --shadow) in which a second process runs the next driving model's controller on the telemetry and logs what it would command; nothing reaches the car. The controller now solves in about 11 ms."
+    ]
+  ],
+  "14cf936": [
+    [
+      "improve",
+      "Experimental: the next driving model's controller can now steer and drive the pedals in the game (explore options --control and --pedals), with the current driver as fallback. It failed its screening, so no driver mode uses it."
+    ]
+  ],
+  "8fbfcb8": [
+    [
+      "improve",
+      "Experimental: the next driving model's controller, planning with cautious grip values, drove 16 clean flying laps on steering and pedals in three game sessions (10 laps in one). It is about 7 seconds a lap slower than the current driver, so no driver mode uses it."
+    ]
+  ],
+  "8a8f177": [
+    [
+      "improve",
+      "Experimental: the next driving model's controller can be told which grip values to plan under (explore option --grips). A test at more optimistic values gave no speed gain."
+    ]
+  ],
+  "fa5e25f": [
+    [
+      "improve",
+      "New offline tool that compares the front tyres' measured force with the car model's, per 100 metres of the lap. It found the front grip matches the model except under braking at the 3000 metre chicane."
+    ]
+  ],
+  "b51fbc5": [
+    [
+      "improve",
+      "Experimental: the next driving model's controller now plans with the same gears the driver uses; in the game its three flying laps were clean and about 4 seconds faster."
+    ]
+  ],
+  "8b57a77": [
+    [
+      "improve",
+      "Experimental: the next driving model's controller now keeps the tyre slip lower; ten flying laps in a row were clean. It is still about 6 seconds a lap slower than the current driver."
+    ]
+  ],
+  "54d8bf8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fa309f0": [
+    [
+      "improve",
+      "Experimental: the next driving model's controller now learns where the road's grass edge is from the wheels' own sensors and keeps away from it. Ten flying laps in a row were clean and about 2.3 seconds a lap faster than before; still about 4 seconds behind the current driver."
+    ]
+  ],
+  "271b6e1": [
+    [
+      "improve",
+      "Experimental: the next driving model can now run its whole loop at 100 times a second, with the rates configurable; the driver also logs CPU use once a second, and the shifting no longer climbs to 6th gear and back on the out lap."
+    ]
   ]
- ],
- "4d8fa23": [
-  [
-   "highlight",
-   "The automatic driver now runs in Simulation mode with every driving aid off (steering, brake, stability, traction, clutch, invulnerability): the lap times are slower but the car is driven honestly."
-  ]
- ],
- "7b4d4b8": [
-  [
-   "highlight",
-   "The Imola driver no longer needs fixed slow zones: it plans its own corner speeds."
-  ]
- ],
- "432cd37": [
-  [
-   "improve",
-   "New tool that measures how hard the car really brakes, corners and accelerates from the driving logs."
-  ]
- ],
- "deddaac": [
-  [
-   "improve",
-   "Software ABS and traction control in the Imola set-up, and the car recovers after a spin so a session can finish."
-  ]
- ],
- "1f889d1": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d88a7a7": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c83a599": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b5ea964": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c95839b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ed1e571": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e1e2e47": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c4b2fbf": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b77a725": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e961c49": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "db5e4d6": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "0870623": [
-  [
-   "highlight",
-   "Setup now sets the default game environment for you: Simulation mode, every driving aid off, and the corner and pit-spot marker graphics off."
-  ]
- ],
- "895628a": [
-  [
-   "improve",
-   "The Imola driver plans its braking with a friction ellipse (braking is limited by the cornering load already used) and brakes along that plan: clean 10-lap sessions without any fixed slow zones."
-  ]
- ],
- "519a076": [
-  [
-   "improve",
-   "Higher starting grip numbers for Imola: about 1 s faster laps."
-  ]
- ],
- "ad4f4d7": [
-  [
-   "improve",
-   "A stuck car now pulls away in reverse and first gear with held engine speed and a slipped clutch."
-  ]
- ],
- "3c591ee": [
-  [
-   "improve",
-   "The recovery after a spin counts its attempts per incident and backs up further when the car faces backwards."
-  ]
- ],
- "e070e39": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7dac475": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "cbeb7e2": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ed7e03e": [
-  [
-   "highlight",
-   "The racing line now keeps clear of kerb blocks and other structures that stand inside the road width, read from the track's own collision meshes: Imola's apex kerb no longer gets hit."
-  ]
- ],
- "55de499": [
-  [
-   "highlight",
-   "Three causes of incidents fixed (apex-kerb hits, spins that stalled the engine, brake and throttle at the same time): 10 of 10 clean laps at Imola."
-  ]
- ],
- "23714f7": [
-  [
-   "highlight",
-   "The driver learns the line lap by lap: the repeatable corner cut of the steering shrinks."
-  ]
- ],
- "af42eb7": [
-  [
-   "highlight",
-   "Imola: a higher corner-grip estimate and a gentler starting push keep the first lap clean."
-  ]
- ],
- "9a948ee": [
-  [
-   "highlight",
-   "New AI benchmark script: the game's own autopilot laps the Maserati at Imola, so our laps can be compared with it."
-  ]
- ],
- "8457c75": [
-  [
-   "highlight",
-   "Imola chicanes and hairpins are driven on the optimised line (kerb riding, wide entry, late apex)."
-  ]
- ],
- "cb7b127": [
-  [
-   "improve",
-   "New telemetry recorder and a lap comparison per 100 m."
-  ]
- ],
- "45e8bb2": [
-  [
-   "improve",
-   "The driver learns walls from impacts and clutches in when the car starts to spin."
-  ]
- ],
- "001d1f5": [
-  [
-   "improve",
-   "The clutch goes in before a spin can stall the engine."
-  ]
- ],
- "5003d87": [
-  [
-   "fix",
-   "The lap campaign rebuilds the finished laps from the driver log when a session ends inside a lap."
-  ]
- ],
- "7fd85b0": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2bc4a23": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d56cb48": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2f61366": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d0ce681": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b7d374f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7fd4a93": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "15848b4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "eab25b0": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "219033d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "427b7a6": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ec4e2be": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6adeda7": [
-  [
-   "highlight",
-   "Imola with the Maserati: the driver pushes harder (cap 1.15 instead of 1.10), best clean lap 1:54.7, laps 0.2 to 0.4 s faster"
-  ]
- ],
- "5f5af2f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2febce8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7612605": [
-  [
-   "docs",
-   "The stops on lap 14 of long sessions are the fuel running out (about 12 laps on 50 litres), not a driving fault"
-  ]
- ],
- "bceec89": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "083f0e2": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "0fea712": [
-  [
-   "highlight",
-   "Imola with the Maserati: tighter trail-braking limit, best clean lap 1:54.4, laps at full push about 0.35 s faster"
-  ]
- ],
- "bafcb98": [
-  [
-   "highlight",
-   "Imola with the Maserati: the brake may now be released fully in the corners, best clean lap 1:53.7, laps about 1 s faster"
-  ]
- ],
- "f76cd9d": [
-  [
-   "improve",
-   "New offline tool that fits a car model to a recorded driving session (steering response, tyre grip) without the game"
-  ]
- ],
- "da2e34a": [
-  [
-   "improve",
-   "The session report lists the time lost in every 100 m of the lap"
-  ]
- ],
- "a47393a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "af41c5e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1eae034": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "aa43b7e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "36c2677": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c0f5457": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "eabeb29": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8f1a281": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b20d5ea": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5b92277": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a19bd05": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e25622a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "21f0883": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f0afc98": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7f86cea": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1b43c21": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "bf6f8d3": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e009c12": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "24006fb": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ab7cb08": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "58b7a26": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "88b2e06": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6d92ad7": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d658754": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7ccb429": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8af2d44": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "161cfc2": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5af938c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "67405ab": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f1da540": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4e557c9": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e2d2aeb": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8b9ffe7": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "65c8da9": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1ba6d40": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6a83f57": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "fa7bcfe": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ba4bdcc": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ed01d88": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "09c9db5": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8ba2d07": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "13c0783": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "0d4161e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e1a6477": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "26e8449": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "33f84da": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "22b0f96": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "9f5a737": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "9544863": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7c325c3": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "182eab2": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "92b3643": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "95b03cf": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "85706cb": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2e02111": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "fc7d66a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "46a5e5a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "bc6d96a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6bd3909": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "56f9eb2": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2fd0f4f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "44d933c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6f47a52": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ae10fd4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "cd7f632": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c149246": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ca935b6": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f56ad6d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "38ef598": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e0229e4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2f5951b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "782144d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "66f2a44": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c7c2ad2": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8bcbb2c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "cd3d879": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6e0564e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "06403a4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "15f39c8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ebdc695": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e0265df": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5f1e276": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d1c39eb": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "dc29b3a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "624573e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "aea9e92": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "94d4a08": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "bfa85c7": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8f87e9a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a33bad9": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "34c2313": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "07c34d2": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7670050": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "97fb538": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "17cd31d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "efcf4f1": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "dc1075c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "9c01ed9": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e8ba29d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2a31d0d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4639e53": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "68744f3": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "fd0369e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "76930f7": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "fcf6e55": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7877551": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e73c79a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1df8cd7": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5ec4910": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d8a6aee": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "dd50826": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7241d1f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "85f2aaf": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6864a38": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "3acc178": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4fc09bd": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "81e25a7": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "fcb4294": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "28e26ff": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "dee841a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ce4f884": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "bc83043": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a70316b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2edab31": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "043db73": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2530ac4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d7104e7": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b72172f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "3b8b7d4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "60ef5e8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "950dd06": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "83e2a29": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b108b2c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "146c04e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1b53e9d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "648021f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8b7cd43": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "bbf19de": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1b2ca39": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "666c299": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "58649f8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "14ed202": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b314c09": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6bc1133": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1f3e4c8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a561557": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d8de688": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c57a38d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f073cf8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ccecf91": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c42354e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "9bd5c86": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "eb62f89": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6f150db": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c9d2ca8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7e51fef": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "3820175": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c2df72b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "296842d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "fb5e6a2": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1c42481": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b310720": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b751bd6": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "40249bb": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "0d25b52": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "95d4f06": [
-  [
-   "improve",
-   "Excursion report for paired test batches: per session, the off-road excursions and where they start, so a stall is never reported without them"
-  ]
- ],
- "0cffd9e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a9b0dce": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d5eae4f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "fcc7b4c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8a89943": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "317fc96": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "0cbad54": [
-  [
-   "improve",
-   "Driver option to hold the throttle while the car is rotated (--throttle-hold, off by default; not yet a working fix)"
-  ]
- ],
- "ea68c68": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "486252a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "601f595": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ed565df": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "55915dc": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "047e91a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "be521a7": [
-  [
-   "improve",
-   "Signal logs now record per-wheel lateral force and tyre load, and the body accelerations, as the game reports them"
-  ]
- ],
- "519e4a5": [
-  [
-   "improve",
-   "Offline model and tests of the stuck-car recovery logic (a replica; the in-game recovery is unchanged)"
-  ]
- ],
- "ae31739": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "3239f30": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "9721e3b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "0b65e30": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7e79557": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ccbf771": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "59fe67b": [
-  [
-   "improve",
-   "Driver option for a curvature-command steering follower (--follower yawrate, off by default; rejected in one game test)"
-  ]
- ],
- "179c97a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b38a1ef": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "bc4160c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ed33400": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f1ecbb2": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4b8697a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7e986f0": [
-  [
-   "improve",
-   "Paired test runner takes --layout, so the same matched design can run on another track"
-  ]
- ],
- "1929b7f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b47cd27": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8a8649d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a563c72": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "93265a2": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "46ed627": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "06387f4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "73f71b9": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2d0635a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2d67766": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c38db38": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c0afb6f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "35b9696": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "380e4dc": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4c103d3": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "00e587d": [
-  [
-   "improve",
-   "Test batches name the driving models by codename (pursuit, designed, ...) from one list, instead of A and B"
-  ]
- ],
- "641b2cf": [
-  [
-   "improve",
-   "A frozen copy of the driver as it was when the pursuit follower was known-good, so later driver changes cannot alter what other models are compared against"
-  ]
- ],
- "1bb4a20": [
-  [
-   "improve",
-   "Fast corners: a short throttle lift when the wheels lose grip under power at speed (--no-corner-lift turns it off)"
-  ]
- ],
- "83a7176": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "0a768c2": [
-  [
-   "fix",
-   "Gear changes at the rev limiter work in fast corners again, and a downshift under braking is skipped in a hard turn"
-  ]
- ],
- "4ec97df": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c5a9b91": [
-  [
-   "fix",
-   "After leaving the pits the car now changes up through the gears at once, instead of staying in first until it merges"
-  ]
- ],
- "f43357a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "832f7f0": [
-  [
-   "fix",
-   "The car downshifts again while braking into a corner, limited so it cannot over-rev"
-  ]
- ],
- "afa1512": [
-  [
-   "fix",
-   "Off the road (sand, gravel) the car holds first gear and a steady engine speed up to 15 m/s, instead of switching up and losing its launch"
-  ]
- ],
- "a6c5b31": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8a8bf9f": [
-  [
-   "fix",
-   "The driver no longer flip-flops between gears on the road: one gear chooser, a steadier choice and a longer hold between shifts"
-  ]
- ],
- "b740638": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "0fd1dad": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7f81a0f": [
-  [
-   "fix",
-   "Options given on the command line now override the per-track settings instead of being silently replaced"
-  ]
- ],
- "66b9926": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a9eceb9": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c2a2511": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a9ef738": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ecc2016": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e75b8a2": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a71f8b5": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "50b5399": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "af2db24": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7509bf4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "3951629": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "15d915b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4f564e4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "383e66d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "12497b9": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e506120": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c5548df": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4511175": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "89eecae": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4cb5c64": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1e4c95a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8ccbf66": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a4212c6": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "56ee67f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b562cd3": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7a729f7": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b185f3b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a3e7256": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8a02536": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c6f937f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "3886139": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "496e63a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "22cc4bd": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e0e5de6": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "3298caa": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "46c46aa": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2f038ca": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "881e147": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "44cabb2": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "625160c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "bebb1e4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ae1775e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4005c6d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b36b9c5": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "9bc5e3f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "cef784b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8866ae7": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "64b1a88": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5495df4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b9dd757": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "3cb615b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "79b0aa1": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d642c2b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c5c24cf": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "99adf46": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "bc089d1": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2a5462d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "fe65972": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "27a7e9c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "144b51a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "97fc720": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4ced7e7": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5e94a31": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4a36c45": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "693e5b8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e2272a3": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8234344": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "aebb2c0": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c1bc4ae": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "9b69725": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5b421aa": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "71667d4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "947ba03": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ed08ec7": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "9344e03": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6b41e7b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "23579c6": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "589faf8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "52beb18": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "0360789": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "24faedd": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1773e1c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "605aef4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f49c477": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e779ea6": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1213c33": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5ac2edb": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b0db3ac": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "fcfd402": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4482d48": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d11fa6a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6420236": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "3250d1b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a4441b3": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "44fb1f5": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a058d89": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7f68aa9": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a6e53aa": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1ba34dc": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "fdeead6": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5f200da": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "60058b5": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4a4ed90": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c247f6e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2d6de2e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f496e83": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6e58d7e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "50bd138": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f0a872a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "fc6503d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e3609ba": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a2ef3f4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8ca1e2d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "44b9fe8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1ca18a0": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f981c4f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "6d34269": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d7c3b90": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c11a583": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4e5daba": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "be32920": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ad9a215": [
-  [
-   "docs",
-   "The README opens with a short plain description: agent tools that let an AI agent run the game, with a virtual-wheel driver."
-  ]
- ],
- "f684198": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1c444af": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "fdbb9bf": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a1bc126": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8fea38f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a6aa729": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2a54f06": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c49e826": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2bd7e9d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "9884a10": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "053eab0": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f19a86c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "dad040c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "408d573": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "09cfa4a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7a80e14": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8b460e5": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "13653f9": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "cdabee0": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1e6bf56": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "45ec781": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7cae916": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5e02ccf": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5da2a72": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "dd16fb8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "eee7226": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "91b1961": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b3dce03": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b64c198": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "365b632": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "cbfbd48": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "ced54cb": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "9b70820": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f769c88": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "89fe34d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "628a765": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2b5525e": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1387c5f": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e6b4e91": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "85065a3": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5705e21": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "aca930a": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d7a8bd4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "feb4e86": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "06d37a5": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "062b553": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f3a18b0": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1585ec1": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2202763": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "218ce13": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "a2fe332": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c2fde14": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e54ed63": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d67a292": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "aa51fde": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "c7464a0": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f6be2cf": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "e89f34b": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8d980f0": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "42d75b4": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "caea923": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "34b9501": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d669ad8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4690d76": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "7b82eec": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "8c26054": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "5e840a8": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f47289c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "269f4c5": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "b59d996": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "236b841": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2f3c217": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "56a932d": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "0eeceda": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "4e7bb01": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "740cf0c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "1cde109": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "13b47a0": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "11bc7da": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "dc33549": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "2a08b1c": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "f461790": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "d2ebffa": [
-  [
-   "skip",
-   ""
-  ]
- ],
- "06e2238": [
-  [
-   "skip",
-   ""
-  ]
- ],
-  "4a0ec61": [["skip", ""]],
-  "6654fb2": [["skip", ""]],
-  "8dc0a6f": [["skip", ""]],
-  "f2fc9b4": [["skip", ""]],
-  "8128873": [["skip", ""]],
-  "e839979": [["skip", ""]],
-  "137fa46": [["skip", ""]],
-  "e1da7b9": [["skip", ""]],
-  "dc57de2": [["skip", ""]],
-  "180bb26": [["skip", ""]],
-  "6c34ba6": [["skip", ""]],
-  "afe4627": [["skip", ""]],
-  "79fbdc9": [["skip", ""]],
-  "d6441de": [["skip", ""]],
-  "2b6aa77": [["skip", ""]],
-  "3e7a30f": [["skip", ""]],
-  "9a0a1bc": [["skip", ""]],
-  "92f349e": [["skip", ""]],
-  "8ad8873": [["skip", ""]],
-  "dcf7c13": [["skip", ""]],
-  "611abab": [["skip", ""]],
-  "3dcf2f8": [["skip", ""]],
-  "4179084": [["skip", ""]],
-  "1f546d9": [["skip", ""]],
-  "3f7ad21": [["skip", ""]],
-  "a915123": [["skip", ""]],
-  "5f94479": [["skip", ""]],
-  "558564b": [["skip", ""]],
-  "5d517fe": [["skip", ""]],
-  "191afa7": [["skip", ""]],
-  "74568d2": [["skip", ""]],
-  "2bbbc6a": [["skip", ""]],
-  "7607443": [["skip", ""]],
-  "f8fa5bb": [["skip", ""]],
-  "7cfccfa": [["skip", ""]],
-  "5aec2d9": [["skip", ""]],
-  "4762de1": [["skip", ""]],
-  "6df4006": [["skip", ""]],
-  "8ca1bc4": [["skip", ""]],
-  "de69639": [["skip", ""]],
-  "b902b55": [["skip", ""]],
-  "77bbb57": [["skip", ""]],
-  "5e0efba": [["skip", ""]],
-  "ce329bc": [["skip", ""]],
-  "2d9739c": [["skip", ""]],
-  "c726b6d": [["skip", ""]],
-  "d8f3946": [["skip", ""]],
-  "ddcee45": [["skip", ""]],
-  "8787c1f": [["skip", ""]],
-  "a71127d": [["skip", ""]],
-  "833bf3c": [["skip", ""]],
-  "07cfa16": [["skip", ""]],
-  "fb45117": [["skip", ""]],
-  "25b4b92": [["skip", ""]],
-  "d3cafa9": [["skip", ""]],
-  "c897de7": [["skip", ""]],
-  "d2e4211": [["skip", ""]],
-  "4cf6023": [["skip", ""]],
-  "59d60be": [["skip", ""]],
-  "8b8fc16": [["skip", ""]],
-  "346d017": [["skip", ""]],
-  "58c0954": [["skip", ""]],
-  "7c42cd8": [["skip", ""]],
-  "e1f6952": [["skip", ""]],
-  "165960c": [["skip", ""]],
-  "9ae53e9": [["skip", ""]],
-  "0e939f8": [["skip", ""]],
-  "133ccfe": [["skip", ""]],
-  "45e5a51": [["skip", ""]],
-  "a2b7ee3": [["skip", ""]],
-  "15f5124": [["skip", ""]],
-  "a12bf74": [["skip", ""]],
-  "d959414": [["skip", ""]],
-  "6d1923d": [["skip", ""]],
-  "87c4a83": [["skip", ""]],
-  "32ee145": [["skip", ""]],
-  "b890dec": [["skip", ""]],
-  "e5a984c": [["skip", ""]],
-  "b502128": [["skip", ""]],
-  "4263515": [["skip", ""]],
-  "1269377": [["skip", ""]],
-  "2e0a3c8": [["skip", ""]],
-  "6ee04f7": [["skip", ""]],
-  "04a5036": [["skip", ""]],
-  "b9039bd": [["skip", ""]],
-  "7835787": [["skip", ""]],
-  "4403a64": [["skip", ""]],
-  "7c50901": [["skip", ""]],
-  "a8dcb63": [["skip", ""]],
-  "799042c": [["skip", ""]],
-  "acd210a": [["skip", ""]],
-  "13226e3": [["skip", ""]],
-  "5b03a07": [["skip", ""]],
-  "20dfd3a": [["skip", ""]],
-  "b979d32": [["skip", ""]],
-  "41b0536": [["skip", ""]],
-  "1b955b9": [["skip", ""]],
-  "e22dd2f": [["skip", ""]],
-  "429fb10": [["skip", ""]],
-  "6c39d7c": [["skip", ""]],
-  "838ed7d": [["skip", ""]],
-  "9392ade": [["skip", ""]],
-  "5b6aee1": [["skip", ""]],
-  "09cf140": [["skip", ""]],
-  "539fdc3": [["skip", ""]],
-  "0be3e1c": [["skip", ""]],
-  "c57e5e7": [["skip", ""]],
-  "09f6496": [["skip", ""]],
-  "ccf59e4": [["skip", ""]],
-  "3f4bec9": [["skip", ""]],
-  "1756ed5": [["skip", ""]],
-  "973a0ef": [["improve", "Experimental: a model of the car can be fitted from recorded laps; it predicts ordinary driving about a second ahead, but not yet slides. The driver does not use it."]],
-  "fe09bbb": [["skip", ""]],
-  "a92695d": [["improve", "Experimental: the driver can record the car's motion on every control step, for building the next driving model."]],
-  "687cffc": [["skip", ""]],
-  "540bbb9": [["improve", "Driving runs now have speed sensitive steering off (it is a driving aid): the lap check sets it and the low speed lock override to 0, the driver's steering gain by speed was measured again, and the garage exit turns earlier."]],
-  "8e02f42": [["skip", ""]],
-  "ffebfb8": [["skip", ""]],
-  "f879ece": [["skip", ""]],
-  "f11b2d8": [["skip", ""]],
-  "b1a7c56": [["skip", ""]],
-  "90152df": [["improve", "Experimental: an offline tool that estimates local rear-axle grip from measured force, per 20 m of lap, for the next driving model. The driver does not use it."]],
-  "29c26c5": [["improve", "Experimental: an offline speed profile of the fitted car model along a driven lap, compared with the speeds clean laps delivered, for the next driving model. The driver does not use it."]],
-  "d1ecd4b": [["improve", "Experimental: an offline predictive controller for the next driving model, tested against the fitted car model with less grip and more actuator delay. The driver does not use it yet."]],
-  "b64562e": [["improve", "Experimental: a shadow mode (driver option --shadow) in which a second process runs the next driving model's controller on the telemetry and logs what it would command; nothing reaches the car. The controller now solves in about 11 ms."]],
-  "14cf936": [["improve", "Experimental: the next driving model's controller can now steer and drive the pedals in the game (explore options --control and --pedals), with the current driver as fallback. It failed its screening, so no driver mode uses it."]],
-  "8fbfcb8": [["improve", "Experimental: the next driving model's controller, planning with cautious grip values, drove 16 clean flying laps on steering and pedals in three game sessions (10 laps in one). It is about 7 seconds a lap slower than the current driver, so no driver mode uses it."]],
-  "8a8f177": [["improve", "Experimental: the next driving model's controller can be told which grip values to plan under (explore option --grips). A test at more optimistic values gave no speed gain."]],
-  "fa5e25f": [["improve", "New offline tool that compares the front tyres' measured force with the car model's, per 100 metres of the lap. It found the front grip matches the model except under braking at the 3000 metre chicane."]],
-  "b51fbc5": [["improve", "Experimental: the next driving model's controller now plans with the same gears the driver uses; in the game its three flying laps were clean and about 4 seconds faster."]],
-  "8b57a77": [["improve", "Experimental: the next driving model's controller now keeps the tyre slip lower; ten flying laps in a row were clean. It is still about 6 seconds a lap slower than the current driver."]],
-  "54d8bf8": [["skip", ""]],
-  "fa309f0": [["improve", "Experimental: the next driving model's controller now learns where the road's grass edge is from the wheels' own sensors and keeps away from it. Ten flying laps in a row were clean and about 2.3 seconds a lap faster than before; still about 4 seconds behind the current driver."]]
 }
