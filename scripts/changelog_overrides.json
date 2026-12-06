@@ -3942,5 +3942,11 @@
       "improve",
       "Experimental: the next driving model can now run its whole loop at 100 times a second, with the rates configurable; the driver also logs CPU use once a second, and the shifting no longer climbs to 6th gear and back on the out lap."
     ]
+  ],
+  "c0cde48": [
+    [
+      "fix",
+      "Experimental: the automated driver no longer climbs 4th-5th-6th gear and back on the pit-exit straight (the engine revs with the clutch in were read as a reason to shift); the CPU log now counts the controller's worker processes."
+    ]
   ]
 }
