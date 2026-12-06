@@ -535,6 +535,15 @@ game; the pace question needs a plant that reproduces the game's corners, or gam
 Game, 3 flying laps, steering and pedals: **122.06, 120.05, 120.40 s, all clean, 0 hand-backs**, about 4 s faster than the 124.9 s mean before (0.85 and 0.7, under-speed 0.05). The 0.7 minimum speed at the hairpin
 exits stays the main difference to the offline plant (14 against 17 m/s at 2600 m).
 
+**10-lap session with the new gear table (session 16):** laps 1 to 3 clean (122.49, 122.75, 121.17 s), then an off-track on lap 4 at 2100 m after 188 hand-backs for sideslip and distance. The slide
+starts at 2071 to 2086 m at 36 to 32 m/s: the brake (about 0.45) is released and the controller unwinds its steering (-0.29 to -0.03) while the car is still rotating; sideslip 4, 8, 13, 17, 19 degrees in
+0.8 s, then the controller counter-steers (+0.19) and applies 0.5 throttle at 18 degrees, and the car leaves the road at 2180 m. The 2100 m corner is the one place that fails (6 of the 8 off-tracks of this
+work, and the source of most hand-backs even in clean sessions). Checked and **not** the cause: the car model's yaw and sideslip in braking corners, tested open loop on 73 windows of 0.8 s of `designed` laps
+(model against actual yaw change 0.96, mean absolute error 2.0 degrees; making the combined braking and cornering terms stronger makes it worse: 2 times on the rear gives 1.34 and 7.8 degrees). The rear delivers
+0.92 of the model's force under braking (steady rows 0.94), the front 1.0 to 1.1. So the model is right on the states `designed` drives through; the controller takes the corner into states `designed` does not
+visit (trail braking released late with the steering unwound), where the model has no data. Next in this direction: a cost or constraint that keeps the brake and the steering released together (no steering
+unwinding while the rear carries more than a few degrees of slip), or data from the controller's own laps in the fit.
+
 Tried and rejected offline (not in the code): separate grip scales for the two axles, front 0.85 and 0.7 with the rear at 1.0 and 0.9 (the rear
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.
