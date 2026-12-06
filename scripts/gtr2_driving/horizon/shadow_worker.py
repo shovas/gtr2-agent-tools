@@ -20,7 +20,8 @@ HEAD = "wall,t,lap,s,speed,plan,off,driver_steer,driver_pedal,prop_steer,prop_pe
 
 def load_path(file, half_width=4.0):
     d = np.load(file)
-    return TrackPath(d["s"], d["x"], d["z"], d["kappa"], d["v"], half_width)
+    room = (d["room_l"], d["room_r"]) if "room_l" in d.files else (None, None)
+    return TrackPath(d["s"], d["x"], d["z"], d["kappa"], d["v"], half_width, *room)
 
 
 def read_exact(f, n):
@@ -44,7 +45,7 @@ def main():
     p = json.loads(Path(args.model).read_text())
     path = load_path(args.path)
     ctl = Controller(p, cargears.load(args.car), path, period=args.period)
-    warm = dict(zip(shadow.FIELDS, [0.0] * 2 + [float(path.X[0]), float(path.Y[0]), float(path.psi[0]), 30.0] + [0.0] * 9))      # one solve to load everything
+    warm = dict(zip(shadow.FIELDS, [0.0] * 2 + [float(path.X[0]), float(path.Y[0]), float(path.psi[0]), 30.0] + [0.0] * (len(shadow.FIELDS) - 6)))      # one solve to load everything
     ctl.solve(shadow.state(warm))
     ctl.solve_ms.clear()
     ctl.idx = None
@@ -68,6 +69,11 @@ def main():
         out.write("%.3f,%.3f,%d,%.1f,%.2f,%.2f,%.2f,%.4f,%.4f,%.4f,%.4f,%.2f,%.1f,%d\n" % (
             pk["wall"], pk["t"], pk["lap"], float(sp[0]) % path.length, st["u"], float(path.v_at(sp[0])), float(off[0]), pk["cmd_steer"], pk["cmd_pedal"],
             steer, pedal, ctl.solve_ms[-1], lat[-1], pk["gear"]))
+        try:
+            sys.stdout.buffer.write(shadow.REPLY.pack(pk["wall"], ctl.solve_ms[-1], float(off[0]), *[float(v) for v in ctl.plan[0]], *[float(v) for v in ctl.plan[1]]))
+            sys.stdout.buffer.flush()
+        except (OSError, ValueError):
+            pass
         n += 1
         if done - last_flush >= 1.0:
             out.flush()
@@ -76,7 +82,7 @@ def main():
     ms = np.array(ctl.solve_ms) if ctl.solve_ms else np.zeros(1)
     lat = np.array(lat) if lat else np.zeros(1)
     print("shadow: %d solves; solve median %.1f ms, 99th %.1f ms, max %.1f ms; packet to answer median %.1f ms, 99th %.1f ms, max %.1f ms; log %s"
-          % (n, np.median(ms), np.percentile(ms, 99), ms.max(), np.median(lat), np.percentile(lat, 99), lat.max(), args.out), flush=True)
+          % (n, np.median(ms), np.percentile(ms, 99), ms.max(), np.median(lat), np.percentile(lat, 99), lat.max(), args.out), file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":

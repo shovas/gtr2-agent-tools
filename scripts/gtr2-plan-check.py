@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE / "gtr2_driving"))
 import cargears  # noqa: E402
 from horizon import model as hm  # noqa: E402
 from horizon import planner  # noqa: E402
-from horizon.lappath import curvature, read_full, resample, save_path  # noqa: E402
+from horizon.lappath import curvature, layout_of, read_full, resample, rooms, save_path  # noqa: E402
 
 CLEAN_LAPS = (2, 3, 4, 5, 6, 7)      # the clean flying laps of the 2026-12-06 ten-lap session
 POLE = 105.8
@@ -44,7 +44,9 @@ def main():
     v = planner.profile(p, car, s, kap, args.use)
     t_plan = planner.lap_time(s, v)
     if args.save_path:
-        save_path(args.save_path, s, x, z, kap, v)
+        rl, rr = rooms(layout_of(args.full_log), x, z)
+        save_path(args.save_path, s, x, z, kap, v, rl, rr)
+        print("room to the track limits along the path: left %.1f to %.1f m, right %.1f to %.1f m (negative: the path leaves the boundary lines)" % (rl.min(), rl.max(), rr.min(), rr.max()))
         print("path saved to %s" % args.save_path)
     t_lap = float(d["t"][m][-1] - d["t"][m][0])
     print("path: flying lap %d of %s, %.0f m, %d points; model %s" % (args.path_lap, Path(args.full_log).name, s[-1], len(s), Path(args.model).name))

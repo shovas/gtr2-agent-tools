@@ -24,7 +24,7 @@ def wrap(a):
 
 class Path:
     """a closed path sampled at equal distance: position, heading, curvature, planned speed, half width of the corridor."""
-    def __init__(self, s, x_game, z_game, kappa, v_plan, half_width=4.0):
+    def __init__(self, s, x_game, z_game, kappa, v_plan, half_width=4.0, room_l=None, room_r=None, judge_l=None, judge_r=None):
         self.ds = float(s[1] - s[0])
         self.n = len(s)
         self.length = self.ds * self.n
@@ -36,6 +36,13 @@ class Path:
         self.kappa = np.asarray(kappa, float)
         self.v_plan = np.asarray(v_plan, float)
         self.half_width = float(half_width)
+        # the room from each point to the track's left and right boundary line (positive inside), else the same half width everywhere
+        # the track's own boundary lines, for judging a run (the controller's room may end earlier, at a structure inside the road)
+        self.raw_l = np.full(self.n, np.inf) if judge_l is None else np.asarray(judge_l, float)
+        self.raw_r = np.full(self.n, np.inf) if judge_r is None else np.asarray(judge_r, float)
+        # and never more than the half width from the guide path, where the track is wider
+        self.room_l = np.full(self.n, self.half_width) if room_l is None else np.minimum(np.asarray(room_l, float), self.half_width)
+        self.room_r = np.full(self.n, self.half_width) if room_r is None else np.minimum(np.asarray(room_r, float), self.half_width)
 
     def nearest(self, X, Y):
         return int(np.argmin((self.X - X) ** 2 + (self.Y - Y) ** 2))
@@ -71,7 +78,7 @@ def gear_table(car, vmax=100.0, step=0.5, shift=0.96):
 
 
 class Controller:
-    def __init__(self, p, car, path, k=96, elite=12, dt=0.06, horizon=1.5, knots=6, period=0.04, grips=(1.0, 0.88), sigma=(0.22, 0.45),
+    def __init__(self, p, car, path, k=96, elite=24, dt=0.06, horizon=1.5, knots=6, period=0.04, grips=(1.0, 0.88), sigma=(0.1, 0.25),
                  iterations=1, seed=1, extra_delay=0.0, **weights):
         self.p, self.car, self.path = p, car, path
         self.k, self.elite, self.dt, self.knots, self.period, self.iterations = k, elite, dt, knots, period, iterations
@@ -79,13 +86,14 @@ class Controller:
         self.horizon = self.steps * dt
         self.grips = np.asarray(grips, float)
         self.sigma = np.asarray(sigma, float)
+        self.wide = float(weights.pop("wide", 3.0))
         self.rng = np.random.default_rng(seed)
         self.gears = gear_table(car)
         # linear interpolation of the knots onto the step grid
         t = (np.arange(self.steps) + 1) * dt
         kt = np.linspace(0.0, self.horizon, knots)
         self.interp = np.stack([np.interp(t, kt, np.eye(knots)[j]) for j in range(knots)], axis=1)      # steps x knots
-        self.w = dict(corridor=60.0, line=0.02, heading=0.6, yaw=0.0, slip=1000.0, over=1.0, under=0.05, rate=0.15, blend=0.5, margin=0.9,
+        self.w = dict(corridor=60.0, line=0.02, heading=0.6, yaw=0.0, slip=30000.0, over=1.0, under=0.05, rate=1.0, blend=0.5, margin=0.9,
                       slip_cap=np.radians(7.0), terminal=2.0)
         self.w.update(weights)
         self.nd_s = int(round((p["steer_delay"] + extra_delay) / dt))
@@ -94,6 +102,7 @@ class Controller:
         self.mean[1] = 0.4
         self.idx = None
         self.solve_ms = []
+        self.plan = None
         self._tables()
 
     # --- one prediction ------------------------------------------------------------------------------------------------------------
@@ -121,7 +130,6 @@ class Controller:
         X, Y, psi = np.full(n, st["X"]), np.full(n, st["Y"]), np.full(n, st["psi"])
         idx = np.full(n, idx0)
         cost = np.zeros(n)
-        lim = self.path.half_width - w["margin"]
         prev_s, prev_p = np.full(n, st["steer_goal"]), np.full(n, st["pedal_goal"])
         for i in range(T):
             gear = self.gears[np.minimum((u * 2.0).astype(int), len(self.gears) - 1)]
@@ -131,7 +139,8 @@ class Controller:
             psi = psi + dt * r
             idx, off, ps, s = self.path.locate(X, Y, idx)
             vref = self.path.v_at(s)
-            viol = np.maximum(np.abs(off) - lim, 0.0)
+            ic = idx % self.path.n
+            viol = np.maximum(off - (self.path.room_r[ic] - w["margin"]), 0.0) + np.maximum(-off - (self.path.room_l[ic] - w["margin"]), 0.0)
             slip = np.maximum(np.maximum(np.abs(ar), np.abs(af)) - w["slip_cap"], 0.0)
             c = (w["corridor"] * viol ** 2 + w["line"] * off ** 2 + w["heading"] * wrap(psi - ps) ** 2 + w["yaw"] * (r - u * self.path.kappa[idx % self.path.n]) ** 2 + w["slip"] * slip ** 2
                  + w["over"] * np.maximum(u - vref, 0.0) ** 2 + w["under"] * np.maximum(vref - u, 0.0) ** 2)
@@ -255,8 +264,7 @@ class Controller:
         off = ddx * np.cos(ps) - ddy * np.sin(ps)
         s_path = np.take_along_axis(near, best, 2)[..., 0] * path.ds + ddx * np.sin(ps) + ddy * np.cos(ps)
         vref = path.v_at(s_path)
-        lim = path.half_width - w["margin"]
-        viol = np.maximum(np.abs(off) - lim, 0.0)
+        viol = np.maximum(off - (path.room_r[ix] - w["margin"]), 0.0) + np.maximum(-off - (path.room_l[ix] - w["margin"]), 0.0)
         slip = np.maximum(np.maximum(np.abs(ar), np.abs(af)) - w["slip_cap"], 0.0)
         speed = w["over"] * np.maximum(u - vref, 0.0) ** 2 + w["under"] * np.maximum(vref - u, 0.0) ** 2
         c = (w["corridor"] * viol ** 2 + w["line"] * off ** 2 + w["heading"] * wrap(psi - ps) ** 2
@@ -286,12 +294,14 @@ class Controller:
         self.idx = int(idx[0])
         for _ in range(self.iterations):
             noise = self.rng.standard_normal((self.k, 2, self.knots))
-            cand = self.mean[None] + noise * self.sigma[None, :, None]
+            spread = np.where(np.arange(self.k) < self.k * 5 // 8, 1.0, self.wide)         # most candidates close to the warm start, some far
+            cand = self.mean[None] + noise * self.sigma[None, :, None] * spread[:, None, None]
             cand[0] = self.mean
             cand = np.clip(cand, -1.0, 1.0)
             cost = self._score(st, cand[:, 0], cand[:, 1], self.idx)
             best = np.argsort(cost)[:self.elite]
             self.mean = cand[best].mean(0)
+        self.plan = self.mean.copy()            # the whole sequence, knot 0 now, knots `horizon / (knots - 1)` apart
         a = self.mean[:, 0].copy()              # first knot: steering and pedal goals for the next period
         shift = self.period / self.horizon * (self.knots - 1)           # knots to move on by the next solve
         pos = np.minimum(np.arange(self.knots) + shift, self.knots - 1.0)

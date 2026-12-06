@@ -466,6 +466,38 @@ Logs `full_20261206_041254.csv` (21945 rows) and `shadow_20261206_041254.csv` (1
 - The driver's distance from the lap-4 path: median 0.06 m, largest 2.2 m; speed against the planner's profile median 0.94.
 - **Gate result: met** (the third criterion is partly met, and is recorded as such).
 
+## Step 7 and 8 result (2026-12-06, six game sessions, `gtr2-explore.py --kind none --control [--pedals]`): gate NOT met, the work stops here
+
+The controller (`horizon/controller.py`) steers the flying laps of `sv2gowo-sss0` through the shadow worker (`--control`, steering only) and, in step 8, also
+the throttle and brake (`--pedals`). The driver (`designed`) keeps the clutch and gears, and takes the steering back when there is no answer fresher than
+0.15 s, when the car is over 4.5 m from the path (`--horizon-off`) or when its sideslip is over 10 degrees (`--horizon-beta`). Every session had the stop
+condition `--offtracks 1`.
+
+| Session | Controls | Result |
+|---|---|---|
+| 1 | steering | 2 clean flying laps, then stopped |
+| 2 | steering | off-track on lap 1 (the corridor was a plain +-4 m proxy, not the track's limits) |
+| 3 | steering and pedals | off-track on lap 1 (the pedal plan was not consistent with the steering plan) |
+| 4 | steering and pedals | off-track on lap 1 |
+| 5 | steering and pedals | lap 1 clean (129.66 s, 12 s slower than `designed`), off-track on lap 2 at 2100 m (x -550, z -445) |
+| 6 | steering, after the corridor was made structure aware | off-track on lap 1 at 2100 m |
+
+- **Gate (step 7): 10 flying laps, all clean: not met** (best: 2 clean laps in a row, then an off-track). Step 8 (pedals, screening against the same
+  gate) was not met either. Step 9 (lap learning) and step 10 (promotion) are not started: the plan says a failed gate stops the work at that step.
+- **Offline the controller is clean** on the fitted plant (whole laps clean in 5 of 6 runs with grips 0.85, 0.9, 1.0 and delay 0 or +60 ms, judged
+  against the boundary lines; the one failure was an unknown +60 ms delay), and the 2450 to 3150 m stretch is clean with the structure aware
+  corridor (furthest 2.6 m from the line). The game sessions disagree with it, so the plant stand-in is too forgiving at the place that fails.
+- **The recurring failure, 2050 to 2130 m** (a medium-speed corner entered at 55 m/s and left at 33 m/s). In session 6 the controller's steering
+  followed the driver's closely (-0.25 to -0.57), the car ran out of the corner by 4.7 m from the path at 2121 m at 33 m/s with the speed 0.88 of the plan, and the
+  steering reached full lock (-1.0) too late. The sideslip stayed small (2 to 7 degrees): this is the front running wide, not the rear sliding. In session 5 (steering and
+  pedals) the rear slid instead (sideslip to 20 degrees under 0.5 throttle at 2100 m). Both are at the same corner.
+- **Not found:** why the front runs wide here. Candidates, none tested: the model's front gain at 33 to 55 m/s is too high (its fit data have few laps with
+  this much steering at this speed), a kerb or structure at the apex that the model does not know, the plan itself asking for too high a speed here (the planner
+  profile is 1.01 to 1.14 times the best driven speed), the path of the guide lap having its apex wrong at 2100 m.
+- **What was built and works:** the shadow link to the driver (`--horizon-steer`, `--horizon-pedals`, guard hand-back), a corridor from the boundary lines
+  and structures (`lappath.rooms`), judge-like offline checks (`gtr2-controller-check.py`). `test_horizon.py` passes (quick mode).
+- **Gate result: FAILED.** The controller is not promoted; `designed` stays the driver. Going on needs a decision on which candidate cause to chase.
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.

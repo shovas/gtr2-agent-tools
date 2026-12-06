@@ -200,6 +200,14 @@ def check_shadow():
     tel["vel"] = (0.0, 0.0, 0.2)
     assert shadow.unpack(shadow.packet(0.0, tel, shared))["u"] == 1.0, "no division by a standstill"
     assert len(shadow.packet(0.0, tel, shared)) == 8 * len(shadow.FIELDS)
+    sh = object.__new__(shadow.Shadow)
+    sh.plan = (100.0, 11.0, 0.5, (0.0, 0.6, 0.6, 0.0, -0.6, -0.6), (1.0, 0.4, 0.4, 0.0, -1.0, -1.0))
+    goal, age, off, pedal = sh.steer_at(100.1)
+    assert abs(goal - 0.2) < 1e-9 and abs(age - 0.1) < 1e-9 and off == 0.5 and abs(pedal - 0.8) < 1e-9, "interpolated between the first two knots"
+    assert abs(sh.steer_at(100.45, 1.0)[0] - 0.6) < 1e-9 and sh.steer_at(100.2) is None, "an answer older than 0.15 s is not used"
+    assert sh.steer_at(99.0) is None and sh.steer_at(100.14) is not None
+    r = shadow.REPLY.unpack(shadow.REPLY.pack(1.0, 2.0, 3.0, *range(6), *range(10, 16)))
+    assert r[:3] == (1.0, 2.0, 3.0) and r[3:9] == tuple(float(i) for i in range(6)) and len(r) == 15
 
 
 def main():

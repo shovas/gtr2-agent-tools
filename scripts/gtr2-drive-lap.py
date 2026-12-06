@@ -382,6 +382,10 @@ def main():
     ap.add_argument("--mem-decay", type=float, default=0.0, help="--grip-map memory: at the start of a session every carried grip factor below 1.0 gains this much (up to 1.0), so penalties of earlier sessions fade unless the car slides there again; a lap 1 that crawled on a penalised bin never healed it (0 = off)")
     ap.add_argument("--fresh-memory", action="store_true", help="live mode: ignore the remembered maps at the start but save what this session learned over them (a campaign's first session)")
     ap.add_argument("--shadow", action="store_true", help="shadow mode (docs/third-model-plan.md step 6): a second process runs the horizon predictive controller on the telemetry and logs what it would command beside what this driver does; nothing reaches the car; use with --follower horizon (full-rate log)")
+    ap.add_argument("--horizon-steer", action="store_true", help="step 7 of docs/third-model-plan.md: on the flying laps the horizon controller (the shadow process, implies --shadow) steers; this driver keeps the pedals and the out lap, the pit lane and every recovery, and takes the steering back when there is no fresh answer, the car is far from the controller's path or slides")
+    ap.add_argument("--horizon-pedals", action="store_true", help="step 8 of docs/third-model-plan.md, with --horizon-steer: the controller also drives the pedals (throttle and brake from its plan) while it has the steering; this driver's pedals come back with the steering")
+    ap.add_argument("--horizon-off", type=float, default=4.5, help="--horizon-steer: hand the steering back when the car is this many metres from the controller's path")
+    ap.add_argument("--horizon-beta", type=float, default=10.0, help="--horizon-steer: hand the steering back at this sideslip, degrees")
     ap.add_argument("--shadow-model", default=str(Path(__file__).resolve().parent / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_model_sss0all.json"), help="--shadow: the fitted car model")
     ap.add_argument("--shadow-path", default=str(Path(__file__).resolve().parent / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_path.npz"), help="--shadow: the lap path and planned speeds (gtr2-plan-check.py --save-path)")
     ap.add_argument("--provoke", type=float, nargs=2, default=None, metavar=("FROM", "TO"), help="exploration only (docs/third-model-plan.md step 2, gtr2-explore.py): override the pedals in this lap-distance stretch to make the rear slide, one level of --provoke-levels per flying lap; off = absent")
@@ -969,6 +973,9 @@ def main():
         runs_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs"
         flog = fulllog.FullLog(runs_ / ("full_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "layout %s car %s" % (args.aiw, args.car_key)) if args.full_log else None
         shd = None
+        hz = {"on": False, "n": 0, "back": 0, "why": {}}      # --horizon-steer: loops steered by the controller, loops handed back and why
+        if args.horizon_steer:
+            args.shadow = True
         if args.shadow:
             try:
                 shd = shadow.Shadow(args.shadow_model, args.shadow_path, args.car_key, runs_ / ("shadow_%s.csv" % time.strftime("%Y%m%d_%H%M%S")))
@@ -2007,6 +2014,29 @@ def main():
                 for e_ in prov.take_events():
                     print("PROVOKE " + e_, flush=True)
                     live_event("PROVOKE", now - t0, x, z, speed, e_)
+            if shd is not None and args.horizon_steer and chain is track.main and rec["phase"] is None and tel["lap"] - start_lap >= 1 and speed > 12.0:      # step 7: the controller steers the flying laps
+                ans_, why_ = shd.steer_at(time.time()), None
+                beta_ = abs(math.degrees(math.atan2(-tel["vel"][0], -tel["vel"][2])))
+                if ans_ is None:
+                    why_ = "no fresh answer"
+                elif abs(ans_[2]) > args.horizon_off:
+                    why_ = "over %.0f m from the path" % args.horizon_off
+                elif beta_ > args.horizon_beta:
+                    why_ = "sideslip over %.0f deg" % args.horizon_beta
+                if why_ is None:
+                    shared["steer"] = max(-1.0, min(1.0, ans_[0]))
+                    if args.horizon_pedals:
+                        shared["duty"], shared["brake"] = max(0.0, min(1.0, ans_[3])), max(0.0, min(1.0, -ans_[3]))
+                    hz["n"] += 1
+                    if not hz["on"]:
+                        hz["on"] = True
+                        live_event("HORIZON", now - t0, x, z, speed, "controller steers")
+                else:
+                    hz["back"] += 1
+                    hz["why"][why_] = hz["why"].get(why_, 0) + 1
+                    if hz["on"]:
+                        hz["on"] = False
+                        live_event("HORIZON", now - t0, x, z, speed, "handed back: " + why_)
             if n % args.every == 0:
                 print("t=%5.1f %s k=%3d lat=%+5.1f herr=%+6.1f v=%4.1f->%4.1f gear=%d lap=%d" % (
                     now - t0, "main" if chain is track.main else "pit ", k, lat, herr, speed, target_v, tel["gear"], tel["lap"]), flush=True)
@@ -2068,6 +2098,8 @@ def main():
             print("full log: %d rows" % flog.rows, flush=True)
         if shd is not None:
             shd.close()
+            if args.horizon_steer:
+                print("horizon steering: %d loops steered by the controller, %d handed back to the driver %s" % (hz["n"], hz["back"], hz["why"]), flush=True)
         if args.sig_log and sig["rows"]:
             try:
                 sf_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs" / ("signals_%s.csv" % time.strftime("%Y%m%d_%H%M%S"))

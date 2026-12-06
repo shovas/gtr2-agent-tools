@@ -1,6 +1,7 @@
 r"""The path of one driven lap from a full-rate log: read the log, resample at equal distance, curvature (steps 4 and 5 of
 docs/third-model-plan.md). Needs numpy."""
 import csv
+from pathlib import Path
 
 import numpy as np
 
@@ -39,6 +40,47 @@ def curvature(s, x, z, span=15.0):
     return np.diff(th) / ds / 1.0
 
 
-def save_path(file, s, x, z, kappa, v):
-    """the path of a lap and its planned speeds for the shadow worker (horizon/shadow_worker.py)."""
-    np.savez(file, s=s, x=x, z=z, kappa=kappa, v=v)
+def layout_of(path):
+    """the layout (AIW file) a full-rate log was driven on, from its first line."""
+    first = open(path, encoding="utf-8", errors="replace").readline()
+    return first.split("layout ", 1)[1].split(" car ", 1)[0].strip()
+
+
+def rooms(aiw, x, z, structures=True, gap=0.3):
+    """the space from each path point (game x, z) to the left and the right boundary line of the track, metres (positive inside): the
+    corridor the controller may use. Boundary lines as the judge builds them (gtr2_driving/limits.py: waypoint plus or minus its width).
+    With `structures` the space also ends `gap` metres short of any kerb block, bollard or wall of the track's own collision meshes that
+    stands inside the road width (gtr2_driving/usable.py, the widths the designed driver's line optimiser keeps to)."""
+    import limits
+    import trackmap
+    track = trackmap.Track(aiw)
+    chain = track.main
+    bounds = limits.Boundaries(chain)
+    ul = ur = None
+    if structures:
+        import usable
+        aiw_path = Path(aiw)
+        trk = next((q for q in aiw_path.parent.iterdir() if q.suffix.lower() == ".trk" and q.stem.lower() == aiw_path.stem.lower()), None)
+        if trk is not None:
+            ul, ur = usable.usable_widths(track, trk, aiw_path.stem, gap=gap, log=lambda m: print(m, flush=True))
+    wx = np.array([w.x for w in chain])
+    wz = np.array([w.z for w in chain])
+    left, right = np.empty(len(x)), np.empty(len(x))
+    for i in range(len(x)):
+        k = int(np.argmin((wx - x[i]) ** 2 + (wz - z[i]) ** 2))
+        a, b = bounds.beyond(k, float(x[i]), float(z[i]))
+        left[i], right[i] = -a, -b
+        if ul is not None:
+            w = chain[k]
+            lat = (x[i] - w.x) * -w.hz + (z[i] - w.z) * w.hx          # how far the point is left of the waypoint's centre line
+            if ul[k] < w.left - 0.05:
+                left[i] = min(left[i], ul[k] - usable.SIDE_MARGIN - lat)
+            if ur[k] < w.right - 0.05:
+                right[i] = min(right[i], ur[k] - usable.SIDE_MARGIN + lat)
+    return left, right
+
+
+def save_path(file, s, x, z, kappa, v, room_l=None, room_r=None):
+    """the path of a lap, its planned speeds and the room to the track limits for the shadow worker (horizon/shadow_worker.py)."""
+    extra = {} if room_l is None else {"room_l": room_l, "room_r": room_r}
+    np.savez(file, s=s, x=x, z=z, kappa=kappa, v=v, **extra)

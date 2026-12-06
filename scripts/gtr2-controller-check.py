@@ -21,10 +21,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "gtr2_driving"))
 import cargears  # noqa: E402
 from horizon.controller import Controller, Path as TrackPath, wrap  # noqa: E402
-from horizon.lappath import curvature, read_full, resample  # noqa: E402
+from horizon.lappath import curvature, layout_of, read_full, resample, rooms  # noqa: E402
 from horizon.plant import Plant  # noqa: E402
 from horizon import planner  # noqa: E402
 
+JUDGE = 1.0            # the car's centre this far beyond a boundary line puts all four tyres beyond it (half track 0.85 m and half a tyre): an off-track
 HALF_WIDTH = 4.0        # corridor half width about the driven line, m: the test's own proxy for the track's
 PERIOD = 0.04           # control period, s
 
@@ -35,7 +36,13 @@ def build_path(args, p, car):
     s, x, z = resample(np.append(d["x"][m], d["x"][m][0]), np.append(d["z"][m], d["z"][m][0]))
     kap = curvature(s, x, z)
     v = planner.profile(p, car, s, kap, args.use)
-    return TrackPath(s, x, z, kap, v, HALF_WIDTH)
+    room = (None, None, None, None)
+    if not args.no_limits:
+        try:
+            room = rooms(layout_of(args.full_log), x, z) + rooms(layout_of(args.full_log), x, z, structures=False)
+        except Exception as e:      # no game files here: the proxy corridor
+            print("track limits not available (%s: %s): the corridor is +-%.1f m about the path" % (type(e).__name__, e, HALF_WIDTH))
+    return TrackPath(s, x, z, kap, v, HALF_WIDTH, *room)
 
 
 def run(p, car, path, start_m, length_m, grip, delay, args, lead=0.0):
@@ -45,12 +52,12 @@ def run(p, car, path, start_m, length_m, grip, delay, args, lead=0.0):
     i0 = int(max(start_m, 0.0) / path.ds)
     X, Y, psi = path.X[i0], path.Y[i0], path.psi[i0]
     plant = Plant(p, car, X, Y, psi, float(path.v_plan[i0]) * 0.97, grip=grip, extra_delay=delay)
-    ctl = Controller(p, car, path, seed=args.seed, period=PERIOD, k=args.k, grips=tuple(args.model_grips), horizon=args.horizon, dt=args.dt, iterations=args.iterations,
+    ctl = Controller(p, car, path, seed=args.seed, period=PERIOD, k=args.k, elite=args.elite, sigma=tuple(args.sigma), grips=tuple(args.model_grips), horizon=args.horizon, dt=args.dt, iterations=args.iterations,
                      extra_delay=delay if args.known_delay else 0.0, **dict(args.w))
     idx = i0
-    off_max, off_time, spin, t, s_done = 0.0, 0.0, False, 0.0, 0.0
+    off_max, off_time, guide_time, spin, t, s_done = 0.0, 0.0, 0.0, False, 0.0, 0.0
     ratio, slips = [], []
-    offs, trace = [], []
+    offs, trace, outs = [], [], []
     while s_done < length_m:
         st = plant.state()
         steer, pedal = ctl.solve(st)
@@ -64,15 +71,19 @@ def run(p, car, path, start_m, length_m, grip, delay, args, lead=0.0):
         trace.append((t, float(s[0]), plant.u, float(path.v_at(s[0])), off, steer, pedal, np.degrees(plant.alpha_r), np.degrees(plant.beta), plant.r))
         if s_done >= lead:
             off_max = max(off_max, abs(off))
-        if abs(off) > HALF_WIDTH and s_done >= lead:
+        ic = idx % path.n
+        if s_done >= lead and (off > path.room_r[ic] or -off > path.room_l[ic]):
+            guide_time += PERIOD
+        if s_done >= lead and (off > path.raw_r[ic] + JUDGE or -off > path.raw_l[ic] + JUDGE or abs(off) > 2.0 * HALF_WIDTH):
             off_time += PERIOD
+            outs.append((round(s_done - lead), round(float(path.v_at(s[0])), 1), round(plant.u, 1), round(off, 2), round(float(path.room_r[idx % path.n]), 2), round(float(path.room_l[idx % path.n]), 2)))
         ratio.append(plant.u / float(path.v_at(s[0])))
         slips.append(abs(plant.alpha_r))
         if abs(plant.beta) > np.radians(25.0) or plant.u < 3.0:
             spin = True
             break
-    return {"time": t, "metres": s_done - lead, "off_max": off_max, "off_time": off_time, "spin": spin, "speed_ratio": float(np.mean(ratio)),
-            "slip_max": float(np.degrees(max(slips))), "solve_ms": np.array(ctl.solve_ms), "mean_speed": s_done / t, "offs": np.array(offs), "trace": trace}
+    return {"time": t, "metres": s_done - lead, "off_max": off_max, "off_time": off_time, "guide_time": guide_time, "spin": spin, "speed_ratio": float(np.mean(ratio)),
+            "slip_max": float(np.degrees(max(slips))), "solve_ms": np.array(ctl.solve_ms), "mean_speed": s_done / t, "offs": np.array(offs), "trace": trace, "outs": outs, "rate": float(np.mean(np.abs(np.diff([row[5] for row in trace])) / PERIOD)) if len(trace) > 2 else 0.0}
 
 
 def main():
@@ -81,6 +92,7 @@ def main():
     ap.add_argument("--full-log", default=str(HERE / "gtr2_ui" / "runs" / "full_20261206_012713.csv"))
     ap.add_argument("--model", default=str(HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_model_sss0all.json"))
     ap.add_argument("--path-lap", type=int, default=4)
+    ap.add_argument("--no-limits", action="store_true", help="the corridor is +-4 m about the path instead of the track's own boundary lines")
     ap.add_argument("--use", type=float, default=1.0, help="share of the model's peak lateral capacity the speed reference may use")
     ap.add_argument("--grip", type=float, nargs="+", default=None, help="the plant's grip scales (default by mode)")
     ap.add_argument("--delay", type=float, nargs="+", default=None, help="extra actuator delay in the plant, s (default by mode)")
@@ -91,6 +103,8 @@ def main():
     ap.add_argument("--lead", type=float, default=300.0, help="metres driven before a section starts, not judged (the whole lap has none)")
     ap.add_argument("--iterations", type=int, default=1, help="sampling rounds per solve")
     ap.add_argument("--k", type=int, default=96, help="candidates per round")
+    ap.add_argument("--elite", type=int, default=24)
+    ap.add_argument("--sigma", type=float, nargs=2, default=[0.1, 0.25], help="spread of the sampled steering and pedal knots")
     ap.add_argument("--horizon", type=float, default=1.5)
     ap.add_argument("--dt", type=float, default=0.06, help="prediction step, s")
     ap.add_argument("--seed", type=int, default=1)
@@ -124,12 +138,14 @@ def main():
                 if row[0] - last >= args.trace:
                     last = row[0]
                     print("  %5.1f %6.0f %5.1f %5.1f  %5.2f  %5.2f %5.2f  %5.1f %5.1f %5.2f" % row)
+        if r["outs"]:
+            print("  beyond the track limits by more than a metre (metres into the section, planned speed, speed, offset right, room right, room left): %s" % r["outs"][:12])
         ok = (not r["spin"]) and r["off_time"] == 0.0 and r["metres"] >= length
         failed += not ok
-        print("grip %.2f delay +%2.0f ms, %4.0f-%4.0f m: %s  %.0f m in %.1f s (%.1f m/s, %.2f of planned), furthest from the line %.2f m, outside %.1f s, "
-              "rear slip up to %.1f deg; solve median %.0f ms, 99th %.0f ms, max %.0f ms"
+        print("grip %.2f delay +%2.0f ms, %4.0f-%4.0f m: %s  %.0f m in %.1f s (%.1f m/s, %.2f of planned), furthest from the line %.2f m, outside the track limits %.1f s (outside the guide corridor %.1f s), "
+              "rear slip up to %.1f deg; steering rate %.2f per s; solve median %.0f ms, 99th %.0f ms, max %.0f ms"
               % (grip, 1000 * delay, start, start + length, "CLEAN " if ok else ("SPIN  " if r["spin"] else "OUT   "), r["metres"], r["time"],
-                 r["mean_speed"], r["speed_ratio"], r["off_max"], r["off_time"], r["slip_max"], np.median(ms), np.percentile(ms, 99), ms.max()))
+                 r["mean_speed"], r["speed_ratio"], r["off_max"], r["off_time"], r["guide_time"], r["slip_max"], r["rate"], np.median(ms), np.percentile(ms, 99), ms.max()))
     print("mode %s, %.0f s: %d runs, %d not clean" % (args.mode, time.time() - t0, len(runs), failed))
     return 1 if failed else 0
 
