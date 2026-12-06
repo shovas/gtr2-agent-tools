@@ -21,7 +21,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "gtr2_driving"))
 import cargears  # noqa: E402
 from horizon.controller import Controller, Path as TrackPath, wrap  # noqa: E402
-from horizon.lappath import curvature, layout_of, read_full, resample, rooms  # noqa: E402
+from horizon.lappath import apply_edges, curvature, layout_of, read_full, resample, rooms  # noqa: E402
+
+EDGES = HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.road_edges.npz"
 from horizon.plant import Plant  # noqa: E402
 from horizon import planner  # noqa: E402
 
@@ -40,6 +42,8 @@ def build_path(args, p, car):
     if not args.no_limits:
         try:
             room = rooms(layout_of(args.full_log), x, z) + rooms(layout_of(args.full_log), x, z, structures=False)
+            if not args.no_edges:
+                room = apply_edges(EDGES, s, room[0], room[1]) + room[2:]
         except Exception as e:      # no game files here: the proxy corridor
             print("track limits not available (%s: %s): the corridor is +-%.1f m about the path" % (type(e).__name__, e, HALF_WIDTH))
     return TrackPath(s, x, z, kap, v, HALF_WIDTH, *room)
@@ -92,11 +96,12 @@ def main():
     ap.add_argument("--full-log", default=str(HERE / "gtr2_ui" / "runs" / "full_20261206_012713.csv"))
     ap.add_argument("--model", default=str(HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_model_sss0all.json"))
     ap.add_argument("--path-lap", type=int, default=4)
+    ap.add_argument("--no-edges", action="store_true", help="the corridor without the grass edges learned from the logs (gtr2-road-edges.py)")
     ap.add_argument("--no-limits", action="store_true", help="the corridor is +-4 m about the path instead of the track's own boundary lines")
     ap.add_argument("--use", type=float, default=1.0, help="share of the model's peak lateral capacity the speed reference may use")
     ap.add_argument("--grip", type=float, nargs="+", default=None, help="the plant's grip scales (default by mode)")
     ap.add_argument("--delay", type=float, nargs="+", default=None, help="extra actuator delay in the plant, s (default by mode)")
-    ap.add_argument("--model-grips", type=float, nargs="+", default=[1.0, 0.88], help="grip scales the controller evaluates every candidate under")
+    ap.add_argument("--model-grips", type=float, nargs="+", default=[0.75, 0.6], help="grip scales the controller evaluates every candidate under")
     ap.add_argument("--section", type=float, nargs=2, default=None, metavar=("FROM", "LENGTH"), help="metres of path to drive")
     ap.add_argument("--known-delay", action="store_true", help="tell the controller the plant's extra delay (default: it does not know)")
     ap.add_argument("--w", nargs="*", default=[], metavar="NAME=VALUE", help="cost weights of the controller to change (controller.py)")

@@ -20,6 +20,7 @@ import cargears  # noqa: E402
 from horizon import model as hm  # noqa: E402
 from horizon import planner  # noqa: E402
 from horizon.lappath import curvature, layout_of, read_full, resample, rooms, save_path  # noqa: E402
+from horizon.lappath import apply_edges  # noqa: E402
 
 CLEAN_LAPS = (2, 3, 4, 5, 6, 7)      # the clean flying laps of the 2026-12-06 ten-lap session
 POLE = 105.8
@@ -45,6 +46,7 @@ def main():
     t_plan = planner.lap_time(s, v)
     if args.save_path:
         rl, rr = rooms(layout_of(args.full_log), x, z)
+        rl, rr = apply_edges(HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.road_edges.npz", s, rl, rr)
         save_path(args.save_path, s, x, z, kap, v, rl, rr)
         print("room to the track limits along the path: left %.1f to %.1f m, right %.1f to %.1f m (negative: the path leaves the boundary lines)" % (rl.min(), rl.max(), rr.min(), rr.max()))
         print("path saved to %s" % args.save_path)

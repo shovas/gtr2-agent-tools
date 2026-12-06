@@ -578,6 +578,15 @@ too small to explain them (mean yaw rate -0.013 rad/s braking, -0.007 coasting: 
 carries 8 to 11 degrees of sideslip although its cost caps the slip at 5 degrees. The next step is a per-solve comparison of the controller's predicted sideslip 0.3 to 0.6 s ahead against what the car did, in the failing laps (the shadow log has the state but not the prediction;
 the worker would have to write its predicted trajectory).
 
+**The grass edge (session 23): 10 of 10 flying laps clean with the faster setting.** Cause found for the failures of the faster setting: the wheel surfaces in the full log show that in the 1150 m failure (session 22, lap 3) the left wheels were on grass and kerb from
+425.82 s, 2.8 m left of the path, with the load and grip of two wheels at zero and the car sliding from then on; the controller's corridor said 5.8 m of room to the left there (the boundary line), and the fitted car model knows nothing of grass (refitting it with the
+controller's own laps changed nothing: the open-loop model still gives -1.7 degrees of rear slip 0.6 s ahead where the car made -10.3). So the controller's corridor was too wide on the left in places the car then strayed to. New: `gtr2-road-edges.py` reads every full-rate log, and for every 5 m of the path
+records the smallest sideways distance of the car's centre at which a left (right) wheel first came onto grass (the first contact of an excursion only); `lappath.apply_edges` cuts the corridor there (not below 0.5 m, 10 m either side). It knows only where cars have been (26 left and 52
+right bins from 23 logs). Session 23, under-speed weight 0.25, planning grips 0.75 and 0.6, the edges in the corridor, steering and pedals: **10 laps, all clean, 121.15 to 123.60 s, mean 122.1 s**, 0 impacts, 0 track-limit violations, 41 hand-backs for sideslip over 10 degrees (2100 m and 900 m,
+two short ones); 2.3 s a lap under the older baseline (124.4 s, session 17), about 4 s behind `designed`. These are now the controller's defaults (`controller.py`: `under` 0.25, grips 0.75 and 0.6). Offline the edges are not an improvement: whole laps at plant grip 0.75 spin at 3186 m with and without them, and a 900 to 1300 m
+section pushes the controller to the right of the path (largest right offset 3.0 to 4.2 m with the edges, 1.5 to 2.5 m without), a little slower. The edges file and the path file are per machine (git-ignored): `gtr2-plan-check.py --mode quick --save-path <path file>` then `gtr2-road-edges.py`, then the plan-check again so the saved path carries them.
+Not yet shown: that the result repeats (one session), and what the edges do at places no car has strayed to.
+
 Tried and rejected offline (not in the code): separate grip scales for the two axles, front 0.85 and 0.7 with the rear at 1.0 and 0.9 (the rear
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.

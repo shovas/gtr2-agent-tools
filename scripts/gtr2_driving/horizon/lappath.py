@@ -80,6 +80,26 @@ def rooms(aiw, x, z, structures=True, gap=0.3):
     return left, right
 
 
+def apply_edges(file, s, room_l, room_r, smear=2, floor=0.5, bin_m=5.0):
+    """the room to the left and right (`room_l`, `room_r`, at path distance `s`) cut at the grass edges `gtr2-road-edges.py` learned from the wheels' own surfaces
+    (learned/<layout>.road_edges.npz): where a wheel first stood on grass with the car's centre `e` m from the path, the centre has at most `e` m there (not below `floor`),
+    for `smear` bins (5 m each) either side of the contact. No file or no contact: the room as it was. -> new (room_l, room_r)."""
+    if not Path(file).exists():
+        return room_l, room_r
+    e = np.load(file)
+    out = []
+    for room, name in ((room_l, "edge_l"), (room_r, "edge_r")):
+        edge = e[name].copy()
+        near = edge.copy()
+        for k in range(1, smear + 1):
+            near[k:] = np.minimum(near[k:], edge[:-k])
+            near[:-k] = np.minimum(near[:-k], edge[k:])
+        b = np.minimum((np.asarray(s) // bin_m).astype(int), len(near) - 1)
+        lim = np.maximum(near[b], floor)
+        out.append(np.where(near[b] < 99.0, np.minimum(room, lim), room))
+    return out[0], out[1]
+
+
 def save_path(file, s, x, z, kappa, v, room_l=None, room_r=None):
     """the path of a lap, its planned speeds and the room to the track limits for the shadow worker (horizon/shadow_worker.py)."""
     extra = {} if room_l is None else {"room_l": room_l, "room_r": room_r}
