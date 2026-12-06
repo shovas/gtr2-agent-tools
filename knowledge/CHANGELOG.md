@@ -25,3 +25,4 @@
 - 2026-12-06: step 4 of the `horizon` plan, offline: the car model's speed profile on the driven path is within 14 percent of the best driven speed; gate not met as written, no gain claimed. `docs/third-model-plan.md`.
 - 2026-12-06: correction to the step 4 entry: the lap estimate is 108.5 s, not 117.5 s; the curvature of the closed lap path had a fault at the seam (fixed in `horizon/lappath.py`). Ratios to the best driven speed are unchanged within 0.02.
 - 2026-12-06: step 5 of the `horizon` plan, offline: the sampling controller drives the fitted car model clean round the whole path with 10 percent less grip (4 of 4); solve time 68 ms against the 20 ms of step 6. `docs/third-model-plan.md`.
+- 2026-12-06: step 6 of the `horizon` plan: shadow mode ran in the game for three clean laps; solve 14.5 ms (99th), loop period unchanged; 13 clusters of large steering disagreement, 5 timing and 8 a larger angle asked. `docs/third-model-plan.md`.

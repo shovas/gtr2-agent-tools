@@ -442,6 +442,30 @@ driven lap-4 line (the judge's own geometry is not used here); the controller pl
   to answer time) and prints a summary. The driver never waits for the answer. Streaming the recorded rows through the real worker
   gives answers within 0.07 of full lock of the in-process ones (a different random stream).
 
+## Step 6 result (2026-12-06, one game session, `gtr2-explore.py --kind none --laps 3 --shadow`)
+
+`sv2gowo-sss0` drove three flying laps with the shadow worker running beside it (the controller solving on the telemetry, nothing sent
+to the car). The laps were 118.93, 117.20 and 117.55 s (1:58.9, 1:57.2, 1:57.6), all clean, no impacts, no track-limit violations.
+Logs `full_20261206_041254.csv` (21945 rows) and `shadow_20261206_041254.csv` (10973 solves), both in `gtr2_ui/runs/`.
+
+| Gate (step 6) | Measured | |
+|---|---|---|
+| 99th percentile solve under 20 ms with the game running | median 11.1 ms, **99th 14.5 ms**, max 22.6 ms | met |
+| loop period unchanged | median 23.50 ms in both this session and the step 0 session; 99th 26.0 ms in both; slowest 40 ms against 30 ms (one loop, none over 50 ms) | met |
+| large disagreements explained | 13 clusters (33 of 7548 solves, 0.4 percent) where the steering goals differ by more than 0.4 of full lock | partly |
+
+- Disagreements: steering goal against the driver's command, correlation 0.87, rms difference 0.135 of full lock (driver's rms 0.189);
+  pedal correlation 0.85, rms difference 0.36. Of the 13 clusters, 5 are a difference in timing (the driver reaches the controller's value
+  within half a second: at 472, 1099, 1101, 3102 and 4521 m); in 8 the controller asks for a larger steering angle at the same place and with
+  the same sign (507, 645, 1026, 1405, 2452 to 2453, 3072 m) and the driver does not reach it: for example 0.62 against 0.20 at 2453 m, 47 m/s,
+  where the controller turns in earlier. Cause not found: the controller's own plan, a wrong model gain at that speed and a late driver are
+  all possible; the game session cannot separate them, step 7 can (the controller steers and the result is measured).
+- The packet-to-answer time was median 11.2 ms, 99th 15.1 ms; the slowest 272 ms was the first half second after the worker started.
+- Not exact: the rack position sent for the steering is the axis position, which the driver's own scale (`shared["scale"]`, about 0.74
+  of the command in this session) shrinks against the command the model's rack takes; step 7 divides by it.
+- The driver's distance from the lap-4 path: median 0.06 m, largest 2.2 m; speed against the planner's profile median 0.94.
+- **Gate result: met** (the third criterion is partly met, and is recorded as such).
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.
