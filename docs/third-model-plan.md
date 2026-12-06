@@ -515,6 +515,14 @@ at 2600 to 2700, 3200 to 3300 and 3900 to 4000 m, the rest spread. Offline, the 
 (all clean and at least 0.1 s under the same-queue base) is not close; what would be needed is a measured front grip per place (grip.py has the rear axle only; the log
 has the load and lateral force of every wheel) and a controller that gets the corner entry line right without planning under 0.7. Not started.
 
+Front axle force against the model (`gtr2-front-grip.py`, per-wheel values of the full-rate log, two `designed` logs, wheel angle from the rack position over the driver's scale 0.74, so good to
+about 10 percent): the measured front force is the model's nearly everywhere. Steady rows (5728): median ratio 1.04, 10th percentile 0.96; per 100 m 0.99 to 1.12, including 2100 to 2200 m
+(1.10) and 1400 to 1500 m (1.02), the two corners where the controller ran wide. Under braking (7922 rows): median 1.02, 10th percentile 0.89; four places under 0.95: 2500 to 2600 m (0.92),
+3000 to 3100 m (0.86), 3100 to 3200 m (0.83) and 3700 to 3800 m (0.93). So the front is **not** short of grip at the corners that failed, and a per-place front grip scale learned from
+`designed` laps would be 1.0 at those and 0.83 to 0.93 at the chicane and two more places. **Conclusion:** the controller's failures at 2100 m and 1460 m are not a grip-model error; planning under 0.85 and 0.7
+there is a patch for the controller's own line (the early inside entry while braking), which is where the work would go (the cost's heading and terminal terms, or the first knots of the plan), and the
+front deficit at 3000 to 3200 m is a real, separate finding that the planner's profile (step 4) does not carry.
+
 Tried and rejected offline (not in the code): separate grip scales for the two axles, front 0.85 and 0.7 with the rear at 1.0 and 0.9 (the rear
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.
