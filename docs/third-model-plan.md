@@ -591,6 +591,29 @@ Tried and rejected offline (not in the code): separate grip scales for the two a
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.
 
+## Sample-rate investigation (planned 2026-12-06, user request; nothing run yet)
+
+**Question (user):** the controller solves 25 times a second on paper (40 ms); a human is taken to process information at least that fast. Is our rate too low to catch some driving behaviour? Start with a doubling (80 ms against 40 ms) and find the best rate by bisection.
+
+**What the rate really is (measured, session 24, 25,833 solves):** the solve interval in the game is **47.0 ms median** (5th to 95th percentile 46.0 to 49.0 ms), not 40 ms. The driver's loop runs every 23.4 ms, and the 40 ms gate in `shadow.py` (`t - last < period`) lets a packet through only on every second loop. So the rate is 21 Hz, and **the game can only be sampled in whole loops**: 1 loop = 23.4 ms (43 Hz), 2 = 46.8, 3 = 70.2, 4 = 93.6, 6 = 140, 8 = 187 ms. "80 ms" is therefore 3 or 4 loops, not a free value. Solve time is 11.7 ms median, 13.6 ms at the 99th percentile, so one solve per loop (23.4 ms) fits. State to answer latency is 16.9 ms median (95th percentile 17.5 ms, with rare spikes up to 283 ms that the 0.15 s guard hands back).
+Fault to fix first, because it distorts every comparison: the controller shifts its warm start by `period` (0.04 s) per solve while 0.047 s really passes, so the plan lags 7 ms per solve. The shift should use the measured time since the last solve.
+
+**What a higher rate can and cannot buy (prior, to be tested):** the slide that ended lap 10 of session 24 grew from a yaw rate of 0.42 rad/s to 0.95 in 1.2 s; the sampling delay averages half an interval (24 ms now, 12 ms at one loop, 47 ms at four), small against the 17 ms latency plus actuator delay (about 0.1 s in all) and against that growth time. The expectation is a small effect near the present rate and a clear loss somewhere between 94 and 190 ms. A human's reaction time (150 to 250 ms) is not the comparison: the driver reacts to a developing slide through continuous feel, so the controller's rate is judged against the car's dynamics, not against reaction time.
+
+**Measures** (continuous ones first, because a rare slide, one lap in 20, cannot be counted in a feasible number of sessions):
+1. Rear slip tail: 95th and 99th percentile of |rear slip| and the time above 4 degrees, per lap.
+2. Slide response: for every event where |rear slip| passes 3 degrees, the time until the steering command turns back against the slide, and the peak slip reached.
+3. Prediction error: predicted against actual largest rear slip over the next 0.6 s (the session 24 analysis), per rate; the correlation (0.79 at 47 ms) and the share of more than 8 degree slides predicted above 6.
+4. Lap time (mean of the clean laps), clean laps out of ten (boundary-line geometry only; learned grass edges stay as a planning aid), hand-backs per lap (sideslip over 10 degrees).
+5. Cost: the loop period of the driver (gate: unchanged, 23.3 to 23.5 ms median, as in step 6) and the solve time (must stay under one interval).
+
+**Bisection.** The unknown is the largest interval that is not worse than the present one (too slow) and whether a smaller one is better (too fast to need). Candidates are whole loops n, the present one is n = 2. A rate counts as worse when measure 1, 2 or 4 degrades beyond the spread between two seeds or two sessions of the present rate (measured first in step A1, not guessed).
+- **A. Offline, the plant at 100 Hz (free, minutes; the offline plant does not predict the game's failure places, so it ranks rates, it does not clear them).** A1: the present rate (n = 2, true 47 ms, warm start corrected) with 3 seeds for the spread, on the failure sections (900 to 1300 m, 2100 m, 2455 to 2500 m, 3186 m) and one whole lap, plant grips 0.75 and 0.7. A2: the user's doubling, n = 4 (94 ms), and n = 1 (23 ms), same runs. A3: bisect: if n = 4 is not worse, try n = 8; if worse, n = 3; if n = 1 is better, the question "too low" is answered yes and the size of the gain is the result. Stop when the bracket is one loop wide. The controller check needs `--period` (it has the constant `PERIOD` only) and the plant's own sample clock set to the loop (23.4 ms), so state arrives in whole loops.
+- **B. In the game, only the two rates that offline ranking leaves open (at most four 10-lap sessions, ABBA order: present, candidate, candidate, present; stop condition `--offtracks 1`, live log as always).** The shadow worker gets `--period` per rate and `shadow.py` the loop count to skip; the answer-age guard (0.15 s) scales with the interval for the slow arm (it must stay above one interval plus the latency). Gate: measures 1 to 4 against the present rate's spread, the loop period unchanged, no more hand-backs than the present rate. Failure to beat the spread is a result ("the rate is not the limit"), recorded like any failed gate.
+- **C. Decision:** the best whole-loop rate becomes the default only if it is not worse on every measure and better on at least one outside the spread; otherwise the default stays and the finding is recorded here.
+
+**Not in this investigation:** the prediction step (`dt` 0.06 s), the 1.5 s horizon and the 6 knots stay fixed, so the rate is the only variable; the human-input limits stay as they are (the keep-human-like-inputs rule applies to the steering and pedal input model, not to how often the controller solves).
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.

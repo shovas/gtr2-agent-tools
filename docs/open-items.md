@@ -9,6 +9,8 @@ Read this before choosing the next task. Moved verbatim from `CLAUDE.md`.
 - Setup script untested on a machine without Steam/vJoy, with a non-git game folder, and its venv step.
 - First-run bootstrap tested with the real game once; `Documents\GTR2` weather.txt drift (`only in snapshot`) is the known harmless drift.
 
+- **Planned (user request 2026-12-06): sample-rate investigation for the `horizon` controller** (real solve interval 47 ms, not 40; offline bisection first, then at most four game sessions). `docs/third-model-plan.md`, "Sample-rate investigation".
+
 ## Imola driving, open since 2026-11-28 (see `knowledge/topics/planner-grip-and-excursions-2026-11-28.md`)
 
 - **Early excursion at the bend near x -825 to -863, z 210 to 241 (waypoint 121 to 131, radius 78 to 87 m):** both followers lose front grip at about 31 s at 45 to 49 m/s; the planner's grip there is 35 to 45 percent above the measured per-tyre peak. The designed follower does not recover from full lock; pursuit does. Open: the trigger, and a pursuit-based test of a bend-entry margin.
