@@ -48,6 +48,39 @@ def _process(pid):
         k32.CloseHandle(h)
 
 
+class _PE(ctypes.Structure):
+    _fields_ = [("size", wt.DWORD), ("usage", wt.DWORD), ("pid", wt.DWORD), ("heap", ctypes.c_size_t), ("module", wt.DWORD), ("threads", wt.DWORD),
+                ("parent", wt.DWORD), ("pri", ctypes.c_long), ("flags", wt.DWORD), ("exe", ctypes.c_wchar * 260)]
+
+
+def with_children(pids):
+    """the pids and all their descendants. A venv's python.exe is a launcher that starts the real interpreter as a child and sits idle itself, so the
+    cpu of a worker started through it is the child's."""
+    k32 = ctypes.windll.kernel32
+    k32.CreateToolhelp32Snapshot.restype = wt.HANDLE
+    snap = k32.CreateToolhelp32Snapshot(0x2, 0)               # TH32CS_SNAPPROCESS
+    if not snap or snap == wt.HANDLE(-1).value:
+        return list(pids)
+    parent = {}
+    try:
+        pe = _PE()
+        pe.size = ctypes.sizeof(_PE)
+        ok = k32.Process32FirstW(snap, ctypes.byref(pe))
+        while ok:
+            parent[pe.pid] = pe.parent
+            ok = k32.Process32NextW(snap, ctypes.byref(pe))
+    finally:
+        k32.CloseHandle(snap)
+    out, todo = [], list(pids)
+    while todo:
+        p = todo.pop()
+        if p in out:
+            continue
+        out.append(p)
+        todo += [c for c, pp in parent.items() if pp == p and c not in out and c != pp]
+    return out
+
+
 def find_pid(image):
     """the pid of the first process with this image name (tasklist), or 0."""
     try:
@@ -77,7 +110,7 @@ class CpuMonitor:
     def _snap(self):
         sysb = _system()
         drv = _process(os.getpid())
-        sol = [_process(p) for p in self.solver_pids()]
+        sol = [_process(p) for p in with_children(self.solver_pids())]
         if not self.game_pid:
             self.game_pid = find_pid(self.game_image)
         game = _process(self.game_pid) if self.game_pid else None

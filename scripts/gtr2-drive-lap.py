@@ -1925,6 +1925,7 @@ def main():
                 last_shift = now; shift(True)
             elif gearcar is not None and now - last_shift > args.gear_cooldown and not in_lane and (chain is track.main or chain is track.pit) and shared["brake"] < 0.05 and abs(tel["accel"][0]) < 8.0 and shared["duty"] >= args.gear_model_duty:      # --gear-model-duty: the model path only at or above this throttle duty (0 = always, as before); below it the rpm rule decides
                 gear, rpm = tel["gear"], tel["rpm"]
+                flare = args.limiter_sanity > 0.0 and 3 <= gear <= len(gearcar["gears"]) and rpm > 1.5 * speed / 0.322 * gearcar["gears"][gear - 1] * 9.5493      # clutch in with the throttle open: the engine flares to the limiter while the wheels turn it slowly. The model would read the flare as revs to shift away from, and every shift keeps the clutch in a little longer (the out lap climbed 4-5-6 and back at 16 m/s, 6 Dec): hold the gear until the revs follow the speed again
                 if gear >= 1:
                     scale = 1.0      # one scale at every throttle position: the 1.04 scale above half throttle flipped the choice as the pedal moved (shift hunting, 28 Nov)
                     # accelerating: the revs are about to rise. No gear change under braking or in a hard corner: a downshift without a rev-matching blip locks the rear wheels (tried: a spin at (-512, -401))
@@ -1936,6 +1937,8 @@ def main():
                     g = gearcar["gears"]
                     if want < gear and rpm * g[want - 1] / g[gear - 1] > 0.95 * gearcar["limit"]:
                         want = gear                                                          # the lower gear would over-rev at the speed we have now
+                    if flare:
+                        want = gear
                     if want > gear:
                         last_shift = now; shift(True)
                     elif want < gear:
