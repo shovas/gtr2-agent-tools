@@ -259,6 +259,30 @@ Model `sv2gowo-sss0`, power provocation at 2600 to 2690 m of lap distance (the a
   Inference: the rear curve past its peak is unknown to the model. Next: fit on the ordinary log together with the first slide session
   and test the slides on a repeat session (the step 2 gate), after which the refined model is judged again.
 
+## Step 2 gate result (2026-12-06): FAILED, the work stops here
+
+**Held-out repeat.** The slide session was repeated (`explore_20261206_015101.*`, `full_20261206_015119.csv`, `signals_20261206_020008.csv`,
+provoker fixed) and the model refitted on the ordinary 10-lap log **plus** the first slide session, then tested on the repeat only
+(`gtr2-vehicle-id.py --train 20261206_0148 20261206_0108 --test 20261206_0200 --slides 20261206_0200`).
+- The slide is **repeatable**: peak sideslip at levels 0.50 and 0.65 was 5.9 and 11.7 deg in the first session, 5.7 and 12.4 deg in the
+  repeat; level 0.8 passed 18 deg in both (-18.6 and -18.0) and ended in a spin. Fact. (The repeat's lap 3 spin left the car stopped at
+  x -496, z -6, one track-limit event, the session ended there; laps 1 and 2 clean, 1:58.0 and 1:58.3.)
+- Ordinary driving on the held-out repeat: position 1.0 s ahead 0.30 m median (holding speed: 2.40), yaw rate 1.00 deg/s (6.94),
+  sideslip 0.15 deg (0.90): the position and the yaw/sideslip gates PASS again.
+- **Slide gate: FAIL, 0 of 2 recorded onsets.** Logged peak sideslip within 1 s of the onset 24.4 deg (median), the model 6.1 deg; the
+  rear never passes its peak (10.5 deg) in time. Fitting on the slide session did not change that (before: model 4.0 deg, 0 of 2).
+  Calm windows where the model slides anyway: 0 of 1496 (so it is not simply too eager).
+- Result under the plan's rule ("a failed gate stops the work there and is recorded"): **steps 3 to 10 do not start.** The model that
+  exists is good for ordinary driving (position, yaw rate, sideslip about 1 s ahead) and does not know the breakaway.
+- Inference, not tested: the single-track model with one tyre curve per axle and the combined-slip terms fitted so far does not
+  reproduce this breakaway; the slides begin at the apex under 0.8 throttle with 0.6 to 0.7 steering and the rear force saturates at
+  1.3 of load (see the table above). Candidate causes to test, in this order: (1) the driven rear tyre's combined slip (traction force
+  taking the lateral share) is too weak in the model; (2) the load transfer from the throttle and steering on the rear axle; (3) tyre
+  temperature or wear changing the peak between the fit logs and the slide laps (the slide laps are laps 1 to 3 of a session, the
+  fit log is a 10-lap session). Each is a change of the model, to be judged on the same held-out repeat.
+- Decision for the user: carry on with a model change (the three candidates above), or stop the `horizon` model at "ordinary driving
+  predicted, slides not" and put the effort elsewhere (the new 10-lap baseline of `sv2gowo-sss0`, its reliability at 1156 m).
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.
