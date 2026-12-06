@@ -3266,5 +3266,6 @@
   "b64562e": [["improve", "Experimental: a shadow mode (driver option --shadow) in which a second process runs the next driving model's controller on the telemetry and logs what it would command; nothing reaches the car. The controller now solves in about 11 ms."]],
   "14cf936": [["improve", "Experimental: the next driving model's controller can now steer and drive the pedals in the game (explore options --control and --pedals), with the current driver as fallback. It failed its screening, so no driver mode uses it."]],
   "8fbfcb8": [["improve", "Experimental: the next driving model's controller, planning with cautious grip values, drove 16 clean flying laps on steering and pedals in three game sessions (10 laps in one). It is about 7 seconds a lap slower than the current driver, so no driver mode uses it."]],
-  "8a8f177": [["improve", "Experimental: the next driving model's controller can be told which grip values to plan under (explore option --grips). A test at more optimistic values gave no speed gain."]]
+  "8a8f177": [["improve", "Experimental: the next driving model's controller can be told which grip values to plan under (explore option --grips). A test at more optimistic values gave no speed gain."]],
+  "fa5e25f": [["improve", "New offline tool that compares the front tyres' measured force with the car model's, per 100 metres of the lap. It found the front grip matches the model except under braking at the 3000 metre chicane."]]
 }
