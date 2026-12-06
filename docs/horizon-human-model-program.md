@@ -124,7 +124,7 @@ trajectory memory, tyre state).
 | R1 | solve interval and latency in the plant | intervals 10 to 94 ms | minutes | ranking, no clearance | planned |
 | R2 | options and 100 Hz defaults | tests plus one short game check | hours of work | loop period holds; tests pass | planned |
 | R3 | 100 Hz against present | ABBA 10-lap sessions | about 2 h | not worse on all, better on one | planned |
-| R4 | bisect each rate | sessions per bracket | hours | lowest rate not worse | first bracket done 2026-12-06 (section 14): controller solve rate 100, 50, 25 Hz; 50 Hz is the lowest with no hand-backs; the loop and axis rates not yet bracketed |
+| R4 | bisect each rate | sessions per bracket | hours | lowest rate not worse | first bracket done 2026-12-06 (section 14): controller solve rate 100, 50, 25 Hz; 50 Hz is the lowest with no hand-backs; loop and axis thread at 50 Hz tried: both stay at 100 Hz |
 | R5 | reflex layer | offline then game | hours | only if R1 or R3 asks for it | planned |
 | E0 to E7 | event memory, practice | see its section | E1 about 3 h | E1: timed after practice beats cold beyond spread | planned |
 | S3 | out lap from live tyre and brake state | log analysis then a rule | hours | out lap slower than lap 2, lap 2 to 3 fastest | planned |
@@ -275,7 +275,16 @@ The user: the driving scripts are Python; C or Rust would probably be more effic
 | 50 | 2:00.9, 2:01.5, 2:00.9 | 0 of 36,718 | 15% | 17% |
 | 25 | 2:01.5, 2:01.3, 2:00.7 | 337 of 36,406 (sideslip over 10 degrees 161, over 4 m from the path 176) | 8% | 16% |
 
-  All nine laps are clean (no off-track, no track-limit event). **Reading, with the limit that it is one session per rate (the lap-to-lap spread of one session is about 1 to 2 s, so the differences in lap time are not significant): 100 Hz buys no pace over 50 Hz; 25 Hz still finishes clean laps with the same times but the driver has to take over 337 times, so the controller is nearer its limit there; 50 Hz is the lowest rate with no hand-backs and costs half the solver of 100 Hz.** Not decided, the user's call: whether the default of `--horizon-hz` stays equal to the loop rate (100) or becomes 50. Not yet bracketed: the loop rate (`--loop-hz`) and the axis thread with the controller driving, and a paired repeat of the 50 and 100 Hz sessions to see the spread.
+  All nine laps are clean (no off-track, no track-limit event). **Reading, with the limit that it is one session per rate (the lap-to-lap spread of one session is about 1 to 2 s, so the differences in lap time are not significant): 100 Hz buys no pace over 50 Hz; 25 Hz still finishes clean laps with the same times but the driver has to take over 337 times, so the controller is nearer its limit there; 50 Hz is the lowest rate with no hand-backs and costs half the solver of 100 Hz.** Not decided, the user's call: whether the default of `--horizon-hz` stays equal to the loop rate (100) or becomes 50. The loop rate, the axis thread and a repeat of 50 Hz follow.
+- **Rate bracket, second part (same day, same session type, solves at 50 Hz):**
+
+| Session | Loop / axis thread | Flying laps | Hand-backs | Driver / solver CPU (core) |
+|---|---|---|---|---|
+| repeat of the 50 Hz row | 100 / 100 | 2:01.1, 2:02.0, 2:00.3 | 0 of 36,736 | 7% / 15% |
+| loop at 50 Hz | 50 / 100 | 2:02.1, 2:01.5, 2:00.9 | 18 of 18,406 (sideslip over 10 degrees) | 5% / 15% |
+| axis thread at 50 Hz | 100 / 50 | 2:03.4, 2:00.6, 2:00.5 | 0 of 36,706 | 7% / 15% |
+
+  All nine laps clean, machine 17 percent busy in all three. **Reading:** the repeat agrees with the first 50 Hz session (0 hand-backs; mean 2:01.1 and 2:01.1). Lap times do not separate any of the settings. Halving the loop rate saves about 2 percent of a core and brings back a few hand-backs, so **the loop stays at 100 Hz**. The axis thread at 50 Hz showed no difference and no measurable saving, so **it stays at 100 Hz**. The only setting worth changing for CPU is the solve rate (100 to 50 Hz); that choice is the user's. Limit: one session each for the loop and axis rows.
 - **Decision (user, 2026-12-06): the compiled path is the default** and any Python that runs at high CPU is compiled (numba first) before it is used for real: the rule is in `docs/script-conventions.md`, "Compile hot code". The shadow worker prints which path it runs at start and takes `--no-numba` (the numpy reference, for A/B runs); `Shadow(..., numba=False)` passes it on.
 - **What decides it:** the profile (P1) and the CPU log. If one solve falls to a few ms in plain numpy, 100 Hz needs one worker and little load, and P2 is only for headroom (250 or 400 Hz). If it stays near 10 ms, P2(a) is the first thing to do when the runtime exists. P2(c) is for when the loop and logging, not the solve, are the load.
 - Register entries: P1 and P2 are in the experiment register of section 6.
