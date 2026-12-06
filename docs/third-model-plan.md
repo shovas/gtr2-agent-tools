@@ -564,6 +564,13 @@ Planning under 0.75 and 0.6 with the weight at 0.25 was the one candidate clean 
 hand-backs): a different corner. A whole lap at plant grips 0.75 and 0.7 (offline) shows the baseline (0.05, 0.85 and 0.7) clean at 0.75 (124.9 s) and spinning at 0.7, the candidate clean at 0.75 (121.4 s) and out at 0.7: neither is robust to 0.7 of the model's grip, and the section
 screen alone missed the corner the game failed at. Whole-lap screens at 0.75 and 0.7 are the minimum before a game session. Reverted: the committed settings (0.05, 0.85 and 0.7, 5 degree cap) stay.
 
+**Whole-lap plant at 0.75 of the model's grip, and the repeat of the 0.25 candidate (session 21):** the plant at grip 0.75 matches the game in lap time (baseline 124.9 to 126.3 s offline over seeds 1 to 4, 125.1 s in game session 17) and in where
+the faster settings fail. Seeds 1 to 4: baseline (0.05, 0.85 and 0.7) clean in 3 of 4 (one spin at 3186 m), candidate (0.25, 0.75 and 0.6) clean in 4 of 4 at 120.6 to 121.6 s. **Game session 21 (the candidate again, 10 laps asked):** 5 clean laps
+(123.57, 121.49, 121.86, 120.63, 122.95 s; mean 122.1 s, 2.3 s under session 17) then an off-track on lap 6 at x -996, z -293 (about 1150 m, 28 m/s, the corner where the designed driver's own 10-lap session also failed three times). With session 20
+(lap 1 at x -488, z 0) the candidate is 0 for 2 over ten laps in the game, against 2 for 2 clean 10-lap sessions for the baseline (10 and 17, 20 clean laps). Reverted again. The offline plant calls the candidate clean 4 of 4 and does not see either game failure place, so
+**the offline screen does not predict the game's failures away from 2100 m**; what is missing from the plant is not known (the corners at about 1000 and 1150 m, hand-backs for sideslip at 40 m/s in lap 6). Conclusion for step 9: no setting tried is both clean over 10 laps and faster than the baseline;
+the best clean pace is the baseline's 124.4 s mean (session 17), 6 to 7 s behind `designed`.
+
 Tried and rejected offline (not in the code): separate grip scales for the two axles, front 0.85 and 0.7 with the rear at 1.0 and 0.9 (the rear
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.
