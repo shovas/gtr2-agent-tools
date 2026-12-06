@@ -22,3 +22,4 @@
 - 2026-12-06: the missed slide traced to the rear tyre curve's far end (fitted on ordinary driving); `--slip-weight` passes the held-out repeat and fails the swapped one (2 onsets per test). `docs/third-model-plan.md`.
 - 2026-12-06: correction: `--slip-weight` does not change the held-out slide result (5 of 8 either way over four slide sessions); slide data in the fit is what helps. Step 2 gate met narrowly.
 - 2026-12-06: step 3 of the `horizon` plan, offline: local rear-force ratios are stable across sessions; the off-track link rests on 3 events; the floor bins of the learned map show no measured force deficit. `docs/third-model-plan.md`.
+- 2026-12-06: step 4 of the `horizon` plan, offline: the car model's speed profile on the driven path is within 14 percent of the best driven speed; gate not met as written, no gain claimed. `docs/third-model-plan.md`.

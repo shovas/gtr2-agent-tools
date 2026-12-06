@@ -13,7 +13,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "gtr2_driving"))
 import horizon  # noqa: E402
-from horizon import fulllog, grip, provoke  # noqa: E402
+from horizon import fulllog, grip, planner, provoke  # noqa: E402
 from horizon import model as hm  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 
@@ -132,12 +132,26 @@ def check_grip():
     assert grip.bin_medians(dist, ratio) == {6: (0.8, int(ok.sum()))}, "bins are 20 m wide"
 
 
+def check_planner():
+    n = 126
+    s = np.arange(n) * 5.0
+    kap = np.full(n, 1.0 / 100.0)                 # a circle of 100 m radius, closed
+    v = planner.profile(P, CAR, s, kap)
+    assert np.allclose(v, v[0], rtol=1e-6) and 25.0 < v[0] < 60.0, "a steady circle is driven at its cornering limit all round"
+    assert abs(planner.lap_time(s, v) - n * 5.0 / v[0]) < 1e-6
+    assert planner.curvature_limit(P, np.array([0.02]))[0] < planner.curvature_limit(P, np.array([0.01]))[0], "tighter is slower"
+    kap2 = np.zeros(n)
+    kap2[60:66] = 1.0 / 20.0                      # one tight bend on a straight: braking before it and driving out of it
+    v2 = planner.profile(P, CAR, s, kap2)
+    assert v2[60:66].max() < 25.0 and v2[40] > v2[55] > v2[62] - 1e-9 and v2[80] > v2[67], "slow in the bend, braking in, accelerating out"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     args = ap.parse_args()
     t0, failed = time.time(), 0
-    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip)
+    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner)
     for check in checks:
         try:
             check()

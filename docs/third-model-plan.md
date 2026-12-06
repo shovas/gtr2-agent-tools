@@ -354,6 +354,32 @@ of 2026-12-06 (the 10-lap log, four slide sessions, one check), flying laps only
   follows from it yet: the planner (step 4) and the attribution rules need a front-axle estimate and more off-track events first.
 - Offline checks: `test_horizon.py` (`check_grip`, a rear axle at 0.8 of the model's force reads 0.8).
 
+## Step 4 result (2026-12-06, offline, `gtr2-plan-check.py`, `gtr2_driving/horizon/planner.py`)
+
+The planner takes a path and the fitted car model (`horizon_model_sss0all.json`) and returns the quasi-steady minimum-time speed profile:
+cornering limit from the two axles' peak forces at the speed's own loads (downforce included), driving and braking from the model's own
+longitudinal law, each reduced by the friction ellipse for the lateral acceleration in use, one forward and one backward pass. It does not
+choose a line: here the path is flying lap 4 of the 10-lap session of 2026-12-06 (4875 m, 5 m points, closed), the speeds delivered are from
+its six clean laps. Offline check: `test_horizon.py` (`check_planner`: a steady circle, tighter is slower, braking into and accelerating
+out of a bend).
+
+- Lap estimate on that path with 100 percent of the model's peak lateral capacity: **117.5 s (1:57.5)**; the lap driven 117.3 s (1:57.3);
+  the real pole 105.8 s (1:45.8). Caution: the path's closing seam (the first and last 250 m) is a modelling artefact, a 30 m gap in the
+  recorded lap that reads as a tight bend, so those two blocks (planned 0.60 and 0.68 of driven) and the estimate carry that error.
+- Elsewhere the plan is 1.01 to 1.14 times the best driven speed per 250 m. Over 1.05 times on **45 percent** of the path, over 1.15 times
+  on 6 percent (the seam blocks count as under). The largest excess is where the learned map has its floor bins: 2500 to 3250 m (1.12, 1.08,
+  1.14: the 2624 m corner and the chicane); the plan agrees with the driver within 2 percent on the first 500 m and at 3250 to 3500 m.
+- In bends (curvature over 0.004 per metre, 29 percent of the path) the driven laps used a median 63 percent of the model's peak lateral
+  capacity: 59 percent where the plan is over 1.05 times the driven, 68 percent in the other bends.
+- **Gate (no planned speed over what clean laps delivered by more than 5 percent, without force evidence): not met as written.** 45 percent
+  of the path is over; the only evidence for room there is the model's own capacity, which has no support from measured force (the rear
+  force ratio is 0.94 where measured and the chicane has no informative rows, step 3). So **no gain is claimed**: the planner shows where
+  the driver runs below the model's peak, not that the car can go faster there; only a game session with the pedals or the line changed can
+  tell, and that is step 7 onward.
+- Consistent with step 3: the floor bins are where the plan is furthest above the driven speed and where the force data show no deficit.
+- Not done: the planner does not choose the line (the existing `racingline.py` does), no front-axle limit, no tyre temperature or wear, the
+  seam fix (use a lap path that closes) and the comparison against the AI's lap.
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.
