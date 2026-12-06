@@ -180,8 +180,39 @@ run). Not built: the steering sweeps and steps of the experiments table.
   (`DRIVING_PROFILE` in `gtr2-lap-check.py`, written for the keyboard; recorded in `lap_results.jsonl` for the 2026-12-05 session). The
   profile as committed holds 0.1. `docs/analog-driving.md` still says 0.1 and 0 for this profile: not true of lap-check runs.
 - Inference: this setting is the main reason the angle falls with speed; the fit cannot separate it from compliance or tyre effects.
-- Open, for the user: whether speed-sensitive steering counts as a driving aid under the Simulation-mode rule. Nothing was changed.
-  Changing it changes the steering gain every tuned model relies on.
+- Answered by the user on 2026-12-06: speed-sensitive steering **is a driving aid and stays off**; the steering movement against speed is
+  the automated driver's own job. Done: see "Speed sensitive steering off" below.
+
+## Speed sensitive steering off (2026-12-06)
+
+**Decision (user, 2026-12-06):** speed sensitive steering is a driving aid and is disabled; steering rate against speed matters in real
+driving but belongs in the automated driving logic.
+
+- **Done.** `DRIVING_PROFILE` in `gtr2-lap-check.py` sets `Speed Sensitive Steering` 0 and `Steer Ratio Speed` 0 (was 0.6 and 25), for
+  every input device. The committed profile still holds 0.1 and 0; it is changed only for a run, as before.
+- **The driver's logic for it already existed:** `follower.G_TABLE` is the wheel angle per unit of command by speed, and the designed
+  follower commands angle over that gain (`--st-learn` can adapt it). It held the values measured with the aid on. A flat table (the
+  standstill value 0.17 at every speed) was tried first: the out lap left the track at 49 m/s, so the car does not keep a constant angle
+  per command at speed even without the aid (it understeers). The new table is the old one times the identified yaw response ratio
+  (driver `--steer-id`, out lap, one session): 1.46 (20 to 29 m/s), 1.63 (30 to 39), 1.48 (40 to 49).
+- **Measured with the aid off (second check, two flying laps, `--steer-id` yaw rate per command per m/s, k x 2.7 m = gain):**
+  10 to 19 m/s 0.080 (0.216), 20 to 29 0.057 (0.153), 30 to 39 0.051 (0.139), 40 to 49 0.032 (0.087), 50 to 59 0.031 (0.084, n = 132),
+  60 to 69 0.025 (0.068, n = 32). The table agrees within 0.01 from 25 to 45 m/s and 65 m/s; it holds 0.070 at 55 m/s (measured 0.084) and
+  0.17 at 15 m/s (measured 0.216): not changed, because the two clean laps ran with it. Fact: those are the numbers; inference: the
+  fall with speed is mostly the car's own response (tyres, understeer), not the aid.
+- **The low speed lock override went too.** `Steer Ratio Speed` 25 had given the car more lock at pit speeds: the garage exit turned
+  about a third slower without it (yaw rate about 25 deg/s against 37 at 5 m/s) and touched the pit wall at 4.6 m/s. The new model
+  `sv2gowo-sss0` (driving_models.json) starts that turn 2 m earlier (`--box-margin 2.7`): the exit is clean (no pit impact).
+- **Check result (model `sv2gowo-sss0`, `gtr2-explore.py --kind none --mode quick`, 2026-12-06):** two clean flying laps, 1:58.7
+  and 1:58.0, no impacts, no track limits, one kerb strike. Not a baseline: two laps; sv2gowo scored 1:57.0 on average over ten with the
+  aid on (its laps 2 and 3 in the step 0 session: 1:56.9 and 1:56.6).
+- **What this invalidates.** Every earlier result of sv2gowo and the other models was with the aid on: the 14 of 14 clean sessions, the
+  tuned limits and the lap times need a new baseline before they are compared with anything new. The step 1 car model was fitted on
+  logs made with the aid on (its fitted full-command angle fall with speed is largely the aid): it must be refitted on logs from
+  2026-12-06 on. The offline simulator `gtr2-follower-sim.py` takes its steering gain from `follower.steer_gain` and moves with the table.
+  Old tables: `follower.G_TABLE_SSS06`.
+- **Not done:** a new 10-lap baseline session; the 55 m/s and 15 m/s table values; the slide provocation session at the new setting
+  (next; it was stopped before driving when the aid was named, so no data of it was taken with the aid on).
 
 ## Step 0 result (2026-12-05, one session of three flying laps)
 

@@ -6,6 +6,7 @@ end; its "HANDOVER (for compaction)" section at the top is from 2026-12-01 and i
 ## State at handoff
 
 - **Later on 2026-12-05** (the user asked to continue the new model plan): `horizon` steps 1 and 0 ran, including one 3-lap session
+- **2026-12-06: speed sensitive steering is off (user: it is a driving aid).** Lap-check runs set it and `Steer Ratio Speed` to 0; `follower.G_TABLE` was rescaled from the measured yaw response, and the model `sv2gowo-sss0` starts the garage exit turn 2 m earlier. Two clean flying laps (1:58.7, 1:58.0), not a baseline; every earlier sv2gowo result is with the aid on. The slide session was stopped before it drove and is still to run at the new setting. Details: `docs/third-model-plan.md`, "Speed sensitive steering off".
   (clean, 1:58.3, 1:56.9, 1:56.6); learned map and game folder put back. Next: `docs/third-model-plan.md`, the exploration session
   that needs the user's agreement. The older bullets below describe the pause before that.
 

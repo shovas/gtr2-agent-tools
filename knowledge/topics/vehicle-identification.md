@@ -23,8 +23,8 @@ logs of Imola with the Maserati; no game run.
 
 ## Steering angle and step 2 preparation (2026-12-05)
 - Fact: car file lock 15 deg (default setting); fitted full-command angle 16.4 deg at 15 m/s falling to 2.8 at 70.
-- Fact: lap-check runs, wheel included, set Speed Sensitive Steering 0.6 and Steer Ratio Speed 25; the profile holds 0.1.
-- Unknown: how much of the fall is that setting; whether the user counts it as an aid (asked in `docs/open-items.md`).
+- Fact: lap-check runs until 2026-12-05, wheel included, set Speed Sensitive Steering 0.6 and Steer Ratio Speed 25; the profile holds 0.1.
+- Decision (user, 2026-12-06): the setting is a driving aid and is off (both 0 from then on). This model was fitted on logs with it on: refit on logs from 2026-12-06 (`docs/third-model-plan.md`, "Speed sensitive steering off").
 - Fact: `gtr2-explore.py` (slide provocation) is built and checked offline; never run.
 
 ## Pitfalls

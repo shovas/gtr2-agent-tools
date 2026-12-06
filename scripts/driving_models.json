@@ -1190,6 +1190,11 @@
       "options": "--follower horizon",
       "note": "2026-12-05: step 0 of docs/third-model-plan.md: drives exactly as sv2gowo and writes the full-rate log (runs/full_<time>.csv)."
     },
+    "sv2gowo-sss0": {
+      "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate",
+      "options": "--box-margin 2.7",
+      "note": "2026-12-06: sv2gowo with speed sensitive steering off (user: it is a driving aid; follower.G_TABLE rewritten) and the garage exit turn started 2 m earlier: without the low speed lock override the car turns about a third slower and touched the pit wall at 4.6 m/s. Not yet a measured baseline: all earlier results of sv2gowo are with the aid on."
+    },
     "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate": {
       "extends": "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2go-mem-gate",
       "options": "--gm-wide-ok",

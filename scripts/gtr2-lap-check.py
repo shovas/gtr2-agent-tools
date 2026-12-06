@@ -46,8 +46,10 @@ CLEAN_LIMIT = 0.005
 NL = bytes([10])
 # Keyboard driving profile (from the 2026-11-10 notes in CLAUDE.md: the settings the first hands-free lap used).
 DRIVING_PROFILE = {
-    "Basic Controls": "1", "Shift Mode": "0", "Auto Reverse": "0", "Opposite Lock": "0", "Speed Sensitive Steering": "0.6",
-    "Steer Ratio Speed": "25", "Difficulty Type": "2",
+    "Basic Controls": "1", "Shift Mode": "0", "Auto Reverse": "0", "Opposite Lock": "0",
+    # user, 2026-12-06: speed sensitive steering is a driving aid and stays off (it was 0.6 and Steer Ratio Speed 25 until then); the steering
+    # angle against speed is the driver's own job (follower.G_TABLE)
+    "Speed Sensitive Steering": "0", "Steer Ratio Speed": "0", "Difficulty Type": "2",
     # Simulation mode with every driving assist off (user, 2026-11-22: absolute requirement; the aids take over the driver's inputs)
     "Steering Help": "0", "Brake Help": "0", "Stability Control": "0", "Traction Control": "0", "Auto Clutch": "0", "Invulnerability": "0",
     "Corner Markers": "0", "Pit Spot Marker": "0",      # no corner-severity or pit-spot graphics: nothing in the driver reads the screen, and the markers must not become a source of information

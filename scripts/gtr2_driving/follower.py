@@ -10,9 +10,16 @@ Standard library only.
 """
 import math
 
-# wheel angle in radians per unit of steering command, measured on the Maserati MC12 with the wheel profile (the game's speed sensitive
-# steering): speed in m/s -> gain. Other cars: pass their own table (it can be learned from yaw rate over steering, see the driver).
-G_TABLE = ((0.0, 0.17), (15.0, 0.139), (25.0, 0.107), (35.0, 0.092), (45.0, 0.059), (55.0, 0.047), (65.0, 0.050), (90.0, 0.045))
+# wheel angle in radians per unit of steering command, speed in m/s -> gain. Other cars: pass their own table (it can be learned from yaw
+# rate over steering, see the driver).
+# Speed sensitive steering is off (user, 2026-12-06: it is a driving aid), so the car answers a unit of command more strongly at speed.
+# This table is the old one times the measured ratio of the identified yaw response (the driver's --steer-id: 1.46 at 20 to 29 m/s, 1.63
+# at 30 to 39, 1.48 at 40 to 49; one out lap), kept at 0.17 at low speed (the standstill value); above 45 m/s the ratio is assumed 1.5
+# (not measured). A flat 0.17 was tried first and the out lap left the track at 49 m/s (the car understeers: the effective angle per
+# command falls with speed without the aid). docs/third-model-plan.md, "Speed sensitive steering off".
+G_TABLE = ((0.0, 0.17), (15.0, 0.17), (25.0, 0.16), (35.0, 0.14), (45.0, 0.088), (55.0, 0.070), (65.0, 0.075), (90.0, 0.068))
+# The same car with speed sensitive steering 0.6 and Steer Ratio Speed 25, the setting of every run until 2026-12-05 (measured):
+G_TABLE_SSS06 = ((0.0, 0.17), (15.0, 0.139), (25.0, 0.107), (35.0, 0.092), (45.0, 0.059), (55.0, 0.047), (65.0, 0.050), (90.0, 0.045))
 
 
 def wrap(a):

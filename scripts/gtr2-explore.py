@@ -25,10 +25,11 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "gtr2_driving"))
 from horizon import provoke  # noqa: E402
 
-BASE = "designed-pvs38rg-gu80-ug85-eh60-gm10375-bg30-p109o38s8r9g1025os90gd04sp18sp21sv2gowo-mem-gate"
+BASE = "sv2gowo-sss0"      # sv2gowo with speed sensitive steering off (2026-12-06), see driving_models.json
 STRETCH = (2600.0, 2690.0)      # Imola, apex and exit of the slow right-hander at about 2624 m (16 m/s)
 LEVELS = {"power": {"quick": (0.6, 0.8, 1.0), "normal": (0.5, 0.65, 0.8, 0.9, 1.0), "full": (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)},
-          "brake": {"quick": (0.0, 0.2, 0.35), "normal": (0.0, 0.1, 0.2, 0.3, 0.4), "full": (0.0, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5)}}
+          "brake": {"quick": (0.0, 0.2, 0.35), "normal": (0.0, 0.1, 0.2, 0.3, 0.4), "full": (0.0, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5)},
+          "none": {"quick": (0.0, 0.0), "normal": (0.0, 0.0, 0.0), "full": (0.0,) * 5}}      # "none": no provocation, only flying laps (a check of the setup with the full-rate log); the values are unused
 LEARNED = HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.json"
 
 
@@ -42,6 +43,8 @@ def load_paired():
 def drive_args(options, stretch, kind, levels, offtracks):
     """the driver's arguments; the later --follower and --stop-after-offtracks replace the base model's."""
     laps = len(levels)
+    if kind == "none":
+        return "--session-laps %d --total %d %s --follower horizon --stop-after-offtracks %d --sig-log" % (laps, 130 * laps + 200, options, offtracks)
     return ("--session-laps %d --total %d %s --follower horizon --stop-after-offtracks %d --provoke %g %g --provoke-kind %s --provoke-levels %s --sig-log"
             % (laps, 130 * laps + 200, options, offtracks, stretch[0], stretch[1], kind, " ".join("%g" % v for v in levels)))
 
@@ -49,19 +52,23 @@ def drive_args(options, stretch, kind, levels, offtracks):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
-    ap.add_argument("--kind", choices=("power", "brake"), default="power")
+    ap.add_argument("--kind", choices=("power", "brake", "none"), default="power", help="none: flying laps only, no provocation")
     ap.add_argument("--stretch", type=float, nargs=2, default=list(STRETCH), metavar=("FROM", "TO"), help="lap distance, metres")
     ap.add_argument("--offtracks", type=int, default=3, help="the session stops after this many off-tracks")
     ap.add_argument("--run", action="store_true", help="start the game session (only with the user's agreement)")
     args = ap.parse_args()
     levels = LEVELS[args.kind][args.mode]
-    provoke.Provoker(args.stretch[0], args.stretch[1], args.kind, levels)      # refuses a bad plan before anything else
+    if args.kind != "none":
+        provoke.Provoker(args.stretch[0], args.stretch[1], args.kind, levels)      # refuses a bad plan before anything else
     if args.offtracks < 1:
         raise SystemExit("--offtracks must be at least 1: every exploration session needs a stop condition")
     paired = load_paired()
     drive = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, levels, args.offtracks)
-    print("exploration (mode %s): %s provocation at %g to %g m, levels %s over %d flying laps; stops after %d off-track(s) or the end"
-          % (args.mode, args.kind, args.stretch[0], args.stretch[1], " ".join("%g" % v for v in levels), len(levels), args.offtracks))
+    if args.kind == "none":
+        print("plain session (mode %s): %d flying laps, no provocation; stops after %d off-track(s) or the end" % (args.mode, len(levels), args.offtracks))
+    else:
+        print("exploration (mode %s): %s provocation at %g to %g m, levels %s over %d flying laps; stops after %d off-track(s) or the end"
+              % (args.mode, args.kind, args.stretch[0], args.stretch[1], " ".join("%g" % v for v in levels), len(levels), args.offtracks))
     if not args.run:
         print("driver arguments: %s" % drive)
         print("nothing started (give --run, after the user's agreement)")
