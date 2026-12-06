@@ -304,6 +304,32 @@ provoker fixed) and the model refitted on the ordinary 10-lap log **plus** the f
   game time; (b) stop the model at "slides roughly predicted" and move on; (c) test the other two candidate causes (load transfer,
   tyre temperature) first. Steps 3 to 10 still wait for the gate.
 
+## Step 2 gate, four slide sessions, leave one session out (2026-12-06)
+
+Two more slide sessions ran (`explore_20261206_020854.*`, `explore_20261206_022146.*`; same pattern: 6.0 and 6.4 deg at level 0.5, 13.6 and
+13.7 deg at 0.65, spin at 0.8; the second also at 0.9 and 1.0). Over the four sessions, each in turn left out of the fit (the fit: the
+10-lap log plus the other three), the rear passes its peak in time on:
+
+| Left-out session | Onsets | With `--slip-weight 8` | Without |
+|---|---|---|---|
+| first (0108) | 2 | 0 | 0 |
+| repeat (0200) | 2 | 2 | 2 |
+| third (0221) | 2 | 1 | 1 |
+| fourth (0236) | 2 | 2 | 2 |
+| **all** | 8 | **5 of 8** | **5 of 8** |
+
+- **Correction of the section above:** the slip weighting changes nothing here (5 of 8 either way, and the model's peak sideslip within 1 s
+  moves by less than 1.5 deg). Its earlier effect, 2 of 2 on the repeat against 0 of 2 without, came from which slide sessions were in the
+  fit, not from the weights. What closes the gap is slide data in the fit; the cause named above (a rear curve fitted on ordinary driving
+  only) stands, the fix does not.
+- **Gate (rear saturates in time on most recorded slides): met, narrowly:** 5 of 8 held-out onsets, no slides in calm windows (0 or 1 of
+  about 2000 windows); position and yaw/sideslip gates pass as before. Caveats: the criterion is weak (the rear passes its peak in time,
+  the model's peak sideslip within 1 s is 4.5 to 8.4 deg against 25 to 27 logged, so the **size** of the slide is not reproduced, and the
+  first session fails 0 of 2 in every variant). Step 2's gate, "each chosen gap closes on a held-out repeat", is taken as passed for the
+  rear axle, with these limits.
+- Model files: `horizon_model_sss0*.json` in `gtr2_driving/learned/` are test outputs (git-ignored); no model is promoted. Step 3
+  (`grip.py` and attribution on the logs, offline) is next.
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.

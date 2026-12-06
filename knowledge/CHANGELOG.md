@@ -20,3 +20,4 @@
 - 2026-12-06: first slide-provocation session (steering aid off): levels 0.5 and 0.65 recoverable, 0.8 and 0.9 spins; provoker fixed (one use of a lap's level, no provocation below 12 m/s). `docs/third-model-plan.md`.
 - 2026-12-06: step 2 gate of the `horizon` plan failed on a held-out repeat slide session (slides repeat to within 1 deg; the model predicts 6 deg against 24); the plan stops there. `docs/third-model-plan.md`.
 - 2026-12-06: the missed slide traced to the rear tyre curve's far end (fitted on ordinary driving); `--slip-weight` passes the held-out repeat and fails the swapped one (2 onsets per test). `docs/third-model-plan.md`.
+- 2026-12-06: correction: `--slip-weight` does not change the held-out slide result (5 of 8 either way over four slide sessions); slide data in the fit is what helps. Step 2 gate met narrowly.
