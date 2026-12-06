@@ -3263,5 +3263,6 @@
   "90152df": [["improve", "Experimental: an offline tool that estimates local rear-axle grip from measured force, per 20 m of lap, for the next driving model. The driver does not use it."]],
   "29c26c5": [["improve", "Experimental: an offline speed profile of the fitted car model along a driven lap, compared with the speeds clean laps delivered, for the next driving model. The driver does not use it."]],
   "d1ecd4b": [["improve", "Experimental: an offline predictive controller for the next driving model, tested against the fitted car model with less grip and more actuator delay. The driver does not use it yet."]],
-  "b64562e": [["improve", "Experimental: a shadow mode (driver option --shadow) in which a second process runs the next driving model's controller on the telemetry and logs what it would command; nothing reaches the car. The controller now solves in about 11 ms."]]
+  "b64562e": [["improve", "Experimental: a shadow mode (driver option --shadow) in which a second process runs the next driving model's controller on the telemetry and logs what it would command; nothing reaches the car. The controller now solves in about 11 ms."]],
+  "14cf936": [["improve", "Experimental: the next driving model's controller can now steer and drive the pedals in the game (explore options --control and --pedals), with the current driver as fallback. It failed its screening, so no driver mode uses it."]]
 }
