@@ -151,3 +151,44 @@ before every batch; the machine must be left alone during sessions.
 3. The event lifetime (proposed: about 72 hours after the last write) and whether an event may also span a change of car setup (proposed: yes, with lowered confidence).
 4. Whether the hand-written `track_params.json` and `analog_tuned.json` zones are to be retired for `designed` (proposed: list them as scripts, decide later).
 5. How aggressive practice may be (the bound on how far past the limit a probe may go, in metres and in time lost).
+
+## 9. Log of the user's prompts of 2026-12-06 and where each is recorded (audit written from the session transcript, not from memory)
+
+The first version of this file was written from recollection; this table was made afterwards by reading every prompt. Gaps found are marked and closed here.
+
+| Time | The user asked | Recorded in | Gap found |
+|---|---|---|---|
+| 2026-12-05 evening | review an outside review of the automated driving, plan a third driving model from it | `docs/third-model-plan.md` (whole), `knowledge/` | none |
+| `/goal` 2026-12-05 | continue with the new driving model plan | steps 0 to 9 results in the plan | the goal was cleared by the user at 15:49 on 2026-12-06 |
+| earlier 2026-12-06 | slide-provoking exploration: "Yes, run it"; speed sensitive steering is an aid and stays off, the steering rate against speed belongs in the driving logic | plan, "Step 1 refit"; U1 | none |
+| 15:53 | confirm that off-tracks are still judged by boundary geometry only, and that watching surface again would not make a lap unclean | U2; memory note on track limits | none |
+| 16:04 | (1) learned grass edges for faster laps are fine, boundaries stay the only determinant of unclean laps; (2) explain the recommendation to close the plan | U2; the explanation was given in chat only | **the step 9 direction (close, earlier hand-back, slide-tail change) was never chosen.** The user's later prompts ask for investigations towards `horizon`, so the plan is not closed; step 9's gate stays recorded as failed and the program below is the direction. To be confirmed by the user. |
+| 16:22 | "Don't we have 3 models: pursuit, designed and this new one? Does 'controller' mean automated driving 'model'?" | answered in chat only | **not documented before.** Added as section 10 (glossary). |
+| 16:25 | 40 ms is 25 samples a second; a human processes at least that fast; optimise the rate with bisection starting with the doubling (80 ms against 40 ms); is the rate too low to catch some driving behaviour? | "Sample-rate investigation"; R-series | the measured interval is 47 ms, not 40, so "doubling" is 94 ms in the game's whole loops (recorded) |
+| 16:26 | a human processes ahead and has expectations; plan how to factor this in | "Foresight investigation"; F-series | none |
+| 16:29 | is the sampling rate the overall refresh rate, or are there sub-sampling rates; was there a 100 Hz model in the past and what did it mean; are we far off how fast a human processes information; "let's really consider that" | "layers of rate" table and R-series | **the user's belief was recorded only as a request.** My claim that a human's whole loop delay (0.15 to 0.25 s) is longer than ours (about 0.1 s) is an inference, not a measurement: the 0.1 to 0.2 s in `docs/analog-driving.md` is the car's yaw response to steering, and our end-to-end latency (command to the game's own input to the car's response) was never measured. R0 measures it; until then the argument for faster rates stands on its own merits (finer control, less lag in the loop), and the experiments decide. |
+| 16:33 | no long-term learned data maps; memory from the out lap; slower out lap while tyres and brakes warm up; session memory is fine; plan a to-do | "Session memory investigation" (audit of what is loaded); memory note | none |
+| 16:38 | practice sessions are valid for learning the track, off-tracks not disqualifying; practice and timed sessions, both in a private in-game session; a short-term learned track memory carried between practice sessions | "Event memory and practice sessions" (E0 to E7); memory note | none |
+| 16:42 (1) | thoroughly review and document; plan one investigation that brings all ideas together, experiment with everything | this file, sections 1 to 8 | the review was not checked against the prompts until this section |
+| 16:42 (2) | **a 100 Hz `horizon` outer loop; configurable refresh rates for every inner loop; start at 100 Hz everywhere a rate limit exists; bisect lower rates afterwards** | R2 to R4 in section 5 | **not acted on at first: the file only planned it and asked whether to start.** Started afterwards (section 11). |
+| mid-turn 16:5x | "Git push next"; "did you actually thoroughly review and document our recent prompts?" | push done (127 commits); this audit | the second was a fair challenge: see the first row of gaps above |
+
+## 10. Glossary (answers the question of 16:22)
+
+- **Driving model, or follower** (`--follower`): how the car is driven. Three exist: `pursuit` (the original aim-point follower, kept as a reference, no runs in the game),
+  `designed` (the working driver, about 117.8 s at Imola with the Maserati) and `horizon` (the third model, planned from an outside review, about 122 s).
+- **Controller:** the part of `horizon` that chooses steering and pedals (the sampling predictive controller, `horizon/controller.py`). In earlier messages "the controller"
+  often meant `horizon` as a whole; here, use "`horizon`" for the driving model and "the controller" for that part.
+- **Planner:** the part of `horizon` that sets the speed profile around the lap (`horizon/planner.py`).
+- **Car model:** a fitted physical model of the car (tyres, loads, delays, `horizon_model_*.json`). Not a driving model; the word "model" is overloaded in this repository.
+- **Driver (`gtr2-drive-lap.py`):** the program that reads the game, runs the chosen driving model, applies the input model and writes the vJoy axes.
+- **Guard (hand-back):** the driver returns control to `designed` when the controller's answer is stale, the car is more than 4.5 m from the path or the sideslip exceeds 10 degrees.
+- **Session, event, practice, timed:** see "Event memory and practice sessions".
+
+## 11. Status of the 100 Hz work (section 5, R-series)
+
+Started 2026-12-06 after the prompt of 16:48. Findings from R0 so far (offline, no game): the solve costs 10.7 ms median (11.4 ms at the 99th percentile) at 96 candidates and
+the extra rollout the worker does for the prediction log costs 4.8 ms, so one packet costs about 15.5 ms and **one worker cannot keep up with a 10 ms interval**. The cost is
+mostly the fixed per-step overhead of 25 numpy steps: 64, 48 and 32 candidates take 8.9, 7.3 and 6.4 ms. Ways to 100 Hz without a new dependency: fold the prediction log into the same batched rollout
+(saves 4.8 ms), more than one worker staggered, a shorter plan (fewer steps) as a bisection variable. A compiled rollout (numba, a new dependency, not installed) would reach
+about 1 ms but needs the user's decision on the dependency. Details and results follow in this section as they come.
