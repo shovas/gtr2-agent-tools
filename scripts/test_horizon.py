@@ -28,6 +28,10 @@ def goal(i):
     return 0.0 if i < 5 else (0.8 if i < 60 else (-1.0 if i < 140 else (0.3 if i < 170 else 0.31)))
 
 
+class Skip(Exception):
+    """a check that cannot run on this machine (reported, not a failure)."""
+
+
 def check_inputs():
     models = {"steer": RackModel(1000 / 450, 1.0, 1.0, 1.5, 14.0), "brake": RackModel(5.0, 1.2, 1.0, 1.5, 18.0, 0.0, 1.0),
               "hand": Follower(3.0, 20.0, -1.0, 1.0)}
@@ -211,6 +215,27 @@ def check_shadow():
     assert r[:3] == (1.0, 2.0, 3.0) and r[3:9] == tuple(float(i) for i in range(6)) and len(r) == 15
 
 
+def check_numba():
+    """the compiled rollout (horizon/rollout_nb.py, P2) gives the numpy rollout's costs; skipped when numba does not import."""
+    from horizon import rollout_nb
+    if not rollout_nb.AVAILABLE:
+        raise Skip("numba not importable (needs numba and the x64 Visual C++ runtime): the controller uses numpy")
+    s, x, z, kap = circle()
+    v = planner.profile(P, CAR, s, kap)
+    path = controller.Path(s, x, z, kap, v, 4.0)
+    car = plant.Plant(P, CAR, path.X[0], path.Y[0], path.psi[0], 0.7 * float(v[0]), grip=0.9)
+    st = car.state()
+    rng = np.random.default_rng(5)
+    cand = np.clip(rng.standard_normal((24, 2, 6)) * 0.3, -1, 1)
+    out = []
+    for use in (False, True):
+        ctl = controller.Controller(P, CAR, path, k=24, seed=3, dt=0.04, use_numba=use)
+        out.append(ctl._score(st, cand[:, 0], cand[:, 1], 0))
+    err = float(np.max(np.abs(out[0] - out[1]) / (np.abs(out[0]) + 1e-9)))
+    assert err < 1e-6, "compiled and numpy costs differ by %.2e" % err
+    return "max relative difference %.1e" % err
+
+
 def check_rates():
     """the rate options (docs/horizon-human-model-program.md): the warm start moves on by the time that really passed between solves, a worker keeps only
     the newest state, several workers keep the plan made from the newest state, the driver's options exist."""
@@ -266,16 +291,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     args = ap.parse_args()
-    t0, failed = time.time(), 0
-    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller, check_shadow, check_rates)
+    t0, failed, skipped = time.time(), 0, []
+    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller, check_shadow, check_rates, check_numba)
     for check in checks:
         try:
             check()
             print("ok    %s" % check.__name__)
+        except Skip as e:
+            skipped.append(check.__name__)
+            print("skip  %s %s" % (check.__name__, e))
         except AssertionError as e:
             failed += 1
             print("FAIL  %s %s" % (check.__name__, e))
-    print("mode %s, %.1f s: %d checks, %d failed; nothing skipped" % (args.mode, time.time() - t0, len(checks), failed))
+    print("mode %s, %.1f s: %d checks, %d failed; %s" % (args.mode, time.time() - t0, len(checks), failed, ("skipped: " + ", ".join(skipped)) if skipped else "nothing skipped"))
     return 1 if failed else 0
 
 
