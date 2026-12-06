@@ -549,6 +549,10 @@ violations, 167 hand-backs (129 for sideslip over 10 degrees, 38 for more than 4
 cap (the rear and front slip angle above which its cost rises steeply) went from 7 to 5 degrees, under the rear's modelled peak of about 5.5; offline whole lap at plant grip 0.9: clean, 119.4 s. **This is the second clean
 10-lap session of the controller on steering and pedals** (the first was session 10, with the older gear table and the 7 degree cap). Pace unchanged: about 6 to 7 s a lap slower than `designed`.
 
+**Under-speed weight 0.25 with the 5 degree cap (session 18):** laps 1 and 2 clean in 120.18 and 120.04 s (about 4.4 s faster than the 124.4 s of session 17), then an off-track on lap 3 at 2100 m (a sideslip hand-back at
+x -587, z -469, 35 m/s, the same slide). Reverted to 0.05. So the faster setting costs the 2100 m corner each time: that corner sets the pace the controller can carry on 0.05 and no weight or cap tried so far
+moves it (0.12 failed elsewhere, 0.25 fails there). The two clean 10-lap sessions (10 and 17) are the base for the next work.
+
 Tried and rejected offline (not in the code): separate grip scales for the two axles, front 0.85 and 0.7 with the rear at 1.0 and 0.9 (the rear
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.
