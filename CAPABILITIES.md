@@ -55,6 +55,7 @@ What the tools can technically do, with scope, limits and prerequisites. The use
 | Slide-provocation exploration session (`gtr2-explore.py`, `--provoke`) | experimental | Checked offline; run once in the game on 2026-12-06 (levels 0.5 to 0.9, two slides recovered by the driver, two spins); `--kind none`: plain laps. Pedal overrides in one stretch, released at 18 deg of sideslip; needs the user's agreement. |
 | Local grip attribution (`gtr2-grip-attrib.py`) | experimental | Offline, rear axle only: rear force against the fitted car model per 20 m. Stable across sessions; the off-track link and the chicane floor bins are not established. Not used by the driver. |
 | Offline speed profile of the fitted car model (`gtr2-plan-check.py`, `horizon/planner.py`) | experimental | Quasi-steady forward-backward profile along a given path; gives 1.01 to 1.14 times the best driven speed per 250 m, no gain claimed. Not used by the driver. |
+| Predictive controller against the fitted car model (`gtr2-controller-check.py`, `horizon/controller.py`) | experimental | Offline only: sampling control, robust over two grip scales; clean whole laps at plant grip 0.90 (4 of 4). 68 ms a solve, over the 20 ms needed for the game. Never drove the game. |
 | Adaptive meta-controller, learned grip map | experimental | Raises or lowers the planned corner speed per lap; results vary between sessions. |
 
 Driving conditions are fixed: Simulation mode, all assists off, corner and pit-spot markers off. The driver never reads on-screen indicators.

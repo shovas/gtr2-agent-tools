@@ -1,0 +1,175 @@
+r"""Predictive controller of the `horizon` model (step 5 of docs/third-model-plan.md): sampled sequences of steering and pedal, rolled out
+through the input model and the fitted car model, scored, the best taken, the first action applied, then solved again from the new state.
+Offline only so far: `plant.py` and `gtr2-controller-check.py` close the loop against the same model with disturbed grip and delay.
+
+The method is the cross-entropy method with a warm start: a mean sequence on a few knots over the horizon, candidates drawn around it,
+the best few set the next mean, two rounds per solve, the mean shifted by one control period for the next solve. Each candidate is
+rolled out under several grip scales at once (`grips`); its cost is a blend of the mean and the worst of them, so a line that only works
+at the model's nominal grip is not chosen where it would leave the corridor with a little less. The planned speed profile
+(`planner.py`) is the speed reference and the terminal guide: the controller may not exceed it, may fall below it at a lower price, and
+leaves it where the corridor or the slip cost says so.
+
+Track frame: X to the right, Y ahead (north), heading psi clockwise from Y, like the model's yaw (positive turning right).
+Actions: steering goal in -1..1 (full lock), pedal goal in -1..1 (positive throttle duty, negative brake). Needs numpy.
+"""
+import numpy as np
+
+from . import model as hm
+from . import planner
+
+
+def wrap(a):
+    return (a + np.pi) % (2.0 * np.pi) - np.pi
+
+
+class Path:
+    """a closed path sampled at equal distance: position, heading, curvature, planned speed, half width of the corridor."""
+    def __init__(self, s, x_game, z_game, kappa, v_plan, half_width=4.0):
+        self.ds = float(s[1] - s[0])
+        self.n = len(s)
+        self.length = self.ds * self.n
+        self.s = np.asarray(s, float)
+        self.X, self.Y = -np.asarray(x_game, float), -np.asarray(z_game, float)      # game x is the car's left, z points backwards
+        hx = np.roll(self.X, -1) - self.X
+        hy = np.roll(self.Y, -1) - self.Y
+        self.psi = np.arctan2(hx, hy)
+        self.kappa = np.asarray(kappa, float)
+        self.v_plan = np.asarray(v_plan, float)
+        self.half_width = float(half_width)
+
+    def nearest(self, X, Y):
+        return int(np.argmin((self.X - X) ** 2 + (self.Y - Y) ** 2))
+
+    def locate(self, X, Y, idx):
+        """follow the car along the path from index `idx` (unwrapped integer, one per car) -> idx, n (right of the path, m), heading error,
+        distance along the path (unwrapped, m)."""
+        cand = idx[:, None] + np.arange(-2, 5)
+        ci = cand % self.n
+        dx = X[:, None] - self.X[ci]
+        dy = Y[:, None] - self.Y[ci]
+        best = np.argmin(dx * dx + dy * dy, axis=1)
+        rows = np.arange(len(idx))
+        idx = cand[rows, best]
+        ps = self.psi[idx % self.n]
+        ddx, ddy = dx[rows, best], dy[rows, best]
+        n = ddx * np.cos(ps) - ddy * np.sin(ps)
+        along = ddx * np.sin(ps) + ddy * np.cos(ps)
+        return idx, n, ps, idx * self.ds + along
+
+    def v_at(self, s):
+        return np.interp(np.asarray(s) % self.length, self.s, self.v_plan, period=self.length)
+
+
+def gear_table(car, vmax=100.0, step=0.5, shift=0.96):
+    """the gear at each speed (index = speed / step): the lowest one that stays under `shift` of the rev limit, like an automatic."""
+    v = np.arange(0.0, vmax + step, step)
+    gear = np.full(v.shape, len(car["gears"]), dtype=int)
+    for g in range(len(car["gears"]), 0, -1):
+        rpm = v / hm.RADIUS * car["gears"][g - 1] * 9.5493
+        gear = np.where(rpm < shift * car["limit"], g, gear)
+    return gear
+
+
+class Controller:
+    def __init__(self, p, car, path, k=96, elite=12, dt=0.02, horizon=1.5, knots=6, period=0.04, grips=(1.0, 0.88), sigma=(0.22, 0.45),
+                 iterations=2, seed=1, extra_delay=0.0, **weights):
+        self.p, self.car, self.path = p, car, path
+        self.k, self.elite, self.dt, self.knots, self.period, self.iterations = k, elite, dt, knots, period, iterations
+        self.steps = int(round(horizon / dt))
+        self.horizon = self.steps * dt
+        self.grips = np.asarray(grips, float)
+        self.sigma = np.asarray(sigma, float)
+        self.rng = np.random.default_rng(seed)
+        self.gears = gear_table(car)
+        # linear interpolation of the knots onto the step grid
+        t = (np.arange(self.steps) + 1) * dt
+        kt = np.linspace(0.0, self.horizon, knots)
+        self.interp = np.stack([np.interp(t, kt, np.eye(knots)[j]) for j in range(knots)], axis=1)      # steps x knots
+        self.w = dict(corridor=60.0, line=0.02, heading=0.6, yaw=0.0, slip=1000.0, over=1.0, under=0.05, rate=0.15, blend=0.5, margin=0.9,
+                      slip_cap=np.radians(7.0), terminal=2.0)
+        self.w.update(weights)
+        self.nd_s = int(round((p["steer_delay"] + extra_delay) / dt))
+        self.nd_p = int(round((p["pedal_delay"] + extra_delay) / dt))
+        self.mean = np.zeros((2, knots))
+        self.mean[1] = 0.4
+        self.idx = None
+        self.solve_ms = []
+
+    # --- one prediction ------------------------------------------------------------------------------------------------------------
+    def _params(self, g):
+        q = dict(self.p)
+        q["front"] = dict(self.p["front"], D=self.p["front"]["D"] * g)
+        q["rear"] = dict(self.p["rear"], D=self.p["rear"]["D"] * g)
+        return q
+
+    def _rollout_cost(self, st, steer_k, pedal_k, g, idx0):
+        """cost of every candidate (rows of steer_k, pedal_k: candidates x knots) under the grip scales `g` (array, one per row)."""
+        n, T, dt, w = len(steer_k), self.steps, self.dt, self.w
+        q = self._params(g)
+        sg = steer_k @ self.interp.T
+        pg = pedal_k @ self.interp.T
+        cmd = hm.rack(sg, hm.RACK["steer"], dt, np.full(n, st["rack"][0]), np.full(n, st["rack"][1]))
+        duty = hm.rack(np.clip(pg, 0.0, 1.0), hm.RACK["duty"], dt, np.full(n, st["rack"][2]), np.full(n, st["rack"][3]))
+        brake = hm.rack(np.clip(-pg, 0.0, 1.0), hm.RACK["brake"], dt, np.full(n, st["rack"][4]), np.full(n, st["rack"][5]))
+        if self.nd_s:
+            cmd = np.concatenate([np.repeat(cmd[:, :1], self.nd_s, 1), cmd], 1)[:, :T]
+        if self.nd_p:
+            duty = np.concatenate([np.repeat(duty[:, :1], self.nd_p, 1), duty], 1)[:, :T]
+            brake = np.concatenate([np.repeat(brake[:, :1], self.nd_p, 1), brake], 1)[:, :T]
+        u, ww, r = np.full(n, st["u"]), np.full(n, st["w"]), np.full(n, st["r"])
+        X, Y, psi = np.full(n, st["X"]), np.full(n, st["Y"]), np.full(n, st["psi"])
+        idx = np.full(n, idx0)
+        cost = np.zeros(n)
+        lim = self.path.half_width - w["margin"]
+        prev_s, prev_p = np.full(n, st["steer_goal"]), np.full(n, st["pedal_goal"])
+        for i in range(T):
+            gear = self.gears[np.minimum((u * 2.0).astype(int), len(self.gears) - 1)]
+            u, ww, r, af, ar = hm.step(q, self.car, u, ww, r, cmd[:, i], duty[:, i], brake[:, i], gear, dt)
+            X = X + dt * (u * np.sin(psi) + ww * np.cos(psi))
+            Y = Y + dt * (u * np.cos(psi) - ww * np.sin(psi))
+            psi = psi + dt * r
+            idx, off, ps, s = self.path.locate(X, Y, idx)
+            vref = self.path.v_at(s)
+            viol = np.maximum(np.abs(off) - lim, 0.0)
+            slip = np.maximum(np.maximum(np.abs(ar), np.abs(af)) - w["slip_cap"], 0.0)
+            c = (w["corridor"] * viol ** 2 + w["line"] * off ** 2 + w["heading"] * wrap(psi - ps) ** 2 + w["yaw"] * (r - u * self.path.kappa[idx % self.path.n]) ** 2 + w["slip"] * slip ** 2
+                 + w["over"] * np.maximum(u - vref, 0.0) ** 2 + w["under"] * np.maximum(vref - u, 0.0) ** 2)
+            if i == T - 1:
+                c = c + w["terminal"] * T * (w["over"] * np.maximum(u - vref, 0.0) ** 2 + w["under"] * np.maximum(vref - u, 0.0) ** 2)
+            cost += c * dt
+        # input activity over the knots
+        act = np.diff(np.concatenate([np.stack([prev_s, prev_p], 1)[:, :, None], np.stack([steer_k, pedal_k], 1)], 2), axis=2)
+        cost += w["rate"] * np.sum(act ** 2, axis=(1, 2))
+        return cost
+
+    def _score(self, st, steer_k, pedal_k, idx0):
+        """candidates x scenarios -> blended cost per candidate."""
+        k, s = len(steer_k), len(self.grips)
+        g = np.repeat(self.grips, k)
+        j = self._rollout_cost(st, np.tile(steer_k, (s, 1)), np.tile(pedal_k, (s, 1)), g, idx0).reshape(s, k)
+        b = self.w["blend"]
+        return (1.0 - b) * j.mean(0) + b * j.max(0)
+
+    # --- one solve -----------------------------------------------------------------------------------------------------------------
+    def solve(self, st):
+        """st: X, Y, psi, u, w, r, rack (steer x, v, duty x, v, brake x, v), steer_goal, pedal_goal -> (steering goal, pedal goal)."""
+        import time
+        t0 = time.perf_counter()
+        if self.idx is None:
+            self.idx = self.path.nearest(st["X"], st["Y"])
+        idx, _, _, _ = self.path.locate(np.array([st["X"]]), np.array([st["Y"]]), np.array([self.idx]))
+        self.idx = int(idx[0])
+        for _ in range(self.iterations):
+            noise = self.rng.standard_normal((self.k, 2, self.knots))
+            cand = self.mean[None] + noise * self.sigma[None, :, None]
+            cand[0] = self.mean
+            cand = np.clip(cand, -1.0, 1.0)
+            cost = self._score(st, cand[:, 0], cand[:, 1], self.idx)
+            best = np.argsort(cost)[:self.elite]
+            self.mean = cand[best].mean(0)
+        a = self.mean[:, 0].copy()              # first knot: steering and pedal goals for the next period
+        shift = self.period / self.horizon * (self.knots - 1)           # knots to move on by the next solve
+        pos = np.minimum(np.arange(self.knots) + shift, self.knots - 1.0)
+        self.mean = np.stack([np.interp(pos, np.arange(self.knots), row) for row in self.mean])
+        self.solve_ms.append(1000.0 * (time.perf_counter() - t0))
+        return float(a[0]), float(a[1])

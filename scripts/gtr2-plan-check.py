@@ -8,7 +8,6 @@ full (the same; reserved).
 Usage:  scripts\.venv\Scripts\python.exe -I scripts\gtr2-plan-check.py [--mode quick|normal|full] [--full-log FILE] [--model FILE] [--use 1.0]
 """
 import argparse
-import csv
 import json
 import sys
 from pathlib import Path
@@ -20,42 +19,10 @@ sys.path.insert(0, str(HERE / "gtr2_driving"))
 import cargears  # noqa: E402
 from horizon import model as hm  # noqa: E402
 from horizon import planner  # noqa: E402
+from horizon.lappath import curvature, read_full, resample  # noqa: E402
 
-STEP = 5.0           # metres between path points
 CLEAN_LAPS = (2, 3, 4, 5, 6, 7)      # the clean flying laps of the 2026-12-06 ten-lap session
 POLE = 105.8
-
-
-def read_full(path):
-    rows = [r for r in csv.reader(l for l in open(path, encoding="utf-8", errors="replace") if not l.startswith("#"))]
-    head = rows[0]
-    def f(x):
-        try:
-            return float(x)
-        except ValueError:
-            return float("nan")
-    a = np.array([[f(x) for x in r] for r in rows[1:]])
-    return {k: a[:, i] for i, k in enumerate(head)}
-
-
-def resample(x, z, step=STEP):
-    """points along the path at equal distance: -> s, x, z"""
-    d = np.hypot(np.diff(x), np.diff(z))
-    s = np.concatenate([[0.0], np.cumsum(d)])
-    grid = np.arange(0.0, s[-1], step)
-    return grid, np.interp(grid, s, x), np.interp(grid, s, z)
-
-
-def curvature(s, x, z, span=15.0):
-    """signed curvature (1/m; positive turning right as the model's yaw) of a closed path: heading change over `span` metres."""
-    n = len(s)
-    k = max(1, int(round(span / (s[1] - s[0]) / 2)))
-    hx = np.roll(x, -k) - np.roll(x, k)
-    hz = np.roll(z, -k) - np.roll(z, k)
-    th = np.unwrap(np.arctan2(-hx, -hz))
-    th = np.concatenate([th, th[:1]])
-    ds = np.diff(s, append=s[-1] + (s[1] - s[0]))
-    return np.diff(th) / ds / 1.0
 
 
 def main():

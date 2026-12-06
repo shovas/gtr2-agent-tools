@@ -103,13 +103,14 @@ def step(p, car, u, w, r, cmd, duty, brake, gear, dt=DT):
     return u, w, r, alpha_f, alpha_r
 
 
-def rack(goal, spec, dt=DT):
-    """inputs.RackModel for many cars at once: goal (cars x time) -> position, starting at rest on the first goal."""
+def rack(goal, spec, dt=DT, x0=None, v0=None):
+    """inputs.RackModel for many cars at once: goal (cars x time) -> position, starting at rest on the first goal
+    (or from the position x0 and speed v0, one per car, when a live state is known)."""
     vmax, inertia, friction, stiction, wn, lo, hi = spec
     wn = wn / np.sqrt(inertia)
     goal = np.clip(goal, lo, hi)
-    x = goal[:, 0].copy()
-    v = np.zeros(len(goal))
+    x = goal[:, 0].copy() if x0 is None else np.array(x0, float)
+    v = np.zeros(len(goal)) if v0 is None else np.array(v0, float)
     out = np.empty_like(goal)
     for i in range(goal.shape[1]):
         drive = wn ** 2 * (goal[:, i] - x) - 2.0 * 0.9 * wn * v

@@ -363,12 +363,15 @@ choose a line: here the path is flying lap 4 of the 10-lap session of 2026-12-06
 its six clean laps. Offline check: `test_horizon.py` (`check_planner`: a steady circle, tighter is slower, braking into and accelerating
 out of a bend).
 
-- Lap estimate on that path with 100 percent of the model's peak lateral capacity: **117.5 s (1:57.5)**; the lap driven 117.3 s (1:57.3);
-  the real pole 105.8 s (1:45.8). Caution: the path's closing seam (the first and last 250 m) is a modelling artefact, a 30 m gap in the
-  recorded lap that reads as a tight bend, so those two blocks (planned 0.60 and 0.68 of driven) and the estimate carry that error.
-- Elsewhere the plan is 1.01 to 1.14 times the best driven speed per 250 m. Over 1.05 times on **45 percent** of the path, over 1.15 times
-  on 6 percent (the seam blocks count as under). The largest excess is where the learned map has its floor bins: 2500 to 3250 m (1.12, 1.08,
-  1.14: the 2624 m corner and the chicane); the plan agrees with the driver within 2 percent on the first 500 m and at 3250 to 3500 m.
+- Lap estimate on that path with 100 percent of the model's peak lateral capacity: **108.5 s (1:48.5)**; the lap driven 117.3 s (1:57.3);
+  the real pole 105.8 s (1:45.8). Correction 2026-12-06 (step 5): the first version of this section gave 117.5 s and 0.60 and 0.68 of
+  driven in the first and last 250 m; that was a fault in the curvature of the closed path (the closing step added no whole turn, so one
+  point read a curvature of 1.26 per metre), fixed in `horizon/lappath.py`. The numbers here are the corrected ones.
+- The plan is 1.01 to 1.14 times the best driven speed per 250 m. Over 1.05 times on **47 percent** of the path, over 1.15 times
+  on 6 percent. The largest excess is where the learned map has its floor bins: 2500 to 3250 m (1.12, 1.08, 1.14: the 2624 m corner and
+  the chicane), and at 250 to 500 m (1.09); the plan agrees with the driver within 2 percent on the first 250 m, 3250 to 3500 m and
+  4000 to 4250 m. The plan is an idealised quasi-steady bound (no lag, no line choice, no front limit): that it sits 2.7 s over the real pole
+  is not evidence either way.
 - In bends (curvature over 0.004 per metre, 29 percent of the path) the driven laps used a median 63 percent of the model's peak lateral
   capacity: 59 percent where the plan is over 1.05 times the driven, 68 percent in the other bends.
 - **Gate (no planned speed over what clean laps delivered by more than 5 percent, without force evidence): not met as written.** 45 percent
@@ -377,8 +380,42 @@ out of a bend).
   the driver runs below the model's peak, not that the car can go faster there; only a game session with the pedals or the line changed can
   tell, and that is step 7 onward.
 - Consistent with step 3: the floor bins are where the plan is furthest above the driven speed and where the force data show no deficit.
-- Not done: the planner does not choose the line (the existing `racingline.py` does), no front-axle limit, no tyre temperature or wear, the
-  seam fix (use a lap path that closes) and the comparison against the AI's lap.
+- Not done: the planner does not choose the line (the existing `racingline.py` does), no front-axle limit, no tyre temperature or wear,
+  and the comparison against the AI's lap.
+
+## Step 5 result (2026-12-06, offline, `gtr2-controller-check.py`, `gtr2_driving/horizon/controller.py`, `plant.py`)
+
+**Built.** `controller.py`: sampled steering and pedal sequences (cross-entropy method: 96 candidates on 6 knots over 1.5 s, two rounds
+a solve, warm start shifted by the 40 ms control period), each rolled out through the rack models and the fitted car model, scored for
+leaving the corridor, heading, rear and front slip beyond 7 deg, speed over and under the planner's profile, and input activity; the
+first action is applied and the solve repeated. Every candidate is rolled out under two grip scales (1.0 and 0.88 of the fitted peak) and
+scored by the mean of the two costs and the worse of them (a line that only works at the nominal grip is not chosen). `plant.py` is the
+stand-in car: the same model at 100 Hz with the grip scaled, extra actuator delay and the rack models. `lappath.py` holds the path code
+shared with `gtr2-plan-check.py` (and the fix of the closing curvature, see step 4). The corridor is a proxy: 4 m either side of the
+driven lap-4 line (the judge's own geometry is not used here); the controller plans with 0.9 m less for the car's width.
+
+**Result.**
+- Whole lap (4800 m of the 4880 m path, rolling start at the start of the path), plant grip 0.90, controller unaware: **clean in 4 of 4**
+  (seeds 1 and 2, with 0 and with 60 ms more actuator delay in the plant, the controller not told): 116.0, 116.0, 117.3 and 116.7 s,
+  furthest 2.4 to 3.2 m from the line (limit 4.0), rear slip up to 6.4, 7.9, 15.8 and 9.1 deg. The mean speed is 0.91 to 0.92 of the planner's
+  profile (which assumes full grip). Sections of 700 m after a 300 m run-in: clean at grip 1.05 and at 0.90 with 60 ms more delay.
+- **Gate (stays in the corridor with grip 10 percent off): met on this path, with these caveats.** The path, the plant's car and
+  the model are the same data, the corridor is a proxy, and the weights were tuned on a failing corner of the same path (below). It says
+  the controller is not fragile to a grip or delay change; it says nothing about the real car.
+- **Faults found and fixed on the way (the point of the step):** (1) the gear logic picked the gear of most thrust, which stuck in
+  first gear at the rev limit at 27.5 m/s; now the lowest gear under 96 percent of the limit (an automatic's shift point). (2) with the
+  slip weight 40 the seed-2 lap spun at 1136 m (rear slip 27 deg after a 0.7 steering command into the left sweeper at 55 m/s) and
+  the lap with 60 ms more delay spun at 2030 m; weight 400 and 4000 both fixed the corner (rear slip up to 10.1 and 8.3 deg), 1000 was
+  taken as the middle of the bracket (40, 400, 4000) and then run on the four laps above; a yaw-rate cost (1 and 5) changed nothing and
+  stays at 0. (3) Without the second grip scale (candidates scored at the nominal grip only) the same corner at grip 0.90 left the
+  corridor by 0.4 m; with it the run was clean (one comparison each, seed 1, no replicate). (4) a section started cold on the straight
+  into the braking zone (no run-in) left the corridor with 60 ms more delay, an artefact of the start; sections now have a 300 m run-in.
+- **Compute: not at the step 6 gate.** Median solve 68 ms, 99th percentile 69 to 73 ms, the slowest single solve 88 to 123 ms
+  (numpy, one thread, 96 candidates times 2 grip scales, 38 steps of 40 ms). Step 6 needs the 99th percentile under 20 ms with the game
+  running. Cost is per numpy call, not per candidate (64 candidates took the same time, 192 candidates at 0.075 s steps took 42 ms).
+- Not done: the controller does not see the real track corridor (judge geometry), kerbs, traffic, a front-axle limit or the
+  recovery hand-over of `guard.py`; the delay is not estimated (a delay told to the controller helped nothing in the one test); the
+  start of the lap is a rolling start at 0.97 of the plan, not the garage.
 
 ## Step 0 result (2026-12-05, one session of three flying laps)
 

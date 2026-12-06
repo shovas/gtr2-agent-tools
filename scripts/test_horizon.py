@@ -1,6 +1,6 @@
 r"""Offline checks of the `horizon` model code: the input models match the driver's recorded behaviour, the vectorised rack matches the
-scalar one, and the car model has the right signs. No game, no logs. Needs numpy (pinned). Quick mode only (under a second); every
-check runs in every mode, nothing is random.
+scalar one, and the car model has the right signs. No game, no logs. Needs numpy (pinned). Quick mode only (a few seconds); every
+check runs in every mode, nothing is random (fixed seeds).
 
 Usage:  scripts\.venv\Scripts\python.exe -I scripts\test_horizon.py [--mode quick|normal|full]
 """
@@ -13,7 +13,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "gtr2_driving"))
 import horizon  # noqa: E402
-from horizon import fulllog, grip, planner, provoke  # noqa: E402
+from horizon import controller, fulllog, grip, planner, plant, provoke  # noqa: E402
 from horizon import model as hm  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 
@@ -146,12 +146,55 @@ def check_planner():
     assert v2[60:66].max() < 25.0 and v2[40] > v2[55] > v2[62] - 1e-9 and v2[80] > v2[67], "slow in the bend, braking in, accelerating out"
 
 
+def circle(radius=150.0, n=188):
+    """a closed circle driven clockwise seen from above (turning right), in the game's x and z (x to the car's left, z backwards)."""
+    a = np.arange(n) * 2.0 * np.pi / n
+    ds = 2.0 * np.pi * radius / n
+    X, Y = radius * (1.0 - np.cos(a)), radius * np.sin(a)          # start at the origin heading +Y, turning towards +X (right)
+    return np.arange(n) * ds, -X, -Y, np.full(n, 1.0 / radius)
+
+
+def check_path():
+    s, x, z, kap = circle()
+    path = controller.Path(s, x, z, kap, np.full(len(s), 30.0))
+    assert abs(path.psi[0]) < 0.05 and np.all(np.diff(np.unwrap(path.psi)) > 0), "heading grows turning right"
+    i, off, ps, along = path.locate(np.array([path.X[10] + 1.0 * np.cos(path.psi[10])]), np.array([path.Y[10] - 1.0 * np.sin(path.psi[10])]), np.array([9]))
+    assert int(i[0]) == 10 and abs(off[0] - 1.0) < 1e-6, "a point 1 m to the right of the path is at +1"
+    assert abs(path.v_at(s[5] + path.length) - 30.0) < 1e-9
+    gears = controller.gear_table(CAR)
+    assert gears[0] == 1 and gears[-1] == 6 and np.all(np.diff(gears) >= 0)
+    x0 = hm.rack(np.full((1, 40), 0.5), hm.RACK["steer"], 0.01, np.array([0.0]), np.array([0.0]))
+    xs = hm.rack(np.full((1, 40), 0.5), hm.RACK["steer"], 0.01, x0[:, 19], np.array([0.0]))
+    assert x0[0, -1] > 0.0 and abs(xs[0, 0] - x0[0, 20]) < 0.2, "the rack starts from a given state"
+
+
+def check_controller():
+    s, x, z, kap = circle()
+    v = planner.profile(P, CAR, s, kap)
+    path = controller.Path(s, x, z, kap, v, 4.0)
+    ctl = controller.Controller(P, CAR, path, k=48, seed=3, period=0.04, dt=0.04)
+    u0 = 0.7 * float(v[0])
+    car = plant.Plant(P, CAR, path.X[0], path.Y[0], path.psi[0], u0, grip=0.9)
+    car.r = u0 * kap[0]                                               # start in the steady turn, not from a straight
+    cmd0 = hm.WHEELBASE * kap[0] / float(np.interp(u0, hm.GAIN_V, P["gain"]))
+    car.rack["steer"], car.hist["steer"] = [cmd0, 0.0], [cmd0] * len(car.hist["steer"])
+    idx, worst = 0, 0.0
+    for _ in range(40):                                               # 1.6 s round a bend with 10 percent less grip than the model
+        steer, pedal = ctl.solve(car.state())
+        car.advance(steer, pedal, 0.04)
+        idx, off, _, _ = path.locate(np.array([car.X]), np.array([car.Y]), np.array([idx]))
+        idx = int(idx[0])
+        worst = max(worst, abs(float(off[0])))
+    assert worst < 2.0 and abs(car.beta) < np.radians(10.0) and car.u > 0.6 * v[0], (worst, car.beta, car.u)
+    assert len(ctl.solve_ms) == 40
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     args = ap.parse_args()
     t0, failed = time.time(), 0
-    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner)
+    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller)
     for check in checks:
         try:
             check()
