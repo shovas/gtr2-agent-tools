@@ -40,7 +40,7 @@ def state(p):
 
 
 class Shadow:
-    def __init__(self, model, path_file, car_key, out_csv, period=0.04, python=None, feed_every=None, grips=None, workers=1, predict_every=1, dt=None, horizon=None):
+    def __init__(self, model, path_file, car_key, out_csv, period=0.04, python=None, feed_every=None, grips=None, workers=1, predict_every=1, dt=None, horizon=None, numba=True):
         """period: the controller's solve period (its warm start moves on by this much per solve until it has measured the real one); feed_every: the
         least time between packets; workers: solver processes fed in turn (each solve takes longer than a 100 Hz period, so several run staggered and the
         driver steers by the freshest answer); predict_every: a worker logs its predicted slip every this many solves (the extra rollout costs 4.8 ms)."""
@@ -51,7 +51,7 @@ class Shadow:
             out = out_csv if k == 0 else out_csv.with_name("%s_w%d%s" % (out_csv.stem, k, out_csv.suffix))
             self.procs.append(subprocess.Popen([python or sys.executable, "-I", str(WORKER), "--model", str(model), "--path", str(path_file), "--car", car_key,
                                                 "--out", str(out), "--period", str(period * max(1, workers)), "--predict-every", str(predict_every)]
-                                               + (["--dt", str(dt)] if dt else []) + (["--horizon", str(horizon)] if horizon else [])
+                                               + ([] if numba else ["--no-numba"]) + (["--dt", str(dt)] if dt else []) + (["--horizon", str(horizon)] if horizon else [])
                                                + (["--grips"] + [str(g) for g in grips] if grips else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0))
         self.proc = self.procs[0]
         self.knot_dt = (horizon or 1.5) / (KNOTS - 1)           # seconds between the plan's knots

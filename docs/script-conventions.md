@@ -33,6 +33,17 @@ Do not script tasks that need judgment (design decisions, ambiguous requirements
 - Add a one-line entry to `scripts/README.md`.
 - Dependencies are allowed when they earn their place (more information or options than the standard library gives): pin the exact version in `scripts/requirements.txt`, install into `scripts/.venv`, and say in the script header what the dependency adds. Prefer the standard library when it is equally good, and keep optional extras optional (import inside a try) so a tool still runs without them.
 
+### Compile hot code (user, 2026-12-06)
+
+A Python script or module that runs at high CPU is compiled before it is used for real, not after the fan complains. "High" means a loop that must keep a rate (the 100 Hz driver and its solvers) or any worker that holds a core for minutes.
+
+- **Order of work:** profile first (`cProfile`, as `scripts/gtr2-solve-profile.py` does), then compile the hot loops with numba (`@njit(cache=True)`), not the whole script. Only if numba cannot reach the cost, consider C or Rust (needs a compiler the user installs; `docs/horizon-human-model-program.md`, P2b/c).
+- **The compiled path is the default.** Keep the plain numpy or Python version as the reference and the fallback behind a switch (`use_numba=False`, `--no-numba`), never as the default.
+- **Prove equivalence.** Freeze costs from the reference code and check the compiled code against them (`gtr2-solve-profile.py --save/--check`, `test_horizon.py` `check_numba`), with a tolerance and a skip when numba is unavailable.
+- **Make a fallback loud.** A tool that can fall back prints which path it took at start (the shadow worker does), so a slow run is not mistaken for a slow design.
+- **Dependencies:** numba and llvmlite are pinned in `scripts/requirements.txt` and need the VC++ 2015-2022 x64 runtime (`DEPENDENCIES.md`); say in the header what numba adds. Beware `scripts/gtr2_ui/coverage.py`, which shadows the `coverage` package numba imports (`horizon/rollout_nb.py`, `_import_numba`).
+- **Measure after:** record solve time, driver CPU and loop period in the program doc (section 12), not only the speed-up of the kernel.
+
 ### Keep context small
 
 - Search and filter instead of reading whole files.
