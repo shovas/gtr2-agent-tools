@@ -106,7 +106,7 @@ class Controller:
         kt = np.linspace(0.0, self.horizon, knots)
         self.interp = np.stack([np.interp(t, kt, np.eye(knots)[j]) for j in range(knots)], axis=1)      # steps x knots
         self.w = dict(corridor=60.0, line=0.3, heading=0.6, yaw=0.0, slip=30000.0, over=1.0, under=0.05, rate=1.0, blend=0.5, margin=0.9,
-                      slip_cap=np.radians(7.0), terminal=2.0)
+                      slip_cap=np.radians(5.0), terminal=2.0)
         self.w.update(weights)
         self.nd_s = int(round((p["steer_delay"] + extra_delay) / dt))
         self.nd_p = int(round((p["pedal_delay"] + extra_delay) / dt))

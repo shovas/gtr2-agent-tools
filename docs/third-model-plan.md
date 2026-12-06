@@ -544,6 +544,11 @@ work, and the source of most hand-backs even in clean sessions). Checked and **n
 visit (trail braking released late with the steering unwound), where the model has no data. Next in this direction: a cost or constraint that keeps the brake and the steering released together (no steering
 unwinding while the rear carries more than a few degrees of slip), or data from the controller's own laps in the fit.
 
+**Slip cap 5 degrees (session 17, 10 flying laps, steering and pedals): all 10 clean** (124.50, 124.60, 124.52, 124.75, 124.38, 123.44, 124.22, 133.95, 124.92, 124.32 s; mean 125.1 s, 124.4 s without lap 8), 0 impacts, 0 track limit
+violations, 167 hand-backs (129 for sideslip over 10 degrees, 38 for more than 4 m from the path), the slowest lap (lap 8, 133.95 s) with the hand-backs at x -554, z -86 (about 600 m, 42 m/s). The controller's slip
+cap (the rear and front slip angle above which its cost rises steeply) went from 7 to 5 degrees, under the rear's modelled peak of about 5.5; offline whole lap at plant grip 0.9: clean, 119.4 s. **This is the second clean
+10-lap session of the controller on steering and pedals** (the first was session 10, with the older gear table and the 7 degree cap). Pace unchanged: about 6 to 7 s a lap slower than `designed`.
+
 Tried and rejected offline (not in the code): separate grip scales for the two axles, front 0.85 and 0.7 with the rear at 1.0 and 0.9 (the rear
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.
