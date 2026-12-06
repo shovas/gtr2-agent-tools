@@ -45,7 +45,7 @@ def run(p, car, path, start_m, length_m, grip, delay, args, lead=0.0):
     i0 = int(max(start_m, 0.0) / path.ds)
     X, Y, psi = path.X[i0], path.Y[i0], path.psi[i0]
     plant = Plant(p, car, X, Y, psi, float(path.v_plan[i0]) * 0.97, grip=grip, extra_delay=delay)
-    ctl = Controller(p, car, path, seed=args.seed, period=PERIOD, k=args.k, grips=tuple(args.model_grips), horizon=args.horizon, dt=args.dt,
+    ctl = Controller(p, car, path, seed=args.seed, period=PERIOD, k=args.k, grips=tuple(args.model_grips), horizon=args.horizon, dt=args.dt, iterations=args.iterations,
                      extra_delay=delay if args.known_delay else 0.0, **dict(args.w))
     idx = i0
     off_max, off_time, spin, t, s_done = 0.0, 0.0, False, 0.0, 0.0
@@ -89,9 +89,10 @@ def main():
     ap.add_argument("--known-delay", action="store_true", help="tell the controller the plant's extra delay (default: it does not know)")
     ap.add_argument("--w", nargs="*", default=[], metavar="NAME=VALUE", help="cost weights of the controller to change (controller.py)")
     ap.add_argument("--lead", type=float, default=300.0, help="metres driven before a section starts, not judged (the whole lap has none)")
+    ap.add_argument("--iterations", type=int, default=1, help="sampling rounds per solve")
     ap.add_argument("--k", type=int, default=96, help="candidates per round")
     ap.add_argument("--horizon", type=float, default=1.5)
-    ap.add_argument("--dt", type=float, default=0.04, help="prediction step, s")
+    ap.add_argument("--dt", type=float, default=0.06, help="prediction step, s")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--trace", type=float, default=0.0, help="print the run every this many seconds (0: off)")
     args = ap.parse_args()

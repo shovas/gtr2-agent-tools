@@ -37,3 +37,8 @@ def curvature(s, x, z, span=15.0):
     th = np.concatenate([th, th[:1] + 2.0 * np.pi * np.round((th[-1] - th[0]) / (2.0 * np.pi))])      # a closed lap turns through whole circles
     ds = np.diff(s, append=s[-1] + (s[1] - s[0]))
     return np.diff(th) / ds / 1.0
+
+
+def save_path(file, s, x, z, kappa, v):
+    """the path of a lap and its planned speeds for the shadow worker (horizon/shadow_worker.py)."""
+    np.savez(file, s=s, x=x, z=z, kappa=kappa, v=v)

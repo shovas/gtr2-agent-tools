@@ -1,0 +1,83 @@
+r"""The worker process of shadow mode (docs/third-model-plan.md, step 6): reads state packets from standard input, solves the predictive
+controller for each, writes one flushed log row per solve, prints a summary at the end of the stream. Started by `horizon/shadow.py`; can
+be run by hand with a recorded stream (`gtr2-shadow-replay.py --pipe`). Needs numpy.
+"""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import cargears  # noqa: E402
+from horizon import shadow  # noqa: E402
+from horizon.controller import Controller, Path as TrackPath  # noqa: E402
+
+HEAD = "wall,t,lap,s,speed,plan,off,driver_steer,driver_pedal,prop_steer,prop_pedal,solve_ms,latency_ms,gear"
+
+
+def load_path(file, half_width=4.0):
+    d = np.load(file)
+    return TrackPath(d["s"], d["x"], d["z"], d["kappa"], d["v"], half_width)
+
+
+def read_exact(f, n):
+    buf = b""
+    while len(buf) < n:
+        chunk = f.read(n - len(buf))
+        if not chunk:
+            return None
+        buf += chunk
+    return buf
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--path", required=True)
+    ap.add_argument("--car", default="gt/maserati_mc12")
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--period", type=float, default=0.04)
+    args = ap.parse_args()
+    p = json.loads(Path(args.model).read_text())
+    path = load_path(args.path)
+    ctl = Controller(p, cargears.load(args.car), path, period=args.period)
+    warm = dict(zip(shadow.FIELDS, [0.0] * 2 + [float(path.X[0]), float(path.Y[0]), float(path.psi[0]), 30.0] + [0.0] * 9))      # one solve to load everything
+    ctl.solve(shadow.state(warm))
+    ctl.solve_ms.clear()
+    ctl.idx = None
+    ctl.mean[:] = 0.0
+    ctl.mean[1] = 0.4
+    out = open(args.out, "w", encoding="utf-8", newline="\n")
+    out.write(HEAD + "\n")
+    last_flush, n = 0.0, 0
+    lat = []
+    stream = sys.stdin.buffer
+    while True:
+        data = read_exact(stream, shadow.PACK.size)
+        if data is None:
+            break
+        pk = shadow.unpack(data)
+        st = shadow.state(pk)
+        steer, pedal = ctl.solve(st)
+        done = time.time()
+        idx, off, _, sp = path.locate(np.array([st["X"]]), np.array([st["Y"]]), np.array([ctl.idx]))
+        lat.append(1000.0 * (done - pk["wall"]))
+        out.write("%.3f,%.3f,%d,%.1f,%.2f,%.2f,%.2f,%.4f,%.4f,%.4f,%.4f,%.2f,%.1f,%d\n" % (
+            pk["wall"], pk["t"], pk["lap"], float(sp[0]) % path.length, st["u"], float(path.v_at(sp[0])), float(off[0]), pk["cmd_steer"], pk["cmd_pedal"],
+            steer, pedal, ctl.solve_ms[-1], lat[-1], pk["gear"]))
+        n += 1
+        if done - last_flush >= 1.0:
+            out.flush()
+            last_flush = done
+    out.close()
+    ms = np.array(ctl.solve_ms) if ctl.solve_ms else np.zeros(1)
+    lat = np.array(lat) if lat else np.zeros(1)
+    print("shadow: %d solves; solve median %.1f ms, 99th %.1f ms, max %.1f ms; packet to answer median %.1f ms, 99th %.1f ms, max %.1f ms; log %s"
+          % (n, np.median(ms), np.percentile(ms, 99), ms.max(), np.median(lat), np.percentile(lat, 99), lat.max(), args.out), flush=True)
+
+
+if __name__ == "__main__":
+    main()

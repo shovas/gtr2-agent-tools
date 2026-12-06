@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE / "gtr2_driving"))
 import cargears  # noqa: E402
 from horizon import model as hm  # noqa: E402
 from horizon import planner  # noqa: E402
-from horizon.lappath import curvature, read_full, resample  # noqa: E402
+from horizon.lappath import curvature, read_full, resample, save_path  # noqa: E402
 
 CLEAN_LAPS = (2, 3, 4, 5, 6, 7)      # the clean flying laps of the 2026-12-06 ten-lap session
 POLE = 105.8
@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--model", default=str(HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_model_sss0all.json"))
     ap.add_argument("--use", type=float, default=1.0, help="share of the model's peak lateral capacity the plan may use")
     ap.add_argument("--path-lap", type=int, default=4, help="the flying lap whose path is used")
+    ap.add_argument("--save-path", default=None, help="write the path, its curvature and planned speeds here (for the shadow worker, step 6)")
     args = ap.parse_args()
     p = json.loads(Path(args.model).read_text())
     car = cargears.load("gt/maserati_mc12")
@@ -42,6 +43,9 @@ def main():
     kap = curvature(s, x, z)
     v = planner.profile(p, car, s, kap, args.use)
     t_plan = planner.lap_time(s, v)
+    if args.save_path:
+        save_path(args.save_path, s, x, z, kap, v)
+        print("path saved to %s" % args.save_path)
     t_lap = float(d["t"][m][-1] - d["t"][m][0])
     print("path: flying lap %d of %s, %.0f m, %d points; model %s" % (args.path_lap, Path(args.full_log).name, s[-1], len(s), Path(args.model).name))
     print("lap estimate %.1f s (1:%04.1f); the same lap driven %.1f s (1:%04.1f); real pole %.1f s (1:%04.1f); use %.2f of the peak lateral capacity"

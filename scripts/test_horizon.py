@@ -13,7 +13,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "gtr2_driving"))
 import horizon  # noqa: E402
-from horizon import controller, fulllog, grip, planner, plant, provoke  # noqa: E402
+from horizon import controller, fulllog, grip, planner, plant, provoke, shadow  # noqa: E402
 from horizon import model as hm  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 
@@ -189,12 +189,25 @@ def check_controller():
     assert len(ctl.solve_ms) == 40
 
 
+def check_shadow():
+    tel = {"pos": (-5.0, 1.0, 20.0), "vel": (-0.5, 0.0, -40.0), "yaw": 90.0, "rot": (0.0, 0.2, 0.0), "lap": 3, "gear": 4}
+    shared = {"steer": 0.1, "duty": 0.7, "brake": 0.0, "pos": (0.08, 0.6, 0.0)}
+    pk = shadow.unpack(shadow.packet(12.5, tel, shared))
+    assert pk["t"] == 12.5 and pk["X"] == 5.0 and pk["Y"] == -20.0 and abs(pk["psi"] - np.pi / 2) < 1e-12, "the game's x is the car's left, z points back"
+    assert pk["u"] == 40.0 and pk["w"] == 0.5 and pk["r"] == 0.2 and pk["lap"] == 3.0, "rightward velocity is minus the local x"
+    st = shadow.state(pk)
+    assert st["rack"] == (0.08, 0.0, 0.6, 0.0, 0.0, 0.0) and st["steer_goal"] == 0.1 and abs(st["pedal_goal"] - 0.7) < 1e-12
+    tel["vel"] = (0.0, 0.0, 0.2)
+    assert shadow.unpack(shadow.packet(0.0, tel, shared))["u"] == 1.0, "no division by a standstill"
+    assert len(shadow.packet(0.0, tel, shared)) == 8 * len(shadow.FIELDS)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     args = ap.parse_args()
     t0, failed = time.time(), 0
-    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller)
+    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller, check_shadow)
     for check in checks:
         try:
             check()

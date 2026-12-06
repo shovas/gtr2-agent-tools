@@ -417,6 +417,31 @@ driven lap-4 line (the judge's own geometry is not used here); the controller pl
   recovery hand-over of `guard.py`; the delay is not estimated (a delay told to the controller helped nothing in the one test); the
   start of the lap is a rolling start at 0.97 of the plan, not the garage.
 
+## Step 6 preparation (2026-12-06, offline; the game session is below once run)
+
+- **Solve time.** The controller's rollout was rewritten for speed (`controller.py`, `_rollout_cost`: the speed-only parts of the model
+  tabulated at 0.25 m/s, the input racks solved once per candidate for all grip scales, the path lookups and costs done for all steps
+  at once after the loop). It agrees with the plain version (`_reference_cost`, the model's own functions): correlation 1.0000 over
+  192 random candidates at five places on the lap, median difference 0.1 percent, largest 2.8 percent, the same best candidate. With a
+  prediction step of 0.06 s and one sampling round a solve (it was 0.04 s and two) the median solve is **11 ms, 99th percentile
+  12 to 14 ms, slowest 17 to 22 ms** over whole laps (one core of this machine, nothing else running). The whole lap against the plant
+  stayed clean in 7 of 7 runs with these settings (plant grip 0.85, 0.90, 1.00 and 1.05, extra delay 0 and 60 ms, seeds 1 to 3), furthest
+  2.8 to 3.3 m from the line, 112.5 to 115.6 s (the model's speed profile 108.5 s).
+- **Estimator mapping, checked against the log.** `yaw` is the heading in degrees, clockwise from north in the frame X = -x, Y = -z
+  (it differs from the heading of the motion by the sideslip: 97.7 against 98.0 deg); `ry` is the yaw rate (correlation 0.95 with the rate of the
+  heading of the motion); the car's forward speed is minus the local `vz`, its rightward speed minus the local `vx`; the rack positions
+  are `pos_steer`, `pos_duty`, `pos_brake`.
+- **Shadow replay (`gtr2-shadow-replay.py`)**: the controller shadows flying lap 5 of the 2026-12-06 log, on the path of lap 4, a solve
+  every 40 ms from the logged state. Steering goal against the driver's command: correlation 0.87, rms difference 0.14 of full lock (the
+  driver's own rms 0.19); pedal goal correlation 0.85, rms difference 0.36. 19 of 2932 solves (0.6 percent) differ by more than 0.4 of
+  full lock, mostly at turn-in and at brake release (the driver and the controller are a few tens of milliseconds apart in when to turn),
+  at 470, 629, 1096, 2454, 2571 and 4521 to 4560 m; none is at a place where the driver was off its line (it is within 0.9 m of the path
+  throughout). Not explained further: the controller's proposals are for a car that follows its plan, the recorded car follows the driver.
+- **Shadow worker** (`horizon/shadow.py`, `shadow_worker.py`, driver option `--shadow`): the driver packs a 120-byte state every 40 ms
+  and writes it to a pipe; a second process solves and writes `shadow_*.csv` (state, driver command, proposal, solve time, packet
+  to answer time) and prints a summary. The driver never waits for the answer. Streaming the recorded rows through the real worker
+  gives answers within 0.07 of full lock of the in-process ones (a different random stream).
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.

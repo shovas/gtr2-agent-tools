@@ -40,11 +40,12 @@ def load_paired():
     return m
 
 
-def drive_args(options, stretch, kind, levels, offtracks):
+def drive_args(options, stretch, kind, levels, offtracks, shadow=False):
     """the driver's arguments; the later --follower and --stop-after-offtracks replace the base model's."""
     laps = len(levels)
     if kind == "none":
-        return "--session-laps %d --total %d %s --follower horizon --stop-after-offtracks %d --sig-log" % (laps, 130 * laps + 200, options, offtracks)
+        return ("--session-laps %d --total %d %s --follower horizon --stop-after-offtracks %d --sig-log%s"
+                % (laps, 130 * laps + 200, options, offtracks, " --shadow" if shadow else ""))
     return ("--session-laps %d --total %d %s --follower horizon --stop-after-offtracks %d --provoke %g %g --provoke-kind %s --provoke-levels %s --sig-log"
             % (laps, 130 * laps + 200, options, offtracks, stretch[0], stretch[1], kind, " ".join("%g" % v for v in levels)))
 
@@ -56,6 +57,7 @@ def main():
     ap.add_argument("--stretch", type=float, nargs=2, default=list(STRETCH), metavar=("FROM", "TO"), help="lap distance, metres")
     ap.add_argument("--offtracks", type=int, default=3, help="the session stops after this many off-tracks")
     ap.add_argument("--laps", type=int, default=0, help="--kind none: the number of flying laps instead of the mode's (a data session of ordinary driving)")
+    ap.add_argument("--shadow", action="store_true", help="--kind none: also run the horizon controller in shadow mode (step 6 of docs/third-model-plan.md): its own process, nothing reaches the car")
     ap.add_argument("--run", action="store_true", help="start the game session (only with the user's agreement)")
     args = ap.parse_args()
     levels = LEVELS[args.kind][args.mode]
@@ -68,7 +70,7 @@ def main():
     if args.offtracks < 1:
         raise SystemExit("--offtracks must be at least 1: every exploration session needs a stop condition")
     paired = load_paired()
-    drive = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, levels, args.offtracks)
+    drive = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, levels, args.offtracks, args.shadow and args.kind == "none")
     if args.kind == "none":
         print("plain session (mode %s): %d flying laps, no provocation; stops after %d off-track(s) or the end" % (args.mode, len(levels), args.offtracks))
     else:

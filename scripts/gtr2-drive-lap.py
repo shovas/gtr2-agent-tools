@@ -38,7 +38,7 @@ import racingline  # noqa: E402
 import follower  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 import horizon  # noqa: E402
-from horizon import fulllog, provoke  # noqa: E402
+from horizon import fulllog, provoke, shadow  # noqa: E402
 import telemetry  # noqa: E402
 import vjoy  # noqa: E402
 import trackmap  # noqa: E402
@@ -381,6 +381,9 @@ def main():
     ap.add_argument("--outlap-scale", type=float, default=0.97, help="live mode: the out lap (before the first lap change) is driven at this share of the planned corner and braking speeds: it is not a valid lap (cold tyres), it only teaches the maps")
     ap.add_argument("--mem-decay", type=float, default=0.0, help="--grip-map memory: at the start of a session every carried grip factor below 1.0 gains this much (up to 1.0), so penalties of earlier sessions fade unless the car slides there again; a lap 1 that crawled on a penalised bin never healed it (0 = off)")
     ap.add_argument("--fresh-memory", action="store_true", help="live mode: ignore the remembered maps at the start but save what this session learned over them (a campaign's first session)")
+    ap.add_argument("--shadow", action="store_true", help="shadow mode (docs/third-model-plan.md step 6): a second process runs the horizon predictive controller on the telemetry and logs what it would command beside what this driver does; nothing reaches the car; use with --follower horizon (full-rate log)")
+    ap.add_argument("--shadow-model", default=str(Path(__file__).resolve().parent / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_model_sss0all.json"), help="--shadow: the fitted car model")
+    ap.add_argument("--shadow-path", default=str(Path(__file__).resolve().parent / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_path.npz"), help="--shadow: the lap path and planned speeds (gtr2-plan-check.py --save-path)")
     ap.add_argument("--provoke", type=float, nargs=2, default=None, metavar=("FROM", "TO"), help="exploration only (docs/third-model-plan.md step 2, gtr2-explore.py): override the pedals in this lap-distance stretch to make the rear slide, one level of --provoke-levels per flying lap; off = absent")
     ap.add_argument("--provoke-kind", choices=("power", "brake"), default="power", help="--provoke: throttle at least the level, or throttle off and brake at least the level")
     ap.add_argument("--provoke-levels", type=float, nargs="+", default=[0.6, 0.8, 1.0], help="--provoke: pedal level on flying lap 1, 2, ...; none after the last")
@@ -965,6 +968,13 @@ def main():
         sig = {"prev": None, "rows": [], "lim": 0}      # --sig-log
         runs_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs"
         flog = fulllog.FullLog(runs_ / ("full_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "layout %s car %s" % (args.aiw, args.car_key)) if args.full_log else None
+        shd = None
+        if args.shadow:
+            try:
+                shd = shadow.Shadow(args.shadow_model, args.shadow_path, args.car_key, runs_ / ("shadow_%s.csv" % time.strftime("%Y%m%d_%H%M%S")))
+                print("shadow mode: horizon controller in its own process, log %s" % "shadow_*.csv", flush=True)
+            except Exception as e:      # never stop a drive for it
+                print("shadow mode not started (%s: %s)" % (type(e).__name__, e), flush=True)
         prov = provoke.Provoker(args.provoke[0], args.provoke[1], args.provoke_kind, args.provoke_levels, abort_deg=args.provoke_abort) if args.provoke else None
         live_f = {"sig": None, "ev": None}      # real-time logs (policy 29 Nov): one flushed line per signal row and per event, so a test can be watched and stopped while it runs
         try:
@@ -1015,6 +1025,8 @@ def main():
             prev_yaw, prev_t = yaw, now
             if flog is not None:
                 flog.row(now - t0, tel, shared)
+            if shd is not None:
+                shd.feed(now - t0, tel, shared)
             if args.sig_log:
                 if sig["prev"] is None or now - sig["prev"][2] >= 0.1:
                     stuck_ = now - last_move > 3.0      # keep logging while the car is stuck (the recovery attempts)
@@ -2054,6 +2066,8 @@ def main():
         if flog is not None:
             flog.close()
             print("full log: %d rows" % flog.rows, flush=True)
+        if shd is not None:
+            shd.close()
         if args.sig_log and sig["rows"]:
             try:
                 sf_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs" / ("signals_%s.csv" % time.strftime("%Y%m%d_%H%M%S"))

@@ -71,8 +71,8 @@ def gear_table(car, vmax=100.0, step=0.5, shift=0.96):
 
 
 class Controller:
-    def __init__(self, p, car, path, k=96, elite=12, dt=0.02, horizon=1.5, knots=6, period=0.04, grips=(1.0, 0.88), sigma=(0.22, 0.45),
-                 iterations=2, seed=1, extra_delay=0.0, **weights):
+    def __init__(self, p, car, path, k=96, elite=12, dt=0.06, horizon=1.5, knots=6, period=0.04, grips=(1.0, 0.88), sigma=(0.22, 0.45),
+                 iterations=1, seed=1, extra_delay=0.0, **weights):
         self.p, self.car, self.path = p, car, path
         self.k, self.elite, self.dt, self.knots, self.period, self.iterations = k, elite, dt, knots, period, iterations
         self.steps = int(round(horizon / dt))
@@ -94,6 +94,7 @@ class Controller:
         self.mean[1] = 0.4
         self.idx = None
         self.solve_ms = []
+        self._tables()
 
     # --- one prediction ------------------------------------------------------------------------------------------------------------
     def _params(self, g):
@@ -102,8 +103,8 @@ class Controller:
         q["rear"] = dict(self.p["rear"], D=self.p["rear"]["D"] * g)
         return q
 
-    def _rollout_cost(self, st, steer_k, pedal_k, g, idx0):
-        """cost of every candidate (rows of steer_k, pedal_k: candidates x knots) under the grip scales `g` (array, one per row)."""
+    def _reference_cost(self, st, steer_k, pedal_k, g, idx0):
+        """the plain version of `_rollout_cost` (the model's own functions, step by step): slow, kept to check the fast one against."""
         n, T, dt, w = len(steer_k), self.steps, self.dt, self.w
         q = self._params(g)
         sg = steer_k @ self.interp.T
@@ -141,6 +142,130 @@ class Controller:
         act = np.diff(np.concatenate([np.stack([prev_s, prev_p], 1)[:, :, None], np.stack([steer_k, pedal_k], 1)], 2), axis=2)
         cost += w["rate"] * np.sum(act ** 2, axis=(1, 2))
         return cost
+
+    # --- the fast prediction: the same model with the speed-only parts tabulated and the path lookup done once for the whole rollout ----
+    def _tables(self, step=0.25, vmax=100.0):
+        p, car = self.p, self.car
+        v = np.arange(0.0, vmax + step, step)
+        gear = gear_table(car, vmax, step)
+        push, ratio = hm.thrust(car, v, gear)
+        c = p["long"]
+        u2 = v * v / 1000.0
+        self.tab_step = step
+        self.tab = np.stack([c[0] + c[1] * u2 + c[3] * ratio,            # forward acceleration at zero pedals
+                             c[2] * push - c[3] * ratio,                 # per unit of throttle duty
+                             c[4] + c[5] * u2,                           # per unit of brake
+                             c[2] * push,                                # engine demand per unit of duty
+                             p["load_f"][0] + p["load_f"][1] * v * v,    # front load before the pitch term
+                             p["load_r"][0] + p["load_r"][1] * v * v,
+                             np.interp(v, hm.GAIN_V, p["gain"])])        # road-wheel angle per unit of steering
+        self.c6 = c[6] / 100.0
+
+    def _racks(self, steer_g, duty_g, brake_g, st):
+        """the three input racks for every candidate in one loop: goals (candidates x steps) -> positions."""
+        k, steps = steer_g.shape
+        specs = [hm.RACK["steer"], hm.RACK["duty"], hm.RACK["brake"]]
+        col = lambda j: np.repeat(np.array([sp[j] for sp in specs]), k)
+        vmax, inertia, friction, stiction, wn, lo, hi = (col(j) for j in range(7))
+        wn = wn / np.sqrt(inertia)
+        goal = np.clip(np.concatenate([steer_g, duty_g, brake_g]), lo[:, None], hi[:, None])
+        x = np.repeat(np.array([st["rack"][0], st["rack"][2], st["rack"][4]]), k)
+        v = np.repeat(np.array([st["rack"][1], st["rack"][3], st["rack"][5]]), k)
+        out = np.empty_like(goal)
+        w2, w9 = wn * wn, 2.0 * 0.9 * wn
+        for i in range(steps):
+            drive = w2 * (goal[:, i] - x) - w9 * v
+            stuck = (np.abs(v) < 1e-4) & (np.abs(drive) <= stiction)
+            vn = v + drive * self.dt
+            vn = np.sign(vn) * np.maximum(np.abs(vn) - friction * self.dt, 0.0)
+            vn = np.clip(vn, -vmax, vmax)
+            v = np.where(stuck, 0.0, vn)
+            x = np.clip(x + v * self.dt, lo, hi)
+            v = np.where((x <= lo) | (x >= hi), 0.0, v)
+            out[:, i] = x
+        return out[:k], out[k:2 * k], out[2 * k:]
+
+    def _rollout_cost(self, st, steer_k, pedal_k, g, idx0):
+        """cost of every candidate (rows of steer_k, pedal_k: candidates x knots) under the grip scales `g` (array, one per row)."""
+        n, T, dt, w, p = len(steer_k), self.steps, self.dt, self.w, self.p
+        # the inputs do not depend on the grip: solve the racks once per candidate, then repeat for each scale
+        ns = len(self.grips)
+        k = n // ns
+        sg = steer_k[:k] @ self.interp.T
+        pg = pedal_k[:k] @ self.interp.T
+        cmd, duty, brake = self._racks(sg, np.clip(pg, 0.0, 1.0), np.clip(-pg, 0.0, 1.0), st)
+        if self.nd_s:
+            cmd = np.concatenate([np.repeat(cmd[:, :1], self.nd_s, 1), cmd], 1)[:, :T]
+        if self.nd_p:
+            duty = np.concatenate([np.repeat(duty[:, :1], self.nd_p, 1), duty], 1)[:, :T]
+            brake = np.concatenate([np.repeat(brake[:, :1], self.nd_p, 1), brake], 1)[:, :T]
+        cmd, duty, brake = (np.tile(a, (ns, 1)).T.copy() for a in (cmd, duty, brake))          # steps x rows
+        gf, gr = p["front"], p["rear"]
+        kf1, kf2 = gf["D"] * g * (1.0 + gf["ks"]), gf["D"] * g * gf["ks"] / hm.FZ_REF_F
+        kr1, kr2 = gr["D"] * g * (1.0 + gr["ks"]), gr["D"] * g * gr["ks"] / hm.FZ_REF_R
+        bf, cf, ef = gf["B"], gf["C"], gf["E"]
+        br, cr, er = gr["B"], gr["C"], gr["E"]
+        zf2, zr2 = p["load_f"][2], p["load_r"][2]
+        kbf, kbr, kdr = p["kb_f"], p["kb_r"], p["kd_r"]
+        cap, c6 = p["drive_cap"], self.c6
+        inv_iz = 1.0 / (hm.IZ * p["iz_scale"])
+        tab, ts, top = self.tab, 1.0 / self.tab_step, self.tab.shape[1] - 1
+        u, ww, r = np.full(n, st["u"]), np.full(n, st["w"]), np.full(n, st["r"])
+        X, Y, psi = np.full(n, st["X"]), np.full(n, st["Y"]), np.full(n, st["psi"])
+        rec = np.empty((T, 8, n))
+        for i in range(T):
+            sin_psi, cos_psi = np.sin(psi), np.cos(psi)
+            t = tab[:, np.minimum((u * ts).astype(int), top)]
+            a = np.minimum(np.maximum(t[0] + duty[i] * t[1] + brake[i] * t[2] + c6 * (r * u) ** 2, -22.0), cap)
+            us = np.maximum(u, hm.U_MIN)
+            alpha_f = cmd[i] * t[6] - np.arctan((ww + hm.LF * r) / us)
+            alpha_r = -np.arctan((ww - hm.LR * r) / us)
+            fz_f = np.maximum(t[4] + zf2 * a, 800.0)
+            fz_r = np.maximum(t[5] + zr2 * a, 800.0)
+            ap = np.minimum(a, 0.0)
+            xf = bf * alpha_f
+            xr = br * alpha_r
+            sf = np.sin(cf * np.arctan(xf - ef * (xf - np.arctan(xf))))
+            sr = np.sin(cr * np.arctan(xr - er * (xr - np.arctan(xr))))
+            dem = duty[i] * t[3]
+            fy_f = fz_f * (kf1 - kf2 * fz_f) * sf * np.sqrt(np.maximum(1.0 - (kbf * ap) ** 2, 0.15))
+            fy_r = (fz_r * (kr1 - kr2 * fz_r) * sr * np.sqrt(np.maximum(1.0 - (kbr * ap) ** 2, 0.15))
+                    * np.sqrt(np.maximum(1.0 - (kdr * dem) ** 2, 0.15)))
+            du = a + r * ww
+            dw = (fy_f + fy_r) / hm.MASS - r * u
+            dr = (hm.LF * fy_f - hm.LR * fy_r) * inv_iz
+            u = np.maximum(u + dt * du, 1.0)
+            ww = np.minimum(np.maximum(ww + dt * dw, -60.0), 60.0)
+            r = np.minimum(np.maximum(r + dt * dr, -6.0), 6.0)
+            X = X + dt * (u * sin_psi + ww * cos_psi)
+            Y = Y + dt * (u * cos_psi - ww * sin_psi)
+            psi = psi + dt * r
+            rec[i] = (X, Y, psi, u, r, alpha_f, alpha_r, ww)
+        # the path lookups and the costs for every step at once; the car is looked for around where its arc length says it is
+        X, Y, psi, u, r, af, ar, _ = (rec[:, j].T for j in range(8))             # rows x steps
+        path = self.path
+        arc = idx0 * path.ds + np.cumsum(u * dt, axis=1)
+        near = np.rint(arc / path.ds).astype(int)[..., None] + np.arange(-4, 5)
+        ci = near % path.n
+        dx, dy = X[..., None] - path.X[ci], Y[..., None] - path.Y[ci]
+        best = np.argmin(dx * dx + dy * dy, axis=2)[..., None]
+        ix = np.take_along_axis(ci, best, 2)[..., 0]
+        ddx, ddy = np.take_along_axis(dx, best, 2)[..., 0], np.take_along_axis(dy, best, 2)[..., 0]
+        ps = path.psi[ix]
+        off = ddx * np.cos(ps) - ddy * np.sin(ps)
+        s_path = np.take_along_axis(near, best, 2)[..., 0] * path.ds + ddx * np.sin(ps) + ddy * np.cos(ps)
+        vref = path.v_at(s_path)
+        lim = path.half_width - w["margin"]
+        viol = np.maximum(np.abs(off) - lim, 0.0)
+        slip = np.maximum(np.maximum(np.abs(ar), np.abs(af)) - w["slip_cap"], 0.0)
+        speed = w["over"] * np.maximum(u - vref, 0.0) ** 2 + w["under"] * np.maximum(vref - u, 0.0) ** 2
+        c = (w["corridor"] * viol ** 2 + w["line"] * off ** 2 + w["heading"] * wrap(psi - ps) ** 2
+             + w["yaw"] * (r - u * path.kappa[ix]) ** 2 + w["slip"] * slip ** 2 + speed)
+        c[:, -1] += w["terminal"] * T * speed[:, -1]
+        cost = c.sum(1) * dt
+        prev = np.stack([np.full(n, st["steer_goal"]), np.full(n, st["pedal_goal"])], 1)[:, :, None]
+        act = np.diff(np.concatenate([prev, np.stack([steer_k, pedal_k], 1)], 2), axis=2)
+        return cost + w["rate"] * np.sum(act ** 2, axis=(1, 2))
 
     def _score(self, st, steer_k, pedal_k, idx0):
         """candidates x scenarios -> blended cost per candidate."""
