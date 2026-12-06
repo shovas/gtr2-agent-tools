@@ -94,6 +94,33 @@ def find_pid(image):
     return 0
 
 
+class SectionTimer:
+    """where the driver's loop spends its time: `mark(name)` ends a section that began at the previous mark (perf_counter, a read costs about 0.1 us);
+    `summary()` is a table of ms per loop, the sections in the order first seen. The mark named `sleep` is the pacing sleep, the idle part."""
+
+    def __init__(self):
+        self.t = time.perf_counter()
+        self.acc = {}
+
+    def mark(self, name):
+        t = time.perf_counter()
+        self.acc.setdefault(name, []).append(t - self.t)
+        self.t = time.perf_counter()
+
+    def summary(self):
+        rows = []
+        for name, v in self.acc.items():
+            v = sorted(v)
+            rows.append((name, sum(v) / len(v) * 1e3, v[min(len(v) - 1, int(0.99 * len(v)))] * 1e3, v[-1] * 1e3, sum(v)))
+        work = sum(r[4] for r in rows if r[0] != "sleep")
+        n = max((len(v) for v in self.acc.values()), default=1)
+        out = ["loop sections over %d loops (ms per loop: mean / 99th percentile / worst; share of the work excluding the sleep)" % n]
+        for name, mean, p99, worst, tot in rows:
+            out.append("  %-15s %7.3f %7.3f %8.2f %5.1f%%" % (name, mean, p99, worst, 100.0 * tot / work if name != "sleep" and work > 0 else 0.0))
+        out.append("  work per loop (without the sleep): %.3f ms" % (1e3 * work / n))
+        return "\n".join(out)
+
+
 class CpuMonitor:
     def __init__(self, out_path=None, solver_pids=lambda: [], game_image="GTR2.exe"):
         self.solver_pids, self.game_image = solver_pids, game_image

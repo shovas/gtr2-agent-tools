@@ -137,5 +137,40 @@ else:
     check("MC12 wheel mesh: wheelbase about 2.80 m, centred between the axles", abs(lf["fwd"] - lr["fwd"] - 2.80) < 0.05, "%.3f ahead %.3f behind" % (lf["fwd"], -lr["fwd"]))
     check("MC12 wheel mesh: front tyre about 0.31 m wide, rear about 0.38 m", 0.25 < lf["width"] < 0.36 and 0.33 < lr["width"] < 0.43, "%.3f / %.3f" % (lf["width"], lr["width"]))
 
+# 6. the compiled test (limits_nb.py) gives the Python reference's flags and margins on a corner track, inside, on and beyond the lines, at many headings
+import limits_nb      # noqa: E402  (the module limits.py imports; found through scripts/gtr2_driving on sys.path)
+if not limits_nb.AVAILABLE:
+    print("skip compiled track limits (numba does not import)")
+else:
+    import random
+    import time
+    rng = random.Random(7)
+    track = circle_track(40.0, 7.0, n=120)
+    bn, bp = limits.Boundaries(track, use_numba=True), limits.Boundaries(track, use_numba=False)
+    wh = limits.default_wheels()
+    worst, bad, nflag = 0.0, 0, 0
+    pts = []
+    for _ in range(3000):
+        k = rng.randrange(120)
+        a = 2 * math.pi * k / 120 + rng.uniform(-0.04, 0.04)
+        rad = rng.uniform(40.0 - 9.5, 40.0 + 9.5)
+        h = rng.uniform(0.0, 2 * math.pi)
+        pts.append((k, rad * math.cos(a), rad * math.sin(a), math.cos(h), math.sin(h)))
+    for k, x, z, fx, fz in pts:
+        fa, ma = bn.nb is not None and limits.wheels_beyond(bn, k, x, z, fx, fz, wh), None
+        fb = limits.wheels_beyond(bp, k, x, z, fx, fz, wh)
+        worst = max(worst, abs(fa[1] - fb[1]))
+        bad += fa[0] != fb[0]
+        nflag += any(f is not None for f in fb[0])
+    check("compiled track limits equal the Python reference (3000 poses, flags and margin)", bad == 0 and worst < 1e-9, "%d flag differences, margin differs by at most %.1e, %d poses with a tyre beyond a line" % (bad, worst, nflag))
+    t0 = time.perf_counter()
+    for k, x, z, fx, fz in pts:
+        limits.wheels_beyond(bn, k, x, z, fx, fz, wh)
+    t1 = time.perf_counter()
+    for k, x, z, fx, fz in pts:
+        limits.wheels_beyond(bp, k, x, z, fx, fz, wh)
+    t2 = time.perf_counter()
+    print("     per call: compiled %.1f us, Python %.0f us (%.0f times faster)" % (1e6 * (t1 - t0) / len(pts), 1e6 * (t2 - t1) / len(pts), (t2 - t1) / max(t1 - t0, 1e-9)))
+
 print("%d failing" % len(fails))
 sys.exit(1 if fails else 0)

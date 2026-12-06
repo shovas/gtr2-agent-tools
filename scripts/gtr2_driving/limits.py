@@ -12,16 +12,26 @@ Two parts, both offline-testable (scripts/test_limits.py):
   the cross lines fan out on the outside and bunch up on the inside, and waypoints are 5 to 6 m apart.
 
 Conventions: heading (hx, hz), the car's physical left is (-hz, hx), waypoint `left`/`right` are the widths on each side.
-Standard library only (the car geometry reads game files through mas.py and gmt.py).
+Standard library only for the reference code (the car geometry reads game files through mas.py and gmt.py). The distance loop of `wheels_beyond` is
+also compiled with numba in `limits_nb.py` (416 point-to-segment distances per call: 1.8 ms in Python, the largest part of the driver's 100 Hz loop) and
+used by default when numba imports; `Boundaries(..., use_numba=False)` keeps the Python path, which is the reference.
 """
 import math
 import re
 from pathlib import Path
 
+import sys
+
 try:
     from . import cargears, gmt, mas
 except ImportError:      # run as a script from scripts/gtr2_driving
     import cargears, gmt, mas
+# the compiled test is always imported as the top-level module `limits_nb`, however this module was imported: numba's cache stores the module name of the
+# compiled functions, and a second name (`gtr2_driving.limits_nb`) makes loading the cache fail
+_HERE = str(Path(__file__).resolve().parent)
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import limits_nb  # noqa: E402
 
 CORNERS = ("LF", "RF", "LR", "RR")      # the telemetry's wheel order: front left, front right, rear left, rear right
 
@@ -56,12 +66,22 @@ def default_wheels(wheelbase_half=1.35, track_half=0.825, width=0.30):
 class Boundaries:
     """The two boundary polylines of a closed lap (chain = track.main, taken before the waypoints are moved)."""
 
-    def __init__(self, chain, trim=0.0):
+    def __init__(self, chain, trim=0.0, use_numba=True):
         n = len(chain)
         self.n = n
+        self.nb = None      # (left, right) polylines as arrays when the compiled test is in use, else None (the Python path below)
+        self._wcache = (None, None)
         # boundary points: centre +- width along the perpendicular (left = (-hz, hx)); `trim` pulls both lines inwards
         self.L = [(w.x - w.hz * (w.left - trim), w.z + w.hx * (w.left - trim)) for w in chain]
         self.R = [(w.x + w.hz * (w.right - trim), w.z - w.hx * (w.right - trim)) for w in chain]
+        if use_numba and limits_nb.AVAILABLE and n > 0:
+            self.nb = (limits_nb.np.array(self.L, dtype=float), limits_nb.np.array(self.R, dtype=float))
+            self._warm()
+
+    def _warm(self):
+        """one call now, so loading the compiled code (from its cache, or compiling it the first time) happens before the driving loop starts."""
+        wh = default_wheels()
+        wheels_beyond(self, 0, self.L[0][0], self.L[0][1], 0.0, 1.0, wh)
 
     @staticmethod
     def _signed(poly, i0, i1, x, z, n):
@@ -100,6 +120,14 @@ def wheels_beyond(bounds, k, x, z, fx, fz, wheels, patch=0.2):
 
     -> (flags, margin): flags[i] is "l", "r" or None; margin is the smallest signed distance of any footprint corner to a line
     (negative: beyond), over all tyres, for diagnostics."""
+    if bounds.nb is not None:      # the compiled path (limits_nb.py): the same arithmetic
+        if bounds._wcache[0] is not wheels:
+            np = limits_nb.np
+            bounds._wcache = (wheels, (np.array([w["fwd"] for w in wheels], dtype=float), np.array([w["left"] for w in wheels], dtype=float),
+                                       np.array([w["width"] for w in wheels], dtype=float), np.zeros(len(wheels), dtype=np.int64)))
+        w_fwd, w_left, w_width, out = bounds._wcache[1]
+        margin = limits_nb.wheels_beyond(bounds.nb[0], bounds.nb[1], bounds.n, k, x, z, fx, fz, w_fwd, w_left, w_width, patch, 6, out)
+        return [None if f == 0 else ("l" if f == 1 else "r") for f in out], margin
     lx, lz = -fz, fx
     flags, margin = [], 99.0
     for wh in wheels:

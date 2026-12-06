@@ -389,6 +389,7 @@ def main():
     ap.add_argument("--horizon-off", type=float, default=4.5, help="--horizon-steer: hand the steering back when the car is this many metres from the controller's path")
     ap.add_argument("--horizon-beta", type=float, default=10.0, help="--horizon-steer: hand the steering back at this sideslip, degrees")
     ap.add_argument("--loop-hz", type=float, default=None, help="the main loop's rate, Hz, paced by a deadline (docs/horizon-human-model-program.md, R-series). Default: 100 with the horizon driving model (--horizon-steer or --follower horizon), the old 20 ms sleep (about 43 Hz) otherwise; 0 = the old sleep")
+    ap.add_argument("--loop-profile", action="store_true", help="time each section of the main loop and print a table at the end (ms per loop: mean, 99th percentile, worst); costs about 20 clock reads per loop")
     ap.add_argument("--axis-hz", type=float, default=None, help="the rate of the thread that writes the vJoy axes through the input model, Hz. Default: 100 with the horizon driving model, the old 10 ms sleep otherwise")
     ap.add_argument("--horizon-hz", type=float, default=None, help="--shadow, --horizon-steer: how often the state is sent to the controller, Hz (the least time between packets; a worker that is busy drops older states). Default: the loop rate with the horizon driving model, 25 otherwise")
     ap.add_argument("--horizon-workers", type=int, default=1, help="--shadow, --horizon-steer: controller processes fed in turn; one solve takes about 11 ms, so a 100 Hz answer rate needs two or more")
@@ -1035,11 +1036,14 @@ def main():
         lp = {"next": time.perf_counter()}
         cpu = cpumon.CpuMonitor(runs_ / ("cpu_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), solver_pids=lambda: [pr_.pid for pr_ in shd.procs] if shd is not None else [])
         cpu_loop, cpu_prev = [], [None]
+        lps = cpumon.SectionTimer() if args.loop_profile else None
         print("loop rate: %s, axis thread: %s, controller packets: %s" % ("%.0f Hz" % loop_hz if loop_hz > 0 else "old sleep (about 43 Hz)", "%.0f Hz" % axis_hz if axis_hz > 0 else "old sleep", "%.0f Hz, %d worker(s)" % (args.horizon_hz or (loop_hz if horizon_run and loop_hz > 0 else 25.0), args.horizon_workers)), flush=True)
         while state["run"] and time.time() - t0 < args.total:
+            if lps: lps.mark("sleep")
             tel = tm.read()
             if tel is None:
                 time.sleep(0.05); continue
+            if lps: lps.mark("read")
             now = time.time()
             if cpu_prev[0] is not None:
                 cpu_loop.append(1000.0 * (now - cpu_prev[0]))
@@ -1057,10 +1061,13 @@ def main():
             else:
                 yawrate = 0.0 if prev_yaw is None else wrap(yaw - prev_yaw) / dt
             prev_yaw, prev_t = yaw, now
+            if lps: lps.mark("yaw")
             if flog is not None:
                 flog.row(now - t0, tel, shared)
+            if lps: lps.mark("flog")
             if shd is not None:
                 shd.feed(now - t0, tel, shared)
+            if lps: lps.mark("feed")
             if args.sig_log:
                 if sig["prev"] is None or now - sig["prev"][2] >= 0.1:
                     stuck_ = now - last_move > 3.0      # keep logging while the car is stuck (the recovery attempts)
@@ -1075,6 +1082,7 @@ def main():
                                 except OSError:
                                     live_f["sig"] = None
                     sig["prev"] = (x, z, now)
+            if lps: lps.mark("siglog")
             if args.focus_test:
                 if ft["phase"] == 0 and now - t0 > args.focus_test[0] and speed > 25:
                     ft["phase"], ft["until"] = 1, now + args.focus_test[1]
@@ -1252,6 +1260,7 @@ def main():
                 if chain is track.main:
                     pending = (impacts[-1], a_h, now, any(any(k in sf for k in ("BRICK", "RMBL", "RMBB", "CURB", "KERB")) or any(bad in sf for bad in OFF_ROAD) for sf in tel["surfaces"]))
                 print("t=%5.1f IMPACT %.1f m/s^2 at (%.1f, %.1f) speed %.1f accel (lat %.1f, vert %.1f, long %.1f) yaw %.1f" % (now - t0, a_h, x, z, speed, tel["accel"][0], tel["accel"][1], tel["accel"][2], tel["yaw"]), flush=True)
+            if lps: lps.mark("events")
             if any(any(bad in s for bad in OFF_ROAD) for s in tel["surfaces"]):
                 off_samples += 1
                 if chain is track.main:      # where on the lap (20 m buckets of lap distance) and on what surface
@@ -1304,6 +1313,7 @@ def main():
                     limit_open["seconds"] = round(now - t0 - limit_open["t"], 2)
                     limit_open["depth"] = round(max(limit_open.get("depth", 0.0), -gap_min), 2)      # how far beyond the line, in metres: the farthest tyre footprint (gap_min is negative beyond the line); a longer excursion is worse than a short one
                     limit_last = now
+            if lps: lps.mark("limits")
             if chain is track.main:
                 max_lat = max(max_lat, abs(lat))
 
@@ -1392,6 +1402,7 @@ def main():
                         print("t=%5.1f trap test: not out after 90 s" % (now - t0), flush=True)
                 if tt["phase"] == 3:
                     result["outcome"] = "trap_test"; break
+            if lps: lps.mark("target")
             if box_target is not None:
                 if box_target == "heading":
                     done = chain is not track.pit or abs(track.lateral(w, x, z)) <= box_stop_lat or math.hypot(x - box_start[0], z - box_start[1]) > args.box_max
@@ -1468,6 +1479,7 @@ def main():
                     sid["k"].setdefault(int(min(speed, 79.0) // 10), []).append(math.radians(yawrate) / (cmd_ * speed))
             if args.trap_escape and off4 and speed < 6.0 and tt["phase"] != 1 and args.trap_steer < 1.0:
                 shared["steer"] = max(-args.trap_steer, min(args.trap_steer, shared["steer"]))      # full lock at a crawl in gravel only scrubs the front tyres sideways; a driver straightens the wheels and drives out
+            if lps: lps.mark("follower")
             if chain is track.main and speed > 10.0:
                 stn["lat2"] += lat * lat
                 stn["lat_n"] += 1
@@ -1608,6 +1620,7 @@ def main():
                 if box_target is not None and not (speed < 0.4 and now - t0 > 2.5):      # the straight run out of the box: a walking-pace roll over the sill at the garage mouth (0.4 reached it at 3.5 to 4 m/s and jolted 15 to 54 m/s^2); 0.15 gives 2 m/s, no jolt. A car that has not moved after 2.5 s gets the old ceiling
                     cap = min(cap, args.box_straight_throttle)
                 shared["duty"] = min(shared["duty"], cap)
+            if lps: lps.mark("pedals")
             if args.dyn and chain is track.main and analog:
                 # Real-time wheel monitoring (rFactor 1 shared-memory wheels: rotation rad/s, grip fraction), see docs/analog-driving.md.
                 # Front wheels of this rear-drive car roll freely, so rear/front rotation measures driven-wheel slip; braking slip is
@@ -1728,6 +1741,7 @@ def main():
                 lim_ = gearcar["limit"] if gearcar else 7500.0
                 shared["duty"] = max(0.15, min(1.0, 0.5 + 3.0 * (args.trap_rpm - tel["rpm"] / lim_)))      # steady engine speed, not a flat throttle: the wheels dig in when the throttle is high and stall when it is low (a floor at rear grip 0.8 was tried on 28 Nov and removed: in 1st below 15 m/s the revs stay under 54 percent with traction, so the rule never lifted there)
                 shared["brake"] = 0.0
+            if lps: lps.mark("dyn")
             if args.corner_lift and chain is track.main and speed > (args.outlap_lift_speed if args.outlap_lift_speed > 0.0 and last_lap == start_lap else args.corner_lift_speed) and shared["brake"] < 0.05 and tel.get("wheels"):
                 g_now = min(w_["grip"] for w_ in tel["wheels"][:2])      # front tyres
                 if lift_st["g"] is not None and now > lift_st["t"]:      # smoothed fall of front grip per second: the cue comes before the grip has collapsed
@@ -1905,6 +1919,7 @@ def main():
                 live["a_brk"] = max(6.0, min(args.live_max, live["a_brk"]))
                 live["lat_lo"], live["lat_hi"] = min(live["lat_lo"], live["a_lat"]), max(live["lat_hi"], live["a_lat"])
                 live["brk_lo"], live["brk_hi"] = min(live["brk_lo"], live["a_brk"]), max(live["brk_hi"], live["a_brk"])
+            if lps: lps.mark("guards_gear")
             if analog:
                 shared["gear"] = tel["gear"]
 
@@ -2029,6 +2044,7 @@ def main():
                                 threading.Thread(target=clutch_slip, args=(1.0,)).start()
                         last_move = now
                         print("t=%5.1f back in gear %d, driving on" % (now - t0, tel["gear"]), flush=True)
+            if lps: lps.mark("output_recover")
             if args.brake_circle > 0.0 and args.live and chain is track.main and rec["phase"] is None:      # the circle of traction (IRDC manual, Korf, Pacejka 1.3.4): the more of the grip the cornering uses, the less brake the tyres can add; braking also moves load forward and makes the car oversteer
                 lim_c = args.brake_circle * live["a_lat"] * (1.0 + live["kk"] * speed * speed)
                 used_c = min(1.0, abs(math.radians(yawrate) * speed) / max(lim_c, 1.0))
@@ -2046,6 +2062,7 @@ def main():
                 for e_ in prov.take_events():
                     print("PROVOKE " + e_, flush=True)
                     live_event("PROVOKE", now - t0, x, z, speed, e_)
+            if lps: lps.mark("misc")
             if shd is not None and args.horizon_steer and chain is track.main and rec["phase"] is None and tel["lap"] - start_lap >= 1 and speed > 12.0:      # step 7: the controller steers the flying laps
                 ans_, why_ = shd.steer_at(time.time()), None
                 beta_ = abs(math.degrees(math.atan2(-tel["vel"][0], -tel["vel"][2])))
@@ -2069,9 +2086,11 @@ def main():
                     if hz["on"]:
                         hz["on"] = False
                         live_event("HORIZON", now - t0, x, z, speed, "handed back: " + why_)
+            if lps: lps.mark("steer_at")
             if n % args.every == 0:
                 print("t=%5.1f %s k=%3d lat=%+5.1f herr=%+6.1f v=%4.1f->%4.1f gear=%d lap=%d" % (
                     now - t0, "main" if chain is track.main else "pit ", k, lat, herr, speed, target_v, tel["gear"], tel["lap"]), flush=True)
+            if lps: lps.mark("print")
             wd_ = getattr(args, "_wd", None) or {"t": 0.0}      # live status for gtr2-watch.py: rewritten once a second, never blocks the loop
             args._wd = wd_
             if now - wd_["t"] > 1.0:
@@ -2102,16 +2121,19 @@ def main():
                         pass
                     result["outcome"] = "stop requested: " + why_
                     break
+            if lps: lps.mark("status")
             if args.stop_after_offtracks > 0 and len([e_ for e_ in limit_events if e_["seconds"] >= 0.06]) >= args.stop_after_offtracks:
                 result["outcome"] = "stop: %d off-track(s)" % args.stop_after_offtracks
                 break
             if now - last_move > 8.0:
                 result["outcome"] = "stopped moving at x=%.0f z=%.0f" % (x, z); break
+            if lps: lps.mark("checks")
             if loop_hz > 0:      # paced by a deadline; late means no sleep and no catching up
                 lp["next"] = max(lp["next"] + 1.0 / loop_hz, time.perf_counter())
                 time.sleep(max(0.0, lp["next"] - time.perf_counter()))
             else:
                 time.sleep(0.02)
+        if lps: print(lps.summary(), flush=True)
         if state["aborted"]:
             result["outcome"] = "aborted: " + state["aborted"]
         if args.focus_test:

@@ -4,31 +4,13 @@ and by `test_horizon.py`), and the controller uses it only when numba imports (`
 of 192 candidates is three compiled calls instead of about 1,500 small numpy calls (a solve of 2.7 ms instead of 11 ms). It needs the x64 Microsoft Visual C++ runtime on Windows.
 """
 import math
-import os
-import sys
 
 import numpy as np
-
-
-def _import_numba():
-    """numba imports the third-party `coverage` package; the repository has its own `scripts/gtr2_ui/coverage.py` (a report script that prints on import),
-    which shadows it whenever gtr2_ui is on sys.path (it is, in the driver and the worker). Import with every directory that holds a `coverage.py` taken off
-    the path, and put things back."""
-    saved_path, saved_mod = list(sys.path), sys.modules.get("coverage")
-    sys.path[:] = [e for e in sys.path if not os.path.exists(os.path.join(e or ".", "coverage.py"))]
-    if saved_mod is not None and not hasattr(saved_mod, "types"):
-        del sys.modules["coverage"]
-    try:
-        import numba
-        return numba
-    finally:
-        sys.path[:] = saved_path
-        if saved_mod is not None and "coverage" in sys.modules and not hasattr(sys.modules["coverage"], "types"):
-            sys.modules["coverage"] = saved_mod
+import numba_import      # shared with limits_nb.py; keeps the repository's own coverage.py from shadowing the package numba imports
 
 
 try:
-    numba = _import_numba()
+    numba = numba_import.import_numba()
     AVAILABLE = True
 except Exception:       # not installed, or its runtime is missing: the controller keeps using numpy
     numba = None
