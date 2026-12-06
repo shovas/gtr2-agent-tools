@@ -504,6 +504,17 @@ condition `--offtracks 1`.
 - **Changed for this:** `controller.py` (line weight 0.3, planning grips 0.85 and 0.7), `plant.py` (rack history long enough for a delay of 60 ms: the check crashed
   with a longer delay), the corridor and judge changes of the earlier sessions (`lappath.rooms`, `gtr2-controller-check.py`). `test_horizon.py` passes in quick mode.
 
+## Step 9 first attempt (2026-12-06, one game session, planning grips bisected): no pace gain, gate far away
+
+New option `--grips` (`gtr2-explore.py`, `--horizon-grips` of the driver, `--grips` of the worker): the grip scales the controller plans under.
+Session 12 at 0.93 and 0.8 (between 1.0 and 0.88, which went off at 2100 m, and 0.85 and 0.7, which stayed clean): 3 flying laps, all clean
+(130.23, 132.28, 122.23 s), 23 hand-backs for sideslip over 10 degrees at 2100 m (x -580, z -466) in laps 1 and 2, the slow laps. Mean 128.2 s against 124.9 s at
+0.85 and 0.7: less grip margin gave no speed, the car slid at the corner that failed before. Where the controller loses time against `designed` (laps 1 to 6
+of session 10 against the three step 6 laps, per 100 m): about 5 s over the lap, 1.0 s at 3100 to 3200 m (the chicane exit), 0.5 s at 1400 to 1500 m, 0.3 to 0.4 s
+at 2600 to 2700, 3200 to 3300 and 3900 to 4000 m, the rest spread. Offline, the grips change a 450 m section by 0.2 s at most, so a lap by about 2 s. The step 9 gate
+(all clean and at least 0.1 s under the same-queue base) is not close; what would be needed is a measured front grip per place (grip.py has the rear axle only; the log
+has the load and lateral force of every wheel) and a controller that gets the corner entry line right without planning under 0.7. Not started.
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.

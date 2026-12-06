@@ -384,6 +384,7 @@ def main():
     ap.add_argument("--shadow", action="store_true", help="shadow mode (docs/third-model-plan.md step 6): a second process runs the horizon predictive controller on the telemetry and logs what it would command beside what this driver does; nothing reaches the car; use with --follower horizon (full-rate log)")
     ap.add_argument("--horizon-steer", action="store_true", help="step 7 of docs/third-model-plan.md: on the flying laps the horizon controller (the shadow process, implies --shadow) steers; this driver keeps the pedals and the out lap, the pit lane and every recovery, and takes the steering back when there is no fresh answer, the car is far from the controller's path or slides")
     ap.add_argument("--horizon-pedals", action="store_true", help="step 8 of docs/third-model-plan.md, with --horizon-steer: the controller also drives the pedals (throttle and brake from its plan) while it has the steering; this driver's pedals come back with the steering")
+    ap.add_argument("--horizon-grips", type=float, nargs="+", default=None, help="--shadow, --horizon-steer: the grip scales the controller plans under (default 0.85 0.7; 1.0 0.88 went off at 2100 m, docs/third-model-plan.md, step 7 and 8 result)")
     ap.add_argument("--horizon-off", type=float, default=4.5, help="--horizon-steer: hand the steering back when the car is this many metres from the controller's path")
     ap.add_argument("--horizon-beta", type=float, default=10.0, help="--horizon-steer: hand the steering back at this sideslip, degrees")
     ap.add_argument("--shadow-model", default=str(Path(__file__).resolve().parent / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_model_sss0all.json"), help="--shadow: the fitted car model")
@@ -978,7 +979,7 @@ def main():
             args.shadow = True
         if args.shadow:
             try:
-                shd = shadow.Shadow(args.shadow_model, args.shadow_path, args.car_key, runs_ / ("shadow_%s.csv" % time.strftime("%Y%m%d_%H%M%S")))
+                shd = shadow.Shadow(args.shadow_model, args.shadow_path, args.car_key, runs_ / ("shadow_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), grips=args.horizon_grips)
                 print("shadow mode: horizon controller in its own process, log %s" % "shadow_*.csv", flush=True)
             except Exception as e:      # never stop a drive for it
                 print("shadow mode not started (%s: %s)" % (type(e).__name__, e), flush=True)

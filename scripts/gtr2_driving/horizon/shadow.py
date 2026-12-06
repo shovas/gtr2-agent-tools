@@ -40,11 +40,11 @@ def state(p):
 
 
 class Shadow:
-    def __init__(self, model, path_file, car_key, out_csv, period=0.04, python=None, feed_every=None):
+    def __init__(self, model, path_file, car_key, out_csv, period=0.04, python=None, feed_every=None, grips=None):
         """period: the controller's solve period (its warm start moves on by this much per solve); feed_every: the least time between packets."""
         self.period, self.last, self.sent, self.dead = period if feed_every is None else feed_every, -1e9, 0, False
         self.proc = subprocess.Popen([python or sys.executable, "-I", str(WORKER), "--model", str(model), "--path", str(path_file), "--car", car_key,
-                                      "--out", str(out_csv), "--period", str(period)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
+                                      "--out", str(out_csv), "--period", str(period)] + (["--grips"] + [str(g) for g in grips] if grips else []), stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0)
         self.plan = None            # the latest answer: (time of the state, solve ms, distance from the path, steering knots, pedal knots)
         self.answers = 0
         threading.Thread(target=self._read, daemon=True).start()

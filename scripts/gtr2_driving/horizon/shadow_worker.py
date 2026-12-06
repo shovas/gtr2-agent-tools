@@ -41,10 +41,11 @@ def main():
     ap.add_argument("--car", default="gt/maserati_mc12")
     ap.add_argument("--out", required=True)
     ap.add_argument("--period", type=float, default=0.04)
+    ap.add_argument("--grips", type=float, nargs="+", default=None, help="the grip scales every candidate is evaluated under (default: the controller's)")
     args = ap.parse_args()
     p = json.loads(Path(args.model).read_text())
     path = load_path(args.path)
-    ctl = Controller(p, cargears.load(args.car), path, period=args.period)
+    ctl = Controller(p, cargears.load(args.car), path, period=args.period, **({"grips": tuple(args.grips)} if args.grips else {}))
     warm = dict(zip(shadow.FIELDS, [0.0] * 2 + [float(path.X[0]), float(path.Y[0]), float(path.psi[0]), 30.0] + [0.0] * (len(shadow.FIELDS) - 6)))      # one solve to load everything
     ctl.solve(shadow.state(warm))
     ctl.solve_ms.clear()
