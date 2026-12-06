@@ -682,6 +682,8 @@ Not in scope: traffic (no other cars in these sessions).
 
 **Constraints and risks:** a per-place map must not become a hand-made zone or a blanket constant (the user's rule of 2026-11-29): it is learned from logged outcomes, logged live, and the live surprise signal overrides it. Setup and tyre findings are car, tyre and track specific, so the map is never shared across combinations. One bad lap must not poison the map (an incident clears it; a single event moves it only a fraction). The investigation is independent of the sample-rate investigation and shares its offline harness (`gtr2-controller-check.py` needs the `--horizon`, `--period` and place-dependent grip options); the order is F0 first, because it can end the line of work cheaply.
 
+Index of these four planned investigations (sample rate, foresight, session memory, event memory) and the combined program, with the experiment register: `docs/horizon-human-model-program.md`.
+
 ## Sample-rate investigation (planned 2026-12-06, user request; nothing run yet)
 
 **Question (user):** the controller solves 25 times a second on paper (40 ms); a human is taken to process information at least that fast. Is our rate too low to catch some driving behaviour? Start with a doubling (80 ms against 40 ms) and find the best rate by bisection.
