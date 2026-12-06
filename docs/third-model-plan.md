@@ -515,6 +515,10 @@ at 2600 to 2700, 3200 to 3300 and 3900 to 4000 m, the rest spread. Offline, the 
 (all clean and at least 0.1 s under the same-queue base) is not close; what would be needed is a measured front grip per place (grip.py has the rear axle only; the log
 has the load and lateral force of every wheel) and a controller that gets the corner entry line right without planning under 0.7. Not started.
 
+Tried and rejected offline (not in the code): separate grip scales for the two axles, front 0.85 and 0.7 with the rear at 1.0 and 0.9 (the rear
+was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
+where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.
