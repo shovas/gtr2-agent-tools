@@ -283,6 +283,27 @@ provoker fixed) and the model refitted on the ordinary 10-lap log **plus** the f
 - Decision for the user: carry on with a model change (the three candidates above), or stop the `horizon` model at "ordinary driving
   predicted, slides not" and put the effort elsewhere (the new 10-lap baseline of `sv2gowo-sss0`, its reliability at 1156 m).
 
+## Step 2 follow-up: why the model misses the slide, and one fix (2026-12-06, offline)
+
+- **Cause found in the logs (fact).** Rear force over rear load against the rear slip angle, read from the first slide session: 0.93 at
+  4 deg, 1.28 at 5.5 deg, then 1.2 to 1.3 flat up to 30 deg and beyond (the force does not fall, it stops rising). The fitted rear
+  curve (D 1.54) kept rising to 1.67 by 8 to 10 deg: it was fitted on ordinary driving, where fewer than 1 row in 100 has a rear slip
+  above 6 deg, so the far end of the curve was a guess, too grippy by about 30 percent.
+- **Fix tried:** `gtr2-vehicle-id.py --slip-weight CAP`: rear force rows at rare slip angles count up to CAP times more (square root of the
+  commonest 2-degree bin's count over the row's own bin). Default 0 = off (the step 1 numbers are unchanged).
+- **Result, fit on the 10-lap log and the first slide session, tested on the repeat:** the slide gate PASSES, caps 4, 8 and 16 alike: the
+  rear passes its peak in time on 2 of 2 onsets (model peak sideslip 7.5 to 14.7 deg, logged 24; before the fix 6.1), no slides in 0 of
+  1496 calm windows after refinement, position 0.30 to 0.31 m, yaw 1.0 to 1.05 deg/s, sideslip 0.16 to 0.17 deg (all unchanged).
+  Rear curve D 1.44 to 1.45 (was 1.54).
+- **But it does not hold when the sessions are swapped:** fit on the 10-lap log and the repeat, tested on the first slide session:
+  **0 of 2** (model peak 4.5 deg, logged 25). Fact. So one direction passes (3 caps) and the other fails; each test has only 2 onsets.
+  The gate "closes on a held-out repeat" is therefore **not established**: the fix moves the model most of the way and sits at the edge.
+- **Reading:** an improvement that is real in size (the peak the model reaches in the first slide went from 6 to 7.5 or more) and
+  fragile in outcome, because the test has two events and the pass line (peak past 8.2 to 8.4 deg) lies between the two directions.
+  Decision options: (a) more slide sessions to get 8 to 10 onsets in total and judge on all of them, each session about 15 minutes of
+  game time; (b) stop the model at "slides roughly predicted" and move on; (c) test the other two candidate causes (load transfer,
+  tyre temperature) first. Steps 3 to 10 still wait for the gate.
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.

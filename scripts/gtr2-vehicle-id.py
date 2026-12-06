@@ -133,6 +133,19 @@ def fit_long(d, car, log):
     return {"long": [float(v) for v in best[2]], "pedal_delay": best[1], "drive_cap": cap}
 
 
+SLIP_WEIGHT = [0.0]      # --slip-weight: the largest weight of a rear force row, by how rare its slip angle is (0 = every row counts once)
+
+
+def slip_weights(alpha, cap):
+    """rows at rare (large) slip angles count more: the weight of a row is the square root of the commonest 2-degree bin's count over its own
+    bin's count, at most `cap`. Ordinary driving puts nearly every row under 4 degrees; the limit and beyond is where the slides are."""
+    if cap <= 0.0:
+        return np.ones_like(alpha)
+    b = np.floor(np.abs(np.degrees(alpha)) / 2.0).astype(int)
+    count = np.bincount(b)
+    return np.minimum(np.sqrt(count.max() / count[b]), cap)
+
+
 def axle_data(d, axle, p, car, stride):
     """rows for one axle: logged motion, load and force, and the model of force over load as a function of the parameters."""
     m = np.nonzero(rows_mask(d) & (d[("fz_f" if axle == "front" else "fz_r")] > 1500.0))[0][::stride]
@@ -153,6 +166,7 @@ def axle_data(d, axle, p, car, stride):
         alpha = np.interp(u, hm.GAIN_V, x[6:]) * cmd - np.arctan((w + hm.LF * r) / u)
         return hm.axle_mu(alpha, fz, tyre, hm.FZ_REF_F) * hm.combined(brk, x[5])
 
+    model.weights = slip_weights(-np.arctan((w - hm.LR * r) / u), SLIP_WEIGHT[0]) if axle == "rear" else None
     return model, fy / fz, m
 
 
@@ -164,7 +178,7 @@ def fit_axle(d, axle, p, car, log, stride):
     hi = [TYRE_HI[k] for k in TYRE_KEYS] + [0.09]
     if axle == "rear":
         x0, lo, hi = x0 + [0.03], lo + [0.0], hi + [0.16]
-        x = levmar(lambda x: (model(x, None) - target) / 0.1, x0, lo, hi, 40)
+        x = levmar(lambda x: (model(x, None) - target) * model.weights / 0.1, x0, lo, hi, 40)
         res = model(x, None) - target
         log("  rear axle: B %.1f C %.2f D %.2f E %.2f ks %.2f; force/load rms %.3f (signal std %.3f)" % (*x[:5], np.sqrt(np.mean(res ** 2)), target.std()))
         return {"rear": dict(zip(TYRE_KEYS, [float(v) for v in x[:5]])), "kb_r": float(x[5]), "kd_r": float(x[6])}
@@ -306,7 +320,7 @@ def refine(p, d, car, win, iters, log):
         res.append((out["y"][:, marks] - win.y[:, marks]) / 0.6)
         q = put(p, x)
         model, target, _ = rear
-        res.append((model([q["rear"][k] for k in TYRE_KEYS] + [q["kb_r"], q["kd_r"]], None) - target) / 0.1)
+        res.append((model([q["rear"][k] for k in TYRE_KEYS] + [q["kb_r"], q["kd_r"]], None) - target) * model.weights / 0.1)
         model, target, m = front
         res.append((model([q["front"][k] for k in TYRE_KEYS] + [q["kb_f"]] + q["gain"], lagged(d, "steer", q["steer_delay"])[m]) - target) / 0.1)
         return np.concatenate([v.ravel() for v in res])
@@ -434,10 +448,12 @@ def main():
     ap.add_argument("--slides", nargs="+", default=list(SLIDE_DATES), help="log dates whose slide onsets are replayed; none may be a fit date")
     ap.add_argument("--out", default=str(HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_model.json"))
     ap.add_argument("--report", help="write the test results as JSON")
+    ap.add_argument("--slip-weight", type=float, default=0.0, help="rear force rows at rare slip angles count up to this many times more (0 = off, the step 1 behaviour)")
     ap.add_argument("--aiw", default=str(trackmap.ROOT / "GameData/Locations/Imola/4Imol.AIW"), help="track file for the boundary lines in the slide split")
     args = ap.parse_args()
     if set(args.train) & (set(args.test) | set(args.slides)):
         raise SystemExit("a date is both fitted on and tested on")
+    SLIP_WEIGHT[0] = args.slip_weight
     n_train, n_test, n_slide, n_win, n_iter = MODES[args.mode]
     t0 = time.time()
     log = lambda s: print(s, flush=True)
