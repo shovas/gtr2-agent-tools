@@ -3261,5 +3261,6 @@
   "f11b2d8": [["skip", ""]],
   "b1a7c56": [["skip", ""]],
   "90152df": [["improve", "Experimental: an offline tool that estimates local rear-axle grip from measured force, per 20 m of lap, for the next driving model. The driver does not use it."]],
-  "29c26c5": [["improve", "Experimental: an offline speed profile of the fitted car model along a driven lap, compared with the speeds clean laps delivered, for the next driving model. The driver does not use it."]]
+  "29c26c5": [["improve", "Experimental: an offline speed profile of the fitted car model along a driven lap, compared with the speeds clean laps delivered, for the next driving model. The driver does not use it."]],
+  "d1ecd4b": [["improve", "Experimental: an offline predictive controller for the next driving model, tested against the fitted car model with less grip and more actuator delay. The driver does not use it yet."]]
 }
