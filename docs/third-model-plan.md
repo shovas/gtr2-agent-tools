@@ -523,6 +523,12 @@ about 10 percent): the measured front force is the model's nearly everywhere. St
 there is a patch for the controller's own line (the early inside entry while braking), which is where the work would go (the cost's heading and terminal terms, or the first knots of the plan), and the
 front deficit at 3000 to 3200 m is a real, separate finding that the planner's profile (step 4) does not carry.
 
+Under-speed weight (`under`, the cost of running below the planner's speed; 0.05 in the controller, all 16 clean laps above): offline, whole laps at the model grips 0.85 and 0.7 are clean at 0.05, 0.25
+and 1.0 and get faster (plant grip 0.85: 118.2, 114.5, 113.3 s; plant grip 1.0: 115.9, 113.1, 110.6 s). In the game, 3 flying laps each: **0.25** lap 1 clean in 120.46 s (4.5 s under the 124.9 s mean), then an off-track on lap 2
+at 2100 m, entering at 40 m/s; **0.12** lap 1 clean in 130.32 s with 73 hand-backs (55 sideslip over 10 degrees, 18 over 4 m from the path), then an off-track on lap 2 at x -985, z -265 (about 1150 m, 32 m/s). Both
+reverted: 0.05 stays. The offline plant is 7 s a lap faster than the game at the same settings (115 to 118 s against 125 s) and does not predict where the game goes off, so offline sweeps of the weights say little about the
+game; the pace question needs a plant that reproduces the game's corners, or game sessions in numbers the project does not have time for (a clean 10-lap session takes 25 minutes).
+
 Tried and rejected offline (not in the code): separate grip scales for the two axles, front 0.85 and 0.7 with the rear at 1.0 and 0.9 (the rear
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.
