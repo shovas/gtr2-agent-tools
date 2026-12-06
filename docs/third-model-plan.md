@@ -591,6 +591,35 @@ Tried and rejected offline (not in the code): separate grip scales for the two a
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.
 
+## Foresight investigation (planned 2026-12-06, user request; nothing run yet)
+
+**Idea (user):** a human does not only react. They process ahead and carry assumptions and expectations about what is coming, so they meet a corner "warm", not from cold awareness. Find how to put this into the third model (`horizon`).
+
+**What `horizon` already knows ahead (facts, from the code and logs):**
+- The path, its curvature and the planned speed over the whole lap; every candidate is rolled out 1.5 s ahead along it, with a terminal cost on the planned speed (weight 2.0). At 40 to 60 m/s that is 60 to 90 m of foresight.
+- The corridor, cut at the grass edges learned from earlier laps (`gtr2-road-edges.py`): the one place where the model already uses experience of a position, as a fixed limit.
+- Planning grips 0.75 and 0.6: a constant caution, the same everywhere.
+What it does **not** have: any memory of how the car behaved at a place on the previous lap, any measure of how far its own prediction is off right now (it solves from the state each time; the warm start only shifts the last plan), and any foresight beyond 1.5 s. The slide that ended lap 10 of session 24 (2455 to 2490 m) is the example: the car turned in harder than predicted (yaw rate 0.42 to 0.48 rad/s against a 3 to 4 degree slip prediction), the same place had slid on earlier laps, and the controller met it cold.
+
+**Hypotheses (each to be tested, none assumed):**
+1. **Longer preview.** A human looks 3 to 6 s ahead and sets up the next corner in the last one. Test the horizon at 1.5, 2.5 and 4 s (knots scaled to keep the spacing), solve time permitting (11.7 ms now; the loop gives about 23 ms).
+2. **Expectation from the previous lap (a residual map).** Per 5 m of lap, store how the car differed from the controller's prediction: yaw rate ratio, rear slip excess, the tail of the slip (the shadow log already holds the prediction, and the full log the outcome). Feed it back before the place is reached: scale the model's grip or yaw gain for the next lap at that position. This is learning from lap to lap (the plan's step 9 "lap-to-lap learning"; Kapania and Gerdes' rules: low-pass the error along the lap, stop when the error stops falling).
+3. **Surprise, live.** An expectation can be checked: compare what the model predicted 0.2 to 0.6 s ago with what the car did (the innovation of yaw rate and rear slip). A large, repeated gap is the signal that grip is below the expected value now, and the planning grips drop at once for a short time. This is warm awareness without a place map and serves the rule "estimate the quantity live, no blanket constant".
+4. **Trajectory memory.** Seed the sampler's mean with the knots that worked at this position on the last clean lap (a remembered motor program), instead of only shifting the previous solve.
+5. **State of the tyres ahead.** A human expects the tyres to be weaker after three hard corners. Test whether temperature and wear along the lap predict the grip ratio at the next corner (the log has per-wheel temperature, load, grip).
+Not in scope: traffic (no other cars in these sessions).
+
+**The ladder (cheapest first; offline needs no game):**
+- **F0, the oracle test (offline, free).** Give the plant a known place-dependent grip dip (for example 0.7 around 2480 m, the controller not told) and measure the damage on the first lap; then tell the controller the exact dip and measure again. The difference is the most foresight of kind 2 can be worth. If it is small, hypotheses 2 and 4 are dropped and recorded.
+- **F1, preview length (offline).** Hypothesis 1 by bisection on the horizon between 1.5 and 4 s, on the failure sections and a whole lap, three seeds, plant grips 0.75 and 0.7; solve time and loop fit as gates.
+- **F2, surprise (offline, then shadow in the game).** Hypothesis 3: build the innovation signal from the shadow log, first replay it over the 25,833 solves of session 24: does it rise before the lap 10 spin (1320.3 s) and before the other hand-backs, and how often does it rise without a slide (false alarms)? Only a signal that leads the slide by more than the loop and solve latency (about 0.04 s) goes into the controller.
+- **F3, residual map (offline learning curve).** Hypothesis 2 with the dip of F0 unknown: does the controller learn it by lap 2 or 3, how many laps of damage does it take, and does it stay stable (no oscillation lap to lap)? The map is per car, track and tyre compound, per machine, git-ignored; it decays slowly, and an incident clears it, as `--ilc` does.
+- **F4, the game.** Only what F0 to F3 show to be worth it, in paired ABBA sessions of ten laps (present, candidate, candidate, present), stop condition `--offtracks 1`, live logs as always. Gate as step 9: no more failures than the present setting and a measured gain on at least one of the measures below beyond the spread of the present setting.
+
+**Measures:** the tail of rear slip (95th and 99th percentile, time above 4 degrees) per lap; the first lap against the later laps at the same places (the learning curve, the direct test of "meets it warm"); prediction error (correlation 0.79 and the share of more than 8 degree slides predicted above 6 degrees, from session 24); hand-backs per lap; lap time. Judging of clean laps stays by boundary-line geometry only. The learned grass edges, the residual map and the surprise signal are driving aids, not judges.
+
+**Constraints and risks:** a per-place map must not become a hand-made zone or a blanket constant (the user's rule of 2026-11-29): it is learned from logged outcomes, logged live, and the live surprise signal overrides it. Setup and tyre findings are car, tyre and track specific, so the map is never shared across combinations. One bad lap must not poison the map (an incident clears it; a single event moves it only a fraction). The investigation is independent of the sample-rate investigation and shares its offline harness (`gtr2-controller-check.py` needs the `--horizon`, `--period` and place-dependent grip options); the order is F0 first, because it can end the line of work cheaply.
+
 ## Sample-rate investigation (planned 2026-12-06, user request; nothing run yet)
 
 **Question (user):** the controller solves 25 times a second on paper (40 ms); a human is taken to process information at least that fast. Is our rate too low to catch some driving behaviour? Start with a doubling (80 ms against 40 ms) and find the best rate by bisection.
