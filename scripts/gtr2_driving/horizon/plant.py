@@ -60,7 +60,7 @@ class Plant:
             duty = self.hist["duty"][-1 - self.nd_p]
             brake = self.hist["brake"][-1 - self.nd_p]
             for key in self.hist:
-                del self.hist[key][:-40]
+                del self.hist[key][:-(max(self.nd_s, self.nd_p) + 5)]
             gear = np.array([self.gears[min(int(self.u * 2.0), len(self.gears) - 1)]])
             a = lambda v: np.array([v])
             u, w, r, af, ar = hm.step(self.p, self.car, a(self.u), a(self.w), a(self.r), a(cmd), a(duty), a(brake), gear)

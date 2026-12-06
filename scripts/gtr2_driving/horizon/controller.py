@@ -78,7 +78,7 @@ def gear_table(car, vmax=100.0, step=0.5, shift=0.96):
 
 
 class Controller:
-    def __init__(self, p, car, path, k=96, elite=24, dt=0.06, horizon=1.5, knots=6, period=0.04, grips=(1.0, 0.88), sigma=(0.1, 0.25),
+    def __init__(self, p, car, path, k=96, elite=24, dt=0.06, horizon=1.5, knots=6, period=0.04, grips=(0.85, 0.7), sigma=(0.1, 0.25),
                  iterations=1, seed=1, extra_delay=0.0, **weights):
         self.p, self.car, self.path = p, car, path
         self.k, self.elite, self.dt, self.knots, self.period, self.iterations = k, elite, dt, knots, period, iterations
@@ -93,7 +93,7 @@ class Controller:
         t = (np.arange(self.steps) + 1) * dt
         kt = np.linspace(0.0, self.horizon, knots)
         self.interp = np.stack([np.interp(t, kt, np.eye(knots)[j]) for j in range(knots)], axis=1)      # steps x knots
-        self.w = dict(corridor=60.0, line=0.02, heading=0.6, yaw=0.0, slip=30000.0, over=1.0, under=0.05, rate=1.0, blend=0.5, margin=0.9,
+        self.w = dict(corridor=60.0, line=0.3, heading=0.6, yaw=0.0, slip=30000.0, over=1.0, under=0.05, rate=1.0, blend=0.5, margin=0.9,
                       slip_cap=np.radians(7.0), terminal=2.0)
         self.w.update(weights)
         self.nd_s = int(round((p["steer_delay"] + extra_delay) / dt))
