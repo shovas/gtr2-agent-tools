@@ -553,6 +553,11 @@ cap (the rear and front slip angle above which its cost rises steeply) went from
 x -587, z -469, 35 m/s, the same slide). Reverted to 0.05. So the faster setting costs the 2100 m corner each time: that corner sets the pace the controller can carry on 0.05 and no weight or cap tried so far
 moves it (0.12 failed elsewhere, 0.25 fails there). The two clean 10-lap sessions (10 and 17) are the base for the next work.
 
+**Step 7 as written, re-run (session 19: controller steers with the current settings, `designed` on the pedals, 10 laps asked): off-track on lap 1 at 2100 m** (x -545, z -441, 31 m/s), no hand-back first, 0 clean flying
+laps. With the same controller settings the controller on both steering and pedals flew 10 of 10 clean (session 17). The difference is the pedals: `designed` brakes and releases where its own plan says, the controller steers for a speed and a
+brake release it planned itself, and at 2100 m the two disagree (the slide starts as the brake is released). **Step 7 as written is therefore not met, and not reachable by tuning the steering side**; the steering-only
+arrangement is a mismatch, and step 8 (one planner for the pedals and the steering) is the arrangement that works. This is recorded as a failed gate of step 7 with that explanation, not a pass.
+
 Tried and rejected offline (not in the code): separate grip scales for the two axles, front 0.85 and 0.7 with the rear at 1.0 and 0.9 (the rear
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.
