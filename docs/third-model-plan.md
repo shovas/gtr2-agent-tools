@@ -529,6 +529,12 @@ at 2100 m, entering at 40 m/s; **0.12** lap 1 clean in 130.32 s with 73 hand-bac
 reverted: 0.05 stays. The offline plant is 7 s a lap faster than the game at the same settings (115 to 118 s against 125 s) and does not predict where the game goes off, so offline sweeps of the weights say little about the
 game; the pace question needs a plant that reproduces the game's corners, or game sessions in numbers the project does not have time for (a clean 10-lap session takes 25 minutes).
 
+**Gear table (found by comparing the game's laps with the offline plant, per 100 m):** the controller assumed the lowest gear under the rev limit, which is first gear up to 28 m/s; the driver's own rule
+(`cargears.best_gear`, `--gear-first-max 8`) uses first gear only below 8 m/s and second from there to about 38 m/s. At the 2600 m hairpin the plan expected about 8 m/s^2 out of the corner and the game gave 3 to 5.
+`controller.gear_table` now follows the driver's rule (the gear with the most wheel thrust under 0.95 of the rev limit, first only below 8 m/s). Offline the lap barely changes (116.5 s against 115.9 s at plant grip 1.0).
+Game, 3 flying laps, steering and pedals: **122.06, 120.05, 120.40 s, all clean, 0 hand-backs**, about 4 s faster than the 124.9 s mean before (0.85 and 0.7, under-speed 0.05). The 0.7 minimum speed at the hairpin
+exits stays the main difference to the offline plant (14 against 17 m/s at 2600 m).
+
 Tried and rejected offline (not in the code): separate grip scales for the two axles, front 0.85 and 0.7 with the rear at 1.0 and 0.9 (the rear
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.

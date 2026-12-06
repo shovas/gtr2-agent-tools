@@ -14,6 +14,7 @@ Actions: steering goal in -1..1 (full lock), pedal goal in -1..1 (positive throt
 """
 import numpy as np
 
+import cargears
 from . import model as hm
 from . import planner
 
@@ -67,13 +68,24 @@ class Path:
         return np.interp(np.asarray(s) % self.length, self.s, self.v_plan, period=self.length)
 
 
-def gear_table(car, vmax=100.0, step=0.5, shift=0.96):
-    """the gear at each speed (index = speed / step): the lowest one that stays under `shift` of the rev limit, like an automatic."""
+def gear_table(car, vmax=100.0, step=0.5, cap=0.95, first_max=8.0):
+    """the gear at each speed (index = speed / step) the driver's own rule picks (`cargears.best_gear`, the --gear-opt rule of gtr2-drive-lap.py):
+    the gear with the most wheel thrust that stays under `cap` of the rev limit, and first gear only below `first_max` m/s. (The lowest gear
+    under the rev limit gave first gear up to 28 m/s and a plant that accelerated out of the hairpins twice as hard as the game does.)"""
     v = np.arange(0.0, vmax + step, step)
     gear = np.full(v.shape, len(car["gears"]), dtype=int)
-    for g in range(len(car["gears"]), 0, -1):
-        rpm = v / hm.RADIUS * car["gears"][g - 1] * 9.5493
-        gear = np.where(rpm < shift * car["limit"], g, gear)
+    for i, speed in enumerate(v):
+        best, best_f = len(car["gears"]), -1.0
+        for g in range(1, len(car["gears"]) + 1):
+            if g == 1 and speed > first_max:
+                continue
+            rpm = speed / hm.RADIUS * car["gears"][g - 1] * 9.5493
+            if rpm > cap * car["limit"] and g < len(car["gears"]):
+                continue
+            f = cargears.torque(car, rpm) * car["gears"][g - 1]
+            if f > best_f:
+                best, best_f = g, f
+        gear[i] = best
     return gear
 
 

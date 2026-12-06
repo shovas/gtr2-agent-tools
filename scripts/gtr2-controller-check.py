@@ -108,6 +108,7 @@ def main():
     ap.add_argument("--horizon", type=float, default=1.5)
     ap.add_argument("--dt", type=float, default=0.06, help="prediction step, s")
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--save-trace", help="write the first run's trace (t, s, u, planned speed, offset, steer, pedal, rear slip, beta, yaw rate per solve) to this .npy file")
     ap.add_argument("--trace", type=float, default=0.0, help="print the run every this many seconds (0: off)")
     args = ap.parse_args()
     args.w = [(a.split("=")[0], float(a.split("=")[1])) for a in args.w]
@@ -131,6 +132,8 @@ def main():
     for grip, delay, (start, length) in runs:
         r = run(p, car, path, start, length, grip, delay, args, lead=0.0 if length > 3000.0 else args.lead)
         ms = r["solve_ms"]
+        if args.save_trace:
+            np.save(args.save_trace, np.array(r["trace"]))
         if args.trace:
             print("   t      s     u  planned   off   steer pedal  rear  beta   yaw")
             last = -1e9
