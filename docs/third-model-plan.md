@@ -571,6 +571,13 @@ the faster settings fail. Seeds 1 to 4: baseline (0.05, 0.85 and 0.7) clean in 3
 **the offline screen does not predict the game's failures away from 2100 m**; what is missing from the plant is not known (the corners at about 1000 and 1150 m, hand-backs for sideslip at 40 m/s in lap 6). Conclusion for step 9: no setting tried is both clean over 10 laps and faster than the baseline;
 the best clean pace is the baseline's 124.4 s mean (session 17), 6 to 7 s behind `designed`.
 
+**Where the controller's line differs from the path, and what is not the cause (looking for what the offline plant lacks):** session 21 lap 6 (the 1150 m failure) shows the same sequence as 2100 m: in the braking zone before the corner the controller is 2.9 m off the path
+at 1059 m (the `designed` driver is within 0.4 m), the brake is released with 0.25 throttle at 1112 m, sideslip 8 to 11 degrees at 40 m/s in the turn-in (1112 to 1136 m), then the car runs 9 m wide. Over the 10 laps of session 17 the controller's mean offset is under 1 m
+almost everywhere (largest -1.7 m at 600 m, -1.35 m at 1000 m, -1.27 m at 2200 m, +1.36 m at 3600 m, against 0.0 to 0.14 m for `designed`), so the 3 m excursions are tails of single laps, not a constant bias. A pull of the car under braking with the wheel straight is
+too small to explain them (mean yaw rate -0.013 rad/s braking, -0.007 coasting: about 1.3 m over a 100 m brake zone, which the steering loop removes). What remains unexplained: why the controller sometimes drifts 3 m off the line on the approach, and why the turn-in then
+carries 8 to 11 degrees of sideslip although its cost caps the slip at 5 degrees. The next step is a per-solve comparison of the controller's predicted sideslip 0.3 to 0.6 s ahead against what the car did, in the failing laps (the shadow log has the state but not the prediction;
+the worker would have to write its predicted trajectory).
+
 Tried and rejected offline (not in the code): separate grip scales for the two axles, front 0.85 and 0.7 with the rear at 1.0 and 0.9 (the rear
 was measured at 0.94 of the model in step 3). The controller spun in all three runs of the 1850 to 2300 m section (plant grips 0.7, 0.8, 1.0; rear slip over 26 degrees),
 where the same section with both axles at 0.85 and 0.7 is clean: a cautious front with a nominal rear makes the car oversteer.
