@@ -86,8 +86,8 @@ def concat(logs):
 
 
 def select(runs, dates, count=None, min_bytes=400_000):
-    """Paths of the Imola Maserati logs of the given dates (YYYYMMDD), evenly spaced down to `count`; deterministic."""
-    files = [p for p in sorted(Path(runs).glob("signals_*.csv")) if p.name[8:16] in dates and p.stat().st_size > min_bytes]
+    """Paths of the Imola Maserati logs of the given dates (YYYYMMDD, or longer: YYYYMMDD_HH picks the logs started in that hour), evenly spaced down to `count`; deterministic."""
+    files = [p for p in sorted(Path(runs).glob("signals_*.csv")) if any(p.name[8:].startswith(d) for d in dates) and p.stat().st_size > min_bytes]
     if count and len(files) > count:
         files = [files[int(i * len(files) / count)] for i in range(count)]
     return files

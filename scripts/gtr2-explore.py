@@ -55,9 +55,14 @@ def main():
     ap.add_argument("--kind", choices=("power", "brake", "none"), default="power", help="none: flying laps only, no provocation")
     ap.add_argument("--stretch", type=float, nargs=2, default=list(STRETCH), metavar=("FROM", "TO"), help="lap distance, metres")
     ap.add_argument("--offtracks", type=int, default=3, help="the session stops after this many off-tracks")
+    ap.add_argument("--laps", type=int, default=0, help="--kind none: the number of flying laps instead of the mode's (a data session of ordinary driving)")
     ap.add_argument("--run", action="store_true", help="start the game session (only with the user's agreement)")
     args = ap.parse_args()
     levels = LEVELS[args.kind][args.mode]
+    if args.laps:
+        if args.kind != "none":
+            raise SystemExit("--laps goes with --kind none")
+        levels = (0.0,) * args.laps
     if args.kind != "none":
         provoke.Provoker(args.stretch[0], args.stretch[1], args.kind, levels)      # refuses a bad plan before anything else
     if args.offtracks < 1:

@@ -240,6 +240,25 @@ Model `sv2gowo-sss0`, power provocation at 2600 to 2690 m of lap distance (the a
   once; no provocation below 12 m/s); the table above leaves it out.
 - Stop condition worked: 3 off-tracks (the two after lap 3's slide and one after lap 4's). About 15 minutes of game time.
 
+## Data session and refit at the new setting (2026-12-06)
+
+`gtr2-explore.py --kind none --laps 10` (model `sv2gowo-sss0`, steering aid off, map and game folder put back; `full_20261206_012713.csv`,
+`signals_20261206_014817.csv`). **This is a data session, not a baseline:** one session.
+- Flying laps 1 to 7 clean: 1:58.8, 1:57.7, 1:57.4, 1:57.3, 1:57.3, 1:57.8, 1:58.2 (mean 1:57.8; the aid-on sv2gowo mean was 1:57.0 over
+  14 sessions). Laps 8 to 10: three off-tracks, all at 1156 to 1171 m of lap distance (x -1003 to -985, z -248 to -265, braking from
+  61 m/s for the 1187 m corner), and the session stopped. Unknown whether the aid-off setting makes that entry less reliable (the aid-on
+  runs were 14 of 14 clean) or whether one session is chance: it needs more sessions.
+- Steering identification with the aid off, 10 laps (k, yaw rate per command per m/s): 0.098 (0 to 9 m/s), 0.075, 0.053, 0.053, 0.031,
+  0.032, 0.024 (60 to 69 m/s): the same as the two-lap check within 10 percent, so the table of "Speed sensitive steering off" holds.
+- **Step 1 refit** on that one log (`gtr2-vehicle-id.py --train 20261206_0148 --test 20261206_0054 20261206_0108 --slides 20261206_0108`;
+  log selection now takes a time prefix after the date): position 1.0 s ahead 0.31 m median (hold 2.49), yaw 1.00 deg/s (hold 6.68),
+  sideslip 0.14 deg (0.86): the position and yaw/sideslip gates PASS. The **slide gate FAILS** as before: of 2 recorded onsets (the
+  first slide session) the model sees none (logged peak sideslip 25 deg, model 4 deg). Fitted wheel angle per command by speed bin:
+  0.278, 0.19, 0.162, 0.15, 0.125, 0.113, 0.055 (the table in `follower.G_TABLE` is a yaw-response gain, a different quantity).
+- Fact: the fit has about 1000 rows near the limit from ordinary driving and none from slides; the slides are only in the test.
+  Inference: the rear curve past its peak is unknown to the model. Next: fit on the ordinary log together with the first slide session
+  and test the slides on a repeat session (the step 2 gate), after which the refined model is judged again.
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.
