@@ -330,6 +330,30 @@ Two more slide sessions ran (`explore_20261206_020854.*`, `explore_20261206_0221
 - Model files: `horizon_model_sss0*.json` in `gtr2_driving/learned/` are test outputs (git-ignored); no model is promoted. Step 3
   (`grip.py` and attribution on the logs, offline) is next.
 
+## Step 3 result (2026-12-06, offline, `gtr2-grip-attrib.py`, `gtr2_driving/horizon/grip.py`)
+
+Rear axle only. Per row: measured rear force over load against the fitted model's at the same slip angle and load, for rows from 1.5 deg
+(or 4 deg) of rear slip, above 15 m/s, with the forward acceleration under 3 m/s^2 (so the combined-slip terms stay near 1); medians per
+20 m bin of lap distance. The model: the one fitted on all six new-setting logs (`horizon_model_sss0all.json`, git-ignored). Six logs
+of 2026-12-06 (the 10-lap log, four slide sessions, one check), flying laps only. The front axle needs the steering model too and is not done.
+
+- **Local scales stable across sessions: PASS.** From 1.5 deg: 43 bins with at least 3 sets (each log, and the odd and the even laps of
+  the 10-lap log); the standard deviation of a bin's ratio across the sets has a median 0.011, and every bin is under 0.10* (from 4 deg:
+  21 bins, 0.010). Odd against even laps of the 10-lap log: correlation of the bin medians 0.96 (0.90 from 4 deg).
+- **Force deficits before off-tracks: not established, too few events.** Of the 12 recorded off-tracks only 3 have rear force data in the 3
+  seconds before them (the others come after the rear stopped being informative, or in the provoked spins at low speed). Those 3: a ratio
+  under 0.85 in 3 of 3, against 30 percent of 3-second windows elsewhere (1386); under 0.75: 2 of 3 against 3 percent. The direction is
+  the one the gate asks for; three events cannot carry it.
+- **Floor bins of the learned map (18 bins at 0.6, 0.606): partly explained.** Where there are data (238 rows from 1.5 deg, in 680 to
+  720 m and 3100 to 3120 m, plus 320 to 340 m and 4570 to 4900 m) the measured rear force is the model's: median ratio 0.94 inside the
+  floor bins, 0.94 elsewhere; per bin 0.91 to 1.10. So those floors do not come from a force deficit that the log shows. **Fact**: the
+  chicane bins (2900 to 3060 m) have no informative rows at all (the car passes below 1.5 deg of rear slip, or under hard driving or
+  braking), so there the floor is neither confirmed nor refuted by force. **Inference:** the floor values are plan or control limits, not
+  grip measurements.
+- **Gate (3): partly met.** Stability met; the off-track link and the chicane floor bins are not established. No change to the driver
+  follows from it yet: the planner (step 4) and the attribution rules need a front-axle estimate and more off-track events first.
+- Offline checks: `test_horizon.py` (`check_grip`, a rear axle at 0.8 of the model's force reads 0.8).
+
 ## Step 0 result (2026-12-05, one session of three flying laps)
 
 Model `horizon-step0` (`sv2gowo` with `--follower horizon`), learned map as at the start of a screening queue and put back afterwards.

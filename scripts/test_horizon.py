@@ -13,7 +13,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "gtr2_driving"))
 import horizon  # noqa: E402
-from horizon import fulllog, provoke  # noqa: E402
+from horizon import fulllog, grip, provoke  # noqa: E402
 from horizon import model as hm  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 
@@ -113,12 +113,31 @@ def check_provoke():
         raise AssertionError("accepted %s" % bad)
 
 
+def check_grip():
+    n = 200
+    beta = np.linspace(0.02, 0.2, n)                 # growing sideslip: rear slip from about 1 to 12 degrees
+    speed = np.full(n, 30.0)
+    r = np.zeros(n)
+    u, w = speed * np.cos(beta), speed * np.sin(beta)
+    alpha = -np.arctan((w - hm.LR * r) / u)
+    fz = np.full(n, 9000.0)
+    mu = hm.axle_mu(alpha, fz, P["rear"], hm.FZ_REF_R)
+    d = {"speed": speed, "beta": beta, "r": r, "fz_r": fz, "fy_r": 0.8 * mu * fz, "a_fwd": np.zeros(n), "gear": np.full(n, 4.0),
+         "quiet": np.ones(n, bool)}
+    ratio, ok = grip.rear_ratio(d, P)
+    assert ok.sum() > 50 and np.allclose(ratio[ok], 0.8), "a rear axle at 80 percent of the model's force reads 0.8"
+    d["a_fwd"] = np.full(n, 5.0)
+    assert not grip.rear_ratio(d, P)[1].any(), "hard driving is not informative"
+    dist = np.full(n, 130.0)
+    assert grip.bin_medians(dist, ratio) == {6: (0.8, int(ok.sum()))}, "bins are 20 m wide"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     args = ap.parse_args()
     t0, failed = time.time(), 0
-    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke)
+    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip)
     for check in checks:
         try:
             check()
