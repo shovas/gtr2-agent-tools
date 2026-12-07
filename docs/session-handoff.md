@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Nothing pushed. 62 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
+Nothing pushed. 64 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -76,6 +76,8 @@ Nothing pushed. 62 game sessions in all; each stops at its first off-track. Time
   its pace, 1:57.7, 1:57.7, 1:58.0, 1:58.0, 1:57.9, then went off at 2546 m on lap 6. So the cuts after slides cost about 1 s a lap by lap 4,
   and they also protect the car. The open fault is the sliding itself, worst at 1480 m and 2550 to 2600 m, where most `horizon`
   off-tracks happen; holding or loosening the map only trades off-tracks for pace.
+- **Separate slip limits (9 degrees front, 7 rear) rejected and reverted:** 1:57.2 clean, then off at 1495 m on lap 4 of the second session
+  (ordinary sessions with the stored grip file). The slip limit is not what puts the car off at 1480 to 1500 m.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, so no time here is a cold start; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
