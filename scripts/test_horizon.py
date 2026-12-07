@@ -66,6 +66,8 @@ def check_section_choice():
             now += 0.012 if slow else 0.010
             c.update(dist, now, by)
     assert not c.use_horizon(300.0 - 250.0) and c.use_horizon(300.0) and c.use_horizon(4000.0), c.summary()
+    c.times = {(1, True): [6.35], (1, False): [6.22], (2, True): [7.7], (2, False): [7.3]}
+    assert c.use_horizon(300.0) and not c.use_horizon(600.0)
 
 
 class Skip(Exception):

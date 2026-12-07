@@ -1,14 +1,15 @@
 """Who steers each stretch of the lap, decided from the times of this session only (nothing is stored).
 
 The lap is cut into sections. Each completed section is timed under the steering that drove it (`horizon` or the driver). `horizon` steers a section it
-has no time for yet once it may drive at all; after that the section goes to the one with the lower mean time. `--horizon-choose` of gtr2-drive-lap.py.
+has no time for yet once it may drive at all; after that the driver gets it only when its mean time is lower by more than `MARGIN`. `--horizon-choose` of gtr2-drive-lap.py.
 """
 SECTION = 250.0      # m
+MARGIN = 0.15        # s: the driver takes a section only when faster by more (a smaller difference is lap-to-lap noise; at 0.13 s it was given back the 1150 m corner it leaves the road at)
 
 
 class SectionChooser:
-    def __init__(self, size=SECTION):
-        self.size = size
+    def __init__(self, size=SECTION, margin=MARGIN):
+        self.size, self.margin = size, margin
         self.times = {}                  # (section, by horizon) -> [seconds, ...]
         self.sec = None                  # the section being driven
         self.t0 = 0.0
@@ -35,7 +36,7 @@ class SectionChooser:
         h, d = self.times.get((sec, True)), self.times.get((sec, False))
         if not h or not d:
             return True
-        return sum(h) / len(h) < sum(d) / len(d)
+        return sum(h) / len(h) < sum(d) / len(d) + self.margin
 
     def summary(self):
         """-> {section start in m: (driver's mean, horizon's mean)} for the sections timed under both."""
