@@ -391,7 +391,7 @@ def main():
     ap.add_argument("--loop-hz", type=float, default=None, help="the main loop's rate, Hz, paced by a deadline (docs/horizon-human-model-program.md, R-series). Default: 100 with the horizon driving model (--horizon-steer or --follower horizon), the old 20 ms sleep (about 43 Hz) otherwise; 0 = the old sleep")
     ap.add_argument("--horizon-hold-pedal", action="store_true", help="experiment, steering-only control: the controller plans with the driver's current pedal held over its horizon instead of planning its own pedals")
     ap.add_argument("--horizon-predict-pedal", action="store_true", help="experiment, steering-only control: the controller plans with the pedal the driver is expected to use, remembered from the last pass over each place in this session")
-    ap.add_argument("--horizon-from-lap", type=int, default=1, help="--horizon-steer: the flying lap from which the controller steers (2 = the pedal memory holds a flying lap)")
+    ap.add_argument("--horizon-from-lap", type=int, default=None, help="--horizon-steer: the flying lap from which the controller steers. Default 1; with --horizon-predict-pedal or --horizon-anchor-pedal 2, because their memory holds no flying lap before that")
     ap.add_argument("--horizon-anchor-pedal", action="store_true", help="experiment, --horizon-pedals: the controller searches its pedals around the pedal used at each place before it took over (--horizon-from-lap 2: the driver's flying lap)")
     ap.add_argument("--horizon-anchor-move", action="store_true", help="--horizon-anchor-pedal: a lap faster than the reference's becomes the new reference")
     ap.add_argument("--horizon-pedals-only", action="store_true", help="experiment, with --horizon-pedals: the controller's pedals only, the driver keeps the steering")
@@ -771,6 +771,8 @@ def main():
             press_key("q", hold=hold_)
             time.sleep(max(0.0, 0.25 - hold_ / 1000.0))
 
+    if args.horizon_from_lap is None:
+        args.horizon_from_lap = 2 if (args.horizon_predict_pedal or args.horizon_anchor_pedal) else 1
     horizon_run = bool(args.horizon_steer or args.follower == "horizon")
     loop_hz = args.loop_hz if args.loop_hz is not None else (100.0 if horizon_run else 0.0)
     axis_hz = args.axis_hz if args.axis_hz is not None else (100.0 if horizon_run else 0.0)
