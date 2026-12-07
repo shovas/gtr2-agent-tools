@@ -360,15 +360,6 @@ class Controller:
         self._mem_bin = here
         return np.clip(np.interp(np.linspace(0.0, self.horizon, self.knots), np.arange(steps + 1) * dt, out), -1.0, 1.0)
 
-    def _corrected(self, anchor, err, gain=0.12):
-        """the remembered pedal with the speed taken into account: `err` m/s faster than remembered at this place braking gets more (slower: less),
-        and the throttle is lifted from 1 m/s over. A replayed pedal alone arrived 2 to 3 m/s fast at 1490 m and went off (2026-12-07)."""
-        if not np.isfinite(err):
-            return anchor
-        braking = np.clip(anchor - gain * err, -1.0, 0.0)
-        driving = np.clip(anchor - gain * max(0.0, err - 1.0), -1.0, 1.0)
-        return np.where(anchor < -0.02, braking, driving)
-
     # --- one solve -----------------------------------------------------------------------------------------------------------------
     def solve(self, st):
         """st: X, Y, psi, u, w, r, rack (steer x, v, duty x, v, brake x, v), steer_goal, pedal_goal -> (steering goal, pedal goal)."""
@@ -383,7 +374,7 @@ class Controller:
         if self.anchor_pedal:
             self._expected_pedal(float(s_now[0]), st["u"], st["pedal_goal"], fade=1e-3)      # the remembered pedal itself, no correction from the present one
             if self._fine is not None and not self.mem_record:
-                anchor = self._corrected(self._fine, st["u"] - self.pedal_mem[1][int(float(s_now[0]) % self.path.length / 2.0) % self.pedal_mem.shape[1]])
+                anchor = self._fine
         for _ in range(self.iterations):
             noise = self.rng.standard_normal((self.k, 2, self.knots))
             spread = np.where(np.arange(self.k) < self.k * 5 // 8, 1.0, self.wide)         # most candidates close to the warm start, some far

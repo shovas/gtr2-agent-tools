@@ -2084,9 +2084,6 @@ def main():
                         shared["steer"] = max(-1.0, min(1.0, ans_[0]))
                     if args.horizon_pedals:
                         shared["duty"], shared["brake"] = max(0.0, min(1.0, ans_[3])), max(0.0, min(1.0, -ans_[3]))
-                        if args.dyn and analog:      # the same wheel-slip protection as the driver's own pedals (a replayed brake locked a front wheel at 2560 m and spun the car, 2026-12-07)
-                            shared["duty"] *= dyn["tc"]
-                            shared["brake"] *= dyn["abs"]
                     hz["n"] += 1
                     if not hz["on"]:
                         hz["on"] = True

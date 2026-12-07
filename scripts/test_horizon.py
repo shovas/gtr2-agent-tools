@@ -39,9 +39,6 @@ def check_pedal_memory():
         c._expected_pedal(float(s), 50.0, -0.8 if 130 < s < 200 else 1.0)
     got = c._expected_pedal(100.0, 50.0, 1.0)
     assert got[0] > 0.9 and got.min() < -0.6, got
-    a = np.array([1.0, -0.5])
-    fast, slow = c._corrected(a, 2.5), c._corrected(a, -2.0)
-    assert fast[1] < -0.75 and fast[0] < 0.85 and slow[1] > -0.3 and slow[0] == 1.0, (fast, slow)
 
 
 class Skip(Exception):
