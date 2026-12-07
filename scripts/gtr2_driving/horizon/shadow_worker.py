@@ -47,7 +47,7 @@ def main():
     ap.add_argument("--horizon", type=float, default=None, help="the controller's look-ahead, s (default 1.5)")
     ap.add_argument("--predict-every", type=int, default=1, help="log the predicted slip every this many solves (the extra rollout costs about 5 ms)")
     ap.add_argument("--no-numba", action="store_true", help="use the numpy rollout, not the compiled one (reference and A/B runs only; compiled is the default)")
-    ap.add_argument("--slip-cap", type=float, default=None, help="the tyre slip angle, degrees, above which the controller's plans cost extra (default 5)")
+    ap.add_argument("--slip-cap", type=float, default=None, help="the tyre slip angle, degrees, above which the controller's plans cost extra (default 7)")
     ap.add_argument("--learn-file", default=None, help="learning session: the remembered pedals are written here at the end")
     ap.add_argument("--trial-file", default=None, help="trial session: the remembered pedals are read from here and not changed")
     ap.add_argument("--predict-pedal", action="store_true", help="plan the steering with the pedal the driver is expected to use: the last pass over the same place (steering-only control)")
