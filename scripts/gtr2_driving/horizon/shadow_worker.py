@@ -47,10 +47,11 @@ def main():
     ap.add_argument("--horizon", type=float, default=None, help="the controller's look-ahead, s (default 1.5)")
     ap.add_argument("--predict-every", type=int, default=1, help="log the predicted slip every this many solves (the extra rollout costs about 5 ms)")
     ap.add_argument("--no-numba", action="store_true", help="use the numpy rollout, not the compiled one (reference and A/B runs only; compiled is the default)")
+    ap.add_argument("--hold-pedal", action="store_true", help="plan the steering with the driver's current pedal held over the horizon (steering-only control)")
     args = ap.parse_args()
     p = json.loads(Path(args.model).read_text())
     path = load_path(args.path)
-    ctl = Controller(p, cargears.load(args.car), path, period=args.period, use_numba=not args.no_numba, **({"grips": tuple(args.grips)} if args.grips else {}), **({"dt": args.dt} if args.dt else {}), **({"horizon": args.horizon} if args.horizon else {}))
+    ctl = Controller(p, cargears.load(args.car), path, period=args.period, use_numba=not args.no_numba, hold_pedal=args.hold_pedal, **({"grips": tuple(args.grips)} if args.grips else {}), **({"dt": args.dt} if args.dt else {}), **({"horizon": args.horizon} if args.horizon else {}))
     print("shadow worker: %s rollout%s" % ("compiled (numba)" if ctl.use_numba else "numpy", "" if ctl.use_numba or args.no_numba else " - numba is NOT available, so this is the slow fallback (docs/setup-and-config.md, VC++ runtime)"), file=sys.stderr, flush=True)
     warm = dict(zip(shadow.FIELDS, [0.0] * 2 + [float(path.X[0]), float(path.Y[0]), float(path.psi[0]), 30.0] + [0.0] * (len(shadow.FIELDS) - 6)))      # one solve to load everything
     ctl.solve(shadow.state(warm))

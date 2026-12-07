@@ -92,7 +92,7 @@ def gear_table(car, vmax=100.0, step=0.5, cap=0.95, first_max=8.0):
 
 class Controller:
     def __init__(self, p, car, path, k=96, elite=24, dt=0.06, horizon=1.5, knots=6, period=0.04, grips=(0.75, 0.6), sigma=(0.1, 0.25),
-                 iterations=1, seed=1, extra_delay=0.0, use_numba=True, **weights):
+                 iterations=1, seed=1, extra_delay=0.0, use_numba=True, hold_pedal=False, **weights):
         self.p, self.car, self.path = p, car, path
         self.k, self.elite, self.dt, self.knots, self.period, self.iterations = k, elite, dt, knots, period, iterations
         self.steps = int(round(horizon / dt))
@@ -116,6 +116,7 @@ class Controller:
         self.idx = None
         self.solve_ms = []
         self.plan = None
+        self.hold_pedal = hold_pedal      # steering only: plan with the driver's current pedal held over the horizon, not with a pedal of its own
         self.use_numba = bool(rollout_nb.AVAILABLE and use_numba)
         self._tables()
 
@@ -343,6 +344,8 @@ class Controller:
             cand = self.mean[None] + noise * self.sigma[None, :, None] * spread[:, None, None]
             cand[0] = self.mean
             cand = np.clip(cand, -1.0, 1.0)
+            if self.hold_pedal:
+                cand[:, 1] = max(-1.0, min(1.0, st["pedal_goal"]))
             cost = self._score(st, cand[:, 0], cand[:, 1], self.idx)
             best = np.argsort(cost)[:self.elite]
             self.mean = cand[best].mean(0)
