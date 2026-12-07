@@ -1,9 +1,110 @@
-# Session handoff (2026-12-05)
+# Session handoff (2026-12-06, late)
 
-Read this first when resuming the Imola lap-time work. Full logbook: `docs/designed-follower-640m-stall.md` (the dated bullets at the
-end; its "HANDOVER (for compaction)" section at the top is from 2026-12-01 and is superseded by this file).
+Read this first when resuming the Imola lap-time work. Current work is the third model, `horizon`: `docs/horizon-human-model-program.md`
+(sections 11 to 16) and `docs/third-model-plan.md`. The `designed` logbook is `docs/designed-follower-640m-stall.md`.
 
-## State at handoff
+## Now (supersedes everything below that conflicts)
+
+### 1. Where things stand
+
+- **Stopped, waiting for the user.** No goal active (both `/goal`s cleared), no test or game process running, game repository clean.
+- Tools repository committed, **not pushed** (about 40 commits ahead of `origin/main`; count with `git rev-list --count origin/main..HEAD`).
+  Push only on the user's own request; never ask or offer.
+- The last exchanges: the user asked what "controller" meant (answer: `horizon`'s planner), then asked for this hand-off before compacting.
+
+### 2. The plan put to the user (not yet approved: "Shall I start with steps 0 and 1?" is unanswered)
+
+| # | Step | Done when | Game time |
+|---|---|---|---|
+| 0 | Tidy: `FEATURES.md` and `CAPABILITIES.md` do not list today's options (CLAUDE.md requires it); remove `--horizon-hold-pedal` and `--horizon-anchor-move` | checks pass, committed | none |
+| 1 | Baseline: alternate `designed`, steering-only and pedals, three 6-lap sessions each | off-tracks, hand-backs, lap times for all three | about 2 h |
+| 2 | Fix what is unreliable, logs first | three clean 6-lap sessions in a row | 1 to 2 h |
+| 3 | Lap 1 from practice-session memory (event-scoped, discarded after) | `horizon` drives flying lap 1 cleanly | about 1 h |
+| 4 | Pace: improve on the remembered braking where grip allows, corner by corner | faster than `designed` over three sessions, no off-tracks | open |
+
+Open choice for the user: if the goal is `horizon` driving with no `designed` lap at all, step 3 moves before step 2.
+
+### 3. What `horizon` is (use this wording with the user: say `horizon`, not "the controller")
+
+`horizon` is the third driving model. Its planner simulates candidate steering and pedals about 1.5 s ahead in a separate worker process.
+It runs **on top of `designed`**, which keeps the clutch, gears and (with a pedal memory) flying lap 1, and takes the controls back past
+4 m from the path, past 10 degrees of sideslip or with no fresh answer ("hand-backs", counted in loops). Modes: shadow (watches only),
+steering-only (`--control`), steering and pedals (`--control --pedals`).
+
+### 4. Decisions and rules the user gave today
+
+- Compiled (numba) is the default; **any Python at high CPU is compiled before real use** (`docs/script-conventions.md`, "Compile hot code").
+- Controller solve rate defaults to **50 Hz**; overall loop and every key inner rate stay settable to any value.
+- Design the braking prediction for steering-only ("might show something new for faster laps"): done, see 6.
+- VC++ 2015-2022 x64 is a dependency of the compiled code; 2015-2022 x86 and 2013 x86/x64 are optional (recorded in `DEPENDENCIES.md`).
+- Standing rules as before: no stored learned maps (memory within a session or event only), track limits by geometry only, speed
+  sensitive steering off, lap times as m:ss.s, commit each completed change, never push without a request.
+
+### 5. Performance work (done, solid)
+
+- numba rollout: solve 2.6 ms instead of 11 ms, same costs (`horizon/rollout_nb.py`; check `gtr2-solve-profile.py --check`).
+- `--loop-profile` (19 marks, `cpumon.SectionTimer`) showed the track-limit test was 61 percent of the loop; compiled in
+  `gtr2_driving/limits_nb.py`: 22 us instead of 1.9 ms, equal on 3,000 poses (`test_limits.py`). Driver 26 to 9 percent of a core,
+  machine 19 percent busy, game 92 percent of one core. `numba_import.py` is the shared import (our `gtr2_ui/coverage.py` shadows a
+  package numba needs); `limits_nb` must always load under that one module name or numba's cache fails to load.
+- Remaining loop cost: pedals section 0.47 ms; not worth compiling. Startup stalls of 100 to 600 ms are normal; no mid-lap stalls seen.
+
+Rate bracket (controller on steering and pedals, 3 laps): solve 100 Hz 2:04.6, 2:02.1, 2:00.3 (0 hand-backs, 30 percent of a core);
+50 Hz twice, 0 hand-backs, 15 percent; 25 Hz 337 hand-backs. Loop 50 Hz: 18 and 22 hand-backs. Axis 50 Hz: fine twice; 25 Hz: off on
+flying lap 1.
+
+### 6. `horizon` driving results (all laps clean unless said)
+
+| Test | Result |
+|---|---|
+| steering and pedals, own pedals | clean 3-lap sessions, 2:00 to 2:04 |
+| steering-only, no prediction | off on flying lap 1 at about 2100 m |
+| steering-only, pedal held (`--horizon-hold-pedal`) | passes 1460 m, off at 2100 m |
+| steering-only, prediction, from lap 1 (memory = out lap) | off at about 2540 m |
+| steering-only, prediction, from lap 2 | 3 sessions clean: 1:58.0, 1:58.6; 1:57.1, 1:58.3, 1:58.6; 1:57.7, 1:58.6 |
+| `designed`, paired same day | 1:57.8, 1:57.5; 1:57.7, 1:57.7 |
+| anchored pedals, first version | 2:03.0, 2:01.8 (candidates clipped at full pedal: throttle timid) |
+| anchored pedals, clip fixed, two-lap stints | 1:57.7, 1:57.9; 1:58.2, 1:57.8 |
+| anchored, moving reference | 1:57.6, 1:56.5, 1:57.3 then off; guarded: 6 clean, best 1:56.8 |
+| alternating 6-lap, fixed / moving | 3 of 4 failed: off at 3180 m, spin near 2600 m, off at 2157 m; one moving run clean |
+| anchored pedals with `designed` steering (`--horizon-pedals-only`) | off at 3190 m: brakes 15 to 25 percent too little, 3 m/s too fast |
+| anchored, remembered pedal applied at full resolution (fix) | one 6-lap session clean: 1:58.5, 1:57.9, 1:59.8, 1:58.5, 1:59.4; 334 hand-back loops |
+
+Offline (`gtr2-pedal-predict.py`): pedal 1.5 s ahead, a flying lap remembered: braking-start error 0.05 s against 0.98 s for holding.
+
+**Reading:** `designed` (about 1:57.7) is still the driver to rely on. Steering-only is level and the most promising, on few sessions.
+Pedals reliability is not established. Corrected during the day: "level with `designed`" for anchored pedals did not hold over 6 laps;
+the failures are not clustered at 2500 to 2700 m; the "looser line" inference was disproved by the pedals-only run.
+
+### 7. Options added today (all off by default; in `gtr2-drive-lap.py`)
+
+`--horizon-hold-pedal`, `--horizon-predict-pedal`, `--horizon-anchor-pedal`, `--horizon-anchor-move`, `--horizon-pedals-only`,
+`--horizon-from-lap` (default 1; 2 with a pedal memory), `--loop-profile`. Worker: `--no-numba`, `--hold-pedal`, `--predict-pedal`,
+`--anchor-pedal LAP`, `--anchor-move`. Code: `Controller._expected_pedal`, `set_reference`, anchor block in `solve`
+(`horizon/controller.py`, CRLF). Test `check_pedal_memory`; `test_horizon.py --mode quick` 14 checks pass.
+
+### 8. How to run and read a session
+
+```
+scripts\.venv\Scripts\python.exe -I scripts\gtr2-explore.py --kind none --laps 6 --offtracks 1 --control [--pedals] --extra "..." --run
+```
+
+`--shadow` instead of `--control` = `designed` drives. About 9 min for 3 flying laps, 14 for 6: run in the background (a foreground call
+dies at 10 min). Newest `gtr2_ui/runs/explore_*.drive.log`: `horizon steering: N loops ... M handed back {why}`, `cpu over ...`, the
+`RESULT {json}` line (`session_laps` times, `track_limit_list`, `outcome`; "stopped moving" is a spin, not a clean end);
+`events_live.log` has OFFTRACK and HORIZON lines. "lap check returned 1" and a pit-barrier touch at 3.7 s on the out lap are normal.
+Lap 1 of a `horizon` session with a memory is `designed`'s: compare laps 2 onward. A stopped background run: check for processes, the
+game repository and `Tools\DocumentsGTR2.ps1` before restarting.
+
+### 9. Lessons about working
+
+- Single sessions misled twice; gate on several alternating sessions.
+- Bugs found by checking the output, not the code: pedal memory overwritten when two solves shared a 2 m bin; a slow reference update
+  stalled the solver; pedal command frozen at the present value (caught before the run). Test offline before game time.
+- `/goal` conditions as vague as "continue with your latest steps" loop after the named steps end; state done and open plainly.
+- Editing CRLF files: patch scripts written as files that read and write bytes; heredocs eat backslashes.
+
+## State at handoff of 2026-12-05 and earlier (history)
 
 - **Later on 2026-12-05** (the user asked to continue the new model plan): `horizon` steps 1 and 0 ran, including one 3-lap session
 - **2026-12-06: speed sensitive steering is off (user: it is a driving aid).** Lap-check runs set it and `Steer Ratio Speed` to 0; `follower.G_TABLE` was rescaled from the measured yaw response, and the model `sv2gowo-sss0` starts the garage exit turn 2 m earlier. Two clean flying laps (1:58.7, 1:58.0), not a baseline; every earlier sv2gowo result is with the aid on. The slide session was stopped before it drove and is still to run at the new setting. Details: `docs/third-model-plan.md`, "Speed sensitive steering off".
