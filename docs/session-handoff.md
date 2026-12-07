@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Stopped, nothing running, nothing pushed. 43 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
+Nothing pushed. 44 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -45,12 +45,31 @@ Stopped, nothing running, nothing pushed. 43 game sessions in all; each stops at
   quicker (1:58.1), then slower laps and an off-track at 1490 m on lap 3. The earlier 9.0 tests had not held the number.
 - **Correction:** braking that follows the planned speed curve is not an untried redesign: `--brake-ff` was tested
   (`docs/analog-driving.md`), equal at best and seconds slower at worst. **Step 4 is not achieved.**
+- **Section analysis (44th session, offline comparison of 3 `designed` and 6 steering-only sessions):** `horizon` gains about 0.5 s at
+  250 to 750 m, 0.2 s at 1000 m and 0.5 s at 3000 m; it loses about 1.0 s at 1250 to 1750 m and 0.55 s at 2000 to 2500 m. Its lap 2 averages
+  1:57.5 (level with `designed`), laps 3 to 6 1:58.7. **Rejected cause:** the pedal memory learning from its own laps. With the memory held at
+  the driver's lap (one session, option removed again) lap 2 was 1:57.5 and laps 3 to 6 still averaged 1:58.6.
+  **Open suspect (not tested):** `designed`'s target speeds fall lap by lap while `horizon` steers (about 39 to 33 m/s at 2010 m, 37 to 32 at
+  2087 m, 48 to 43 at 2398 m); its grip map may read `horizon`'s different line, up to 4 m from the path, as running wide (`--gm-line` 1.5 m).
 - **Review points for the user:** (a) I took steering-only (18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, so no time here is a cold start; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
   (`UserData\Log\weather.txt`).
 
 Sections 1 to 9 below are the state before this run; their rules, how-to and lessons still apply.
+
+### 0a. Learning and trial sessions: the memory policy (user, 2026-12-07; not implemented yet)
+
+Replaces every time-based expiry (the 2 hours in the code, the 72 hours in `docs/third-model-plan.md`).
+
+1. Launch GTR2 and start a private practice: the **learning session**. It is enough after **at least 10 clean flying laps in a row**.
+2. Leave the in-game session to the main menu **without exiting GTR2**, and start a new private practice: the **trial session** (the fast laps).
+3. The memory is built in the learning session and used in the trial session, nowhere else, and only when tool options say so. It has no
+   time limit: the agent expires it when the sequence is complete.
+4. A crash, GTR2 closing, or anything else that interrupts good results in either session voids the sequence: expire the memory and restart.
+
+Agent's proposals, not confirmed by the user: the trial only reads the memory; a car that goes off in the trial by its own driving is a
+failed trial that stays in the results, not an interruption. Note: 50 L lasts about 12 laps and a learning session needs 11.
 
 ## State before the plan run (2026-12-06, late)
 
