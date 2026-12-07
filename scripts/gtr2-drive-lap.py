@@ -392,6 +392,7 @@ def main():
     ap.add_argument("--horizon-hold-pedal", action="store_true", help="experiment, steering-only control: the controller plans with the driver's current pedal held over its horizon instead of planning its own pedals")
     ap.add_argument("--horizon-predict-pedal", action="store_true", help="experiment, steering-only control: the controller plans with the pedal the driver is expected to use, remembered from the last pass over each place in this session")
     ap.add_argument("--horizon-from-lap", type=int, default=1, help="--horizon-steer: the flying lap from which the controller steers (2 = the pedal memory holds a flying lap)")
+    ap.add_argument("--horizon-anchor-pedal", action="store_true", help="experiment, --horizon-pedals: the controller searches its pedals around the pedal used at each place before it took over (--horizon-from-lap 2: the driver's flying lap)")
     ap.add_argument("--loop-profile", action="store_true", help="time each section of the main loop and print a table at the end (ms per loop: mean, 99th percentile, worst); costs about 20 clock reads per loop")
     ap.add_argument("--axis-hz", type=float, default=None, help="the rate of the thread that writes the vJoy axes through the input model, Hz. Default: 100 with the horizon driving model, the old 10 ms sleep otherwise")
     ap.add_argument("--horizon-hz", type=float, default=None, help="--shadow, --horizon-steer: how often the state is sent to the controller, Hz (the least time between packets; a worker that is busy drops older states). Any rate; default with the horizon driving model 50 (or the loop rate when that is lower), 25 otherwise. --loop-hz and --axis-hz set the other two rates")
@@ -1003,7 +1004,7 @@ def main():
         if args.shadow:
             try:
                 shd = shadow.Shadow(args.shadow_model, args.shadow_path, args.car_key, runs_ / ("shadow_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), grips=args.horizon_grips,
-                                     period=1.0 / solve_hz, workers=max(1, args.horizon_workers), predict_every=max(1, args.predict_every), dt=args.horizon_dt, horizon=args.horizon_len, hold_pedal=args.horizon_hold_pedal, predict_pedal=args.horizon_predict_pedal)
+                                     period=1.0 / solve_hz, workers=max(1, args.horizon_workers), predict_every=max(1, args.predict_every), dt=args.horizon_dt, horizon=args.horizon_len, hold_pedal=args.horizon_hold_pedal, predict_pedal=args.horizon_predict_pedal, anchor_pedal=args.horizon_from_lap if args.horizon_anchor_pedal else 0)
                 print("shadow mode: horizon controller in its own process, log %s" % "shadow_*.csv", flush=True)
             except Exception as e:      # never stop a drive for it
                 print("shadow mode not started (%s: %s)" % (type(e).__name__, e), flush=True)

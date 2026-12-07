@@ -92,7 +92,7 @@ def gear_table(car, vmax=100.0, step=0.5, cap=0.95, first_max=8.0):
 
 class Controller:
     def __init__(self, p, car, path, k=96, elite=24, dt=0.06, horizon=1.5, knots=6, period=0.04, grips=(0.75, 0.6), sigma=(0.1, 0.25),
-                 iterations=1, seed=1, extra_delay=0.0, use_numba=True, hold_pedal=False, predict_pedal=False, **weights):
+                 iterations=1, seed=1, extra_delay=0.0, use_numba=True, hold_pedal=False, predict_pedal=False, anchor_pedal=False, anchor_shift=0.15, anchor_sigma=0.1, **weights):
         self.p, self.car, self.path = p, car, path
         self.k, self.elite, self.dt, self.knots, self.period, self.iterations = k, elite, dt, knots, period, iterations
         self.steps = int(round(horizon / dt))
@@ -120,6 +120,8 @@ class Controller:
         self.predict_pedal = predict_pedal      # steering only: plan with the pedal the driver is expected to use (`_expected_pedal`)
         self.pedal_mem = None                   # (pedal, speed) the car last had in each 2 m of the lap, this session only, in memory
         self._mem_bin = None
+        self.anchor_pedal, self.anchor_shift, self.anchor_sigma = anchor_pedal, anchor_shift, anchor_sigma      # pedals too: search around the remembered pedal
+        self.mem_record = True                  # the worker stops the recording when the controller takes over, so the reference cannot creep lap by lap
         self.use_numba = bool(rollout_nb.AVAILABLE and use_numba)
         self._tables()
 
@@ -349,6 +351,10 @@ class Controller:
             out[i] = mp[b] + (pedal - base) * np.exp(-i * dt / fade) if np.isfinite(mp[b]) else pedal
             pos += dt * max(mv[b] if np.isfinite(mv[b]) else u, 3.0)
         out[0] = pedal
+        self._fine = out if np.isfinite(mp[here]) else None      # 0.02 s steps; None: nothing remembered here
+        if not getattr(self, "mem_record", True):
+            self._mem_bin = here
+            return np.clip(np.interp(np.linspace(0.0, self.horizon, self.knots), np.arange(steps + 1) * dt, out), -1.0, 1.0)
         moved = 0 if self._mem_bin is None else (here - self._mem_bin) % n
         for j in range(moved if 0 < moved <= 20 else 1):      # the bins passed since the last solve (a jump or a step back: only the present one)
             mp[(here - j) % n], mv[(here - j) % n] = pedal, u
@@ -365,6 +371,11 @@ class Controller:
         idx, _, _, s_now = self.path.locate(np.array([st["X"]]), np.array([st["Y"]]), np.array([self.idx]))
         self.idx = int(idx[0])
         foreseen = self._expected_pedal(float(s_now[0]), st["u"], st["pedal_goal"]) if self.predict_pedal else None
+        anchor = None
+        if self.anchor_pedal:
+            self._expected_pedal(float(s_now[0]), st["u"], st["pedal_goal"], fade=1e-3)      # the remembered pedal itself, no correction from the present one
+            if self._fine is not None and not self.mem_record:
+                anchor = self._fine
         for _ in range(self.iterations):
             noise = self.rng.standard_normal((self.k, 2, self.knots))
             spread = np.where(np.arange(self.k) < self.k * 5 // 8, 1.0, self.wide)         # most candidates close to the warm start, some far
@@ -375,6 +386,13 @@ class Controller:
                 cand[:, 1] = max(-1.0, min(1.0, st["pedal_goal"]))
             if foreseen is not None:
                 cand[:, 1] = foreseen
+            if anchor is not None:      # the remembered pedal, taken a little earlier or later, plus a little more or less of it
+                kt, ft = np.linspace(0.0, self.horizon, self.knots), np.arange(len(anchor)) * 0.02
+                shift = self.rng.uniform(-self.anchor_shift, self.anchor_shift, self.k)
+                shift[0] = 0.0
+                more = noise[:, 1] * self.anchor_sigma
+                more[0] = 0.0
+                cand[:, 1] = np.interp(kt[None] - shift[:, None], ft, anchor) + more      # not clipped at full pedal: clipped candidates would average below it (the inputs clip)
             cost = self._score(st, cand[:, 0], cand[:, 1], self.idx)
             best = np.argsort(cost)[:self.elite]
             self.mean = cand[best].mean(0)

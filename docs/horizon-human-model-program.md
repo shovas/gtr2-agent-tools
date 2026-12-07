@@ -320,3 +320,19 @@ The user: design it; it might show something new for faster lap times.
 
 **Next ideas, not started.** (1) Take over from lap 1 using the driver's own planned target speed ahead instead of the memory. (2) Give the pedals-too mode the same memory as its starting guess, then let the controller improve on the remembered braking point, a lap-by-lap search within the session.
 
+## 16. Controller pedals anchored to the remembered braking (user goal, 2026-12-06)
+
+**Idea.** The controller on steering and pedals was 2 to 6 s a lap behind `designed` while steering-only was level, so its pedals lose the time. `--horizon-anchor-pedal` (off by default; with `--horizon-from-lap 2`): until it takes over, the worker remembers the pedal used at each 2 m of lap; then every candidate pedal is that memory taken up to 0.15 s earlier or later, plus a little more or less (sigma 0.1). The memory is frozen at takeover, so braking cannot creep later lap by lap.
+
+**First try:** clean but 2:03.0, 2:01.8 (full throttle 38 percent of the lap against 56 for `designed`): candidates were clipped at full pedal, so the average of the best ones was always below it. **Fixed** by clipping in the inputs only: 1:57.7, 1:57.9.
+
+**Alternating sessions (3 laps, the controller takes laps 2 and 3, all clean, no hand-backs):**
+
+| Order | Driver of laps 2 and 3 | Laps 2, 3 |
+|---|---|---|
+| 1 | `designed` | 1:57.8, 1:57.5 |
+| 2 | controller, anchored | 1:58.2, 1:57.8 |
+| 3 | `designed` | 1:57.7, 1:57.7 |
+
+With the earlier anchored session the controller averages 1:57.9 over 4 laps, `designed` 1:57.7 over 4. **Level, not faster** (0.2 s, within the spread of a session or so). The controller's pedals are no longer the loss, but they are close copies of `designed`'s: the search is only 0.15 s wide. The largest remaining loss is the slow corner at about 1400 to 1500 m (0.6 s in the one compared lap pair). Next, not started: move the reference lap by lap toward the best clean lap with a bounded step, and widen the search only where there is grip margin.
+

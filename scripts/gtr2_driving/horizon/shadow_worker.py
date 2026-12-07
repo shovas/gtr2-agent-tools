@@ -49,10 +49,11 @@ def main():
     ap.add_argument("--no-numba", action="store_true", help="use the numpy rollout, not the compiled one (reference and A/B runs only; compiled is the default)")
     ap.add_argument("--hold-pedal", action="store_true", help="plan the steering with the driver's current pedal held over the horizon (steering-only control)")
     ap.add_argument("--predict-pedal", action="store_true", help="plan the steering with the pedal the driver is expected to use: the last pass over the same place (steering-only control)")
+    ap.add_argument("--anchor-pedal", type=int, default=0, metavar="LAP", help="pedals too: remember the pedal until this many laps after the first packet's, then search around it")
     args = ap.parse_args()
     p = json.loads(Path(args.model).read_text())
     path = load_path(args.path)
-    ctl = Controller(p, cargears.load(args.car), path, period=args.period, use_numba=not args.no_numba, hold_pedal=args.hold_pedal, predict_pedal=args.predict_pedal, **({"grips": tuple(args.grips)} if args.grips else {}), **({"dt": args.dt} if args.dt else {}), **({"horizon": args.horizon} if args.horizon else {}))
+    ctl = Controller(p, cargears.load(args.car), path, period=args.period, use_numba=not args.no_numba, hold_pedal=args.hold_pedal, predict_pedal=args.predict_pedal, anchor_pedal=args.anchor_pedal > 0, **({"grips": tuple(args.grips)} if args.grips else {}), **({"dt": args.dt} if args.dt else {}), **({"horizon": args.horizon} if args.horizon else {}))
     print("shadow worker: %s rollout%s" % ("compiled (numba)" if ctl.use_numba else "numpy", "" if ctl.use_numba or args.no_numba else " - numba is NOT available, so this is the slow fallback (docs/setup-and-config.md, VC++ runtime)"), file=sys.stderr, flush=True)
     warm = dict(zip(shadow.FIELDS, [0.0] * 2 + [float(path.X[0]), float(path.Y[0]), float(path.psi[0]), 30.0] + [0.0] * (len(shadow.FIELDS) - 6)))      # one solve to load everything
     ctl.solve(shadow.state(warm))
@@ -93,6 +94,9 @@ def main():
             break
         pk = shadow.unpack(data)
         st = shadow.state(pk)
+        if args.anchor_pedal > 0:
+            first_lap = pk["lap"] if n == 0 else first_lap
+            ctl.mem_record = pk["lap"] - first_lap < args.anchor_pedal
         steer, pedal = ctl.solve(st)
         if n % max(1, args.predict_every) == 0:
             pr = ctl.predict(st)
