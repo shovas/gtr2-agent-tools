@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Nothing pushed. 47 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
+Nothing pushed. 49 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -73,7 +73,8 @@ Replaces every time-based expiry (the 2 hours in the code, the 72 hours in `docs
 4. A crash, GTR2 closing, or anything else that interrupts good results in either session voids the sequence: expire the memory and restart.
 
 Implemented: `gtr2-explore.py --kind none --control --offtracks 1 --learn-trial 6 --run`. First sequence: void, off at 2151 m on learning lap 3
-(voiding and memory removal worked; the menu return and the trial are not yet proven in the game).
+(voiding and memory removal worked). Second sequence: the whole procedure worked in the game. Learning 10 of 10 laps clean on one tank,
+laps 2 to 10 mean 1:58.3; trial 2:01.7, 1:57.9, then off at 1480 m on lap 3, a failed trial under the proposal below.
 
 Agent's proposals, not confirmed by the user: the trial only reads the memory; a car that goes off in the trial by its own driving is a
 failed trial that stays in the results, not an interruption. Note: 50 L lasts about 12 laps and a learning session needs 11.
