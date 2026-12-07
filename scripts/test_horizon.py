@@ -28,6 +28,19 @@ def goal(i):
     return 0.0 if i < 5 else (0.8 if i < 60 else (-1.0 if i < 140 else (0.3 if i < 170 else 0.31)))
 
 
+def check_pedal_memory():
+    """the foreseen pedal: braking remembered from the last pass shows up ahead of the place, also after two solves in the same 2 m."""
+    import numpy as np
+    from horizon import controller
+    c = controller.Controller.__new__(controller.Controller)
+    c.path = type("P", (), {"length": 1000.0})()
+    c.horizon, c.knots, c.pedal_mem, c._mem_bin = 1.5, 6, None, None
+    for s in np.arange(0.0, 400.0, 0.7):
+        c._expected_pedal(float(s), 50.0, -0.8 if 130 < s < 200 else 1.0)
+    got = c._expected_pedal(100.0, 50.0, 1.0)
+    assert got[0] > 0.9 and got.min() < -0.6, got
+
+
 class Skip(Exception):
     """a check that cannot run on this machine (reported, not a failure)."""
 
@@ -292,7 +305,7 @@ def main():
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     args = ap.parse_args()
     t0, failed, skipped = time.time(), 0, []
-    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller, check_shadow, check_rates, check_numba)
+    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller, check_shadow, check_rates, check_pedal_memory, check_numba)
     for check in checks:
         try:
             check()

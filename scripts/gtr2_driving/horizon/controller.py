@@ -92,7 +92,7 @@ def gear_table(car, vmax=100.0, step=0.5, cap=0.95, first_max=8.0):
 
 class Controller:
     def __init__(self, p, car, path, k=96, elite=24, dt=0.06, horizon=1.5, knots=6, period=0.04, grips=(0.75, 0.6), sigma=(0.1, 0.25),
-                 iterations=1, seed=1, extra_delay=0.0, use_numba=True, hold_pedal=False, **weights):
+                 iterations=1, seed=1, extra_delay=0.0, use_numba=True, hold_pedal=False, predict_pedal=False, **weights):
         self.p, self.car, self.path = p, car, path
         self.k, self.elite, self.dt, self.knots, self.period, self.iterations = k, elite, dt, knots, period, iterations
         self.steps = int(round(horizon / dt))
@@ -117,6 +117,9 @@ class Controller:
         self.solve_ms = []
         self.plan = None
         self.hold_pedal = hold_pedal      # steering only: plan with the driver's current pedal held over the horizon, not with a pedal of its own
+        self.predict_pedal = predict_pedal      # steering only: plan with the pedal the driver is expected to use (`_expected_pedal`)
+        self.pedal_mem = None                   # (pedal, speed) the car last had in each 2 m of the lap, this session only, in memory
+        self._mem_bin = None
         self.use_numba = bool(rollout_nb.AVAILABLE and use_numba)
         self._tables()
 
@@ -329,6 +332,29 @@ class Controller:
         b = self.w["blend"]
         return (1.0 - b) * j.mean(0) + b * j.max(0)
 
+    # --- the driver's braking, foreseen -------------------------------------------------------------------------------------------
+    def _expected_pedal(self, s, u, pedal, fade=0.4):
+        """the pedal the driver is expected to hold at each knot: what was done at that place on the last pass (a lap ago), plus the present difference
+        from it fading over `fade` s; the place is reached at the remembered speed. Records the present pedal and speed. Nothing remembered: held."""
+        size, n = 2.0, int(np.ceil(self.path.length / 2.0))
+        if self.pedal_mem is None:
+            self.pedal_mem = np.full((2, n), np.nan)
+        here = int(s % self.path.length / size) % n
+        mp, mv = self.pedal_mem[0], self.pedal_mem[1]
+        dt, steps = 0.02, int(round(self.horizon / 0.02))
+        base = mp[here] if np.isfinite(mp[here]) else pedal
+        out, pos = np.empty(steps + 1), float(s)
+        for i in range(steps + 1):
+            b = int(pos % self.path.length / size) % n
+            out[i] = mp[b] + (pedal - base) * np.exp(-i * dt / fade) if np.isfinite(mp[b]) else pedal
+            pos += dt * max(mv[b] if np.isfinite(mv[b]) else u, 3.0)
+        out[0] = pedal
+        moved = 0 if self._mem_bin is None else (here - self._mem_bin) % n
+        for j in range(moved if 0 < moved <= 20 else 1):      # the bins passed since the last solve (a jump or a step back: only the present one)
+            mp[(here - j) % n], mv[(here - j) % n] = pedal, u
+        self._mem_bin = here
+        return np.clip(np.interp(np.linspace(0.0, self.horizon, self.knots), np.arange(steps + 1) * dt, out), -1.0, 1.0)
+
     # --- one solve -----------------------------------------------------------------------------------------------------------------
     def solve(self, st):
         """st: X, Y, psi, u, w, r, rack (steer x, v, duty x, v, brake x, v), steer_goal, pedal_goal -> (steering goal, pedal goal)."""
@@ -336,8 +362,9 @@ class Controller:
         t0 = time.perf_counter()
         if self.idx is None:
             self.idx = self.path.nearest(st["X"], st["Y"])
-        idx, _, _, _ = self.path.locate(np.array([st["X"]]), np.array([st["Y"]]), np.array([self.idx]))
+        idx, _, _, s_now = self.path.locate(np.array([st["X"]]), np.array([st["Y"]]), np.array([self.idx]))
         self.idx = int(idx[0])
+        foreseen = self._expected_pedal(float(s_now[0]), st["u"], st["pedal_goal"]) if self.predict_pedal else None
         for _ in range(self.iterations):
             noise = self.rng.standard_normal((self.k, 2, self.knots))
             spread = np.where(np.arange(self.k) < self.k * 5 // 8, 1.0, self.wide)         # most candidates close to the warm start, some far
@@ -346,6 +373,8 @@ class Controller:
             cand = np.clip(cand, -1.0, 1.0)
             if self.hold_pedal:
                 cand[:, 1] = max(-1.0, min(1.0, st["pedal_goal"]))
+            if foreseen is not None:
+                cand[:, 1] = foreseen
             cost = self._score(st, cand[:, 0], cand[:, 1], self.idx)
             best = np.argsort(cost)[:self.elite]
             self.mean = cand[best].mean(0)

@@ -292,3 +292,30 @@ The user: the driving scripts are Python; C or Rust would probably be more effic
 - **Decision (user, 2026-12-06): the compiled path is the default** and any Python that runs at high CPU is compiled (numba first) before it is used for real: the rule is in `docs/script-conventions.md`, "Compile hot code". The shadow worker prints which path it runs at start and takes `--no-numba` (the numpy reference, for A/B runs); `Shadow(..., numba=False)` passes it on.
 - **What decides it:** the profile (P1) and the CPU log. If one solve falls to a few ms in plain numpy, 100 Hz needs one worker and little load, and P2 is only for headroom (250 or 400 Hz). If it stays near 10 ms, P2(a) is the first thing to do when the runtime exists. P2(c) is for when the loop and logging, not the solve, are the load.
 - Register entries: P1 and P2 are in the experiment register of section 6.
+
+## 15. Braking prediction for steering-only control (user, 2026-12-06)
+
+The user: design it; it might show something new for faster lap times.
+
+**Problem.** In steering-only control the `horizon` controller planned its steering against braking of its own, while the `designed` driver braked at other places and strengths. It went off at about 2100 m.
+
+**Design (`Controller._expected_pedal`, option `--horizon-predict-pedal`, off by default).** The expected pedal at each point of the 1.5 s horizon is what the car did at that place on the last pass (a lap ago), plus the present difference from it fading over 0.4 s; the place is reached at the remembered speed. Memory: one pedal and speed per 2 m of lap, filled continuously, in the worker process only (nothing stored, per the no-stored-maps rule). Nothing remembered: the present pedal is held. `--horizon-from-lap 2` lets the controller take over only once the memory holds a flying lap.
+
+**Offline (`gtr2-pedal-predict.py`, `designed` laps, error of the pedal over 1.5 s / in windows with braking / time braking starts):** with a flying lap remembered (5 laps) hold 0.287 / 0.474 / 0.98 s; last pass 0.089 / 0.154 / 0.05 s; with the fading correction 0.093 / 0.161 / 0.05 s. With only the out lap remembered (3 laps): hold 0.285 / 0.475 / 0.96; last pass 0.338 / 0.509 / 0.62; corrected 0.309 / 0.448 / 0.52.
+
+**In the game (steering by the controller, pedals by `designed`, 100 Hz loop, 50 Hz solves):**
+
+| Variant | Result |
+|---|---|
+| no prediction | off on flying lap 1 at about 2100 m |
+| present pedal held (`--horizon-hold-pedal`) | off on flying lap 1 at about 2100 m, the 1460 m corner passed |
+| prediction, from flying lap 1 (memory = out lap) | past 2100 m, off at about 2540 m |
+| prediction, from flying lap 2 | controller laps 1:58.0, 1:58.6; 0 hand-backs; clean |
+| the same, repeated | controller laps 1:57.1, 1:58.3, 1:58.6; 36 hand-backs (sideslip, 2100 m); clean |
+
+(One run of the prediction had a memory bug that overwrote the whole lap; it is not in the table. `test_horizon.py` check_pedal_memory covers it.)
+
+**Reading.** Steering-only control works once the pedals are foreseen. Its five controlled laps average 1:58.1, against about 1:57.8 for `designed` alone and 2:00 to 2:04 for the controller on steering and pedals. So **most of the controller's lost time is in its pedals, not its steering**; that is the lead for faster laps. Limits: two sessions; not a paired comparison with `designed`.
+
+**Next ideas, not started.** (1) Take over from lap 1 using the driver's own planned target speed ahead instead of the memory. (2) Give the pedals-too mode the same memory as its starting guess, then let the controller improve on the remembered braking point, a lap-by-lap search within the session.
+
