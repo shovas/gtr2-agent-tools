@@ -42,17 +42,17 @@ def check_pedal_memory():
 
 
 def check_event_memory():
-    """the pedal memory carried between the sessions of one event: read back, and not when expired or of another track."""
+    """the pedal memory carried from a learning to a trial session: read back however old, and not of another track."""
     import os
     import tempfile
-    import time
     import numpy as np
     from horizon import shadow
     with tempfile.TemporaryDirectory() as d:
         f = os.path.join(d, "m.npz")
         shadow.save_memory(f, np.ones((2, 10)), 20.0)
         assert (shadow.load_memory(f, 20.0) == 1.0).all()
-        assert shadow.load_memory(f, 50.0) is None and shadow.load_memory(f, 20.0, now=time.time() + 3 * 3600) is None
+        os.utime(f, (0, 0))
+        assert shadow.load_memory(f, 20.0) is not None and shadow.load_memory(f, 50.0) is None and shadow.load_memory(f + "x", 20.0) is None
 
 
 def check_section_choice():

@@ -30,6 +30,7 @@ STRETCH = (2600.0, 2690.0)      # Imola, apex and exit of the slow right-hander 
 LEVELS = {"power": {"quick": (0.6, 0.8, 1.0), "normal": (0.5, 0.65, 0.8, 0.9, 1.0), "full": (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)},
           "brake": {"quick": (0.0, 0.2, 0.35), "normal": (0.0, 0.1, 0.2, 0.3, 0.4), "full": (0.0, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5)},
           "none": {"quick": (0.0, 0.0), "normal": (0.0, 0.0, 0.0), "full": (0.0,) * 5}}      # "none": no provocation, only flying laps (a check of the setup with the full-rate log); the values are unused
+SEQUENCE = "sequence_memory.npz"      # in gtr2_ui/runs: the memory of one learning and trial sequence
 LEARNED = HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.json"
 
 
@@ -61,10 +62,17 @@ def main():
     ap.add_argument("--control", action="store_true", help="--kind none: step 7 of docs/third-model-plan.md: the horizon controller steers the flying laps (the driver keeps the pedals and takes the steering back when it must); a stop condition (--offtracks) is mandatory as always")
     ap.add_argument("--grips", type=float, nargs="+", default=None, help="--control: the grip scales the controller plans under (default 0.85 0.7)")
     ap.add_argument("--pedals", action="store_true", help="--control: the controller also drives the throttle and the brake (step 8)")
+    ap.add_argument("--learn-trial", type=int, default=0, metavar="LAPS", help="--control: one learning and trial sequence (docs/session-handoff.md 0a): a learning session of --laps (10) flying laps, back to the main menu, a trial session of LAPS flying laps with the learned memory; the memory is removed at the end whatever happens")
     ap.add_argument("--extra", default="", help="more driver arguments, appended last so they win (the rate options of docs/horizon-human-model-program.md, e.g. \"--loop-hz 0 --axis-hz 0 --horizon-hz 25\" for the old 43 Hz loop; every session with --follower horizon now defaults to 100 Hz)")
     ap.add_argument("--run", action="store_true", help="start the game session (only with the user's agreement)")
     args = ap.parse_args()
     levels = LEVELS[args.kind][args.mode]
+    if args.learn_trial:
+        if args.kind != "none" or not args.control or args.pedals or args.offtracks != 1:
+            raise SystemExit("--learn-trial goes with --kind none --control --offtracks 1, without --pedals")
+        args.laps = args.laps or 10
+        if args.laps < 10:
+            raise SystemExit("a learning session is at least 10 clean flying laps in a row")
     if args.laps:
         if args.kind != "none":
             raise SystemExit("--laps goes with --kind none")
@@ -75,8 +83,13 @@ def main():
         raise SystemExit("--offtracks must be at least 1: every exploration session needs a stop condition")
     paired = load_paired()
     drive = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, levels, args.offtracks, args.shadow and args.kind == "none", args.control and args.kind == "none", args.pedals, args.grips)
+    trial = ""
+    if args.learn_trial:
+        trial = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, (0.0,) * args.learn_trial, args.offtracks, False, True, False, args.grips) + " --horizon-predict-pedal --horizon-trial " + SEQUENCE
+        drive += " --horizon-predict-pedal --horizon-learn " + SEQUENCE
     if args.extra:
         drive += " " + args.extra
+        trial += (" " + args.extra) if trial else ""
     if args.kind == "none":
         print("plain session (mode %s): %d flying laps, no provocation; stops after %d off-track(s) or the end" % (args.mode, len(levels), args.offtracks))
     else:
@@ -84,6 +97,8 @@ def main():
               % (args.mode, args.kind, args.stretch[0], args.stretch[1], " ".join("%g" % v for v in levels), len(levels), args.offtracks))
     if not args.run:
         print("driver arguments: %s" % drive)
+        if trial:
+            print("trial arguments: %s" % trial)
         print("nothing started (give --run, after the user's agreement)")
         return 0
     if paired.game_running():
@@ -99,12 +114,14 @@ def main():
     before = set(runs.glob("signals_*.csv")) | set(runs.glob("full_*.csv"))
     out = runs / ("explore_%s.out" % stamp)
     laps = len(levels)
+    (runs / SEQUENCE).unlink(missing_ok=True)      # nothing of an earlier sequence
     try:
         print("starting; live output in %s" % out.name, flush=True)
         with out.open("w", encoding="utf-8") as f:
             code = subprocess.run([str(paired.PY), "-I", str(HERE / "gtr2-lap-check.py"), paired.LAYOUT, "--car", "gt/maserati_mc12", "--input", "wheel",
-                                   "--timeout", str(130 * laps + 500), "--drive-args=" + drive], cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
+                                   "--timeout", str(130 * laps + 500), "--drive-args=" + drive] + (["--trial-args=" + trial, "--learn-laps", str(laps)] if trial else []), cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
     finally:
+        (runs / SEQUENCE).unlink(missing_ok=True)      # the sequence is over or void: its memory ends with it
         if keep.exists():
             shutil.copyfile(keep, LEARNED)
         closed = paired.wait_game_closed(60)

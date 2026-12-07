@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Nothing pushed. 44 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
+Nothing pushed. 47 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -51,6 +51,10 @@ Nothing pushed. 44 game sessions in all; each stops at its first off-track. Time
   the driver's lap (one session, option removed again) lap 2 was 1:57.5 and laps 3 to 6 still averaged 1:58.6.
   **Open suspect (not tested):** `designed`'s target speeds fall lap by lap while `horizon` steers (about 39 to 33 m/s at 2010 m, 37 to 32 at
   2087 m, 48 to 43 at 2398 m); its grip map may read `horizon`'s different line, up to 4 m from the path, as running wide (`--gm-line` 1.5 m).
+- **Two more causes rejected (one session each, reverted):** judging "wide" against `horizon`'s own path (laps 3 to 6 still 1:58.6, so the
+  suspect above is wrong: the cuts come from real tyre slides at about 1400, 2060 to 2160 and 2500 to 2560 m); section choice with a measured
+  spread and boundary distance instead of 0.15 s (off at 1207 m on lap 4, steering given back to `designed` there). Over eight stretches
+  `horizon` slides less than `designed` in most, not at 2040 to 2180 m (rear tyres). The best sections of each add up to about 1:57.2.
 - **Review points for the user:** (a) I took steering-only (18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, so no time here is a cold start; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
@@ -58,7 +62,7 @@ Nothing pushed. 44 game sessions in all; each stops at its first off-track. Time
 
 Sections 1 to 9 below are the state before this run; their rules, how-to and lessons still apply.
 
-### 0a. Learning and trial sessions: the memory policy (user, 2026-12-07; not implemented yet)
+### 0a. Learning and trial sessions: the memory policy (user, 2026-12-07)
 
 Replaces every time-based expiry (the 2 hours in the code, the 72 hours in `docs/third-model-plan.md`).
 
@@ -67,6 +71,9 @@ Replaces every time-based expiry (the 2 hours in the code, the 72 hours in `docs
 3. The memory is built in the learning session and used in the trial session, nowhere else, and only when tool options say so. It has no
    time limit: the agent expires it when the sequence is complete.
 4. A crash, GTR2 closing, or anything else that interrupts good results in either session voids the sequence: expire the memory and restart.
+
+Implemented: `gtr2-explore.py --kind none --control --offtracks 1 --learn-trial 6 --run`. First sequence: void, off at 2151 m on learning lap 3
+(voiding and memory removal worked; the menu return and the trial are not yet proven in the game).
 
 Agent's proposals, not confirmed by the user: the trial only reads the memory; a car that goes off in the trial by its own driving is a
 failed trial that stays in the results, not an interruption. Note: 50 L lasts about 12 laps and a learning session needs 11.
