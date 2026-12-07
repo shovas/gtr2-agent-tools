@@ -392,7 +392,7 @@ def main():
     ap.add_argument("--horizon-hold-pedal", action="store_true", help="experiment, steering-only control: the controller plans with the driver's current pedal held over its horizon instead of planning its own pedals")
     ap.add_argument("--loop-profile", action="store_true", help="time each section of the main loop and print a table at the end (ms per loop: mean, 99th percentile, worst); costs about 20 clock reads per loop")
     ap.add_argument("--axis-hz", type=float, default=None, help="the rate of the thread that writes the vJoy axes through the input model, Hz. Default: 100 with the horizon driving model, the old 10 ms sleep otherwise")
-    ap.add_argument("--horizon-hz", type=float, default=None, help="--shadow, --horizon-steer: how often the state is sent to the controller, Hz (the least time between packets; a worker that is busy drops older states). Default: the loop rate with the horizon driving model, 25 otherwise")
+    ap.add_argument("--horizon-hz", type=float, default=None, help="--shadow, --horizon-steer: how often the state is sent to the controller, Hz (the least time between packets; a worker that is busy drops older states). Any rate; default with the horizon driving model 50 (or the loop rate when that is lower), 25 otherwise. --loop-hz and --axis-hz set the other two rates")
     ap.add_argument("--horizon-workers", type=int, default=1, help="--shadow, --horizon-steer: controller processes fed in turn; one solve takes about 11 ms, so a 100 Hz answer rate needs two or more")
     ap.add_argument("--horizon-dt", type=float, default=None, help="--shadow, --horizon-steer: the controller's prediction step, s (default 0.06; 0.01 is the 100 Hz step, with 6 times the rollout cost)")
     ap.add_argument("--horizon-len", type=float, default=None, help="--shadow, --horizon-steer: the controller's look-ahead, s (default 1.5)")
@@ -769,6 +769,7 @@ def main():
     horizon_run = bool(args.horizon_steer or args.follower == "horizon")
     loop_hz = args.loop_hz if args.loop_hz is not None else (100.0 if horizon_run else 0.0)
     axis_hz = args.axis_hz if args.axis_hz is not None else (100.0 if horizon_run else 0.0)
+    solve_hz = args.horizon_hz or (min(50.0, loop_hz) if horizon_run and loop_hz > 0 else 25.0)      # the controller's rate: 50 Hz had no hand-backs in the game and costs half the solver of 100 (docs/horizon-human-model-program.md, section 14)
 
     def analog_loop():
         nxt = time.perf_counter()
@@ -1000,7 +1001,7 @@ def main():
         if args.shadow:
             try:
                 shd = shadow.Shadow(args.shadow_model, args.shadow_path, args.car_key, runs_ / ("shadow_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), grips=args.horizon_grips,
-                                     period=1.0 / (args.horizon_hz if args.horizon_hz else (loop_hz if horizon_run and loop_hz > 0 else 25.0)), workers=max(1, args.horizon_workers), predict_every=max(1, args.predict_every), dt=args.horizon_dt, horizon=args.horizon_len, hold_pedal=args.horizon_hold_pedal)
+                                     period=1.0 / solve_hz, workers=max(1, args.horizon_workers), predict_every=max(1, args.predict_every), dt=args.horizon_dt, horizon=args.horizon_len, hold_pedal=args.horizon_hold_pedal)
                 print("shadow mode: horizon controller in its own process, log %s" % "shadow_*.csv", flush=True)
             except Exception as e:      # never stop a drive for it
                 print("shadow mode not started (%s: %s)" % (type(e).__name__, e), flush=True)
@@ -1038,7 +1039,7 @@ def main():
         cpu = cpumon.CpuMonitor(runs_ / ("cpu_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), solver_pids=lambda: [pr_.pid for pr_ in shd.procs] if shd is not None else [])
         cpu_loop, cpu_prev = [], [None]
         lps = cpumon.SectionTimer() if args.loop_profile else None
-        print("loop rate: %s, axis thread: %s, controller packets: %s" % ("%.0f Hz" % loop_hz if loop_hz > 0 else "old sleep (about 43 Hz)", "%.0f Hz" % axis_hz if axis_hz > 0 else "old sleep", "%.0f Hz, %d worker(s)" % (args.horizon_hz or (loop_hz if horizon_run and loop_hz > 0 else 25.0), args.horizon_workers)), flush=True)
+        print("loop rate: %s, axis thread: %s, controller packets: %s" % ("%.0f Hz" % loop_hz if loop_hz > 0 else "old sleep (about 43 Hz)", "%.0f Hz" % axis_hz if axis_hz > 0 else "old sleep", "%.0f Hz, %d worker(s)" % (solve_hz, args.horizon_workers)), flush=True)
         while state["run"] and time.time() - t0 < args.total:
             if lps: lps.mark("sleep")
             tel = tm.read()
