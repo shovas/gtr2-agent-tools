@@ -1,9 +1,36 @@
-# Session handoff (2026-12-06, late)
+# Session handoff (2026-12-07)
 
 Read this first when resuming the Imola lap-time work. Current work is the third model, `horizon`: `docs/horizon-human-model-program.md`
 (sections 11 to 16) and `docs/third-model-plan.md`. The `designed` logbook is `docs/designed-follower-640m-stall.md`.
 
 ## Now (supersedes everything below that conflicts)
+
+### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
+
+Stopped, nothing running, nothing pushed. 22 game sessions; each stops at its first off-track. Times are the mean of laps 2 to 6.
+
+| Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
+|---|---|---|---|
+| `designed` | 0 of 3 | 1:57.6 | all at 1156 to 1161 m |
+| `horizon` steering-only (`--horizon-predict-pedal`) | 3 of 3 | 1:58.4 | none |
+| `horizon` steering and pedals (`--horizon-anchor-pedal`) | 1 of 3 | 1:58.0 | 2600 m (spin; off) |
+| the same with wheel-slip protection and/or speed correction | 0 of 6 | 1:58 to 2:01 | mostly 1490 m, once 4578 m |
+| steering-only, loaded memory (`--horizon-memory`), steers from flying lap 1 | 3 of 3 | 1:59.5, lap 1 2:01.3 to 2:02.0 | none |
+| steering-only, planning grips 0.85/0.7 instead of 0.75/0.6 | 3 of 3 | 1:59.1 | none |
+
+- **Step 0** done: dead options `--horizon-hold-pedal`, `--horizon-anchor-move` removed (sections 6 and 7 below name them as history); FEATURES and CAPABILITIES updated.
+- **Steps 1 and 2:** steering-only is the reliable mode and the only driver with no failure. The pedals mode is not reliable: the replayed
+  brake locked a front wheel at 2560 m; both fixes for that were backed out because they did not help.
+- **Step 3** done: the pedal memory carries between the sessions of one event (file in `gtr2_ui/runs/`, untracked, ignored after 2 hours).
+- **Step 4 (pace): gate not met.** Nothing beat `designed`'s clean laps; more planning grip was slower. No further pace levers were tried.
+- **Review points for the user:** (a) is steering-only, 0.8 s slower but 18 of 18 laps clean, the driver to build on? (b) `designed`'s
+  1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
+  no-stored-maps rule, so no time here is a cold start; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
+  (`UserData\Log\weather.txt`).
+
+Sections 1 to 9 below are the state before this run; their rules, how-to and lessons still apply.
+
+## State before the plan run (2026-12-06, late)
 
 ### 1. Where things stand
 
