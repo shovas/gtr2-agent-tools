@@ -41,6 +41,20 @@ def check_pedal_memory():
     assert got[0] > 0.9 and got.min() < -0.6, got
 
 
+def check_event_memory():
+    """the pedal memory carried between the sessions of one event: read back, and not when expired or of another track."""
+    import os
+    import tempfile
+    import time
+    import numpy as np
+    from horizon import shadow
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, "m.npz")
+        shadow.save_memory(f, np.ones((2, 10)), 20.0)
+        assert (shadow.load_memory(f, 20.0) == 1.0).all()
+        assert shadow.load_memory(f, 50.0) is None and shadow.load_memory(f, 20.0, now=time.time() + 3 * 3600) is None
+
+
 class Skip(Exception):
     """a check that cannot run on this machine (reported, not a failure)."""
 
@@ -305,7 +319,7 @@ def main():
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     args = ap.parse_args()
     t0, failed, skipped = time.time(), 0, []
-    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller, check_shadow, check_rates, check_pedal_memory, check_numba)
+    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller, check_shadow, check_rates, check_pedal_memory, check_event_memory, check_numba)
     for check in checks:
         try:
             check()

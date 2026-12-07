@@ -47,6 +47,7 @@ def main():
     ap.add_argument("--horizon", type=float, default=None, help="the controller's look-ahead, s (default 1.5)")
     ap.add_argument("--predict-every", type=int, default=1, help="log the predicted slip every this many solves (the extra rollout costs about 5 ms)")
     ap.add_argument("--no-numba", action="store_true", help="use the numpy rollout, not the compiled one (reference and A/B runs only; compiled is the default)")
+    ap.add_argument("--memory", default=None, help="file of the remembered pedals, carried between the sessions of one event: loaded when fresh, written at the end")
     ap.add_argument("--predict-pedal", action="store_true", help="plan the steering with the pedal the driver is expected to use: the last pass over the same place (steering-only control)")
     ap.add_argument("--anchor-pedal", type=int, default=0, metavar="LAP", help="pedals too: remember the pedal until this many laps after the first packet's, then search around it")
     args = ap.parse_args()
@@ -60,6 +61,12 @@ def main():
     ctl.idx = None
     ctl.mean[:] = 0.0
     ctl.mean[1] = 0.4
+    ctl.pedal_mem, ctl._mem_bin = None, None      # nothing from the warm-up solve
+    kept = shadow.load_memory(args.memory, path.length) if args.memory else None
+    if kept is not None:
+        ctl.pedal_mem = kept
+        print("shadow worker: pedals of an earlier session of this event loaded", file=sys.stderr, flush=True)
+    first_lap = None
     out = open(args.out, "w", encoding="utf-8", newline="\n")
     out.write(HEAD + "\n")
     last_flush, n = 0.0, 0
@@ -93,9 +100,13 @@ def main():
             break
         pk = shadow.unpack(data)
         st = shadow.state(pk)
+        first_lap = pk["lap"] if first_lap is None else first_lap
         if args.anchor_pedal > 0:
-            first_lap = pk["lap"] if n == 0 else first_lap
             ctl.mem_record = pk["lap"] - first_lap < args.anchor_pedal
+        if kept is not None and pk["lap"] == first_lap:      # the out lap must not overwrite the kept flying-lap pedals
+            ctl.mem_record = False
+        elif kept is not None and args.anchor_pedal <= 0:
+            ctl.mem_record = True
         steer, pedal = ctl.solve(st)
         if n % max(1, args.predict_every) == 0:
             pr = ctl.predict(st)
@@ -119,6 +130,8 @@ def main():
             out.flush()
             last_flush = done
     out.close()
+    if args.memory and ctl.pedal_mem is not None and np.isfinite(ctl.pedal_mem[0]).mean() > 0.9:      # most of a lap
+        shadow.save_memory(args.memory, ctl.pedal_mem, path.length)
     ms = np.array(ctl.solve_ms) if ctl.solve_ms else np.zeros(1)
     lat = np.array(lat) if lat else np.zeros(1)
     print("shadow: %d solves, %d states dropped (a newer one had arrived); solve median %.1f ms, 99th %.1f ms, max %.1f ms; packet to answer median %.1f ms, 99th %.1f ms, max %.1f ms; log %s"
