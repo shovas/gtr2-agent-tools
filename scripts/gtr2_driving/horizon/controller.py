@@ -406,8 +406,12 @@ class Controller:
             cost = self._score(st, cand[:, 0], cand[:, 1], self.idx)
             best = np.argsort(cost)[:self.elite]
             self.mean = cand[best].mean(0)
+            if anchor is not None:
+                best_shift, best_more = float(shift[best].mean()), float(more[best].mean(0)[0])
         self.plan = self.mean.copy()            # the whole sequence, knot 0 now, knots `horizon / (knots - 1)` apart
         a = self.mean[:, 0].copy()              # first knot: steering and pedal goals for the next period
+        if anchor is not None:      # the remembered pedal at full resolution (0.02 s), moved and raised by what the search chose: knots and averaging flatten braking peaks
+            a[1] = max(-1.0, min(1.0, float(np.interp(max(self.period - best_shift, 0.02), np.arange(len(anchor)) * 0.02, anchor)) + best_more))
         el, t_now = self.period, st.get("t")             # the warm start moves on by the time that really passed between the last two solves (the next one is expected the same), the nominal period only before there are two
         if t_now is not None:
             last = getattr(self, "_t_last", None)
