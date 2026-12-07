@@ -340,3 +340,14 @@ With the earlier anchored session the controller averages 1:57.9 over 4 laps, `d
 
 **Guarded moving reference (same day).** A lap becomes the reference only if the car never strayed (over 4 m from the path or over 10 degrees of sideslip, above 12 m/s), and at most twice. One 6-lap session: **all clean**, `designed` lap 1 1:59.0, controller laps 2 to 6: 1:59.1, 1:58.4, 1:59.0, 1:58.8, 1:56.8 (84 hand-back loops for sideslip). Lap 5 became the reference; lap 6 followed at 1:56.8. Mean of the five 1:58.4, against 1:57.9 with the fixed reference: no reliability problem in this session, but the early controller laps were slower than in other sessions, so one session cannot say whether the moving reference is faster on average. Needs alternating sessions against the fixed reference before it is a default; it stays off.
 
+**Alternating 6-lap sessions, fixed against guarded moving reference (same day; controller on laps 2 to 6):**
+
+| Order | Reference | Controller laps | End |
+|---|---|---|---|
+| 1 | fixed | 1:57.5, 1:57.7 | off-track |
+| 2 | moving | 1:57.9 | spun and stopped at x -495, z 5 |
+| 3 | fixed | 1:58.2 | off-track |
+| 4 | moving | 1:57.9, 1:58.1, 1:58.8, 1:59.4, 1:57.9 | completed, clean |
+
+**Reading.** The moving reference is not faster (mean of its completed controller laps 1:58.3, fixed 1:57.8) and it stays off. More important: **the anchored controller is not reliable over a longer run, with either reference: 3 of these 4 sessions failed**, against clean `designed` sessions the same day. The earlier "level with `designed`" holds for two-lap stints only. Open: where and why it fails (about 2500 to 2700 m in the located cases).
+
