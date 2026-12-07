@@ -115,6 +115,8 @@ def main():
     out = runs / ("explore_%s.out" % stamp)
     laps = len(levels)
     (runs / SEQUENCE).unlink(missing_ok=True)      # nothing of an earlier sequence
+    if args.learn_trial:
+        LEARNED.unlink(missing_ok=True)      # nor the driver's stored grip map: it starts empty, the trial loads what this learning session wrote, and the stored file is put back below
     try:
         print("starting; live output in %s" % out.name, flush=True)
         with out.open("w", encoding="utf-8") as f:
@@ -122,6 +124,9 @@ def main():
                                    "--timeout", str(130 * laps + 500), "--drive-args=" + drive] + (["--trial-args=" + trial, "--learn-laps", str(laps)] if trial else []), cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
     finally:
         (runs / SEQUENCE).unlink(missing_ok=True)      # the sequence is over or void: its memory ends with it
+        if args.learn_trial and LEARNED.exists():
+            shutil.copyfile(LEARNED, runs / "sequence_driver_map.json")      # what the sequence learned, for reading only: nothing loads it
+            LEARNED.unlink()
         if keep.exists():
             shutil.copyfile(keep, LEARNED)
         closed = paired.wait_game_closed(60)
