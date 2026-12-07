@@ -38,7 +38,7 @@ import racingline  # noqa: E402
 import follower  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 import horizon  # noqa: E402
-from horizon import fulllog, provoke, shadow  # noqa: E402
+from horizon import choose, fulllog, provoke, shadow  # noqa: E402
 import telemetry  # noqa: E402
 import cpumon  # noqa: E402
 import vjoy  # noqa: E402
@@ -393,6 +393,7 @@ def main():
     ap.add_argument("--horizon-from-lap", type=int, default=None, help="--horizon-steer: the flying lap from which the controller steers. Default 1; with --horizon-predict-pedal or --horizon-anchor-pedal 2, because their memory holds no flying lap before that")
     ap.add_argument("--horizon-anchor-pedal", action="store_true", help="experiment, --horizon-pedals: the controller searches its pedals around the pedal used at each place before it took over (--horizon-from-lap 2: the driver's flying lap)")
     ap.add_argument("--horizon-memory", default=None, metavar="FILE", help="--horizon-predict-pedal: carry the remembered pedals between the sessions of one event (practice, then the timed session): loaded when under 2 hours old, written at the end; with it the controller steers from flying lap 1")
+    ap.add_argument("--horizon-choose", action="store_true", help="--horizon-steer: give each 250 m of the lap to whichever steering (the driver's or the controller's) has been faster there in this session; use with --horizon-from-lap 2 or later so the driver has a timed lap")
     ap.add_argument("--horizon-pedals-only", action="store_true", help="experiment, with --horizon-pedals: the controller's pedals only, the driver keeps the steering")
     ap.add_argument("--loop-profile", action="store_true", help="time each section of the main loop and print a table at the end (ms per loop: mean, 99th percentile, worst); costs about 20 clock reads per loop")
     ap.add_argument("--axis-hz", type=float, default=None, help="the rate of the thread that writes the vJoy axes through the input model, Hz. Default: 100 with the horizon driving model, the old 10 ms sleep otherwise")
@@ -1002,6 +1003,7 @@ def main():
         runs_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs"
         flog = fulllog.FullLog(runs_ / ("full_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "layout %s car %s" % (args.aiw, args.car_key)) if args.full_log else None
         shd = None
+        chooser = choose.SectionChooser() if args.horizon_choose else None
         hz = {"on": False, "n": 0, "back": 0, "why": {}}      # --horizon-steer: loops steered by the controller, loops handed back and why
         if args.horizon_steer:
             args.shadow = True
@@ -2072,7 +2074,7 @@ def main():
                     print("PROVOKE " + e_, flush=True)
                     live_event("PROVOKE", now - t0, x, z, speed, e_)
             if lps: lps.mark("misc")
-            if shd is not None and args.horizon_steer and chain is track.main and rec["phase"] is None and tel["lap"] - start_lap >= args.horizon_from_lap and speed > 12.0:      # step 7: the controller steers the flying laps
+            if shd is not None and args.horizon_steer and chain is track.main and rec["phase"] is None and tel["lap"] - start_lap >= args.horizon_from_lap and speed > 12.0 and (chooser is None or chooser.use_horizon(track.main[k].dist)):      # step 7: the controller steers the flying laps
                 ans_, why_ = shd.steer_at(time.time()), None
                 beta_ = abs(math.degrees(math.atan2(-tel["vel"][0], -tel["vel"][2])))
                 if ans_ is None:
@@ -2096,6 +2098,9 @@ def main():
                     if hz["on"]:
                         hz["on"] = False
                         live_event("HORIZON", now - t0, x, z, speed, "handed back: " + why_)
+            if chooser is not None and chain is track.main:      # time each section under whoever steered it
+                chooser.update(track.main[k].dist, now, hz["n"] > hz.get("seen", 0), ok=rec["phase"] is None and tel["lap"] - start_lap >= 1)
+                hz["seen"] = hz["n"]
             if lps: lps.mark("steer_at")
             if n % args.every == 0:
                 print("t=%5.1f %s k=%3d lat=%+5.1f herr=%+6.1f v=%4.1f->%4.1f gear=%d lap=%d" % (
@@ -2178,6 +2183,8 @@ def main():
             shd.close()
             if args.horizon_steer:
                 print("horizon steering: %d loops steered by the controller, %d handed back to the driver %s" % (hz["n"], hz["back"], hz["why"]), flush=True)
+                if chooser is not None:
+                    print("horizon section choice (driver s, horizon s): %s" % chooser.summary(), flush=True)
         if args.sig_log and sig["rows"]:
             try:
                 sf_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs" / ("signals_%s.csv" % time.strftime("%Y%m%d_%H%M%S"))

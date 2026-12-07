@@ -55,6 +55,19 @@ def check_event_memory():
         assert shadow.load_memory(f, 50.0) is None and shadow.load_memory(f, 20.0, now=time.time() + 3 * 3600) is None
 
 
+def check_section_choice():
+    """each section goes to the steering that was faster there; a section timed under one only goes to horizon."""
+    from horizon.choose import SectionChooser
+    c, now = SectionChooser(), 0.0
+    for lap, by in ((0, False), (1, False), (2, True), (3, True)):
+        for k in range(2000):
+            dist = k * 0.5
+            slow = (dist < 250) == by      # horizon slower in the first section, faster elsewhere
+            now += 0.012 if slow else 0.010
+            c.update(dist, now, by)
+    assert not c.use_horizon(300.0 - 250.0) and c.use_horizon(300.0) and c.use_horizon(4000.0), c.summary()
+
+
 class Skip(Exception):
     """a check that cannot run on this machine (reported, not a failure)."""
 
@@ -319,7 +332,7 @@ def main():
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="normal")
     args = ap.parse_args()
     t0, failed, skipped = time.time(), 0, []
-    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller, check_shadow, check_rates, check_pedal_memory, check_event_memory, check_numba)
+    checks = (check_inputs, check_vector_rack, check_signs, check_delegate, check_full_log, check_provoke, check_grip, check_planner, check_path, check_controller, check_shadow, check_rates, check_pedal_memory, check_event_memory, check_section_choice, check_numba)
     for check in checks:
         try:
             check()

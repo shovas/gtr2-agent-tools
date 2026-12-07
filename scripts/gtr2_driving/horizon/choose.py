@@ -1,0 +1,47 @@
+"""Who steers each stretch of the lap, decided from the times of this session only (nothing is stored).
+
+The lap is cut into sections. Each completed section is timed under the steering that drove it (`horizon` or the driver). `horizon` steers a section it
+has no time for yet once it may drive at all; after that the section goes to the one with the lower mean time. `--horizon-choose` of gtr2-drive-lap.py.
+"""
+SECTION = 250.0      # m
+
+
+class SectionChooser:
+    def __init__(self, size=SECTION):
+        self.size = size
+        self.times = {}                  # (section, by horizon) -> [seconds, ...]
+        self.sec = None                  # the section being driven
+        self.t0 = 0.0
+        self.n = self.hz = 0
+        self.whole = False               # entered at its start (or just after)
+
+    def update(self, dist, now, by_horizon, ok=True):
+        """one control loop at lap distance `dist`; `ok` False: off the racing line, recovering - the section is not timed."""
+        sec = int(dist // self.size)
+        if sec != self.sec:
+            if self.sec is not None and self.whole and self.n >= 20 and sec in (self.sec + 1, 0):
+                share = self.hz / self.n
+                if share > 0.9 or share < 0.1:
+                    self.times.setdefault((self.sec, share > 0.5), []).append(now - self.t0)
+            self.whole = self.sec is not None and sec in (self.sec + 1, 0)
+            self.sec, self.t0, self.n, self.hz = sec, now, 0, 0
+        if not ok:
+            self.whole = False
+        self.n += 1
+        self.hz += bool(by_horizon)
+
+    def use_horizon(self, dist):
+        sec = int(dist // self.size)
+        h, d = self.times.get((sec, True)), self.times.get((sec, False))
+        if not h or not d:
+            return True
+        return sum(h) / len(h) < sum(d) / len(d)
+
+    def summary(self):
+        """-> {section start in m: (driver's mean, horizon's mean)} for the sections timed under both."""
+        out = {}
+        for (sec, by), v in self.times.items():
+            if by and (sec, False) in self.times:
+                d = self.times[(sec, False)]
+                out[int(sec * self.size)] = (round(sum(d) / len(d), 2), round(sum(v) / len(v), 2))
+        return dict(sorted(out.items()))
