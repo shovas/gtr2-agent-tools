@@ -78,6 +78,10 @@ Nothing pushed. 64 game sessions in all; each stops at its first off-track. Time
   off-tracks happen; holding or loosening the map only trades off-tracks for pace.
 - **Separate slip limits (9 degrees front, 7 rear) rejected and reverted:** 1:57.2 clean, then off at 1495 m on lap 4 of the second session
   (ordinary sessions with the stored grip file). The slip limit is not what puts the car off at 1480 to 1500 m.
+- **Arrival speed at 1450 m, checked over 272 passes (all drivers and modes of the run, 15 passes over 5 m wide):** none of the 64 passes
+  under 25 m/s ran wide, 15 of the 208 above did. But the speed at the start of the braking zone (1370 m) is the same for both, about
+  45.0 m/s, and speed and position explain only 14 percent of how wide the car runs. So arriving fast is a condition, not the
+  cause, and a braking change is not supported by this. `designed`'s plan already lowers its braking for cornering load (`--ellipse`).
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, so no time here is a cold start; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
