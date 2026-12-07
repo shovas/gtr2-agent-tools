@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Stopped, nothing running, nothing pushed. 22 game sessions; each stops at its first off-track. Times are the mean of laps 2 to 6.
+Stopped, nothing running, nothing pushed. 37 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -22,8 +22,19 @@ Stopped, nothing running, nothing pushed. 22 game sessions; each stops at its fi
 - **Steps 1 and 2:** steering-only is the reliable mode and the only driver with no failure. The pedals mode is not reliable: the replayed
   brake locked a front wheel at 2560 m; both fixes for that were backed out because they did not help.
 - **Step 3** done: the pedal memory carries between the sessions of one event (file in `gtr2_ui/runs/`, untracked, ignored after 2 hours).
-- **Step 4 (pace): gate not met.** Nothing beat `designed`'s clean laps; more planning grip was slower. No further pace levers were tried.
-- **Review points for the user:** (a) is steering-only, 0.8 s slower but 18 of 18 laps clean, the driver to build on? (b) `designed`'s
+- **Step 4 (pace): the gate (faster than `designed` over three sessions, no off-tracks) was not met** after four levers:
+
+| Lever (6-lap sessions) | Clean | Mean of laps 3 to 6 (`designed` clean laps 1:57.6) |
+|---|---|---|
+| more planning grip | 3 of 3 | about 1:59 |
+| `--horizon-choose` (each 250 m to the faster steering), no margin | 2 of 3 (off at 1222 m) | 1:57.3, 1:58.2 in the two full sessions |
+| `--horizon-choose`, 0.15 s margin (now the code) | 5 of 6 (off at 3915 m) | 1:57.8 |
+| the same with the carried push raised 1.094 to 1.12 | 1 of 3 (off at 1506 and 2556 m) | 1:57.5 |
+
+  Section times show where each steering is faster (`horizon` 250 to 1250 m and the 3000 m chicane, `designed` 1250 to 1750 m), but
+  choosing between them did not give a repeatable gain. The `--meta-clean-climb` try did nothing (the slide guard held the push every lap).
+  The push test edited the stored driving memory only for each session; the original was put back.
+- **Review points for the user:** (a) I took steering-only (18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, so no time here is a cold start; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
   (`UserData\Log\weather.txt`).
