@@ -393,7 +393,7 @@ def main():
     ap.add_argument("--horizon-from-lap", type=int, default=None, help="--horizon-steer: the flying lap from which the controller steers. Default 1; with --horizon-predict-pedal or --horizon-anchor-pedal 2, because their memory holds no flying lap before that")
     ap.add_argument("--horizon-anchor-pedal", action="store_true", help="experiment, --horizon-pedals: the controller searches its pedals around the pedal used at each place before it took over (--horizon-from-lap 2: the driver's flying lap)")
     ap.add_argument("--horizon-slip-cap", type=float, default=None, metavar="DEG", help="experiment: the tyre slip angle above which the controller's plans cost extra (default 7; the fitted rear tyre reaches 97 percent of its peak at 7)")
-    ap.add_argument("--horizon-learn", default=None, metavar="NAME", help="learning session (docs/session-handoff.md 0a): write the remembered pedals to gtr2_ui/runs/NAME at the end; use with --horizon-predict-pedal")
+    ap.add_argument("--horizon-learn", default=None, metavar="NAME", help="learning session (docs/session-handoff.md 0a): write the remembered pedals of the fastest lap to gtr2_ui/runs/NAME at the end; use with --horizon-predict-pedal")
     ap.add_argument("--horizon-trial", default=None, metavar="NAME", help="trial session: read the remembered pedals of the learning session from gtr2_ui/runs/NAME (it must exist) and do not change them; the controller steers from flying lap 1")
     ap.add_argument("--horizon-choose", action="store_true", help="--horizon-steer: give each 250 m of the lap to whichever steering (the driver's or the controller's) has been faster there in this session; use with --horizon-from-lap 2 or later so the driver has a timed lap")
     ap.add_argument("--horizon-pedals-only", action="store_true", help="experiment, with --horizon-pedals: the controller's pedals only, the driver keeps the steering")
@@ -1144,6 +1144,7 @@ def main():
                             meta["run"] = 0
                         if clean_ and (meta["best"] is None or lt_ < meta["best"]):
                             meta["best"], meta["best_push"] = lt_, used_
+                            meta["map_best"] = meta.get("map0")      # the maps this fastest clean lap started with
                             meta["push"] = min(args.meta_max, used_ + meta["step"])
                             if meta.get("hi") is not None:
                                 meta["push"] = min(meta["push"], used_ + 0.5 * max(0.0, meta["hi"] - used_))      # a push already failed: go only half way to it (bisection)
@@ -1175,6 +1176,7 @@ def main():
                             meta["still"] = 0
                         meta["laps"].append({"lap": tel["lap"] - 1, "time": round(lt_, 2), "clean": clean_, **diag_, "impacts": d_imp, "track_limits": d_lim, "kerbs": d_kerb, "push": round(used_, 3), "next_push": round(meta["push"], 3)})
                         print("SESSION lap %d: %.2f s, %s (impacts %d, track limits %d, kerb strikes %d) push %.3f -> %.3f, best %s" % (tel["lap"] - 1, lt_, "clean" if clean_ else "NOT clean", d_imp, d_lim, d_kerb, used_, meta["push"], ("%.2f" % meta["best"]) if meta["best"] else "none"), flush=True)
+                    meta["map0"] = (dict(gm), dict(padec))
                     meta["t"], meta["imp"], meta["lim"], meta["kerb"] = now, n_imp, n_lim, len(kerbs)
                     if clean_ and bmar:
                         for b_ in list(bmar):
@@ -2209,7 +2211,8 @@ def main():
                 mem_file.parent.mkdir(exist_ok=True)
                 if args.session_laps > 0 and (meta["best"] is None or (meta.get("prev_best") is not None and meta["best"] >= meta["prev_best"] - 0.05)):
                     raise RuntimeError("this session was not faster than the remembered one (%s s): memory kept" % meta.get("prev_best"))
-                mem_file.write_text(json.dumps({"gm": {str(k_): round(v_, 3) for k_, v_ in gm.items()}, "padec": {str(k_): round(v_, 2) for k_, v_ in padec.items()}, "meta": ({"push": round(meta["best_push"], 4), "step": round(meta["step"], 4), "best_time": round(meta["best"], 2), "clean_frac": round(sum(1 for l_ in meta["laps"] if l_["clean"]) / max(1, len(meta["laps"])), 2)} if args.session_laps > 0 and meta["best"] is not None else None)}))
+                gm_, padec_ = (meta.get("map_best") if args.horizon_learn else None) or (gm, padec)      # a learning session hands over its fastest clean lap, not its last
+                mem_file.write_text(json.dumps({"gm": {str(k_): round(v_, 3) for k_, v_ in gm_.items()}, "padec": {str(k_): round(v_, 2) for k_, v_ in padec_.items()}, "meta": ({"push": round(meta["best_push"], 4), "step": round(meta["step"], 4), "best_time": round(meta["best"], 2), "clean_frac": round(sum(1 for l_ in meta["laps"] if l_["clean"]) / max(1, len(meta["laps"])), 2)} if args.session_laps > 0 and meta["best"] is not None else None)}))
                 print("memory saved to %s" % mem_file.name, flush=True)
             except Exception as e_:
                 print("memory not saved (%s)" % e_, flush=True)

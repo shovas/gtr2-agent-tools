@@ -69,6 +69,7 @@ def main():
         ctl.pedal_mem = kept
         print("shadow worker: pedals of the learning session loaded", file=sys.stderr, flush=True)
     first_lap = None
+    best, lap_now, lap_t = None, None, 0.0      # --learn-file: (seconds, memory) of the fastest flying lap
     out = open(args.out, "w", encoding="utf-8", newline="\n")
     out.write(HEAD + "\n")
     last_flush, n = 0.0, 0
@@ -103,6 +104,10 @@ def main():
         pk = shadow.unpack(data)
         st = shadow.state(pk)
         first_lap = pk["lap"] if first_lap is None else first_lap
+        if pk["lap"] != lap_now:
+            if args.learn_file and lap_now is not None and lap_now > first_lap and ctl.pedal_mem is not None and (best is None or pk["t"] - lap_t < best[0]):
+                best = (pk["t"] - lap_t, ctl.pedal_mem.copy())
+            lap_now, lap_t = pk["lap"], pk["t"]
         if args.anchor_pedal > 0:
             ctl.mem_record = pk["lap"] - first_lap < args.anchor_pedal
         if kept is not None:      # a trial only reads the memory
@@ -130,8 +135,9 @@ def main():
             out.flush()
             last_flush = done
     out.close()
-    if args.learn_file and ctl.pedal_mem is not None and np.isfinite(ctl.pedal_mem[0]).mean() > 0.9:      # most of a lap
-        shadow.save_memory(args.learn_file, ctl.pedal_mem, path.length)
+    if args.learn_file and best is not None and np.isfinite(best[1][0]).mean() > 0.9:      # most of a lap
+        shadow.save_memory(args.learn_file, best[1], path.length)
+        print("shadow worker: pedals of the fastest lap (%.1f s) kept for the trial" % best[0], file=sys.stderr, flush=True)
     ms = np.array(ctl.solve_ms) if ctl.solve_ms else np.zeros(1)
     lat = np.array(lat) if lat else np.zeros(1)
     print("shadow: %d solves, %d states dropped (a newer one had arrived); solve median %.1f ms, 99th %.1f ms, max %.1f ms; packet to answer median %.1f ms, 99th %.1f ms, max %.1f ms; log %s"

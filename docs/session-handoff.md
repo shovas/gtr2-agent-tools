@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Nothing pushed. 58 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
+Nothing pushed. 60 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -68,7 +68,10 @@ Nothing pushed. 58 game sessions in all; each stops at its first off-track. Time
   afterwards). First attempt void: off at 1485 m after 8 clean laps. Second: learning 10 of 10 clean, **trial 6 of 6 clean, the first trial
   passed**, but slow: laps 2 to 6 mean 2:00.2. Without the stored file flying lap 1 is faster (1:58.0 against 1:59.0), then learning slows
   from 1:57.5 (lap 3) to 2:00.4 (lap 10) as slides keep cutting the grip map, and the trial inherits that last, slowest map.
-  Idea, not tried: carry the map of the fastest clean learning lap, not of the last lap.
+- **The trial now starts from the fastest clean learning lap** (its grip map and remembered pedals), not the last. First sequence: learning
+  10 of 10 clean (best 1:56.8), **trial 6 of 6 clean**: 1:57.7, 1:57.5, 1:57.3, 1:58.8, 1:59.3, 1:58.9 (laps 2 to 6 mean 1:58.4 against 2:00.2
+  before; lap 1 1:57.7 against 2:01.7). One sequence only. Laps 4 to 6 still slow down, so step 4's pace is met in ordinary sessions
+  with the stored grip file but not yet in a trial.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, so no time here is a cold start; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
