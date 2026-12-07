@@ -47,14 +47,12 @@ def main():
     ap.add_argument("--horizon", type=float, default=None, help="the controller's look-ahead, s (default 1.5)")
     ap.add_argument("--predict-every", type=int, default=1, help="log the predicted slip every this many solves (the extra rollout costs about 5 ms)")
     ap.add_argument("--no-numba", action="store_true", help="use the numpy rollout, not the compiled one (reference and A/B runs only; compiled is the default)")
-    ap.add_argument("--hold-pedal", action="store_true", help="plan the steering with the driver's current pedal held over the horizon (steering-only control)")
     ap.add_argument("--predict-pedal", action="store_true", help="plan the steering with the pedal the driver is expected to use: the last pass over the same place (steering-only control)")
     ap.add_argument("--anchor-pedal", type=int, default=0, metavar="LAP", help="pedals too: remember the pedal until this many laps after the first packet's, then search around it")
-    ap.add_argument("--anchor-move", action="store_true", help="--anchor-pedal: after a lap faster than the reference's, that lap's pedals become the reference")
     args = ap.parse_args()
     p = json.loads(Path(args.model).read_text())
     path = load_path(args.path)
-    ctl = Controller(p, cargears.load(args.car), path, period=args.period, use_numba=not args.no_numba, hold_pedal=args.hold_pedal, predict_pedal=args.predict_pedal, anchor_pedal=args.anchor_pedal > 0, **({"grips": tuple(args.grips)} if args.grips else {}), **({"dt": args.dt} if args.dt else {}), **({"horizon": args.horizon} if args.horizon else {}))
+    ctl = Controller(p, cargears.load(args.car), path, period=args.period, use_numba=not args.no_numba, predict_pedal=args.predict_pedal, anchor_pedal=args.anchor_pedal > 0, **({"grips": tuple(args.grips)} if args.grips else {}), **({"dt": args.dt} if args.dt else {}), **({"horizon": args.horizon} if args.horizon else {}))
     print("shadow worker: %s rollout%s" % ("compiled (numba)" if ctl.use_numba else "numpy", "" if ctl.use_numba or args.no_numba else " - numba is NOT available, so this is the slow fallback (docs/setup-and-config.md, VC++ runtime)"), file=sys.stderr, flush=True)
     warm = dict(zip(shadow.FIELDS, [0.0] * 2 + [float(path.X[0]), float(path.Y[0]), float(path.psi[0]), 30.0] + [0.0] * (len(shadow.FIELDS) - 6)))      # one solve to load everything
     ctl.solve(shadow.state(warm))
@@ -98,23 +96,7 @@ def main():
         if args.anchor_pedal > 0:
             first_lap = pk["lap"] if n == 0 else first_lap
             ctl.mem_record = pk["lap"] - first_lap < args.anchor_pedal
-            if args.anchor_move:
-                if n == 0:
-                    lap_now, lap_t0, best, trace, moves, strayed = pk["lap"], None, float("inf"), [], 0, False
-                if pk["lap"] != lap_now:      # a lap ended: a faster one becomes the reference (an off-track ends the session, so laps seen here are clean)
-                    took = pk["t"] - lap_t0 if lap_t0 is not None else float("inf")
-                    if lap_now - first_lap >= 1 and 60.0 < took < best and not strayed and moves < 2:      # two moves at most: the reference stays near the driver's braking
-                        if lap_now - first_lap >= args.anchor_pedal:
-                            ctl.set_reference(trace)
-                            moves += 1
-                        best = took
-                        print("anchor: lap %d (%.2f s) is the reference" % (lap_now - first_lap, took), file=sys.stderr, flush=True)
-                    lap_now, lap_t0, trace, strayed = pk["lap"], pk["t"], [], False
-                trace.append((st["X"], st["Y"], st["pedal_goal"], st["u"]))
         steer, pedal = ctl.solve(st)
-        if args.anchor_move and st["u"] > 12.0:      # a lap on which the driver would have had to take over does not become the reference
-            away = abs(float(path.locate(np.array([st["X"]]), np.array([st["Y"]]), np.array([ctl.idx]))[1][0]))
-            strayed = strayed or away > 4.0 or abs(np.degrees(np.arctan2(st["w"], st["u"]))) > 10.0
         if n % max(1, args.predict_every) == 0:
             pr = ctl.predict(st)
             k3, k6 = min(int(round(0.3 / ctl.dt)), len(pr) - 1), min(int(round(0.6 / ctl.dt)), len(pr) - 1)

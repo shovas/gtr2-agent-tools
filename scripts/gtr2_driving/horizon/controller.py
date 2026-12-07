@@ -92,7 +92,7 @@ def gear_table(car, vmax=100.0, step=0.5, cap=0.95, first_max=8.0):
 
 class Controller:
     def __init__(self, p, car, path, k=96, elite=24, dt=0.06, horizon=1.5, knots=6, period=0.04, grips=(0.75, 0.6), sigma=(0.1, 0.25),
-                 iterations=1, seed=1, extra_delay=0.0, use_numba=True, hold_pedal=False, predict_pedal=False, anchor_pedal=False, anchor_shift=0.15, anchor_sigma=0.1, **weights):
+                 iterations=1, seed=1, extra_delay=0.0, use_numba=True, predict_pedal=False, anchor_pedal=False, anchor_shift=0.15, anchor_sigma=0.1, **weights):
         self.p, self.car, self.path = p, car, path
         self.k, self.elite, self.dt, self.knots, self.period, self.iterations = k, elite, dt, knots, period, iterations
         self.steps = int(round(horizon / dt))
@@ -116,7 +116,6 @@ class Controller:
         self.idx = None
         self.solve_ms = []
         self.plan = None
-        self.hold_pedal = hold_pedal      # steering only: plan with the driver's current pedal held over the horizon, not with a pedal of its own
         self.predict_pedal = predict_pedal      # steering only: plan with the pedal the driver is expected to use (`_expected_pedal`)
         self.pedal_mem = None                   # (pedal, speed) the car last had in each 2 m of the lap, this session only, in memory
         self._mem_bin = None
@@ -361,16 +360,6 @@ class Controller:
         self._mem_bin = here
         return np.clip(np.interp(np.linspace(0.0, self.horizon, self.knots), np.arange(steps + 1) * dt, out), -1.0, 1.0)
 
-    def set_reference(self, trace):
-        """a lap's (X, Y, pedal, speed) samples become the remembered pedal and speed."""
-        if self.pedal_mem is None or len(trace) < 1000:
-            return
-        n = self.pedal_mem.shape[1]
-        a = np.asarray(trace, float)                                     # vectorised: a loop over 12,000 samples stalled the solver for the start of the next lap
-        near = np.argmin((a[:, :1] - self.path.X[None]) ** 2 + (a[:, 1:2] - self.path.Y[None]) ** 2, axis=1)
-        bins = (self.path.s[near] % self.path.length / 2.0).astype(int) % n
-        self.pedal_mem[0, bins], self.pedal_mem[1, bins] = a[:, 2], a[:, 3]
-
     # --- one solve -----------------------------------------------------------------------------------------------------------------
     def solve(self, st):
         """st: X, Y, psi, u, w, r, rack (steer x, v, duty x, v, brake x, v), steer_goal, pedal_goal -> (steering goal, pedal goal)."""
@@ -392,8 +381,6 @@ class Controller:
             cand = self.mean[None] + noise * self.sigma[None, :, None] * spread[:, None, None]
             cand[0] = self.mean
             cand = np.clip(cand, -1.0, 1.0)
-            if self.hold_pedal:
-                cand[:, 1] = max(-1.0, min(1.0, st["pedal_goal"]))
             if foreseen is not None:
                 cand[:, 1] = foreseen
             if anchor is not None:      # the remembered pedal, taken a little earlier or later, plus a little more or less of it
