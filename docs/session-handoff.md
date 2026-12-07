@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Nothing pushed. 49 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
+Nothing pushed. 52 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -55,6 +55,10 @@ Nothing pushed. 49 game sessions in all; each stops at its first off-track. Time
   suspect above is wrong: the cuts come from real tyre slides at about 1400, 2060 to 2160 and 2500 to 2560 m); section choice with a measured
   spread and boundary distance instead of 0.15 s (off at 1207 m on lap 4, steering given back to `designed` there). Over eight stretches
   `horizon` slides less than `designed` in most, not at 2040 to 2180 m (rear tyres). The best sections of each add up to about 1:57.2.
+- **The planner's 5 degree slip limit was holding `horizon` back.** At 1480 m it ran about 2.5 m wide of its path even on clean passes and
+  steered less than `designed`; in the fitted model 5 degrees is only 86 (front) and 89 percent (rear) of the peak. With
+  `--horizon-slip-cap 7` (steering only): 3 of 3 sessions clean, laps 2 to 6 mean 1:57.3, 1:56.7, 1:58.2, together 1:57.4 against
+  `designed`'s 1:57.6. That is step 4 as worded, but the third session alone was slower and the gain is inside the session spread.
 - **Review points for the user:** (a) I took steering-only (18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, so no time here is a cold start; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
