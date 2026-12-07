@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Nothing pushed. 64 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
+Nothing pushed. 71 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -70,7 +70,7 @@ Nothing pushed. 64 game sessions in all; each stops at its first off-track. Time
   from 1:57.5 (lap 3) to 2:00.4 (lap 10) as slides keep cutting the grip map, and the trial inherits that last, slowest map.
 - **The trial now starts from the fastest clean learning lap** (its grip map and remembered pedals), not the last. First sequence: learning
   10 of 10 clean (best 1:56.8), **trial 6 of 6 clean**: 1:57.7, 1:57.5, 1:57.3, 1:58.8, 1:59.3, 1:58.9 (laps 2 to 6 mean 1:58.4 against 2:00.2
-  before; lap 1 1:57.7 against 2:01.7). One sequence only. Laps 4 to 6 still slow down, so step 4's pace is met in ordinary sessions
+  before; lap 1 1:57.7 against 2:01.7). Two more sequences are below. Laps 4 to 6 still slow down, so step 4's pace is met in ordinary sessions
   with the stored grip file but not yet in a trial.
 - **Cause of the slowdown confirmed, fix rejected:** with `designed`'s grip map held during the trial (one sequence, reverted) the trial held
   its pace, 1:57.7, 1:57.7, 1:58.0, 1:58.0, 1:57.9, then went off at 2546 m on lap 6. So the cuts after slides cost about 1 s a lap by lap 4,
@@ -82,9 +82,17 @@ Nothing pushed. 64 game sessions in all; each stops at its first off-track. Time
   under 25 m/s ran wide, 15 of the 208 above did. But the speed at the start of the braking zone (1370 m) is the same for both, about
   45.0 m/s, and speed and position explain only 14 percent of how wide the car runs. So arriving fast is a condition, not the
   cause, and a braking change is not supported by this. `designed`'s plan already lowers its braking for cornering load (`--ellipse`).
+- **Fixed set of runs, number set in advance, all reported:**
+  `designed` without its stored grip file: 2 of 3 sessions clean, laps 2 to 6 means 1:57.6, 1:57.6, 1:57.7, together **1:57.6, the same as
+  with the file** (one off at 1156 m on lap 6, so that session's mean is laps 2 to 5). So 1:57.6 is the like-for-like target for a trial too.
+  Two more sequences, configuration unchanged: learning 10 of 10 clean both times (laps 2 to 10 mean 1:58.1 and 1:58.6); trial one
+  1:58.5, 1:57.4, then **off at 2572 m on lap 3** (2.4 m beyond the line); trial two **6 of 6 clean**: 1:58.6, 1:57.8, 1:57.8, 1:57.8, 1:58.1,
+  1:58.6 (laps 2 to 6 mean 1:58.0).
+  **The current configuration: 2 of 3 trials clean, at 1:58.4 and 1:58.0, so 0.4 to 0.8 s slower than `designed`.** All configurations: 3 of 7
+  trials clean; three of the four trial off-tracks are at 2546 to 2598 m, one at 1480 m. Next place to look: 2550 to 2600 m.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
-  no-stored-maps rule, so no time here is a cold start; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
+  no-stored-maps rule, except in sequences and with `--no-memory`; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
   (`UserData\Log\weather.txt`).
 
 Sections 1 to 9 below are the state before this run; their rules, how-to and lessons still apply.
