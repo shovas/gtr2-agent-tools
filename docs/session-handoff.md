@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Stopped, nothing running, nothing pushed. 37 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
+Stopped, nothing running, nothing pushed. 40 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -34,6 +34,10 @@ Stopped, nothing running, nothing pushed. 37 game sessions in all; each stops at
   Section times show where each steering is faster (`horizon` 250 to 1250 m and the 3000 m chicane, `designed` 1250 to 1750 m), but
   choosing between them did not give a repeatable gain. The `--meta-clean-climb` try did nothing (the slide guard held the push every lap).
   The push test edited the stored driving memory only for each session; the original was put back.
+- **Later braking (fifth lever): not available as a setting.** The stored braking number (8.24 m/s^2) was raised to 9.0 on steering-only,
+  3 of 3 sessions clean at about 1:58.7, no gain: the driver measures its own braking on the out lap, finds it arrives 3 to 8 m/s over
+  its plan, and returns the number to about 8. A pace gain through braking needs better braking execution (pedal control, lock-up,
+  downshifts), not a later braking point. That is new design work, the suggested next step if pace is wanted.
 - **Review points for the user:** (a) I took steering-only (18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, so no time here is a cold start; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
