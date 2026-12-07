@@ -50,6 +50,7 @@ def main():
     ap.add_argument("--hold-pedal", action="store_true", help="plan the steering with the driver's current pedal held over the horizon (steering-only control)")
     ap.add_argument("--predict-pedal", action="store_true", help="plan the steering with the pedal the driver is expected to use: the last pass over the same place (steering-only control)")
     ap.add_argument("--anchor-pedal", type=int, default=0, metavar="LAP", help="pedals too: remember the pedal until this many laps after the first packet's, then search around it")
+    ap.add_argument("--anchor-move", action="store_true", help="--anchor-pedal: after a lap faster than the reference's, that lap's pedals become the reference")
     args = ap.parse_args()
     p = json.loads(Path(args.model).read_text())
     path = load_path(args.path)
@@ -97,6 +98,18 @@ def main():
         if args.anchor_pedal > 0:
             first_lap = pk["lap"] if n == 0 else first_lap
             ctl.mem_record = pk["lap"] - first_lap < args.anchor_pedal
+            if args.anchor_move:
+                if n == 0:
+                    lap_now, lap_t0, best, trace = pk["lap"], None, float("inf"), []
+                if pk["lap"] != lap_now:      # a lap ended: a faster one becomes the reference (an off-track ends the session, so laps seen here are clean)
+                    took = pk["t"] - lap_t0 if lap_t0 is not None else float("inf")
+                    if lap_now - first_lap >= 1 and 60.0 < took < best:
+                        if lap_now - first_lap >= args.anchor_pedal:
+                            ctl.set_reference(trace)
+                        best = took
+                        print("anchor: lap %d (%.2f s) is the reference" % (lap_now - first_lap, took), file=sys.stderr, flush=True)
+                    lap_now, lap_t0, trace = pk["lap"], pk["t"], []
+                trace.append((st["X"], st["Y"], st["pedal_goal"], st["u"]))
         steer, pedal = ctl.solve(st)
         if n % max(1, args.predict_every) == 0:
             pr = ctl.predict(st)

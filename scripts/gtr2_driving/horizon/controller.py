@@ -361,6 +361,16 @@ class Controller:
         self._mem_bin = here
         return np.clip(np.interp(np.linspace(0.0, self.horizon, self.knots), np.arange(steps + 1) * dt, out), -1.0, 1.0)
 
+    def set_reference(self, trace):
+        """a lap's (X, Y, pedal, speed) samples become the remembered pedal and speed."""
+        if self.pedal_mem is None or len(trace) < 1000:
+            return
+        n = self.pedal_mem.shape[1]
+        a = np.asarray(trace, float)                                     # vectorised: a loop over 12,000 samples stalled the solver for the start of the next lap
+        near = np.argmin((a[:, :1] - self.path.X[None]) ** 2 + (a[:, 1:2] - self.path.Y[None]) ** 2, axis=1)
+        bins = (self.path.s[near] % self.path.length / 2.0).astype(int) % n
+        self.pedal_mem[0, bins], self.pedal_mem[1, bins] = a[:, 2], a[:, 3]
+
     # --- one solve -----------------------------------------------------------------------------------------------------------------
     def solve(self, st):
         """st: X, Y, psi, u, w, r, rack (steer x, v, duty x, v, brake x, v), steer_goal, pedal_goal -> (steering goal, pedal goal)."""
