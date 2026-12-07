@@ -100,17 +100,21 @@ def main():
             ctl.mem_record = pk["lap"] - first_lap < args.anchor_pedal
             if args.anchor_move:
                 if n == 0:
-                    lap_now, lap_t0, best, trace = pk["lap"], None, float("inf"), []
+                    lap_now, lap_t0, best, trace, moves, strayed = pk["lap"], None, float("inf"), [], 0, False
                 if pk["lap"] != lap_now:      # a lap ended: a faster one becomes the reference (an off-track ends the session, so laps seen here are clean)
                     took = pk["t"] - lap_t0 if lap_t0 is not None else float("inf")
-                    if lap_now - first_lap >= 1 and 60.0 < took < best:
+                    if lap_now - first_lap >= 1 and 60.0 < took < best and not strayed and moves < 2:      # two moves at most: the reference stays near the driver's braking
                         if lap_now - first_lap >= args.anchor_pedal:
                             ctl.set_reference(trace)
+                            moves += 1
                         best = took
                         print("anchor: lap %d (%.2f s) is the reference" % (lap_now - first_lap, took), file=sys.stderr, flush=True)
-                    lap_now, lap_t0, trace = pk["lap"], pk["t"], []
+                    lap_now, lap_t0, trace, strayed = pk["lap"], pk["t"], [], False
                 trace.append((st["X"], st["Y"], st["pedal_goal"], st["u"]))
         steer, pedal = ctl.solve(st)
+        if args.anchor_move and st["u"] > 12.0:      # a lap on which the driver would have had to take over does not become the reference
+            away = abs(float(path.locate(np.array([st["X"]]), np.array([st["Y"]]), np.array([ctl.idx]))[1][0]))
+            strayed = strayed or away > 4.0 or abs(np.degrees(np.arctan2(st["w"], st["u"]))) > 10.0
         if n % max(1, args.predict_every) == 0:
             pr = ctl.predict(st)
             k3, k6 = min(int(round(0.3 / ctl.dt)), len(pr) - 1), min(int(round(0.6 / ctl.dt)), len(pr) - 1)
