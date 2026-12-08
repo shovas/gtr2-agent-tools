@@ -117,9 +117,11 @@ Nothing pushed. 103 game sessions in all (including the follow-on plan at the en
   2440 to 2500 m, where `horizon` runs about 2 m inside the line, counted as "run wide" (`--gm-line` 1.5 m) and so did not heal. In a loaded
   bend only an offset to the outside now counts. Ordinary sessions: 3 of 3 clean, 1:57.1, 1:57.0, 1:57.3. **Three sequences, number set in
   advance: learning 10 of 10 clean and trial 6 of 6 clean in all three; trial laps 2 to 6 means 1:57.6, 1:57.3, 1:57.6, together 1:57.5
-  (117.499 s)**; laps 4 to 6 against 1 to 3: -0.0, -0.4, +0.1 s. **This meets the targets of steps 4 and 5**, the pace one with no margin;
+  (117.499 s)**; laps 4 to 6 against 1 to 3: -0.0, -0.4, +0.1 s. **Step 5's targets are met**, the pace one with no margin. **Step 4 as worded (laps 4 to 6 within 0.3 s of laps 1 to 3) is missed in
+  sequence 2**, whose later laps were 0.36 s faster, not slower; no sequence slowed by more than 0.1 s;
   against `designed`'s 1:57.6 the gain is inside the session spread.
-- **State at the end of the plan:** complete. 9 of 9 trials in a row clean since steadier plans.
+- **State at the end of the plan:** all steps run; the slowdown is gone, but step 4's 0.3 s band is not met in sequence 2 and step 2's
+  pace (1:57.4 in ordinary sessions) was missed when it ran (1:57.7; later sessions with this change did 1:57.1). 9 of 9 trials in a row clean since steadier plans.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, except in sequences and with `--no-memory`; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
