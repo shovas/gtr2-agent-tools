@@ -92,12 +92,13 @@ def gear_table(car, vmax=100.0, step=0.5, cap=0.95, first_max=8.0):
 
 class Controller:
     def __init__(self, p, car, path, k=96, elite=24, dt=0.06, horizon=1.5, knots=6, period=0.04, grips=(0.75, 0.6), sigma=(0.1, 0.25),
-                 iterations=1, seed=1, extra_delay=0.0, use_numba=True, predict_pedal=False, anchor_pedal=False, anchor_shift=0.15, anchor_sigma=0.1, **weights):
+                 iterations=1, seed=1, extra_delay=0.0, use_numba=True, settle=1.0, predict_pedal=False, anchor_pedal=False, anchor_shift=0.15, anchor_sigma=0.1, **weights):
         self.p, self.car, self.path = p, car, path
         self.k, self.elite, self.dt, self.knots, self.period, self.iterations = k, elite, dt, knots, period, iterations
         self.steps = int(round(horizon / dt))
         self.horizon = self.steps * dt
         self.grips = np.asarray(grips, float)
+        self.settle = float(settle)      # share of the new samples' mean taken per solve, the rest is the moved-on last plan (1: all new)
         self.sigma = np.asarray(sigma, float)
         self.wide = float(weights.pop("wide", 3.0))
         self.rng = np.random.default_rng(seed)
@@ -392,7 +393,7 @@ class Controller:
                 cand[:, 1] = np.interp(kt[None] - shift[:, None], ft, anchor) + more      # not clipped at full pedal: clipped candidates would average below it (the inputs clip)
             cost = self._score(st, cand[:, 0], cand[:, 1], self.idx)
             best = np.argsort(cost)[:self.elite]
-            self.mean = cand[best].mean(0)
+            self.mean = (1.0 - self.settle) * cand[0] + self.settle * cand[best].mean(0)
             if anchor is not None:
                 best_shift, best_more = float(shift[best].mean()), float(more[best].mean(0)[0])
         self.plan = self.mean.copy()            # the whole sequence, knot 0 now, knots `horizon / (knots - 1)` apart

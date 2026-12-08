@@ -393,6 +393,8 @@ def main():
     ap.add_argument("--horizon-from-lap", type=int, default=None, help="--horizon-steer: the flying lap from which the controller steers. Default 1; with --horizon-predict-pedal or --horizon-anchor-pedal 2, because their memory holds no flying lap before that")
     ap.add_argument("--horizon-anchor-pedal", action="store_true", help="experiment, --horizon-pedals: the controller searches its pedals around the pedal used at each place before it took over (--horizon-from-lap 2: the driver's flying lap)")
     ap.add_argument("--horizon-slip-cap", type=float, default=None, metavar="DEG", help="experiment: the tyre slip angle above which the controller's plans cost extra (default 7; the fitted rear tyre reaches 97 percent of its peak at 7)")
+    ap.add_argument("--horizon-samples", type=int, default=384, metavar="N", help="candidate plans the controller draws per solve, the best quarter averaged (default 384, about 11 ms a solve with numba; was 96)")
+    ap.add_argument("--horizon-settle", type=float, default=0.3, metavar="SHARE", help="share of the new samples the controller takes into its plan per solve, the rest is its last plan (default 0.3; 1 was noisy steering, docs/session-handoff.md)")
     ap.add_argument("--horizon-learn", default=None, metavar="NAME", help="learning session (docs/session-handoff.md 0a): write the remembered pedals of the fastest lap to gtr2_ui/runs/NAME at the end; use with --horizon-predict-pedal")
     ap.add_argument("--horizon-trial", default=None, metavar="NAME", help="trial session: read the remembered pedals of the learning session from gtr2_ui/runs/NAME (it must exist) and do not change them; the controller steers from flying lap 1")
     ap.add_argument("--horizon-choose", action="store_true", help="--horizon-steer: give each 250 m of the lap to whichever steering (the driver's or the controller's) has been faster there in this session; use with --horizon-from-lap 2 or later so the driver has a timed lap")
@@ -1014,7 +1016,7 @@ def main():
         if args.shadow:
             try:
                 shd = shadow.Shadow(args.shadow_model, args.shadow_path, args.car_key, runs_ / ("shadow_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), grips=args.horizon_grips,
-                                     period=1.0 / solve_hz, workers=max(1, args.horizon_workers), predict_every=max(1, args.predict_every), dt=args.horizon_dt, horizon=args.horizon_len, predict_pedal=args.horizon_predict_pedal, anchor_pedal=args.horizon_from_lap if args.horizon_anchor_pedal else 0, learn_file=runs_ / args.horizon_learn if args.horizon_learn else None, trial_file=runs_ / args.horizon_trial if args.horizon_trial else None, slip_cap=args.horizon_slip_cap)
+                                     period=1.0 / solve_hz, workers=max(1, args.horizon_workers), predict_every=max(1, args.predict_every), dt=args.horizon_dt, horizon=args.horizon_len, predict_pedal=args.horizon_predict_pedal, anchor_pedal=args.horizon_from_lap if args.horizon_anchor_pedal else 0, learn_file=runs_ / args.horizon_learn if args.horizon_learn else None, trial_file=runs_ / args.horizon_trial if args.horizon_trial else None, slip_cap=args.horizon_slip_cap, samples=args.horizon_samples, settle=args.horizon_settle)
                 print("shadow mode: horizon controller in its own process, log %s" % "shadow_*.csv", flush=True)
             except Exception as e:      # never stop a drive for it
                 print("shadow mode not started (%s: %s)" % (type(e).__name__, e), flush=True)

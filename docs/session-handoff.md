@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Nothing pushed. 71 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
+Nothing pushed. 77 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -90,6 +90,16 @@ Nothing pushed. 71 game sessions in all; each stops at its first off-track. Time
   1:58.6 (laps 2 to 6 mean 1:58.0).
   **The current configuration: 2 of 3 trials clean, at 1:58.4 and 1:58.0, so 0.4 to 0.8 s slower than `designed`.** All configurations: 3 of 7
   trials clean; three of the four trial off-tracks are at 2546 to 2598 m, one at 1480 m. Next place to look: 2550 to 2600 m.
+- **Why `horizon` goes off at 2550 to 2600 m (new plan, step 1):** 367 passes compared. At the same entry speed (about 45 m/s at 2470 m)
+  `designed` holds its line and speed lap after lap; `horizon` runs about 1.15 m inside the path, slides, and the slides cut the grip map (45 to
+  about 35 m/s over ten laps), so the off-tracks and the slowdown share this bend. The offline car model reproduces the 1.1 m.
+  Part of it is the planner's assumed grip (0.75 and 0.6): the speed is `designed`'s, and at 0.6 it cannot be held, so the plan cuts inside.
+  Raising it shrinks the offset as predicted but does not stop off-tracks: 0.85/0.7 gave 1 of 2 clean (off 2608 m), 1.0/0.85 off at 1450 m. Both rejected.
+- **The fix: steadier plans (now the default, `--horizon-samples 384 --horizon-settle 0.3`).** `horizon` moved the wheel 130 to 155 units a lap
+  against `designed`'s 20: each solve averaged a few random samples, and the noise fed back through the car (60 units when only shadowing).
+  Four times the samples (10.5 ms a solve) and keeping 70 percent of the last plan: 43 units a lap, **3 of 3 sessions clean (15 of 15 `horizon`
+  laps), no hand-backs at all**, at most 8 degrees of sideslip; laps 2 to 6 means 1:57.8, 1:57.6, 1:57.6, together 1:57.7, so step 2's pace
+  (1:57.4) was missed by 0.3 s. Kept because reliability comes first.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, except in sequences and with `--no-memory`; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
