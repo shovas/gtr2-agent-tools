@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Nothing pushed. 103 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
+Nothing pushed. 109 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -120,7 +120,11 @@ Nothing pushed. 103 game sessions in all (including the follow-on plan at the en
   (117.499 s)**; laps 4 to 6 against 1 to 3: -0.0, -0.4, +0.1 s. **Step 5's targets are met**, the pace one with no margin. **Step 4 as worded (laps 4 to 6 within 0.3 s of laps 1 to 3) is missed in
   sequence 2**, whose later laps were 0.36 s faster, not slower; no sequence slowed by more than 0.1 s;
   against `designed`'s 1:57.6 the gain is inside the session spread.
-- **State at the end of the plan:** all steps run; the slowdown is gone, but step 4's 0.3 s band is not met in sequence 2 and step 2's
+- **Repeat of the last three sequences, same code, number set in advance: the pace and slowdown results did not repeat.** Learning 10 of 10
+  clean and trial 6 of 6 clean in all three, but trial laps 2 to 6 means 1:57.9, 1:58.0, 1:58.5 (together 1:58.1) and laps 4 to 6 against
+  1 to 3: +0.4, +0.1, +0.7 s. **Over all six sequences with `--gm-wide-outside`: 6 of 6 trials clean, mean 1:57.8 (step 5's 1:57.5 not
+  met), 3 of 6 inside step 4's 0.3 s band.** The earlier 1:57.5 was the good end of the spread. This replaces the "targets met" reading above.
+- **State at the end of the plan:** reliability met (12 trials in a row clean since steadier plans), steps 4 and 5 not met; the slowdown is gone, but step 4's 0.3 s band is not met in sequence 2 and step 2's
   pace (1:57.4 in ordinary sessions) was missed when it ran (1:57.7; later sessions with this change did 1:57.1). 9 of 9 trials in a row clean since steadier plans.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
