@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Pushed on 2026-12-08 up to `fb971a6`; later commits are local. 127 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
+Pushed on 2026-12-08 up to `fb971a6`; later commits are local. 133 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -124,9 +124,6 @@ Pushed on 2026-12-08 up to `fb971a6`; later commits are local. 127 game sessions
   clean and trial 6 of 6 clean in all three, but trial laps 2 to 6 means 1:57.9, 1:58.0, 1:58.5 (together 1:58.1) and laps 4 to 6 against
   1 to 3: +0.4, +0.1, +0.7 s. **Over all six sequences with `--gm-wide-outside`: 6 of 6 trials clean, mean 1:57.8 (step 5's 1:57.5 not
   met), 3 of 6 inside step 4's 0.3 s band.** The earlier 1:57.5 was the good end of the spread. This replaces the "targets met" reading above.
-- **State of the plan:** reliability met (18 trials in a row clean since steadier plans) and step 5 met in two sets of three; step 4 not met.
-  Step 2's pace (1:57.4 in ordinary sessions) was missed when it ran (1:57.7); the later ordinary sessions with `--gm-wide-outside` did
-  1:57.1. Open: the slowdown from a trial's first three laps to its last three.
 - **Why identical trials differed: the section chooser at the 3000 m chicane.** It decided on one timing each and never retried. In most
   learning sessions `horizon`'s first pass there was slow (about 8.9 s), so `designed` kept it (8.6 to 9.1 s); where `horizon` had it again
   it took 8.1 to 8.5 s. **A section now stays with `horizon` until it has three timings there** (`MIN_HORIZON`). First three sequences:
@@ -134,13 +131,22 @@ Pushed on 2026-12-08 up to `fb971a6`; later commits are local. 127 game sessions
   three, number set in advance: 3 of 3 trials clean, 1:57.7, 1:57.6, 1:57.0, together 1:57.5; the pace result repeated.** Over the six:
   6 of 6 clean, mean 1:57.4 (step 5 met); laps 4 to 6 against 1 to 3: +0.8, -0.4, +0.3, +0.6, +0.2, +0.4 s, mean +0.3, only 2 of 6 inside
   step 4's 0.3 s band (not met). `designed`'s 1:57.6 is 0.2 s slower, still inside the spread between sessions.
-- **Faster recovery in sequences (`--gm-heal 0.08`; 0.04 elsewhere): adopted provisionally.** The factor after a slide climbs back twice
+- **Faster recovery in sequences (`--gm-heal 0.08`; 0.04 elsewhere): adopted.** The factor after a slide climbs back twice
   as fast on clean passes. Rule set in advance: up to three sequences, stop at the first off-track, keep it only if all three trials are
   clean and the slowdown shrinks. Learning 10 of 10 clean and trial 6 of 6 clean in all three; trial laps 2 to 6 means 1:57.2, 1:57.7,
   1:57.8, together 1:57.6 (1:57.4 before); laps 4 to 6 against 1 to 3: -0.3, +0.4, -0.0 s, mean +0.0 (was +0.3); only 1 of 3 inside the
   0.3 s band. The grip factor averaged over the lap fell by about 0.02 during a trial (0.04 in the last four trials before).
   **The evidence is weak:** the slowdown varies by about 0.4 s between trials, and at 2250 to 2500 m the later laps still lose 0.15 s
-  (was 0.18). A repeat of three sequences, number set in advance, decides: any off-track puts the value back to 0.04.
+  (was 0.18). A repeat of three sequences, number set in advance, was to decide: any off-track puts the value back to 0.04.
+- **The repeat: kept.** Learning 10 of 10 clean and trial 6 of 6 clean in all three; trial means 1:57.5, 1:57.5, 1:57.7; laps 4 to 6
+  against 1 to 3: -0.4, +0.2, +0.2 s. **Over all six trials with 0.08: 6 of 6 clean, mean 1:57.6 (the same as `designed`), slowdown 0.00 s on
+  average (0.29 s with 0.04), 3 of 6 inside the 0.3 s band.** 2250 to 2500 m still loses 0.11 s on the later laps in all six; other
+  stretches gain it back.
+- **State of the plan at the end (2026-12-08).** Reliability: 24 trials in a row clean since steadier plans. Step 4: met on the six-trial
+  average, not in every trial. Step 5 (1:57.5 or better): met with 0.04 (1:57.4 over six), not with 0.08 (1:57.6 over six); no one setting
+  has met steps 4 and 5 together. Step 2's pace was missed when it ran (1:57.7) and reached by the later ordinary sessions (1:57.1).
+  **Limit of the test:** one trial's slowdown varies by about 0.3 to 0.4 s and the settings differ by about 0.1 s in pace, so a few
+  sequences cannot separate them; settling it needs far more sessions or less lap-to-lap variation.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, except in sequences and with `--no-memory`; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
