@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Pushed on 2026-12-08 up to `fb971a6`; later commits are local. 133 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
+Pushed on 2026-12-08 up to `7c697b4`; later commits are local. 139 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -147,6 +147,15 @@ Pushed on 2026-12-08 up to `fb971a6`; later commits are local. 133 game sessions
   has met steps 4 and 5 together. Step 2's pace was missed when it ran (1:57.7) and reached by the later ordinary sessions (1:57.1).
   **Limit of the test:** one trial's slowdown varies by about 0.3 to 0.4 s and the settings differ by about 0.1 s in pace, so a few
   sequences cannot separate them; settling it needs far more sessions or less lap-to-lap variation.
+- **Slide-aware section choice, tested and failed its rule.** With the two steerings within 0.15 s on a section, `designed` took it if
+  `horizon` had slid there on a larger share of passes. Rule set in advance: three sequences, keep only if all trials are clean and their
+  laps 2 to 6 average 1:57.5 or better. Learning 10 of 10 and trial 6 of 6 clean in all three; means 1:57.7, 1:57.5, 1:57.7, together
+  **1:57.6: failed**. Laps 4 to 6 against 1 to 3: -0.1, +0.1, -0.1 s (the first set with all three inside 0.3 s; with this much scatter that
+  can be luck). At 2250 to 2500 m it did what it was for: slowest speed 39.9 m/s on early and late laps (37.0 and 35.0 before), loss against
+  `designed` 0.18 and 0.19 s (0.26 and 0.37 before); 1250, 3000 and 4000 m were slower and used up the gain.
+- **Last combination, running:** that choice with the 0.04 recovery, which had the better pace (1:57.4 over six). Rule set in advance:
+  three sequences, stop at the first off-track; steps 4 and 5 count as met only if all trials are clean, each is within 0.3 s and they
+  average 1:57.5 or better, and a pass needs a repeat. If it fails, the code goes back to what is committed and no further variant follows.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, except in sequences and with `--no-memory`; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
