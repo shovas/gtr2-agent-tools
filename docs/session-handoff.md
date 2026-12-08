@@ -124,8 +124,9 @@ Nothing pushed. 109 game sessions in all (including the follow-on plan at the en
   clean and trial 6 of 6 clean in all three, but trial laps 2 to 6 means 1:57.9, 1:58.0, 1:58.5 (together 1:58.1) and laps 4 to 6 against
   1 to 3: +0.4, +0.1, +0.7 s. **Over all six sequences with `--gm-wide-outside`: 6 of 6 trials clean, mean 1:57.8 (step 5's 1:57.5 not
   met), 3 of 6 inside step 4's 0.3 s band.** The earlier 1:57.5 was the good end of the spread. This replaces the "targets met" reading above.
-- **State at the end of the plan:** reliability met (12 trials in a row clean since steadier plans), steps 4 and 5 not met; the slowdown is gone, but step 4's 0.3 s band is not met in sequence 2 and step 2's
-  pace (1:57.4 in ordinary sessions) was missed when it ran (1:57.7; later sessions with this change did 1:57.1). 9 of 9 trials in a row clean since steadier plans.
+- **State at the end of the plan:** reliability met (12 trials in a row clean since steadier plans); steps 4 and 5 not met (above).
+  Step 2's pace (1:57.4 in ordinary sessions) was missed when it ran (1:57.7); the later ordinary sessions with `--gm-wide-outside` did
+  1:57.1. Open: why a trial's pace varies by about 1 s between identical sequences.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, except in sequences and with `--no-memory`; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
