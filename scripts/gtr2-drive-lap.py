@@ -1010,6 +1010,8 @@ def main():
         flog = fulllog.FullLog(runs_ / ("full_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "layout %s car %s" % (args.aiw, args.car_key)) if args.full_log else None
         shd = None
         chooser = choose.SectionChooser() if args.horizon_choose else None
+        if chooser is not None and args.horizon_trial:      # the learning session's section times (read only: the file is not written in a trial)
+            chooser.load(runs_ / (args.horizon_trial + ".choose.json"))
         hz = {"on": False, "n": 0, "back": 0, "why": {}}      # --horizon-steer: loops steered by the controller, loops handed back and why
         if args.horizon_steer:
             args.shadow = True
@@ -2193,6 +2195,8 @@ def main():
                 print("horizon steering: %d loops steered by the controller, %d handed back to the driver %s" % (hz["n"], hz["back"], hz["why"]), flush=True)
                 if chooser is not None:
                     print("horizon section choice (driver s, horizon s): %s" % chooser.summary(), flush=True)
+                    if args.horizon_learn:
+                        chooser.save(runs_ / (args.horizon_learn + ".choose.json"))
         if args.sig_log and sig["rows"]:
             try:
                 sf_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs" / ("signals_%s.csv" % time.strftime("%Y%m%d_%H%M%S"))

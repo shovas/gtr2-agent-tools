@@ -3,6 +3,8 @@
 The lap is cut into sections. Each completed section is timed under the steering that drove it (`horizon` or the driver). `horizon` steers a section it
 has no time for yet once it may drive at all; after that the driver gets it only when its mean time is lower by more than `MARGIN`. `--horizon-choose` of gtr2-drive-lap.py.
 """
+import json
+
 SECTION = 250.0      # m
 MARGIN = 0.15        # s: the driver takes a section only when faster by more (a smaller difference is lap-to-lap noise; at 0.13 s it was given back the 1150 m corner it leaves the road at)
 
@@ -37,6 +39,15 @@ class SectionChooser:
         if not h or not d:
             return True
         return sum(h) / len(h) < sum(d) / len(d) + self.margin
+
+    def save(self, path):
+        """the section times of a learning session, for its trial (gtr2-explore.py removes the file when the sequence ends)."""
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump([[sec, by, v] for (sec, by), v in self.times.items()], f)
+
+    def load(self, path):
+        with open(path, encoding="utf-8") as f:
+            self.times = {(sec, by): v for sec, by, v in json.load(f)}
 
     def summary(self):
         """-> {section start in m: (driver's mean, horizon's mean)} for the sections timed under both."""

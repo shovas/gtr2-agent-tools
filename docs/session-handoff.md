@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Nothing pushed. 77 game sessions in all; each stops at its first off-track. Times are the mean of laps 2 to 6.
+Nothing pushed. 94 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -100,10 +100,26 @@ Nothing pushed. 77 game sessions in all; each stops at its first off-track. Time
   Four times the samples (10.5 ms a solve) and keeping 70 percent of the last plan: 43 units a lap, **3 of 3 sessions clean (15 of 15 `horizon`
   laps), no hand-backs at all**, at most 8 degrees of sideslip; laps 2 to 6 means 1:57.8, 1:57.6, 1:57.6, together 1:57.7, so step 2's pace
   (1:57.4) was missed by 0.3 s. Kept because reliability comes first.
+- **Three sequences with steadier plans (step 3 of the new plan, passed):** learning 10 of 10 clean and **trial 6 of 6 clean in all
+  three**; trial laps 2 to 6 means 1:58.1, 1:58.2, 1:59.2. Laps 4 to 6 against 1 to 3: +0.0, +0.5, +0.4 s.
+- **Slowdown (step 4):** the heading guard cuts the target at 1250 to 1500 m (about 21.5 to 17.3 m/s). Removing it, or raising it to
+  25 degrees, went off at 1480 to 1485 m: it protects that bend. Both rejected and reverted.
+- **Section choice with steadier plans** (`--horizon-choose`), ordinary sessions: 3 of 3 clean, 1:57.5, 1:57.6, 1:56.9, **together 1:57.3**
+  against `designed`'s 1:57.6. It gives 1250 to 1500 m to `designed` and keeps the 3000 m chicane for `horizon`. Sequences now use it, and
+  the learning session hands its section times to the trial (removed with the other sequence memory).
+- **Final three sequences (step 5), number set in advance:** learning 10 of 10 clean and **trial 6 of 6 clean in all three**; laps 2 to 6
+  means 1:57.8, 1:58.6, 1:57.9, **together 1:58.1: the 1:57.5 target was missed by 0.6 s**. Laps 4 to 6 against 1 to 3: +0.3, +0.6, +0.0 s,
+  so the 0.3 s limit of step 4 is not met either.
+- **Where the trials lose it:** mostly 2250 to 2500 m: slowest speed 42.0 m/s for `designed`, 36.6 on trial laps 2 to 3, 34.4 on laps 4 to 6
+  (about 0.3 s). The trial starts from the fastest clean learning lap's grip map and the cuts build again. The rest is spread over
+  1250, 2500 and 4000 m. Changing the grip map's rules was outside this plan.
+- **State at the end of the plan:** reliability met (6 of 6 trials in a row clean since steadier plans); trial pace not met.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, except in sequences and with `--no-memory`; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
-  (`UserData\Log\weather.txt`).
+  (`UserData\Log\weather.txt`); (e) two rules are mine and unconfirmed: a trial off-track fails the trial, and a trial only reads the
+  memory; (f) `horizon` still loads a recorded `designed` path and a fitted car model, and with `--horizon-choose` `designed` steers some
+  sections.
 
 Sections 1 to 9 below are the state before this run; their rules, how-to and lessons still apply.
 

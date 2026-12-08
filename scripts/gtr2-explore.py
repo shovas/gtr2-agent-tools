@@ -85,8 +85,8 @@ def main():
     drive = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, levels, args.offtracks, args.shadow and args.kind == "none", args.control and args.kind == "none", args.pedals, args.grips)
     trial = ""
     if args.learn_trial:
-        trial = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, (0.0,) * args.learn_trial, args.offtracks, False, True, False, args.grips) + " --horizon-predict-pedal --horizon-trial " + SEQUENCE
-        drive += " --horizon-predict-pedal --horizon-learn " + SEQUENCE
+        trial = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, (0.0,) * args.learn_trial, args.offtracks, False, True, False, args.grips) + " --horizon-predict-pedal --horizon-choose --horizon-trial " + SEQUENCE
+        drive += " --horizon-predict-pedal --horizon-choose --horizon-learn " + SEQUENCE
     if args.extra:
         drive += " " + args.extra
         trial += (" " + args.extra) if trial else ""
@@ -114,7 +114,8 @@ def main():
     before = set(runs.glob("signals_*.csv")) | set(runs.glob("full_*.csv"))
     out = runs / ("explore_%s.out" % stamp)
     laps = len(levels)
-    (runs / SEQUENCE).unlink(missing_ok=True)      # nothing of an earlier sequence
+    for name in (SEQUENCE, SEQUENCE + ".choose.json"):
+        (runs / name).unlink(missing_ok=True)      # nothing of an earlier sequence
     if args.learn_trial:
         LEARNED.unlink(missing_ok=True)      # nor the driver's stored grip map: it starts empty, the trial loads what this learning session wrote, and the stored file is put back below
     try:
@@ -123,7 +124,8 @@ def main():
             code = subprocess.run([str(paired.PY), "-I", str(HERE / "gtr2-lap-check.py"), paired.LAYOUT, "--car", "gt/maserati_mc12", "--input", "wheel",
                                    "--timeout", str(130 * laps + 500), "--drive-args=" + drive] + (["--trial-args=" + trial, "--learn-laps", str(laps)] if trial else []), cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
     finally:
-        (runs / SEQUENCE).unlink(missing_ok=True)      # the sequence is over or void: its memory ends with it
+        for name in (SEQUENCE, SEQUENCE + ".choose.json"):
+            (runs / name).unlink(missing_ok=True)      # the sequence is over or void: its memory ends with it
         if args.learn_trial and LEARNED.exists():
             shutil.copyfile(LEARNED, runs / "sequence_driver_map.json")      # what the sequence learned, for reading only: nothing loads it
             LEARNED.unlink()
