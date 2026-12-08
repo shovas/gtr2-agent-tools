@@ -370,6 +370,7 @@ def main():
     ap.add_argument("--gm-sev", type=float, default=0.0, help="--grip-map: scale the loss when the car slides by how far the grip fell (0 = fixed --gm-down per slide; 4 = a slide at zero grip costs 5 times --gm-down per bin), so a corner entered far too fast is corrected in a pass or two instead of ten")
     ap.add_argument("--gm-limit", type=float, default=0.0, help="--grip-map: factor loss on the six 20 m bins before a track-limit event (all four tyres beyond the white line)")
     ap.add_argument("--gm-slide", type=float, default=0.50, help="--grip-map: grip fraction of an outer tyre under which it counts as sliding")
+    ap.add_argument("--gm-wide-outside", action="store_true", help="--grip-map: in a loaded bend only an offset to the outside counts as run wide (--gm-line); an offset to the inside no longer stops a bin healing or rising")
     ap.add_argument("--gm-line", type=float, default=1.5, help="--grip-map: metres off the line beyond which a bin counts as run wide")
     ap.add_argument("--outlap-lift-speed", type=float, default=0.0, help="live mode: the corner lift speed (--corner-lift-speed) during the out lap only (0 = the same as the timed laps): a higher lift speed for the timed laps broke in the out lap at the bend x -890, z 170 and in the first bend after the pit exit, where the maps are not learned yet")
     ap.add_argument("--outlap-brake-share-ratio", type=float, nargs=3, default=None, metavar=("R0","R1","SMIN"), help="live mode: --brake-share-ratio for the out lap only (cold tyres and brakes: a special case, not a flying lap): the timed laps can use a later braking ratio without the out lap reaching it")
@@ -1883,7 +1884,7 @@ def main():
                         hb = gmh.setdefault("%s%d" % (nm_, min(9, max(0, int(wh_["grip"] * 10)))), [0, 0.0])
                         hb[0] += 1
                         hb[1] += abs(tel["accel"][0])
-                if abs(lat) > args.gm_line:
+                if abs(lat) > args.gm_line and not (args.gm_wide_outside and abs(tel["accel"][0]) > 0.5 * cap_g and lat * tel["accel"][0] > 0.0):      # --gm-wide-outside: lat and the lateral acceleration with the same sign = inside the bend
                     gms["wide"] = True
                 if loaded and min(front["grip"], rear["grip"]) < args.gm_slide:
                     gms["slid"] = True

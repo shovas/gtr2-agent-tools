@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Nothing pushed. 94 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
+Nothing pushed. 103 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -113,7 +113,13 @@ Nothing pushed. 94 game sessions in all (including the follow-on plan at the end
 - **Where the trials lose it:** mostly 2250 to 2500 m: slowest speed 42.0 m/s for `designed`, 36.6 on trial laps 2 to 3, 34.4 on laps 4 to 6
   (about 0.3 s). The trial starts from the fastest clean learning lap's grip map and the cuts build again. The rest is spread over
   1250, 2500 and 4000 m. Changing the grip map's rules was outside this plan.
-- **State at the end of the plan:** reliability met (6 of 6 trials in a row clean since steadier plans); trial pace not met.
+- **Inside is not wide (`--gm-wide-outside`, now part of sequences):** the 2480 m slides cut the grip factor back to 2300 m, and the bins at
+  2440 to 2500 m, where `horizon` runs about 2 m inside the line, counted as "run wide" (`--gm-line` 1.5 m) and so did not heal. In a loaded
+  bend only an offset to the outside now counts. Ordinary sessions: 3 of 3 clean, 1:57.1, 1:57.0, 1:57.3. **Three sequences, number set in
+  advance: learning 10 of 10 clean and trial 6 of 6 clean in all three; trial laps 2 to 6 means 1:57.6, 1:57.3, 1:57.6, together 1:57.5
+  (117.499 s)**; laps 4 to 6 against 1 to 3: -0.0, -0.4, +0.1 s. **This meets the targets of steps 4 and 5**, the pace one with no margin;
+  against `designed`'s 1:57.6 the gain is inside the session spread.
+- **State at the end of the plan:** complete. 9 of 9 trials in a row clean since steadier plans.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, except in sequences and with `--no-memory`; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
