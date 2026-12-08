@@ -85,8 +85,8 @@ def main():
     drive = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, levels, args.offtracks, args.shadow and args.kind == "none", args.control and args.kind == "none", args.pedals, args.grips)
     trial = ""
     if args.learn_trial:
-        trial = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, (0.0,) * args.learn_trial, args.offtracks, False, True, False, args.grips) + " --horizon-predict-pedal --horizon-choose --gm-wide-outside --horizon-trial " + SEQUENCE
-        drive += " --horizon-predict-pedal --horizon-choose --gm-wide-outside --horizon-learn " + SEQUENCE
+        trial = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, (0.0,) * args.learn_trial, args.offtracks, False, True, False, args.grips) + " --horizon-predict-pedal --horizon-choose --gm-wide-outside --gm-heal 0.08 --horizon-trial " + SEQUENCE
+        drive += " --horizon-predict-pedal --horizon-choose --gm-wide-outside --gm-heal 0.08 --horizon-learn " + SEQUENCE
     if args.extra:
         drive += " " + args.extra
         trial += (" " + args.extra) if trial else ""
