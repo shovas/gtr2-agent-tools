@@ -59,7 +59,7 @@ def check_section_choice():
     """each section goes to the steering that was faster there; a section timed under one only goes to horizon."""
     from horizon.choose import SectionChooser
     c, now = SectionChooser(), 0.0
-    for lap, by in ((0, False), (1, False), (2, True), (3, True)):
+    for lap, by in ((0, False), (1, False), (2, True), (3, True), (4, True)):
         for k in range(2000):
             dist = k * 0.5
             slow = (dist < 250) == by      # horizon slower in the first section, faster elsewhere
@@ -72,8 +72,9 @@ def check_section_choice():
     d = SectionChooser()
     d.load(f)
     assert d.times == c.times
-    c.times = {(1, True): [6.35], (1, False): [6.22], (2, True): [7.7], (2, False): [7.3]}
+    c.times = {(1, True): [6.35] * 3, (1, False): [6.22], (2, True): [7.7] * 3, (2, False): [7.3], (3, True): [8.9], (3, False): [8.6]}
     assert c.use_horizon(300.0) and not c.use_horizon(600.0)
+    assert c.use_horizon(800.0), "one slow pass of horizon does not take a section from it"
 
 
 class Skip(Exception):

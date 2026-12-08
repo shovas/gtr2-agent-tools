@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Nothing pushed. 109 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
+Nothing pushed. 115 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -127,6 +127,11 @@ Nothing pushed. 109 game sessions in all (including the follow-on plan at the en
 - **State at the end of the plan:** reliability met (12 trials in a row clean since steadier plans); steps 4 and 5 not met (above).
   Step 2's pace (1:57.4 in ordinary sessions) was missed when it ran (1:57.7); the later ordinary sessions with `--gm-wide-outside` did
   1:57.1. Open: why a trial's pace varies by about 1 s between identical sequences.
+- **Why identical trials differed: the section chooser at the 3000 m chicane.** It decided on one timing each and never retried. In most
+  learning sessions `horizon`'s first pass there was slow (about 8.9 s), so `designed` kept it (8.6 to 9.1 s); where `horizon` had it again
+  it took 8.1 to 8.5 s. **A section now stays with `horizon` until it has three timings there** (`MIN_HORIZON`). First three sequences:
+  trials 6 of 6 clean, laps 2 to 6 means 1:57.5, 1:57.0, 1:57.8, together 1:57.4; laps 4 to 6 against 1 to 3: +0.8, -0.4, +0.3 s. A repeat
+  of three is next.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, except in sequences and with `--no-memory`; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
