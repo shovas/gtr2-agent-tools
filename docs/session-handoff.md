@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Pushed on 2026-12-08 up to `7c697b4`; later commits are local. 139 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
+Pushed on 2026-12-08 up to `7c697b4`; later commits are local. 145 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -142,20 +142,23 @@ Pushed on 2026-12-08 up to `7c697b4`; later commits are local. 139 game sessions
   against 1 to 3: -0.4, +0.2, +0.2 s. **Over all six trials with 0.08: 6 of 6 clean, mean 1:57.6 (the same as `designed`), slowdown 0.00 s on
   average (0.29 s with 0.04), 3 of 6 inside the 0.3 s band.** 2250 to 2500 m still loses 0.11 s on the later laps in all six; other
   stretches gain it back.
-- **State of the plan at the end (2026-12-08).** Reliability: 24 trials in a row clean since steadier plans. Step 4: met on the six-trial
-  average, not in every trial. Step 5 (1:57.5 or better): met with 0.04 (1:57.4 over six), not with 0.08 (1:57.6 over six); no one setting
-  has met steps 4 and 5 together. Step 2's pace was missed when it ran (1:57.7) and reached by the later ordinary sessions (1:57.1).
-  **Limit of the test:** one trial's slowdown varies by about 0.3 to 0.4 s and the settings differ by about 0.1 s in pace, so a few
-  sequences cannot separate them; settling it needs far more sessions or less lap-to-lap variation.
 - **Slide-aware section choice, tested and failed its rule.** With the two steerings within 0.15 s on a section, `designed` took it if
   `horizon` had slid there on a larger share of passes. Rule set in advance: three sequences, keep only if all trials are clean and their
   laps 2 to 6 average 1:57.5 or better. Learning 10 of 10 and trial 6 of 6 clean in all three; means 1:57.7, 1:57.5, 1:57.7, together
   **1:57.6: failed**. Laps 4 to 6 against 1 to 3: -0.1, +0.1, -0.1 s (the first set with all three inside 0.3 s; with this much scatter that
   can be luck). At 2250 to 2500 m it did what it was for: slowest speed 39.9 m/s on early and late laps (37.0 and 35.0 before), loss against
   `designed` 0.18 and 0.19 s (0.26 and 0.37 before); 1250, 3000 and 4000 m were slower and used up the gain.
-- **Last combination, running:** that choice with the 0.04 recovery, which had the better pace (1:57.4 over six). Rule set in advance:
-  three sequences, stop at the first off-track; steps 4 and 5 count as met only if all trials are clean, each is within 0.3 s and they
-  average 1:57.5 or better, and a pass needs a repeat. If it fails, the code goes back to what is committed and no further variant follows.
+- **Last combination (that choice with the 0.04 recovery): failed its rule, code set aside.** Rule set in advance: steps 4 and 5 count as
+  met only if all trials are clean, each is within 0.3 s and they average 1:57.5 or better. Learning 10 of 10 and trial 6 of 6 clean in all
+  three; means 1:57.4, 1:57.5, 1:57.2, together **1:57.4 (step 5's pace met)**; laps 4 to 6 against 1 to 3: -0.6, -0.3, -0.3 s: no trial
+  slowed, but only one is inside the band (-0.26; -0.31 and -0.62 are outside), so **step 4 as worded is not met**. The section choice is in
+  `git stash` ("slide-aware section choice"), not in the code; the code runs the 0.08 recovery.
+- **State of the plan at the end (2026-12-08, no further variant).** Reliability: 30 trials in a row clean since steadier plans. Step 5 (1:57.5
+  or better) has been met by some settings and step 4 (each trial within 0.3 s) by one set, never both together. Step 2's pace was missed
+  when it ran (1:57.7) and reached by the later ordinary sessions (1:57.1). **Blocked by the test itself:** one trial's slowdown scatters by
+  about 0.3 s (standard deviation), so even with no slowdown on average one trial is inside the band about two times in three and three
+  in a row about one time in three. More variants would mostly select lucky sets. A usable step 4 would judge the average of several
+  trials, or first needs less lap-to-lap variation.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, except in sequences and with `--no-memory`; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
