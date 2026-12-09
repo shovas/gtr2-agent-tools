@@ -11,6 +11,7 @@ Guidance for Claude Code in this repository: the always-loaded core. Detail live
 | Editing any file (CRLF scripts, game text and binary files) | `docs/editing-files.md` |
 | Committing, or changing `CHANGES.md` | `docs/changelog-policy.md` |
 | `gtr2-tools.json` missing (fresh clone) | `docs/fresh-clone.md` |
+| **Current mission** (read first) | `docs/current-mission.md` |
 | Choosing the next task | `docs/open-items.md` |
 | Resuming from a previous session | `docs/session-handoff.md` |
 | Third (`horizon`) or fourth (`optimum`) driving model | `docs/third-model-plan.md`, `docs/horizon-human-model-program.md`, `docs/racecraft-controller-plan.md`; `optimum`: `docs/fourth-model-plan.md`, `docs/optimum-implementation-plan-7.md` |

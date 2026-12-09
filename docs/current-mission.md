@@ -1,0 +1,17 @@
+# Current mission
+
+**Mission (user, 2026-12-09):** build the fourth driving model `optimum` by carrying out **plan G**,
+`docs/optimum-implementation-plan-7.md`, until it is complete. Plan G is the mission document; this file only points to it and
+records the state.
+
+- Read plan G section 14 (execution guide) first, then the card in progress below.
+- The user set this as a goal on 2026-12-09: decide alone by plan G's rules and best judgement, review at the end. Plan G's
+  "stop and ask" points (section 14.2) become "decide, record the decision and its reasons in plan G and the hand-off, continue";
+  game sessions are allowed under the session rules (section 9). Never push without a new push request.
+- Superseded plans A to F (`docs/optimum-implementation-plan.md`, `-2.md` to `-6.md`) are records only.
+
+## State
+
+| Card | State |
+|---|---|
+| 1a audit script | in progress |
