@@ -19,6 +19,7 @@ import sys
 MESH_TABLE = 0x16C
 RECORD = 108
 VERTEX = 32
+NAME_TO_LAYER = 0x98      # material block: name, then 0x98 bytes later the first shader layer's name ("L0...")
 
 
 class GmtError(ValueError):
@@ -46,6 +47,27 @@ def parse(data):
             raise GmtError("mesh %d: vertex positions are not plausible" % m)
         out.append({"flags": flags, "vertices": verts, "triangles": [tuple(idx[i:i + 3]) for i in range(0, ni, 3)]})
     return out
+
+
+def materials(data):
+    """-> [material name, ...] in file order, from the material list the u32 at 0x000 points to (found 2026-12-09 on Imola's TRACK meshes).
+
+    A material block starts with its name; 0x98 bytes later comes its first shader layer's name, which begins with "L0" (L0DIFFUSET0,
+    L0NOLIGHTING, ...). Each mesh record is one material's sub-mesh, in the same order (record field [2] is its index), so
+    `materials(data)[m]` is the material of `parse(data)[m]`. Raises GmtError when the count does not match the mesh records."""
+    import re
+    off = struct.unpack_from("<I", data, 0)[0]
+    if not 0 < off < len(data):
+        raise GmtError("material list offset outside the file")
+    names = []
+    for m in re.finditer(rb"L0[A-Z0-9]+\x00", data[off:]):
+        q = off + m.start() - NAME_TO_LAYER          # the material's name sits 0x98 bytes before its first layer's name
+        if q >= off:
+            names.append(data[q:data.index(b"\x00", q)].decode("latin1"))
+    count = struct.unpack_from("<I", data, MESH_TABLE)[0]
+    if len(names) != count:
+        raise GmtError("found %d material names for %d mesh records" % (len(names), count))
+    return names
 
 
 def main(argv):

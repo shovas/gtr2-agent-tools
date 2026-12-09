@@ -16,7 +16,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "gtr2_driving"))
 sys.path.insert(0, str(HERE))
-from gtr2_driving.optimum import qp  # noqa: E402
+from gtr2_driving.optimum import qp, surface  # noqa: E402
 
 RESULTS = []
 
@@ -92,6 +92,13 @@ def t_chicane():
     check("chicane: curvature peak at most 0.6 of the centre line's", ratio <= 0.6, "ratio %.2f, %d iterations" % (ratio, info["iterations"]))
 
 
+def t_classify():
+    S = surface
+    cases = {"ROAD": S.ROAD, "B1ROAD3": S.ROAD, "LGROAD": S.ROAD, "RMBLX2DRAIN": S.KERB, "GRASSEDGE4": S.GRASS, "SANDO": S.SAND, "CWALL": S.OTHER}
+    bad = [m for m, c in cases.items() if S.classify(m) != c]
+    check("surface: material classes", not bad, ", ".join(bad))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -107,6 +114,7 @@ def main():
     t_numba(rng)
     t_circle()
     t_chicane()
+    t_classify()
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))
     sys.exit(1 if bad else 0)

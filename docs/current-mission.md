@@ -17,4 +17,5 @@ records the state.
 | 1a audit script | passed (plan G section 1.1) |
 | 1b Assists page, confirm session, bases | passed: Simulation locks both aids off; old bases stand; confirm and bases not needed |
 | 2a `qp.py` | passed: dense agreement 1.7e-9 (N=200), numba = plain, circle and chicane oracles (ratio 0.52); the chicane needs about 19,000 ADMM iterations (slow but within limits) |
-| 2b `surface.py` | in progress |
+| 2b `surface.py` | passed: materials read from the meshes (`gmt.materials`); Imola map 3.6 s; against 6 earlier runs' logged wheel grounds (validation only) road/road 96.1 %, kerb or road confused 2.3 % (edge cells, wheel-position estimate), grass 0.4 % |
+| 2c `corridor.py` | next |
