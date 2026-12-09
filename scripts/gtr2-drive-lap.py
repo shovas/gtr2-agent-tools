@@ -1617,11 +1617,11 @@ def main():
                 target_v = min(target_v, args.trap_speed)      # trap test: arrive and run off slowly
             if plan_tab_ is not None and chain is track.main and not (args.plan_file_flying and last_lap == start_lap):      # --plan-file: the saved plan replaces the live target at this lap distance
                 target_v = plan_at_(chain[k].dist)
-            if opt_ is not None and args.optimum_steer and args.optimum_slip > 0.0 and chain is track.main and tel["lap"] - start_lap >= 1 and speed > 12.0 and tel.get("wheels"):      # 4b: the tracker's live slip governor: the lowest axle grip below --optimum-slip caps the target below the speed now, the cap rising again at 3 m/s^2 as grip returns
+            if opt_ is not None and args.optimum_steer and args.optimum_slip > 0.0 and chain is track.main and tel["lap"] - start_lap >= 1 and speed > 20.0 and tel.get("wheels"):      # 4b: the tracker's live slip governor: the lowest axle grip below --optimum-slip caps the target below the speed now, the cap rising again at 3 m/s^2 as grip returns
                 g_ = min(min(w_["grip"] for w_ in tel["wheels"][:2]), min(w_["grip"] for w_ in tel["wheels"][2:4]))
                 cap_ = opt_.get("cap", 999.0)
-                if g_ < args.optimum_slip:
-                    cap_ = min(cap_, speed * (1.0 - 0.5 * (args.optimum_slip - g_)))
+                if g_ < args.optimum_slip and shared["brake"] < 0.05:      # grip read under braking is the brake, not a slide (4.1d: the governor braked itself into a loop)
+                    cap_ = cap_ if cap_ <= speed else min(cap_, max(speed - 1.0, speed * (1.0 - 0.5 * (args.optimum_slip - g_))))      # a lift, not a stop; set once per slide, not lowered every loop
                 else:
                     cap_ = cap_ + 3.0 * dt if cap_ < 100.0 else 999.0      # released by time at 3 m/s^2 whatever steers (a cap tied to the speed latched: session 4.1b crawled at 11 m/s)
                 opt_["cap"] = cap_
