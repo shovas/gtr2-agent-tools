@@ -24,6 +24,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 - optimum 3b session 3.2: failed twice (out-lap chicane with --line-corridor; slow corner x -1193 z -483 on the first flying lap without it): not held; next: optimum's own tracker as a follower, shown in shadow first (phase 4 start).
 - optimum 4a: tracker in the driver built (--optimum-path, --optimum-steer); session 4.1 failed at x -881 z 192 (both axles sliding, no live slip governor on the tracker path); next: 4b slip governor, rerun 4.1.
 - optimum 4b to 4.4 (2026-12-09): slip governor (three fixes) and the feedforward scale 1.3 made the tracker hold; on the optimum path 4.2 1:58.7 (C0 grip plan), 4.3 1:57.8 at 0.85 (beats designed's 1:58.1, no off-track), 4.4 1:56.8 best lap at 0.90 then off at x -480 z 9; next: per-section plan scale from the realised laps, ABBA repeat.
+- optimum 4.5 and ABBA (2026-12-09): optimum path at 0.875: 1:56.6, then ABBA designed 1:58.2 / optimum 1:56.5 / optimum 1:56.5 / designed 1:58.2, all clean: 1.7 s gain confirmed; M1 (1:55.0) not yet; next: ladder past 0.875, the pedal law.
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
