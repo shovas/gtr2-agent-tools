@@ -68,6 +68,18 @@ def t_numba(rng):
     check("numba and plain agree", d < 1e-6, "%.2e" % d)
 
 
+def t_diff(rng):
+    band, H = random_band(80, rng)
+    g = rng.normal(size=80) * 3
+    lo, hi = -np.ones(80), np.ones(80)
+    a, _ = qp.solve_box(band, g, lo, hi, tol=1e-9)
+    b, _ = qp.solve_box_diff(band, g, lo, hi, -10, 10, tol=1e-9)
+    c, info = qp.solve_box_diff(band, g, lo, hi, -0.1, 0.1, tol=1e-8)
+    worst = float(np.max(np.abs(np.roll(c, -1) - c)))
+    check("slope-constrained QP: loose limits equal the box solve; tight limits hold", np.max(np.abs(a - b)) < 1e-6 and worst < 0.1 + 1e-6 and info["converged"],
+          "%.1e, largest difference %.4f" % (np.max(np.abs(a - b)), worst))
+
+
 def t_circle():
     n, ds, R = 628, 0.5, 50.0                      # a full circle of radius 50 m, sampled every 0.5 m
     kap = np.full(n, 1.0 / R)
@@ -152,6 +164,7 @@ def main():
     else:
         print("SKIP N=200 dense comparison (normal mode)")
     t_numba(rng)
+    t_diff(rng)
     t_circle()
     t_chicane()
     t_classify()

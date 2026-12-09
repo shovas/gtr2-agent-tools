@@ -256,3 +256,48 @@ def min_curvature(kappa_ref, w, lo, hi, ds, eps=1e-6, use_numba=True, tol=1e-7, 
 
 def objective(band, g, x):
     return 0.5 * float(x @ _matvec(band, x)) + float(g @ x)
+
+
+def solve_box_diff(band, g, lo, hi, dlo, dhi, rho=None, tol=1e-6, max_iter=20000, use_numba=True):
+    """As solve_box, plus dlo <= x[i+1] - x[i] <= dhi (periodic): the slope limit as a hard constraint. ADMM on A = [I; D]; the x-update matrix
+    H + rho (I + D'D) is again a periodic band (D'D: 2 on the diagonal, -1 beside it). Returns (x, info); x is feasible for the box, and the
+    differences of x are within the limits up to the primal residual."""
+    band = np.asarray(band, dtype=float)
+    g, lo, hi, dlo, dhi = (np.broadcast_to(np.asarray(v, dtype=float), (band.shape[1],)).copy() for v in (g, lo, hi, dlo, dhi))
+    if rho is None:
+        rho = max(1e-9, float(np.median(np.abs(band[0]))))
+
+    def factor(r):
+        bb = band.copy()
+        bb[0] += r * 3.0
+        bb[1] -= r
+        return _Factor(bb, 0.0, use_numba)
+
+    def D(x):
+        return np.roll(x, -1) - x
+
+    def Dt(v):
+        return np.roll(v, 1) - v
+
+    fac = factor(rho)
+    n = len(g)
+    z1, z2 = np.clip(np.zeros(n), lo, hi), np.clip(np.zeros(n), dlo, dhi)
+    u1, u2 = np.zeros(n), np.zeros(n)
+    it, rp, rd, conv = 0, np.inf, np.inf, False
+    x = z1
+    for it in range(1, max_iter + 1):
+        x = fac.solve(-g + rho * ((z1 - u1) + Dt(z2 - u2)))
+        dx = D(x)
+        z1o, z2o = z1, z2
+        z1, z2 = np.clip(x + u1, lo, hi), np.clip(dx + u2, dlo, dhi)
+        u1, u2 = u1 + x - z1, u2 + dx - z2
+        rp = float(max(np.max(np.abs(x - z1)), np.max(np.abs(dx - z2))))
+        rd = float(rho * max(np.max(np.abs(z1 - z1o)), np.max(np.abs(Dt(z2 - z2o)))))
+        if rp < tol and rd < tol:
+            conv = True
+            break
+        if it % 25 == 0 and (rp > 10 * rd or rd > 10 * rp):
+            f = 2.0 if rp > 10 * rd else 0.5
+            rho, u1, u2 = rho * f, u1 / f, u2 / f
+            fac = factor(rho)
+    return np.clip(x, lo, hi), {"iterations": it, "primal": rp, "dual": rd, "rho": rho, "converged": conv, "backend": backend(use_numba)}
