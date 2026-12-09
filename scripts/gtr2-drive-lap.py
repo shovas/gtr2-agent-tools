@@ -2168,7 +2168,7 @@ def main():
                     shared["steer"] = max(-1.0, min(1.0, ocmd_))
                     if opt_.get("lon") is not None and args.optimum_learn:      # --optimum-learn: mark the section unsettled (a governor lift or over 1.5 m off the path)
                         sec_ = min(int(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]) // 250.0), len(opt_["f"]) - 1)
-                        if abs(oi_["e"]) > 1.5 or opt_.get("cap", 999.0) < 999.0:
+                        if abs(oi_["e"]) > 1.5 or opt_.get("cap", 999.0) < speed:      # a cap that binds now (a releasing cap above the speed is not a lift: 5.1 marked every section)
                             opt_["bad"][sec_] = True
                         if opt_["lap"] is not None and tel["lap"] != opt_["lap"]:      # a lap ended: +2 % where settled, -3 % where not
                             opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, opt_["f"] * 1.02), 0.9, 1.12)
