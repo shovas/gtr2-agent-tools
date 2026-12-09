@@ -280,6 +280,7 @@ def main():
     ap.add_argument("--optimum-slip", type=float, default=0.0, help="--optimum-steer: live slip governor: while the tracker steers, an axle grip (0..1) below this caps the target speed under the speed now (0 = off)")
     ap.add_argument("--optimum-ff", type=float, default=1.0, help="--optimum-path: scale of the tracker's steering feedforward (1 = wheelbase x curvature)")
     ap.add_argument("--optimum-pedals", type=float, default=0.0, help="--optimum-steer: optimum's own speed law drives the pedals while the tracker steers, on the path's plan at this grip scale (0 = designed's pedals)")
+    ap.add_argument("--optimum-pedals-lam", action="store_true", help="--optimum-pedals: use the path file's v_lam plan (C0 grip per 250 m section) times --optimum-pedals as a speed factor (1 = as planned)")
     ap.add_argument("--optimum-steer", action="store_true", help="--optimum-path: the tracker steers the flying laps (the driver keeps the pedals, and takes the steering back past --horizon-off metres or --horizon-beta degrees of sideslip)")
     ap.add_argument("--plan-file-flying", action="store_true", help="--plan-file only on flying laps: the out lap (cold tyres and brakes) keeps the driver's own live target (plan G session 3.1: an out-lap off-track at full plan speed); off = the plan on every lap")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
@@ -1042,7 +1043,7 @@ def main():
             if args.optimum_pedals > 0.0:
                 from gtr2_driving.optimum import carbook as ocb_, longitudinal as olo_
                 opt_["s"] = d_["s"]
-                opt_["lon"] = olo_.Longitudinal(d_["s"], d_["v"] * math.sqrt(args.optimum_pedals / 0.85), ocb_.CarBook(args.car_key or "gt/maserati_mc12"))
+                opt_["lon"] = olo_.Longitudinal(d_["s"], (d_["v_lam"] * args.optimum_pedals) if args.optimum_pedals_lam else d_["v"] * math.sqrt(args.optimum_pedals / 0.85), ocb_.CarBook(args.car_key or "gt/maserati_mc12"))
             opt_["log"].write("t,lap,x,z,speed,cmd,steer,e,dpsi,ff,fb,on\n")
             print("optimum tracker: path %s, %s" % (Path(args.optimum_path).name, "steers the flying laps" if args.optimum_steer else "shadow only"), flush=True)
         hz = {"on": False, "n": 0, "back": 0, "why": {}}      # --horizon-steer: loops steered by the controller, loops handed back and why

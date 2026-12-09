@@ -123,6 +123,7 @@ def export(folder, book, ch, cor, c0p, r0, el, dist, offsets, control_laps, tr, 
     (folder / "optimum_line.json").write_text(json.dumps({"offsets": [round(float(x), 3) for x in o]}))
     pts = c0p + o[:, None] * r0
     scales = (0.85, 0.90) + tuple(extra) + (("lam",) if lam is not None else ())      # lam: the C0 grip per 250 m section (plan G 4.1g: a flat 0.85 is over the measured grip in places)
+    vs_ = {}
     for scale in scales:
         sc_ = lam[np.minimum((np.asarray(dist) // SEC).astype(int), len(lam) - 1)] if scale == "lam" else scale
         tp, v, ds = T.BookPhysics(book, sc_, elevation=el).lap_time(pts, with_profile=True)
@@ -135,8 +136,10 @@ def export(folder, book, ch, cor, c0p, r0, el, dist, offsets, control_laps, tr, 
             o_ = np.interp(s_, cum, np.append(o, o[0]))
             raw_l = np.interp(s_, cum, np.append(cor.raw_left, cor.raw_left[0])) - o_      # room to the corridor's raw left edge (margin 0)
             raw_r = np.interp(s_, cum, np.append(cor.raw_right, cor.raw_right[0])) + o_
-            np.savez(folder / "optimum_path.npz", s=s_, x=x_, z=z_, kappa=curvature(s_, x_, z_), v=v_, room_l=raw_l, room_r=raw_r)
             path_time = tp
+        vs_[scale] = v
+    extra_v = {"v_lam": np.interp(s_, cum, np.append(vs_["lam"], vs_["lam"][0]))} if "lam" in vs_ else {}      # the C0-grip plan for --optimum-pedals
+    np.savez(folder / "optimum_path.npz", s=s_, x=x_, z=z_, kappa=curvature(s_, x_, z_), v=v_, room_l=raw_l, room_r=raw_r, **extra_v)
     # the control's own line: the book's speed at 0.85 on each held-out driven lap, by the AIW lap distance, median per waypoint
     wx, wz = np.array([w.x for w in ch]), np.array([w.z for w in ch])
     for scale in scales:
