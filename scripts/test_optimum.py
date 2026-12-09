@@ -131,6 +131,8 @@ def t_carbook():
     got = (b.tyre(0, "DryLatLong"), b.tyre(1, "DryLatLong"), b.hdc_value("Mass")[0], b.engine["limit"], max(lat), lat.index(max(lat)))
     want = ([1.872, 1.909], [1.966, 2.020], 1250.0, 7400, 1.0, 11)
     check("car book readers: DryLatLong, Mass, rev limit, lateral curve peak", got == want, str(got))
+    down, drag = b.aero(0.06)
+    check("car book aero at 0.06 m rear ride height within 3 % of the logged 2.632 N/(m/s)^2", abs(down / 2.632 - 1) < 0.03, "down %.3f drag %.3f" % (down, drag))
 
 
 def main():

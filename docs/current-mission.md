@@ -20,4 +20,5 @@ records the state.
 | 2b `surface.py` | passed: materials read from the meshes (`gmt.materials`); Imola map 3.6 s; against 6 earlier runs' logged wheel grounds (validation only) road/road 96.1 %, kerb or road confused 2.3 % (edge cells, wheel-position estimate), grass 0.4 % |
 | 2c `corridor.py` | passed: Imola gate against 6 earlier runs (validation only), margin 0: all 1240 off-track samples outside, 99.86 % of clean on-paved samples inside (misses: pit exit at 43 m by 1.2 m on the out-lap, 1079 m by 0.7 m); median width usable 8.6 m (no margin), boundary 10.5, paved 10.2. Side convention: "left" = (-hz, hx) = the side `trackmap.lateral` counts positive and `limits` calls L |
 | 2d `carbook.py` readers | passed: DryLatLong front (1.872, 1.909), rear (1.966, 2.020); Mass 1250; rev limit 7400; lateral curve peak 1.0 at index 11 |
-| 2e aero | next |
+| 2e aero | passed: settings read as values (front wing 4, rear 20), coefficient times v^2 in newtons (no 0.5 rho): 2.558 N/(m/s)^2 at the logged rear ride height against 2.632 fitted from 135,830 straight samples of 10 logs (2.8 % low, median load error -0.8 %) and 2.512 in the knowledge base; indexes give -8 %, 0.5 rho -12.5 %. Front aero share 0.43 from the logs |
+| 2f tyre law, g-g-v | next |

@@ -88,3 +88,30 @@ class CarBook:
     def tyre(self, axle, key):
         v = self.tyre_axles[axle].get(key)
         return None if v is None else nums(v)
+
+
+# ---------------------------------------------------------------- aero (card 2e)
+# Convention measured 2026-12-09 (plan G card 2e): the *Params polynomials take the setting's VALUE (min + step k: front wing 4, rear 20), and a
+# lift or drag coefficient times v^2 is newtons directly (no 0.5 rho). Against 135,830 straight samples of 10 logs (total load 12249 + 2.632 v^2 N)
+# that reading gives 2.558 at the logged rear ride height (2.8 % low; median load error -0.8 %); setting indexes give 1.959 (-8 %), values with
+# 0.5 rho 1.567 (-12.5 %). The front share of the aero load is taken from the same logs: 0.43 (car-level calibration, allowed by G12).
+AERO_FRONT_SHARE = 0.43
+
+
+def _poly(c, x):
+    return sum(k * x ** i for i, k in enumerate(c))
+
+
+def _aero(self, h_rear=0.06):
+    """-> (downforce coefficient, drag coefficient), N per (m/s)^2, at the setup's settings and rear ride height h_rear (m)."""
+    fw, rw = self.setting("FW"), self.setting("RW")
+    rad, duct = self.setting("Radiator") or 0.0, self.setting("BrakeDuct") or 0.0
+    v = self.hdc_value
+    lift = (_poly(v("FWLiftParams"), fw) + _poly(v("RWLiftParams"), rw) + v("BodyFore")[1] + v("RadiatorLift")[0] * rad
+            + v("BrakeDuctLift")[0] * duct + _poly(v("DiffuserBase"), h_rear))
+    drag = (_poly(v("FWDragParams"), fw) + _poly(v("RWDragParams"), rw) + v("BodyDragBase")[0] + v("RadiatorDrag")[0] * rad
+            + v("BrakeDuctDrag")[0] * duct)
+    return -lift, drag
+
+
+CarBook.aero = _aero
