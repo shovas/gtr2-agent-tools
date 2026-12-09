@@ -1049,6 +1049,7 @@ def main():
                 opt_["f"] = np_.ones(int(d_["s"][-1] // 250.0) + 1)      # --optimum-learn: speed factor per 250 m section, this run only (no stored map, G12)
                 opt_["bad"] = np_.zeros_like(opt_["f"], dtype=bool)
                 opt_["hold"] = np_.zeros_like(opt_["f"], dtype=bool)
+                opt_["nlow"] = np_.zeros(len(opt_["f"]), dtype=int)
                 opt_["lap"] = None
             opt_["log"].write("t,lap,x,z,speed,cmd,steer,e,dpsi,ff,fb,on\n")
             print("optimum tracker: path %s, %s" % (Path(args.optimum_path).name, "steers the flying laps" if args.optimum_steer else "shadow only"), flush=True)
@@ -2169,8 +2170,10 @@ def main():
                     shared["steer"] = max(-1.0, min(1.0, ocmd_))
                     if opt_.get("lon") is not None and args.optimum_learn:      # --optimum-learn: mark the section unsettled (a governor lift or over 1.5 m off the path)
                         sec_ = min(int(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]) // 250.0), len(opt_["f"]) - 1)
-                        g2_ = min(w_["grip"] for w_ in tel["wheels"][:4]) if tel.get("wheels") else 1.0
-                        if abs(oi_["e"]) > 2.0 or (g2_ < 0.45 and shared["brake"] < 0.05):      # a real excursion lowers the section (5.1b: the governor at 0.6 fires in ordinary limit cornering)
+                        g2_ = min(0.5 * (tel["wheels"][0]["grip"] + tel["wheels"][1]["grip"]), 0.5 * (tel["wheels"][2]["grip"] + tel["wheels"][3]["grip"])) if tel.get("wheels") else 1.0      # axle means: one wheel on a kerb or in the air is not a slide (5.1d)
+                        if g2_ < 0.5 and shared["brake"] < 0.05:
+                            opt_["nlow"][sec_] += 1
+                        if abs(oi_["e"]) > 2.0 or opt_["nlow"][sec_] >= 10:      # a real excursion: off the path, or a sustained axle slide (10 loops, about 0.2 s) lowers the section (5.1b: the governor at 0.6 fires in ordinary limit cornering)
                             opt_["bad"][sec_] = True
                         elif opt_.get("cap", 999.0) < speed:      # a governor lift holds the section
                             opt_["hold"][sec_] = True
@@ -2178,6 +2181,7 @@ def main():
                             opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(opt_["hold"], opt_["f"], opt_["f"] * 1.02)), 0.9, 1.12)
                             opt_["bad"][:] = False
                             opt_["hold"][:] = False
+                            opt_["nlow"][:] = 0
                             opt_["lon"].v = opt_["vbase"] * opt_["f"][np_.minimum((opt_["s"] // 250.0).astype(int), len(opt_["f"]) - 1)]
                             live_event("OPTIMUM", now - t0, x, z, speed, "learned factors " + " ".join("%.2f" % f_ for f_ in opt_["f"]))
                         opt_["lap"] = tel["lap"]
