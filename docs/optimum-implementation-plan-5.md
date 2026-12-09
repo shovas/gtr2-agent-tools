@@ -1,5 +1,7 @@
 # `optimum`, implementation plan E: requirements from the lap target (2026-12-09)
 
+> **Superseded on 2026-12-09 by plan G** (`docs/optimum-implementation-plan-7.md`), which merges plans A to F and is the plan to execute. This file is kept as the record of how the plan developed; do not execute it.
+
 Status: **plan, nothing built or run in the game.** The fifth implementation plan for the design in `docs/fourth-model-plan.md` (revision 1, the
 user's, unchanged; the attachment of 2026-12-09 is byte-identical to it). It stands on its own; the four earlier plans are A
 (`docs/optimum-implementation-plan.md`, the design's steps), B (`-2.md`, work packages), C (`-3.md`, the technical specification with equations and

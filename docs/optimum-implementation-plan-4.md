@@ -1,5 +1,7 @@
 # `optimum`, implementation plan D: prove the path in the game first, then build (2026-12-08)
 
+> **Superseded on 2026-12-09 by plan G** (`docs/optimum-implementation-plan-7.md`), which merges plans A to F and is the plan to execute. This file is kept as the record of how the plan developed; do not execute it.
+
 Status: **plan, nothing built or run.** The fourth implementation plan for the design in `docs/fourth-model-plan.md` (revision 1, the user's, unchanged).
 The earlier three: A (`docs/optimum-implementation-plan.md`, the design's steps), B (`-2.md`, work packages with stop points), C (`-3.md`, the
 technical specification). Plan D takes a different route and is also the **consolidated** plan: for every point where A, B and C differ it picks

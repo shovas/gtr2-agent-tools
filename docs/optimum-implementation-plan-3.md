@@ -1,5 +1,7 @@
 # `optimum`, implementation plan C: the technical specification (2026-12-08)
 
+> **Superseded on 2026-12-09 by plan G** (`docs/optimum-implementation-plan-7.md`), which merges plans A to F and is the plan to execute. This file is kept as the record of how the plan developed; do not execute it.
+
 Status: **plan, nothing built or run.** The third implementation plan for the design in `docs/fourth-model-plan.md` (revision 1, the user's, unchanged).
 Plan A (`docs/optimum-implementation-plan.md`) follows the design's steps; plan B (`docs/optimum-implementation-plan-2.md`) is work packages with
 stop points. Plan C is the **engineering specification**: the equations and algorithms each module implements, the data each one owns, the test

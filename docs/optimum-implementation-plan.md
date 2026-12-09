@@ -1,5 +1,7 @@
 # `optimum`, implementation plan (2026-12-08)
 
+> **Superseded on 2026-12-09 by plan G** (`docs/optimum-implementation-plan-7.md`), which merges plans A to F and is the plan to execute. This file is kept as the record of how the plan developed; do not execute it.
+
 Status: **plan, nothing built or run.** The design is `docs/fourth-model-plan.md` (revision 1, supplied by the user; kept unchanged). This file
 says how to build it in this repository: what was checked against the code and the game's car files, the order of work, the files and
 their interfaces, the tests, every game session with its stop condition, and the decisions taken for the user. Where this file and the

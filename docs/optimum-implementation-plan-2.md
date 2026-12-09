@@ -1,5 +1,7 @@
 # `optimum`, implementation plan B (2026-12-08)
 
+> **Superseded on 2026-12-09 by plan G** (`docs/optimum-implementation-plan-7.md`), which merges plans A to F and is the plan to execute. This file is kept as the record of how the plan developed; do not execute it.
+
 Status: **plan, nothing built or run.** A second, independent implementation plan for the design in `docs/fourth-model-plan.md` (revision 1, supplied by
 the user, unchanged). Plan A is `docs/optimum-implementation-plan.md`. This one is written as **work packages** (one commit or a short series each), each
 with its inputs, outputs, acceptance tests and the decision it feeds. It re-checks the facts plan A relied on and adds five that plan A did not have

@@ -13,7 +13,7 @@ Guidance for Claude Code in this repository: the always-loaded core. Detail live
 | `gtr2-tools.json` missing (fresh clone) | `docs/fresh-clone.md` |
 | Choosing the next task | `docs/open-items.md` |
 | Resuming from a previous session | `docs/session-handoff.md` |
-| Third (`horizon`) or fourth (`optimum`) driving model | `docs/third-model-plan.md`, `docs/horizon-human-model-program.md`, `docs/racecraft-controller-plan.md`; `optimum`: `docs/fourth-model-plan.md`, `docs/optimum-implementation-plan.md` |
+| Third (`horizon`) or fourth (`optimum`) driving model | `docs/third-model-plan.md`, `docs/horizon-human-model-program.md`, `docs/racecraft-controller-plan.md`; `optimum`: `docs/fourth-model-plan.md`, `docs/optimum-implementation-plan-7.md` |
 | Any push or publication | `docs/publishing.md` |
 | Full text of the rules below | `docs/agent-rules-detail.md` |
 | Game launch, window, resolution, crashes | `docs/launcher-and-config.md`, `docs/crash-and-compat-layer.md` |

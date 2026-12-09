@@ -87,6 +87,14 @@ sets them. `designed` stays the production base until promotion.
 | I6 | **With the aids off, braking is ours, and may be the quickest real gain.** Today the brake takes about 3 s to 80 percent pedal against about 0.2 s for a fast foot; the design budgets 1 to 2 s to braking | design section 3.5; the pedal model's rate | The braking part of the pedal law (fast build to the planned deceleration, release on a locking front from wheel rotation, trail release) is built first in thread T and can be screened on `designed`'s own line straight after phase 1 (one variable: the braking law), before any new path. If it wins, it is offered as a `designed` improvement as well |
 | I7 | **Cold fronts may be a driving fix.** Fronts run about 30 C under their 90 C optimum | plan E's temperatures | Phase 5 tries driving levers before any setup: brake load, trail braking and an out-lap warm-up (weaving and hard braking zones, allowed in practice) |
 
+### 4.4 Three more additions (2026-12-09)
+
+| # | Addition | Why | Where it acts |
+|---|---|---|---|
+| A1 | **Input-realism audit before the braking work.** Check the pedal and steering rate limits of the human-like input models against human figures (a fast foot reaches full brake in about 0.2 s; steering 2.22 full lock per second on the wheel device) and record the result | I6's braking gain and I2's agility limit both rest on these rates; the audit is an open to-do in the agent's memory. Too slow a model hides the gain; too fast a one makes it unrealistic and against the rule of human-like inputs | phase 2, thread T, before the braking law is screened; the input models themselves stay unchanged unless the audit shows them wrong, and any change is the user's decision |
+| A2 | **A note for the design's owner.** The design's section 3.2 credits the path gain to the room beyond the lines; I1 shows the AI stays inside them and that the gap is width inside the lines our car does not realise | the design is the user's and is not edited here; until it is revised, this plan's I1 takes precedence where the two disagree | a suggestion only: a revision 2 of `docs/fourth-model-plan.md`, or a note at its top, by the user |
+| A3 | **Redirect rule.** If phase 3's in-game proof shows a slow-corner gain under 1.0 s in sum (or the path is not held even after the S4 margins), the effort goes to braking (I6) and to `designed`'s own use of the width inside the lines (G8), and the remaining `optimum` build (phase 4) waits for a review | the cheap proof answers whether the line pays; building the full model on a small proven gain would spend weeks where a known lever (braking, 1 to 2 s by the design's budget) is waiting | phase 3 exit; listed in the gate table |
+
 ## 5. Open questions and how each closes
 
 | Question | Closed by |
@@ -100,6 +108,7 @@ sets them. `designed` stays the production base until promotion.
 | Auto-blip and shift settings | the audit script (plans A, B) |
 | Loop jitter at 100 Hz and the worker's load on the game (G9) | the shadow session |
 | Is the AI's edge the line's shape or its grip and physics (I5)? | phase 2, the AI-width solve |
+| Are the input models' pedal and steering rates human (A1)? | phase 2, the input-realism audit |
 
 ## 6. Phases
 
@@ -126,7 +135,7 @@ sets them. `designed` stays the production base until promotion.
 - **Then the solver:** `qp.py` and `trajectory.py` stage A (plan C 4.3, 4.4) with the curvature-rate limit from the input rates (I2) and no
   reward for using the overhang (I1); S5 regression first; then the calibration gate **C0** (G1); then the prediction for the new path, section
   times, E's budget table, dT/dm and dT/d(grip) per segment (I3, I4) and the AI-width diagnostic (I5).
-- **Braking law first in thread T (I6):** once phase 1 has the new bases, the braking part of `longitudinal.py` may be screened on `designed`'s
+- **Braking law first in thread T (I6):** after the input-realism audit (A1), and once phase 1 has the new bases, the braking part of `longitudinal.py` may be screened on `designed`'s
   own line (one session, one variable), before any new path.
 **Exit (review point for the user):** C0 passed; predicted gain at 0.85 and at full scale; where it comes from (width, agility, speed plan); the
 budget's requirements. Rules 1 and 2 of section 3 decide: rule 1 fails → stop before the game; rule 2 fails → run phase 3 anyway only if rule 1
@@ -148,7 +157,9 @@ Files: the stage A path in `horizon`'s format with `room_l` and `room_r` (`optim
 Outcome matrix (plan D): held and faster → build the car book's last parts and the solver first, `horizon` may stay the tracker; held, not
 faster → the speed plan or pedals limit: the pedal law first; not held → tracking limits: the new tracker first, shown in shadow before it
 drives; grass at a corridor edge → fix the surface map, repeat that session only.
-**Exit (review point):** the outcome, sigma_e per segment, the re-solved path with S4's margins and its new prediction.
+**Exit (review point):** the outcome, sigma_e per segment, the re-solved path with S4's margins and its new prediction. The redirect rule
+(A3) applies here: a slow-corner gain under 1.0 s in sum, or a path not held, sends the effort to braking and to `designed`'s own width use
+before phase 4 is built.
 
 ### Phase 4. Build out and drive (offline, then 5 to 15 sessions)
 
@@ -177,6 +188,7 @@ Numbers marked * are the design's proposals; E's budget table may tighten them b
 | Rule 1 | phase 2 | predicted gain over the control at 0.85, same model, at least 1.0 s | G (from A, B, D, C's power table) |
 | Rule 2 | phase 2 | predicted full-scale lap under 1:52.0 | design step 3 |
 | Proof | phase 3 | the session table of phase 3 | D |
+| Redirect | phase 3 exit | slow-corner gain at least 1.0 s in sum and the path held, else braking and `designed`'s width use first (A3) | G |
 | Tracker offline | phase 4 | at 0.95 with grip minus 5 percent and 50 ms more delay: lateral RMS at most 0.3 m*, maximum 0.8 m*; feedforward at least 70 percent*; deceleration at least 90 percent* of plan | design step 4 |
 | Shadow | phase 4 | loop 99th percentile under 12 ms; plan ready in the out lap; the game's frame time not worse by over 10 percent during a solve | design step 5, G9 |
 | First drive | phase 4 | 10 of 10 clean; lateral RMS at most 0.4 m*; offset slope at least 0.9*; M1 under 1:55.0 | design step 6 |
@@ -266,5 +278,6 @@ bases change the picture), at rule 1 and at phase 3.
 | In-game proof with existing parts, hand-back on the same path, the outcome matrix, `--line-corridor` | D |
 | Evidence dossier, error budget and derived gates, tracker on the critical path, width versus agility | E |
 | Traction control finding, the regime first, ledger and resume rules, parallel threads | F |
+| Input-realism audit before braking, the note on the design's section 3.2, the redirect rule (A1 to A3) | G, after the review |
 | The AI's edge is realised width inside the lines (realised-sweep metric); curvature-rate limit from the input rates; risk-priced margins; sensitivity from the QP multipliers; the AI-width diagnostic; braking first; cold fronts by driving (I1 to I7) | G, after the review |
 | Calibration gate C0, rules 1 and 2 reconciled, kerb cost, steering-lock check, fuel mass, worker priority, lap validity check, base sessions as model data, calibration ladder, S4 loop, S5 regression, one gate table | G (this plan) |

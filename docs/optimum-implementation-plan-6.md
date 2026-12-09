@@ -1,5 +1,7 @@
 # `optimum`, implementation plan F: the plan to execute (2026-12-09)
 
+> **Superseded on 2026-12-09 by plan G** (`docs/optimum-implementation-plan-7.md`), which merges plans A to F and is the plan to execute. This file is kept as the record of how the plan developed; do not execute it.
+
 Status: **plan, nothing built or run in the game.** The sixth implementation plan for the design `docs/fourth-model-plan.md` (revision 1, the
 user's, unchanged; the attachment of 2026-12-09 is byte-identical to it). Plans A to E (`docs/optimum-implementation-plan.md`, `-2.md` to `-5.md`)
 stay as the record of how the plan developed. **Plan F is the one to execute:** it takes one answer for every point where they differed (section 9),
