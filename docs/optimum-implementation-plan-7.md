@@ -20,6 +20,7 @@ not repeated but referenced.
 - Traction control (`Throttle Control`) and ABS (`Antilock Brakes`) are 0 in `gtr2-lap-check.py`, `gtr2-setup.py` and the profile, and both are
   recorded with every result (tools `fba359e`, game folder `adf43d6`). Not yet known: whether Simulation difficulty had overridden them, and how
   the car and the existing drivers behave without them. No session has been run since the change.
+- The game's AI never uses the room near or beyond the lines: over two laps its centre stays at least 0.6 m inside, mostly 1 to 3 m, and no sample is off-track by our judge (insight I1, section 4.3). Its speed does not come from width.
 - So every lap time and braking or traction finding from 2026-11-22 to 2026-12-08 may be an aided result. This is the single largest change to
   the ground the six plans stood on, and it shapes the first phase here.
 
@@ -42,7 +43,7 @@ sets them. `designed` stays the production base until promotion.
 | Where the gates come from | A to D: the design's starred values; E: derived from the lap target | **Both:** the design's values are the defaults; E's budget table may only tighten them, and it is computed before the gate it changes is used |
 | Tracker | A to C: build new; D: `horizon` first, new only if needed; E, F: new from week one | **Both, as competitors.** The new tracker is built offline from week one (it is on the critical path if `horizon` fails), and `horizon` tracks in the in-game proof. Phase 3's outcome decides which one drives (section 6) |
 | Corridor | A, B: boundary plus overhang, surface later; C, D, F: surface first | **Surface first** (the AIW boundary lies 7 to 25 m beyond the paved road where most time is lost), with a kerb class (section 5, gap G5) |
-| Margin | A, B: 1.0 m; C: k sigma with k 2.5, minimum 0.3; D: 0.8 m; E: from today's 0.78 m spread | **C's rule with E's start:** m = max(0.3, 2.5 sigma_e) per 20 m segment, sigma_e from the latest measured tracking of the driver that will drive the path |
+| Margin | A, B: 1.0 m; C: k sigma with k 2.5, minimum 0.3; D: 0.8 m; E: from today's 0.78 m spread | **C's rule as the floor, priced by risk (I3):** m = max(0.3, 2.5 sigma_e) per 20 m segment, sigma_e from the latest measured tracking of the driver that will drive the path; widened further where the solver shows a metre of width is worth little |
 | Session estimate | A 40 to 60; B 26 to 45; F 26 to 40 | about 30 to 50 (section 10): the regime adds 8, the in-game proof 4 to 8 |
 
 ## 4. What the plans missed, and what is gained by combining them
@@ -74,6 +75,18 @@ sets them. `designed` stays the production base until promotion.
 | S5 | **The existing optimiser as the solver's regression oracle.** Given the old simple physics and the same corridor, stage A must reproduce `racingline.optimise`'s result within 0.3 s; then the car book is switched in, and the difference is the car book's contribution | separates "a better solver" from "a better car model" in the predicted gain (E found 1.1 s with the old model) |
 | S6 | **Register and ledger in one table.** E's pre-registration register and F's ledger merged: each test row holds its pass rule (written before), its state and its result | resuming after an interruption, and checking that no gate was moved after the fact, are the same read |
 
+### 4.3 Insights added after the review (2026-12-09)
+
+| # | Insight | Evidence | What it changes |
+|---|---|---|---|
+| I1 | **The AI's speed does not come from width.** Over two AI laps its centre stays at least 0.6 m inside the lines (mostly 1 to 3 m), with no sample off-track by our judge; today's line keeps 1.2 m | offline check of `ai_imola_mc12.csv` with `limits.wheels_beyond` (recorded in `knowledge/topics/driving-theory-and-model.md`) | The design's mechanism (section 3.2, "the full-width path") is wrong; the gain to chase is the line's **shape** (where it turns, how fast it changes direction) and the speed plan. The legal overhang becomes a **safety buffer, not a target**: the corridor keeps it, the solver's cost does not reward using it, and the overhang part of the corridor work is reduced to what the exact judge needs |
+| I2 | **Agility is limited by the steering lag, not by the hands.** At 40 m/s the human steering speed (2.22 full lock per second) with the measured gain (0.14 rad per unit) changes the path curvature by about 0.0028 per m^2: a 60 m radius is reached in about 6 m. The 0.3 s lag is 12 m of travel at that speed | arithmetic on `follower.G_TABLE`, the wheel rate and the fitted lag | The optimiser's fixed sideways-slope limit (0.12) is replaced by a **curvature-rate limit derived from the input rates** (a physical bound, not a constant), and the lag is the tracker's job: the feedforward tracker is what unlocks the agility (plan E: about 0.9 s), so thread T is on the critical path |
+| I3 | **Price the margin by risk.** The expected time of a segment is T(m) + P_off(m, sigma_e) x C_off; with width worth about 0.1 s per metre and an off-track costing a session (the user's zero-off-track rule), the best margin is wide almost everywhere | plan E's width sensitivity; the reliability rule | The margin rule's floor stays C's; the solver widens it where dT/dm is small and narrows only where a metre is worth a lot (chicanes). dT/dm per segment comes from the QP's multipliers for free |
+| I4 | **The solver says where effort pays.** dT/d(grip) per segment from the same multipliers | the QP formulation (plan C 4.3) | The speed ladder and the learning session spend their exploration where the sensitivity is largest, not evenly (plan C's ladder rule gets a priority order, its steps unchanged) |
+| I5 | **A cheap check of where the AI's edge lies.** Solve with only the width the AI uses (aggregate per 100 m, never its path) and its measured lateral level (90th percentile 16 to 18 m/s^2) | the AI aggregates already recorded | If the prediction is about 1:48, the model is sound and the AI's edge is grip or simplified physics (its tyre file gives the rear 5 percent more grip); if much slower, the edge is the line's shape. A diagnostic in phase 2, not a gate |
+| I6 | **With the aids off, braking is ours, and may be the quickest real gain.** Today the brake takes about 3 s to 80 percent pedal against about 0.2 s for a fast foot; the design budgets 1 to 2 s to braking | design section 3.5; the pedal model's rate | The braking part of the pedal law (fast build to the planned deceleration, release on a locking front from wheel rotation, trail release) is built first in thread T and can be screened on `designed`'s own line straight after phase 1 (one variable: the braking law), before any new path. If it wins, it is offered as a `designed` improvement as well |
+| I7 | **Cold fronts may be a driving fix.** Fronts run about 30 C under their 90 C optimum | plan E's temperatures | Phase 5 tries driving levers before any setup: brake load, trail braking and an out-lap warm-up (weaving and hard braking zones, allowed in practice) |
+
 ## 5. Open questions and how each closes
 
 | Question | Closed by |
@@ -86,6 +99,7 @@ sets them. `designed` stays the production base until promotion.
 | Does the game invalidate laps that use the overhang (G4)? | phase 3, first session |
 | Auto-blip and shift settings | the audit script (plans A, B) |
 | Loop jitter at 100 Hz and the worker's load on the game (G9) | the shadow session |
+| Is the AI's edge the line's shape or its grip and physics (I5)? | phase 2, the AI-width solve |
 
 ## 6. Phases
 
@@ -109,8 +123,11 @@ sets them. `designed` stays the production base until promotion.
   logged clean positions inside, logged off-tracks outside.
 - **Thread T (tracker):** `tracker.py`, `longitudinal.py`, `envelope.py` (plan C 4.5 to 4.7) on `horizon/plant.py` and today's recorded path,
   then on stage A's output. Gate later (phase 4).
-- **Then the solver:** `qp.py` and `trajectory.py` stage A (plan C 4.3, 4.4); S5 regression first; then the calibration gate **C0** (G1); then
-  the prediction for the new path, section times and E's budget table.
+- **Then the solver:** `qp.py` and `trajectory.py` stage A (plan C 4.3, 4.4) with the curvature-rate limit from the input rates (I2) and no
+  reward for using the overhang (I1); S5 regression first; then the calibration gate **C0** (G1); then the prediction for the new path, section
+  times, E's budget table, dT/dm and dT/d(grip) per segment (I3, I4) and the AI-width diagnostic (I5).
+- **Braking law first in thread T (I6):** once phase 1 has the new bases, the braking part of `longitudinal.py` may be screened on `designed`'s
+  own line (one session, one variable), before any new path.
 **Exit (review point for the user):** C0 passed; predicted gain at 0.85 and at full scale; where it comes from (width, agility, speed plan); the
 budget's requirements. Rules 1 and 2 of section 3 decide: rule 1 fails → stop before the game; rule 2 fails → run phase 3 anyway only if rule 1
 passed (the in-game proof is cheap and its result may show the model is too cautious), then stop and re-diagnose.
@@ -222,7 +239,7 @@ bases change the picture), at rule 1 and at phase 3.
 |---|---|
 | The aids were acting: every base moves and the drivers need retuning | phase 1 first; retuning is the drivers' own work (G3) |
 | The model is not calibrated, so predicted gains mislead | C0 before any rule (G1) |
-| The path gain is small (E: about 1.1 s with the old model) | rule 1 tests it cheaply; S5 separates the solver's gain from the car book's |
+| The path gain is small (E: about 1.1 s with the old model; the AI uses no extra width, I1) | rule 1 tests it cheaply; S5 separates the solver's gain from the car book's; I5 shows whether the AI's edge is shape or grip; braking (I6) does not depend on the path |
 | Tracking cannot hold the agile line | phase 3 shows it with `horizon`; the new tracker is built in parallel (thread T) |
 | Kerbs unsettle the car | the kerb class and its learned cost (G5); kerb strikes counted, walls and cars fail |
 | The game invalidates overhang laps | read in session 3.2 (G4); the corridor then drops the overhang |
@@ -249,4 +266,5 @@ bases change the picture), at rule 1 and at phase 3.
 | In-game proof with existing parts, hand-back on the same path, the outcome matrix, `--line-corridor` | D |
 | Evidence dossier, error budget and derived gates, tracker on the critical path, width versus agility | E |
 | Traction control finding, the regime first, ledger and resume rules, parallel threads | F |
+| The AI uses no extra width; curvature-rate limit from the input rates; risk-priced margins; sensitivity from the QP multipliers; the AI-width diagnostic; braking first; cold fronts by driving (I1 to I7) | G, after the review |
 | Calibration gate C0, rules 1 and 2 reconciled, kerb cost, steering-lock check, fuel mass, worker priority, lap validity check, base sessions as model data, calibration ladder, S4 loop, S5 regression, one gate table | G (this plan) |
