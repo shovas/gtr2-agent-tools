@@ -301,3 +301,60 @@ def solve_box_diff(band, g, lo, hi, dlo, dhi, rho=None, tol=1e-6, max_iter=20000
             rho, u1, u2 = rho * f, u1 / f, u2 / f
             fac = factor(rho)
     return np.clip(x, lo, hi), {"iterations": it, "primal": rp, "dual": rd, "rho": rho, "converged": conv, "backend": backend(use_numba)}
+
+
+def solve_box_lin(band, g, lo, hi, C, clo, chi, rho=None, tol=1e-6, max_iter=20000, use_numba=True):
+    """As solve_box, plus clo <= C x <= chi for a periodic banded operator C given as {offset k: coefficient array c_k}, (C x)_i =
+    sum_k c_k[i] x[(i + k) mod n] (the curvature-rate limit of insight I2). ADMM on A = [I; C]; H + rho (I + C'C) is again a periodic band."""
+    band = np.asarray(band, dtype=float)
+    n = band.shape[1]
+    g, lo, hi, clo, chi = (np.broadcast_to(np.asarray(v, dtype=float), (n,)).copy() for v in (g, lo, hi, clo, chi))
+    C = {int(k): np.broadcast_to(np.asarray(c, dtype=float), (n,)) for k, c in C.items()}
+    span = max(C) - min(C)
+    # C'C as a periodic band: (C'C)[a, b] = sum_i C[i, a] C[i, b], C[i, (i + k) mod n] = c_k[i]
+    ctc = np.zeros((span + 1, n))
+    for k1, c1 in C.items():
+        for k2, c2 in C.items():
+            d = k2 - k1
+            if d < 0:
+                continue
+            a = (np.arange(n) + k1) % n
+            np.add.at(ctc[d], a, c1 * c2)
+    p = max(band.shape[0] - 1, span)
+
+    def factor(r):
+        bb = np.zeros((p + 1, n))
+        bb[:band.shape[0]] += band
+        bb[0] += r
+        bb[:span + 1] += r * ctc
+        return _Factor(bb, 0.0, use_numba)
+
+    def Cx(x):
+        return sum(c * np.roll(x, -k) for k, c in C.items())
+
+    def Ct(y):
+        return sum(np.roll(c * y, k) for k, c in C.items())
+
+    if rho is None:
+        rho = max(1e-9, float(np.median(np.abs(band[0]))))
+    fac = factor(rho)
+    z1, z2 = np.clip(np.zeros(n), lo, hi), np.clip(np.zeros(n), clo, chi)
+    u1, u2 = np.zeros(n), np.zeros(n)
+    it, rp, rd, conv = 0, np.inf, np.inf, False
+    x = z1
+    for it in range(1, max_iter + 1):
+        x = fac.solve(-g + rho * ((z1 - u1) + Ct(z2 - u2)))
+        cx = Cx(x)
+        z1o, z2o = z1, z2
+        z1, z2 = np.clip(x + u1, lo, hi), np.clip(cx + u2, clo, chi)
+        u1, u2 = u1 + x - z1, u2 + cx - z2
+        rp = float(max(np.max(np.abs(x - z1)), np.max(np.abs(cx - z2))))
+        rd = float(rho * max(np.max(np.abs(z1 - z1o)), np.max(np.abs(Ct(z2 - z2o)))))
+        if rp < tol and rd < tol:
+            conv = True
+            break
+        if it % 25 == 0 and (rp > 10 * rd or rd > 10 * rp):
+            f = 2.0 if rp > 10 * rd else 0.5
+            rho, u1, u2 = rho * f, u1 / f, u2 / f
+            fac = factor(rho)
+    return np.clip(x, lo, hi), {"iterations": it, "primal": rp, "dual": rd, "rho": rho, "converged": conv, "backend": backend(use_numba)}

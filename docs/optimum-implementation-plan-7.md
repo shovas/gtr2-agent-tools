@@ -409,3 +409,24 @@ simulated from rest at 0.01 s:
 
 Result: the models are neither too slow to hide I6's braking gain nor faster than a human. No change is proposed (any change stays the user's
 decision). The memory to-do "input realism audit" is answered by this table.
+
+### 15.2 Card 2i: C0, the stage A path, rules 1 and 2 (2026-12-09, `gtr2-optimum-plan.py --mode normal`)
+
+- **C0 passed, with a per-section grip scale.** A uniform scale did not: fitted per lap it ran 0.71 to 0.80 and left systematic section errors of up
+  to 0.5 s (the control driver is not at a uniform fraction of the limit). With plan C 4.4's lambda(s) per 250 m fitted on 6 control sessions
+  (42 flying laps of 2026-12-08) and tested on 6 others (42 laps): held-out mean 1:57.8 driven, 1:57.7 predicted (-0.07 s); median section error
+  at most 0.17 s on every slow section (0.22 s on the fast 750 m section). Single laps scatter more (the driver's own lap-to-lap spread).
+  The logs are used offline only (G12); lambda is never a runtime input.
+- **Model parts fitted on the way:** drive efficiency 0.82 and drag 0.451 N/(m/s)^2 (book 0.450) from 369,985 full-throttle samples; gradient
+  from the path's elevation; the g-g-v grip 1.13 (card 2f).
+- **The path:** stage A on the corridor (margin 1.0 m), pure minimum curvature (beta 0, S5), the I2 curvature-rate limit
+  (2.22 lock/s x horizon's road-wheel gain / (wheelbase v)) as a hard linear constraint (`qp.solve_box_lin`). The exact four-tyre check finds no
+  waypoint off; offsets -5.8 to +7.7 m; 7 % of points at a corridor edge.
+- **Predictions (same model):** control 1:57.7 with lambda(s), 1:53.6 at 0.85, 1:48.2 at full grip; new path 1:51.4, 1:47.1 and 1:41.5.
+- **Rule 1 passes:** gain 6.3 s with lambda(s), 6.5 s at 0.85 (need 1.0). **Rule 2 passes:** 1:41.5 at full grip (need under 1:52.0).
+- **How far to believe it:** a point mass with perfect tracking. It assumes the driver realises the new path at the same per-section fraction of
+  the limit as on today's path; I1 measured that pursuit realised about 42 % of a planned offset. The gain is therefore the path's potential, and
+  the tracker (card 2j) and the phase 3 sessions decide how much of it is real. lambda(s) is mapped from the driven laps' distance to the AIW's,
+  both from the start line (an assumption, not checked to better than a few metres).
+- **Not yet produced:** E's budget table, I3 and I4 sensitivities, the I5 AI-width diagnostic. Decision (the user's "decide and continue"):
+  rules 1 and 2 pass with a wide margin, so the build continues to card 2j; those outputs follow when the tracker can say what is realisable.

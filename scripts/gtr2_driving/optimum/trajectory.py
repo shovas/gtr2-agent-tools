@@ -63,7 +63,7 @@ def slope_limit(o, ds, slope, lo, hi):
     return np.minimum(np.maximum(o, lo), hi)
 
 
-def stage_a(c0, r0, lo, hi, physics, beta=0.0, iters=8, tol=0.02, step=1.0, slope=None, log=print, eps=1e-7):
+def stage_a(c0, r0, lo, hi, physics, beta=0.0, iters=8, tol=0.02, step=1.0, slope=None, log=print, eps=1e-7, kappa_rate=None):
     """-> {"offsets", "lap_time", "history": [(iteration, lap time), ...]}. Keeps the best path found (the estimate can rise in an iteration)."""
     n = len(c0)
     ds_c = np.hypot(*(np.roll(c0, -1, axis=0) - c0).T)
@@ -79,7 +79,16 @@ def stage_a(c0, r0, lo, hi, physics, beta=0.0, iters=8, tol=0.02, step=1.0, slop
         kap = signed_curvature(pts)
         # the offset step d about the current path: minimise sum w (kap + kap^2 d + d'')^2 over lo - o <= d <= hi - o
         band, g = qp.curvature_band(kap, w, ds, eps)
-        if slope:                              # the slope limit as a hard constraint on the new offsets' differences: |(o + d)'| <= slope ds
+        if kappa_rate is not None:             # I2: |kappa[i+1] - kappa[i]| <= kappa_rate(v) ds, linearised about the current path
+            c = 1.0 / (ds * ds)
+            k2 = kap * kap
+            C = {-1: -c, 0: 3.0 * c - k2, 1: -3.0 * c + np.roll(k2, -1), 2: c}
+            dk = np.roll(kap, -1) - kap
+            lim = kappa_rate(np.maximum(v, 5.0)) * ds
+            # the bound is on the new path; the current path may already exceed it (keep that much, never more)
+            lim = np.maximum(lim, np.abs(dk))
+            d, info = qp.solve_box_lin(band, g, lo - o, hi - o, C, -lim - dk, lim - dk, tol=1e-6, max_iter=20000)
+        elif slope:                              # the slope limit as a hard constraint on the new offsets' differences: |(o + d)'| <= slope ds
             do = np.roll(o, -1) - o
             d, info = qp.solve_box_diff(band, g, lo - o, hi - o, -slope * ds_c - do, slope * ds_c - do, tol=1e-6, max_iter=20000)
         else:
@@ -134,11 +143,11 @@ class BookPhysics:
         return k, ds
 
     def _profile(self, points):
-        G, s = self.G, self.scale
+        G = self.G
         k, ds = self._kappa(points)
+        s = np.broadcast_to(np.asarray(self.scale, dtype=float), (len(points),))      # a scalar, or lambda(s) per point (plan C 4.4)
         v_tab = G["v"]
-        cap = np.minimum(v_tab ** 2 * k[:, None] <= s * G["ay_max"][None, :], True)
-        ok = v_tab ** 2 * k[:, None] <= s * G["ay_max"][None, :]
+        ok = v_tab ** 2 * k[:, None] <= s[:, None] * G["ay_max"][None, :]
         idx = np.where(ok.all(axis=1), len(v_tab) - 1, np.argmin(ok, axis=1) - 1)
         vc = np.where(idx >= 0, v_tab[np.maximum(idx, 0)], v_tab[0])
         vc = np.where(ok.all(axis=1), self.vmax, vc)
@@ -151,15 +160,15 @@ class BookPhysics:
         def lim(v, key):
             return np.interp(v, v_tab, G[key])
 
-        def ellipse(v, kk):
-            r = (v * v * kk) / np.maximum(s * lim(v, "ay_max"), 1e-6)
+        def ellipse(v, kk, sc):
+            r = (v * v * kk) / np.maximum(sc * lim(v, "ay_max"), 1e-6)
             return np.sqrt(np.clip(1.0 - r * r, 0.0, 1.0))
         vb = np.empty(n)                      # backward pass (braking), two laps
         cur = vc[0]
         for lap in range(2):
             for i in range(n - 1, -1, -1):
                 j = (i + 1) % n
-                a = -s * lim(cur, "ax_brake") * ellipse(cur, k[j]) - grade[i]
+                a = -s[i] * lim(cur, "ax_brake") * ellipse(cur, k[j], s[j]) - grade[i]
                 cur = min(vc[i], math.sqrt(max(cur * cur + 2.0 * a * ds[i], 1.0)))
                 vb[i] = cur
         v = np.empty(n)
@@ -167,7 +176,7 @@ class BookPhysics:
         for lap in range(2):
             for i in range(n):
                 v[i] = cur = min(vb[i], cur)
-                a = max(lim(cur, "ax_drive") * ellipse(cur, k[i]), 0.0) - grade[i]
+                a = max(lim(cur, "ax_drive") * ellipse(cur, k[i], s[i]), 0.0) - grade[i]
                 cur = math.sqrt(max(cur * cur + 2.0 * a * ds[i], 1.0))
         return v, vc, ds
 
@@ -179,3 +188,10 @@ class BookPhysics:
         v, vc, ds = self._profile(points)
         t = float((ds / np.maximum(0.5 * (v + np.roll(v, -1)), 1.0)).sum())
         return (t, v, ds) if with_profile else t
+
+
+def steering_rate_limit(gain_v, gain, lock_rate=2.22, wheelbase=2.70):
+    """I2: the largest dkappa/ds (1/m^2) the hands can make at speed v: lock_rate (lock per second, A1) x road-wheel angle per unit of
+    steering at v (horizon's fitted gain table) / (wheelbase v)."""
+    gv, gg = np.asarray(gain_v, float), np.asarray(gain, float)
+    return lambda v: lock_rate * np.interp(v, gv, gg) / (wheelbase * np.asarray(v, float))
