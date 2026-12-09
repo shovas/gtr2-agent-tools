@@ -18,4 +18,5 @@ records the state.
 | 1b Assists page, confirm session, bases | passed: Simulation locks both aids off; old bases stand; confirm and bases not needed |
 | 2a `qp.py` | passed: dense agreement 1.7e-9 (N=200), numba = plain, circle and chicane oracles (ratio 0.52); the chicane needs about 19,000 ADMM iterations (slow but within limits) |
 | 2b `surface.py` | passed: materials read from the meshes (`gmt.materials`); Imola map 3.6 s; against 6 earlier runs' logged wheel grounds (validation only) road/road 96.1 %, kerb or road confused 2.3 % (edge cells, wheel-position estimate), grass 0.4 % |
-| 2c `corridor.py` | next |
+| 2c `corridor.py` | passed: Imola gate against 6 earlier runs (validation only), margin 0: all 1240 off-track samples outside, 99.86 % of clean on-paved samples inside (misses: pit exit at 43 m by 1.2 m on the out-lap, 1079 m by 0.7 m); median width usable 8.6 m (no margin), boundary 10.5, paved 10.2. Side convention: "left" = (-hz, hx) = the side `trackmap.lateral` counts positive and `limits` calls L |
+| 2d `carbook.py` | next |

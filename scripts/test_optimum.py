@@ -16,7 +16,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "gtr2_driving"))
 sys.path.insert(0, str(HERE))
-from gtr2_driving.optimum import qp, surface  # noqa: E402
+from gtr2_driving.optimum import corridor, qp, surface  # noqa: E402
 
 RESULTS = []
 
@@ -99,6 +99,26 @@ def t_classify():
     check("surface: material classes", not bad, ", ".join(bad))
 
 
+def t_corridor():
+    """A straight 7 m + 6 m wide road on a fake surface map: paved 8 m left, 4 m right (narrower than the right line)."""
+    class W:
+        pass
+    chain = []
+    for i in range(40):
+        w = W()
+        w.x, w.z, w.hx, w.hz, w.left, w.right, w.dist = 0.0, float(i), 0.0, 1.0, 7.0, 6.0, float(i)
+        chain.append(w)
+
+    class Map:
+        def paved_extent(self, ch, reach):
+            n = len(ch)
+            return {"left": np.full(n, 8.0), "right": np.full(n, 4.0), "kerb_left": [None] * n, "kerb_right": [None] * n}
+    c = corridor.Corridor(chain, Map())
+    ok = np.allclose(c.left, min(7 + 1.015, 8 - 0.82) - 1.0) and np.allclose(c.right, 4 - 0.82 - 1.0)
+    lo, hi = c.bounds()
+    check("corridor: limits are min(boundary + overhang, paved - half width) - margin", ok and np.all(lo < hi), "left %.2f right %.2f" % (c.left[0], c.right[0]))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -115,6 +135,7 @@ def main():
     t_circle()
     t_chicane()
     t_classify()
+    t_corridor()
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))
     sys.exit(1 if bad else 0)
