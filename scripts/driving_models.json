@@ -1604,6 +1604,11 @@
       "extends": "sv2gowo-sss0",
       "options": "--optimum-path scripts/gtr2_ui/runs/optimum/optimum_path.npz --optimum-steer --optimum-ff 1.6 --optimum-slip 0.6 --optimum-pedals 1.025 --optimum-pedals-lam --optimum-wide 1.0 --plan-file scripts/gtr2_ui/runs/optimum/optimum_plan_lam.json --plan-file-flying",
       "note": "optimum at the M1 lap time (plan G 5.9 and 5.10, 2026-12-09): feedforward 1.6, 1.025 x v_lam, wide lift 1.0, slip governor 0.6, no in-run learning; 20 of 20 clean flying laps, means 1:54.7 and 1:54.6."
+    },
+    "optimum-g160s45": {
+      "extends": "optimum-g160",
+      "options": "--optimum-pedals 1.05 --optimum-slip 0.45",
+      "note": "optimum at 1.05 x v_lam with the slip governor at 0.45 (plan G 5.15 and 5.17, 2026-12-09): 20 of 20 clean flying laps, means 1:52.8 and 1:52.7, best 1:52.3."
     }
   }
 }
