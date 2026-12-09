@@ -6,6 +6,9 @@ keep what they agree on, settle where they differ, add what all of them missed, 
 (section 4). Where an idea comes from an earlier plan, it is credited (A to F, table in section 13); equations, oracles and module interfaces are
 not repeated but referenced.
 
+**The agent that carries this plan out reads section 14 first**: it turns the plan into cards with mechanical checks, stop rules and the
+repository's known pitfalls.
+
 | Plan | File | Its strongest contribution |
 |---|---|---|
 | A | `docs/optimum-implementation-plan.md` | module interfaces; the offline tracer bullet with a **control path through the same speed model**; pedals in two stages; the solve hidden in the out lap |
@@ -286,3 +289,89 @@ bases change the picture), at rule 1 and at phase 3.
 | The AI's edge is realised width inside the lines (realised-sweep metric); curvature-rate limit from the input rates; risk-priced margins; sensitivity from the QP multipliers; the AI-width diagnostic; braking first; cold fronts by driving (I1 to I7) | G, after the review |
 | Event-scoped runtime data against development calibration (G12); the braking screen's gate | G, final review |
 | Calibration gate C0, rules 1 and 2 reconciled, kerb cost, steering-lock check, fuel mass, worker priority, lap validity check, base sessions as model data, calibration ladder, S4 loop, S5 regression, one gate table | G (this plan) |
+
+## 14. Execution guide for the executing agent (written 2026-12-09 for a lower-effort model)
+
+The plan was written at a high reasoning effort and will be carried out at a low one. This section turns judgement into rules, so that
+success does not depend on re-deriving what the plan already decided. **Read this section first, then only the parts of the plan the current
+card names.**
+
+### 14.1 How to work
+
+1. **One card at a time** (section 14.5). A card names what to read, what to build or run, the check that says it is done, and the commit.
+   Finish it, commit it, write its ledger line (section 8 for game tests, `docs/session-handoff.md` for offline cards), then take the next card.
+   Never start a second card with the first one uncommitted.
+2. **Gates are mechanical.** Compare the measured number with the gate table (section 7) and write pass or fail. Never change a threshold,
+   never rerun for a better number, never explain a failure away. A failed gate: record the numbers and the cause if it is known, **stop and
+   tell the user**.
+3. **Tests before code.** For every new module, write the oracle tests from plan C section 6 first (expected values are given there), see
+   them fail, then write the code until they pass. A module is not done while an oracle fails.
+4. **Two tries, then stop.** If a card's check still fails after two honest attempts, do not try a third idea: record what was tried and what
+   failed, mark the card "blocked" and tell the user (it may need a higher-effort session; cards marked **H** in 14.5 are the likely ones).
+5. **No improvising design.** If something is not specified here or in plan C, choose the simplest option that passes the oracle and write
+   the choice in the card's ledger line. Never add a per-place constant, a speed zone, a stored map or an assist (section 9, rules).
+6. **Verified means read back.** A result is only "done" or "passed" when a tool's own output after the change shows it (test output, the
+   session's lap list, `git log`). Quote the numbers.
+7. **Keep context small.** Never read a log file into the conversation; write a short script that prints the numbers needed. Read
+   `gtr2-drive-lap.py` (about 2100 lines) only around the lines a grep finds, never whole.
+
+### 14.2 Stop and ask the user (do not decide alone)
+
+- before **any** game session (the user said on 2026-12-09 not to start the plan yet; `gtr2-explore.py --run` also needs the user's agreement
+  by its own help text);
+- a gate fails, or a card is blocked after two tries;
+- a change to the human-like input models, the driving profile, the setup, or any shared code path of `designed` or `horizon` beyond an
+  off-by-default option;
+- a new dependency;
+- anything that would use the AI's path, data from earlier events at runtime (G12), or an aid;
+- the findings contradict this plan (write the contradiction down first).
+
+### 14.3 Known pitfalls in this repository (each has cost time before)
+
+| Pitfall | Do this |
+|---|---|
+| CRLF files (`gtr2-drive-lap.py`, others) and game files with a NUL header | read `docs/editing-files.md`; use the Edit tool with single-line `old_string`, or a byte-wise script; then `git diff --stat` (only your lines) and a syntax check |
+| Python started without `-I` | always `scripts\.venv\Scripts\python.exe -I ...` |
+| `scripts/pre-push-check.py` run by hand hangs (it reads stdin) | never run it; it is the git hook's |
+| A foreground `sleep` is blocked | wait with a background command or the monitor tool; check live files instead of sleeping |
+| A scratch file named like a standard module (once a `dis.py`) shadows the library | never put the scratchpad on `sys.path`; run scratch scripts by path with `-I` |
+| `gtr2-explore.py --offtracks` defaults to 3 | always pass `--offtracks 1` (stop at the first off-track) |
+| The game rewrites the profile and replays | after every session: `git checkout -- UserData ReplayData` in the game folder |
+| `git add -A` picks up run files | add the named paths only |
+| A commit that changes a tool or a user-facing document | then `scripts\.venv\Scripts\python.exe -I scripts\changelog.py --write` and commit `CHANGES.md` as `changelog: ...` |
+| Commit subjects | start with `improve:`, `fix:`, `docs:`, `chore:`, `highlight:` or `changelog:`; end the message with the attribution line in use |
+| Tyre temperatures in the logs are in kelvin | report Celsius (subtract 273.15) |
+| Lap times | always m:ss.s (1:57.4), never seconds |
+| Privacy | no names, e-mail addresses or absolute user paths in the repository; grep before committing |
+| Pushing | never push and never ask about pushing |
+
+### 14.4 Templates
+
+- **Ledger line (offline card, in `docs/session-handoff.md`):** `- optimum <card>: <passed|failed|blocked> (<date>, commit <hash>): <the
+  numbers against the check>; <choices made>; next: <card>.`
+- **Register row (section 8), written before a session:** `| <test> | <pass rule from section 7> | <runs> | first off-track | not started | |`;
+  after it: state `passed` or `failed`, result `<laps 2 to 6 mean m:ss.s>, <off-tracks>, <the gate's numbers>, <log names>`.
+- **Session command** (only after the user's go): `scripts\.venv\Scripts\python.exe -I scripts\gtr2-explore.py --kind none --laps 10
+  --offtracks 1 --extra="<driver options>" --run` (the explorer runs `designed`, codename `sv2gowo-sss0`, through the launcher; `--control`
+  hands the steering to `horizon`).
+
+### 14.5 Cards (in order; **H** = hard: consider a higher-effort session; game cards need the user's go)
+
+| Card | Do | Done when | Commit |
+|---|---|---|---|
+| 1a | `scripts/gtr2-optimum-audit.py --mode quick`: print the MC12 keys plan C 4.1 uses, each `*Range` with its setting and `min + step * k`, the profile's aid and shift keys, and whether `casadi`, `scipy`, `osqp` are published for this Python (`pip index versions <name>`: a query only, nothing downloaded or installed; downloading a wheel to test it needs the user's yes) | it runs in under 10 s and prints every key or says it is missing; README line added | `improve:`, then `docs:` with its output in section 1 here |
+| 1b (game) | Assists page read, confirm session, six base sessions (phase 1) | register rows filled | `docs:` per session |
+| 2a | `optimum/__init__.py`, `qp.py` with plan C 4.3 oracles **H** | random banded problems agree with a dense solve within 1e-3 m; plain and numba agree within 1e-6 | `improve:` |
+| 2b | `optimum/surface.py`: classes from the game's mesh materials (runtime); earlier logs only in a validation test (G12) | the report per 100 m prints; validation lists disagreements | `improve:` |
+| 2c | `optimum/corridor.py` with plan C 4.2, the exact check, the kerb class | plan C's corridor and exact-check oracles pass | `improve:` |
+| 2d | `optimum/carbook.py` readers | plan C's reader oracle values (`DryLatLong` front 1.872 and 1.909, rear 1.966 and 2.020; `Mass` 1250; rev limit 7400; lateral curve peak 1.0 at index 11) | `improve:` |
+| 2e | car book loads and aero: both setting readings, with and without 0.5 rho, against the base logs' load regression **H** | one reading within 3 percent, or a fitted scale reported | `improve:`, `docs:` |
+| 2f | car book tyre law, temperature per axle, g-g-v, held-out check **H** | the car book gate (section 7), or the fallback recorded | `improve:`, `docs:` |
+| 2g | input-realism audit (A1): the input models' pedal and steering rates against the figures in A1 | a table in this file; no model change without the user | `docs:` |
+| 2h | `trajectory.py` stage A with the old physics; S5 regression **H** | within 0.3 s of `racingline.optimise` on the same corridor | `improve:` |
+| 2i | stage A on the car book with the curvature-rate limit (I2); C0 calibration; rules 1 and 2; budget table; I3, I4, I5 outputs | C0 passes or fails (stop); rule results written | `improve:`, `docs:`, then **stop for the user's review** |
+| 2j | `tracker.py` and the braking part of `longitudinal.py` on `horizon/plant.py` **H** | plan C's tracker oracle; plain and numba agree | `improve:` |
+| 2k (game, optional) | braking screen on `designed`'s line | the braking-screen gate | `docs:` |
+| 3a | exporter (`optimum_path.npz`, plan file) and `--line-corridor` (off by default), margin 0 allowed, tests green (`test_horizon.py`, `test_limits.py`, `test_nav_guards.py`) | the files load in `horizon`'s worker offline; tests pass | `improve:` |
+| 3b (game) | sessions 3.1 to 3.4 | the phase 3 table and the redirect rule | `docs:` per session, then **stop for the user's review** |
+| 4+ | phases 4 and 5 are carded after the phase 3 review, in the same form | | |
