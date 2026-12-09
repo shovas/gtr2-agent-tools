@@ -116,17 +116,17 @@ def c0(book, files, log):
     return ok, lam, test, driven + el.mean()
 
 
-def export(folder, book, ch, cor, c0p, r0, el, dist, offsets, control_laps, tr, lam=None):
+def export(folder, book, ch, cor, c0p, r0, el, dist, offsets, control_laps, tr, lam=None, extra=()):
     from horizon.lappath import curvature, resample
     folder.mkdir(parents=True, exist_ok=True)
     o = np.asarray(offsets, float)
     (folder / "optimum_line.json").write_text(json.dumps({"offsets": [round(float(x), 3) for x in o]}))
     pts = c0p + o[:, None] * r0
-    scales = (0.85, 0.90) + (("lam",) if lam is not None else ())      # lam: the C0 grip per 250 m section (plan G 4.1g: a flat 0.85 is over the measured grip in places)
+    scales = (0.85, 0.90) + tuple(extra) + (("lam",) if lam is not None else ())      # lam: the C0 grip per 250 m section (plan G 4.1g: a flat 0.85 is over the measured grip in places)
     for scale in scales:
         sc_ = lam[np.minimum((np.asarray(dist) // SEC).astype(int), len(lam) - 1)] if scale == "lam" else scale
         tp, v, ds = T.BookPhysics(book, sc_, elevation=el).lap_time(pts, with_profile=True)
-        tag = scale if scale == "lam" else "%03d" % round(scale * 100)
+        tag = scale if scale == "lam" else ("%03d" % round(scale * 100) if abs(scale * 100 - round(scale * 100)) < 1e-6 else "%04d" % round(scale * 1000))
         (folder / ("optimum_plan_%s.json" % tag)).write_text(json.dumps({"dist": [round(float(d), 2) for d in dist], "v": [round(float(x), 2) for x in v]}))
         if scale == 0.85:
             s_, x_, z_ = resample(np.append(pts[:, 0], pts[0, 0]), np.append(pts[:, 1], pts[0, 1]))
@@ -151,7 +151,7 @@ def export(folder, book, ch, cor, c0p, r0, el, dist, offsets, control_laps, tr, 
         vk = np.array([np.median(a) if a else np.nan for a in acc])
         good = ~np.isnan(vk)
         vk = np.interp(np.arange(len(ch)), np.flatnonzero(good), vk[good])
-        tag = scale if scale == "lam" else "%03d" % round(scale * 100)
+        tag = scale if scale == "lam" else ("%03d" % round(scale * 100) if abs(scale * 100 - round(scale * 100)) < 1e-6 else "%04d" % round(scale * 1000))
         (folder / ("control_plan_%s.json" % tag)).write_text(json.dumps({"dist": [round(float(d), 2) for d in dist], "v": [round(float(x), 2) for x in vk]}))
     print("exported to %s: optimum_line.json, optimum_path.npz (%.0f m, predicted %s at 0.85), optimum_plan_085/090.json, control_plan_085/090.json" % (
         folder, float(s_[-1]), FMT(path_time)))
@@ -161,6 +161,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
     ap.add_argument("--logs", type=int, default=None, help="number of recent control full logs (default by mode: 6, 12, 20)")
+    ap.add_argument("--plan-scales", type=float, nargs="*", default=[], help="--export: more uniform grip scales to export besides 0.85 and 0.90 (e.g. 0.875 -> optimum_plan_0875.json)")
     ap.add_argument("--until", default="", help="only control logs older than this stamp (e.g. 20261209: the sessions of plan G phases 3 and 4 are not control sessions)")
     ap.add_argument("--margin", type=float, default=corridor.MARGIN0, help="corridor margin, m (default 1.0: G12's start value)")
     ap.add_argument("--out", default=None, help="write the result as JSON here")
@@ -209,7 +210,7 @@ def main():
     print("rule 1: predicted gain %.2f s with lambda(s), %.2f s at uniform 0.85 (need 1.0) -> %s" % (gain_lam, gain_85, "PASS" if min(gain_lam, gain_85) >= 1.0 else "FAIL"))
     print("rule 2: full-grip prediction of the new path %s (need under 1:52.0) -> %s" % (FMT(out["path_1.0"]), "PASS" if out["path_1.0"] < 112.0 else "FAIL"))
     if a.export:
-        export(Path(a.export), book, ch, cor, c0p, r0, el, dist, out["offsets"], test, tr, lam)
+        export(Path(a.export), book, ch, cor, c0p, r0, el, dist, out["offsets"], test, tr, lam, a.plan_scales)
     if a.out:
         out["offsets"] = [round(float(x), 3) for x in out["offsets"]]
         Path(a.out).write_text(json.dumps(out, indent=1))
