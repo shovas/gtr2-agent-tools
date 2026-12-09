@@ -281,6 +281,7 @@ def main():
     ap.add_argument("--optimum-ff", type=float, default=1.0, help="--optimum-path: scale of the tracker's steering feedforward (1 = wheelbase x curvature)")
     ap.add_argument("--optimum-pedals", type=float, default=0.0, help="--optimum-steer: optimum's own speed law drives the pedals while the tracker steers, on the path's plan at this grip scale (0 = designed's pedals)")
     ap.add_argument("--optimum-pedals-lam", action="store_true", help="--optimum-pedals: use the path file's v_lam plan (C0 grip per 250 m section) times --optimum-pedals as a speed factor (1 = as planned)")
+    ap.add_argument("--optimum-learn", action="store_true", help="--optimum-pedals: learn a speed factor per 250 m section within this run (+2 %% per settled lap, -3 %% after a governor lift or 1.5 m off the path; 0.90 to 1.12); nothing is kept after the run")
     ap.add_argument("--optimum-steer", action="store_true", help="--optimum-path: the tracker steers the flying laps (the driver keeps the pedals, and takes the steering back past --horizon-off metres or --horizon-beta degrees of sideslip)")
     ap.add_argument("--plan-file-flying", action="store_true", help="--plan-file only on flying laps: the out lap (cold tyres and brakes) keeps the driver's own live target (plan G session 3.1: an out-lap off-track at full plan speed); off = the plan on every lap")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
@@ -1044,6 +1045,10 @@ def main():
                 from gtr2_driving.optimum import carbook as ocb_, longitudinal as olo_
                 opt_["s"] = d_["s"]
                 opt_["lon"] = olo_.Longitudinal(d_["s"], (d_["v_lam"] * args.optimum_pedals) if args.optimum_pedals_lam else d_["v"] * math.sqrt(args.optimum_pedals / 0.85), ocb_.CarBook(args.car_key or "gt/maserati_mc12"))
+                opt_["vbase"] = opt_["lon"].v.copy()
+                opt_["f"] = np_.ones(int(d_["s"][-1] // 250.0) + 1)      # --optimum-learn: speed factor per 250 m section, this run only (no stored map, G12)
+                opt_["bad"] = np_.zeros_like(opt_["f"], dtype=bool)
+                opt_["lap"] = None
             opt_["log"].write("t,lap,x,z,speed,cmd,steer,e,dpsi,ff,fb,on\n")
             print("optimum tracker: path %s, %s" % (Path(args.optimum_path).name, "steers the flying laps" if args.optimum_steer else "shadow only"), flush=True)
         hz = {"on": False, "n": 0, "back": 0, "why": {}}      # --horizon-steer: loops steered by the controller, loops handed back and why
@@ -2161,6 +2166,16 @@ def main():
                          and obeta_ < args.horizon_beta)
                 if ouse_:
                     shared["steer"] = max(-1.0, min(1.0, ocmd_))
+                    if opt_.get("lon") is not None and args.optimum_learn:      # --optimum-learn: mark the section unsettled (a governor lift or over 1.5 m off the path)
+                        sec_ = min(int(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]) // 250.0), len(opt_["f"]) - 1)
+                        if abs(oi_["e"]) > 1.5 or opt_.get("cap", 999.0) < 999.0:
+                            opt_["bad"][sec_] = True
+                        if opt_["lap"] is not None and tel["lap"] != opt_["lap"]:      # a lap ended: +2 % where settled, -3 % where not
+                            opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, opt_["f"] * 1.02), 0.9, 1.12)
+                            opt_["bad"][:] = False
+                            opt_["lon"].v = opt_["vbase"] * opt_["f"][np_.minimum((opt_["s"] // 250.0).astype(int), len(opt_["f"]) - 1)]
+                            live_event("OPTIMUM", now - t0, x, z, speed, "learned factors " + " ".join("%.2f" % f_ for f_ in opt_["f"]))
+                        opt_["lap"] = tel["lap"]
                     if opt_.get("lon") is not None:      # --optimum-pedals: optimum's own speed law (gtr2_driving/optimum/longitudinal.py) on the path's plan
                         opd_, _ = opt_["lon"].step(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]), max(-tel["vel"][2], 1.0))
                         if opt_.get("cap", 999.0) < speed and opd_ > 0.0:      # the slip governor still lifts
