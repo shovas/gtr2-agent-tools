@@ -30,6 +30,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 - optimum 5.2 and 5.3 (2026-12-09): learning on sustained axle slides; 5.2 (up and down) 10/10 clean but 1:58.3; 5.3 (downward only from 1.025) 10/10 clean, mean 1:56.4, best 1:55.4; next: learning-then-trial in one run, paired promotion.
 - optimum 5.4 and paired promotion (2026-12-09): learning then trial 10/10 clean (trial 1:56.4); paired run 3 designed 1/2 clean, optimum-g 0/2 (both at x -897 z 155): promotion fails; next: a safe first lap at that corner (learning from 0.97), repeat.
 - optimum-g100 paired run 4 (2026-12-09): optimum-g100 2/2 clean, designed 0/2; best laps (drive-log clock) 1:57.4 / 1:56.9 against 2:01.3 / 2:01.3: promotion passes against designed; next: M1 pace (1:55.0), horizon pairing.
+- paired run 5 against horizon (2026-12-09): horizon 2/2 clean, optimum-g100 1/2 (off at x -897 z 154 on lap 2); optimum about 4 s faster per best lap; promotion against horizon fails on reliability; next: early-lap safety at that corner from live readings.
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
