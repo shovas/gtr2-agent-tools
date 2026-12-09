@@ -7,6 +7,19 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 **Measured 2026-12-09 (plan G card 1b): Simulation difficulty overrides both aids.** With `Throttle Control` and `Antilock Brakes` set to 2 in the profile, the game's Options, Realism (Assists) page under DIFFICULTY Simulation shows TRACTION CONTROL Off and ANTI-LOCK BRAKES Off, greyed out and locked, like Braking Help, Stability Help, Spin Recovery and Steering Help. So the aids were never acting, every result since 2026-11-22 is a no-aids result, and the old bases stand. The tools now also set both keys to 0 (belt and braces). The current mission is plan G (`docs/current-mission.md`).
 
+**Plan G ledger (offline cards, 2026-12-09; details in `docs/current-mission.md` and plan G section 15):**
+- optimum 2a: passed (commit c1d00e9): box QP agrees with a dense active-set solve within 1.7e-9 m; numba = plain; next: 2b.
+- optimum 2b: passed (646ba07): surface map from mesh materials; 96.1 % road/road against logged grounds (validation only); next: 2c.
+- optimum 2c: passed (7131d37): corridor; all 1240 off-track samples outside, 99.86 % of clean paved samples inside; next: 2d.
+- optimum 2d: passed (ff1415b): car book reader oracles exact; next: 2e.
+- optimum 2e: passed (216f6df): aero, settings read as values, no 0.5 rho, 2.8 % from the logged load; next: 2f.
+- optimum 2f: passed by the fallback (430bcf2): tyre force R2 0.984 rear, 0.926 front held-out after a scale and peak shift per axle; g-g-v grip 1.13; next: 2g.
+- optimum 2g: passed (afcf80f): input rates human-fast, no change; next: 2h.
+- optimum 2h: passed (aa8cfdf): stage A 1.75 s better than racingline.optimise on its physics and corridor; speed-gap weights off; next: 2i.
+- optimum 2i: passed (194976b, 19594ca): C0 with lambda(s) per 250 m (held-out mean -0.07 s); rules 1 and 2 pass (gain 6.3 s); review point taken as "continue" under the standing instruction; next: 2j.
+- optimum 2j: passed (2f113d0): tracker retuned (2.5 rad/s, x_la 2 + 0.9 u), oracle met to 45 m/s; braking law with integral; next: 3a (2k deferred).
+- optimum 3a: passed (03270a0): exporter and `--line-corridor`; next: 3b sessions.
+
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
 Pushed on 2026-12-08 up to `f4a7367`; later commits are local. 151 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
