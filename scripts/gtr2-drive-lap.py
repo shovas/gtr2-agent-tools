@@ -498,6 +498,10 @@ def main():
     ap.add_argument("--fixed", action="store_true", help="fixed-limit mode: the planner uses --lat-accel and --decel as given (and the per-track \"<stem>:fixed\" numbers of track_params.json) and none of the live systems start by themselves. The default for --fast is live: the cornering grip map, the braking map (--brake-ctl --brake-adapt), wheel control (--dyn), contact learning and stall recovery, starting from generic priors and adapting to what the car does")
     ap.add_argument("--no-track-params", action="store_true", help="ignore scripts/gtr2_driving/track_params.json")
     args = ap.parse_args()
+    for k_ in ("plan_file", "optimum_path"):      # a path relative to the tools repository (driving_models.json) also works when the driver runs elsewhere
+        v_ = getattr(args, k_, "")
+        if v_ and not Path(v_).is_absolute() and not Path(v_).exists() and (Path(__file__).resolve().parent.parent / v_).exists():
+            setattr(args, k_, str(Path(__file__).resolve().parent.parent / v_))
     if args.session_laps > 0:
         args.laps_crossed = args.session_laps + 1
     # Per-track settings (gtr2_driving/track_params.json): maps an AIW file stem (lower case) to extra options for a
