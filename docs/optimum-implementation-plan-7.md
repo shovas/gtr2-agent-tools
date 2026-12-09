@@ -63,7 +63,7 @@ sets them. `designed` stays the production base until promotion.
 | G9 | Computing load: the worker solving during the out lap competes with the game (one machine, focus-sensitive) | The worker runs at below-normal priority; the shadow session measures the game's frame time and our loop period with and without a solve |
 | G10 | Fuel: mass falls by about 30 kg over a 10-lap session (50 L lasts about 12 laps, 0.74 kg per litre) | The car book takes mass per lap from the fuel used (logged); the plan is re-solved between laps anyway |
 | G11 | No single source of truth for gates: each plan restates them, some differently | One gate table (section 7) and one register and ledger (section 8); other files point to it |
-| G12 | **Per-place data from earlier events could become a stored map** (user rule of 2026-12-06: no long-term maps; memory lives inside one learning-and-trial event). Plans C and D build the margin from measured tracking and the surface map from logged ground names over many sessions | Split by kind. **Runtime, per place:** the margin and the grip and response scales start from defaults each event and learn only inside it; the surface map at runtime comes from the game's own track files (mesh materials), plus this event's own logged ground names. **Development, not per place:** logs from earlier events may calibrate car-level physics (the car book) and validate the corridor offline, as the design does (section 6.1). The design's section 6.2 also names logged ground names as a surface source; whether earlier events' names may feed the runtime map is a question for the user (section 5); until answered, they are used only for offline validation |
+| G12 | **Per-place data from earlier events could become a stored map** (user rule of 2026-12-06: no long-term maps; memory lives inside one learning-and-trial event). Plans C and D build the margin from measured tracking and the surface map from logged ground names over many sessions | Split by kind. **Runtime, per place:** the margin and the grip and response scales start from defaults each event and learn only inside it; the surface map at runtime comes from the game's own track files (mesh materials), plus this event's own logged ground names. **Development, not per place:** logs from earlier events may calibrate car-level physics (the car book) and validate the corridor offline, as the design does (section 6.1). The design's section 6.2 also names logged ground names as a surface source; **the user decided on 2026-12-09: earlier events' names are for offline validation only**, never an input to the runtime map |
 
 ### 4.2 Synergies: one result feeding the next
 
@@ -110,7 +110,7 @@ sets them. `designed` stays the production base until promotion.
 | Loop jitter at 100 Hz and the worker's load on the game (G9) | the shadow session |
 | Is the AI's edge the line's shape or its grip and physics (I5)? | phase 2, the AI-width solve |
 | Are the input models' pedal and steering rates human (A1)? | phase 2, the input-realism audit |
-| May ground names logged in earlier events feed the runtime surface map, or only offline validation (G12)? | the user; until then, offline validation only |
+| May ground names logged in earlier events feed the runtime surface map, or only offline validation (G12)? | **decided by the user, 2026-12-09: offline validation only** |
 
 ## 6. Phases
 
