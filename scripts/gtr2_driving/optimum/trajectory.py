@@ -112,3 +112,70 @@ def old_corridor(track, margin=1.2):
 
 def lap_seconds_str(t):
     return "%d:%04.1f" % (int(t // 60), t - 60 * int(t // 60)) if math.isfinite(t) else "-"
+
+
+class BookPhysics:
+    """The car book's g-g-v as a point mass on the path (plan C 4.4 step 1): the corner speed from v^2 kappa = scale ay_max(v); forward and
+    backward passes on two laps with the friction ellipse between the lateral use and the longitudinal limits. `scale` multiplies the grip limits
+    (lateral and braking); the engine's drive limit is not scaled. kappa is smoothed over `span` metres (a driven path is noisy)."""
+
+    def __init__(self, book, scale=1.0, span=10.0, vmax=90.0, elevation=None):
+        self.G = book.ggv()
+        self.scale, self.span, self.vmax = scale, span, vmax
+        self.elevation = elevation            # per point (m), same order as the points: adds the gradient g dy/ds to both passes
+
+    def _kappa(self, points):
+        k = np.abs(signed_curvature(points))
+        ds = np.hypot(*(np.roll(points, -1, axis=0) - points).T)
+        m = max(1, int(round(self.span / max(ds.mean(), 0.1))))
+        if m > 1:
+            kern = np.ones(m) / m
+            k = np.convolve(np.concatenate([k[-m:], k, k[:m]]), kern, mode="same")[m:-m]
+        return k, ds
+
+    def _profile(self, points):
+        G, s = self.G, self.scale
+        k, ds = self._kappa(points)
+        v_tab = G["v"]
+        cap = np.minimum(v_tab ** 2 * k[:, None] <= s * G["ay_max"][None, :], True)
+        ok = v_tab ** 2 * k[:, None] <= s * G["ay_max"][None, :]
+        idx = np.where(ok.all(axis=1), len(v_tab) - 1, np.argmin(ok, axis=1) - 1)
+        vc = np.where(idx >= 0, v_tab[np.maximum(idx, 0)], v_tab[0])
+        vc = np.where(ok.all(axis=1), self.vmax, vc)
+        n = len(points)
+        if self.elevation is not None:
+            grade = 9.81 * (np.roll(self.elevation, -1) - self.elevation) / np.maximum(ds, 0.1)      # deceleration from climbing, m/s^2
+        else:
+            grade = np.zeros(n)
+
+        def lim(v, key):
+            return np.interp(v, v_tab, G[key])
+
+        def ellipse(v, kk):
+            r = (v * v * kk) / np.maximum(s * lim(v, "ay_max"), 1e-6)
+            return np.sqrt(np.clip(1.0 - r * r, 0.0, 1.0))
+        vb = np.empty(n)                      # backward pass (braking), two laps
+        cur = vc[0]
+        for lap in range(2):
+            for i in range(n - 1, -1, -1):
+                j = (i + 1) % n
+                a = -s * lim(cur, "ax_brake") * ellipse(cur, k[j]) - grade[i]
+                cur = min(vc[i], math.sqrt(max(cur * cur + 2.0 * a * ds[i], 1.0)))
+                vb[i] = cur
+        v = np.empty(n)
+        cur = vb[0]
+        for lap in range(2):
+            for i in range(n):
+                v[i] = cur = min(vb[i], cur)
+                a = max(lim(cur, "ax_drive") * ellipse(cur, k[i]), 0.0) - grade[i]
+                cur = math.sqrt(max(cur * cur + 2.0 * a * ds[i], 1.0))
+        return v, vc, ds
+
+    def profile(self, points):
+        v, vc, _ = self._profile(points)
+        return v, vc
+
+    def lap_time(self, points, with_profile=False):
+        v, vc, ds = self._profile(points)
+        t = float((ds / np.maximum(0.5 * (v + np.roll(v, -1)), 1.0)).sum())
+        return (t, v, ds) if with_profile else t

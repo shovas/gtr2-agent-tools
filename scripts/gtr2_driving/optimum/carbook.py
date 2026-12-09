@@ -134,6 +134,9 @@ FUEL_DENSITY = 0.74
 # 1.66, 1.85 g. GGV_GRIP multiplies the calibrated peak mu inside ggv() only, to match them. Above 40 m/s the car is not at the limit in
 # the logs, so the book's growth with downforce is unchecked there: C0 (card 2i) is the test.
 GGV_GRIP = 1.13
+# Drive: wheel force = engine torque x overall ratio / rear radius x DRIVE_EFFICIENCY. Fitted 2026-12-09 (card 2i) on 369,985 full-throttle,
+# straight, same-gear samples of 10 full logs: a = eff F / m - c v^2 / m gives eff 0.820 and c 0.451 N/(m/s)^2 (the book's drag is 0.450), R2 0.89.
+DRIVE_EFFICIENCY = 0.82
 
 
 def _load_factor(self, axle, fz):
@@ -194,7 +197,7 @@ def _ggv(self, speeds=np.arange(10.0, 86.0, 1.0), h_rear=0.05, grip=GGV_GRIP):
         for ratio in self.engine["gears"]:
             rpm = v / radius * ratio * 60 / (2 * np.pi)
             if rpm <= self.engine["limit"]:
-                best = max(best, cargears.torque(self.engine, rpm) * ratio / radius)
+                best = max(best, cargears.torque(self.engine, rpm) * ratio / radius * DRIVE_EFFICIENCY)
         ax = 3.0
         for _ in range(30):
             zr = fz_r + m * ax * h / WHEELBASE
