@@ -1617,7 +1617,7 @@ def main():
                 target_v = min(target_v, args.trap_speed)      # trap test: arrive and run off slowly
             if plan_tab_ is not None and chain is track.main and not (args.plan_file_flying and last_lap == start_lap):      # --plan-file: the saved plan replaces the live target at this lap distance
                 target_v = plan_at_(chain[k].dist)
-            if opt_ is not None and args.optimum_steer and args.optimum_slip > 0.0 and chain is track.main and tel.get("wheels"):      # 4b: the tracker's live slip governor: the lowest axle grip below --optimum-slip caps the target below the speed now, the cap rising again at 3 m/s^2 as grip returns
+            if opt_ is not None and args.optimum_steer and args.optimum_slip > 0.0 and chain is track.main and tel["lap"] - start_lap >= 1 and speed > 12.0 and tel.get("wheels"):      # 4b: the tracker's live slip governor: the lowest axle grip below --optimum-slip caps the target below the speed now, the cap rising again at 3 m/s^2 as grip returns
                 g_ = min(min(w_["grip"] for w_ in tel["wheels"][:2]), min(w_["grip"] for w_ in tel["wheels"][2:4]))
                 cap_ = opt_.get("cap", 999.0)
                 if g_ < args.optimum_slip:
