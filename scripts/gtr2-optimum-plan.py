@@ -116,15 +116,17 @@ def c0(book, files, log):
     return ok, lam, test, driven + el.mean()
 
 
-def export(folder, book, ch, cor, c0p, r0, el, dist, offsets, control_laps, tr):
+def export(folder, book, ch, cor, c0p, r0, el, dist, offsets, control_laps, tr, lam=None):
     from horizon.lappath import curvature, resample
     folder.mkdir(parents=True, exist_ok=True)
     o = np.asarray(offsets, float)
     (folder / "optimum_line.json").write_text(json.dumps({"offsets": [round(float(x), 3) for x in o]}))
     pts = c0p + o[:, None] * r0
-    for scale in (0.85, 0.90):
-        tp, v, ds = T.BookPhysics(book, scale, elevation=el).lap_time(pts, with_profile=True)
-        tag = "%03d" % round(scale * 100)
+    scales = (0.85, 0.90) + (("lam",) if lam is not None else ())      # lam: the C0 grip per 250 m section (plan G 4.1g: a flat 0.85 is over the measured grip in places)
+    for scale in scales:
+        sc_ = lam[np.minimum((np.asarray(dist) // SEC).astype(int), len(lam) - 1)] if scale == "lam" else scale
+        tp, v, ds = T.BookPhysics(book, sc_, elevation=el).lap_time(pts, with_profile=True)
+        tag = scale if scale == "lam" else "%03d" % round(scale * 100)
         (folder / ("optimum_plan_%s.json" % tag)).write_text(json.dumps({"dist": [round(float(d), 2) for d in dist], "v": [round(float(x), 2) for x in v]}))
         if scale == 0.85:
             s_, x_, z_ = resample(np.append(pts[:, 0], pts[0, 0]), np.append(pts[:, 1], pts[0, 1]))
@@ -137,10 +139,11 @@ def export(folder, book, ch, cor, c0p, r0, el, dist, offsets, control_laps, tr):
             path_time = tp
     # the control's own line: the book's speed at 0.85 on each held-out driven lap, by the AIW lap distance, median per waypoint
     wx, wz = np.array([w.x for w in ch]), np.array([w.z for w in ch])
-    for scale in (0.85, 0.90):
+    for scale in scales:
         acc = [[] for _ in ch]
         for L in control_laps:
-            tp, v, ds = T.BookPhysics(book, scale, elevation=L["el"]).lap_time(L["pts"], with_profile=True)
+            sc_ = lam[np.minimum((L["q"] // SEC).astype(int), len(lam) - 1)] if scale == "lam" else scale
+            tp, v, ds = T.BookPhysics(book, sc_, elevation=L["el"]).lap_time(L["pts"], with_profile=True)
             k = 0
             for (x, z), vv in zip(L["pts"], v):
                 k = tr.nearest(ch, x, z, k)
@@ -148,7 +151,7 @@ def export(folder, book, ch, cor, c0p, r0, el, dist, offsets, control_laps, tr):
         vk = np.array([np.median(a) if a else np.nan for a in acc])
         good = ~np.isnan(vk)
         vk = np.interp(np.arange(len(ch)), np.flatnonzero(good), vk[good])
-        tag = "%03d" % round(scale * 100)
+        tag = scale if scale == "lam" else "%03d" % round(scale * 100)
         (folder / ("control_plan_%s.json" % tag)).write_text(json.dumps({"dist": [round(float(d), 2) for d in dist], "v": [round(float(x), 2) for x in vk]}))
     print("exported to %s: optimum_line.json, optimum_path.npz (%.0f m, predicted %s at 0.85), optimum_plan_085/090.json, control_plan_085/090.json" % (
         folder, float(s_[-1]), FMT(path_time)))
@@ -158,6 +161,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
     ap.add_argument("--logs", type=int, default=None, help="number of recent control full logs (default by mode: 6, 12, 20)")
+    ap.add_argument("--until", default="", help="only control logs older than this stamp (e.g. 20261209: the sessions of plan G phases 3 and 4 are not control sessions)")
     ap.add_argument("--margin", type=float, default=corridor.MARGIN0, help="corridor margin, m (default 1.0: G12's start value)")
     ap.add_argument("--out", default=None, help="write the result as JSON here")
     ap.add_argument("--export", default=None, help="write the phase 3 files into this folder (e.g. scripts/gtr2_ui/runs/optimum)")
@@ -168,7 +172,7 @@ def main():
     print("mode %s: %d logs, %d stage A iterations, margin %.2f m" % (a.mode, nlogs, iters, a.margin))
     root = diag.game_root()
     loc = root / "GameData" / "Locations" / "Imola"
-    files = sorted(glob.glob(str(HERE / "gtr2_ui" / "runs" / "full_*.csv")))[-nlogs:]
+    files = sorted(f for f in glob.glob(str(HERE / "gtr2_ui" / "runs" / "full_*.csv")) if not a.until or Path(f).name < "full_" + a.until)[-nlogs:]
     book = carbook.CarBook("gt/maserati_mc12", root)
     ok, lam, test, control_pred = c0(book, files, print)
     # the corridor and the new path
@@ -205,7 +209,7 @@ def main():
     print("rule 1: predicted gain %.2f s with lambda(s), %.2f s at uniform 0.85 (need 1.0) -> %s" % (gain_lam, gain_85, "PASS" if min(gain_lam, gain_85) >= 1.0 else "FAIL"))
     print("rule 2: full-grip prediction of the new path %s (need under 1:52.0) -> %s" % (FMT(out["path_1.0"]), "PASS" if out["path_1.0"] < 112.0 else "FAIL"))
     if a.export:
-        export(Path(a.export), book, ch, cor, c0p, r0, el, dist, out["offsets"], test, tr)
+        export(Path(a.export), book, ch, cor, c0p, r0, el, dist, out["offsets"], test, tr, lam)
     if a.out:
         out["offsets"] = [round(float(x), 3) for x in out["offsets"]]
         Path(a.out).write_text(json.dumps(out, indent=1))
