@@ -4,7 +4,7 @@ Source: `docs/analog-driving.md`, lines 591 to 740 of 1065 (read 2026-11-28). Su
 
 ## Constraint and baseline
 - Fact (user rule, 2026-11-22): Simulation mode with every driver aid off (Steering Help, Brake Help, Stability Control, Traction Control, Auto Clutch and Invulnerability all 0). Every result from 2026-11-22 on was meant to be a no-aids result.
-- Fact (2026-12-09): two aids were missed. Traction control (`Throttle Control`) and ABS (`Antilock Brakes`) stayed at 2. The key `Traction Control` that was set to 0 is a sound volume. Both aids are 0 since 2026-12-09. Unknown: whether Simulation difficulty overrode them before. Until the bases are re-measured, results from 2026-11-22 to 2026-12-08 are not like-for-like with later results.
+- Fact (2026-12-09): two aid keys were left at 2 (traction control `Throttle Control`, ABS `Antilock Brakes`; the key `Traction Control` that was set to 0 is a sound volume). Measured the same day: Simulation difficulty overrides both (the Assists page shows them Off, greyed and locked, with the keys at 2), so every result from 2026-11-22 on is a no-aids result. Both keys are 0 since 2026-12-09.
 - Fact: with the aids on the best clean lap was 117.3 s (push cliff 1.32 to 1.36). Without them the first baseline was 126.02 s (push cliff about 1.2).
 - Fact: the aids were worth about 3 s at equal push. They hid rear slip on exit, spins and front lock-up, which the no-aids car shows.
 - Fact: the Soft tyre compound (index 0) was about 0.4 to 1 s faster than Medium with the no-aids car; tyre temperature stayed about 20 C below the 90 C optimum.

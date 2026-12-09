@@ -23,7 +23,7 @@ repository's known pitfalls.
 - Traction control (`Throttle Control`) and ABS (`Antilock Brakes`) are 0 in `gtr2-lap-check.py`, `gtr2-setup.py` and the profile, and both are
   recorded with every result (tools `fba359e`, game folder `adf43d6`). Not yet known: whether Simulation difficulty had overridden them, and how
   the car and the existing drivers behave without them. No session has been run since the change.
-- So every lap time and braking or traction finding from 2026-11-22 to 2026-12-08 may be an aided result. This is the single largest change to
+- **Settled by card 1b (2026-12-09):** Simulation difficulty locks both aids off (the Assists page shows them Off, greyed and locked, with the keys at 2). No result was aided; the old bases (`designed` 1:57.0 to 1:57.6, `horizon` 1:57.4 to 1:57.6) stand, and by phase 1 item 3 the confirm session and the six base sessions are not needed. S1's model data comes from the existing logs instead.
   the ground the six plans stood on, and it shapes the first phase here.
 - The game's AI never goes beyond the lines (its centre stays at least 0.6 m inside, no sample off-track by our judge), **but it uses much more of the road inside them than our car does**: per 100 m its centre sweeps 0.6 to 6.6 m further sideways than our car's centre has been on paved ground in 40 recent sessions, in 32 of the lap's 100 m segments (insight I1, section 4.3; corrected the same day: the first reading, "its speed does not come from width", was wrong).
 
@@ -228,9 +228,9 @@ for a better number. Resuming after any interruption starts by reading this tabl
 
 | Test | Pass (written before) | Runs | Stop | State | Result |
 |---|---|---|---|---|---|
-| 1.2 Assists page | the state of both aids read | 1 | n/a | not started | |
-| 1.3 Confirm | slip signatures, phase 1 item 3 | 1 | first off-track | not started | |
-| 1.4 Bases | recorded | 3 + 3 | first off-track | not started | |
+| 1.2 Assists page | the state of both aids read | 1 | n/a | passed | keys at 2: TRACTION CONTROL and ANTI-LOCK BRAKES shown Off, greyed and locked under Simulation; aids never acting |
+| 1.3 Confirm | slip signatures, phase 1 item 3 | 1 | first off-track | not needed | 1.2 settled it |
+| 1.4 Bases | recorded | 3 + 3 | first off-track | not needed | old bases stand |
 | 2 braking screen | gate table | 1 (more only for a gain under 1 s) | first off-track | not started | |
 | 3.1 to 3.4 | phase 3 table | 4 to 8 | first off-track | not started | |
 | 4 shadow | gate table | 1 | first off-track, 3 laps | not started | |

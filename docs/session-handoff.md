@@ -5,7 +5,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
-**Traction control and ABS were on until 2026-12-09.** The game's traction-control aid is the profile key `Throttle Control` and its anti-lock brakes aid is `Antilock Brakes` (both in `[ DRIVING AIDS ]`, both at 2). The tools set a key named `Traction Control` to 0, but that key is a sound volume. Since 2026-12-09 `gtr2-lap-check.py` and `gtr2-setup.py` set both aids to 0 and record them with every result. Whether Simulation difficulty had overridden them was not checked. So results from 2026-11-22 to 2026-12-08 may have been driven with both aids and are not like-for-like with later results until the bases are re-measured (`docs/optimum-implementation-plan-6.md`, step F0). The user asked on 2026-12-09 not to start plan F yet: no confirm session and no new bases have been run.
+**Measured 2026-12-09 (plan G card 1b): Simulation difficulty overrides both aids.** With `Throttle Control` and `Antilock Brakes` set to 2 in the profile, the game's Options, Realism (Assists) page under DIFFICULTY Simulation shows TRACTION CONTROL Off and ANTI-LOCK BRAKES Off, greyed out and locked, like Braking Help, Stability Help, Spin Recovery and Steering Help. So the aids were never acting, every result since 2026-11-22 is a no-aids result, and the old bases stand. The tools now also set both keys to 0 (belt and braces). The current mission is plan G (`docs/current-mission.md`).
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
