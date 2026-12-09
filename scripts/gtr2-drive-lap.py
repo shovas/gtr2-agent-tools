@@ -1617,13 +1617,13 @@ def main():
                 target_v = min(target_v, args.trap_speed)      # trap test: arrive and run off slowly
             if plan_tab_ is not None and chain is track.main and not (args.plan_file_flying and last_lap == start_lap):      # --plan-file: the saved plan replaces the live target at this lap distance
                 target_v = plan_at_(chain[k].dist)
-            if opt_ is not None and opt_["on"] and args.optimum_slip > 0.0 and tel.get("wheels"):      # 4b: the tracker's live slip governor: the lowest axle grip below --optimum-slip caps the target below the speed now, the cap rising again at 3 m/s^2 as grip returns
+            if opt_ is not None and args.optimum_steer and args.optimum_slip > 0.0 and chain is track.main and tel.get("wheels"):      # 4b: the tracker's live slip governor: the lowest axle grip below --optimum-slip caps the target below the speed now, the cap rising again at 3 m/s^2 as grip returns
                 g_ = min(min(w_["grip"] for w_ in tel["wheels"][:2]), min(w_["grip"] for w_ in tel["wheels"][2:4]))
                 cap_ = opt_.get("cap", 999.0)
                 if g_ < args.optimum_slip:
                     cap_ = min(cap_, speed * (1.0 - 0.5 * (args.optimum_slip - g_)))
                 else:
-                    cap_ = cap_ + 3.0 * dt if cap_ < 999.0 and cap_ < speed + 8.0 else 999.0
+                    cap_ = cap_ + 3.0 * dt if cap_ < 100.0 else 999.0      # released by time at 3 m/s^2 whatever steers (a cap tied to the speed latched: session 4.1b crawled at 11 m/s)
                 opt_["cap"] = cap_
                 target_v = min(target_v, cap_)
             if args.overload_cap > 0.0 and chain is track.main and speed > 20.0 and tel.get("wheels") and min(w_["grip"] for w_ in tel["wheels"][:2]) < args.overload_grip and sig.get("lvc", 150.0) < 100.0: target_v = min(target_v, max(sig["lvc"], 8.0) * (1.0 + args.overload_cap)); sig["ovl"] = 1      # --overload-cap: fronts overloaded, so no more than the local corner limit asks (limiter bit 32, set where lim is reset)
