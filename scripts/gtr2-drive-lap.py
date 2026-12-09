@@ -278,6 +278,7 @@ def main():
     ap.add_argument("--plan-file", default="", help="a saved speed plan (JSON {\"dist\": [...], \"v\": [...]}, lap distance in metres and target speed in m/s, as written from a signal log's target_v column): on the main chain the target speed is this table at the car's lap distance, replacing the planner's live target, so two sessions can share one plan (empty = off)")
     ap.add_argument("--optimum-path", default="", help="the fourth model (plan G phase 4): optimum_path.npz from gtr2-optimum-plan.py --export; optimum's own tracker (gtr2_driving/optimum/tracker.py) computes a steering command every loop and logs it beside the steering in use to optimum_*.csv (shadow: it does not steer unless --optimum-steer); off by default")
     ap.add_argument("--optimum-slip", type=float, default=0.0, help="--optimum-steer: live slip governor: while the tracker steers, an axle grip (0..1) below this caps the target speed under the speed now (0 = off)")
+    ap.add_argument("--optimum-ff", type=float, default=1.0, help="--optimum-path: scale of the tracker's steering feedforward (1 = wheelbase x curvature)")
     ap.add_argument("--optimum-steer", action="store_true", help="--optimum-path: the tracker steers the flying laps (the driver keeps the pedals, and takes the steering back past --horizon-off metres or --horizon-beta degrees of sideslip)")
     ap.add_argument("--plan-file-flying", action="store_true", help="--plan-file only on flying laps: the out lap (cold tyres and brakes) keeps the driver's own live target (plan G session 3.1: an out-lap off-track at full plan speed); off = the plan on every lap")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
@@ -1036,7 +1037,7 @@ def main():
             P_ = json.loads(Path(args.shadow_model).read_text())
             P_ = P_.get("params", P_)
             opt_ = {"trk": otk_.Tracker(otk_.Path(-d_["x"], -d_["z"]), ohm_.GAIN_V, P_["gain"]), "on": False, "n": 0, "back": 0,
-                    "log": open(runs_ / ("optimum_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "w", encoding="utf-8", newline="")}
+                    "gv": np_.asarray(ohm_.GAIN_V, float), "g": np_.asarray(P_["gain"], float), "log": open(runs_ / ("optimum_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "w", encoding="utf-8", newline="")}
             opt_["log"].write("t,lap,x,z,speed,cmd,steer,e,dpsi,ff,fb,on\n")
             print("optimum tracker: path %s, %s" % (Path(args.optimum_path).name, "steers the flying laps" if args.optimum_steer else "shadow only"), flush=True)
         hz = {"on": False, "n": 0, "back": 0, "why": {}}      # --horizon-steer: loops steered by the controller, loops handed back and why
@@ -2147,6 +2148,8 @@ def main():
                         live_event("HORIZON", now - t0, x, z, speed, "handed back: " + why_)
             if opt_ is not None and chain is track.main and speed > 5.0:      # --optimum-path: the fourth model's tracker, every loop
                 ocmd_, oi_ = opt_["trk"].step(-x, -z, math.radians(tel["yaw"]), max(-tel["vel"][2], 1.0), tel["rot"][1])
+                if args.optimum_ff != 1.0:      # the feedforward is wheelbase x curvature (no understeer): scale it (4.1h: the tracker steered 25 % less than designed on turn-in; replay slope 0.77)
+                    ocmd_ = max(-1.0, min(1.0, ocmd_ + (args.optimum_ff - 1.0) * oi_["delta_ff"] / float(np_.interp(max(-tel["vel"][2], 1.0), opt_["gv"], opt_["g"]))))
                 obeta_ = abs(math.degrees(math.atan2(-tel["vel"][0], -tel["vel"][2])))
                 ouse_ = (args.optimum_steer and rec["phase"] is None and tel["lap"] - start_lap >= 1 and speed > 12.0 and abs(oi_["e"]) < args.horizon_off
                          and obeta_ < args.horizon_beta)
