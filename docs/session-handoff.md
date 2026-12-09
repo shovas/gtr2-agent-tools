@@ -22,6 +22,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 - optimum 3b session 3.1: failed twice (off at x -741 z 335, out lap then first flying lap): the book's braking (16 to 18 m/s^2) is above the car's (about 13); next: calibrate the book's braking from logged stops offline, re-export, rerun 3.1.
 - optimum 3b session 3.1 try 3: passed (brake scale 0.65): clean, mean 1:58.1 against 1:57.2 predicted; next: 3.2.
 - optimum 3b session 3.2: failed twice (out-lap chicane with --line-corridor; slow corner x -1193 z -483 on the first flying lap without it): not held; next: optimum's own tracker as a follower, shown in shadow first (phase 4 start).
+- optimum 4a: tracker in the driver built (--optimum-path, --optimum-steer); session 4.1 failed at x -881 z 192 (both axles sliding, no live slip governor on the tracker path); next: 4b slip governor, rerun 4.1.
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
