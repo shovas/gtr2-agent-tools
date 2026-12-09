@@ -16,4 +16,5 @@ records the state.
 |---|---|
 | 1a audit script | passed (plan G section 1.1) |
 | 1b Assists page, confirm session, bases | passed: Simulation locks both aids off; old bases stand; confirm and bases not needed |
-| 2a `qp.py` | in progress |
+| 2a `qp.py` | passed: dense agreement 1.7e-9 (N=200), numba = plain, circle and chicane oracles (ratio 0.52); the chicane needs about 19,000 ADMM iterations (slow but within limits) |
+| 2b `surface.py` | in progress |

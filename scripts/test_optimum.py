@@ -1,0 +1,116 @@
+r"""Offline tests of the `optimum` driving model (plan G; oracles from plan C section 6). No game needed unless a test says so.
+
+Usage:   scripts\.venv\Scripts\python.exe -I scripts\test_optimum.py [--mode quick|normal|full]
+Example: scripts\.venv\Scripts\python.exe -I scripts\test_optimum.py --mode quick
+quick (a few seconds): the QP against a dense active-set solve, numba against plain, the circle and chicane path cases.
+normal adds the larger cases; full is the same as normal for now. Every run prints its mode, what ran, what was skipped and the time.
+Needs numpy (pinned); numba optional (the numba checks are skipped, loudly, without it).
+"""
+import argparse
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "gtr2_driving"))
+sys.path.insert(0, str(HERE))
+from gtr2_driving.optimum import qp  # noqa: E402
+
+RESULTS = []
+
+
+def check(name, ok, detail=""):
+    RESULTS.append((name, bool(ok)))
+    print("%-4s %s%s" % ("ok" if ok else "FAIL", name, (": " + detail) if detail else ""))
+
+
+def random_band(n, rng, p=2):
+    """A random periodic band SPD matrix: B'B-like via a random periodic band A, plus a diagonal."""
+    a = rng.normal(size=(p + 1, n))
+    H = np.zeros((n, n))
+    for i in range(n):
+        for d in range(p + 1):
+            H[i, (i + d) % n] += a[d, i]
+    H = H.T @ H + 0.5 * np.eye(n)
+    band = np.zeros((2 * p + 1, n))
+    for d in range(2 * p + 1):
+        for i in range(n):
+            band[d, i] = H[i, (i + d) % n]
+    return band, H
+
+
+def t_qp_dense(rng, n, trials):
+    worst = 0.0
+    for _ in range(trials):
+        band, H = random_band(n, rng)
+        assert np.allclose(qp.dense(band), H)
+        g = rng.normal(size=n) * 3
+        lo, hi = -rng.uniform(0.1, 1.0, n), rng.uniform(0.1, 1.0, n)
+        x, info = qp.solve_box(band, g, lo, hi, tol=1e-9, max_iter=20000)
+        ref = qp.dense_box(H, g, lo, hi)
+        worst = max(worst, float(np.max(np.abs(x - ref))))
+    check("QP agrees with the dense active-set solve (N=%d, %d problems)" % (n, trials), worst < 1e-3, "largest difference %.2e" % worst)
+
+
+def t_numba(rng):
+    if not qp.NUMBA:
+        print("SKIP numba against plain: numba unavailable")
+        return
+    band, H = random_band(300, rng)
+    g = rng.normal(size=300)
+    lo, hi = -np.ones(300), np.ones(300)
+    a, _ = qp.solve_box(band, g, lo, hi, tol=1e-10, max_iter=20000, use_numba=True)
+    b, _ = qp.solve_box(band, g, lo, hi, tol=1e-10, max_iter=20000, use_numba=False)
+    d = float(np.max(np.abs(a - b)))
+    check("numba and plain agree", d < 1e-6, "%.2e" % d)
+
+
+def t_circle():
+    n, ds, R = 628, 0.5, 50.0                      # a full circle of radius 50 m, sampled every 0.5 m
+    kap = np.full(n, 1.0 / R)
+    n_off, info = qp.min_curvature(kap, np.ones(n), np.full(n, -5.0), np.full(n, 5.0), ds)
+    spread = float(n_off.max() - n_off.min())
+    check("circle: offsets all equal", spread < 1e-3, "spread %.2e m, at %.3f m (outside = negative)" % (spread, n_off.mean()))
+
+
+def t_chicane():
+    """An S of two 20 m arcs joined by short straights: the path is straighter than the centre line (curvature peak at most 0.6 of it)."""
+    ds = 0.5
+    seg = [(0.0, 40.0), (1 / 20.0, 25.0), (0.0, 6.0), (-1 / 20.0, 25.0), (0.0, 40.0)]
+    kap = np.concatenate([np.full(int(L / ds), k) for k, L in seg])
+    n = len(kap)
+    half = 7.0
+    # not a closed lap: pin the ends to the centre with a narrow box so the periodic wrap does not matter
+    lo, hi = np.full(n, -half), np.full(n, half)
+    lo[:20] = hi[:20] = 0.0
+    lo[-20:] = hi[-20:] = 0.0
+    n_off, info = qp.min_curvature(kap, np.ones(n), lo, hi, ds)
+    k_new = kap + kap ** 2 * n_off + (np.roll(n_off, 1) - 2 * n_off + np.roll(n_off, -1)) / ds ** 2
+    ratio = float(np.max(np.abs(k_new[25:-25])) / np.max(np.abs(kap)))
+    check("chicane: curvature peak at most 0.6 of the centre line's", ratio <= 0.6, "ratio %.2f, %d iterations" % (ratio, info["iterations"]))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
+    a = ap.parse_args()
+    t0 = time.time()
+    print("mode %s; QP backend %s" % (a.mode, qp.backend()))
+    rng = np.random.default_rng(7)
+    t_qp_dense(rng, 60, 3 if a.mode == "quick" else 10)
+    if a.mode != "quick":
+        t_qp_dense(rng, 200, 3)
+    else:
+        print("SKIP N=200 dense comparison (normal mode)")
+    t_numba(rng)
+    t_circle()
+    t_chicane()
+    bad = [n for n, ok in RESULTS if not ok]
+    print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

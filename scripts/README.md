@@ -73,6 +73,7 @@ av_paths	our_options_main.txt`.
 - `test_limits.py`: offline checks of the geometric track-limit module (`gtr2_driving/limits.py`: boundary polylines, tyre footprints, the car's wheel positions read from its wheel meshes, the nearest-waypoint comparison)
 - `gtr2-outlap-sweep.py`: finds the highest out-lap speed share that is reliably clean, by bisection between 0.80 and 1.00 (`--linear` for 1% steps).
 - `gtr2-lap-campaign.py`: repeated 10-lap live sessions with fresh tyres while the best clean lap keeps improving; results in `runs/campaign.jsonl`.
+- `test_optimum.py`: offline tests of the `optimum` package (`gtr2_driving/optimum/`): the box QP against a dense active-set solve, numba against plain, circle and chicane path oracles; `--mode quick|normal|full` (seconds).
 - `gtr2-optimum-audit.py`: read-only audit for the `optimum` model (plan G card 1a): the car's handling keys, every `*Range` with its setting and value, the tyre file's per-axle keys, engine and gears, the profile's aid and shift keys; `--deps` asks the package index about casadi, scipy, osqp (nothing installed).
 - `gtr2-lap-estimate.py`: offline lap-time estimate of planner settings on a layout (power limited acceleration, downforce grip), within 2 to 3 s of real laps; `gtr2-shift-points.py`: best upshift rpm per gear from a car's own engine and gear files.
 - `gtr2_driving/racingline.py`: generic time-optimal racing line from road widths and grip numbers (numpy, cached per layout); `--line-opt` in `gtr2-drive-lap.py`.
