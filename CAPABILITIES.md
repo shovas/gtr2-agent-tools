@@ -68,7 +68,7 @@ What the tools can technically do, with scope, limits and prerequisites. The use
 | Controller steering and pedals in the game (`--control`, `--pedals` of `gtr2-explore.py`) | experimental | The predictive controller drives the flying laps with the driver as fallback. 16 clean flying laps in 3 game sessions (10 laps mean 124.9 s, about 7 s slower than `designed`) with conservative planning grips; steering alone (driver on the pedals) is not reliable. Not used by any driver mode. |
 | Adaptive meta-controller, learned grip map | experimental | Raises or lowers the planned corner speed per lap; results vary between sessions. |
 
-Driving conditions are fixed: Simulation mode, all assists off, corner and pit-spot markers off. The driver never reads on-screen indicators.
+Driving conditions are fixed: Simulation mode, all assists off (traction control `Throttle Control` and ABS `Antilock Brakes` only since 2026-12-09; before that both stayed at 2, see `docs/setup-and-config.md`), corner and pit-spot markers off. The driver never reads on-screen indicators.
 
 ## Publishing safety
 

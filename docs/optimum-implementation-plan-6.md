@@ -209,7 +209,7 @@ The power cut of 2026-12-09 is the reason for this section.
 
 | Step | State | Commit | Result |
 |---|---|---|---|
-| F0 | not started | | |
+| F0 | items 1 and 3 done before the plan started (user, 2026-12-09: turn the aids off; do not start the plan yet) | see `git log` | both aids recorded and set to 0 in lap-check, setup and the profile; items 2 and 4 (Assists page, confirm session) not run |
 | F0b | not started | | |
 | F1 | not started | | |
 | F2 | not started | | |

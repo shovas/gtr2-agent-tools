@@ -176,9 +176,10 @@ def vjoy_bound(root, profile):
 
 # The default GTR2 environment of these tools (user requirement, 2026-11-22): Simulation mode, every driving assist off, no corner or pit-spot marker graphics.
 # The driver must run on real data (track geometry, speed, momentum), and an assist takes over the inputs the driver makes. gtr2-lap-check.py also writes these
-# values into the profile before every run, so a profile that drifts back is corrected at the next run.
+# values into the profile before every run, so a profile that drifts back is corrected at the next run. Traction control is the key `Throttle Control`
+# (the key `Traction Control` is a sound volume; until 2026-12-09 it was set here by mistake and the aid stayed at 2, as did `Antilock Brakes`).
 ENVIRONMENT = {
-    "Difficulty Type": "2", "Steering Help": "0", "Brake Help": "0", "Stability Control": "0", "Traction Control": "0.00000", "Auto Clutch": "0",
+    "Difficulty Type": "2", "Steering Help": "0", "Brake Help": "0", "Stability Control": "0", "Throttle Control": "0", "Antilock Brakes": "0", "Auto Clutch": "0",
     "Invulnerability": "0", "Spin Recovery": "0", "Opposite Lock": "0", "Auto Reverse": "0", "Shift Mode": "0",
     "Corner Markers": "0", "Pit Spot Marker": "0",
 }
@@ -192,7 +193,7 @@ def environment_state(plr):
         m = re.search(r'^%s="([^"]*)"' % re.escape(key), text, re.M)
         if not m:
             missing.append(key)
-        elif m.group(1) != want and not (key == "Traction Control" and float(m.group(1) or 0) == 0.0):
+        elif m.group(1) != want:
             diff[key] = (m.group(1), want)
     return diff, missing
 
@@ -205,7 +206,7 @@ def apply_environment(plr):
     for key, want in ENVIRONMENT.items():
         pat = re.compile(r'^(%s=")([^"]*)(")' % re.escape(key), re.M)
         m = pat.search(text)
-        if m and m.group(2) != want and not (key == "Traction Control" and float(m.group(2) or 0) == 0.0):
+        if m and m.group(2) != want:
             text = text[:m.start(2)] + want + text[m.end(2):]
             changed.append(key)
     if changed:

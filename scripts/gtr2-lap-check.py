@@ -51,15 +51,19 @@ DRIVING_PROFILE = {
     # angle against speed is the driver's own job (follower.G_TABLE)
     "Speed Sensitive Steering": "0", "Steer Ratio Speed": "0", "Difficulty Type": "2",
     # Simulation mode with every driving assist off (user, 2026-11-22: absolute requirement; the aids take over the driver's inputs)
-    "Steering Help": "0", "Brake Help": "0", "Stability Control": "0", "Traction Control": "0", "Auto Clutch": "0", "Invulnerability": "0",
+    "Steering Help": "0", "Brake Help": "0", "Stability Control": "0", "Auto Clutch": "0", "Invulnerability": "0",
+    # traction control and ABS (user, 2026-12-09): the aids are `Throttle Control` and `Antilock Brakes` in [ DRIVING AIDS ]; both were left at 2 until
+    # then. The key `Traction Control` that was set here before is a sound volume (among the volume keys), not the aid, so it is no longer written
+    "Throttle Control": "0", "Antilock Brakes": "0",
     "Corner Markers": "0", "Pit Spot Marker": "0",      # no corner-severity or pit-spot graphics: nothing in the driver reads the screen, and the markers must not become a source of information
     "Control - Accelerate": "(0, 30)", "Control - Brake": "(0, 44)", "Control - Steer Left": "(0, 51)", "Control - Steer Right": "(0, 52)",
     "Control - Shift Up": "(0, 56)", "Control - Shift Down": "(0, 184)", "Control - First Gear": "(1, 152)",
 }
 DEFAULT_CAR = "gt/lamborghini_murcielago"
 # Difficulty and driver-aid settings recorded with every result (the committed profile is Novice: Difficulty Type 0; the driving
-# profile sets Difficulty Type 2 and, since 2026-11-22, every driver aid off: Steering Help, Brake Help, Stability Control, Traction Control, Auto Clutch, Invulnerability).
-MODE_KEYS = ["Difficulty Type", "Difficulty", "Arcade Mode", "Steering Help", "Steering Help Functionality", "Brake Help", "Stability Control", "Traction Control", "Corner Markers", "Pit Spot Marker",
+# profile sets Difficulty Type 2 and, since 2026-11-22, every driver aid off: Steering Help, Brake Help, Stability Control, Auto Clutch, Invulnerability; since 2026-12-09 also Throttle Control
+# (traction control) and Antilock Brakes, which were at 2 before).
+MODE_KEYS = ["Difficulty Type", "Difficulty", "Arcade Mode", "Steering Help", "Steering Help Functionality", "Brake Help", "Stability Control", "Throttle Control", "Antilock Brakes", "Corner Markers", "Pit Spot Marker",
              "Spin Recovery", "Opposite Lock", "Auto Clutch", "Shift Mode", "Auto Reverse", "Invulnerability", "Damage Multiplier",
              "Speed Sensitive Steering", "Steer Ratio Speed", "Basic Controls", "PRACT Weather", "PRACT Failure Rate",
              "PRACT Fuel Consumption Multiplier"]

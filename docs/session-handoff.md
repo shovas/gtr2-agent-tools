@@ -5,9 +5,11 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
+**Traction control and ABS were on until 2026-12-09.** The game's traction-control aid is the profile key `Throttle Control` and its anti-lock brakes aid is `Antilock Brakes` (both in `[ DRIVING AIDS ]`, both at 2). The tools set a key named `Traction Control` to 0, but that key is a sound volume. Since 2026-12-09 `gtr2-lap-check.py` and `gtr2-setup.py` set both aids to 0 and record them with every result. Whether Simulation difficulty had overridden them was not checked. So results from 2026-11-22 to 2026-12-08 may have been driven with both aids and are not like-for-like with later results until the bases are re-measured (`docs/optimum-implementation-plan-6.md`, step F0). The user asked on 2026-12-09 not to start plan F yet: no confirm session and no new bases have been run.
+
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Pushed on 2026-12-08 up to `7c697b4`; later commits are local. 151 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
+Pushed on 2026-12-08 up to `f4a7367`; later commits are local. 151 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
