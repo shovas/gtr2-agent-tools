@@ -1584,6 +1584,11 @@
       "extends": "designed-lrh-pvs25rg-gate-nomem",
       "options": "--corner-lift-speed 32",
       "note": "Pace ladder after pvs30rg (2026-11-30): the corner lift above 32 m/s, the first bisection point between the clean 30 and the 35 upper bound."
+    },
+    "optimum-g": {
+      "extends": "sv2gowo-sss0",
+      "options": "--optimum-path scripts/gtr2_ui/runs/optimum/optimum_path.npz --optimum-steer --optimum-ff 1.3 --optimum-slip 0.6 --optimum-pedals 1.025 --optimum-pedals-lam --optimum-learn --optimum-learn-up 0 --optimum-learn-laps 6 --plan-file scripts/gtr2_ui/runs/optimum/optimum_plan_lam.json --plan-file-flying",
+      "note": "The fourth model optimum (plan G, 2026-12-09): its own path, tracker and pedal law on designed's base, learning downward over 6 flying laps then a trial; the files come from gtr2-optimum-plan.py --mode normal --until 20261209 --plan-scales 0.875 0.8875 --export scripts/gtr2_ui/runs/optimum. Sequence 5.4: 10 of 10 clean, trial mean 1:56.4."
     }
   }
 }
