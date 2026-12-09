@@ -27,6 +27,21 @@ repository's known pitfalls.
   the ground the six plans stood on, and it shapes the first phase here.
 - The game's AI never goes beyond the lines (its centre stays at least 0.6 m inside, no sample off-track by our judge), **but it uses much more of the road inside them than our car does**: per 100 m its centre sweeps 0.6 to 6.6 m further sideways than our car's centre has been on paved ground in 40 recent sessions, in 32 of the lap's 100 m segments (insight I1, section 4.3; corrected the same day: the first reading, "its speed does not come from width", was wrong).
 
+### 1.1 Audit result (card 1a, 2026-12-09, `gtr2-optimum-audit.py --deps`)
+
+- Wing settings read as range values: front wing (3.0, 1.0, 2) setting 1 = 4, rear wing (11.0, 1.0, 12) setting 9 = 20 (the reading plan E's
+  hand calculation used). Steering lock 15 degrees (5.0 + 0.5 x 20); rear brake share 0.49; brake pressure 1.0; ride height 0.065 m front,
+  0.075 m rear; fuel 50 L; camber -2.8; pressure 170 kPa; anti-roll bars 130,000 and 20,000.
+- Tyres (`Pirelli_GTSET2.tyr`, Soft): front radius 0.325 m, width 0.310 m; rear 0.355 m and 0.345 m (the wheel meshes give 0.306 and 0.380 m:
+  the car book takes the tyre file's widths for forces and the meshes' for the judge, which the game's own judge geometry is unknown to; recorded
+  as a difference). `LoadSens (-3.10e-6, 0.65, 13200)`, `LatPeak` and `LongPeak (0.075, 0.235, 12500)`, `Temperatures (90, 20)`,
+  `AIGripMult` 0.97 and 1.05.
+- Engine and gears: rev limit 7400 rpm, peak torque 655 Nm, overall ratios 9.06 to 3.26.
+- Profile: every aid 0 (traction control `Throttle Control` and ABS `Antilock Brakes` too); `Speed Sensitive Steering` is 0.1 in the
+  committed profile, and `gtr2-lap-check.py` sets it to 0 for each run; no auto-blip key exists in the profile.
+- Dependencies: casadi 3.8.2, scipy 1.18.1 and osqp 1.1.3 are on the package index (whether a wheel exists for this Python's version was not
+  tested; nothing downloaded). Stage A needs none of them.
+
 ## 2. What all six plans agree on (taken as settled)
 
 The design's architecture and its decisions with their defaults (read the car files; use the legal overhang; the session-start trajectory is

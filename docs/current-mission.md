@@ -14,4 +14,5 @@ records the state.
 
 | Card | State |
 |---|---|
-| 1a audit script | in progress |
+| 1a audit script | passed (plan G section 1.1) |
+| 1b Assists page, confirm session, bases | in progress |
