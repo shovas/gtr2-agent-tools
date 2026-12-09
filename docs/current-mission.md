@@ -22,4 +22,5 @@ records the state.
 | 2d `carbook.py` readers | passed: DryLatLong front (1.872, 1.909), rear (1.966, 2.020); Mass 1250; rev limit 7400; lateral curve peak 1.0 at index 11 |
 | 2e aero | passed: settings read as values (front wing 4, rear 20), coefficient times v^2 in newtons (no 0.5 rho): 2.558 N/(m/s)^2 at the logged rear ride height against 2.632 fitted from 135,830 straight samples of 10 logs (2.8 % low, median load error -0.8 %) and 2.512 in the knowledge base; indexes give -8 %, 0.5 rho -12.5 %. Front aero share 0.43 from the logs |
 | 2f tyre law, g-g-v | passed by the fallback: the .tyr as read gives held-out R2 rear 0.908, front 0.845 (gate 0.95, 0.90 not met); a scale and a peak-slip multiplier per axle fitted on 20 logs (front 0.773, 1.00; rear 0.844, 1.10) give held-out R2 0.984 and 0.926 on 10 others. At the limit the book was 10 to 18 % below the logged axle force over mass at 20 to 40 m/s, so the envelope carries GGV_GRIP 1.13 (book 1.72, 1.88, 2.09 g against logged 1.79, 1.82, 2.06 g). Above 40 m/s the logs never reach the limit: unchecked, C0 decides. Braking is brake-torque limited, 1.64 to 1.80 g |
-| 2g input-realism audit | next |
+| 2g input-realism audit | passed: plan G section 15.1; steering 2.22 lock/s, throttle and brake 90 % in 0.20 and 0.23 s: human-fast, no change |
+| 2h stage A, S5 regression | next |

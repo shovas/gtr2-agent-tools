@@ -390,3 +390,22 @@ card names.**
 | 3a | exporter (`optimum_path.npz`, plan file) and `--line-corridor` (off by default), margin 0 allowed, tests green (`test_horizon.py`, `test_limits.py`, `test_nav_guards.py`) | the files load in `horizon`'s worker offline; tests pass | `improve:` |
 | 3b (game) | sessions 3.1 to 3.4 | the phase 3 table and the redirect rule | `docs:` per session, then **stop for the user's review** |
 | 4+ | phases 4 and 5 are carded after the phase 3 review, in the same form | | |
+
+## 15. Card results that belong in this file
+
+### 15.1 Card 2g: input-realism audit (A1), 2026-12-09
+
+Step responses of the wheel-mode input models (`horizon/model.py` `RACK`, which mirrors `gtr2-drive-lap.py`'s defaults and `inputs.RackModel`),
+simulated from rest at 0.01 s:
+
+| Input | Step | 90 % | 99 % | Peak rate | Human figure (A1) | Verdict |
+|---|---|---|---|---|---|---|
+| Steering | full left to full right | 0.81 s | 1.01 s | 2.22 lock/s | 2.22 full lock per second on the wheel device | matches (rate-limited, as set) |
+| Steering | centre to full lock | 0.42 s | 0.64 s | 2.22 lock/s | same | matches |
+| Steering | centre to 0.2 lock (a correction) | 0.26 s | - | 1.11 lock/s | not in A1 | spring-limited; plausible for a hand, noted |
+| Throttle | 0 to full | 0.20 s | 0.31 s | 5.0 /s | about 0.2 s for a fast foot | matches |
+| Brake | 0 to full | 0.23 s | 0.40 s | 5.0 /s | about 0.2 s for a fast foot | matches at 90 %; the last 10 % settles more slowly |
+| Brake | full to 0 | 0.23 s | 0.40 s | 5.0 /s | same | matches |
+
+Result: the models are neither too slow to hide I6's braking gain nor faster than a human. No change is proposed (any change stays the user's
+decision). The memory to-do "input realism audit" is answered by this table.
