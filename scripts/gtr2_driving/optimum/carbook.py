@@ -137,6 +137,10 @@ GGV_GRIP = 1.13
 # Drive: wheel force = engine torque x overall ratio / rear radius x DRIVE_EFFICIENCY. Fitted 2026-12-09 (card 2i) on 369,985 full-throttle,
 # straight, same-gear samples of 10 full logs: a = eff F / m - c v^2 / m gives eff 0.820 and c 0.451 N/(m/s)^2 (the book's drag is 0.450), R2 0.89.
 DRIVE_EFFICIENCY = 0.82
+# Brakes: at full pedal (g_brake 0.95 or more, 733 samples of 12 full logs of 2026-12-08) the car slows at 11.1 m/s^2 at 35 to 55 m/s, flat in
+# speed (brake-torque limited, not grip); the book's 2 x BrakeTorque x pressure / radius gives 16.5 to 16.9. BRAKE_SCALE scales the book's
+# brake torque to the measurement (session 3.1 went off twice at one corner on the unscaled plan; plan G 3b).
+BRAKE_SCALE = 0.65
 
 
 def _load_factor(self, axle, fz):
@@ -175,7 +179,7 @@ def _ggv(self, speeds=np.arange(10.0, 86.0, 1.0), h_rear=0.05, grip=GGV_GRIP):
     down, drag = self.aero(h_rear)
     a_f, b_r = WHEELBASE * CG_REAR_SHARE, WHEELBASE * (1.0 - CG_REAR_SHARE)
     radius = self.tyre(1, "Radius")[0]
-    bt = self.hdc_value("BrakeTorque")[0] * (self.setting("BrakePressure") or 1.0)
+    bt = self.hdc_value("BrakeTorque")[0] * (self.setting("BrakePressure") or 1.0) * BRAKE_SCALE
     rear_b = self.setting("RearBrake") or 0.5
     out = {"v": speeds, "ay_max": [], "ax_drive": [], "ax_brake": []}
     for v in speeds:
