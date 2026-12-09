@@ -71,10 +71,17 @@ def check_section_choice():
     c.save(f)
     d = SectionChooser()
     d.load(f)
-    assert d.times == c.times
+    assert d.times == c.times and d.slides == c.slides
     c.times = {(1, True): [6.35] * 3, (1, False): [6.22], (2, True): [7.7] * 3, (2, False): [7.3], (3, True): [8.9], (3, False): [8.6]}
     assert c.use_horizon(300.0) and not c.use_horizon(600.0)
     assert c.use_horizon(800.0), "one slow pass of horizon does not take a section from it"
+    c.times = {(1, True): [6.30] * 3, (1, False): [6.35], (2, True): [7.0] * 3, (2, False): [7.3]}
+    c.slides = {(1, True): [3, 1], (1, False): [2, 0], (2, True): [3, 3], (2, False): [2, 0]}
+    assert not c.use_horizon(300.0) and c.use_horizon(600.0), "a slide loses a tie, not a clear gain"
+    e = SectionChooser()
+    for k in range(1200):
+        e.update(k * 0.5, k * 0.01, True, slid=k == 700)
+    assert e.slides == {(0, True): [1, 0], (1, True): [1, 1]}, e.slides
 
 
 class Skip(Exception):

@@ -956,7 +956,7 @@ def main():
                 print("memory loaded from %s: %d grip bins, %d braking bands" % (mem_file.name, len(gm), len(padec)), flush=True)
             except Exception as e_:
                 print("memory not read (%s)" % e_, flush=True)
-        gms = {"bin": None, "use": 0.0, "slid": False, "wide": False, "up": 0, "down": 0, "t_dn": -9.0}
+        gms = {"bin": None, "use": 0.0, "slid": False, "wide": False, "up": 0, "down": 0, "t_dn": -9.0, "now": False}
 
         def learn_hit(a, dist):
             if not args.learn_hits or a < args.learn_min:
@@ -1886,7 +1886,8 @@ def main():
                         hb[1] += abs(tel["accel"][0])
                 if abs(lat) > args.gm_line and not (args.gm_wide_outside and abs(tel["accel"][0]) > 0.5 * cap_g and lat * tel["accel"][0] > 0.0):      # --gm-wide-outside: lat and the lateral acceleration with the same sign = inside the bend
                     gms["wide"] = True
-                if loaded and min(front["grip"], rear["grip"]) < args.gm_slide:
+                gms["now"] = loaded and min(front["grip"], rear["grip"]) < args.gm_slide      # for --horizon-choose
+                if gms["now"]:
                     gms["slid"] = True
                     sev_ = max(0.0, (args.gm_slide - min(front["grip"], rear["grip"])) / max(args.gm_slide, 1e-6))      # how far the grip fell below the slide threshold, 0 to 1
                     sev_ = max(0.0, (sev_ - args.gm_sev_min) / max(1e-6, 1.0 - args.gm_sev_min))      # --gm-sev-min: only the part of the severity above this counts
@@ -2110,7 +2111,7 @@ def main():
                         hz["on"] = False
                         live_event("HORIZON", now - t0, x, z, speed, "handed back: " + why_)
             if chooser is not None and chain is track.main:      # time each section under whoever steered it
-                chooser.update(track.main[k].dist, now, hz["n"] > hz.get("seen", 0), ok=rec["phase"] is None and tel["lap"] - start_lap >= 1)
+                chooser.update(track.main[k].dist, now, hz["n"] > hz.get("seen", 0), ok=rec["phase"] is None and tel["lap"] - start_lap >= 1, slid=gms["now"])
                 hz["seen"] = hz["n"]
             if lps: lps.mark("steer_at")
             if n % args.every == 0:

@@ -7,7 +7,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
-Pushed on 2026-12-08 up to `7c697b4`; later commits are local. 145 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
+Pushed on 2026-12-08 up to `7c697b4`; later commits are local. 151 game sessions in all (including the follow-on plan at the end of this section); each stops at its first off-track. Times are the mean of laps 2 to 6.
 
 | Driver (Imola, Maserati; 6 flying laps per session) | Clean sessions | Mean | Where it failed |
 |---|---|---|---|
@@ -165,6 +165,11 @@ Pushed on 2026-12-08 up to `7c697b4`; later commits are local. 145 game sessions
   first off-track; it passes if all trials are clean, their laps 2 to 6 average 1:57.5 or better and the average slowdown is at most +0.3 s,
   and is then adopted. If it fails, the recovery goes back to 0.04 without the slide-aware choice (six trials: 1:57.4, +0.29 s, which
   meets the new wording only on data seen before it was written).
+- **Rewritten step 4: passed; the plan is complete (2026-12-08).** Slide-aware section choice with the default recovery (0.04), three new
+  sequences: all trials clean, laps 2 to 6 1:57.7, 1:57.1, 1:56.8 (mean 1:57.2), slowdown +0.1, -0.8, -0.2 s (average -0.3 s); kerb
+  strikes 0, 2 and 6. Adopted: the choice is in `horizon/choose.py` and sequences no longer pass `--gm-heal 0.08`. The original wording
+  (every trial within 0.3 s) is still not met: the second trial sped up by 0.8 s. Three trials are a small sample (the same setting's
+  earlier three averaged 1:57.4); the stored grip file was unchanged.
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, except in sequences and with `--no-memory`; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
