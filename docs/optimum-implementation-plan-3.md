@@ -29,9 +29,11 @@ Consequence: in the very places with the largest time loss, the judge's boundary
 boundary plus overhang there; it must be cut at the drivable surface.** Plan C makes the surface map the first build item of the corridor, not an
 afterthought (section 4.2).
 
-**Room the present line leaves.** `--line-opt-margin` keeps the car's *side* 1.2 m inside the line, so its centre about 2.0 m inside (1.2 plus half the
-car's width, 0.82 m). The legal limit of the centre is 1.015 m *beyond* the line (wheel meshes: the rear track-side tyre is the last to leave).
-Where the surface allows it, that is about **3.0 m more per side**: on an 11.5 m road the centre's range grows from about 7.5 m to about 13.5 m. For
+**Room the present line leaves.** `--line-opt-margin` (default 1.2 m) bounds the car's **centre**: `racingline.optimise` limits the offsets to the
+road width minus the margin and does not subtract half the car's width, although the option's help text speaks of the car's side (corrected
+2026-12-08 from plan D's check; the first version of this paragraph said the centre sits about 2.0 m inside). The legal limit of the centre is
+1.015 m *beyond* the line (wheel meshes: the rear track-side tyre is the last to leave). Where the surface allows it, that is about **2.2 m more per
+side**: on an 11.5 m road the centre's range grows from about 9.1 m to about 13.5 m. For
 a symmetric corner of deflection angle phi taken on a constant arc, the radius grows with the usable width roughly as w / (1 - cos(phi/2)), so this
 alone could explain most of the radius ratio of about 2 found against the AI (design section 3.1). This is a geometric estimate, not a lap time.
 
