@@ -276,6 +276,8 @@ def main():
     ap.add_argument("--st-learn", action="store_true", help="--follower stanley: adapt the steering gain per speed bin from the yaw response (off: use the measured table)")
     ap.add_argument("--st-wn", type=float, default=1.2, help="--follower designed: closed loop natural frequency, rad/s (gains are designed from speed: a = 2 zeta wn L / v, b = wn^2 L / v^2)")
     ap.add_argument("--plan-file", default="", help="a saved speed plan (JSON {\"dist\": [...], \"v\": [...]}, lap distance in metres and target speed in m/s, as written from a signal log's target_v column): on the main chain the target speed is this table at the car's lap distance, replacing the planner's live target, so two sessions can share one plan (empty = off)")
+    ap.add_argument("--optimum-path", default="", help="the fourth model (plan G phase 4): optimum_path.npz from gtr2-optimum-plan.py --export; optimum's own tracker (gtr2_driving/optimum/tracker.py) computes a steering command every loop and logs it beside the steering in use to optimum_*.csv (shadow: it does not steer unless --optimum-steer); off by default")
+    ap.add_argument("--optimum-steer", action="store_true", help="--optimum-path: the tracker steers the flying laps (the driver keeps the pedals, and takes the steering back past --horizon-off metres or --horizon-beta degrees of sideslip)")
     ap.add_argument("--plan-file-flying", action="store_true", help="--plan-file only on flying laps: the out lap (cold tyres and brakes) keeps the driver's own live target (plan G session 3.1: an out-lap off-track at full plan speed); off = the plan on every lap")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
     ap.add_argument("--gear-cooldown", type=float, default=1.5, help="seconds after a shift before the gear optimiser may shift again (default 1.5; it was 0.35 until 28 Nov, which let the choice hunt, about 65 shifts per lap); a downshift under the brake and a rev-limiter upshift use their own shorter gaps")
@@ -1023,6 +1025,19 @@ def main():
         chooser = choose.SectionChooser() if args.horizon_choose else None
         if chooser is not None and args.horizon_trial:      # the learning session's section times (read only: the file is not written in a trial)
             chooser.load(runs_ / (args.horizon_trial + ".choose.json"))
+        opt_ = None      # --optimum-path: the fourth model's tracker (shadow, or steering with --optimum-steer)
+        if args.optimum_path:
+            import numpy as np_
+            sys.path.insert(0, str(Path(__file__).resolve().parent))      # the numba cache keys the module as gtr2_driving.optimum.tracker
+            from gtr2_driving.optimum import tracker as otk_
+            from horizon import model as ohm_
+            d_ = np_.load(args.optimum_path)
+            P_ = json.loads(Path(args.shadow_model).read_text())
+            P_ = P_.get("params", P_)
+            opt_ = {"trk": otk_.Tracker(otk_.Path(-d_["x"], -d_["z"]), ohm_.GAIN_V, P_["gain"]), "on": False, "n": 0, "back": 0,
+                    "log": open(runs_ / ("optimum_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "w", encoding="utf-8", newline="")}
+            opt_["log"].write("t,lap,x,z,speed,cmd,steer,e,dpsi,ff,fb,on\n")
+            print("optimum tracker: path %s, %s" % (Path(args.optimum_path).name, "steers the flying laps" if args.optimum_steer else "shadow only"), flush=True)
         hz = {"on": False, "n": 0, "back": 0, "why": {}}      # --horizon-steer: loops steered by the controller, loops handed back and why
         if args.horizon_steer:
             args.shadow = True
@@ -2120,6 +2135,20 @@ def main():
                     if hz["on"]:
                         hz["on"] = False
                         live_event("HORIZON", now - t0, x, z, speed, "handed back: " + why_)
+            if opt_ is not None and chain is track.main and speed > 5.0:      # --optimum-path: the fourth model's tracker, every loop
+                ocmd_, oi_ = opt_["trk"].step(-x, -z, math.radians(tel["yaw"]), max(-tel["vel"][2], 1.0), tel["rot"][1])
+                obeta_ = abs(math.degrees(math.atan2(-tel["vel"][0], -tel["vel"][2])))
+                ouse_ = (args.optimum_steer and rec["phase"] is None and tel["lap"] - start_lap >= 1 and speed > 12.0 and abs(oi_["e"]) < args.horizon_off
+                         and obeta_ < args.horizon_beta)
+                if ouse_:
+                    shared["steer"] = max(-1.0, min(1.0, ocmd_))
+                    opt_["n"] += 1
+                else:
+                    opt_["back"] += 1 if args.optimum_steer else 0
+                if ouse_ != opt_["on"] and args.optimum_steer:
+                    opt_["on"] = ouse_
+                    live_event("OPTIMUM", now - t0, x, z, speed, "tracker steers" if ouse_ else "handed back (%.1f m, %.0f deg)" % (oi_["e"], obeta_))
+                opt_["log"].write("%.3f,%d,%.2f,%.2f,%.2f,%.4f,%.4f,%.3f,%.4f,%.4f,%.4f,%d\n" % (now - t0, tel["lap"], x, z, speed, ocmd_, shared["steer"], oi_["e"], oi_["dpsi"], oi_["delta_ff"], oi_["delta_fb"], 1 if ouse_ else 0))
             if chooser is not None and chain is track.main:      # time each section under whoever steered it
                 chooser.update(track.main[k].dist, now, hz["n"] > hz.get("seen", 0), ok=rec["phase"] is None and tel["lap"] - start_lap >= 1, slid=gms["now"])
                 hz["seen"] = hz["n"]
@@ -2201,6 +2230,9 @@ def main():
             cpu.close()
         except NameError:
             pass
+        if opt_ is not None:
+            opt_["log"].close()
+            print("optimum tracker: %d loops steered, %d handed back" % (opt_["n"], opt_["back"]), flush=True)
         if shd is not None:
             shd.close()
             if args.horizon_steer:
