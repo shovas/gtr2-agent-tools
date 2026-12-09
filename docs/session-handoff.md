@@ -27,6 +27,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 - optimum 4.5 and ABBA (2026-12-09): optimum path at 0.875: 1:56.6, then ABBA designed 1:58.2 / optimum 1:56.5 / optimum 1:56.5 / designed 1:58.2, all clean: 1.7 s gain confirmed; M1 (1:55.0) not yet; next: ladder past 0.875, the pedal law.
 - optimum 4.6 to 4.8c (2026-12-09): 0.8875 no faster (1:56.9); slip 0.45 best 1:56.3; optimum's pedal law clean only on the C0-grip plan, 1:57.6 (gate fails by 0.8 s); best stays optimum steering + designed pedals at 0.875.
 - optimum 4.8d to 5.1d (2026-12-09): pedal law 1.025 x v_lam 1:56.4 once, but marginal at x -900 z 150 (off in 5.1c); timing gate passed (0.57 ms p99 added); in-run learning (--optimum-learn) tried three ways, slows the car (2:03) and is not used; next: a learning trigger from slip angle against the book's peak slip.
+- optimum 5.2 and 5.3 (2026-12-09): learning on sustained axle slides; 5.2 (up and down) 10/10 clean but 1:58.3; 5.3 (downward only from 1.025) 10/10 clean, mean 1:56.4, best 1:55.4; next: learning-then-trial in one run, paired promotion.
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
