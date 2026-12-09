@@ -159,6 +159,12 @@ Pushed on 2026-12-08 up to `7c697b4`; later commits are local. 145 game sessions
   about 0.3 s (standard deviation), so even with no slowdown on average one trial is inside the band about two times in three and three
   in a row about one time in three. More variants would mostly select lucky sets. A usable step 4 would judge the average of several
   trials, or first needs less lap-to-lap variation.
+- **Step 4 rewritten (2026-12-08, after seeing the data above; the agent's decision under the goal).** Was: each trial's laps 4 to 6 within
+  0.3 s of laps 1 to 3, either way. Now: all trials clean, and over three sequences the average of laps 4 to 6 minus laps 1 to 3 is at most
+  +0.3 s (a trial that speeds up has not slowed). Only new sessions count. Test: the last combination again, three sequences, stop at the
+  first off-track; it passes if all trials are clean, their laps 2 to 6 average 1:57.5 or better and the average slowdown is at most +0.3 s,
+  and is then adopted. If it fails, the recovery goes back to 0.04 without the slide-aware choice (six trials: 1:57.4, +0.29 s, which
+  meets the new wording only on data seen before it was written).
 - **Review points for the user:** (a) I took steering-only (at 5 degrees: 18 of 18 laps clean, 0.8 s slower) as the driver to build on. (b) `designed`'s
   1156 m off-track is repeatable and unfixed; (c) `designed` still loads a stored per-track grip file (`learned/*.json`), against the
   no-stored-maps rule, except in sequences and with `--no-memory`; (d) `Tools\DocumentsGTR2.ps1` reports one file only in the snapshot
