@@ -19,6 +19,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 - optimum 2i: passed (194976b, 19594ca): C0 with lambda(s) per 250 m (held-out mean -0.07 s); rules 1 and 2 pass (gain 6.3 s); review point taken as "continue" under the standing instruction; next: 2j.
 - optimum 2j: passed (2f113d0): tracker retuned (2.5 rad/s, x_la 2 + 0.9 u), oracle met to 45 m/s; braking law with integral; next: 3a (2k deferred).
 - optimum 3a: passed (03270a0): exporter and `--line-corridor`; next: 3b sessions.
+- optimum 3b session 3.1: failed twice (off at x -741 z 335, out lap then first flying lap): the book's braking (16 to 18 m/s^2) is above the car's (about 13); next: calibrate the book's braking from logged stops offline, re-export, rerun 3.1.
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
