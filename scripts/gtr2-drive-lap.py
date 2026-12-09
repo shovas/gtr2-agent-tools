@@ -1623,7 +1623,7 @@ def main():
                 if g_ < args.optimum_slip and shared["brake"] < 0.05:      # grip read under braking is the brake, not a slide (4.1d: the governor braked itself into a loop)
                     cap_ = cap_ if cap_ <= speed else min(cap_, max(speed - 1.0, speed * (1.0 - 0.5 * (args.optimum_slip - g_))))      # a lift, not a stop; set once per slide, not lowered every loop
                 else:
-                    cap_ = cap_ + 3.0 * dt if cap_ < 100.0 else 999.0      # released by time at 3 m/s^2 whatever steers (a cap tied to the speed latched: session 4.1b crawled at 11 m/s)
+                    cap_ = cap_ + 10.0 * dt if cap_ < 100.0 else 999.0      # released by time at 10 m/s^2 (3 held back every corner exit: 4.1e/f 12 s slow) whatever steers (a cap tied to the speed latched: session 4.1b crawled at 11 m/s)
                 opt_["cap"] = cap_
                 target_v = min(target_v, cap_)
             if args.overload_cap > 0.0 and chain is track.main and speed > 20.0 and tel.get("wheels") and min(w_["grip"] for w_ in tel["wheels"][:2]) < args.overload_grip and sig.get("lvc", 150.0) < 100.0: target_v = min(target_v, max(sig["lvc"], 8.0) * (1.0 + args.overload_cap)); sig["ovl"] = 1      # --overload-cap: fronts overloaded, so no more than the local corner limit asks (limiter bit 32, set where lim is reset)
