@@ -48,5 +48,6 @@ Adding a dependency: pin the exact version in `scripts\requirements.txt`, say in
 | Telemetry lap driving with the keyboard | the above (no vJoy) |
 | Analog driving (`--input analog`, `gtr2-lap-check.py`) | the above + vJoy |
 | Car identification from signal logs (`gtr2-vehicle-id.py`, `test_horizon.py`) | Python, numpy, recorded signal logs and the game's car and track files (no game run, no vJoy) |
+| `optimum` driving model (planned; `docs/optimum-implementation-plan.md`) | Python, numpy, numba, the game's car and track files; no new package for the first stage (CasADi for the optional second stage is probed in step 0, not installed) |
 | Weather forcing, file watching | Python (standard library) |
 | Crash reports (`gtr2-crash-report.py`) | Python; capstone and pefile for the full report |
