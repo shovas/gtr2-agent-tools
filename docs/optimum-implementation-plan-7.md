@@ -12,7 +12,7 @@ not repeated but referenced.
 | B | `-2.md` | cheapest falsification first; reuse before writing; one new variable per session; the speed plan tested alone on `designed`'s line (`--plan-file`) |
 | C | `-3.md` | the engineering specification (equations, QP, tracker, ladder rule, oracles); **surface map first**; the power table; the session runbook |
 | D | `-4.md` | **prove the wider path in the game with existing parts** before the build; the hand-back on the same path; an outcome matrix that sets the build order |
-| E | `-5.md` | evidence probes (ABS, wheelbase, aero, cold fronts, tracking 0.78 m); **every gate derived from the lap target** (error budget); width is worth little, agility more |
+| E | `-5.md` | evidence probes (ABS, wheelbase, aero, cold fronts, tracking 0.78 m); **every gate derived from the lap target** (error budget); width beyond today's planned line is worth little, agility more |
 | F | `-6.md` | the regime first (traction control found on too); **a ledger and resume rules** so an interruption costs nothing |
 
 ## 1. What has happened since plan F
@@ -20,9 +20,9 @@ not repeated but referenced.
 - Traction control (`Throttle Control`) and ABS (`Antilock Brakes`) are 0 in `gtr2-lap-check.py`, `gtr2-setup.py` and the profile, and both are
   recorded with every result (tools `fba359e`, game folder `adf43d6`). Not yet known: whether Simulation difficulty had overridden them, and how
   the car and the existing drivers behave without them. No session has been run since the change.
-- The game's AI never goes beyond the lines (its centre stays at least 0.6 m inside, no sample off-track by our judge), **but it uses much more of the road inside them than our car does**: per 100 m its centre sweeps 0.6 to 6.6 m further sideways than our car's centre has been on paved ground in 40 recent sessions, in 32 of the lap's 100 m segments (insight I1, section 4.3; corrected the same day: the first reading, "its speed does not come from width", was wrong).
 - So every lap time and braking or traction finding from 2026-11-22 to 2026-12-08 may be an aided result. This is the single largest change to
   the ground the six plans stood on, and it shapes the first phase here.
+- The game's AI never goes beyond the lines (its centre stays at least 0.6 m inside, no sample off-track by our judge), **but it uses much more of the road inside them than our car does**: per 100 m its centre sweeps 0.6 to 6.6 m further sideways than our car's centre has been on paved ground in 40 recent sessions, in 32 of the lap's 100 m segments (insight I1, section 4.3; corrected the same day: the first reading, "its speed does not come from width", was wrong).
 
 ## 2. What all six plans agree on (taken as settled)
 
@@ -43,7 +43,7 @@ sets them. `designed` stays the production base until promotion.
 | Where the gates come from | A to D: the design's starred values; E: derived from the lap target | **Both:** the design's values are the defaults; E's budget table may only tighten them, and it is computed before the gate it changes is used |
 | Tracker | A to C: build new; D: `horizon` first, new only if needed; E, F: new from week one | **Both, as competitors.** The new tracker is built offline from week one (it is on the critical path if `horizon` fails), and `horizon` tracks in the in-game proof. Phase 3's outcome decides which one drives (section 6) |
 | Corridor | A, B: boundary plus overhang, surface later; C, D, F: surface first | **Surface first** (the AIW boundary lies 7 to 25 m beyond the paved road where most time is lost), with a kerb class (section 5, gap G5) |
-| Margin | A, B: 1.0 m; C: k sigma with k 2.5, minimum 0.3; D: 0.8 m; E: from today's 0.78 m spread | **C's rule as the floor, priced by risk (I3):** m = max(0.3, 2.5 sigma_e) per 20 m segment, sigma_e from the latest measured tracking of the driver that will drive the path; widened further where the solver shows a metre of width is worth little |
+| Margin | A, B: 1.0 m; C: k sigma with k 2.5, minimum 0.3; D: 0.8 m; E: from today's 0.78 m spread | **C's rule as the floor, priced by risk (I3):** m = max(0.3, 2.5 sigma_e) per 20 m segment, sigma_e measured **in this event** for the driver that drives the path; 1.0 m on the first visit (the design, section 6.2), so nothing per place carries over between events (G12); widened further where the solver shows a metre of width is worth little |
 | Session estimate | A 40 to 60; B 26 to 45; F 26 to 40 | about 30 to 50 (section 10): the regime adds 8, the in-game proof 4 to 8 |
 
 ## 4. What the plans missed, and what is gained by combining them
@@ -63,6 +63,7 @@ sets them. `designed` stays the production base until promotion.
 | G9 | Computing load: the worker solving during the out lap competes with the game (one machine, focus-sensitive) | The worker runs at below-normal priority; the shadow session measures the game's frame time and our loop period with and without a solve |
 | G10 | Fuel: mass falls by about 30 kg over a 10-lap session (50 L lasts about 12 laps, 0.74 kg per litre) | The car book takes mass per lap from the fuel used (logged); the plan is re-solved between laps anyway |
 | G11 | No single source of truth for gates: each plan restates them, some differently | One gate table (section 7) and one register and ledger (section 8); other files point to it |
+| G12 | **Per-place data from earlier events could become a stored map** (user rule of 2026-12-06: no long-term maps; memory lives inside one learning-and-trial event). Plans C and D build the margin from measured tracking and the surface map from logged ground names over many sessions | Split by kind. **Runtime, per place:** the margin and the grip and response scales start from defaults each event and learn only inside it; the surface map at runtime comes from the game's own track files (mesh materials), plus this event's own logged ground names. **Development, not per place:** logs from earlier events may calibrate car-level physics (the car book) and validate the corridor offline, as the design does (section 6.1). The design's section 6.2 also names logged ground names as a surface source; whether earlier events' names may feed the runtime map is a question for the user (section 5); until answered, they are used only for offline validation |
 
 ### 4.2 Synergies: one result feeding the next
 
@@ -71,7 +72,7 @@ sets them. `designed` stays the production base until promotion.
 | S1 | **Base sessions as model data.** The six post-regime base sessions (F) are recorded with full logs and serve as the car book's held-out set (A, C) and as the calibration data for C0 (G1) | the regime check, the new bases, the model validation and the calibration cost the same 6 sessions |
 | S2 | **Calibration ladder.** Model predicts the driven control lap (G1) → the model's speed on `designed`'s own line in the game (B's WP3) → the new path with `horizon` (D) → `optimum`'s own tracker (A, C). One new variable per step (B); each step's prediction error is attributed with E's budget terms | a failure always points at one thing: the model, the speed plan, the path or the tracker |
 | S3 | **One corridor, two users.** The corridor drives both `optimum`'s solver and `designed`'s `--line-opt` hand-back line (D5) | hand-backs stay on the same path, and `designed` gets a candidate improvement (G8) |
-| S4 | **Measured tracking closes the budget loop.** The in-game proof measures sigma_e per segment for the driver on the new path; it sets the margin (C), which re-solves the path, which updates the predicted lap in E's table | the margin and the lap target meet in numbers, not guesses; it also tells whether the new tracker is needed |
+| S4 | **Measured tracking closes the budget loop.** The in-game proof measures sigma_e per segment for the driver on the new path; it sets the margin (C), which re-solves the path, which updates the predicted lap in E's table | the margin and the lap target meet in numbers, not guesses; it also tells whether the new tracker is needed. The per-segment values inform design decisions only; in a later event the margin is learned again (G12) |
 | S5 | **The existing optimiser as the solver's regression oracle.** Given the old simple physics and the same corridor, stage A must reproduce `racingline.optimise`'s result within 0.3 s; then the car book is switched in, and the difference is the car book's contribution | separates "a better solver" from "a better car model" in the predicted gain (E found 1.1 s with the old model) |
 | S6 | **Register and ledger in one table.** E's pre-registration register and F's ledger merged: each test row holds its pass rule (written before), its state and its result | resuming after an interruption, and checking that no gate was moved after the fact, are the same read |
 
@@ -81,7 +82,7 @@ sets them. `designed` stays the production base until promotion.
 |---|---|---|---|
 | I1 | **The AI's edge is the width inside the lines that our car does not realise, not the room beyond them.** Over two AI laps its centre stays at least 0.6 m inside the lines (mostly 1 to 3 m; no sample off-track by our judge), yet it sweeps 0.6 to 6.6 m further sideways than our car's centre has been on paved ground (largest at 4600 m 6.6 m, 2600 m 4.5, 3200 m 4.4, 4100 m 4.3, 1200 and 4000 m 3.7). The existing optimiser already plans inside that space (file line 2:04.5 against its line 1:58.4 by its own estimate); the car does not drive it (pursuit realised about 42 percent of a planned offset) | offline checks of `ai_imola_mc12.csv`: `limits.wheels_beyond` against the judge; lateral offset per 100 m against our centre's range with all four wheels on paved or kerb in the last 40 full logs (recorded in `knowledge/topics/driving-theory-and-model.md`) | The design's "full-width path" is right in spirit but the width that matters is **inside the lines**: the target is a line that uses it and a tracker that realises it. The legal overhang becomes a **safety buffer, not a target**: the corridor keeps it, the solver's cost does not reward using it. A new base metric, the **realised sweep** per 100 m (our centre's lateral range on paved ground) against the plan's, is measured from phase 1 on |
 | I2 | **Agility is limited by the steering lag, not by the hands.** At 40 m/s the human steering speed (2.22 full lock per second) with the measured gain (0.14 rad per unit) changes the path curvature by about 0.0028 per m^2: a 60 m radius is reached in about 6 m. The 0.3 s lag is 12 m of travel at that speed | arithmetic on `follower.G_TABLE`, the wheel rate and the fitted lag | The optimiser's fixed sideways-slope limit (0.12) is replaced by a **curvature-rate limit derived from the input rates** (a physical bound, not a constant), and the lag is the tracker's job: the feedforward tracker is what unlocks the agility (plan E: about 0.9 s), so thread T is on the critical path |
-| I3 | **Price the margin by risk.** The expected time of a segment is T(m) + P_off(m, sigma_e) x C_off; with width worth about 0.1 s per metre and an off-track costing a session (the user's zero-off-track rule), the best margin is wide almost everywhere | plan E's width sensitivity; the reliability rule | The margin rule's floor stays C's; the solver widens it where dT/dm is small and narrows only where a metre is worth a lot (chicanes). dT/dm per segment comes from the QP's multipliers for free |
+| I3 | **Price the margin by risk.** The expected time of a segment is T(m) + P_off(m, sigma_e) x C_off; with width beyond today's planned line worth about 0.1 s per metre (plan E; the width inside the lines that the plan already uses is what I1 is about) and an off-track costing a session (the user's zero-off-track rule), the best margin is wide almost everywhere | plan E's width sensitivity; the reliability rule | The margin rule's floor stays C's; the solver widens it where dT/dm is small and narrows only where a metre is worth a lot (chicanes). dT/dm per segment comes from the QP's multipliers for free |
 | I4 | **The solver says where effort pays.** dT/d(grip) per segment from the same multipliers | the QP formulation (plan C 4.3) | The speed ladder and the learning session spend their exploration where the sensitivity is largest, not evenly (plan C's ladder rule gets a priority order, its steps unchanged) |
 | I5 | **A cheap check of where the AI's edge lies.** Solve with only the width the AI uses (aggregate per 100 m, never its path) and its measured lateral level (90th percentile 16 to 18 m/s^2) | the AI aggregates already recorded | If the prediction is about 1:48, the model is sound and the AI's edge is grip or simplified physics (its tyre file gives the rear 5 percent more grip); if much slower, the edge is the line's shape. A diagnostic in phase 2, not a gate |
 | I6 | **With the aids off, braking is ours, and may be the quickest real gain.** Today the brake takes about 3 s to 80 percent pedal against about 0.2 s for a fast foot; the design budgets 1 to 2 s to braking | design section 3.5; the pedal model's rate | The braking part of the pedal law (fast build to the planned deceleration, release on a locking front from wheel rotation, trail release) is built first in thread T and can be screened on `designed`'s own line straight after phase 1 (one variable: the braking law), before any new path. If it wins, it is offered as a `designed` improvement as well |
@@ -109,6 +110,7 @@ sets them. `designed` stays the production base until promotion.
 | Loop jitter at 100 Hz and the worker's load on the game (G9) | the shadow session |
 | Is the AI's edge the line's shape or its grip and physics (I5)? | phase 2, the AI-width solve |
 | Are the input models' pedal and steering rates human (A1)? | phase 2, the input-realism audit |
+| May ground names logged in earlier events feed the runtime surface map, or only offline validation (G12)? | the user; until then, offline validation only |
 
 ## 6. Phases
 
@@ -187,6 +189,7 @@ Numbers marked * are the design's proposals; E's budget table may tighten them b
 | C0 calibration | phase 2 | the control path's driven lap (post-regime) predicted within 0.5 s; slow sections within 0.2 s per 250 m | G |
 | Rule 1 | phase 2 | predicted gain over the control at 0.85, same model, at least 1.0 s | G (from A, B, D, C's power table) |
 | Rule 2 | phase 2 | predicted full-scale lap under 1:52.0 | design step 3 |
+| Braking screen | phase 2, optional | `designed` with the braking law on its own line: 10 of 10 clean; achieved approach deceleration up in the main zones; mean of laps 2 to 6 not slower than the new base by over 0.25 s (one session resolves about 1 s: a smaller gain needs the sessions of plan C's power table before it is offered to `designed`) | G (I6) |
 | Proof | phase 3 | the session table of phase 3 | D |
 | Redirect | phase 3 exit | slow-corner gain at least 1.0 s in sum and the path held, else braking and `designed`'s width use first (A3) | G |
 | Tracker offline | phase 4 | at 0.95 with grip minus 5 percent and 50 ms more delay: lateral RMS at most 0.3 m*, maximum 0.8 m*; feedforward at least 70 percent*; deceleration at least 90 percent* of plan | design step 4 |
@@ -210,6 +213,7 @@ for a better number. Resuming after any interruption starts by reading this tabl
 | 1.2 Assists page | the state of both aids read | 1 | n/a | not started | |
 | 1.3 Confirm | slip signatures, phase 1 item 3 | 1 | first off-track | not started | |
 | 1.4 Bases | recorded | 3 + 3 | first off-track | not started | |
+| 2 braking screen | gate table | 1 (more only for a gain under 1 s) | first off-track | not started | |
 | 3.1 to 3.4 | phase 3 table | 4 to 8 | first off-track | not started | |
 | 4 shadow | gate table | 1 | first off-track, 3 laps | not started | |
 | 4 drives and ladder | gate table | 4 to 14 | first off-track | not started | |
@@ -237,7 +241,7 @@ Offline steps are tracked the same way in the hand-off (state, commit, result).
 | Phase | Offline | Game sessions | Review point |
 |---|---|---|---|
 | 1 | a day (audit, recording) | 7 to 8 | the regime and the new bases |
-| 2 | three to five weeks (threads in parallel) | 0 | C0, rules 1 and 2, the budget |
+| 2 | three to five weeks (threads in parallel) | 0 to 1 (the braking screen) | C0, rules 1 and 2, the budget |
 | 3 | days (exporter, `--line-corridor`) | 4 to 8 | the outcome and the build order |
 | 4 | one to three weeks | 5 to 15 | the first own-tracker laps |
 | 5 | open | 12 to 22 | before promotion |
@@ -280,4 +284,5 @@ bases change the picture), at rule 1 and at phase 3.
 | Traction control finding, the regime first, ledger and resume rules, parallel threads | F |
 | Input-realism audit before braking, the note on the design's section 3.2, the redirect rule (A1 to A3) | G, after the review |
 | The AI's edge is realised width inside the lines (realised-sweep metric); curvature-rate limit from the input rates; risk-priced margins; sensitivity from the QP multipliers; the AI-width diagnostic; braking first; cold fronts by driving (I1 to I7) | G, after the review |
+| Event-scoped runtime data against development calibration (G12); the braking screen's gate | G, final review |
 | Calibration gate C0, rules 1 and 2 reconciled, kerb cost, steering-lock check, fuel mass, worker priority, lap validity check, base sessions as model data, calibration ladder, S4 loop, S5 regression, one gate table | G (this plan) |
