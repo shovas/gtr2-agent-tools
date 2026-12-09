@@ -283,6 +283,7 @@ def main():
     ap.add_argument("--optimum-pedals-lam", action="store_true", help="--optimum-pedals: use the path file's v_lam plan (C0 grip per 250 m section) times --optimum-pedals as a speed factor (1 = as planned)")
     ap.add_argument("--optimum-learn", action="store_true", help="--optimum-pedals: learn a speed factor per 250 m section within this run (+2 %% per settled lap, -3 %% after a governor lift or 1.5 m off the path; 0.90 to 1.12); nothing is kept after the run")
     ap.add_argument("--optimum-learn-up", type=float, default=0.02, help="--optimum-learn: the step up after a settled lap (0 = learn downward only)")
+    ap.add_argument("--optimum-learn-laps", type=int, default=0, help="--optimum-learn: learn over this many flying laps, then hold the factors for the rest of the run (the trial); 0 = learn throughout")
     ap.add_argument("--optimum-steer", action="store_true", help="--optimum-path: the tracker steers the flying laps (the driver keeps the pedals, and takes the steering back past --horizon-off metres or --horizon-beta degrees of sideslip)")
     ap.add_argument("--plan-file-flying", action="store_true", help="--plan-file only on flying laps: the out lap (cold tyres and brakes) keeps the driver's own live target (plan G session 3.1: an out-lap off-track at full plan speed); off = the plan on every lap")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
@@ -2178,7 +2179,11 @@ def main():
                             opt_["bad"][sec_] = True
                         elif opt_.get("cap", 999.0) < speed:      # a governor lift holds the section
                             opt_["hold"][sec_] = True
-                        if opt_["lap"] is not None and tel["lap"] != opt_["lap"]:      # a lap ended: +2 % where settled, -3 % where not
+                        frozen_ = args.optimum_learn_laps > 0 and tel["lap"] - start_lap > args.optimum_learn_laps      # the trial: the learned factors are fixed
+                        if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and frozen_ and not opt_.get("froze"):
+                            opt_["froze"] = True
+                            live_event("OPTIMUM", now - t0, x, z, speed, "trial: factors fixed " + " ".join("%.2f" % f_ for f_ in opt_["f"]))
+                        if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not frozen_:      # a lap ended: +2 % where settled, -3 % where not
                             opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(opt_["hold"], opt_["f"], opt_["f"] * (1.0 + args.optimum_learn_up))), 0.9, 1.12)
                             opt_["bad"][:] = False
                             opt_["hold"][:] = False
