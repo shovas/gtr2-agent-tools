@@ -16,6 +16,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "gtr2_driving"))
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE / "gtr2_ui"))
 from gtr2_driving.optimum import corridor, qp, surface  # noqa: E402
 
 RESULTS = []
@@ -119,6 +120,19 @@ def t_corridor():
     check("corridor: limits are min(boundary + overhang, paved - half width) - margin", ok and np.all(lo < hi), "left %.2f right %.2f" % (c.left[0], c.right[0]))
 
 
+def t_carbook():
+    from gtr2_driving.optimum import carbook
+    try:
+        b = carbook.CarBook("gt/maserati_mc12")
+    except Exception as e:  # no game folder: say so
+        print("SKIP car book readers (needs the game folder): %s" % e)
+        return
+    lat = b.curves["Lateral"][1]
+    got = (b.tyre(0, "DryLatLong"), b.tyre(1, "DryLatLong"), b.hdc_value("Mass")[0], b.engine["limit"], max(lat), lat.index(max(lat)))
+    want = ([1.872, 1.909], [1.966, 2.020], 1250.0, 7400, 1.0, 11)
+    check("car book readers: DryLatLong, Mass, rev limit, lateral curve peak", got == want, str(got))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -136,6 +150,7 @@ def main():
     t_chicane()
     t_classify()
     t_corridor()
+    t_carbook()
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))
     sys.exit(1 if bad else 0)
