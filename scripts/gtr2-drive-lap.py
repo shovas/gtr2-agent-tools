@@ -284,6 +284,7 @@ def main():
     ap.add_argument("--optimum-learn", action="store_true", help="--optimum-pedals: learn a speed factor per 250 m section within this run (+2 %% per settled lap, -3 %% after a governor lift or 1.5 m off the path; 0.90 to 1.12); nothing is kept after the run")
     ap.add_argument("--optimum-learn-up", type=float, default=0.02, help="--optimum-learn: the step up after a settled lap (0 = learn downward only)")
     ap.add_argument("--optimum-learn-laps", type=int, default=0, help="--optimum-learn: learn over this many flying laps, then hold the factors for the rest of the run (the trial); 0 = learn throughout")
+    ap.add_argument("--optimum-wide", type=float, default=0.0, help="--optimum-pedals: lift while the car is more than this many metres outside the path on the outside of the turn and still drifting out (0 = off)")
     ap.add_argument("--optimum-steer", action="store_true", help="--optimum-path: the tracker steers the flying laps (the driver keeps the pedals, and takes the steering back past --horizon-off metres or --horizon-beta degrees of sideslip)")
     ap.add_argument("--plan-file-flying", action="store_true", help="--plan-file only on flying laps: the out lap (cold tyres and brakes) keeps the driver's own live target (plan G session 3.1: an out-lap off-track at full plan speed); off = the plan on every lap")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
@@ -2199,6 +2200,15 @@ def main():
                         opd_, _ = opt_["lon"].step(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]), max(-tel["vel"][2], 1.0))
                         if opt_.get("cap", 999.0) < speed and opd_ > 0.0:      # the slip governor still lifts
                             opd_ = 0.0
+                        wide_ = oi_["e"] * oi_["delta_ff"] < 0.0 and oi_["e"] - opt_.get("pe", oi_["e"]) > 0.0 if oi_["e"] > 0 else oi_["e"] * oi_["delta_ff"] < 0.0 and oi_["e"] - opt_.get("pe", oi_["e"]) < 0.0
+                        if args.optimum_wide > 0.0 and abs(oi_["e"]) > args.optimum_wide and wide_ and opd_ > 0.0:      # --optimum-wide: running wide on the outside of the turn and still drifting out: lift (paired run 5: 0 to 2.9 m wide at 44 m/s, steering 10x the feedforward, grip read fine)
+                            opd_ = 0.0
+                            if not opt_.get("widen"):
+                                live_event("OPTIMUM", now - t0, x, z, speed, "wide lift (%.1f m)" % oi_["e"])
+                            opt_["widen"] = True
+                        else:
+                            opt_["widen"] = False
+                        opt_["pe"] = oi_["e"]
                         shared["duty"], shared["brake"] = max(0.0, opd_), max(0.0, -opd_)
                     opt_["n"] += 1
                 else:

@@ -1594,6 +1594,11 @@
       "extends": "optimum-g",
       "options": "--optimum-pedals 1.0",
       "note": "optimum-g starting its downward learning at 1.0 x v_lam instead of 1.025 (paired run 3, 2026-12-09: both optimum-g sessions left the track at x -897 z 155 on laps 1 and 3, before the learning had lowered that corner)."
+    },
+    "optimum-g100w": {
+      "extends": "optimum-g100",
+      "options": "--optimum-wide 1.0",
+      "note": "optimum-g100 with the wide lift (--optimum-wide 1.0): it lifts while the car is over 1 m outside the path on the outside of the turn and still drifting out. Paired run 5 (2026-12-09): optimum-g100 left at x -897 z 154 on lap 2 after drifting 0 to 2.9 m wide at 44 m/s with grip reading fine; replayed, the lift fires there 1.3 s before the off-track and on clean runs only at that corner, about 20 to 100 loops a lap."
     }
   }
 }
