@@ -39,11 +39,12 @@ new loop; whether CasADi has a wheel for this Python.
    steering and the **target speed** only; `designed`'s pedal logic (gears, clutch, rack models, braking learning) executes it, as the `horizon`
    regime already does. Step 6b replaces the pedal law (feedforward braking and throttle). One variable changes per session, and a failure
    points at the path or at the pedals, not at both.
-3. **The corridor depends on heading.** "All four tyres wholly beyond the same line" is judged tyre by tyre. With the car at an angle to the
-   line the far-side front and rear tyres sit at different offsets (about 0.27 m apart at 6 degrees of yaw), so the legal overhang of the
-   centre is smaller than the straight-ahead 1 m and differs by the planned heading. The corridor is built with the straight-ahead value
-   and **every candidate path is checked with the exact judge** (`car_wheels` plus `Boundaries.side`) at its planned heading; the margin that
-   fails the check is added back.
+3. **The corridor depends on heading.** "All four tyres wholly beyond the same line" is judged tyre by tyre, so the lap stays legal while
+   any tyre still touches the line. Parallel to the line the centre may be up to 1.015 m beyond it (the rear track-side tyre leaves last;
+   wheel meshes, plan B section 1). With the car at an angle the front and rear tyres sit about 0.29 m apart sideways at 6 degrees, which
+   moves one of them back towards the track: the parallel value is the smallest limit and is safe. (Corrected 2026-12-08: the first
+   version said an angle makes the limit smaller.) The corridor uses the parallel value and **every candidate path is still checked with
+   the exact judge** (`car_wheels` plus `Boundaries.side`) at its planned heading.
 4. **Own convex solver, no new dependency for stage A.** The minimum-curvature update is a quadratic programme with a banded Hessian and
    box limits. A projected or ADMM solver in numpy and numba (about 150 lines, checked against a dense active-set solve on small cases) avoids
    a dependency on a Python that may not have wheels. CasADi stays optional for stage B.
