@@ -1,0 +1,94 @@
+r"""Path tracker of the `optimum` model (plan G card 2j; plan C section 4.5; Kapania and Gerdes, design source 1).
+
+Conventions (horizon's plant): X += u sin(psi) + w cos(psi), Y += u cos(psi) - w sin(psi); psi and yaw rate r positive turning right; the path's
+kappa = dpsi/ds (positive for right bends); the lateral error e positive when the car is RIGHT of the path; steering command positive right,
+road-wheel angle = command x gain(u) (horizon's fitted table).
+
+    path = Path(X, Y)                                  # points of a closed path; psi and kappa computed
+    trk = Tracker(path, gain_v, gain)                  # gains: TAU, X_LA, WN, K_R below
+    cmd, info = trk.step(X, Y, psi, u, r)              # once per 0.01 s loop; info: e, dpsi, delta_ff, delta_fb, ff_share
+Per loop: the nearest path point (windowed search forward from the last), the feedforward wheel angle L kappa at the preview point s + u TAU, the
+lookahead feedback -k_p (e + x_la dpsi) with k_p = WN^2 L / u^2 (closed-loop lateral bandwidth WN) and x_la = X_LA0 + X_LA1 u,
+yaw damping -K_R (r - u kappa). The core is one plain function (`_core`), compiled with numba when present; both agree (test_optimum).
+"""
+import math
+
+import numpy as np
+
+from . import _HERE  # noqa: F401
+
+try:
+    import numba_import
+    numba = numba_import.import_numba()
+    NUMBA = True
+except Exception:
+    numba = None
+    NUMBA = False
+
+TAU = 0.30          # preview time for the feedforward, s (plan C start value; re-fitted in the shadow session)
+# Gains tuned 2026-12-09 on horizon's plant (card 2j): plan C's start values (x_la = 10 + 0.3 u, bandwidth 1.2 rad/s, yaw damping 0.02) left
+# the 1 m step 0.35 m off after 3 s at 20 m/s and 3.8 m at 60 m/s (damping falls with speed as 0.6 x_la / u). Scanned: bandwidth 1.0 to 2.5,
+# x_la = (2 or 5) + (0.8 to 1.8) u, yaw damping 0 to 0.05. Chosen: 2.5 rad/s, 2 + 0.9 u, 0.05: after 3 s 0.03, 0.04, 0.08 m at 15, 30,
+# 45 m/s, no overshoot over 0.22 m. At 60 m/s a limit cycle of the human-like steering rack (stiction, friction, delays; the user keeps the
+# input model unchanged) leaves 0.16 to 0.21 m, which no gain in the scan removed.
+X_LA0, X_LA1 = 2.0, 0.9
+WN = 2.5            # target closed-loop lateral bandwidth, rad/s
+K_R = 0.05          # yaw damping, command per rad/s
+WHEELBASE = 2.70
+
+
+def _core_py(X, Y, psi, u, r, i_last, PX, PY, PPSI, PK, ds, gain_v, gain, tau, xla0, xla1, wn, kr, L):
+    n = PX.shape[0]
+    best, bi = 1e18, i_last
+    for k in range(-5, 40):
+        j = (i_last + k) % n
+        d = (PX[j] - X) ** 2 + (PY[j] - Y) ** 2
+        if d < best:
+            best, bi = d, j
+    cp, sp = math.cos(PPSI[bi]), math.sin(PPSI[bi])
+    e = (X - PX[bi]) * cp - (Y - PY[bi]) * sp
+    dpsi = psi - PPSI[bi]
+    while dpsi > math.pi:
+        dpsi -= 2 * math.pi
+    while dpsi < -math.pi:
+        dpsi += 2 * math.pi
+    uu = max(u, 5.0)
+    jp = (bi + int(round(uu * tau / ds))) % n
+    delta_ff = L * PK[jp]
+    kp = wn * wn * L / (uu * uu)
+    xla = xla0 + xla1 * uu
+    delta_fb = -kp * (e + xla * dpsi)
+    g = np.interp(uu, gain_v, gain)
+    cmd = (delta_ff + delta_fb) / g - kr * (r - uu * PK[bi])
+    cmd = min(max(cmd, -1.0), 1.0)
+    return cmd, bi, e, dpsi, delta_ff, delta_fb
+
+
+_core = numba.njit(cache=True)(_core_py) if NUMBA else _core_py
+
+
+class Path:
+    def __init__(self, X, Y):
+        self.X, self.Y = np.asarray(X, float), np.asarray(Y, float)
+        dX, dY = np.roll(self.X, -1) - self.X, np.roll(self.Y, -1) - self.Y
+        self.ds = float(np.hypot(dX, dY).mean())
+        self.psi = np.arctan2(dX, dY)
+        dpsi = np.angle(np.exp(1j * (np.roll(self.psi, -1) - self.psi)))
+        self.kappa = 0.5 * (dpsi + np.roll(dpsi, 1)) / self.ds
+
+
+class Tracker:
+    def __init__(self, path, gain_v, gain, tau=TAU, wn=WN, kr=K_R, use_numba=True, xla=None):
+        self.p = path
+        self.gv, self.g = np.asarray(gain_v, float), np.asarray(gain, float)
+        self.tau, self.wn, self.kr = tau, wn, kr
+        self.core = _core if (use_numba and NUMBA) else _core_py
+        self.i = 0
+        self.xla = xla or (X_LA0, X_LA1)
+
+    def step(self, X, Y, psi, u, r):
+        p = self.p
+        cmd, self.i, e, dpsi, dff, dfb = self.core(X, Y, psi, u, r, self.i, p.X, p.Y, p.psi, p.kappa, p.ds, self.gv, self.g,
+                                                   self.tau, self.xla[0], self.xla[1], self.wn, self.kr, WHEELBASE)
+        share = abs(dff) / max(abs(dff) + abs(dfb), 1e-9)
+        return cmd, {"e": e, "dpsi": dpsi, "delta_ff": dff, "delta_fb": dfb, "ff_share": share, "i": self.i}

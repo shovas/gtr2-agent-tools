@@ -151,6 +151,39 @@ def t_carbook():
     check("car book aero at 0.06 m rear ride height within 3 % of the logged 2.632 N/(m/s)^2", abs(down / 2.632 - 1) < 0.03, "down %.3f drag %.3f" % (down, drag))
 
 
+def t_tracker(speeds):
+    import json
+    from gtr2_driving import cargears
+    from gtr2_driving.horizon import plant, model as hm
+    from gtr2_driving.optimum import tracker as TK
+    f = HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_model_sss0.json"
+    try:
+        P = json.loads(f.read_text())
+        car_ = cargears.load("gt/maserati_mc12")
+    except Exception as e:
+        print("SKIP tracker oracle (needs the game folder and the fitted horizon model): %s" % e)
+        return
+    P = P.get("params", P)
+    Y = np.arange(0, 2500, 1.0)
+    path = TK.Path(np.zeros_like(Y), Y)
+    for u0 in speeds:
+        car = plant.Plant(P, car_, 1.0, 0.0, 0.0, u0)
+        trk = TK.Tracker(path, hm.GAIN_V, P["gain"])
+        es = []
+        for _ in range(500):
+            cmd, info = trk.step(car.X, car.Y, car.psi, car.u, car.r)
+            car.advance(cmd, 0.5 * (u0 - car.u), 0.01)
+            es.append(info["e"])
+        es = np.array(es)
+        check("tracker on the plant at %.0f m/s: a 1 m error under 0.1 m after 3 s, overshoot at most 0.3 m" % u0,
+              np.abs(es[300:]).max() < 0.1 and -es.min() <= 0.3, "%.3f m, overshoot %.3f m" % (np.abs(es[300:]).max(), -es.min()))
+    if TK.NUMBA:
+        args = (0.3, 100.2, 0.01, 30.0, 0.05, 90, path.X, path.Y, path.psi, path.kappa, path.ds, np.asarray(hm.GAIN_V, float),
+                np.asarray(P["gain"], float), TK.TAU, TK.X_LA0, TK.X_LA1, TK.WN, TK.K_R, TK.WHEELBASE)
+        a, b = TK._core(*args), TK._core_py(*args)
+        check("tracker: numba and plain agree", all(abs(x - y) < 1e-9 for x, y in zip(a, b)), str(a[0]))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -170,6 +203,7 @@ def main():
     t_classify()
     t_corridor()
     t_carbook()
+    t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))
     sys.exit(1 if bad else 0)
