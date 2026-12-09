@@ -32,6 +32,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 - optimum-g100 paired run 4 (2026-12-09): optimum-g100 2/2 clean, designed 0/2; best laps (drive-log clock) 1:57.4 / 1:56.9 against 2:01.3 / 2:01.3: promotion passes against designed; next: M1 pace (1:55.0), horizon pairing.
 - paired run 5 against horizon (2026-12-09): horizon 2/2 clean, optimum-g100 1/2 (off at x -897 z 154 on lap 2); optimum about 4 s faster per best lap; promotion against horizon fails on reliability; next: early-lap safety at that corner from live readings.
 - paired run 6 (2026-12-09): --optimum-wide 1.0 (model optimum-g100w) 2/2 clean against horizon 1/2, about 4.2 s a lap faster; promotion passes; next: M1 pace (laps fade 1 s over a session).
+- 5.5 to 5.9 (2026-12-09): 1.05 too fast at x -537 (lap 1); ff 1.45 mean 1:55.5; ff 1.6 without learning (5.9) 10/10 clean, mean 1:54.7: M1 lap time reached (RMS 0.49 m against 0.4 m*); next: confirm, M2 ladder.
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
