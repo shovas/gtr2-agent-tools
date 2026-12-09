@@ -10,6 +10,10 @@ What it does (only reads; writes nothing unless --out is given):
   2. The stage A path on the corridor (surface map from the track meshes, margin --margin), the I2 curvature-rate limit from the steering rate.
   3. Rule 1: predicted gain of the new path over the control, same model (lambda(s)), and at a uniform 0.85; at least 1.0 s.
      Rule 2: full-grip (lambda 1) prediction of the new path under 1:52.0.
+  4. With --export DIR (default off; phase 3 uses gtr2_ui/runs/optimum, git-ignored, rebuilt per event): optimum_line.json (offsets per
+     waypoint, for gtr2-drive-lap.py --line-corridor), optimum_path.npz (horizon's path format with room_l and room_r: the room to the
+     corridor's raw edge, boundary plus overhang or paved edge minus half width, margin 0), and speed plans for --plan-file at 0.85 and 0.90:
+     optimum_plan_085.json on the new path, control_plan_085.json on the control's own driven line (session 3.1).
 Modes: quick uses 6 logs and 4 stage A iterations; normal 12 logs, 8 iterations; full 20 logs, 8 iterations. Prints its mode and time.
 Needs numpy and numba (pinned); the game folder for the track and car files.
 """
@@ -112,12 +116,51 @@ def c0(book, files, log):
     return ok, lam, test, driven + el.mean()
 
 
+def export(folder, book, ch, cor, c0p, r0, el, dist, offsets, control_laps, tr):
+    from horizon.lappath import curvature, resample
+    folder.mkdir(parents=True, exist_ok=True)
+    o = np.asarray(offsets, float)
+    (folder / "optimum_line.json").write_text(json.dumps({"offsets": [round(float(x), 3) for x in o]}))
+    pts = c0p + o[:, None] * r0
+    for scale in (0.85, 0.90):
+        tp, v, ds = T.BookPhysics(book, scale, elevation=el).lap_time(pts, with_profile=True)
+        tag = "%03d" % round(scale * 100)
+        (folder / ("optimum_plan_%s.json" % tag)).write_text(json.dumps({"dist": [round(float(d), 2) for d in dist], "v": [round(float(x), 2) for x in v]}))
+        if scale == 0.85:
+            s_, x_, z_ = resample(np.append(pts[:, 0], pts[0, 0]), np.append(pts[:, 1], pts[0, 1]))
+            cum = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(np.vstack([pts, pts[:1]]), axis=0).T))])
+            v_ = np.interp(s_, cum, np.append(v, v[0]))
+            o_ = np.interp(s_, cum, np.append(o, o[0]))
+            raw_l = np.interp(s_, cum, np.append(cor.raw_left, cor.raw_left[0])) - o_      # room to the corridor's raw left edge (margin 0)
+            raw_r = np.interp(s_, cum, np.append(cor.raw_right, cor.raw_right[0])) + o_
+            np.savez(folder / "optimum_path.npz", s=s_, x=x_, z=z_, kappa=curvature(s_, x_, z_), v=v_, room_l=raw_l, room_r=raw_r)
+            path_time = tp
+    # the control's own line: the book's speed at 0.85 on each held-out driven lap, by the AIW lap distance, median per waypoint
+    wx, wz = np.array([w.x for w in ch]), np.array([w.z for w in ch])
+    for scale in (0.85, 0.90):
+        acc = [[] for _ in ch]
+        for L in control_laps:
+            tp, v, ds = T.BookPhysics(book, scale, elevation=L["el"]).lap_time(L["pts"], with_profile=True)
+            k = 0
+            for (x, z), vv in zip(L["pts"], v):
+                k = tr.nearest(ch, x, z, k)
+                acc[k].append(vv)
+        vk = np.array([np.median(a) if a else np.nan for a in acc])
+        good = ~np.isnan(vk)
+        vk = np.interp(np.arange(len(ch)), np.flatnonzero(good), vk[good])
+        tag = "%03d" % round(scale * 100)
+        (folder / ("control_plan_%s.json" % tag)).write_text(json.dumps({"dist": [round(float(d), 2) for d in dist], "v": [round(float(x), 2) for x in vk]}))
+    print("exported to %s: optimum_line.json, optimum_path.npz (%.0f m, predicted %s at 0.85), optimum_plan_085/090.json, control_plan_085/090.json" % (
+        folder, float(s_[-1]), FMT(path_time)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
     ap.add_argument("--logs", type=int, default=None, help="number of recent control full logs (default by mode: 6, 12, 20)")
     ap.add_argument("--margin", type=float, default=corridor.MARGIN0, help="corridor margin, m (default 1.0: G12's start value)")
     ap.add_argument("--out", default=None, help="write the result as JSON here")
+    ap.add_argument("--export", default=None, help="write the phase 3 files into this folder (e.g. scripts/gtr2_ui/runs/optimum)")
     a = ap.parse_args()
     t0 = time.time()
     nlogs = a.logs or {"quick": 6, "normal": 12, "full": 20}[a.mode]
@@ -161,6 +204,8 @@ def main():
     print("control predicted: lambda(s) %s, uniform 0.85 %s, full grip %s" % (FMT(control_pred), FMT(ctl["0.85"]), FMT(ctl["1.0"])))
     print("rule 1: predicted gain %.2f s with lambda(s), %.2f s at uniform 0.85 (need 1.0) -> %s" % (gain_lam, gain_85, "PASS" if min(gain_lam, gain_85) >= 1.0 else "FAIL"))
     print("rule 2: full-grip prediction of the new path %s (need under 1:52.0) -> %s" % (FMT(out["path_1.0"]), "PASS" if out["path_1.0"] < 112.0 else "FAIL"))
+    if a.export:
+        export(Path(a.export), book, ch, cor, c0p, r0, el, dist, out["offsets"], test, tr)
     if a.out:
         out["offsets"] = [round(float(x), 3) for x in out["offsets"]]
         Path(a.out).write_text(json.dumps(out, indent=1))

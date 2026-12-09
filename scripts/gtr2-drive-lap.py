@@ -217,6 +217,7 @@ def main():
     ap.add_argument("--line-opt-zones", type=float, nargs="+", default=[], help="--line-opt only inside these lap-distance ranges: FROM TO [FROM TO ...] in metres (the file line elsewhere, fading over --line-opt-fade)")
     ap.add_argument("--line-opt-fade", type=float, default=100.0)
     ap.add_argument("--line-opt-margin", type=float, default=1.2, help="--line-opt: metres the car's side stays inside each white line")
+    ap.add_argument("--line-corridor", default="", help="a line from the optimum model's corridor (JSON {\"offsets\": [...]}, one sideways offset per main-chain waypoint, metres towards the side trackmap.lateral counts positive, as written by gtr2-optimum-plan.py --export): applied like --line-opt's line, as designed's hand-back line on the same path (plan G S3); empty = off")
     ap.add_argument("--follower", choices=("pursuit", "stanley", "designed", "yawrate", "horizon"), default="pursuit", help="how the steering follows the line: horizon (the third model, docs/third-model-plan.md; so far it drives exactly as designed and writes the full-rate log), pursuit (aim at a point look-ahead metres ahead, the proven default) or stanley (cross-track and heading error at the car plus curvature feed-forward, with a steering gain learned from the car's own yaw response)")
     ap.add_argument("--steer-id", action="store_true", help="identify the steering while driving (yaw rate per steering command per m/s, per 10 m/s speed bin, steady stretches only) and record it in the result; does not change the steering yet. On in live mode")
     ap.add_argument("--brake-ff", type=float, default=0.0, help="brake feedforward share (0 = off): the brake follows the deceleration the planned speed curve asks for (as a share of the planned deceleration) plus the speed-error term")
@@ -594,6 +595,14 @@ def main():
             offs = np_z.array([o_ * wt_(w_.dist) for o_, w_ in zip(offs, track.main)])
         racingline.apply(track, offs)
         print("racing line applied: offsets %.1f to %.1f m (mean %.1f)" % (offs.min(), offs.max(), abs(offs).mean()), flush=True)
+    if args.line_corridor:      # --line-corridor: the optimum model's path as the line (offsets per main-chain waypoint)
+        import json as json_c
+        import numpy as np_c
+        offs_c = np_c.array(json_c.loads(Path(args.line_corridor).read_text(encoding="utf-8"))["offsets"], dtype=float)
+        if len(offs_c) != len(track.main):
+            raise SystemExit("--line-corridor %s has %d offsets for %d waypoints" % (args.line_corridor, len(offs_c), len(track.main)))
+        racingline.apply(track, offs_c)
+        print("corridor line applied: offsets %.1f to %.1f m (mean abs %.1f)" % (offs_c.min(), offs_c.max(), abs(offs_c).mean()), flush=True)
     if args.dry_line:
         import numpy as np_
         c0_, r0_, left_, right_ = racingline.geometry(track)
