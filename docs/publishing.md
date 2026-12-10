@@ -68,7 +68,9 @@ licence exposure of this repository, so:
 3. Check that `CHANGES.md` is current: it is regenerated with each commit that records important progress (`scripts\changelog.py --write`, committed with that commit or as `changelog:` right after it). If it is stale, regenerate it and commit it as `changelog:` before the push.
 4. Report to the user: **how many commits were pushed** (count them before the push with `git rev-list --count origin/main..HEAD`, and say it in the reply, e.g. "pushed 10 commits, 976be1c..b767a81"), the commits (`git log origin/main..HEAD --oneline`), the scanner's output, the remote URL and
    branch, and whether the repository is public or private. No confirmation question: the user's request is the go-ahead.
-5. `git push` (plain, to the branch named). Report the result. Do not tag, release or open pull requests
+5. `git push` (plain, to the branch named). Report the result, and **always state the number of commits that went up** with the range
+   git printed (`git rev-list --count <old>..<new>`, e.g. "85 commits, aa510e4..c588e07"): every push report carries the count,
+   with no exception (user rule, 2026-12-10). Do not tag, release or open pull requests
    unless asked.
 
 ## Enforced by a git hook (not by memory)
