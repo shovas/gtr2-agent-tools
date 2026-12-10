@@ -287,6 +287,7 @@ def main():
     ap.add_argument("--optimum-wide", type=float, default=0.0, help="--optimum-pedals: lift while the car is more than this many metres outside the path on the outside of the turn and still drifting out (0 = off)")
     ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
     ap.add_argument("--optimum-learn-part", type=float, default=0.0, help="--optimum-learn: raise a section only where the throttle was partial for more than this share of its loops in the lap, with no slide or wide lift (0 = every settled section)")
+    ap.add_argument("--optimum-wn", type=float, default=2.5, help="the tracker's target closed-loop lateral bandwidth, rad/s (tracker.WN 2.5)")
     ap.add_argument("--optimum-steer", action="store_true", help="--optimum-path: the tracker steers the flying laps (the driver keeps the pedals, and takes the steering back past --horizon-off metres or --horizon-beta degrees of sideslip)")
     ap.add_argument("--plan-file-flying", action="store_true", help="--plan-file only on flying laps: the out lap (cold tyres and brakes) keeps the driver's own live target (plan G session 3.1: an out-lap off-track at full plan speed); off = the plan on every lap")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
@@ -1048,7 +1049,7 @@ def main():
             d_ = np_.load(args.optimum_path)
             P_ = json.loads(Path(args.shadow_model).read_text())
             P_ = P_.get("params", P_)
-            opt_ = {"trk": otk_.Tracker(otk_.Path(-d_["x"], -d_["z"]), ohm_.GAIN_V, P_["gain"]), "on": False, "n": 0, "back": 0,
+            opt_ = {"trk": otk_.Tracker(otk_.Path(-d_["x"], -d_["z"]), ohm_.GAIN_V, P_["gain"], wn=args.optimum_wn), "on": False, "n": 0, "back": 0,
                     "gv": np_.asarray(ohm_.GAIN_V, float), "g": np_.asarray(P_["gain"], float), "log": open(runs_ / ("optimum_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "w", encoding="utf-8", newline="")}
             if args.optimum_pedals > 0.0:
                 from gtr2_driving.optimum import carbook as ocb_, longitudinal as olo_
