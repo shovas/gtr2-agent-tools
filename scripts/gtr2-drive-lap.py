@@ -134,6 +134,8 @@ def main():
     ap.add_argument("--optimum-pedal-dt", type=float, default=0.0, help="plan H F1/F4: 0 = the pedal law's integral advances 10 ms per loop (the base); RATE > 0 = it advances the measured step times RATE (0.455 keeps the base's per-second behaviour of its 22 ms loop at any loop rate, for EF1; 1.0 is the design rate, EF4)")
     ap.add_argument("--optimum-track-interp", action="store_true", help="plan H F2: the tracker projects the car onto the path segment and interpolates heading, curvature and the preview point by arc length (without it the heading error steps 0.09 rad per 5 m path point in slow corners)")
     ap.add_argument("--optimum-gear-ahead", action="store_true", help="plan H C2a: from the braking zone of each corner, change down one gear at a time towards the gear for the plan's next speed minimum (the most thrust 3 m/s above it, the engine under 0.97 x limit 6 m/s above it), not the gear for the speed now; after the minimum the usual chooser. Reads optimum's own published pedals (F3a). Use with --optimum-blip")
+    ap.add_argument("--optimum-gear-rpm", type=float, default=0.85, help="plan H C2a: a corner-ahead downshift only when the lower gear's rpm is at most this share of the limit (H.8: 0.92 spun the car entering x -1004 in 2nd)")
+    ap.add_argument("--optimum-gear-lat", type=float, default=8.0, help="plan H C2a: no corner-ahead downshift while the lateral acceleration is at least this, m/s^2 (engine braking while turning unsettles the rear)")
     ap.add_argument("--optimum-gear-min", type=int, default=2, help="plan H C2a: lowest gear the corner-ahead choice may pick (1st needs the traction work first)")
     ap.add_argument("--optimum-blip", type=float, default=0.0, help="plan H C1: heel-and-toe (allowed by the user, 2026-12-09): seconds of throttle held at --optimum-blip-level with the brake at each C2a downshift while braking; 0 = none")
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
@@ -2073,7 +2075,7 @@ def main():
                 last_shift = now; shift(True)
             elif gat_ is not None:      # plan H C2a: towards the corner's gear, one at a time; no other shift in the zone (the limiter rule above still acts)
                 g_ = gearcar["gears"]
-                if tel["gear"] > gat_ and now - last_shift > 0.35 and tel["rpm"] * g_[tel["gear"] - 2] / g_[tel["gear"] - 1] <= 0.92 * gearcar["limit"]:
+                if tel["gear"] > gat_ and now - last_shift > 0.35 and tel["rpm"] * g_[tel["gear"] - 2] / g_[tel["gear"] - 1] <= args.optimum_gear_rpm * gearcar["limit"] and abs(tel["accel"][0]) < args.optimum_gear_lat:
                     last_shift = now; shift(False)
                     opt_["ga_n"][0] += 1
                     pub_ = shared.get("out")      # F3a: optimum's own last published pedals, not designed's
