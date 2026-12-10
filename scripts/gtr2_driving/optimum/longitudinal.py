@@ -143,7 +143,13 @@ def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0):
                     brake_ = v[m]
                     for q in range(m, k, -1):      # backwards from the minimum with the ellipse's deceleration at each step
                         brake_ = np.sqrt(brake_ ** 2 + 2.0 * float(ellipse(decel, brake_, kappa[q], lat_max)) * (s[q] - s[q - 1]))
-                out[k] = max(v[k], min(brake_, rise_))
+                cap_ = np.inf
+                if kappa is not None and lat_max > 0.0:
+                    # plan H (H.27): never faster than the old plan's own lateral level allows at this point's curvature; the zone's braking
+                    # curve had raised a long curved entry (x -1182) whose old speeds were set by cornering grip, not by braking
+                    lat_cap_ = float(np.max(v[p:m + 1] ** 2 * np.abs(kappa[p:m + 1])))
+                    cap_ = np.sqrt(lat_cap_ / max(abs(float(kappa[k])), 1e-6))
+                out[k] = max(v[k], min(brake_, rise_, cap_))
             i = m + 1
         else:
             i += 1
