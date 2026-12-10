@@ -191,6 +191,27 @@ New checks of 5.19's full log and of the driver's threads (P0u, P0v).
   covers every model.
 - A faster pedal: the input model stays human-like (user rule).
 
+### 1.7 Revision 5: third outside review, after H.40 (2026-12-10)
+
+An outside review of the record up to H.40 (it saw H.41 starting, not H.42's pass). Its code claims were checked against the source; its advice is weighed, not followed as orders.
+
+| Review point | Checked | Change to the plan |
+|---|---|---|
+| R5.1 the `--optimum-gear-brake-only` condition accepts `shared["brake"]`, which can still be `designed`'s brake, while the blip needs optimum's published brake | **true** (`gtr2-drive-lap.py`, the C2a shift branch) | **F8**: the guard reads optimum's own published brake only; offline check, then an A/B screen |
+| R5.2 the pedal law, gear planner and sector logic take the position from the tracker's integer waypoint index; the tracker uses the mean spacing | **true** (`opt_["s"][oi_["i"]]`; `tracker.py` `self.ds` mean) | **F9**: a continuous arc length from the tracker (fraction along the segment, per-segment length) used by speed, braking preview, gear planning and the governors |
+| R5.3 the pedal law's integral winds up while governors cut its output; no reset when the A/B switch changes the plan | plausible (integral updated from the law's own unsaturated output) | **F4** gains the A/B reset; log the integral term against the applied pedal before deciding more |
+| R5.4 the brake map acts everywhere whenever on, so H.36's "chicane only" also changed the pedal elsewhere | **true** | E2 is re-screened only as the 2 x 2 (map on/off x zones on/off), by within-session A/B |
+| R5.5 `optimum` still depends on the F7 leak (`designed`'s brake reaching the game); timing changes move the leak | accepted (P0u, H.2 to H.5) | **B_clean** track: B_ff18 + `--publish-once` with a conservative plan, accepted slower, as the base for 100 Hz, F9 and later work; B_ff18 kept as the comparison |
+| R5.6 the blip is a timed pulse, not rev matching | true | C1b (later): measure rpm mismatch and rear-wheel deceleration per shift first (D2 extension) |
+| R5.7 alternating single laps carry over temperatures, integral state and slides | accepted | A/B screens use ABBA blocks of laps where the session allows; every lap's start conditions logged; no lap excluded without an independent cause (H.38's 1:54.7 stays in) |
+| R5.8 the chicane minimum is 26 % under the AI's (74.9 against 94.3 km/h, 2nd against 1st) | from D1 | D6 is done first on the chicane: driven radius against the plan, track-width use, steering saturation, entry yaw, brake release |
+| R5.9 the diagnostics and models (D4, D6, D7 full, D10, D14, M2 to M6, P, X) are being skipped for in-game tuning | accepted | **at most three failed game sessions per hypothesis**, then offline work (D, M or a replay) before the next session on it |
+| R5.10 a hybrid with `horizon`'s predictive plant | noted | not now; M0 inventories `horizon`'s plant (already planned) |
+
+Not taken: stopping the lap-time work altogether. H.41 and H.42 (after the review's cut-off) found a passing change by within-session A/B (steering feedforward 1.8, 1:52.08), so cheap A/B screens continue alongside the fixes, under the three-failure rule.
+
+Order from here: F8 (low), F9 (medium), B_clean (one session), the E2 2 x 2 re-screen, D6 on the chicane, D14, then M and P as planned.
+
 ## 2. Hypotheses and verified defects
 
 **Verified defects** (correctness; each fixed as its own card, screened where it changes behaviour; lap-time effect unknown until screened):
