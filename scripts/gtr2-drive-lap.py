@@ -18,6 +18,7 @@ Stops when the lap counter has advanced --laps-crossed times (default 2: start t
 for 8 s, or after --total seconds.
 """
 import argparse
+import collections
 import ctypes
 import json
 import math
@@ -136,6 +137,8 @@ def main():
     ap.add_argument("--optimum-gear-ahead", action="store_true", help="plan H C2a: from the braking zone of each corner, change down one gear at a time towards the gear for the plan's next speed minimum (the most thrust 3 m/s above it, the engine under 0.97 x limit 6 m/s above it), not the gear for the speed now; after the minimum the usual chooser. Reads optimum's own published pedals (F3a). Use with --optimum-blip")
     ap.add_argument("--optimum-gear-rpm", type=float, default=0.85, help="plan H C2a: a corner-ahead downshift only when the lower gear's rpm is at most this share of the limit (H.8: 0.92 spun the car entering x -1004 in 2nd)")
     ap.add_argument("--optimum-gear-lat", type=float, default=8.0, help="plan H C2a: no corner-ahead downshift while the lateral acceleration is at least this, m/s^2 (engine braking while turning unsettles the rear)")
+    ap.add_argument("--optimum-gear-lat-win", type=float, default=0.0, help="plan H C2a: the lateral guard uses the peak |lateral| over this many seconds (0 = the current sample, as H.11)")
+    ap.add_argument("--optimum-gear-brake-only", action="store_true", help="plan H C2a: corner-ahead downshifts only while braking (heel-and-toe), never on a lift (H.12, H.13: a lift-only 3>2 at x -545 went off)")
     ap.add_argument("--optimum-gear-min", type=int, default=2, help="plan H C2a: lowest gear the corner-ahead choice may pick (1st needs the traction work first)")
     ap.add_argument("--optimum-blip", type=float, default=0.0, help="plan H C1: heel-and-toe (allowed by the user, 2026-12-09): seconds of throttle held at --optimum-blip-level with the brake at each C2a downshift while braking; 0 = none")
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
@@ -2042,6 +2045,12 @@ def main():
                 wl = tel["wheels"]
                 print("W %5.2f rpm=%5.0f rot=%s grip=%s load=%s lat=%s defl=%s" % (now - t0, tel["rpm"], ",".join("%.1f" % w["rot"] for w in wl), ",".join("%.2f" % w["grip"] for w in wl), ",".join("%.0f" % w["load"] for w in wl), ",".join("%.0f" % w["lat"] for w in wl), ",".join("%.3f" % w["defl"] for w in wl)), flush=True)
             gat_ = None      # plan H C2a: the gear for the corner ahead while braking towards the plan's next minimum
+            if opt_ is not None:      # plan H C2a: the peak |lateral| over the last --optimum-gear-lat-win s (H.12, H.13: a momentary dip between two corners let a 3>2 through at x -545)
+                lq_ = opt_.setdefault("latq", collections.deque())
+                lq_.append((now, abs(tel["accel"][0])))
+                while lq_ and now - lq_[0][0] > args.optimum_gear_lat_win:
+                    lq_.popleft()
+                opt_["latpk"] = max(a_ for _, a_ in lq_)
             if args.optimum_gear_ahead and opt_ is not None and gearcar is not None and opt_.get("lon") is not None and opt_.get("s_now") is not None and chain is track.main and not in_lane and rec["phase"] is None and tel["lap"] - start_lap >= 1 and tel["gear"] >= 1 and tel["rpm"] > 500 and speed > 5.0:
                 lo_ = opt_["lon"]
                 if opt_.get("mins") is None:      # the plan's speed minima (lowest within 60 m either side)
@@ -2075,7 +2084,7 @@ def main():
                 last_shift = now; shift(True)
             elif gat_ is not None:      # plan H C2a: towards the corner's gear, one at a time; no other shift in the zone (the limiter rule above still acts)
                 g_ = gearcar["gears"]
-                if tel["gear"] > gat_ and now - last_shift > 0.35 and tel["rpm"] * g_[tel["gear"] - 2] / g_[tel["gear"] - 1] <= args.optimum_gear_rpm * gearcar["limit"] and abs(tel["accel"][0]) < args.optimum_gear_lat:
+                if tel["gear"] > gat_ and now - last_shift > 0.35 and tel["rpm"] * g_[tel["gear"] - 2] / g_[tel["gear"] - 1] <= args.optimum_gear_rpm * gearcar["limit"] and opt_.get("latpk", abs(tel["accel"][0])) < args.optimum_gear_lat and (not args.optimum_gear_brake_only or (shared.get("out") is not None and shared["out"][2] > 0.05) or shared["brake"] > 0.05):
                     last_shift = now; shift(False)
                     opt_["ga_n"][0] += 1
                     pub_ = shared.get("out")      # F3a: optimum's own last published pedals, not designed's
