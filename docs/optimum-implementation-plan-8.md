@@ -19,7 +19,7 @@ receive the commands the driver computed (section 1.6).**
 | Best model (B_ref) | `optimum-g160s40` (`scripts/driving_models.json`): own path, tracker (ff 1.6, bandwidth 2.5), pedal law on `v_lam` x 1.05, wide lift 1.0, slip governor 0.40, no in-run learning; the shared driver's gear chooser (`--gear-opt`); **main loop on the old 20 ms sleep (about 45 Hz)**; **pedals and steering sent by a free-running thread that can read `designed`'s commands in the middle of a loop (P0u)** |
 | Its pace | means 1:52.5 and 1:52.4 (sessions 5.18, 5.19; game lap times), 1:52.5 and 1:52.4 in paired run 7 (the driver's lap-change clock); 40 of 40 clean flying laps on this model (variants 5.24 and 5.25 also clean). With independent laps, 0 failures in 40 bounds the per-lap failure rate under about 7 % (one-sided 95 %): clean so far, not proven safe |
 | Lap noise | 5.19 laps 2 to 10: standard deviation 0.22 s, so a 9-lap mean carries about 0.07 s of noise and a difference of two sessions about 0.10 s; the means of 5.18 and 5.19 differ by 0.03 s |
-| Milestones | M1 1:55.0 met on lap time (tracking gate not met); **M2 1:52.6 met**; **M3 1:50.8 open**; **M4 1:48.5 open** (the game's AI 1:46.9 to 1:48.6 on this car; a game benchmark, not a real-life time. M3 1:50.8 is the 2005 FIA GT overall pole, a Chevrolet Corvette C5-R GT1, plus 5 s; real-life times with car, class and year: `knowledge/topics/real-life-reference-times.md`). The gaps (1.6 s, 3.9 s) are arithmetic, not a forecast |
+| Milestones | M1 1:55.0 met on lap time (tracking gate not met); **M2 1:52.6 met**; **M3 1:50.6 open** (revision 6; was 1:50.8); **M4 1:48.5 open** (the game's AI 1:46.9 to 1:48.6 on this car; a game benchmark, not a real-life time. M3 1:50.8 is the 2005 FIA GT overall pole, a Chevrolet Corvette C5-R GT1, plus 5 s; real-life times with car, class and year: `knowledge/topics/real-life-reference-times.md`). The gaps (1.6 s, 3.9 s) are arithmetic, not a forecast |
 | Promotion | passed against `designed` (paired runs 4, 7) and `horizon` (paired run 6, with `optimum-g100w`) |
 | Open plan G gates | tracking RMS 0.4 m* (0.50 m, spread over seven corners); ladder prediction within 0.5 s* (the plan predicts 6 to 8 s faster than driven: FAIL) |
 | Since 5.19, no gain | 1.0625 and 1.075 global factor: off at x -537 on lap 1; later braking from the book (5.21): off at x -1004 on a turning approach; two-way and part-throttle learning (5.14, 5.23): clean, slower; ff 1.75 (5.24) no gain; wide 0.7 (5.25) no change; tracker bandwidth 3.2 (5.26) oscillates, off at lap 9 |
@@ -211,6 +211,34 @@ An outside review of the record up to H.40 (it saw H.41 starting, not H.42's pas
 Not taken: stopping the lap-time work altogether. H.41 and H.42 (after the review's cut-off) found a passing change by within-session A/B (steering feedforward 1.8, 1:52.08), so cheap A/B screens continue alongside the fixes, under the three-failure rule.
 
 Order from here: F8 (low), F9 (medium), B_clean (one session), the E2 2 x 2 re-screen, D6 on the chicane, D14, then M and P as planned.
+
+### 1.8 Revision 6: the real-life reference is the wrong year and the wrong car (2026-12-10)
+
+**Findings.**
+
+| # | Finding | Evidence |
+|---|---|---|
+| R6.1 | **The game models the 2004 season.** `4Imol.gdb`: "Imola, 2004 FIA GT Championship Round 8", 4.933 km, track record 1:45.593 (Gollin, Ferrari 550). Our car is the **2004 AF Corse Maserati MC12 #33 (Salo / Bertolini)**, `04033_GT_MC12.car`, classes `2004, GT_2004, IMOLA` | game files, read 2026-12-10 |
+| R6.2 | **M3 was derived from the wrong year and car**: 1:50.8 = the **2005** overall pole (1:45.835, a Chevrolet Corvette C5-R) + 5 s. The game's own 2004 overall pole (1:45.593, Ferrari 550, BMS Scuderia Italia) + 5 s is **1:50.6** | `knowledge/topics/real-life-reference-times.md` |
+| R6.3 | **No length correction is needed**: the 2004 layout is 4.933 km, our path 4920 m (0.3 %). The 4.909 km in older notes is the present layout | gdb; the 2005 F1 race distance (4.929 km a lap) |
+| R6.4 | **Our own car has a real race result at the game's event**: #33 AF Corse MC12 2nd, 97 laps on the winner's lap, at Imola 2004; winner's average lap about 1:52.3 (Saleen S7-R, 158.150 km/h), so #33 averaged about 1:52.3 to 1:53.4 including pit stops. Race fastest lap 1:47.399 (the Saleen) | Wikipedia 2004 race page, checked 2026-12-10 |
+| R6.5 | **The MC12's own 2004 qualifying time is unverified** (about 1:47.0 from a 2026-11-22 search summary); it is the most car-specific real target and the one missing | |
+| R6.6 | The real 2004 MC12 ran with revised bodywork and a narrower rear wing, without points; whether the game's MC12 models that specification is not checked | Wikipedia 2004 race page intro |
+
+**What does not change.** The technical plan (phases F, T, D, M, P, C, X, E, L) is about executing the car's capability in the game; none of its cards depends on the real-life figure. The pass rule (10 clean flying laps, mean 0.1 s under the same-day base) is unchanged. M4 (1:48.5, the game AI with this car) is unchanged and remains the most like-for-like benchmark, because it is the same car, track, physics and setup.
+
+**Amendments.**
+
+| # | Change |
+|---|---|
+| A6.1 | **M3 becomes 1:50.6** (2004 overall pole + 5 s), 0.2 s stricter than 1:50.8; its derivation is written next to it. Milestones in order: M3 1:50.6 (2004 pole + 5 s), M4 1:48.5 (game AI), then two real-life stretch marks, **M5 about 1:47.0** (the 2004 MC12 qualifying, once V1 confirms it) and **M6 1:45.593** (the 2004 overall pole, the game's track record) |
+| A6.2 | **V1 (research, offline)**: the 2004 Imola qualifying times of #33 and #34 and the race gaps (official FIA GT results, Racing Sports Cars, press releases); record each with its source and confidence. Until V1, M5 is marked unconfirmed |
+| A6.3 | **V2 (research, offline)**: the 2004 race's clean racing-lap pace of #33: race time minus pit-stop and driver-change loss (number of stops and their duration, if the sources give them), so the race average becomes a comparable flying-lap figure; an estimate with its range, never a single number without one |
+| A6.4 | **V3 (game files, offline)**: does the game's MC12 carry the 2004 restricted specification (rear wing, weight, restrictor in the `.hdv`/`.car` against the 2004 rules)? Only a note on comparability; no change to the car |
+| A6.5 | **Comparison hygiene**: every report names the car, class, series, year and session of a real time; 2004 is the reference set, 2005 only context; race averages are never compared with our flying laps without the "includes pit stops" caveat |
+| A6.6 | Section 0's milestone line, section 14.0's expected path (M3 rows) and `docs/current-mission.md` carry 1:50.6; the old 1:50.8 stays in history rows as it was recorded |
+
+V1 to V3 are offline and short; they run between game sessions and do not displace the current order (F8, F9, B_clean, the E2 2 x 2, D6, D14, then M and P).
 
 ## 2. Hypotheses and verified defects
 

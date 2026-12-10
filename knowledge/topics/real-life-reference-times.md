@@ -4,7 +4,7 @@ The one place for the reference times the project compares against. Each time sa
 
 Track: Autodromo Enzo e Dino Ferrari, Imola, 1995 to 2006 layout, **about 4.93 km** (the 2005 San Marino Grand Prix ran 62 laps for 305.609 km, 4.929 km a lap; sources give 4.930 or 4.933 km; one mirror says 4.959 km). **4.909 km is the present layout** (reprofiled before Formula 1's 2020 return), not the 2005 one; earlier notes used it by mistake. The game's `4Imol` track is 4920 m. Our car: **Maserati MC12 GT1** (`gt/maserati_mc12`).
 
-## 2005 FIA GT Championship, round 4: Imola Supercar 500 (29 May 2005)
+## 2005 FIA GT Championship, round 4: Imola Supercar 500 (29 May 2005) — context only (a year after the game's season; the MC12 ran under different rules)
 
 | Time | What | Car, class, entry | Source, confidence |
 |---|---|---|---|
@@ -15,12 +15,19 @@ Track: Autodromo Enzo e Dino Ferrari, Imola, 1995 to 2006 layout, **about 4.93 k
 | about **1:52.4** (112.4 s) | race **average** lap of the winner | Chevrolet Corvette C5-R, GT1, #6, 97 laps, average speed 157.95 km/h | computed: 97 laps of about 4.93 km at 157.95 km/h (1:52.36 at 4.930 km, 1:52.43 at 4.933); includes pit stops and driver changes. Corrected 2026-12-10: the first version used 4.909 km and gave 1:51.9 |
 | about **1:52.6** (1:52.61 to 1:52.68) | race **average** lap of the **fastest Maserati MC12** | Maserati MC12 GT1, #10 Vitaphone Racing (Babini / Biagi), 3rd, 97 laps, **+24.005 s** behind the winner | the gap from Racing Sports Cars (search summary 2026-12-10); computed as the winner's race time plus 24.005 s over 97 laps at 4.930 to 4.933 km; includes pit stops. An outside figure of 1:52.624 (user, 2026-12-10, from ChatGPT) agrees. Other MC12s: #15 JMB Racing (Bertolini / Wendlinger) 4th, 97 laps; #16 JMB (Peter / Buncombe / Rusinov) 5th, 96 laps; #9 Vitaphone (Bartels / Scheider) retired after 27 laps. Official fiagt.com timing not checked |
 
-## 2004 FIA GT Imola 500 km
+## The game's season is 2004 (checked in the game files 2026-12-10)
 
-| Time | What | Car, class | Source, confidence |
+`GameData/Locations/Imola/4Imol.gdb`: "Imola, 2004 FIA GT Championship Round 8", **Length 4.933 km**, race 102 laps, track record "Fabrizio Gollin, 1:45.593, #002 Ferrari 550 Maranello". Our car `gt/maserati_mc12` is the **2004 AF Corse Maserati MC12, #33 (Mika Salo / Andrea Bertolini)** (`04033_GT_MC12.car`, classes include `2004, GT_2004, IMOLA`; sister car #34). **So the like-for-like real references are the 2004 Imola race, not 2005.** The game track (4920 m by our path) is within 0.3 % of 4.933 km: no length scaling.
+
+## 2004 FIA GT Championship: Imola 500 km (5 September 2004) — the game's event
+
+| Time | What | Car, class, entry | Source, confidence |
 |---|---|---|---|
-| 1:45.593 | overall pole | Ferrari 550 Maranello (Gollin), GT | web search summary 2026-11-22, not checked at the source |
-| about 1:47.0 | best Maserati MC12 qualifying | Maserati MC12 | same; about 1.4 s off pole |
+| **1:45.593** | overall pole | **Ferrari 550 Maranello, GT**, #2 BMS Scuderia Italia (Gollin / Cappellari) | Wikipedia race page, checked 2026-12-10; the same time is the game's track record |
+| about 1:47.0 | best Maserati MC12 qualifying | Maserati MC12 GT1 | web search summary 2026-11-22, **not checked**; Wikipedia gives no qualifying times |
+| **1:47.399** | race fastest lap | **Saleen S7-R, GT**, #5 Vitaphone Racing / Konrad Motorsport (Bartels / Alzen), the winner | Wikipedia race page, checked 2026-12-10 |
+| about **1:52.3** (112.3 s) | race **average** lap of the winner | Saleen S7-R #5, 97 laps, average 158.150 km/h | computed: 97 x 4.933 km at 158.150 km/h; includes pit stops |
+| about **1:52.3 to 1:53.4** | race **average** lap of **our car**, #33 AF Corse Maserati MC12 (Bertolini / Salo), **2nd**, 97 laps (on the winner's lap) | Maserati MC12 GT1 (entered in GT, revised bodywork, narrower rear wing, no championship points) | lower bound the winner's average, upper bound one lap down; the gap is not on the page; #34 AF Corse MC12 (de Simone / Herbert) 3rd, 97 laps |
 
 ## Game benchmark (not real life)
 
@@ -32,8 +39,8 @@ Track: Autodromo Enzo e Dino Ferrari, Imola, 1995 to 2006 layout, **about 4.93 k
 
 | Target | Time | Derived from |
 |---|---|---|
-| M3 (and the older "within 5 s" goal) | 1:50.8 | the **overall** 2005 pole (Corvette, 1:45.835) + 5 s; within 5 s of the best **MC12** qualifying (1:46.2) would be 1:51.2 |
+| M3 (and the older "within 5 s" goal) | 1:50.8 (plan H revision 6: 1:50.6) | first derived from the **2005** overall pole (Corvette, 1:45.835) + 5 s, the wrong year for the game; the game's own 2004 overall pole (Ferrari 550, 1:45.593) + 5 s is **1:50.6** |
 | M4 | 1:48.5 | the game AI's lap with the MC12 (benchmark above), not a real-life time |
-| beating real life | 1:46.2 (MC12 qualifying), 1:45.8 (overall pole, Corvette) | above |
+| beating real life | about 1:47.0 (2004 MC12 qualifying, unchecked), 1:45.593 (2004 overall pole, Ferrari 550) | above; 2005 context: MC12 1:46.2, Corvette 1:45.835 |
 
-Current reliable mean (10 clean flying laps): 1:51.74 (plan H, H.46, 2026-12-10): about 0.9 s under the fastest MC12's 2005 race **average** (about 1:52.6, which includes pit stops and driver changes, so not like for like).
+Current reliable mean (10 clean flying laps): 1:51.74 (plan H, H.46, 2026-12-10): about 0.6 to 1.7 s under our own car's 2004 race **average** (#33, about 1:52.3 to 1:53.4) and 0.9 s under the fastest MC12's 2005 average (about 1:52.6); race averages include pit stops and driver changes, so neither is like for like.
