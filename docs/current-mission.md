@@ -78,4 +78,5 @@ the state, one row per card and per game session.
 | H.4 | EF7 bisection | as H.3, `--optimum-pedals 1.0375` | **off on flying lap 1 at x -536 z -425** (wide lift to 2.9 m), the same corner as H.2, fronts 53 C (61 C from lap 2) (full_20261210_005038). C11 built (`--optimum-cold`) |
 | H.5 | EF7 + C11 | as H.4 + `--optimum-cold 0.985 50 62` | lap 1 passed x -537; 1:53.4, 1:52.7, 1:52.8, 1:52.5, 1:52.7, then **off on flying lap 6 at x -536 z -425** with warm tyres (full_20261210_005519): the plan's speed at that corner is too high without the leaked braking, at any factor near 1.04 |
 | E1b (offline) | C0 re-fit on F7's honest laps (H.3, H.5) | `gtr2-optimum-plan.py --files ... --export scripts/gtr2_ui/runs/optimum_h` | C0 PASS (held-out 1:52.7 predicted 1:52.7); the path is identical (0.00 m); v_lam lower (lap mean 46.1 against 47.4 m/s) and relatively lower at x -537 (minimum 32 against 36 m/s) |
-| H.6 | EF7 on the re-fitted plan | `optimum_h/optimum_path.npz`, factor 1.0375, F7, C11 | running |
+| H.6 | EF7 on the re-fitted plan | `optimum_h/optimum_path.npz`, factor 1.0375, F7, C11 | **early stop** after lap 2: 1:55.4, 1:54.3 (+1.6 s on E0's lap 2) (full_20261210_011054): the re-fit's level is 2.7 % lower |
+| H.7 | the re-fit's shape at H.5's level | `optimum_h` plan x 1.067 (= 1.0375 x 47.4 / 46.1), F7, C11 | running |
