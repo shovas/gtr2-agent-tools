@@ -1,59 +1,77 @@
 # Source: "Programming vehicles in games" (wassimulator blog), and what it means for us
 
-Source: https://wassimulator.com/blog/programming-vehicles-in-games, dated 25 July 2025, adapted from a talk at the Better Software Conference (13 July 2025). Read on 2026-12-10 through a fetch: the text was read verbatim up to the start of the section on combining longitudinal and lateral forces (about 40 of 48 thousand characters). The rest, the end of that section and the chassis integration, is known only from a model summary (marked **[summary]** below). Images, videos and interactive demos were not seen. **Examination depth: partial.**
+Source: https://wassimulator.com/blog/programming-vehicles-in-games, by Wassim Alhajomar, dated 25 July 2025. It adapts a talk given at the Better Software Conference on 13 July 2025. **Examination depth: text complete.** The whole text was read on 2026-12-10, in two fetches that joined at character 39 932 and ended at the page footer. Figures, videos and the embedded demos were not seen.
 
-**What kind of source it is:** a game developer's explanation of how to build a car model. The examples are their 2D game AV Racer, which faked its handling, and their later unnamed engine. It is not a description of GTR 2's physics, which is the isiMotor engine with its own tyre files. It is useful as a clear statement of the concepts our planner and models use, not as data about our car.
+## How authoritative it is for a simulation-tier driver like ours
 
-## Content (paraphrased)
+**Short answer: a sound primer, not an authority.** Its concepts are correct and drawn from the standard literature. Its formulas are illustrative fits, not models to calibrate against. Nothing in it outranks the game's own files, our measurements, or the standard references it cites.
+
+| Question | Evidence | Verdict |
+|---|---|---|
+| Who wrote it | The author describes themselves as a programmer, physician and maker. They shipped AV Racer, a 2D top-down racer whose handling they call faked, and are building a 3D engine. They follow motorsport and sim racing as an interest. No vehicle-dynamics training or industry simulation work is claimed | A capable practitioner and teacher, not a vehicle-dynamics specialist |
+| Its intended level | Never called "simulation". The author says games are experiences, not physics engines. No game simulates everything, and each developer chooses what to fake. The aim is a car that "behaves like a car", with a base to extend. They admit their model "only scratches the surface" | Below a simulation-tier model in scope. It aims for believable handling, not reproduction of a specific car |
+| Its sources | Milliken & Milliken, *Race Car Vehicle Dynamics*; S. K. Clark, *Mechanics of Pneumatic Tires*; Pacejka, *Tire and Vehicle Dynamics* (the Magic Formula); SAE J670 terminology; Calspan tyre test data (the combined envelope figure); named tyre models Pacejka-Sharp, Derated Fiala and Dugoff | The concepts trace to the field's standard references. **For depth, go to those books, not to this article.** Our reference folder already has Pacejka (`docs/driving-theory.md`) |
+| What the author admits | Combined slip is "still" unsolved in their work. Their engine and wheel coupling is the best they had when writing. The torque curve was built by tinkering in Desmos, not fitted to data. Each tyre is one point, not a multi-zone patch. The drivetrain example's table and prose disagree (ratios 3.5 and 4.1 giving 9566 N against 4.2, 3.8 and about 9500 N) | Honest about its limits, and the limits are real |
+| What a simulation tier needs that it leaves out | Tyre relaxation length (transient slip build-up): not mentioned. Weight transfer: named, not modelled. Suspension: a vertical spring only. Camber, toe, caster, anti-roll bars, dampers: future topics. Tyre temperature and wear, aerodynamics, differentials: future topics. Integrator choice and substepping for tyres and chassis: not discussed | Each of these matters in GTR 2's engine and to our failures: the slow trend over a stint (H.54 to H.56) is the kind of effect tyre wear and temperature produce |
+
+**Where it is at our level or above:**
+- **The physical picture of grip.** Grip as patch deformation, a continuum rather than a switch. Slip ratio and slip angle. Force rising to a peak and then falling. Load sensitivity. One shared force budget.
+- **The driver's view of the grip boundary.** Trail braking is a gradual brake release as the steering goes in, keeping the car on the boundary without crossing it. This is what our trail release (`--optimum-trail-rate`) and friction-ellipse braking do.
+- **The warning that faked handling hits a wall** once a racing driver tries it. This matches our experience with blanket fixes (memory note `no-blanket-fixes-live-judgement`).
+
+**Where it is below our level:**
+- The engine, tyre and chassis models themselves. Hand-tuned curves, a single contact point, combined slip done by proportional scaling, a rigid box. GTR 2's engine is far more detailed, and our planner reads the game's own `.hdc`, `.tbc` and engine files rather than fitted curves.
+- Anything numeric. Its constants and its friction-ellipse shape are illustrative. Calspan's measured envelope is irregular and load-dependent, not an ellipse. That caution applies to our own `ellipse()` too: plan H D7 fitted a lateral limit of about 24 m/s2 from 3.3 million samples, a measured fit, but still an ellipse shape.
+
+## Content (paraphrased, complete)
 
 **Simulation loop.**
 - For each vehicle, every step: engine, then each tyre, then the chassis, then integration, collision and contact resolution.
-- The subsystems are treated as black boxes with curves that can be tuned.
 
 **Engine and drivetrain.**
-- Torque passes through the gearbox and differential. Worked example: 200 Nm at 5000 rpm becomes about 9.5 kN at a 0.3 m wheel. The article's table and prose give different ratios, so its numbers are not exact.
-- Example gear ratios: 2.50, 1.61, 1.10, 0.81, 0.68.
-- The torque curve is the author's Gaussian-shaped fit, y = (a - b) exp(-(c (x - d))^2 / f^2) + b.
+- Torque passes through the gearbox and differential to the wheel. Example gear ratios: 2.50, 1.61, 1.10, 0.81, 0.68.
+- The torque curve is a Gaussian-shaped fit, y = (a - b) exp(-(c (x - d))^2 / f^2) + b.
 - Engine and driven wheel are two "chase the target" equations, stepped one after the other each frame:
-  - engine: dR/dt = k0 T + k1 (R_expected_from_wheel - R) - k2 R
-  - wheel: dw/dt = k0 (w_expected_from_engine - w) - k1 B - k2 w
-- Iterating the pair a few times per frame couples them more tightly. The time step must be small against the gains, or the result overshoots.
+  - engine: dR/dt = k0 T + k1 (R_from_wheel - R) - k2 R
+  - wheel: dw/dt = k0 (w_from_engine - w) - k1 B - k2 w
+- Iterating the pair a couple of times per frame couples them more tightly. The time step must be small against the gains, or the result overshoots. The approach is credited to Demetri Spanos.
 
 **Tyres.**
-- Grip comes from deformation of the contact patch, a continuum rather than a grip/slide switch. A non-zero slip ratio does not mean the tyre is sliding.
-- Slip ratio: SR = w R_loaded / V - 1.
+- Slip ratio: SR = w/w0 - 1 (SAE J670) or w R_loaded / V - 1 (Calspan). The author notes the name is misleading: it measures deformation, not sliding.
 - Slip angle: the angle between the wheel's heading and its velocity.
 - Force against slip rises, peaks, then falls. Under braking it falls more gently than under traction, and a locked wheel still gives some force.
-- Pacejka's Magic Formula, y = D sin(C atan(B x - E (B x - atan(B x)))), is used per wheel for both the longitudinal and the lateral force.
-- Load sensitivity: more vertical load gives more grip, but less than in proportion.
-- Understeer, oversteer and neutral steer come from the slip angles at each axle. They should emerge from the tyre model and weight transfer, not be scripted.
+- Pacejka's Magic Formula, y = D sin(C atan(B x - E (B x - atan(B x)))), is used for both directions. Real fits need ten or more coefficients per force.
+- Laterally, the front of the patch grips while the rear slides. Load sensitivity: grip grows with load, but less than in proportion.
+- Understeer, oversteer and neutral steer come from the slip angles at each axle. They should emerge from the model rather than be scripted.
 
 **Combined slip.**
-- One force budget is shared by the longitudinal and lateral directions.
-- At a large slip angle little braking or drive force is left. Locked brakes leave almost no cornering grip.
-- Hard braking in mid-corner can destabilise the car.
-- **[summary]** The Coulomb form is Fx^2 + Fy^2 <= (mu Fz)^2. Measured envelopes are irregular and load-dependent; fits need ten or more coefficients per force. Named alternatives: Pacejka-Sharp, Derated Fiala, Dugoff. The author's own method computes Fx and Fy separately, then scales both down when their sum exceeds the limit. The author calls combined slip unsolved in their own work.
+- Coulomb form: F = sqrt(Fx^2 + Fy^2) <= mu Fz.
+- Real tyres spend the budget unevenly. Calspan's measured envelope, with lines of constant slip angle and slip ratio, is irregular and load-dependent. Its example point: about 1400 lb lateral with 200 lb traction.
+- The author's method: compute Fx and Fy separately; scale both down to an ellipse when they exceed it; reduce each curve's peak as the other slip grows.
 
-**Driver's view [summary].**
-- A plot of lateral against longitudinal acceleration traces the grip boundary: heavy braking, then mid-corner, then throttle on exit.
-- Trail braking moves along that boundary.
+**Driver's view.**
+- G-force plots trace the boundary. Heavy braking is high longitudinal and low lateral; mid-corner is high lateral with almost no pedal; on exit the throttle rises as the steering unwinds.
+- Trail braking lets the brake off as the steering goes in. Beyond the boundary the tyres slide fully and control is lost.
 
-**Not covered:** steering geometry, aligning torque, suspension beyond a simple spring, aerodynamics, tyre temperature and wear, the differential, assists, and AI or driver inputs. The author lists most of these as future topics.
+**Chassis.**
+- Each tyre's force: F = Fs + k0 Ft + k1 Fl, where k0 and k1 are scaled by slip ratio and slip angle.
+- The forces are applied to a rigid box and integrated with Newton's second law. Suspension is a vertical spring only.
+
+**Next topics the author lists, not covered here:** suspension geometry, anti-roll bars and dampers, tyre expansion, temperature and wear, aerodynamics, differentials, ABS and ESP, and steering rate limits.
 
 ## Relevance to our goals
 
 | Point in the source | Where it touches this project | Use |
 |---|---|---|
-| A shared force budget, with braking and cornering competing | `optimum`'s friction-ellipse braking work (`longitudinal.ellipse`, `later_braking`), plan H D7 (the measured envelope's lateral limit, about 24 m/s2) | Supports the design; nothing new to adopt |
-| Hard braking in mid-corner destabilises; a locked wheel loses lateral grip | H.54 and H.55: the trail release (`--optimum-trail-rate`) adds brake while the car turns in. The lap-8 chicane offs show what happens when the brake comes off too early: the car rotates too far | A reason to scale the trail brake by the lateral load, not only to limit its release rate. A candidate if the integral reset (H.56) does not settle the chicane |
-| Trail braking runs along the grip boundary (lateral against longitudinal acceleration) | A diagnostic for the D7 and D6 work: plot each corner's samples against the measured envelope | Adopt as a check on the chicane (D6): is the car inside or on the envelope when it over-rotates? |
-| Grip as a continuum; non-zero slip is not sliding | The slip governor (`--optimum-slip 0.40`) and the driver's grip signals | Consistent with treating slip as a quantity to hold near its peak, not a binary limit |
-| Load sensitivity | The planner's single grip level; weight transfer under braking loads the fronts | Card M (vehicle models): a load-dependent grip term is the natural next refinement once M1 to M3 are fitted |
-| Understeer and oversteer emerge from axle slip angles | `horizon`'s slide work (the rear tyre curve's far end), plan H's tracking audits | Background; matches our finding that the rear curve's far end decides slides |
-| Engine and wheel as coupled "chase" equations, a small step against the gains | Our 45 Hz and 100 Hz loop work (EF1), the speed integral (H.55: a term that kept growing) | A general caution: any feedback term needs bounded state and a step small against its gain. The H.55 integral had neither bound nor reset |
-| Gear ratios and torque through the drivetrain | Plan H D2 (gear for the corner ahead uses the car's own `.hdc` and engine tables) | Nothing new: we read the game's real tables, not fitted curves |
+| A shared force budget; trail braking as a gradual release as the steering goes in | `optimum`'s friction-ellipse braking (`longitudinal.ellipse`, `later_braking`); the trail release `--optimum-trail-rate` (H.54 onwards) | Confirms the design. A refinement to consider: tie the release to the steering or lateral load, not only to time (the author's description) |
+| Hard braking in mid-corner destabilises; a locked wheel loses lateral grip | The H.54 to H.56 chicane offs (over-rotation after an early release) | Background for D6 |
+| The measured envelope is irregular and load-dependent, not an ellipse | Plan H D7's ellipse fit (lateral 24 m/s2) | Check the fit's residuals by direction before trusting it near the limit, for example braking-while-turning against straight-line braking |
+| G-force plot against the boundary | D6 chicane audit, D7 | Adopt: plot each corner's samples against the measured envelope |
+| Load sensitivity; weight transfer changes grip | The planner's single grip level; card M (vehicle models) | A load-dependent grip term for M once M1 to M3 are fitted |
+| Tyre temperature and wear exist but are out of its scope | The lap-8 trend (H.54 to H.56): the margin at the 1940 m corner shrinks over the stint | Points to measuring grip by lap (tyre wear and temperature in our logs) rather than lap-to-lap noise |
+| Feedback terms need a time step small against their gains | Our loop work (EF1) and the pedal law's integral (H.55, H.56) | A general caution |
 
-## Limits
+## Limits of this entry
 
-- Game-design guidance, not measurement. Its formulas are generic and its constants illustrative. Our car's numbers come from the game's files and our logs.
-- The second half was read only as a summary, and the figures and demos not at all.
+- Figures, demos and the linked videos were not seen, including the Calspan and BeamNG tyre video.
+- The judgement of authority rests on the article's own statements and its cited sources, not on an outside review of the author.
