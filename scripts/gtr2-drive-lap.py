@@ -139,6 +139,7 @@ def main():
     ap.add_argument("--optimum-gear-lat", type=float, default=8.0, help="plan H C2a: no corner-ahead downshift while the lateral acceleration is at least this, m/s^2 (engine braking while turning unsettles the rear)")
     ap.add_argument("--optimum-gear-force-frac", type=float, default=0.0, help="plan H C2a: the corner-ahead gear is the highest one with at least this share of the best gear's force at the plan's minimum + 3 m/s (0 = the force-best gear)")
     ap.add_argument("--optimum-gear-lat-hard", type=float, default=0.0, help="plan H C2a with --optimum-gear-lat-plan: a measured lateral peak above this (m/s2) still blocks the downshift (0 = off)")
+    ap.add_argument("--optimum-gear-own-brake", action="store_true", help="plan H F8 (revision 5): --optimum-gear-brake-only reads only optimum's own published brake, not shared[\"brake\"] (which can be designed's)")
     ap.add_argument("--optimum-gear-lat-plan", action="store_true", help="plan H C2a: the downshift guard uses the plan's lateral here (speed^2 x the path's curvature) instead of the measured lateral (H.28: braking kept the measured lateral high)")
     ap.add_argument("--optimum-gear-lat-win", type=float, default=0.0, help="plan H C2a: the lateral guard uses the peak |lateral| over this many seconds (0 = the current sample, as H.11)")
     ap.add_argument("--optimum-gear-brake-only", action="store_true", help="plan H C2a: corner-ahead downshifts only while braking (heel-and-toe), never on a lift (H.12, H.13: a lift-only 3>2 at x -545 went off)")
@@ -2126,7 +2127,7 @@ def main():
                 last_shift = now; shift(True)
             elif gat_ is not None:      # plan H C2a: towards the corner's gear, one at a time; no other shift in the zone (the limiter rule above still acts)
                 g_ = gearcar["gears"]
-                if tel["gear"] > gat_ and now - last_shift > 0.35 and tel["rpm"] * g_[tel["gear"] - 2] / g_[tel["gear"] - 1] <= args.optimum_gear_rpm * gearcar["limit"] and opt_.get("latpk", abs(tel["accel"][0])) < args.optimum_gear_lat and (not args.optimum_gear_brake_only or (shared.get("out") is not None and shared["out"][2] > 0.05) or shared["brake"] > 0.05):
+                if tel["gear"] > gat_ and now - last_shift > 0.35 and tel["rpm"] * g_[tel["gear"] - 2] / g_[tel["gear"] - 1] <= args.optimum_gear_rpm * gearcar["limit"] and opt_.get("latpk", abs(tel["accel"][0])) < args.optimum_gear_lat and (not args.optimum_gear_brake_only or (shared.get("out") is not None and shared["out"][2] > 0.05) or (not args.optimum_gear_own_brake and shared["brake"] > 0.05)):
                     last_shift = now; shift(False)
                     opt_["ga_n"][0] += 1
                     pub_ = shared.get("out")      # F3a: optimum's own last published pedals, not designed's
