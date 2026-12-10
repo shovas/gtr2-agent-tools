@@ -17,6 +17,11 @@ K_V = 0.15          # pedal per m/s of speed error
 K_I = 0.10          # pedal per (m/s x s) of integrated speed error: removes the offset between the book's drive model and the car (1.5 m/s on the
                     # plant before it); the integral is frozen while the pedal is saturated (anti-windup)
 DT = 0.01
+# plan H M1 (D3, 2026-12-10): measured deceleration against the game's brake pedal (g_brake), MC12 at Imola, straight braking (|lateral|
+# under 4 m/s2, above 15 m/s), 2.7 million samples of 301 full logs, median d(speed)/dt per 0.1 of pedal. Total deceleration (drag and
+# engine braking included, as the plan's own acceleration is). Concave; flat from 0.85 to 1.0 (12.5 then 12.1: the threshold); no lock seen.
+BRAKE_MAP_DECEL = (0.0, 2.31, 4.97, 6.27, 8.10, 9.83, 10.40, 11.49, 12.52)
+BRAKE_MAP_PEDAL = (0.0, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85)
 
 
 class Longitudinal:
@@ -30,6 +35,7 @@ class Longitudinal:
         self.drag = book.aero(0.05)[1]
         self.tau, self.kv, self.ki = tau, kv, ki
         self.integral = 0.0
+        self.brake_map = False      # plan H M1: map a braking demand to pedal through the measured table, not the book's linear cap
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
 
@@ -44,7 +50,7 @@ class Longitudinal:
         a = (v1 * v1 - v0 * v0) / (2.0 * self.ds)
         uu = max(u, 1.0)
         if a < 0:
-            ff = a / float(np.interp(uu, self.gv, self.brake_cap))
+            ff = -float(np.interp(-a, BRAKE_MAP_DECEL, BRAKE_MAP_PEDAL)) if self.brake_map else a / float(np.interp(uu, self.gv, self.brake_cap))
         else:
             force = float(np.interp(uu, self.gv, self.drive)) + self.drag * uu * uu / self.m     # the drive limit's gross acceleration
             ff = (a + self.drag * uu * uu / self.m) / max(force, 0.5)

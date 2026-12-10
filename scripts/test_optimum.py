@@ -209,6 +209,24 @@ def t_tracker_interp():
         check("tracker F2: numba and plain agree", all(abs(p - q) < 1e-9 for p, q in zip(x, y)), str(x[0]))
 
 
+def t_brake_map():
+    """Plan H M1: with the measured map the braking feedforward is the table's pedal (11.49 m/s2 at 0.75; beyond the table at most 0.85);
+    without it the book's linear cap applies, as before."""
+    from gtr2_driving.optimum import carbook as CB, longitudinal as LO
+    s = np.arange(0.0, 1000.0, 5.0)
+    v = np.full(len(s), 50.0)
+    lon = LO.Longitudinal(s, v, CB.CarBook("gt/maserati_mc12"), kv=0.0, ki=0.0)
+    lon.v = np.sqrt(np.maximum(50.0 ** 2 - 2.0 * 11.49 * s, 1.0))      # a plan braking at 11.49 m/s2
+    lon.brake_map = True
+    p1, i1 = lon.step(100.0, float(lon.plan_at(100.0)))
+    lon.v = np.sqrt(np.maximum(50.0 ** 2 - 2.0 * 20.0 * s, 1.0))
+    p2, _ = lon.step(20.0, float(lon.plan_at(20.0)))
+    lon.brake_map = False
+    p3, _ = lon.step(20.0, float(lon.plan_at(20.0)))
+    check("longitudinal M1: map gives 0.75 at 11.49 m/s2, at most 0.85 beyond the table; the linear cap otherwise", abs(p1 + 0.75) < 0.03 and abs(p2 + 0.85) < 1e-6 and p3 < -0.9,
+          "%.3f %.3f %.3f" % (p1, p2, p3))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -229,6 +247,7 @@ def main():
     t_corridor()
     t_carbook()
     t_tracker_interp()
+    t_brake_map()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))

@@ -46,7 +46,7 @@ the state, one row per card and per game session.
 | T7 replay harness | open |
 | D1 sector ledger (AI, plan, incumbent) | **done** 2026-12-10, see the D1 ledger below |
 | D2 gear audit (H1) | open; after D1 |
-| D3 brake audit (H2) | open |
+| D3 brake audit (H2) | **done** 2026-12-10: 301 full logs, 2.7 M straight braking samples; median deceleration per 0.1 of pedal 2.3, 5.0, 6.3, 8.1, 9.8, 10.4, 11.5, **12.5 (0.8 to 0.9)**, 12.1 (0.9 to 1.0); concave, threshold about 0.85; no lock (front wheel/ground 1.005, rear 0.917 at full pedal); speed-flat (11.7 at 15 to 25 m/s, 10.7 at 45 to 65 for 0.6 to 0.9). `optimum` brakes mostly at 0.5 to 0.6 (9.8 m/s2): **H2 confirmed, about 2.5 m/s2 unused** |
 | D4 traction audit (H3) | open |
 | D5 temperatures (H5) | open |
 | D6 tracking audit (H4) | open |
@@ -59,6 +59,8 @@ the state, one row per card and per game session.
 | D13 out lap, lap 1 | open |
 | D14 supervisor and exit-throttle audit (H6) | open |
 | D15 D-review | open |
+| F6 drag accounting (P0t) | **done**: the later-braking callback no longer subtracts drag twice |
+| M1 brake map (first version) | **done**: `BRAKE_MAP_*` in `longitudinal.py` from D3; `--optimum-brake-map` maps a braking demand to pedal through it; test `t_brake_map` |
 | M0 inventory; M1 to M5; M6a baseline, M6b change prediction (three models, data manifest) | open |
 | P1 to P7 plan re-solved, P8 conditional | open (P2's first version from D2 and D4) |
 | C2a gear for the corner ahead, C1 blip | **done**: bbdf86a, guards 55428e2 and the lateral window / brake-only fix; E1 PASS in H.11 (-0.15 s), B_safe in H.14 |
@@ -114,3 +116,4 @@ Readings: E1's 0.12 s came from sectors 5, 8 and 9 (-0.11, -0.10, -0.13; the min
 | H.17 | 1st gear for the slowest corners | B_safe + `--optimum-gear-min 1` | 10/10 clean, mean 1:52.56 (+0.19 on H.14; laps 2 to 10 1:52.5) (full_20261210_032056). Sectors against H.14: 1st was used only in the chicane, and it cost +0.14 there (minimum 20.4 against 20.6 m/s): the chicane's limit is the corner speed, not the gear. **Rejected; gear-min stays 2** |
 | H.18 | plan factor re-bisected after the gears | B_safe with the flying factor 1.0625 (was 1.05) | stopped after lap 5 (decision clear): 1:52.5, 52.8, 52.3, 52.5, 53.0, laps 2 to 5 +0.27 on H.14. Sectors: the chicane gains (-0.19, minimum 21.6 against 20.6) but sectors 1, 4, 5 lose (+0.13, +0.20, +0.08, lower minimums: overdriven). **The plan's shape is wrong per corner, not its level**: next, re-fit C0's per-section grip on the B_safe-era logs (H.11, H.14, H.17) |
 | E1c (offline) | C0 re-fit on B_safe-era logs | `gtr2-optimum-plan.py --files <H.11, H.14, H.17 logs> --export scripts/gtr2_ui/runs/optimum_h2` | C0 PASS (held-out 1:52.4 predicted 1:52.7), same path; but at equal lap time the new shape is **slower in the chicane (+0.80 s, minimum 18.2 against 21.2)** and at x -889 (+0.19), faster in sectors 3, 4, 6, 8. The fit describes what the car did, so it keeps the chicane slow where H.18 showed it can go faster: **not screened**. Conclusion: per-corner speed must be learned from outcomes (raise a sector while its minimums hold and no slide follows, lower it when it overdrives), the event-scoped learning of the L cards, not fitted from driven speeds |
+| H.19 | E2 first form: measured brake map + later braking | B_safe + `--optimum-brake-map --optimum-brake-decel 11.0` | running |
