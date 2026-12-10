@@ -150,6 +150,7 @@ def main():
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
     ap.add_argument("--optimum-cold", type=float, nargs=3, default=None, metavar=("FACTOR", "T0", "T1"), help="plan H C11: the plan's speed times FACTOR while the front tyres' mean temperature (Celsius, measured live) is at or under T0, rising linearly to 1.0 at T1 (a state-dependent margin for cold tyres, not a lap number)")
     ap.add_argument("--optimum-int-reset", action="store_true", help="plan H H.56: the pedal law's speed integral starts each lap at 0 (it was never reset: H.54 and H.55 went off on lap 8 at the same point as the brake command at the chicane fell lap by lap); the value at each lap start is logged either way")
+    ap.add_argument("--optimum-trail-ellipse", type=float, default=0.0, help="plan H H.59: with --optimum-trail-rate, the trailed brake is capped by a friction ellipse on the measured lateral acceleration with this limit, m/s2 (D7: about 24); 0 = off")
     ap.add_argument("--optimum-trail-rate", type=float, default=0.0, help="plan H H.54: release the brake at most this many pedal units per second while the throttle is below 0.2 (trail release); 0 = off")
     ap.add_argument("--optimum-gear-model-guard", action="store_true", help="plan H H.53: the shared gear model (outside a corner-ahead zone) downshifts only while optimum's own published brake is above 0.05; without it, a throttle lift mid-corner at 36 m/s chose 2nd and spun (H.51, H.52, x -530 z -410)")
     ap.add_argument("--publish-once", action="store_true", help="plan H F7: the axis thread sends only the commands the main loop publishes once at the end of each loop (steering, throttle, brake, scale, gear); without it the thread reads the shared values whenever it wakes and can send another model's command written earlier in the same loop (5.19: brake touches at a zero brake command, throttle dips at full command). The read check (full log columns rc_*) is logged either way")
@@ -2444,7 +2445,10 @@ def main():
             if args.optimum_trail_rate > 0.0:      # plan H H.54: the brake comes off at most this many pedal units a second while the throttle is low (a driver's trail release); H.53 showed the passing models relied on designed's leaked trailing brake
                 pb_ = trail_prev_[0]; dt_ = min(0.1, max(0.0, now - trail_prev_[1]))
                 if pb_ is not None and shared["brake"] < pb_ and shared["duty"] < 0.2:
-                    shared["brake"] = max(shared["brake"], pb_ - args.optimum_trail_rate * dt_)
+                    tb_ = pb_ - args.optimum_trail_rate * dt_
+                    if args.optimum_trail_ellipse > 0.0:      # H.59: the trailed brake may use only what cornering leaves of the grip budget (friction ellipse on the measured lateral acceleration)
+                        tb_ = min(tb_, pb_ * math.sqrt(max(0.0, 1.0 - (abs(tel["accel"][0]) / args.optimum_trail_ellipse) ** 2)))
+                    shared["brake"] = max(shared["brake"], tb_)
                 trail_prev_[0] = shared["brake"]; trail_prev_[1] = now
             shared["out"] = (shared["steer"], shared["duty"], shared["brake"], shared["scale"], shared["gear"], shared.get("dyn_free", False))      # plan H F7: one command set per loop, published in one assignment
             if loop_hz > 0:      # paced by a deadline; late means no sleep and no catching up
