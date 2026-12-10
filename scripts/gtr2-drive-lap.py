@@ -139,6 +139,8 @@ def main():
     ap.add_argument("--optimum-gear-lat", type=float, default=8.0, help="plan H C2a: no corner-ahead downshift while the lateral acceleration is at least this, m/s^2 (engine braking while turning unsettles the rear)")
     ap.add_argument("--optimum-gear-force-frac", type=float, default=0.0, help="plan H C2a: the corner-ahead gear is the highest one with at least this share of the best gear's force at the plan's minimum + 3 m/s (0 = the force-best gear)")
     ap.add_argument("--optimum-gear-lat-hard", type=float, default=0.0, help="plan H C2a with --optimum-gear-lat-plan: a measured lateral peak above this (m/s2) still blocks the downshift (0 = off)")
+    ap.add_argument("--optimum-ab-pattern", default="", help="plan H revision 5: with --optimum-brake-alternate, the lap pattern from --optimum-brake-from-lap, B = the change on, A = off, repeated (e.g. BAAB for counterbalanced ABBA blocks; empty = BA alternation)")
+    ap.add_argument("--optimum-s-cont", action="store_true", help="plan H F9 (revision 5): the car's position along the plan is its projection onto the path segment (continuous arc length), not the nearest waypoint's; used by the pedal law, gear planning, braking work and governors")
     ap.add_argument("--optimum-gear-own-brake", action="store_true", help="plan H F8 (revision 5): --optimum-gear-brake-only reads only optimum's own published brake, not shared[\"brake\"] (which can be designed's)")
     ap.add_argument("--optimum-gear-lat-plan", action="store_true", help="plan H C2a: the downshift guard uses the plan's lateral here (speed^2 x the path's curvature) instead of the measured lateral (H.28: braking kept the measured lateral high)")
     ap.add_argument("--optimum-gear-lat-win", type=float, default=0.0, help="plan H C2a: the lateral guard uses the peak |lateral| over this many seconds (0 = the current sample, as H.11)")
@@ -2285,6 +2287,19 @@ def main():
                         live_event("HORIZON", now - t0, x, z, speed, "handed back: " + why_)
             if opt_ is not None and chain is track.main and speed > 5.0:      # --optimum-path: the fourth model's tracker, every loop
                 ocmd_, oi_ = opt_["trk"].step(-x, -z, math.radians(tel["yaw"]), max(-tel["vel"][2], 1.0), tel["rot"][1])
+                oi_["s"] = float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)])
+                if args.optimum_s_cont:      # plan H F9 (revision 5): the car's arc length projected onto the segment, not the nearest point's
+                    P_, j_ = opt_["trk"].p, oi_["i"]
+                    n_ = len(P_.X)
+                    for jj_ in (j_, (j_ - 1) % n_):
+                        j1_ = (jj_ + 1) % n_
+                        sx_, sy_ = P_.X[j1_] - P_.X[jj_], P_.Y[j1_] - P_.Y[jj_]
+                        f_ = ((-x - P_.X[jj_]) * sx_ + (-z - P_.Y[jj_]) * sy_) / max(sx_ * sx_ + sy_ * sy_, 1e-9)
+                        if f_ >= 0.0 or jj_ != j_:
+                            break
+                    f_ = min(max(f_, 0.0), 1.0)
+                    s0_ = float(opt_["s"][jj_ % len(opt_["s"])])
+                    oi_["s"] = s0_ + f_ * float(np_.hypot(sx_, sy_))
                 if args.optimum_ff != 1.0:      # the feedforward is wheelbase x curvature (no understeer): scale it (4.1h: the tracker steered 25 % less than designed on turn-in; replay slope 0.77)
                     ocmd_ = max(-1.0, min(1.0, ocmd_ + (args.optimum_ff - 1.0) * oi_["delta_ff"] / float(np_.interp(max(-tel["vel"][2], 1.0), opt_["gv"], opt_["g"]))))
                 obeta_ = abs(math.degrees(math.atan2(-tel["vel"][0], -tel["vel"][2])))
@@ -2293,7 +2308,7 @@ def main():
                 if ouse_:
                     shared["steer"] = max(-1.0, min(1.0, ocmd_))
                     if opt_.get("lon") is not None and args.optimum_learn:      # --optimum-learn: mark the section unsettled (a governor lift or over 1.5 m off the path)
-                        sec_ = min(int(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]) // 250.0), len(opt_["f"]) - 1)
+                        sec_ = min(int(oi_["s"] // 250.0), len(opt_["f"]) - 1)
                         g2_ = min(0.5 * (tel["wheels"][0]["grip"] + tel["wheels"][1]["grip"]), 0.5 * (tel["wheels"][2]["grip"] + tel["wheels"][3]["grip"])) if tel.get("wheels") else 1.0      # axle means: one wheel on a kerb or in the air is not a slide (5.1d)
                         if opt_.get("widen"):      # a wide lift holds the section
                             opt_["hold"][sec_] = True
@@ -2323,7 +2338,7 @@ def main():
                         cf_, c0_, c1_ = args.optimum_cold
                         opt_["lon"].scale = cf_ + (1.0 - cf_) * max(0.0, min(1.0, (tf_ - c0_) / max(c1_ - c0_, 0.1)))
                     if opt_.get("lon") is not None and args.optimum_brake_from_lap > 0:      # plan H E2: the braking work only from this flying lap (lap 1 on the base law)
-                        on_ = tel["lap"] - start_lap >= args.optimum_brake_from_lap and (not args.optimum_brake_alternate or (tel["lap"] - start_lap - args.optimum_brake_from_lap) % 2 == 0)      # --optimum-brake-alternate: within-session A/B
+                        on_ = tel["lap"] - start_lap >= args.optimum_brake_from_lap and (not args.optimum_brake_alternate or (args.optimum_ab_pattern[(tel["lap"] - start_lap - args.optimum_brake_from_lap) % len(args.optimum_ab_pattern)] == "B" if args.optimum_ab_pattern else (tel["lap"] - start_lap - args.optimum_brake_from_lap) % 2 == 0))      # --optimum-brake-alternate: within-session A/B
                         if on_ != opt_.get("brk_on", None):
                             opt_["brk_on"] = on_
                             L_ = opt_["lon"]
@@ -2343,7 +2358,7 @@ def main():
                     if opt_.get("lon") is not None:      # --optimum-pedals: optimum's own speed law (gtr2_driving/optimum/longitudinal.py) on the path's plan
                         ldt_ = now - opt_["lt"] if opt_.get("lt") is not None else None      # plan H F1/F4: the pedal law's measured step
                         opt_["lt"] = now
-                        opd_, _ = opt_["lon"].step(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]), max(-tel["vel"][2], 1.0),
+                        opd_, _ = opt_["lon"].step(oi_["s"], max(-tel["vel"][2], 1.0),
                                                    *((ldt_, args.optimum_pedal_dt) if args.optimum_pedal_dt > 0 and ldt_ is not None else ()))
                         if opt_.get("cap", 999.0) < speed and opd_ > 0.0:      # the slip governor still lifts
                             opd_ = 0.0
@@ -2357,11 +2372,11 @@ def main():
                             opt_["widen"] = False
                         opt_["pe"] = oi_["e"]
                         shared["duty"], shared["brake"] = max(0.0, opd_), max(0.0, -opd_)
-                        opt_["s_now"] = float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)])      # plan H C2a: where the car is on the plan
+                        opt_["s_now"] = oi_["s"]      # plan H C2a: where the car is on the plan
                         if opt_.get("blip_until", 0.0) > now:      # plan H C1: heel-and-toe, the brake held
                             shared["duty"] = max(shared["duty"], args.optimum_blip_level)
                         if args.optimum_learn:      # --optimum-learn-part: count this loop after the pedal law has set the throttle (5.22: counted before, it read designed's command)
-                            secp_ = min(int(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]) // 250.0), len(opt_["f"]) - 1)
+                            secp_ = min(int(oi_["s"] // 250.0), len(opt_["f"]) - 1)
                             opt_["ntot"][secp_] += 1
                             if 0.05 < opd_ < 0.95:
                                 opt_["npart"][secp_] += 1
