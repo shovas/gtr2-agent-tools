@@ -38,13 +38,13 @@ the state, one row per card and per game session.
 | F2 tracker reference (projection, interpolation), EF2 | F2 done a93593d (`--optimum-track-interp`; step 0.086 to 0.000 rad on a 5 m circle, plant oracle passes); EF2 **failed** twice (H.13, H.15), parked until its gains are re-tuned offline |
 | F3 pedal order (F3a with E1, F3b and EF3), F4 pedal-law timebase and EF4, F5 one clip, F6 drag accounting | open |
 | T1 `gtr2-optimum-diag.py`, `laps`, `timing` | done 7d84484 (`laps`, `timing`, `received`; reproduces 5.19's lap times exactly) |
-| T2 sector partition | open |
+| T2 sector partition | **done** 27173d3: `gtr2-optimum-diag.py sectors` (10 sectors cut at the path's speed maxima, each one braking zone and corner) |
 | T3 slip ratio, r_eff per axle | open |
 | T4 clock check | open |
 | T5 theoretical best | open |
 | T6 off-track stop rule | done: `--offtracks 1` passes `--stop-after-offtracks 1`, which stops at the first track-limit event of 0.06 s or more |
 | T7 replay harness | open |
-| D1 sector ledger (AI, plan, incumbent) | open; runs first after T1, T2 |
+| D1 sector ledger (AI, plan, incumbent) | **done** 2026-12-10, see the D1 ledger below |
 | D2 gear audit (H1) | open; after D1 |
 | D3 brake audit (H2) | open |
 | D4 traction audit (H3) | open |
@@ -67,6 +67,26 @@ the state, one row per card and per game session.
 | E0, EF1, EF2, EF4, E1, E1b, E2 to E9 game screens | E0 done (H.1); E1 PASS (H.11); E1b done (offline, the re-fit too slow in H.6, H.7); EF1 failed (H.12), EF2 failed (H.13, H.15); EF7 parked (H.2 to H.5); others open |
 | L1 to L4 ladder, ABBA, promotion, learning | open |
 | R1 to R7 records | R2 done (this file); R3 done (hand-off "Now"); others open |
+
+## D1 ledger (2026-12-10)
+
+`gtr2-optimum-diag.py sectors`, flying laps 2 to 10 of H.11 (`full_20261210_020913`), H.1 (E0) and the AI lap (`ai_imola_mc12.csv`; its time column is not in seconds, so the AI is compared by each sector's share of the lap, scaled to H.11's lap: shape only). Plan = the path's `v_lam` integrated (111.39 s at 1.0).
+
+| sector (from x, z) | plan s | H.1 s | H.11 s | H.11 against the AI's shape | min speed, gear: AI / H.11 |
+|---|---|---|---|---|---|
+| 0 (254, 388) | 17.59 | 17.65 | 17.68 | +0.11 | 23.9 1st / 22.9 2nd |
+| 1 (-516, 400) | 8.75 | 8.45 | 8.47 | -0.33 | 32.2 2nd / 31.5 2nd |
+| 2 (-830, 238) | 6.60 | 6.82 | 6.84 | **+0.52** | 46.7 3rd / 43.9 3rd |
+| 3 (-972, -70) | 8.15 | 8.19 | 8.20 | -0.41 | 32.8 2nd / 31.7 3rd |
+| 4 (-1106, -381) | 15.19 | 15.09 | 15.24 | +0.05 | 20.6 1st / 19.5 2nd |
+| 5 (-753, -458) | 9.62 | 10.09 | 9.97 | -0.05 | 34.3 2nd / 35.3 3rd |
+| 6 (-534, -211) | 13.11 | 13.14 | 13.13 | +0.05 | 29.4 2nd / 25.1 2nd |
+| 7 (-185, -3) | 15.63 | 15.82 | 15.85 | **+0.68** | 26.2 1st / 20.8 2nd |
+| 8 (419, 255) | 7.71 | 7.64 | 7.54 | -0.30 | 27.2 2nd / 25.8 2nd |
+| 9 (608, 462) | 9.05 | 9.41 | 9.28 | -0.31 | 29.0 2nd / 29.5 2nd |
+| lap | 111.39 | 112.31 | 112.19 | | |
+
+Readings: E1's 0.12 s came from sectors 5, 8 and 9 (-0.11, -0.10, -0.13; the minimum gear went from 5th or 4th to 3rd or 2nd), less sector 4 (+0.14). Against the AI's shape the losses are the chicane (sector 7, minimum 20.8 against 26.2 m/s) and the fast corner at x -889 (sector 2, 43.9 against 46.7). The AI takes the three slowest corners (sectors 0, 4, 7) in 1st gear: at 20.8 m/s 1st turns 5270 rpm against 3730 in 2nd (the AI's 1st runs 3700 to 5900). Next card from this: the corner-ahead gear down to 1st (`--optimum-gear-min 1`).
 
 ## Sessions (plan H)
 
