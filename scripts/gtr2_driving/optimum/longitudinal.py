@@ -30,10 +30,11 @@ class Longitudinal:
         self.drag = book.aero(0.05)[1]
         self.tau, self.kv, self.ki = tau, kv, ki
         self.integral = 0.0
+        self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
 
     def plan_at(self, s):
-        return float(np.interp(s % self.length, self.s, self.v, period=self.length))
+        return float(np.interp(s % self.length, self.s, self.v, period=self.length)) * self.scale      # scale: plan H C11 (cold tyres)
 
     def step(self, s, u, dt=None, rate=1.0):
         """dt None: the integral advances DT per call (the base, plan G). dt given (plan H F1, F4): it advances the measured step, clamped
