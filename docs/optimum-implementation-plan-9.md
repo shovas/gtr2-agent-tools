@@ -51,7 +51,13 @@ Plan H measures the driver on the **default setup** (`MC12_Pirelli.hdc` in the g
 | **S7** qualifying attempts | the qualifying protocol on the qualifying setup, compared with RL2 (1:46.975) and RL3 (1:45.593) | best clean lap and the gap recorded; a separate model entry (`optimum-q<n>`) |
 | **S8** race attempts | the race protocols on the race setup: mean against the race pace estimate (V2), best lap against RL1 (1:48.202) | recorded; the race setup kept separate from the qualifying one |
 
-## 4. Open questions for the user before plan I starts
+## 4. User decisions (2026-12-10)
+
+1. **Qualifying pass rule: agreed.** The best clean flying lap in each of 5 fresh qualifying sessions, judged by the median of the 5 bests; a pass when that median is at least 0.1 s under the previous qualifying base. Race-pace setups keep the user rule (10 clean laps, mean).
+2. **The default setup is the starting race setup: yes.**
+3. **Soft tyres and minimum fuel for qualifying: yes, if the 2004 FIA GT rules for the MC12 (GT1 bodywork, entered in GT) allowed them.** S0 checks the 2004 FIA GT sporting and technical regulations (tyre allocation and compounds per session, qualifying fuel, minimum weight and ballast) before any qualifying run; what the rules did not allow is not used.
+
+## 4a. The questions as first asked
 
 - The pass rule for **qualifying** targets: the user rule (10 clean laps, mean) does not fit a one- or two-lap qualifying run. Proposal: the best clean flying lap in each of N fresh qualifying sessions, judged by the median of the N bests (N = 5), and a pass when that median is at least 0.1 s under the previous qualifying base. To be agreed; until then race-pace rules apply.
 - Whether the game's default setup is to be treated as the **race** setup (proposal: yes, as the starting point; S5 may change it with the race-pace rule).
