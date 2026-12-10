@@ -285,6 +285,7 @@ def main():
     ap.add_argument("--optimum-learn-up", type=float, default=0.02, help="--optimum-learn: the step up after a settled lap (0 = learn downward only)")
     ap.add_argument("--optimum-learn-laps", type=int, default=0, help="--optimum-learn: learn over this many flying laps, then hold the factors for the rest of the run (the trial); 0 = learn throughout")
     ap.add_argument("--optimum-wide", type=float, default=0.0, help="--optimum-pedals: lift while the car is more than this many metres outside the path on the outside of the turn and still drifting out (0 = off)")
+    ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
     ap.add_argument("--optimum-steer", action="store_true", help="--optimum-path: the tracker steers the flying laps (the driver keeps the pedals, and takes the steering back past --horizon-off metres or --horizon-beta degrees of sideslip)")
     ap.add_argument("--plan-file-flying", action="store_true", help="--plan-file only on flying laps: the out lap (cold tyres and brakes) keeps the driver's own live target (plan G session 3.1: an out-lap off-track at full plan speed); off = the plan on every lap")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
@@ -1052,6 +1053,10 @@ def main():
                 from gtr2_driving.optimum import carbook as ocb_, longitudinal as olo_
                 opt_["s"] = d_["s"]
                 opt_["lon"] = olo_.Longitudinal(d_["s"], (d_["v_lam"] * args.optimum_pedals) if args.optimum_pedals_lam else d_["v"] * math.sqrt(args.optimum_pedals / 0.85), ocb_.CarBook(args.car_key or "gt/maserati_mc12"))
+                if args.optimum_brake_decel > 0.0:      # --optimum-brake-decel: rebuild the braking zones from this deceleration (plan G after 5.20)
+                    G_ = opt_["lon"]
+                    opt_["lon"].v = olo_.later_braking(G_.s, G_.v, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)) - G_.drag * u_ * u_ / G_.m)
+                    print("optimum: braking zones rebuilt at %.1f m/s2 (plan lap %.1f s)" % (args.optimum_brake_decel, float(np_.sum(np_.diff(G_.s) / G_.v[:-1]))), flush=True)
                 opt_["vbase"] = opt_["lon"].v.copy()
                 opt_["f"] = np_.ones(int(d_["s"][-1] // 250.0) + 1)      # --optimum-learn: speed factor per 250 m section, this run only (no stored map, G12)
                 opt_["bad"] = np_.zeros_like(opt_["f"], dtype=bool)

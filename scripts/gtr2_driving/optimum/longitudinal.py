@@ -52,3 +52,30 @@ class Longitudinal:
         if raw == pedal:
             self.integral += (vnow - u) * DT
         return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": fb}
+
+
+def later_braking(s, v, decel, drive_accel):
+    """Rebuild each braking zone of a speed plan from a stronger deceleration, keeping every corner minimum (plan G, after 5.20: the
+    plan brakes at about 9.9 m/s2 where the car gives 11.1 at full pedal). A zone runs from a local peak p down to the next local
+    minimum m; inside it the speed becomes the lower of the braking curve back from m at `decel` and the car still accelerating from p
+    (`drive_accel(v)`, m/s2), and never below the old plan. Returns the new speeds."""
+    s = np.asarray(s, float)
+    v = np.asarray(v, float)
+    out = v.copy()
+    n = len(v)
+    i = 1
+    while i < n - 1:
+        if v[i] >= v[i - 1] and v[i + 1] < v[i]:          # a peak: the braking starts here
+            p = i
+            m = p
+            while m + 1 < n and v[m + 1] <= v[m]:
+                m += 1
+            a_p = max(float(drive_accel(v[p])), 0.0)
+            for k in range(p, m + 1):
+                brake_ = np.sqrt(v[m] ** 2 + 2.0 * decel * (s[m] - s[k]))
+                rise_ = np.sqrt(v[p] ** 2 + 2.0 * a_p * (s[k] - s[p]))
+                out[k] = max(v[k], min(brake_, rise_))
+            i = m + 1
+        else:
+            i += 1
+    return out
