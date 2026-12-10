@@ -35,6 +35,8 @@ class Longitudinal:
         self.drag = book.aero(0.05)[1]
         self.tau, self.kv, self.ki = tau, kv, ki
         self.integral = 0.0
+        self.guard_decel = 0.0      # plan H C7 (first version): > 0 = the braking-feasibility guard's deceleration, m/s2 (0 = off)
+        self.guard_n = 0            # loops in which the guard set the pedal
         self.brake_map = False      # plan H M1: map a braking demand to pedal through the measured table, not the book's linear cap
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
@@ -54,6 +56,17 @@ class Longitudinal:
         else:
             force = float(np.interp(uu, self.gv, self.drive)) + self.drag * uu * uu / self.m     # the drive limit's gross acceleration
             ff = (a + self.drag * uu * uu / self.m) / max(force, 0.5)
+        if self.guard_decel > 0.0 and u > 5.0:
+            # plan H C7: every plan point up to 300 m ahead; after the pedal delay (tau at u) the car must still reach that point's speed
+            # at guard_decel; when any point needs more, the pedal goes to the measured threshold (open loop) until none does
+            d = np.arange(5.0, 300.0, 5.0)
+            vp = np.interp((s + d) % self.length, self.s, self.v, period=self.length) * self.scale
+            room = d - u * self.tau
+            need = (u * u - vp * vp) / (2.0 * np.maximum(room, 1.0))
+            need = np.where(room > 0.0, need, np.where(vp < u, 99.0, 0.0))
+            if float(need.max()) > self.guard_decel:
+                self.guard_n += 1
+                return -BRAKE_MAP_PEDAL[-1], {"v_plan": self.plan_at(s), "a_plan": a, "ff": -BRAKE_MAP_PEDAL[-1], "fb": 0.0, "guard": float(need.max())}
         vnow = self.plan_at(s)                     # feedback against the plan HERE (the preview point's speed is for the feedforward only)
         fb = self.kv * (vnow - u) + self.ki * self.integral
         raw = ff + fb

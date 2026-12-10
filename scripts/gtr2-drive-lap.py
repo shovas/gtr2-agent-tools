@@ -299,6 +299,7 @@ def main():
     ap.add_argument("--optimum-learn-laps", type=int, default=0, help="--optimum-learn: learn over this many flying laps, then hold the factors for the rest of the run (the trial); 0 = learn throughout")
     ap.add_argument("--optimum-wide", type=float, default=0.0, help="--optimum-pedals: lift while the car is more than this many metres outside the path on the outside of the turn and still drifting out (0 = off)")
     ap.add_argument("--optimum-brake-map", action="store_true", help="plan H M1: the pedal law maps a braking demand to pedal through the measured deceleration table (D3), not the book's linear cap")
+    ap.add_argument("--optimum-brake-guard", type=float, default=0.0, help="plan H C7 (first version): braking-feasibility guard; when any plan speed within 300 m needs more than this deceleration (m/s2) after the pedal delay, the pedal goes to the measured threshold (0 = off; D3's threshold is 12.5, so 11.9 keeps 5 %%)")
     ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
     ap.add_argument("--optimum-learn-part", type=float, default=0.0, help="--optimum-learn: raise a section only where the throttle was partial for more than this share of its loops in the lap, with no slide or wide lift (0 = every settled section)")
     ap.add_argument("--optimum-wn", type=float, default=2.5, help="the tracker's target closed-loop lateral bandwidth, rad/s (tracker.WN 2.5)")
@@ -1086,6 +1087,7 @@ def main():
                     opt_["lon"].v = olo_.later_braking(G_.s, G_.v, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)))      # plan H F6: the book's ax_drive is already net of drag
                     print("optimum: braking zones rebuilt at %.1f m/s2 (plan lap %.1f s)" % (args.optimum_brake_decel, float(np_.sum(np_.diff(G_.s) / G_.v[:-1]))), flush=True)
                 opt_["lon"].brake_map = args.optimum_brake_map
+                opt_["lon"].guard_decel = args.optimum_brake_guard
                 opt_["vbase"] = opt_["lon"].v.copy()
                 opt_["f"] = np_.ones(int(d_["s"][-1] // 250.0) + 1)      # --optimum-learn: speed factor per 250 m section, this run only (no stored map, G12)
                 opt_["bad"] = np_.zeros_like(opt_["f"], dtype=bool)
@@ -2431,6 +2433,9 @@ def main():
                 print("memory saved to %s" % mem_file.name, flush=True)
             except Exception as e_:
                 print("memory not saved (%s)" % e_, flush=True)
+        o_ = locals().get("opt_")      # plan H C7 (locals: a run that failed before the optimum set-up has none)
+        if o_ is not None and o_.get("lon") is not None:
+            result["optimum_guard_loops"] = o_["lon"].guard_n      # plan H C7
         result.update(off_road_at=[[k, n, round(sum(off_lat[k]) / len(off_lat[k]), 1)] for k, n in sorted(off_buckets.items(), key=lambda kv: -kv[1])[:8]], impacts=impacts[:10], kerbs=kerbs[:10], contacts=contacts[:300],kerb_count=len(kerbs), recoveries=rec["n"], grip_map=({str(k_ * 20): round(v_, 2) for k_, v_ in sorted(gm.items()) if abs(v_ - 1.0) > 0.01} if args.grip_map else None), grip_map_hist={k_: [v_[0], round(v_[1] / max(v_[0], 1), 1)] for k_, v_ in sorted(gmh.items())}, brake_slip_hist={str(round(k_ / 20.0, 2)): [v_[0], round(v_[1] / max(v_[0], 1), 1)] for k_, v_ in sorted(bslip.items())}, limit_guard_samples=guard_n, grip_map_up=gms["up"], grip_map_down=gms["down"], learned_zones=[[int(a_), int(b_), round(f_, 2)] for a_, b_, f_ in learned], plan_decel={str(k_ * 10): round(v_, 1) for k_, v_ in sorted(padec.items())}, lat_rms=round(math.sqrt(stn["lat2"] / max(stn["lat_n"], 1)), 2), lat_p95=round(sorted(stn["lats"])[int(len(stn["lats"]) * 0.95)], 2) if stn["lats"] else 0.0, st_gain=[round(stn["g"].get(i, 0.0), 3) for i in range(8)], live_final=[round(live["a_lat"], 2), round(live["a_brk"], 2), round(live["kk"] * 1e4, 2)], live_range=[round(live["lat_lo"], 1), round(live["lat_hi"], 1), round(live["brk_lo"], 1), round(live["brk_hi"], 1)], live_penalties=live["pen"], track_limit_events=len([e for e in limit_events if e['seconds'] >= 0.06]), track_limit_seconds=round(sum(e['seconds'] for e in limit_events if e['seconds'] >= 0.06), 2), track_limit_list=[e for e in limit_events if e['seconds'] >= 0.06][:10], dyn_throttle_cut_share=round(dyn["tc_n"] / max(dyn["thr_n"], 1), 3), dyn_brake_cut_share=round(dyn["abs_n"] / max(dyn["brk_n"], 1), 3), pit_impacts=sum(1 for i in impacts if i["pit"]), bumps=bumps, peak_accel_pit=round(peak_pit, 1), peak_accel=round(peak_all, 1), seconds=round(time.time() - t0), off_road_share=round(off_samples / max(samples, 1), 4), steer_travel=round(steer_travel / max(samples, 1) * 100, 2), max_offset=round(max_lat, 1))
     finally:
         state["run"] = False

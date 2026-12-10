@@ -227,6 +227,22 @@ def t_brake_map():
           "%.3f %.3f %.3f" % (p1, p2, p3))
 
 
+def t_brake_guard():
+    """Plan H C7 (first version): a car 50 m/s with a 30 m/s plan minimum 60 m ahead needs about 15 m/s2 after the pedal delay, so the
+    guard (11.9) sets the threshold pedal; at the plan's own speed far from the corner it stays off; off when guard_decel is 0."""
+    from gtr2_driving.optimum import carbook as CB, longitudinal as LO
+    s = np.arange(0.0, 1000.0, 5.0)
+    v = np.where((s > 400) & (s < 460), 30.0, 50.0)
+    lon = LO.Longitudinal(s, v, CB.CarBook("gt/maserati_mc12"), kv=0.0, ki=0.0)
+    lon.guard_decel = 11.9
+    p1, i1 = lon.step(345.0, 50.0)
+    p2, _ = lon.step(50.0, 50.0)
+    lon.guard_decel = 0.0
+    p3, _ = lon.step(345.0, 50.0)
+    check("longitudinal C7: guard brakes at the threshold when infeasible, not otherwise", abs(p1 + 0.85) < 1e-9 and "guard" in i1 and p2 > -0.5 and p3 != p1,
+          "%.2f %.2f %.2f need %.1f" % (p1, p2, p3, i1.get("guard", 0.0)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -248,6 +264,7 @@ def main():
     t_carbook()
     t_tracker_interp()
     t_brake_map()
+    t_brake_guard()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))
