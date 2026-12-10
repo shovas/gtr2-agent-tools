@@ -35,6 +35,8 @@ class Longitudinal:
         self.drag = book.aero(0.05)[1]
         self.tau, self.kv, self.ki = tau, kv, ki
         self.integral = 0.0
+        self.guard_lat = 0.0        # plan H: > 0 = the guard uses the friction ellipse with this lateral limit, m/s2 (needs self.kappa)
+        self.kappa = None
         self.guard_decel = 0.0      # plan H C7 (first version): > 0 = the braking-feasibility guard's deceleration, m/s2 (0 = off)
         self.guard_n = 0            # loops in which the guard set the pedal
         self.brake_map = False      # plan H M1: map a braking demand to pedal through the measured table, not the book's linear cap
@@ -63,6 +65,9 @@ class Longitudinal:
             vp = np.interp((s + d) % self.length, self.s, self.v, period=self.length) * self.scale
             room = d - u * self.tau
             need = (u * u - vp * vp) / (2.0 * np.maximum(room, 1.0))
+            if self.guard_lat > 0.0 and self.kappa is not None:      # the combined limit: compare with what the ellipse leaves on the way
+                kp = np.interp((s + d) % self.length, self.s, self.kappa, period=self.length)
+                need = need * self.guard_decel / ellipse(self.guard_decel, np.maximum(vp, 1.0), np.maximum(np.abs(kp), 0.0), self.guard_lat)
             need = np.where(room > 0.0, need, np.where(vp < u, 99.0, 0.0))
             if float(need.max()) > self.guard_decel:
                 self.guard_n += 1
@@ -76,11 +81,19 @@ class Longitudinal:
         return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": fb}
 
 
-def later_braking(s, v, decel, drive_accel):
+def ellipse(decel, v, kappa, lat_max):
+    """Plan H (combined limit): the deceleration left at speed v on curvature kappa by the friction ellipse, decel x sqrt(1 - (v^2 kappa
+    / lat_max)^2), at least 15 percent of decel (a corner taken at its limit still brakes a little through load transfer and drag)."""
+    r = np.clip(np.abs(np.asarray(v, float) ** 2 * np.asarray(kappa, float)) / lat_max, 0.0, 1.0)
+    return decel * np.maximum(np.sqrt(1.0 - r * r), 0.15)
+
+
+def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0):
     """Rebuild each braking zone of a speed plan from a stronger deceleration, keeping every corner minimum (plan G, after 5.20: the
     plan brakes at about 9.9 m/s2 where the car gives 11.1 at full pedal). A zone runs from a local peak p down to the next local
     minimum m; inside it the speed becomes the lower of the braking curve back from m at `decel` and the car still accelerating from p
-    (`drive_accel(v)`, m/s2), and never below the old plan. Returns the new speeds."""
+    (`drive_accel(v)`, m/s2), and never below the old plan. Returns the new speeds. With kappa and lat_max (plan H) the braking curve
+    uses the deceleration the friction ellipse leaves at each point (`ellipse`), integrated backwards from the minimum."""
     s = np.asarray(s, float)
     v = np.asarray(v, float)
     out = v.copy()
@@ -96,7 +109,12 @@ def later_braking(s, v, decel, drive_accel):
             for k in range(p, m + 1):      # the car still accelerating from the peak, step by step at its speed-dependent drive acceleration
                 if k > p:
                     rise_ = np.sqrt(rise_ ** 2 + 2.0 * max(float(drive_accel(rise_)), 0.0) * (s[k] - s[k - 1]))
-                brake_ = np.sqrt(v[m] ** 2 + 2.0 * decel * (s[m] - s[k]))
+                if kappa is None or lat_max <= 0.0:
+                    brake_ = np.sqrt(v[m] ** 2 + 2.0 * decel * (s[m] - s[k]))
+                else:
+                    brake_ = v[m]
+                    for q in range(m, k, -1):      # backwards from the minimum with the ellipse's deceleration at each step
+                        brake_ = np.sqrt(brake_ ** 2 + 2.0 * float(ellipse(decel, brake_, kappa[q], lat_max)) * (s[q] - s[q - 1]))
                 out[k] = max(v[k], min(brake_, rise_))
             i = m + 1
         else:
