@@ -306,6 +306,7 @@ def main():
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
     ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
     ap.add_argument("--optimum-brake-min-gain", type=float, default=0.0, help="plan H E2: rebuilt braking zones whose planned gain is under this many seconds keep the old plan (0 = all zones rebuilt)")
+    ap.add_argument("--optimum-alt-slip", type=float, default=0.0, help="plan H D14 by within-session A/B: --optimum-slip takes this value on the \"on\" laps only (0 = off)")
     ap.add_argument("--optimum-alt-scale", type=float, default=0.0, help="plan H L1 by within-session A/B: with --optimum-brake-from-lap (and --optimum-brake-alternate) the plan's speed is multiplied by this on the \"on\" laps only (0 = off)")
     ap.add_argument("--optimum-brake-alternate", action="store_true", help="plan H E2 method: with --optimum-brake-from-lap, the braking work on alternate laps only (on, off, on, ...), a within-session A/B against session drift")
     ap.add_argument("--optimum-brake-from-lap", type=int, default=0, help="plan H E2: the braking work (map, rebuilt zones, guard) only from this flying lap; earlier laps use the base law and plan (0 = always)")
@@ -2327,6 +2328,9 @@ def main():
                             L_.brake_map, L_.guard_envelope = (args.optimum_brake_map, args.optimum_brake_envelope) if on_ else (False, False)
                             L_.guard_decel = args.optimum_brake_guard if on_ else 0.0
                             L_.v = opt_["v_brk"] if on_ else opt_["v_plain"]
+                            if args.optimum_alt_slip > 0.0:      # plan H D14 by A/B: the slip governor's threshold on the "on" laps only
+                                opt_.setdefault("slip0", args.optimum_slip)
+                                args.optimum_slip = args.optimum_alt_slip if on_ else opt_["slip0"]
                             if args.optimum_alt_scale > 0.0:      # plan H L1 by A/B: the plan scaled on the "on" laps only
                                 L_.scale = args.optimum_alt_scale if on_ else 1.0
                             live_event("OPTIMUM", now - t0, x, z, speed, "braking work %s" % ("on" if on_ else "off"))
