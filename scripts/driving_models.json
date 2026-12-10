@@ -1609,6 +1609,11 @@
       "extends": "optimum-g160",
       "options": "--optimum-pedals 1.05 --optimum-slip 0.45",
       "note": "optimum at 1.05 x v_lam with the slip governor at 0.45 (plan G 5.15 and 5.17, 2026-12-09): 20 of 20 clean flying laps, means 1:52.8 and 1:52.7, best 1:52.3."
+    },
+    "optimum-g160s40": {
+      "extends": "optimum-g160",
+      "options": "--optimum-pedals 1.05 --optimum-slip 0.40",
+      "note": "optimum at the M2 lap time (plan G 5.18 and 5.19, 2026-12-09): 1.05 x v_lam, slip governor 0.40, ff 1.6, wide lift 1.0, no learning; 20 of 20 clean flying laps, means 1:52.5 and 1:52.4, best 1:52.0."
     }
   }
 }

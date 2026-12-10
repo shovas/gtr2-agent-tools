@@ -34,6 +34,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 - paired run 6 (2026-12-09): --optimum-wide 1.0 (model optimum-g100w) 2/2 clean against horizon 1/2, about 4.2 s a lap faster; promotion passes; next: M1 pace (laps fade 1 s over a session).
 - 5.5 to 5.9 (2026-12-09): 1.05 too fast at x -537 (lap 1); ff 1.45 mean 1:55.5; ff 1.6 without learning (5.9) 10/10 clean, mean 1:54.7: M1 lap time reached (RMS 0.49 m against 0.4 m*); next: confirm, M2 ladder.
 - 5.10 to 5.15 (2026-12-09): M1 reproduced (1:54.6); ladder 1.0375 1:54.2, 1.05 1:54.1, 1.075 off at x -545; two-way learning rejected; slip 0.45 at 1.05 10/10 clean mean 1:52.8, best 1:52.3 (M2 1:52.6 by best lap, not mean); next: slip 0.35.
+- 5.16 to 5.19 (2026-12-09): slip 0.35 off once at x -536; 0.45 repeat 1:52.7; 0.40 (model optimum-g160s40) 20/20 clean, means 1:52.5 and 1:52.4: M2 lap time reached; next: paired promotion with g160s40, M3.
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
