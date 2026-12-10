@@ -4,9 +4,8 @@
 by carrying out **plan H**, `docs/optimum-implementation-plan-8.md` (revision 4, 2026-12-10: a final review; revision 3 merged a second outside review after checks). Plan H is the mission document; this file points to it and records
 the state, one row per card and per game session.
 
-- **State: paused.** The user asked for the plan to be written and work to pause when it was ready (2026-12-09). Start no card and no game
-  session until the user resumes the work. The goal of 2026-12-09 ("decide alone, review at the end") applied to plan G and is paused with it;
-  when the user resumes, follow their words then. Plan H section 3, item 6, lists what always needs the user's yes.
+- **State: active since 2026-12-10.** The user resumed the work with a goal: work through as many plan H tasks as possible, decide alone,
+  review at the end (2026-12-10). Plan H section 3, item 6, lists what always needs the user's yes.
 - **Reading order when resuming:** plan H section 3 (how to work), section 4 (order, critical path), then the first open card below (F0).
 - **Pass rule (the user's, `docs/session-handoff.md`):** 10 flying laps, all clean, mean at least 0.1 s under the same-queue base; nothing stricter.
 - Plan G (`docs/optimum-implementation-plan-7.md`) and its ledger (`docs/optimum-plan-g-ledger.md`, sessions 3.x to 5.26, paired runs 1 to 7)
@@ -31,19 +30,19 @@ the state, one row per card and per game session.
 | Pre-checks (plan H 1.2) | done 2026-12-09 (revision 2 corrected the gear mechanism): the shared chooser picks the gear for the speed now and never shifts at 8 m/s^2 or more of **lateral** acceleration, so the car takes the minimums one or two gears high (3000 to 4000 rpm; the AI one or two lower, 1st in three corners) and makes 8.5 downshifts a lap under full throttle, median 1.1 s after the minimum; the game does not blip and the rear wheels slow 15 to 30 percent at braking downshifts; commanded brake never above 0.88, linear; exits 19 % part throttle, mostly not at the plan; fronts 60 to 67 C against rears 80 to 85 C; the plant cannot test gears, lock or wheelspin. H1 (gears) leads |
 | Revision 3 checks (plan H 1.2, 1.5) | done 2026-12-09: the 22 ms loop is the old sleep, not the telemetry (`horizon`'s 100 Hz logs have a fresh frame every 10 ms); the tracker's heading error steps 0.09 rad per 5 m path sample in slow corners, a jump as large as the feedforward; the gear chooser and slip governor read `designed`'s pedals; the pedal law's integral uses a fixed 10 ms step; the steering clip and the later-braking drag are wrong but inactive on the base |
 | Revision 4 checks (plan H 1.2 P0u, P0v; 1.6) | done 2026-12-10: the pedals and steering reach the game through a thread that can read `designed`'s commands in the middle of a loop; in 5.19, with a final command of full throttle and zero brake, the game got brake for 0.56 s a lap and throttle under 0.95 for 4.7 s a lap; on exits the game received full throttle 50 % of the time against 79 % commanded |
-| F0 inventory | open (next) |
-| F7 one command set per loop (read check, `--publish-once`) | open; before any screen |
+| F0 inventory | done 2026-12-10: HEAD at the start 38094b6; B_ref options = `optimum-g160` + `optimum-g160s40` (passed as `--extra` to `gtr2-explore.py`); track params add `--dyn` and `--steer-scale-low 1.0` (so the steering scale is speed-dependent, and the tracker's gain table was fitted with it) |
+| F7 one command set per loop (read check, `--publish-once`) | done 1588215 (option off by default; read check columns `rc_*` in every full log) |
 | EF7 F7 on B_cur (game) | open; the first game screen, after the day's E0 with the read check |
-| F1 per-loop audit for 100 Hz | open |
+| F1 per-loop audit for 100 Hz | done 040e588: `--optimum-pedal-dt 0.455` keeps the pedal law's per-second integral of the 22 ms base at any rate (1.0 = design, F4); tracker algebraic, governor release per second, gear timers in seconds, wide lift's sign test stated harmless |
 | EF1 `--loop-hz 100 --axis-hz 100` (game) | open; the first game screen |
-| F2 tracker reference (projection, interpolation), EF2 | open |
+| F2 tracker reference (projection, interpolation), EF2 | F2 done a93593d (`--optimum-track-interp`; step 0.086 to 0.000 rad on a 5 m circle, plant oracle passes); EF2 open |
 | F3 pedal order (F3a with E1, F3b and EF3), F4 pedal-law timebase and EF4, F5 one clip, F6 drag accounting | open |
-| T1 `gtr2-optimum-diag.py`, `laps`, `timing` | open |
+| T1 `gtr2-optimum-diag.py`, `laps`, `timing` | done 7d84484 (`laps`, `timing`, `received`; reproduces 5.19's lap times exactly) |
 | T2 sector partition | open |
 | T3 slip ratio, r_eff per axle | open |
 | T4 clock check | open |
 | T5 theoretical best | open |
-| T6 off-track stop rule | open |
+| T6 off-track stop rule | done: `--offtracks 1` passes `--stop-after-offtracks 1`, which stops at the first track-limit event of 0.06 s or more |
 | T7 replay harness | open |
 | D1 sector ledger (AI, plan, incumbent) | open; runs first after T1, T2 |
 | D2 gear audit (H1) | open; after D1 |
@@ -73,4 +72,4 @@ the state, one row per card and per game session.
 
 | Session | Card | Model and the one variable | Result |
 |---|---|---|---|
-| (none yet) | | | |
+| H.1 | E0 | B_ref (`optimum-g160s40`), read check logged, 45 Hz loop | running |
