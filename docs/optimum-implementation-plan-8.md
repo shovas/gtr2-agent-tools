@@ -240,6 +240,13 @@ Order from here: F8 (low), F9 (medium), B_clean (one session), the E2 2 x 2 re-s
 
 V1 to V3 are offline and short; they run between game sessions and do not displace the current order (F8, F9, B_clean, the E2 2 x 2, D6, D14, then M and P).
 
+### 1.9 Revision 7: what the default setup can be expected to do (user, 2026-12-10)
+
+1. **Expectation.** Plan H drives the game's **default setup** (`MC12_Pirelli.hdc`: Medium compound, about 50 litres, the default gears, brakes and balance). On that setup the car **cannot be expected to beat the real-life average race lap** of our car (#33 AF Corse MC12, Imola 2004: 1:52.675 over 97 laps, pit stops included). Beating it is welcome but not assumed; H.46's 1:51.74 mean already does. **M3 (1:50.6, the 2004 pole + 5 s) and the real-life marks RL1 to RL3 are qualifying or light-fuel times** and are stretch marks on the default setup, not expectations; missing them on the default setup says nothing about the driver.
+2. **Plan H still runs to its end.** Every card and idea in this plan is tried and then kept or discarded with its evidence (the three-failure rule of revision 5 and the user's pass rule unchanged); a missed stretch mark does not end the plan early, and reaching the race average does not end it either.
+3. **A subsequent plan covers setups.** Plan I (`docs/optimum-implementation-plan-9.md`) follows plan H: setups per session type (race pace, race best lap, qualifying), Soft tyres and minimum fuel only as far as the 2004 FIA GT rules for the MC12 allowed, the qualifying pass rule the user agreed (median of the best clean laps of 5 fresh sessions).
+4. **No setup change in plan H.** No card in this plan modifies the car setup (`.hdc` values, fuel, tyre compound or pressures, wings, gearing, brake bias, differential, suspension). Driver options that act like a setup (the brake map, the gear choice) change only the driver's inputs, never the car file. Any card that would need a setup change is moved to plan I.
+
 ## 2. Hypotheses and verified defects
 
 **Verified defects** (correctness; each fixed as its own card, screened where it changes behaviour; lap-time effect unknown until screened):
