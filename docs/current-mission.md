@@ -35,7 +35,7 @@ the state, one row per card and per game session.
 | EF7 F7 on B_cur (game) | H.1 (E0) done; H.2 running |
 | F1 per-loop audit for 100 Hz | done 040e588: `--optimum-pedal-dt 0.455` keeps the pedal law's per-second integral of the 22 ms base at any rate (1.0 = design, F4); tracker algebraic, governor release per second, gear timers in seconds, wide lift's sign test stated harmless |
 | EF1 `--loop-hz 100 --axis-hz 100` (game) | open; the first game screen |
-| F2 tracker reference (projection, interpolation), EF2 | F2 done a93593d (`--optimum-track-interp`; step 0.086 to 0.000 rad on a 5 m circle, plant oracle passes); EF2 open |
+| F2 tracker reference (projection, interpolation), EF2 | F2 done a93593d (`--optimum-track-interp`; step 0.086 to 0.000 rad on a 5 m circle, plant oracle passes); EF2 **failed** twice (H.13, H.15), parked until its gains are re-tuned offline |
 | F3 pedal order (F3a with E1, F3b and EF3), F4 pedal-law timebase and EF4, F5 one clip, F6 drag accounting | open |
 | T1 `gtr2-optimum-diag.py`, `laps`, `timing` | done 7d84484 (`laps`, `timing`, `received`; reproduces 5.19's lap times exactly) |
 | T2 sector partition | open |
@@ -61,10 +61,10 @@ the state, one row per card and per game session.
 | D15 D-review | open |
 | M0 inventory; M1 to M5; M6a baseline, M6b change prediction (three models, data manifest) | open |
 | P1 to P7 plan re-solved, P8 conditional | open (P2's first version from D2 and D4) |
-| C2a gear for the corner ahead, C1 blip | open (critical path; heel-and-toe allowed by the user 2026-12-09) |
+| C2a gear for the corner ahead, C1 blip | **done**: bbdf86a, guards 55428e2 and the lateral window / brake-only fix; E1 PASS in H.11 (-0.15 s), B_safe in H.14 |
 | C2b, C3 to C12 controls, C13 conditional | open |
 | X1 to X3 calibration sessions | open |
-| E0, EF1, EF2, EF4, E1, E1b, E2 to E9 game screens | open |
+| E0, EF1, EF2, EF4, E1, E1b, E2 to E9 game screens | E0 done (H.1); E1 PASS (H.11); E1b done (offline, the re-fit too slow in H.6, H.7); EF1 failed (H.12), EF2 failed (H.13, H.15); EF7 parked (H.2 to H.5); others open |
 | L1 to L4 ladder, ABBA, promotion, learning | open |
 | R1 to R7 records | R2 done (this file); R3 done (hand-off "Now"); others open |
 
@@ -90,3 +90,4 @@ the state, one row per card and per game session.
 | **x -537 analysis** | | | H.12 and H.13 went off after a **corner-ahead 3>2 downshift at x -545 with no brake and no throttle** (a lift), taken when the lateral acceleration dipped for a moment from 18 to 8 m/s^2 between the two parts of the corner; every clean H.11 lap stayed in 3rd there. Fix (options): `--optimum-gear-lat-win 0.5` (the guard sees the peak over 0.5 s) and `--optimum-gear-brake-only` (heel-and-toe downshifts only while braking, never on a lift) |
 | H.14 | B_cur + the C2a guard | B_cur + `--optimum-gear-lat-win 0.5 --optimum-gear-brake-only` | **10/10 clean**, 1:52.7, 52.3, 52.7, 52.2, 52.3, 52.1, 52.5, 52.5, 52.4, 52.0; mean 1:52.37 (+0.09 s on H.11, -0.06 on H.1, sd 0.22 against 0.40). Same pace within noise and the lift-only downshift is gone: **B_safe = H.14's options**, the base for re-screening the cards that x -537 blocked |
 | H.15 | EF2 on B_safe | B_safe + `--optimum-track-interp` | **fail**: lap 1 1:57.5, **off at x -1181 on lap 2** (full_20261210_030720). With the gear guard in place EF2 still fails, so the interpolated tracker itself changes the steering (its gains were tuned on the stepped heading). **EF2 parked**; re-tune its gains offline before another screen |
+| H.16 | C11 on B_safe | B_safe + `--optimum-cold 0.985 50 62` | running |
