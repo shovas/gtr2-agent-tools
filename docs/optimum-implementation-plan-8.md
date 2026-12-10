@@ -86,8 +86,8 @@ replaces C0's per-section scalar, the braking-feasibility guard for the x -537 f
 
 1. The blip: the game does not blip (`SemiAutomatic=0`, game throttle 0 during braking downshifts), and the rear wheels slow by 15 to 30 percent
    at each braking downshift (P0f). C1 starts from the `.hdc`'s own 0.50 blip throttle and is calibrated in X1. A blip while braking is
-   heel-and-toe: brake and throttle at once. The pedal law today never commands both (`duty, brake = max(0, u), max(0, -u)`), so **ask the user
-   before C1** (section 3.6); the fallback without it is in section 12.
+   heel-and-toe: brake and throttle at once. The pedal law today never commands both (`duty, brake = max(0, u), max(0, -u)`); C1 adds the
+   blip as a separate throttle command during the shift. **The user allowed heel-and-toe on 2026-12-09.**
 2. 1st gear: the AI uses 1st in three corners at 21 to 26 m/s; `--gear-first-max 8` forbids it. P2 and C2 consider 1st, with the traction
    check of D4 and the governor C4.
 3. Shift count and timing: 31 shifts a lap at about 0.11 s neutral each, plus 0.2 s clutch time on downshifts. A gear plan minimises shifts
@@ -165,8 +165,9 @@ The estimates overlap and are not additive. H1 and H2 together, if both hold, ar
    no per-place constants, speed zones or stored maps between events; lap times m:ss.s and game lap times for every comparison; temperatures
    in Celsius; CRLF care in `gtr2-drive-lap.py` (edit bytewise); `python -I`; commit each card with its changelog; **never push without a new
    push request from the user**.
-6. **Ask the user before:** heel-and-toe (brake and throttle at once, needed by C1's blip while braking); any change to the game's controller
+6. **Ask the user before** any change to the game's controller
    or graphics settings, the car setup, the fuel load, or the out-lap routine; anything that changes `designed` or `horizon` by default.
+   **Answered:** heel-and-toe (brake and throttle at once, for C1's blip while braking) is allowed (user, 2026-12-09).
 7. **Two tries, then blocked:** a card that fails twice is marked blocked with its evidence; the next card in priority continues.
 8. **Session procedure** (each game session, evaluation or calibration):
    1. register the row in `docs/current-mission.md` (session H.n or X.n, card, model, the one mechanism);
@@ -182,7 +183,7 @@ The estimates overlap and are not additive. H1 and H2 together, if both hold, ar
 ## 4. Order
 
 ```
-T1 T2 T3 T6 T7 ──> D1 ──> D2 (H1) ──> C2a + C1 ──[ask: heel-and-toe]──> X1 (blip) ──> E0, E1 ──> E1b (C0 re-fit)
+T1 T2 T3 T6 T7 ──> D1 ──> D2 (H1) ──> C2a + C1 ──────────────────────> X1 (blip) ──> E0, E1 ──> E1b (C0 re-fit)
                    D3 (H2) ──> M1 ──> C3 + C7 ──> X2 (lock onset) ──> E2 ──> ABBA block 1
                    D4 (H3, on E1's logs) ──> C4 ──> X3 ──> E3
                    D6, D11 (H4, H7) ──> M5 ──> C5 (C6, C10) ──> E4 ──> ABBA block 2
@@ -192,7 +193,7 @@ T1 T2 T3 T6 T7 ──> D1 ──> D2 (H1) ──> C2a + C1 ──[ask: heel-and-
                    M2, M3 ──> M6 ──> P1, P2 (C2b), P3, P7 ──> E5, E7 ──> L1 ──> L2 ──> L3
 ```
 
-- **Critical path to M3:** T1, T2, T7, D1, D2, C2a, C1 (after the user's answer on heel-and-toe), X1, E0, E1, E1b; then D3, M1, C3, C7, X2,
+- **Critical path to M3:** T1, T2, T7, D1, D2, C2a, C1, X1, E0, E1, E1b; then D3, M1, C3, C7, X2,
   E2. Neither E1 nor E2 needs M6: they run on `v_lam` x 1.05 (E1b re-fitted).
 - **Day one (offline):** T1, T2, T3, T6, T7, D1, D2, D10, D14. **Day two:** C2a, C1 with unit tests and replay; D3; D15 draft. **Day three
   (game):** X1, E0, E1 (and its repeat).
@@ -366,7 +367,7 @@ per-section scalar, which brings the model closer to the rule against per-place 
 | Card | Option | Do | Unlocked by | Done when (offline) |
 |---|---|---|---|---|
 | C2a | `--optimum-gear-ahead` | **The gear for the corner ahead:** from the braking start of each corner (the plan's peak before its minimum), the target is the best gear at the plan's next minimum speed (`cargears.best_gear` at that speed, 1st allowed where D4 says the grip holds); downshift one gear at a time as soon as the lower gear's rpm at the current speed is at most 0.92 x limit (each with C1's blip); no shift while the lateral acceleration is over 8 m/s^2 **after** the target is reached; no downshift after the minimum unless the gear is 2 or more short; upshifts by the existing limiter rule; the shared chooser stays in charge on hand-back, in the pit lane and on the out lap | D2 | unit test on synthetic approaches; replay on 5.19: the target gear reached before turn-in at 90 percent of corners where the rpm allows, and the full-throttle downshifts fall from 8.5 to under 1 a lap (replayed) |
-| C1 | `--optimum-blip S` (**ask the user: heel-and-toe**) | **Rev-matched downshift:** at each C2a downshift, a throttle stab while the brake is held, to the rpm the lower gear needs at the current speed: level from the `.hdc`'s `DownshiftBlipThrottle` 0.50, length S (start 0.12 s, about the neutral read), calibrated in X1; input rates unchanged | D2, the user's yes | unit test of the timing; X1: rpm within 10 percent of the lower gear's at engagement, rear wheel speed not under 0.95 x the cruise ratio (P0f's 0.76 to 0.93 is the before) |
+| C1 | `--optimum-blip S` (heel-and-toe allowed by the user, 2026-12-09) | **Rev-matched downshift:** at each C2a downshift, a throttle stab while the brake is held, to the rpm the lower gear needs at the current speed: level from the `.hdc`'s `DownshiftBlipThrottle` 0.50, length S (start 0.12 s, about the neutral read), calibrated in X1; input rates unchanged | D2 | unit test of the timing; X1: rpm within 10 percent of the lower gear's at engagement, rear wheel speed not under 0.95 x the cruise ratio (P0f's 0.76 to 0.93 is the before) |
 | C2b | `--optimum-gears FILE` | **Planned shifting:** follow P2's gear plan by path distance; guards: no downshift if the lower gear's rpm would exceed 0.97 x limit; the limiter upshift kept; the shared chooser on hand-back | P2 | replay: the planned gear differs from C2a's where P2 says, and nowhere else |
 | C3 | `--optimum-brake2` | **Threshold braking:** a braking-point event from M1's map at the measured speed and the approach's curvature (combined limit); until the point the pedal law may not brake for the plan's earlier zone; the pedal goes to the threshold at the rack model's rate; front-lock guard (front slip past peak by 0.05 releases 0.05 to 0.1 pedal, re-applies); the release follows the plan's trail; speed feedback trims only the last 30 percent of the zone. Replaces plan-following feedback in braking (5.21's failure) | D3, M1 | replay: the braking points of 5.19's zones and of 5.21's x -1004 approach; X2: stops from 60 to 25 m/s end within +0.5 m/s at the threshold; a forced lock released within 0.1 s |
 | C4 | `--optimum-traction K` | **Traction governor:** throttle reduced while the rear slip ratio exceeds the tyre's peak by K (default 0.05), restored at the pedal model's rate; flying laps only | D4 | replay: where it would cut on 5.19 and E1's logs; X3: slip within peak + 0.08 on a hard exit, acceleration not lower on normal grip |
@@ -432,7 +433,7 @@ After every screen: R1 (the corner ledger against E0) so each change's effect pe
 | Finding | Then |
 |---|---|
 | D2 shows the exits are already in the best gear | drop C1, C2a, C2b, X1, E1; H2 leads |
-| The user declines heel-and-toe | C2a without C1: downshifts only where the engine-braking margin allows without a blip (lower gear rpm at most 0.80 x limit, rear braking margin from D3), the rest before the braking zone ends with the brake eased; X1 checks the rear slip; expected gain about half |
+| X1 shows the blip cannot be made safe | C2a without C1: downshifts only where the engine-braking margin allows without a blip (lower gear rpm at most 0.80 x limit, rear braking margin from D3), the rest before the braking zone ends with the brake eased; X1 checks the rear slip; expected gain about half |
 | X1 cannot match the rpm within 10 percent | blip length per gear pair from X1's table; if still not, the fallback above |
 | D1 puts the loss to the AI at the corner minimums | P3, P4 and those sections' lambda lead; H1 to H3 cards deferred |
 | None of H1 to H8 holds | stop after phase D; write D15 and ask the user for direction |

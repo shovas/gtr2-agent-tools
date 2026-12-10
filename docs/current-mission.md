@@ -10,8 +10,8 @@ the state, one row per card and per game session.
 - **Reading order when resuming:** plan H section 3 (how to work), section 4 (order, critical path), then the first open card below.
 - Plan G (`docs/optimum-implementation-plan-7.md`) and its ledger (`docs/optimum-plan-g-ledger.md`, sessions 3.x to 5.26, paired runs 1 to 7)
   are records. Its passed gates and models stand. Plans A to F (`docs/optimum-implementation-plan.md`, `-2.md` to `-6.md`) are records only.
-- **Open question for the user before C1:** heel-and-toe (a throttle blip while the brake is held) for downshifts in braking; plan H
-  section 12 has the fallback if declined.
+- **Heel-and-toe allowed (user, 2026-12-09):** C1 may blip the throttle while the brake is held on downshifts in braking (plan H
+  section 3.6).
 - Never push without a new push request from the user.
 
 ## Base
@@ -52,7 +52,7 @@ the state, one row per card and per game session.
 | D15 D-review | open |
 | M1 to M6 car book from measurements | open |
 | P1 to P7 plan re-solved | open (P2's first version from D2 and D4) |
-| C2a gear for the corner ahead, C1 blip | open (critical path; C1 needs the user's yes on heel-and-toe) |
+| C2a gear for the corner ahead, C1 blip | open (critical path; heel-and-toe allowed by the user 2026-12-09) |
 | C2b, C3 to C12 controls | open |
 | X1 to X3 calibration sessions | open |
 | E0, E1, E1b, E2 to E8 game screens | open |
