@@ -305,6 +305,7 @@ def main():
     ap.add_argument("--optimum-brake-guard", type=float, default=0.0, help="plan H C7 (first version): braking-feasibility guard; when any plan speed within 300 m needs more than this deceleration (m/s2) after the pedal delay, the pedal goes to the measured threshold (0 = off; D3's threshold is 12.5, so 11.9 keeps 5 %%)")
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
     ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
+    ap.add_argument("--optimum-brake-min-gain", type=float, default=0.0, help="plan H E2: rebuilt braking zones whose planned gain is under this many seconds keep the old plan (0 = all zones rebuilt)")
     ap.add_argument("--optimum-brake-from-lap", type=int, default=0, help="plan H E2: the braking work (map, rebuilt zones, guard) only from this flying lap; earlier laps use the base law and plan (0 = always)")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
     ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
@@ -1094,7 +1095,7 @@ def main():
                 if args.optimum_brake_decel > 0.0:      # --optimum-brake-decel: rebuild the braking zones from this deceleration (plan G after 5.20)
                     G_ = opt_["lon"]
                     opt_["lon"].v = olo_.later_braking(G_.s, G_.v, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)),      # plan H F6: the book's ax_drive is already net of drag
-                                                       kappa=d_["kappa"], lat_max=args.optimum_lat_max)
+                                                       kappa=d_["kappa"], lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain)
                     print("optimum: braking zones rebuilt at %.1f m/s2 (plan lap %.1f s)" % (args.optimum_brake_decel, float(np_.sum(np_.diff(G_.s) / G_.v[:-1]))), flush=True)
                 opt_["lon"].brake_map = args.optimum_brake_map
                 opt_["v_brk"] = opt_["lon"].v.copy()

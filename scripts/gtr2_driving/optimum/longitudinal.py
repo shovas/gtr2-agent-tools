@@ -116,7 +116,7 @@ def ellipse(decel, v, kappa, lat_max):
     return decel * np.maximum(np.sqrt(1.0 - r * r), 0.15)
 
 
-def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0):
+def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.0):
     """Rebuild each braking zone of a speed plan from a stronger deceleration, keeping every corner minimum (plan G, after 5.20: the
     plan brakes at about 9.9 m/s2 where the car gives 11.1 at full pedal). A zone runs from a local peak p down to the next local
     minimum m; inside it the speed becomes the lower of the braking curve back from m at `decel` and the car still accelerating from p
@@ -157,4 +157,18 @@ def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0):
             i = m + 1
         else:
             i += 1
+    if min_gain > 0.0:
+        # plan H (H.31 to H.34): zones whose planned gain is under min_gain seconds keep the old plan; the losing corners were the
+        # small-gain zones (0.003 to 0.05 s on paper), where the execution cost more than the plan could give
+        v_ = np.asarray(v, float); ds_ = np.diff(np.asarray(s, float)); up_ = out[:-1] > v_[:-1] + 0.05; i_ = 0
+        while i_ < len(up_):
+            if up_[i_]:
+                j_ = i_
+                while j_ < len(up_) and up_[j_]:
+                    j_ += 1
+                if np.sum(ds_[i_:j_] / v_[i_:j_] - ds_[i_:j_] / out[i_:j_]) < min_gain:
+                    out[i_:j_ + 1] = np.minimum(out[i_:j_ + 1], v_[i_:j_ + 1])
+                i_ = j_
+            else:
+                i_ += 1
     return out
