@@ -133,6 +133,10 @@ def main():
     ap.add_argument("--analog-steer-ease", type=float, default=0.4)
     ap.add_argument("--optimum-pedal-dt", type=float, default=0.0, help="plan H F1/F4: 0 = the pedal law's integral advances 10 ms per loop (the base); RATE > 0 = it advances the measured step times RATE (0.455 keeps the base's per-second behaviour of its 22 ms loop at any loop rate, for EF1; 1.0 is the design rate, EF4)")
     ap.add_argument("--optimum-track-interp", action="store_true", help="plan H F2: the tracker projects the car onto the path segment and interpolates heading, curvature and the preview point by arc length (without it the heading error steps 0.09 rad per 5 m path point in slow corners)")
+    ap.add_argument("--optimum-gear-ahead", action="store_true", help="plan H C2a: from the braking zone of each corner, change down one gear at a time towards the gear for the plan's next speed minimum (the most thrust 3 m/s above it, the engine under 0.97 x limit 6 m/s above it), not the gear for the speed now; after the minimum the usual chooser. Reads optimum's own published pedals (F3a). Use with --optimum-blip")
+    ap.add_argument("--optimum-gear-min", type=int, default=2, help="plan H C2a: lowest gear the corner-ahead choice may pick (1st needs the traction work first)")
+    ap.add_argument("--optimum-blip", type=float, default=0.0, help="plan H C1: heel-and-toe (allowed by the user, 2026-12-09): seconds of throttle held at --optimum-blip-level with the brake at each C2a downshift while braking; 0 = none")
+    ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
     ap.add_argument("--publish-once", action="store_true", help="plan H F7: the axis thread sends only the commands the main loop publishes once at the end of each loop (steering, throttle, brake, scale, gear); without it the thread reads the shared values whenever it wakes and can send another model's command written earlier in the same loop (5.19: brake touches at a zero brake command, throttle dips at full command). The read check (full log columns rc_*) is logged either way")
     ap.add_argument("--focus-test", nargs=2, type=float, metavar=("START", "SECONDS"), help="experiment: at START s (once above 25 m/s) open a Notepad window in front of the game for SECONDS, and report the sim speed rate (distance moved / (speed x wall time)) before, during and after")
     ap.add_argument("--lane-margin", type=float, default=5.0, help="metres past the track's XPITOUT gate where the pit lane is taken to end (the pit speed cap and the no-shift rule stop applying there)")
@@ -2034,6 +2038,31 @@ def main():
                     print("R %5.2f v=%.2f %s" % (now - t0, speed, tel["dump"].hex()), flush=True)
                 wl = tel["wheels"]
                 print("W %5.2f rpm=%5.0f rot=%s grip=%s load=%s lat=%s defl=%s" % (now - t0, tel["rpm"], ",".join("%.1f" % w["rot"] for w in wl), ",".join("%.2f" % w["grip"] for w in wl), ",".join("%.0f" % w["load"] for w in wl), ",".join("%.0f" % w["lat"] for w in wl), ",".join("%.3f" % w["defl"] for w in wl)), flush=True)
+            gat_ = None      # plan H C2a: the gear for the corner ahead while braking towards the plan's next minimum
+            if args.optimum_gear_ahead and opt_ is not None and gearcar is not None and opt_.get("lon") is not None and opt_.get("s_now") is not None and chain is track.main and not in_lane and rec["phase"] is None and tel["lap"] - start_lap >= 1 and tel["gear"] >= 1 and tel["rpm"] > 500 and speed > 5.0:
+                lo_ = opt_["lon"]
+                if opt_.get("mins") is None:      # the plan's speed minima (lowest within 60 m either side)
+                    vv_, ss_ = np_.asarray(lo_.v, float), np_.asarray(lo_.s, float)
+                    w_ = max(1, int(60.0 / lo_.ds))
+                    opt_["mins"] = [(float(ss_[i_]), float(vv_[i_])) for i_ in range(len(vv_)) if vv_[i_] <= vv_[np_.arange(i_ - w_, i_ + w_ + 1) % len(vv_)].min() + 1e-9]
+                    opt_["ga_n"] = [0, 0]
+                dmin_ = None
+                for sm_, vm_ in opt_["mins"]:
+                    d_m = (sm_ - opt_["s_now"]) % lo_.length
+                    if d_m < 400.0 and (dmin_ is None or d_m < dmin_[0]):
+                        dmin_ = (d_m, vm_)
+                if dmin_ is not None and speed > dmin_[1] + 1.5 and dmin_[0] < (speed * speed - dmin_[1] * dmin_[1]) / 14.0 + 40.0:
+                    g_ = gearcar["gears"]
+                    gear_, rpm_ = tel["gear"], tel["rpm"]
+                    best_ = None
+                    for n_ in range(max(1, args.optimum_gear_min), len(g_) + 1):
+                        r_ = lambda v_: rpm_ * (g_[n_ - 1] / g_[gear_ - 1]) * v_ / speed
+                        if r_(dmin_[1] + 6.0) > 0.97 * gearcar["limit"]:
+                            continue
+                        f_ = cargears.torque(gearcar, r_(dmin_[1] + 3.0)) * g_[n_ - 1]
+                        if best_ is None or f_ > best_[1]:
+                            best_ = (n_, f_)
+                    gat_ = best_[0] if best_ is not None else gear_
             if rec["phase"] is not None or (args.kerb_mode and now < kerb_until):
                 pass
             elif gearcar is not None and chain is track.main and off4 and speed < args.off_gear_max and rec["phase"] is None and not in_lane:      # off the road below --off-gear-max: first gear, held (the throttle then follows the rpm, see --trap-escape); no up or down shifts on wheelspin
@@ -2041,6 +2070,15 @@ def main():
                     last_shift = now; shift(tel["gear"] < 1)
             elif gearcar is not None and (chain is track.main or chain is track.pit) and not in_lane and 1 <= tel["gear"] < len(gearcar["gears"]) and tel["rpm"] > 0.97 * gearcar["limit"] and shared["duty"] > 0.5 and now - last_shift > 0.5 and (args.limiter_sanity <= 0.0 or tel["gear"] < 3 or speed / 0.322 * gearcar["gears"][tel["gear"] - 1] * 9.5493 > args.limiter_sanity * gearcar["limit"]):      # --limiter-sanity: from 3rd gear the rpm the speed implies must be near the limit too (a stuck rpm read after a shift made lap 1 climb to 6th at 15 m/s); on the rev limiter under power: upshift whatever the lateral load or the pedals (the rpm fallback did this before the optimiser became the only chooser; the optimiser is blocked above 8 m/s^2 lateral, so fast corners sat on the limiter)
                 last_shift = now; shift(True)
+            elif gat_ is not None:      # plan H C2a: towards the corner's gear, one at a time; no other shift in the zone (the limiter rule above still acts)
+                g_ = gearcar["gears"]
+                if tel["gear"] > gat_ and now - last_shift > 0.35 and tel["rpm"] * g_[tel["gear"] - 2] / g_[tel["gear"] - 1] <= 0.92 * gearcar["limit"]:
+                    last_shift = now; shift(False)
+                    opt_["ga_n"][0] += 1
+                    pub_ = shared.get("out")      # F3a: optimum's own last published pedals, not designed's
+                    if args.optimum_blip > 0.0 and pub_ is not None and pub_[2] > 0.05:
+                        opt_["blip_until"] = now + args.optimum_blip
+                        opt_["ga_n"][1] += 1
             elif gearcar is not None and now - last_shift > args.gear_cooldown and not in_lane and (chain is track.main or chain is track.pit) and shared["brake"] < 0.05 and abs(tel["accel"][0]) < 8.0 and shared["duty"] >= args.gear_model_duty:      # --gear-model-duty: the model path only at or above this throttle duty (0 = always, as before); below it the rpm rule decides
                 gear, rpm = tel["gear"], tel["rpm"]
                 flare = args.limiter_sanity > 0.0 and 3 <= gear <= len(gearcar["gears"]) and rpm > 1.5 * speed / 0.322 * gearcar["gears"][gear - 1] * 9.5493      # clutch in with the throttle open: the engine flares to the limiter while the wheels turn it slowly. The model would read the flare as revs to shift away from, and every shift keeps the clutch in a little longer (the out lap climbed 4-5-6 and back at 16 m/s, 6 Dec): hold the gear until the revs follow the speed again
@@ -2242,6 +2280,9 @@ def main():
                             opt_["widen"] = False
                         opt_["pe"] = oi_["e"]
                         shared["duty"], shared["brake"] = max(0.0, opd_), max(0.0, -opd_)
+                        opt_["s_now"] = float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)])      # plan H C2a: where the car is on the plan
+                        if opt_.get("blip_until", 0.0) > now:      # plan H C1: heel-and-toe, the brake held
+                            shared["duty"] = max(shared["duty"], args.optimum_blip_level)
                         if args.optimum_learn:      # --optimum-learn-part: count this loop after the pedal law has set the throttle (5.22: counted before, it read designed's command)
                             secp_ = min(int(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]) // 250.0), len(opt_["f"]) - 1)
                             opt_["ntot"][secp_] += 1
