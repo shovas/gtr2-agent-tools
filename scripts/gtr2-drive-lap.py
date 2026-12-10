@@ -149,6 +149,7 @@ def main():
     ap.add_argument("--optimum-blip", type=float, default=0.0, help="plan H C1: heel-and-toe (allowed by the user, 2026-12-09): seconds of throttle held at --optimum-blip-level with the brake at each C2a downshift while braking; 0 = none")
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
     ap.add_argument("--optimum-cold", type=float, nargs=3, default=None, metavar=("FACTOR", "T0", "T1"), help="plan H C11: the plan's speed times FACTOR while the front tyres' mean temperature (Celsius, measured live) is at or under T0, rising linearly to 1.0 at T1 (a state-dependent margin for cold tyres, not a lap number)")
+    ap.add_argument("--optimum-gear-model-guard", action="store_true", help="plan H H.53: the shared gear model (outside a corner-ahead zone) downshifts only while optimum's own published brake is above 0.05; without it, a throttle lift mid-corner at 36 m/s chose 2nd and spun (H.51, H.52, x -530 z -410)")
     ap.add_argument("--publish-once", action="store_true", help="plan H F7: the axis thread sends only the commands the main loop publishes once at the end of each loop (steering, throttle, brake, scale, gear); without it the thread reads the shared values whenever it wakes and can send another model's command written earlier in the same loop (5.19: brake touches at a zero brake command, throttle dips at full command). The read check (full log columns rc_*) is logged either way")
     ap.add_argument("--focus-test", nargs=2, type=float, metavar=("START", "SECONDS"), help="experiment: at START s (once above 25 m/s) open a Notepad window in front of the game for SECONDS, and report the sim speed rate (distance moved / (speed x wall time)) before, during and after")
     ap.add_argument("--lane-margin", type=float, default=5.0, help="metres past the track's XPITOUT gate where the pit lane is taken to end (the pit speed cap and the no-shift rule stop applying there)")
@@ -2154,7 +2155,7 @@ def main():
                         want = gear
                     if want > gear:
                         last_shift = now; shift(True)
-                    elif want < gear:
+                    elif want < gear and not (args.optimum_gear_model_guard and not (shared.get("out") is not None and shared["out"][2] > 0.05)):      # --optimum-gear-model-guard (H.53): outside a corner zone, no downshift unless optimum itself brakes; H.51/H.52 dropped to 2nd under a lift mid-corner at x -530 z -410 and spun
                         last_shift = now; shift(False)
             elif gearcar is not None and chain is track.main and rec["phase"] is None and not in_lane and shared["brake"] >= 0.05 and abs(tel["accel"][0]) < 8.0 and tel["gear"] >= 2 and now - last_shift > 0.5:      # braking into a corner: the optimiser never downshifts under the brake (above), so the car kept too high a gear for the turn and went wide; a downshift is taken when the lower gear keeps the revs under 85% of the limit (no over-rev, a driven-wheel lock is the risk the 85% guards)
                 gear, rpm = tel["gear"], tel["rpm"]
