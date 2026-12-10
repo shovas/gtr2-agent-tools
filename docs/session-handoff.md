@@ -7,9 +7,10 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 **Mission since 2026-12-09 (user): plan H, `docs/optimum-implementation-plan-8.md`; state in `docs/current-mission.md`. Work is paused**
 until the user resumes it: start no card and no game session before then. On resuming, the first card is T1 (`gtr2-optimum-diag.py`), then
-T2, T4, T6 and the gear audit D2 (plan H section 4, critical path). Pre-checks on 5.19 (plan H 1.2): the slow corners exit in 3rd and 4th at
-3000 to 4000 rpm because the `--gear-opt` braking downshift is blocked above 8 m/s^2; the pedal law never asks for more than 0.88 brake;
-the fronts run 20 C colder than the rears. Plan G's ledger moved to `docs/optimum-plan-g-ledger.md`; its best model `optimum-g160s40`
+T2, T7, D1 and the gear audit D2 (plan H section 4, critical path; revision 2). Pre-checks (plan H 1.2): the shared gear chooser picks the
+gear for the speed now and never shifts at 8 m/s^2 or more of lateral acceleration, so the slow corners are taken in 3rd and 4th at 3000 to
+4000 rpm (the AI uses 2nd and 1st) and the car downshifts 8.5 times a lap under full throttle on the exits; the game does not blip, so C1
+(heel-and-toe blip) needs the user's yes first; the pedal law never asks for more than 0.88 brake; the fronts run 20 C colder than the rears. Plan G's ledger moved to `docs/optimum-plan-g-ledger.md`; its best model `optimum-g160s40`
 (1:52.4) is plan H's base.
 
 **Measured 2026-12-09 (plan G card 1b): Simulation difficulty overrides both aids.** With `Throttle Control` and `Antilock Brakes` set to 2 in the profile, the game's Options, Realism (Assists) page under DIFFICULTY Simulation shows TRACTION CONTROL Off and ANTI-LOCK BRAKES Off, greyed out and locked, like Braking Help, Stability Help, Spin Recovery and Steering Help. So the aids were never acting, every result since 2026-11-22 is a no-aids result, and the old bases stand. The tools now also set both keys to 0 (belt and braces). The current mission is plan G (`docs/current-mission.md`).
