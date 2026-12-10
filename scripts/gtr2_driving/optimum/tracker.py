@@ -67,6 +67,61 @@ def _core_py(X, Y, psi, u, r, i_last, PX, PY, PPSI, PK, ds, gain_v, gain, tau, x
 _core = numba.njit(cache=True)(_core_py) if NUMBA else _core_py
 
 
+def _wrap(a):
+    while a > math.pi:
+        a -= 2 * math.pi
+    while a < -math.pi:
+        a += 2 * math.pi
+    return a
+
+
+def _interp_core_py(X, Y, psi, u, r, i_last, PX, PY, PPSI, PK, ds, gain_v, gain, tau, xla0, xla1, wn, kr, L):
+    """Plan H F2: the car projected onto the path's segment (not snapped to the nearest point); heading interpolated between the vertex
+    headings (each the mean of its two segments), curvature between the vertices, the preview point by arc length. Without it, the heading
+    error stepped by ds x kappa at every point (0.09 rad per 5 m in slow corners, 5.19)."""
+    n = PX.shape[0]
+    best, bi = 1e18, i_last
+    for k in range(-5, 40):
+        j = (i_last + k) % n
+        d = (PX[j] - X) ** 2 + (PY[j] - Y) ** 2
+        if d < best:
+            best, bi = d, j
+    j = bi
+    j1 = (j + 1) % n
+    sx, sy = PX[j1] - PX[j], PY[j1] - PY[j]
+    f = ((X - PX[j]) * sx + (Y - PY[j]) * sy) / max(sx * sx + sy * sy, 1e-9)
+    if f < 0.0:      # behind the nearest point: the segment before it
+        j = (bi - 1) % n
+        j1 = bi
+        sx, sy = PX[j1] - PX[j], PY[j1] - PY[j]
+        f = ((X - PX[j]) * sx + (Y - PY[j]) * sy) / max(sx * sx + sy * sy, 1e-9)
+    f = min(max(f, 0.0), 1.0)
+    cp, sp = math.cos(PPSI[j]), math.sin(PPSI[j])
+    e = (X - PX[j]) * cp - (Y - PY[j]) * sp
+    h0 = PPSI[j] - 0.5 * _wrap(PPSI[j] - PPSI[(j - 1) % n])      # vertex headings
+    h1 = PPSI[j] + 0.5 * _wrap(PPSI[j1] - PPSI[j])
+    href = h0 + f * _wrap(h1 - h0)
+    dpsi = _wrap(psi - href)
+    kcar = PK[j] + f * (PK[j1] - PK[j])
+    uu = max(u, 5.0)
+    sf = j + f + uu * tau / ds
+    jp = int(math.floor(sf))
+    fp = sf - jp
+    delta_ff = L * (PK[jp % n] + fp * (PK[(jp + 1) % n] - PK[jp % n]))
+    kp = wn * wn * L / (uu * uu)
+    xla = xla0 + xla1 * uu
+    delta_fb = -kp * (e + xla * dpsi)
+    g = np.interp(uu, gain_v, gain)
+    cmd = (delta_ff + delta_fb) / g - kr * (r - uu * kcar)
+    cmd = min(max(cmd, -1.0), 1.0)
+    return cmd, bi, e, dpsi, delta_ff, delta_fb
+
+
+if NUMBA:
+    _wrap = numba.njit(cache=True)(_wrap)
+_interp_core = numba.njit(cache=True)(_interp_core_py) if NUMBA else _interp_core_py
+
+
 class Path:
     def __init__(self, X, Y):
         self.X, self.Y = np.asarray(X, float), np.asarray(Y, float)
@@ -78,11 +133,14 @@ class Path:
 
 
 class Tracker:
-    def __init__(self, path, gain_v, gain, tau=TAU, wn=WN, kr=K_R, use_numba=True, xla=None):
+    def __init__(self, path, gain_v, gain, tau=TAU, wn=WN, kr=K_R, use_numba=True, xla=None, interp=False):
         self.p = path
         self.gv, self.g = np.asarray(gain_v, float), np.asarray(gain, float)
         self.tau, self.wn, self.kr = tau, wn, kr
-        self.core = _core if (use_numba and NUMBA) else _core_py
+        if interp:      # plan H F2
+            self.core = _interp_core if (use_numba and NUMBA) else _interp_core_py
+        else:
+            self.core = _core if (use_numba and NUMBA) else _core_py
         self.i = 0
         self.xla = xla or (X_LA0, X_LA1)
 

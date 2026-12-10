@@ -132,6 +132,7 @@ def main():
     ap.add_argument("--analog-pedal-accel", type=float, default=40.0, help="analog only: throttle/brake acceleration limit, units/s^2")
     ap.add_argument("--analog-steer-ease", type=float, default=0.4)
     ap.add_argument("--optimum-pedal-dt", type=float, default=0.0, help="plan H F1/F4: 0 = the pedal law's integral advances 10 ms per loop (the base); RATE > 0 = it advances the measured step times RATE (0.455 keeps the base's per-second behaviour of its 22 ms loop at any loop rate, for EF1; 1.0 is the design rate, EF4)")
+    ap.add_argument("--optimum-track-interp", action="store_true", help="plan H F2: the tracker projects the car onto the path segment and interpolates heading, curvature and the preview point by arc length (without it the heading error steps 0.09 rad per 5 m path point in slow corners)")
     ap.add_argument("--publish-once", action="store_true", help="plan H F7: the axis thread sends only the commands the main loop publishes once at the end of each loop (steering, throttle, brake, scale, gear); without it the thread reads the shared values whenever it wakes and can send another model's command written earlier in the same loop (5.19: brake touches at a zero brake command, throttle dips at full command). The read check (full log columns rc_*) is logged either way")
     ap.add_argument("--focus-test", nargs=2, type=float, metavar=("START", "SECONDS"), help="experiment: at START s (once above 25 m/s) open a Notepad window in front of the game for SECONDS, and report the sim speed rate (distance moved / (speed x wall time)) before, during and after")
     ap.add_argument("--lane-margin", type=float, default=5.0, help="metres past the track's XPITOUT gate where the pit lane is taken to end (the pit speed cap and the no-shift rule stop applying there)")
@@ -1063,7 +1064,7 @@ def main():
             d_ = np_.load(args.optimum_path)
             P_ = json.loads(Path(args.shadow_model).read_text())
             P_ = P_.get("params", P_)
-            opt_ = {"trk": otk_.Tracker(otk_.Path(-d_["x"], -d_["z"]), ohm_.GAIN_V, P_["gain"], wn=args.optimum_wn), "on": False, "n": 0, "back": 0,
+            opt_ = {"trk": otk_.Tracker(otk_.Path(-d_["x"], -d_["z"]), ohm_.GAIN_V, P_["gain"], wn=args.optimum_wn, interp=args.optimum_track_interp), "on": False, "n": 0, "back": 0,
                     "gv": np_.asarray(ohm_.GAIN_V, float), "g": np_.asarray(P_["gain"], float), "log": open(runs_ / ("optimum_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "w", encoding="utf-8", newline="")}
             if args.optimum_pedals > 0.0:
                 from gtr2_driving.optimum import carbook as ocb_, longitudinal as olo_

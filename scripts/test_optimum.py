@@ -166,22 +166,47 @@ def t_tracker(speeds):
     P = P.get("params", P)
     Y = np.arange(0, 2500, 1.0)
     path = TK.Path(np.zeros_like(Y), Y)
-    for u0 in speeds:
+    for u0, interp in [(u, i) for u in speeds for i in (False, True)]:
         car = plant.Plant(P, car_, 1.0, 0.0, 0.0, u0)
-        trk = TK.Tracker(path, hm.GAIN_V, P["gain"])
+        trk = TK.Tracker(path, hm.GAIN_V, P["gain"], interp=interp)
         es = []
         for _ in range(500):
             cmd, info = trk.step(car.X, car.Y, car.psi, car.u, car.r)
             car.advance(cmd, 0.5 * (u0 - car.u), 0.01)
             es.append(info["e"])
         es = np.array(es)
-        check("tracker on the plant at %.0f m/s: a 1 m error under 0.1 m after 3 s, overshoot at most 0.3 m" % u0,
+        check("tracker%s on the plant at %.0f m/s: a 1 m error under 0.1 m after 3 s, overshoot at most 0.3 m" % (" (F2)" if interp else "", u0),
               np.abs(es[300:]).max() < 0.1 and -es.min() <= 0.3, "%.3f m, overshoot %.3f m" % (np.abs(es[300:]).max(), -es.min()))
     if TK.NUMBA:
         args = (0.3, 100.2, 0.01, 30.0, 0.05, 90, path.X, path.Y, path.psi, path.kappa, path.ds, np.asarray(hm.GAIN_V, float),
                 np.asarray(P["gain"], float), TK.TAU, TK.X_LA0, TK.X_LA1, TK.WN, TK.K_R, TK.WHEELBASE)
         a, b = TK._core(*args), TK._core_py(*args)
         check("tracker: numba and plain agree", all(abs(x - y) < 1e-9 for x, y in zip(a, b)), str(a[0]))
+
+
+def t_tracker_interp():
+    """Plan H F2: on a circle sampled every 5 m, the interpolated reference keeps the heading error constant (the nearest-point one steps
+    by ds x kappa at each point); numba and plain agree; the interpolated core passes the plant oracle like the old one (in t_tracker)."""
+    import math
+    from gtr2_driving.optimum import tracker as TK
+    R = 56.0
+    a = np.linspace(0, 2 * math.pi, int(2 * math.pi * R / 5), endpoint=False)
+    path = TK.Path(R * np.sin(a), R * np.cos(a))
+    gv, g = np.array([15, 25, 35, 45, 55, 70, 90.0]), np.full(7, 0.17)
+    steps = {}
+    for interp in (False, True):
+        trk = TK.Tracker(path, gv, g, interp=interp, use_numba=False)
+        d = []
+        for k in range(400):
+            th = k * 0.004
+            d.append(trk.step(R * math.sin(th), R * math.cos(th), math.atan2(math.cos(th), -math.sin(th)), 25.0, 25.0 / R)[1]["dpsi"])
+        steps[interp] = float(np.abs(np.diff(d)).max())
+    check("tracker F2: heading-error step on a 5 m circle under 0.002 rad (nearest point: about ds x kappa)", steps[True] < 0.002 and steps[False] > 0.05,
+          "interp %.4f, nearest %.4f" % (steps[True], steps[False]))
+    if TK.NUMBA:
+        args = (10.3, 50.2, 0.2, 25.0, 0.4, 3, path.X, path.Y, path.psi, path.kappa, path.ds, gv, g, TK.TAU, TK.X_LA0, TK.X_LA1, TK.WN, TK.K_R, TK.WHEELBASE)
+        x, y = TK._interp_core(*args), TK._interp_core_py(*args)
+        check("tracker F2: numba and plain agree", all(abs(p - q) < 1e-9 for p, q in zip(x, y)), str(x[0]))
 
 
 def main():
@@ -203,6 +228,7 @@ def main():
     t_classify()
     t_corridor()
     t_carbook()
+    t_tracker_interp()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))
