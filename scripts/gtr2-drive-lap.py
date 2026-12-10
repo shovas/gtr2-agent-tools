@@ -149,6 +149,7 @@ def main():
     ap.add_argument("--optimum-blip", type=float, default=0.0, help="plan H C1: heel-and-toe (allowed by the user, 2026-12-09): seconds of throttle held at --optimum-blip-level with the brake at each C2a downshift while braking; 0 = none")
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
     ap.add_argument("--optimum-cold", type=float, nargs=3, default=None, metavar=("FACTOR", "T0", "T1"), help="plan H C11: the plan's speed times FACTOR while the front tyres' mean temperature (Celsius, measured live) is at or under T0, rising linearly to 1.0 at T1 (a state-dependent margin for cold tyres, not a lap number)")
+    ap.add_argument("--optimum-int-reset", action="store_true", help="plan H H.56: the pedal law's speed integral starts each lap at 0 (it was never reset: H.54 and H.55 went off on lap 8 at the same point as the brake command at the chicane fell lap by lap); the value at each lap start is logged either way")
     ap.add_argument("--optimum-trail-rate", type=float, default=0.0, help="plan H H.54: release the brake at most this many pedal units per second while the throttle is below 0.2 (trail release); 0 = off")
     ap.add_argument("--optimum-gear-model-guard", action="store_true", help="plan H H.53: the shared gear model (outside a corner-ahead zone) downshifts only while optimum's own published brake is above 0.05; without it, a throttle lift mid-corner at 36 m/s chose 2nd and spun (H.51, H.52, x -530 z -410)")
     ap.add_argument("--publish-once", action="store_true", help="plan H F7: the axis thread sends only the commands the main loop publishes once at the end of each loop (steering, throttle, brake, scale, gear); without it the thread reads the shared values whenever it wakes and can send another model's command written earlier in the same loop (5.19: brake touches at a zero brake command, throttle dips at full command). The read check (full log columns rc_*) is logged either way")
@@ -2340,6 +2341,11 @@ def main():
                         tf_ = sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][:2]) / 2.0 - 273.15
                         cf_, c0_, c1_ = args.optimum_cold
                         opt_["lon"].scale = cf_ + (1.0 - cf_) * max(0.0, min(1.0, (tf_ - c0_) / max(c1_ - c0_, 0.1)))
+                    if opt_.get("lon") is not None and tel["lap"] != opt_.get("int_lap"):      # plan H H.56: the pedal integral at each lap start (logged; reset with --optimum-int-reset)
+                        opt_["int_lap"] = tel["lap"]
+                        live_event("OPTIMUM", now - t0, x, z, speed, "pedal integral %.2f%s" % (opt_["lon"].integral, ", reset" if args.optimum_int_reset else ""))
+                        if args.optimum_int_reset:
+                            opt_["lon"].integral = 0.0
                     if opt_.get("lon") is not None and args.optimum_brake_from_lap > 0:      # plan H E2: the braking work only from this flying lap (lap 1 on the base law)
                         on_ = tel["lap"] - start_lap >= args.optimum_brake_from_lap and (not args.optimum_brake_alternate or (args.optimum_ab_pattern[(tel["lap"] - start_lap - args.optimum_brake_from_lap) % len(args.optimum_ab_pattern)] == "B" if args.optimum_ab_pattern else (tel["lap"] - start_lap - args.optimum_brake_from_lap) % 2 == 0))      # --optimum-brake-alternate: within-session A/B
                         if on_ != opt_.get("brk_on", None):
