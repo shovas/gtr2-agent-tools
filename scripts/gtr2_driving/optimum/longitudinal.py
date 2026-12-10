@@ -39,7 +39,8 @@ class Longitudinal:
         self.kappa = None
         self.guard_decel = 0.0      # plan H C7 (first version): > 0 = the braking-feasibility guard's deceleration, m/s2 (0 = off)
         self.guard_n = 0
-        self.guard_margin = 0.0     # m/s over the plan's speed the guard allows (the car clean-laps corner minimums above the plan's)            # loops in which the guard set the pedal
+        self.guard_margin = 0.0
+        self.guard_envelope = False  # plan H: the envelope form of the guard (over the rebuilt plan at the preview point, in a zone)     # m/s over the plan's speed the guard allows (the car clean-laps corner minimums above the plan's)            # loops in which the guard set the pedal
         self.brake_map = False      # plan H M1: map a braking demand to pedal through the measured table, not the book's linear cap
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
@@ -67,6 +68,11 @@ class Longitudinal:
         else:
             force = float(np.interp(uu, self.gv, self.drive)) + self.drag * uu * uu / self.m     # the drive limit's gross acceleration
             ff = (a + self.drag * uu * uu / self.m) / max(force, 0.5)
+        if self.guard_envelope and a < 0.0 and u > v0 + self.guard_margin:
+            # plan H C3/C7 (envelope form): the plan's braking zones are the feasible envelope (rebuilt backwards from each minimum with the
+            # friction ellipse); over it at the preview point the pedal goes to the threshold
+            self.guard_n += 1
+            return -BRAKE_MAP_PEDAL[-1], {"v_plan": self.plan_at(s), "a_plan": a, "ff": -BRAKE_MAP_PEDAL[-1], "fb": 0.0, "guard": u - v0}
         if self.guard_decel > 0.0 and u > 5.0:
             # plan H C7: every plan point up to 300 m ahead; after the pedal delay (tau at u) the car must still reach that point's speed
             # at guard_decel; when any point needs more, the pedal goes to the measured threshold (open loop) until none does
@@ -91,9 +97,10 @@ class Longitudinal:
                 return -BRAKE_MAP_PEDAL[-1], {"v_plan": self.plan_at(s), "a_plan": a, "ff": -BRAKE_MAP_PEDAL[-1], "fb": 0.0, "guard": float(need.max())}
         vnow = self.plan_at(s)                     # feedback against the plan HERE (the preview point's speed is for the feedforward only)
         fb = self.kv * (vnow - u) + self.ki * self.integral
-        if self.brake_map and ff < 0.0 and fb > 0.0:
-            # plan H (H.25): in a braking zone the feedback may add braking, never cancel it; the car is under the plan on the straights
-            # (median -3.6 m/s), and that deficit made fb about +0.7 at the start of the zone into x -1182, the planned 0.70 became 0.2 to 0.4
+        if self.brake_map and ff < 0.0 and fb > 0.0 and u >= v0 - 0.5:
+            # plan H (H.25): in a braking zone the feedback may not cancel the planned braking while the car is at or over the plan's speed at
+            # the preview point (H.25: under the plan HERE but over it ahead, fb about +0.7 turned 0.70 into 0.2 to 0.4); once the car is under
+            # the plan ahead it is released again (H.26, clipped always: minimums 12.8 against 19.5 m/s, lap 1 +5.8 s)
             fb = 0.0
         raw = ff + fb
         pedal = float(np.clip(raw, -1.0, 1.0))

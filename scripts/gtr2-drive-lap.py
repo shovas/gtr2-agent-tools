@@ -301,6 +301,7 @@ def main():
     ap.add_argument("--optimum-brake-map", action="store_true", help="plan H M1: the pedal law maps a braking demand to pedal through the measured deceleration table (D3), not the book's linear cap")
     ap.add_argument("--optimum-brake-guard", type=float, default=0.0, help="plan H C7 (first version): braking-feasibility guard; when any plan speed within 300 m needs more than this deceleration (m/s2) after the pedal delay, the pedal goes to the measured threshold (0 = off; D3's threshold is 12.5, so 11.9 keeps 5 %%)")
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
+    ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
     ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
     ap.add_argument("--optimum-learn-part", type=float, default=0.0, help="--optimum-learn: raise a section only where the throttle was partial for more than this share of its loops in the lap, with no slide or wide lift (0 = every settled section)")
@@ -1093,6 +1094,7 @@ def main():
                 opt_["lon"].guard_decel = args.optimum_brake_guard
                 opt_["lon"].guard_lat = args.optimum_lat_max
                 opt_["lon"].guard_margin = args.optimum_brake_guard_margin
+                opt_["lon"].guard_envelope = args.optimum_brake_envelope
                 opt_["lon"].kappa = d_["kappa"]
                 opt_["vbase"] = opt_["lon"].v.copy()
                 opt_["f"] = np_.ones(int(d_["s"][-1] // 250.0) + 1)      # --optimum-learn: speed factor per 250 m section, this run only (no stored map, G12)
