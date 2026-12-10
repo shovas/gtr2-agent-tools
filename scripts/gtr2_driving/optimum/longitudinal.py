@@ -91,6 +91,10 @@ class Longitudinal:
                 return -BRAKE_MAP_PEDAL[-1], {"v_plan": self.plan_at(s), "a_plan": a, "ff": -BRAKE_MAP_PEDAL[-1], "fb": 0.0, "guard": float(need.max())}
         vnow = self.plan_at(s)                     # feedback against the plan HERE (the preview point's speed is for the feedforward only)
         fb = self.kv * (vnow - u) + self.ki * self.integral
+        if self.brake_map and ff < 0.0 and fb > 0.0:
+            # plan H (H.25): in a braking zone the feedback may add braking, never cancel it; the car is under the plan on the straights
+            # (median -3.6 m/s), and that deficit made fb about +0.7 at the start of the zone into x -1182, the planned 0.70 became 0.2 to 0.4
+            fb = 0.0
         raw = ff + fb
         pedal = float(np.clip(raw, -1.0, 1.0))
         if raw == pedal:
