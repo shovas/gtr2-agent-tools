@@ -286,6 +286,7 @@ def main():
     ap.add_argument("--optimum-learn-laps", type=int, default=0, help="--optimum-learn: learn over this many flying laps, then hold the factors for the rest of the run (the trial); 0 = learn throughout")
     ap.add_argument("--optimum-wide", type=float, default=0.0, help="--optimum-pedals: lift while the car is more than this many metres outside the path on the outside of the turn and still drifting out (0 = off)")
     ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
+    ap.add_argument("--optimum-learn-part", type=float, default=0.0, help="--optimum-learn: raise a section only where the throttle was partial for more than this share of its loops in the lap, with no slide or wide lift (0 = every settled section)")
     ap.add_argument("--optimum-steer", action="store_true", help="--optimum-path: the tracker steers the flying laps (the driver keeps the pedals, and takes the steering back past --horizon-off metres or --horizon-beta degrees of sideslip)")
     ap.add_argument("--plan-file-flying", action="store_true", help="--plan-file only on flying laps: the out lap (cold tyres and brakes) keeps the driver's own live target (plan G session 3.1: an out-lap off-track at full plan speed); off = the plan on every lap")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
@@ -1062,6 +1063,8 @@ def main():
                 opt_["bad"] = np_.zeros_like(opt_["f"], dtype=bool)
                 opt_["hold"] = np_.zeros_like(opt_["f"], dtype=bool)
                 opt_["nlow"] = np_.zeros(len(opt_["f"]), dtype=int)
+                opt_["npart"] = np_.zeros(len(opt_["f"]))      # --optimum-learn-part: loops on part throttle, and all loops, per section this lap
+                opt_["ntot"] = np_.zeros(len(opt_["f"]))
                 opt_["lap"] = None
             opt_["log"].write("t,lap,x,z,speed,cmd,steer,e,dpsi,ff,fb,on\n")
             print("optimum tracker: path %s, %s" % (Path(args.optimum_path).name, "steers the flying laps" if args.optimum_steer else "shadow only"), flush=True)
@@ -2183,6 +2186,11 @@ def main():
                     if opt_.get("lon") is not None and args.optimum_learn:      # --optimum-learn: mark the section unsettled (a governor lift or over 1.5 m off the path)
                         sec_ = min(int(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]) // 250.0), len(opt_["f"]) - 1)
                         g2_ = min(0.5 * (tel["wheels"][0]["grip"] + tel["wheels"][1]["grip"]), 0.5 * (tel["wheels"][2]["grip"] + tel["wheels"][3]["grip"])) if tel.get("wheels") else 1.0      # axle means: one wheel on a kerb or in the air is not a slide (5.1d)
+                        opt_["ntot"][sec_] += 1
+                        if 0.05 < shared["duty"] < 0.95 and shared["brake"] < 0.05:
+                            opt_["npart"][sec_] += 1
+                        if opt_.get("widen"):      # a wide lift holds the section
+                            opt_["hold"][sec_] = True
                         if g2_ < 0.5 and shared["brake"] < 0.05:
                             opt_["nlow"][sec_] += 1
                         if abs(oi_["e"]) > 2.0 or opt_["nlow"][sec_] >= 10:      # a real excursion: off the path, or a sustained axle slide (10 loops, about 0.2 s) lowers the section (5.1b: the governor at 0.6 fires in ordinary limit cornering)
@@ -2194,7 +2202,10 @@ def main():
                             opt_["froze"] = True
                             live_event("OPTIMUM", now - t0, x, z, speed, "trial: factors fixed " + " ".join("%.2f" % f_ for f_ in opt_["f"]))
                         if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not frozen_:      # a lap ended: +2 % where settled, -3 % where not
-                            opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(opt_["hold"], opt_["f"], opt_["f"] * (1.0 + args.optimum_learn_up))), 0.9, 1.12)
+                            up_ = ~opt_["hold"] if args.optimum_learn_part <= 0.0 else (~opt_["hold"]) & (opt_["npart"] > args.optimum_learn_part * np_.maximum(opt_["ntot"], 1.0))      # --optimum-learn-part: raise only where the throttle was partial (5.19: the reserve is in part-throttle sections)
+                            opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(up_, opt_["f"] * (1.0 + args.optimum_learn_up), opt_["f"])), 0.9, 1.12)
+                            opt_["npart"][:] = 0.0
+                            opt_["ntot"][:] = 0.0
                             opt_["bad"][:] = False
                             opt_["hold"][:] = False
                             opt_["nlow"][:] = 0
