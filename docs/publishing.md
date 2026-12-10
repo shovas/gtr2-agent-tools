@@ -90,6 +90,10 @@ Logic and tests: `scripts/pre-push-check.py`, `scripts/test_pre_push_check.py`. 
 skips it; it is a guard against forgetting, not against a person who means to bypass it. Server-side protection (a protected
 branch) would need a GitHub setting, which needs the user's separate yes.
 
+## Claude Code's auto mode and `git push` (2026-12-10)
+
+In auto mode a classifier judges each command. After a re-login the session came back in auto mode and the classifier refused `git push` twice ("Destructive or Unwanted Actions") although the user had asked for the push; the hook never ran. The user fixed it by running Claude Code's auto-mode setup, which wrote an `autoMode.environment` description of this repository (trusted repo, its own `origin` remote) into the user settings; pushes then went through. An agent never changes its own permission settings or mode; when a push is refused, it says so, names the fixes (the auto-mode setup, an allow rule `Bash(git push:*)` in `.claude/settings.local.json`, another permission mode, or the user pushing) and pauses if the user asks.
+
 ## If something sensitive was pushed
 
 Stop. Tell the user what and where. Do not try to fix it on your own: removing it from the latest commit does not remove it from

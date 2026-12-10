@@ -1,9 +1,13 @@
-# Summary (as of 2026-11-28)
+# Summary (as of 2026-12-10)
 
 ## Goal status
-- Objective: a repeatable clean 1:50.8 lap at Imola (4Imol) with the Maserati MC12, in game. **Not met.**
-- Best confirmed clean lap: **1:52.66**, from a session that also had an optimised-line zone (2400 to 2750 m) which was later reverted after its confirmation failed. Best clean lap of the committed setup: **1:52.98** (two sessions). Typical clean laps of the committed setup: about 1:53 to 1:57.
-- Reference points: real overall pole about 1:45.8 (2005 FIA GT, Chevrolet Corvette C5-R GT1; best Maserati MC12 qualifying 1:46.2; 2005 race average lap of the fastest MC12 about 1:52.6, see `topics/real-life-reference-times.md`); the game's own autopilot on this car and track 1:48.0 to 1:48.6 (a benchmark; its physics is simplified, so its paths are not a reference).
+- Mission: plan H for the `optimum` driver (`docs/current-mission.md`). Reliable mean **1:51.74** (B_g14, 10 clean flying laps, H.46, 2026-12-10), default setup, no aids. Next milestone M3 **1:50.6** (2004 pole + 5 s; was 1:50.8 from the 2005 Corvette pole), then M4 1:48.5 (the game's AI with this car). Topic: `optimum-plan-h`.
+- The game models the **2004** FIA GT season; our car is the 2004 AF Corse MC12 #33. Its real 2004 Imola times: qualifying 1:46.975, best race lap 1:48.202, race average 1:52.675 (pit stops included); overall pole 1:45.593 (Ferrari 550). Topic: `real-life-reference-times`.
+- On the default setup the car is not expected to beat the real race average (it already does); qualifying and best-lap targets need setups: plan I, after plan H. No setup change during plan H.
+- Method: session drift is 0.5 to 1.0 s, so changes are screened by within-session A/B (ABBA) before a 10-lap pass session.
+
+## Earlier era (pursuit follower, to 2026-11-28; kept for history)
+- Best confirmed clean lap then 1:52.66; committed setup 1:52.98. Superseded by `optimum` (plan G, plan H).
 
 ## What drives the car now
 - Pure pursuit on the AIW line (the incumbent). Designed and Stanley followers are rejected in game (spins, stalls); the simulator does not predict the game for them.
