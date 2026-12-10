@@ -2186,9 +2186,6 @@ def main():
                     if opt_.get("lon") is not None and args.optimum_learn:      # --optimum-learn: mark the section unsettled (a governor lift or over 1.5 m off the path)
                         sec_ = min(int(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]) // 250.0), len(opt_["f"]) - 1)
                         g2_ = min(0.5 * (tel["wheels"][0]["grip"] + tel["wheels"][1]["grip"]), 0.5 * (tel["wheels"][2]["grip"] + tel["wheels"][3]["grip"])) if tel.get("wheels") else 1.0      # axle means: one wheel on a kerb or in the air is not a slide (5.1d)
-                        opt_["ntot"][sec_] += 1
-                        if 0.05 < shared["duty"] < 0.95 and shared["brake"] < 0.05:
-                            opt_["npart"][sec_] += 1
                         if opt_.get("widen"):      # a wide lift holds the section
                             opt_["hold"][sec_] = True
                         if g2_ < 0.5 and shared["brake"] < 0.05:
@@ -2226,6 +2223,11 @@ def main():
                             opt_["widen"] = False
                         opt_["pe"] = oi_["e"]
                         shared["duty"], shared["brake"] = max(0.0, opd_), max(0.0, -opd_)
+                        if args.optimum_learn:      # --optimum-learn-part: count this loop after the pedal law has set the throttle (5.22: counted before, it read designed's command)
+                            secp_ = min(int(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]) // 250.0), len(opt_["f"]) - 1)
+                            opt_["ntot"][secp_] += 1
+                            if 0.05 < opd_ < 0.95:
+                                opt_["npart"][secp_] += 1
                     opt_["n"] += 1
                 else:
                     opt_["back"] += 1 if args.optimum_steer else 0
