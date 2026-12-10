@@ -131,6 +131,7 @@ def main():
     ap.add_argument("--analog-pedal-slew", type=float, default=5.0, help="analog only: top throttle/brake speed, units/s; 0 = off")
     ap.add_argument("--analog-pedal-accel", type=float, default=40.0, help="analog only: throttle/brake acceleration limit, units/s^2")
     ap.add_argument("--analog-steer-ease", type=float, default=0.4)
+    ap.add_argument("--publish-once", action="store_true", help="plan H F7: the axis thread sends only the commands the main loop publishes once at the end of each loop (steering, throttle, brake, scale, gear); without it the thread reads the shared values whenever it wakes and can send another model's command written earlier in the same loop (5.19: brake touches at a zero brake command, throttle dips at full command). The read check (full log columns rc_*) is logged either way")
     ap.add_argument("--focus-test", nargs=2, type=float, metavar=("START", "SECONDS"), help="experiment: at START s (once above 25 m/s) open a Notepad window in front of the game for SECONDS, and report the sim speed rate (distance moved / (speed x wall time)) before, during and after")
     ap.add_argument("--lane-margin", type=float, default=5.0, help="metres past the track's XPITOUT gate where the pit lane is taken to end (the pit speed cap and the no-shift rule stop applying there)")
     ap.add_argument("--no-lane-end", action="store_true", help="treat the whole pit chain as pit lane (the older behaviour)")
@@ -749,7 +750,7 @@ def main():
             if len(z) > 3 and z[0] <= a.dist <= z[1]:
                 return z[3]
         return 0.0
-    shared = {"duty": 1.0, "steer": 0.0, "brake": 0.0, "gear": 1, "wt": time.time(), "scale": args.analog_steer}
+    shared = {"duty": 1.0, "steer": 0.0, "brake": 0.0, "gear": 1, "wt": time.time(), "scale": args.analog_steer, "rc": [0, 0, 0, 0, 0.0, 0.0, 0.0]}
     analog = args.input == "analog"
     joy = vjoy.VJoy(1).__enter__() if analog else None
 
@@ -768,14 +769,26 @@ def main():
         now_w = time.time()
         dt = min(0.1, now_w - shared["wt"])
         shared["wt"] = now_w
-        x = fol["steer"].step(shared["steer"] * shared["scale"], dt)
-        cap = args.analog_throttle[max(1, min(6, shared["gear"])) - 1] * (1.0 - args.analog_steer_ease * min(1.0, abs(shared["steer"])))
-        if args.dyn and shared.get("dyn_free", False):      # the wheels are watched instead (see the dynamic control in the main loop); only on the racing line: the garage, the pit lane and the merge keep the per-gear caps (a full launch hit the garage wall at Zhuhai, Monza and Spa)
+        st_, du_, br_, sc_, gr_, df_ = shared["steer"], shared["duty"], shared["brake"], shared["scale"], shared["gear"], shared.get("dyn_free", False)
+        out_ = shared.get("out")      # plan H F7: the command set the main loop published at the end of its last loop
+        if out_ is not None:
+            rc_ = shared["rc"]      # read check: reads that differ from the published set (a command written earlier in an unfinished loop)
+            rc_[0] += 1
+            for i_, v_ in enumerate((st_, du_, br_)):
+                d_ = abs(v_ - out_[i_])
+                if d_ > 1e-9:
+                    rc_[1 + i_] += 1
+                    rc_[4 + i_] = max(rc_[4 + i_], d_)
+            if args.publish_once:
+                st_, du_, br_, sc_, gr_, df_ = out_
+        x = fol["steer"].step(st_ * sc_, dt)
+        cap = args.analog_throttle[max(1, min(6, gr_)) - 1] * (1.0 - args.analog_steer_ease * min(1.0, abs(st_)))
+        if args.dyn and df_:      # the wheels are watched instead (see the dynamic control in the main loop); only on the racing line: the garage, the pit lane and the merge keep the per-gear caps (a full launch hit the garage wall at Zhuhai, Monza and Spa)
             cap = 1.0
         if args.tc_gain > 0:      # traction-aware: ease the throttle by the lateral load the car is carrying right now (measured, not commanded); the sliding car spins when the throttle stays high at the limit of grip
             cap *= max(args.tc_floor, 1.0 - args.tc_gain * max(0.0, shared.get("lat_load", 0.0) - args.tc_free))
-        th = fol["throttle"].step(min(cap, shared["duty"]), dt)
-        br = fol["brake"].step(shared["brake"], dt)
+        th = fol["throttle"].step(min(cap, du_), dt)
+        br = fol["brake"].step(br_, dt)
         xa = 0.5 + 0.5 * x
         if args.device == "wheel":
             steps = (1 << args.wheel_bits) - 1      # the wheel reports whole steps of its sensor, not any fraction
@@ -2281,6 +2294,7 @@ def main():
             if now - last_move > 8.0:
                 result["outcome"] = "stopped moving at x=%.0f z=%.0f" % (x, z); break
             if lps: lps.mark("checks")
+            shared["out"] = (shared["steer"], shared["duty"], shared["brake"], shared["scale"], shared["gear"], shared.get("dyn_free", False))      # plan H F7: one command set per loop, published in one assignment
             if loop_hz > 0:      # paced by a deadline; late means no sleep and no catching up
                 lp["next"] = max(lp["next"] + 1.0 / loop_hz, time.perf_counter())
                 time.sleep(max(0.0, lp["next"] - time.perf_counter()))

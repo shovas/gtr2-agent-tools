@@ -9,7 +9,8 @@ WHEELS = ("lf", "rf", "lr", "rr")
 COLUMNS = (["t", "game_dt", "lap", "x", "y", "z", "vx", "vy", "vz", "ax", "ay", "az", "yaw", "rx", "ry", "rz", "rrx", "rry", "rrz",
             "speed_field", "gear", "rpm", "g_throttle", "g_brake", "g_steer", "g_clutch", "arm",
             "cmd_steer", "cmd_duty", "cmd_brake", "pos_steer", "pos_duty", "pos_brake"]
-           + ["%s_%s" % (k, w) for w in WHEELS for k in ("rot", "defl", "ride", "load", "lat", "grip", "temp_k", "surface")])
+           + ["%s_%s" % (k, w) for w in WHEELS for k in ("rot", "defl", "ride", "load", "lat", "grip", "temp_k", "surface")]
+           + ["rc_reads", "rc_steer", "rc_duty", "rc_brake", "rc_dsteer", "rc_dduty", "rc_dbrake"])
 
 
 def format_row(t, tel, shared):
@@ -26,6 +27,10 @@ def format_row(t, tel, shared):
     for w, surface in zip(tel["wheels"], tel["surfaces"]):
         out += ["%.3f" % w["rot"], "%.5f" % w["defl"], "%.5f" % w["ride"], "%.1f" % w["load"], "%.1f" % w["lat"], "%.4f" % w["grip"],
                 "%.2f" % (sum(w["temps"]) / 3.0), surface.replace(",", ";")]
+    rc = shared.get("rc") or [0, 0, 0, 0, 0.0, 0.0, 0.0]      # plan H F7 read check: cumulative axis reads and mismatches per input, largest difference since the last row
+    out += ["%d" % v for v in rc[:4]] + ["%.4f" % v for v in rc[4:7]]
+    if shared.get("rc"):
+        rc[4] = rc[5] = rc[6] = 0.0
     return ",".join(out)
 
 
