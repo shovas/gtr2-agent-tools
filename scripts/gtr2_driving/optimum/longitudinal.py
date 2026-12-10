@@ -70,10 +70,11 @@ def later_braking(s, v, decel, drive_accel):
             m = p
             while m + 1 < n and v[m + 1] <= v[m]:
                 m += 1
-            a_p = max(float(drive_accel(v[p])), 0.0)
-            for k in range(p, m + 1):
+            rise_ = v[p]
+            for k in range(p, m + 1):      # the car still accelerating from the peak, step by step at its speed-dependent drive acceleration
+                if k > p:
+                    rise_ = np.sqrt(rise_ ** 2 + 2.0 * max(float(drive_accel(rise_)), 0.0) * (s[k] - s[k - 1]))
                 brake_ = np.sqrt(v[m] ** 2 + 2.0 * decel * (s[m] - s[k]))
-                rise_ = np.sqrt(v[p] ** 2 + 2.0 * a_p * (s[k] - s[p]))
                 out[k] = max(v[k], min(brake_, rise_))
             i = m + 1
         else:
