@@ -45,7 +45,7 @@ Source: `docs/analog-driving.md`, lines 291 to 440 of 1065 (read 2026-11-28; sec
 | Line margin, smoothed line | margins 1.5 to 0.11 m (8 to 9 clean, 126.3 to 126.7 s) | no effect; smoothing pins corners under 45 m |
 | `--dyn-slip` (wheelspin tolerance) | 0.15, 0.25, 0.45, 0.85 (9 to 10 clean, 126.2 to 126.5 s) | no effect; the grip-fraction rule did the work |
 
-- Conclusion (the sessions' own): one global push saturates near 124 s, about 18 s over the real pole (105.8 s). More speed needs per-corner limits, where the car has margin, not a bigger push.
+- Conclusion (the sessions' own): one global push saturates near 124 s, about 18 s over the real 2005 overall pole (105.8 s, a Corvette C5-R GT1). More speed needs per-corner limits, where the car has margin, not a bigger push.
 
 ## Kerb rule (2026-11-19, the user's rule)
 - Fact: a timed lap is clean with no impacts and no track-limit event. Kerb strikes are logged but do not make a lap unclean.

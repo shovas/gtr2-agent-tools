@@ -413,7 +413,7 @@ Pooled 10-lap sessions from `screen50` to `screen88` (flying means):
 | `sv2gowo` | 14 | 1:57.0 (116.99 s) | 0.10 | 116.81 to 117.13 | 0 |
 
 `sv2gowo` against `sv2go`: 0.20 s on the pools (mostly different queues, not randomised), 0.16 s over the four same-queue pairs of
-queues 76 and 77. Real references: FIA GT 2005 pole 1:45.8, best MC12 qualifying 1:46.2: about 11 s to go.
+queues 76 and 77. Real references: FIA GT 2005 overall pole 1:45.8 (Chevrolet Corvette C5-R GT1), best MC12 GT1 qualifying 1:46.2: about 11 s to go.
 
 ## Screening results since 2026-12-04 (not adopted unless said)
 

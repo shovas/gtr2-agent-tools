@@ -3,7 +3,7 @@
 ## Goal status
 - Objective: a repeatable clean 1:50.8 lap at Imola (4Imol) with the Maserati MC12, in game. **Not met.**
 - Best confirmed clean lap: **1:52.66**, from a session that also had an optimised-line zone (2400 to 2750 m) which was later reverted after its confirmation failed. Best clean lap of the committed setup: **1:52.98** (two sessions). Typical clean laps of the committed setup: about 1:53 to 1:57.
-- Reference points: real pole about 1:45.8 (2005 FIA GT); the game's own autopilot on this car and track 1:48.0 to 1:48.6 (a benchmark; its physics is simplified, so its paths are not a reference).
+- Reference points: real overall pole about 1:45.8 (2005 FIA GT, Chevrolet Corvette C5-R GT1; best Maserati MC12 qualifying 1:46.2; 2005 race average lap about 1:51.9, see `topics/real-life-reference-times.md`); the game's own autopilot on this car and track 1:48.0 to 1:48.6 (a benchmark; its physics is simplified, so its paths are not a reference).
 
 ## What drives the car now
 - Pure pursuit on the AIW line (the incumbent). Designed and Stanley followers are rejected in game (spins, stalls); the simulator does not predict the game for them.

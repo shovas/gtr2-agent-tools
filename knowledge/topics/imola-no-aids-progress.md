@@ -34,7 +34,7 @@ Source: `docs/analog-driving.md`, lines 741 to 890 of 1065 (read 2026-11-28). Ti
 - `--line-pin 0` (no pinned slow corners): 0 of 10 clean, spins at 2598 and 2644 m. Rejected; `--line-pin 45` stays.
 
 ## Comparison in one format (2026-11-23, source's own summary)
-- Real pole (2005 FIA GT) 1:45.8; target (pole plus 5 s) 1:50.8; the game's autopilot with this car and track 1:48.0 to 1:48.6; our best clean lap at that point 1:56.6 (committed entry, 9 of 10 clean).
+- Real pole (2005 FIA GT, overall: Chevrolet Corvette C5-R GT1; best MC12 1:46.2) 1:45.8; target (pole plus 5 s) 1:50.8; the game's autopilot with this car and track 1:48.0 to 1:48.6; our best clean lap at that point 1:56.6 (committed entry, 9 of 10 clean).
 
 ## Remaining gap and what it needs (2026-11-23)
 - Fact: the AI's lap uses about twice our corner radius and has no follower lag. Our loss is in the corner speeds: the hairpins at 3000 to 3100 m (AI minimum 26 m/s, ours 15 to 17), 4500 m, 2500 to 2600 m, 400 m, 1100 m and 3800 m, each 0.7 to 1.0 s.

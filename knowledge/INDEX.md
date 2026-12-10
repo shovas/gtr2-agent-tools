@@ -15,6 +15,7 @@ Start here. For a substantive task: read this file, then the matching topic (its
 | Live experiments and bisections (push, lat, brake, dyn) | bisect, gallop, push, meta, lookahead, sessions | `topics/live-driving-experiments.md` |
 | Analog driving setup, garage and pit exit, wheel, axes | vJoy, rack model, box plan, XPITOUT, Anderstorp, garage wall | `topics/analog-driving-setup.md` |
 | Imola settings in late 2026 (zones, push cliff, setup, brake feedforward) | zones, push 1.26, setup, tyre, compound, fuel, brake feedforward | `topics/imola-tuning-2026-11-21.md` |
+| Real-life lap times at Imola: who set each (car, class, series, year), race average, game AI benchmark, where the targets come from | pole, qualifying, race average, fastest lap, Corvette C5-R, MC12, FIA GT 2004 2005, M3, M4, 1:45.835, 1:51.9 | `topics/real-life-reference-times.md` |
 | No driver aids (Simulation mode): what changed, envelope numbers | no aids, Simulation mode, assist, envelope, guards, ellipse, brake-kin | `topics/no-aids-driving.md` |
 | No-aids Imola progress: autopilot benchmark, learned line, stalls | autopilot, AI benchmark, ILC, anti-stall, wall-clear, no-overlap, steer-gain | `topics/imola-no-aids-progress.md` |
 | Final Imola analog settings and best clean laps (late November) | committed entry, trail circle, trail floor, line-obstacles, rejections | `topics/imola-final-analog-2026-11.md` |

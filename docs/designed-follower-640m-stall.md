@@ -8,7 +8,7 @@
 
 - **Step 1, reliability: met on the sample.** Production configuration `designed-pvs25rg-mem-gate` (learned maps carried between sessions). Options: `--follower designed --st-head-ahead 8 --dyn --gm-limit 0.16 --gm-down 0.06 --corner-lift-rate 1.0 --throttle-hold 15 --stop-after-offtracks 1 --meta-hold-slide --gm-back-live --gm-undo-raise --ilc 0 --st-preview-slow 0.15 --corner-lift-speed 25 --brake-share-ratio 1.6 2.4 0.7 --gm-max 1.0`. Clean (zero off-tracks, zero impacts) in 11 of 11 sessions: 5 from empty maps (laps 2 to 6 mean 122.7 s), 6 with carried maps (mean 121.95 s, best 121.4 s), two of those eight laps long, flat to lap 8.
 - **Step 2, pursuit pace: open.** Gap 0 to 3 s (pursuit 118.5 to 121.7 s, older sessions with other settings; the pursuit follower has not been rerun in the game, per the user's rule).
-- **Step 3, real-life pace: open.** Reference notes in memory (`goal-imola-maserati-within-5s`): pole-level about 106 to 107 s.
+- **Step 3, real-life pace: open.** Reference notes in memory (`goal-imola-maserati-within-5s`): pole-level about 106 to 107 s (the MC12's own 2004/2005 FIA GT qualifying; the 2005 overall pole 1:45.8 was a Corvette C5-R; `knowledge/topics/real-life-reference-times.md`).
 - **Other tracks and cars: open.** The Donington smoke test was started and stopped at the user's request; it recorded nothing.
 
 **Pace screening result (2026-11-30, `paired_screen1.jsonl`, one session per arm, 4 laps, no memory)**

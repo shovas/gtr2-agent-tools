@@ -364,7 +364,7 @@ its six clean laps. Offline check: `test_horizon.py` (`check_planner`: a steady 
 out of a bend).
 
 - Lap estimate on that path with 100 percent of the model's peak lateral capacity: **108.5 s (1:48.5)**; the lap driven 117.3 s (1:57.3);
-  the real pole 105.8 s (1:45.8). Correction 2026-12-06 (step 5): the first version of this section gave 117.5 s and 0.60 and 0.68 of
+  the real pole 105.8 s (1:45.8; the 2005 FIA GT overall pole, a Chevrolet Corvette C5-R GT1; best MC12 1:46.2). Correction 2026-12-06 (step 5): the first version of this section gave 117.5 s and 0.60 and 0.68 of
   driven in the first and last 250 m; that was a fault in the curvature of the closed path (the closing step added no whole turn, so one
   point read a curvature of 1.26 per metre), fixed in `horizon/lappath.py`. The numbers here are the corrected ones.
 - The plan is 1.01 to 1.14 times the best driven speed per 250 m. Over 1.05 times on **47 percent** of the path, over 1.15 times
@@ -820,7 +820,7 @@ zones as a fix; live logging every second and `--stop-after-offtracks`; one car 
 - A predictive controller can steer confidently into slip it has no data for; the guard and growing margin are the answer, untested.
 - Python timing and thread contention with the game running.
 - Learning with uncertainty may take more laps than the ratchet maps to reach the same pace.
-- The gain is unknown. The gap to the real qualifying pole (1:45.8) is about 11 s; nothing here shows how much of it this recovers.
+- The gain is unknown. The gap to the real qualifying pole (1:45.8, 2005 FIA GT, a Corvette C5-R GT1) is about 11 s; nothing here shows how much of it this recovers.
 
 ## Decisions for the user (defaults if none are given)
 

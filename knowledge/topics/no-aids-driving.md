@@ -53,7 +53,7 @@ Source: `docs/analog-driving.md`, lines 591 to 740 of 1065 (read 2026-11-28). Su
 - Full-throttle acceleration (p90): 7.5 to 8.2 m/s² up to 40 m/s, 5.5 at 40 to 50, 4.5 at 50 to 60, 3.6 at 60 to 70.
 - Combined braking and cornering: the median sample uses 0.74 of the friction ellipse built from the car's own maxima.
 
-## Real-world reference times (web search, 2026-11-22; not verified at source)
+## Real-world reference times (web search, 2026-11-22; not verified at source; superseded by `real-life-reference-times.md`, checked 2026-12-10)
 - 2004 FIA GT Imola 500 km pole 1:45.593 (Ferrari 550). The MC12's best qualifying was about 1:47.0.
 - 2005 pole 1:45.835 (Corvette). The best MC12 was third, 0.392 s off, about 1:46.2.
 - The working target of 1:50.8 (110.8 s) is stricter than "within 5 s of the MC12's real-life lap", which would be about 111.2 to 112.0 s.
