@@ -10,7 +10,8 @@ COLUMNS = (["t", "game_dt", "lap", "x", "y", "z", "vx", "vy", "vz", "ax", "ay", 
             "speed_field", "gear", "rpm", "g_throttle", "g_brake", "g_steer", "g_clutch", "arm",
             "cmd_steer", "cmd_duty", "cmd_brake", "pos_steer", "pos_duty", "pos_brake"]
            + ["%s_%s" % (k, w) for w in WHEELS for k in ("rot", "defl", "ride", "load", "lat", "grip", "temp_k", "surface")]
-           + ["rc_reads", "rc_steer", "rc_duty", "rc_brake", "rc_dsteer", "rc_dduty", "rc_dbrake"])
+           + ["rc_reads", "rc_steer", "rc_duty", "rc_brake", "rc_dsteer", "rc_dduty", "rc_dbrake"]
+           + ["opt_s", "opt_vplan", "opt_ff", "opt_fb", "opt_pedal", "opt_int"])      # plan H D6: optimum's pedal law terms (empty without optimum)
 
 
 def format_row(t, tel, shared):
@@ -31,6 +32,8 @@ def format_row(t, tel, shared):
     out += ["%d" % v for v in rc[:4]] + ["%.4f" % v for v in rc[4:7]]
     if shared.get("rc"):
         rc[4] = rc[5] = rc[6] = 0.0
+    ol = shared.get("optlog")      # plan H D6: (s, v_plan, ff, fb, pedal, integral) of the last optimum pedal step
+    out += ["%.2f" % v for v in ol] if ol else [""] * 6
     return ",".join(out)
 
 
