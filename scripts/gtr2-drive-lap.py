@@ -306,6 +306,7 @@ def main():
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
     ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
     ap.add_argument("--optimum-brake-min-gain", type=float, default=0.0, help="plan H E2: rebuilt braking zones whose planned gain is under this many seconds keep the old plan (0 = all zones rebuilt)")
+    ap.add_argument("--optimum-brake-alternate", action="store_true", help="plan H E2 method: with --optimum-brake-from-lap, the braking work on alternate laps only (on, off, on, ...), a within-session A/B against session drift")
     ap.add_argument("--optimum-brake-from-lap", type=int, default=0, help="plan H E2: the braking work (map, rebuilt zones, guard) only from this flying lap; earlier laps use the base law and plan (0 = always)")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
     ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
@@ -2318,7 +2319,7 @@ def main():
                         cf_, c0_, c1_ = args.optimum_cold
                         opt_["lon"].scale = cf_ + (1.0 - cf_) * max(0.0, min(1.0, (tf_ - c0_) / max(c1_ - c0_, 0.1)))
                     if opt_.get("lon") is not None and args.optimum_brake_from_lap > 0:      # plan H E2: the braking work only from this flying lap (lap 1 on the base law)
-                        on_ = tel["lap"] - start_lap >= args.optimum_brake_from_lap
+                        on_ = tel["lap"] - start_lap >= args.optimum_brake_from_lap and (not args.optimum_brake_alternate or (tel["lap"] - start_lap - args.optimum_brake_from_lap) % 2 == 0)      # --optimum-brake-alternate: within-session A/B
                         if on_ != opt_.get("brk_on", None):
                             opt_["brk_on"] = on_
                             L_ = opt_["lon"]
