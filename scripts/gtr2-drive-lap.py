@@ -137,6 +137,7 @@ def main():
     ap.add_argument("--optimum-gear-ahead", action="store_true", help="plan H C2a: from the braking zone of each corner, change down one gear at a time towards the gear for the plan's next speed minimum (the most thrust 3 m/s above it, the engine under 0.97 x limit 6 m/s above it), not the gear for the speed now; after the minimum the usual chooser. Reads optimum's own published pedals (F3a). Use with --optimum-blip")
     ap.add_argument("--optimum-gear-rpm", type=float, default=0.85, help="plan H C2a: a corner-ahead downshift only when the lower gear's rpm is at most this share of the limit (H.8: 0.92 spun the car entering x -1004 in 2nd)")
     ap.add_argument("--optimum-gear-lat", type=float, default=8.0, help="plan H C2a: no corner-ahead downshift while the lateral acceleration is at least this, m/s^2 (engine braking while turning unsettles the rear)")
+    ap.add_argument("--optimum-gear-lat-hard", type=float, default=0.0, help="plan H C2a with --optimum-gear-lat-plan: a measured lateral peak above this (m/s2) still blocks the downshift (0 = off)")
     ap.add_argument("--optimum-gear-lat-plan", action="store_true", help="plan H C2a: the downshift guard uses the plan's lateral here (speed^2 x the path's curvature) instead of the measured lateral (H.28: braking kept the measured lateral high)")
     ap.add_argument("--optimum-gear-lat-win", type=float, default=0.0, help="plan H C2a: the lateral guard uses the peak |lateral| over this many seconds (0 = the current sample, as H.11)")
     ap.add_argument("--optimum-gear-brake-only", action="store_true", help="plan H C2a: corner-ahead downshifts only while braking (heel-and-toe), never on a lift (H.12, H.13: a lift-only 3>2 at x -545 went off)")
@@ -2072,7 +2073,12 @@ def main():
                     # plan H (H.28): the lateral the plan's curvature asks for here (v^2 kappa), not the measured one; threshold braking held
                     # the measured lateral at 12 to 21 into x -490 and blocked the early downshift, the late ones went mid-corner
                     L_ = opt_["lon"]
+                    lm_ = opt_["latpk"]
                     opt_["latpk"] = speed * speed * abs(float(np_.interp(opt_["s_now"] % L_.length, L_.s, L_.kappa, period=L_.length)))
+                    if args.optimum_gear_lat_hard > 0.0 and lm_ > args.optimum_gear_lat_hard:
+                        # plan H (H.29 lap 5): measured lateral 25 to 28 in the kink before x -513, the plan's curvature low there: two
+                        # downshifts went through mid-slide; past this measured level the measured value blocks again
+                        opt_["latpk"] = lm_
             if args.optimum_gear_ahead and opt_ is not None and gearcar is not None and opt_.get("lon") is not None and opt_.get("s_now") is not None and chain is track.main and not in_lane and rec["phase"] is None and tel["lap"] - start_lap >= 1 and tel["gear"] >= 1 and tel["rpm"] > 500 and speed > 5.0:
                 lo_ = opt_["lon"]
                 if opt_.get("mins") is None:      # the plan's speed minima (lowest within 60 m either side)
