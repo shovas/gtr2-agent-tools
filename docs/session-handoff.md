@@ -37,6 +37,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 - 5.16 to 5.19 (2026-12-09): slip 0.35 off once at x -536; 0.45 repeat 1:52.7; 0.40 (model optimum-g160s40) 20/20 clean, means 1:52.5 and 1:52.4: M2 lap time reached; next: paired promotion with g160s40, M3.
 - paired run 7 and 5.20 to 5.21 (2026-12-09): g160s40 2/2 clean against designed 1/2 (promotion of the M2 model passes); 1.0625 off at x -537 (1.05 is the global limit); later braking at 10.5 off at x -1004 (rejected in this form); next for M3: measured drive acceleration, a reachable braking point, or the x -880 tracking gap.
 - C0 on optimum laps and 5.22 to 5.23 (2026-12-09): C0 calibrated on optimum's own sessions passes (1:52.4); low-lambda sections are traction-limited exits; part-throttle learning 10/10 clean but 1:53.2 (rejected); best remains optimum-g160s40 (1:52.4 to 1:52.5); M3 (1:50.8) open.
+- 5.24 to 5.26 (2026-12-09): ff 1.75 no gain (1:52.7); ladder prediction check FAIL (plan 6 to 8 s faster than driven); wide 0.7 same pace, RMS 0.498 spread over seven corners; tracker wn 3.2 oscillates (off at lap 9, RMS 0.557): rejected. Open: M3, the RMS gate, the ladder prediction.
 
 ### 0. The five-step plan was run on 2026-12-07 (goal: complete it, decide alone, review at the end)
 
