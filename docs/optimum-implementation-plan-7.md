@@ -1,5 +1,9 @@
 # `optimum`, implementation plan G: the merged plan (2026-12-09)
 
+> **2026-12-09, after session 5.26:** the user made plan H (`docs/optimum-implementation-plan-8.md`) the mission. Plan G's open work
+> (M3, M4, the tracking RMS gate, the ladder prediction check) continues there; its passed gates, models and rules stand. Plan G's
+> ledger, formerly `docs/current-mission.md`, is `docs/optimum-plan-g-ledger.md`. The text below is unchanged.
+
 Status: **plan, nothing of it started** (user, 2026-12-09: "Do not start the plan yet"). The seventh implementation plan for the design
 `docs/fourth-model-plan.md` (revision 1, the user's, unchanged). It was made by reviewing the six earlier plans side by side, as the user asked:
 keep what they agree on, settle where they differ, add what all of them missed, and combine parts so that one result feeds the next

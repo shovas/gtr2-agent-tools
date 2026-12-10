@@ -5,9 +5,16 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
+**Mission since 2026-12-09 (user): plan H, `docs/optimum-implementation-plan-8.md`; state in `docs/current-mission.md`. Work is paused**
+until the user resumes it: start no card and no game session before then. On resuming, the first card is T1 (`gtr2-optimum-diag.py`), then
+T2, T4, T6 and the gear audit D2 (plan H section 4, critical path). Pre-checks on 5.19 (plan H 1.2): the slow corners exit in 3rd and 4th at
+3000 to 4000 rpm because the `--gear-opt` braking downshift is blocked above 8 m/s^2; the pedal law never asks for more than 0.88 brake;
+the fronts run 20 C colder than the rears. Plan G's ledger moved to `docs/optimum-plan-g-ledger.md`; its best model `optimum-g160s40`
+(1:52.4) is plan H's base.
+
 **Measured 2026-12-09 (plan G card 1b): Simulation difficulty overrides both aids.** With `Throttle Control` and `Antilock Brakes` set to 2 in the profile, the game's Options, Realism (Assists) page under DIFFICULTY Simulation shows TRACTION CONTROL Off and ANTI-LOCK BRAKES Off, greyed out and locked, like Braking Help, Stability Help, Spin Recovery and Steering Help. So the aids were never acting, every result since 2026-11-22 is a no-aids result, and the old bases stand. The tools now also set both keys to 0 (belt and braces). The current mission is plan G (`docs/current-mission.md`).
 
-**Plan G ledger (offline cards, 2026-12-09; details in `docs/current-mission.md` and plan G section 15):**
+**Plan G ledger (offline cards, 2026-12-09; details in `docs/optimum-plan-g-ledger.md` and plan G section 15):**
 - optimum 2a: passed (commit c1d00e9): box QP agrees with a dense active-set solve within 1.7e-9 m; numba = plain; next: 2b.
 - optimum 2b: passed (646ba07): surface map from mesh materials; 96.1 % road/road against logged grounds (validation only); next: 2c.
 - optimum 2c: passed (7131d37): corridor; all 1240 off-track samples outside, 99.86 % of clean paved samples inside; next: 2d.
