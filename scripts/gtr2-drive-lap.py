@@ -137,6 +137,7 @@ def main():
     ap.add_argument("--optimum-gear-ahead", action="store_true", help="plan H C2a: from the braking zone of each corner, change down one gear at a time towards the gear for the plan's next speed minimum (the most thrust 3 m/s above it, the engine under 0.97 x limit 6 m/s above it), not the gear for the speed now; after the minimum the usual chooser. Reads optimum's own published pedals (F3a). Use with --optimum-blip")
     ap.add_argument("--optimum-gear-rpm", type=float, default=0.85, help="plan H C2a: a corner-ahead downshift only when the lower gear's rpm is at most this share of the limit (H.8: 0.92 spun the car entering x -1004 in 2nd)")
     ap.add_argument("--optimum-gear-lat", type=float, default=8.0, help="plan H C2a: no corner-ahead downshift while the lateral acceleration is at least this, m/s^2 (engine braking while turning unsettles the rear)")
+    ap.add_argument("--optimum-gear-force-frac", type=float, default=0.0, help="plan H C2a: the corner-ahead gear is the highest one with at least this share of the best gear's force at the plan's minimum + 3 m/s (0 = the force-best gear)")
     ap.add_argument("--optimum-gear-lat-hard", type=float, default=0.0, help="plan H C2a with --optimum-gear-lat-plan: a measured lateral peak above this (m/s2) still blocks the downshift (0 = off)")
     ap.add_argument("--optimum-gear-lat-plan", action="store_true", help="plan H C2a: the downshift guard uses the plan's lateral here (speed^2 x the path's curvature) instead of the measured lateral (H.28: braking kept the measured lateral high)")
     ap.add_argument("--optimum-gear-lat-win", type=float, default=0.0, help="plan H C2a: the lateral guard uses the peak |lateral| over this many seconds (0 = the current sample, as H.11)")
@@ -2102,6 +2103,14 @@ def main():
                         f_ = cargears.torque(gearcar, r_(dmin_[1] + 3.0)) * g_[n_ - 1]
                         if best_ is None or f_ > best_[1]:
                             best_ = (n_, f_)
+                    if best_ is not None and args.optimum_gear_force_frac > 0.0:
+                        # plan H (H.31/H.32): the highest gear with at least this share of the best force; the force-best gear was 2nd into
+                        # corners H.14 takes in 3rd or 4th, and its engine braking took the minimum 2 to 4 m/s under the plan
+                        for n_ in range(len(g_), best_[0], -1):
+                            r_ = rpm_ * (g_[n_ - 1] / g_[gear_ - 1]) * (dmin_[1] + 3.0) / speed
+                            if cargears.torque(gearcar, r_) * g_[n_ - 1] >= args.optimum_gear_force_frac * best_[1]:
+                                best_ = (n_, best_[1])
+                                break
                     gat_ = best_[0] if best_ is not None else gear_
             if rec["phase"] is not None or (args.kerb_mode and now < kerb_until):
                 pass
