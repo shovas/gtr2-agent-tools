@@ -24,10 +24,11 @@ Track: Autodromo Enzo e Dino Ferrari, Imola, 1995 to 2006 layout, **about 4.93 k
 | Time | What | Car, class, entry | Source, confidence |
 |---|---|---|---|
 | **1:45.593** | overall pole | **Ferrari 550 Maranello, GT**, #2 BMS Scuderia Italia (Gollin / Cappellari) | Wikipedia race page, checked 2026-12-10; the same time is the game's track record |
-| about 1:47.0 | best Maserati MC12 qualifying | Maserati MC12 GT1 | web search summary 2026-11-22, **not checked**; Wikipedia gives no qualifying times |
+| **1:46.975** | **#33's qualifying** (8th on the grid; best MC12) | Maserati MC12 GT1, #33 AF Corse (Bertolini / Salo) | Racing Sports Cars qualifying results (search snippet 2026-12-10); about 1.4 s off pole, as Autosport reported |
 | **1:47.399** | race fastest lap | **Saleen S7-R, GT**, #5 Vitaphone Racing / Konrad Motorsport (Bartels / Alzen), the winner | Wikipedia race page, checked 2026-12-10 |
-| about **1:52.3** (112.3 s) | race **average** lap of the winner | Saleen S7-R #5, 97 laps, average 158.150 km/h | computed: 97 x 4.933 km at 158.150 km/h; includes pit stops |
-| about **1:52.3 to 1:53.4** | race **average** lap of **our car**, #33 AF Corse Maserati MC12 (Bertolini / Salo), **2nd**, 97 laps (on the winner's lap) | Maserati MC12 GT1 (entered in GT, revised bodywork, narrower rear wing, no championship points) | lower bound the winner's average, upper bound one lap down; the gap is not on the page; #34 AF Corse MC12 (de Simone / Herbert) 3rd, 97 laps |
+| **1:52.230** | race **average** lap of the winner | Saleen S7-R #5, 97 laps in **3:01:26.346**, 158.150 km/h | Racing Sports Cars race results, checked 2026-12-10; includes pit stops |
+| **1:48.202** | **#33's best race lap** | Maserati MC12 GT1, #33 AF Corse | Racing Sports Cars race results ("FL Time" column; lap number not given), checked 2026-12-10. An outside summary credited it to a Pirelli release, but that release covers the 2005 race and has no such time |
+| **1:52.675** | race **average** lap of **our car**, #33 AF Corse Maserati MC12 (Bertolini / Salo), **2nd**, 97 laps in **3:02:09.489** (157.530 km/h, +43.143 s) | Maserati MC12 GT1 (entered in GT, revised bodywork, narrower rear wing, no championship points) | Racing Sports Cars race results, checked 2026-12-10; includes pit stops and driver changes; #34 AF Corse MC12 (de Simone / Herbert) 3rd, 97 laps |
 
 ## Game benchmark (not real life)
 
@@ -39,8 +40,9 @@ Track: Autodromo Enzo e Dino Ferrari, Imola, 1995 to 2006 layout, **about 4.93 k
 
 | Target | Time | Derived from |
 |---|---|---|
+| within 5 s of our car's real qualifying | 1:51.975 | #33's 1:46.975 + 5 s: **met** by the 1:51.74 mean (H.46) |
 | M3 (and the older "within 5 s" goal) | 1:50.8 (plan H revision 6: 1:50.6) | first derived from the **2005** overall pole (Corvette, 1:45.835) + 5 s, the wrong year for the game; the game's own 2004 overall pole (Ferrari 550, 1:45.593) + 5 s is **1:50.6** |
 | M4 | 1:48.5 | the game AI's lap with the MC12 (benchmark above), not a real-life time |
-| beating real life | about 1:47.0 (2004 MC12 qualifying, unchecked), 1:45.593 (2004 overall pole, Ferrari 550) | above; 2005 context: MC12 1:46.2, Corvette 1:45.835 |
+| real-life marks | 1:48.202 (#33 best race lap), 1:46.975 (#33 qualifying), 1:45.593 (2004 overall pole, Ferrari 550) | above; 2005 context: MC12 1:46.2, Corvette 1:45.835 |
 
-Current reliable mean (10 clean flying laps): 1:51.74 (plan H, H.46, 2026-12-10): about 0.6 to 1.7 s under our own car's 2004 race **average** (#33, about 1:52.3 to 1:53.4) and 0.9 s under the fastest MC12's 2005 average (about 1:52.6); race averages include pit stops and driver changes, so neither is like for like.
+Current reliable mean (10 clean flying laps): 1:51.74 (plan H, H.46, 2026-12-10): **+4.765 s on #33's qualifying (1:46.975), +3.538 s on its best race lap (1:48.202), +6.147 s on the overall pole (1:45.593)**, and 0.935 s under #33's 2004 race **average** (1:52.675) and 0.9 s under the fastest MC12's 2005 average (about 1:52.6); race averages include pit stops and driver changes, so neither is like for like.
