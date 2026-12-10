@@ -1,13 +1,14 @@
 # `optimum`, implementation plan H: from the 1:52.4 plateau to M3 and M4 (2026-12-09)
 
-Status: **the mission document since 2026-12-09 (user), revision 3. Only the pre-checks of section 1.2 have run; every card is open; work is
-paused until the user resumes it.** The state is kept in `docs/current-mission.md`.
+Status: **the mission document since 2026-12-09 (user), revision 4 (2026-12-10). Only the pre-checks of section 1.2 have run; every card is
+open; work is paused until the user resumes it.** The state is kept in `docs/current-mission.md`.
 Plan H continues plan G (`docs/optimum-implementation-plan-7.md`). Plan G's passed gates, models, rules and session ledger stand; plan G's
 ledger moved to `docs/optimum-plan-g-ledger.md`. Plan H replaces only plan G's open work after session 5.26.
 History: a draft from an outside review of the plateau (written from the repository without the logs); revision 1 checked it against the logs
 (section 1.2); revision 2 was a review of revision 1 with more log, code and game-file checks (section 1.4); **revision 3 merges a second
 outside review (two review notes and a proposed "plan H+", written from the public repository at commit `aa510e4`), each claim checked
-against the code and logs before it was taken (section 1.5).**
+against the code and logs before it was taken (section 1.5); revision 4 is a final review with new log checks: the game does not always
+receive the commands the driver computed (section 1.6).**
 
 **The agent carrying this plan out reads section 3 (how to work), section 4 (order), then the card in progress in `docs/current-mission.md`.**
 
@@ -15,7 +16,7 @@ against the code and logs before it was taken (section 1.5).**
 
 | Item | State |
 |---|---|
-| Best model (B_ref) | `optimum-g160s40` (`scripts/driving_models.json`): own path, tracker (ff 1.6, bandwidth 2.5), pedal law on `v_lam` x 1.05, wide lift 1.0, slip governor 0.40, no in-run learning; the shared driver's gear chooser (`--gear-opt`); **main loop on the old 20 ms sleep (about 45 Hz)** |
+| Best model (B_ref) | `optimum-g160s40` (`scripts/driving_models.json`): own path, tracker (ff 1.6, bandwidth 2.5), pedal law on `v_lam` x 1.05, wide lift 1.0, slip governor 0.40, no in-run learning; the shared driver's gear chooser (`--gear-opt`); **main loop on the old 20 ms sleep (about 45 Hz)**; **pedals and steering sent by a free-running thread that can read `designed`'s commands in the middle of a loop (P0u)** |
 | Its pace | means 1:52.5 and 1:52.4 (sessions 5.18, 5.19; game lap times), 1:52.5 and 1:52.4 in paired run 7 (the driver's lap-change clock); 40 of 40 clean flying laps on this model (variants 5.24 and 5.25 also clean). With independent laps, 0 failures in 40 bounds the per-lap failure rate under about 7 % (one-sided 95 %): clean so far, not proven safe |
 | Lap noise | 5.19 laps 2 to 10: standard deviation 0.22 s, so a 9-lap mean carries about 0.07 s of noise and a difference of two sessions about 0.10 s; the means of 5.18 and 5.19 differ by 0.03 s |
 | Milestones | M1 1:55.0 met on lap time (tracking gate not met); **M2 1:52.6 met**; **M3 1:50.8 open**; **M4 1:48.5 open** (the game's AI 1:46.9 to 1:48.6 on this car). The gaps (1.6 s, 3.9 s) are arithmetic, not a forecast |
@@ -24,8 +25,8 @@ against the code and logs before it was taken (section 1.5).**
 | Since 5.19, no gain | 1.0625 and 1.075 global factor: off at x -537 on lap 1; later braking from the book (5.21): off at x -1004 on a turning approach; two-way and part-throttle learning (5.14, 5.23): clean, slower; ff 1.75 (5.24) no gain; wide 0.7 (5.25) no change; tracker bandwidth 3.2 (5.26) oscillates, off at lap 9 |
 
 **Why the plateau, in one line:** the speed plan (`v_lam`, one fitted scalar per 250 m of the book's grip) is not a model of the car, so the
-work since 5.19 bisected global knobs, each stopped by the single worst corner; and none of it touched the loop rate, the tracker's reference,
-the gearbox, the brake pedal the pedal law actually uses, or the tyres' temperature. This is a working explanation, not a proven single cause.
+work since 5.19 bisected global knobs, each stopped by the single worst corner; and none of it touched the commands the game actually receives,
+the loop rate, the tracker's reference, the gearbox, the brake pedal the pedal law actually uses, or the tyres' temperature. This is a working explanation, not a proven single cause.
 
 ## 1. Reviews and pre-checks
 
@@ -50,7 +51,7 @@ shift counts below are not affected.
 | P0f shift cost and the blip | the gear reads 0 for 0.11 s on every shift (median, both directions); the `.hdc`: `SemiAutomatic=0` (the player works throttle and clutch), `UpshiftDelay` and `DownshiftDelay` 0.10, `DownshiftClutchTime` 0.20, `DownshiftBlipThrottle` 0.50 (used only when the game blips). In 5.19's braking downshifts the game's throttle stays 0 (no blip) and the clutch 0; the rear wheels slow to 0.76 to 0.93 x the ground speed against 1.07 when cruising (a rear slip of about -0.15 to -0.3) | downshifts in braking need a blip (C1, heel-and-toe allowed by the user); an automatic blip is an aid and stays off |
 | P0g brake command | commanded brake never above 0.88 (p99 0.77); the game's value follows it with the rack lag (0.1 to 0.3: 0.32; 0.3 to 0.5: 0.54; 0.5 to 0.7: 0.67; 0.7 to 0.9: 0.79); `pos_brake` = `g_brake`. Brake pressure in the `.hdc` default: setting 20 of (0.80, 0.01) = 1.00, the maximum | the mapping looks linear; **optimum's logs never reach full pedal**; 9.6 to 9.9 m/s^2 at 0.60 to 0.63 pedal and 61 m/s is consistent with a linear brake plus drag (D3 separates them under matched conditions) |
 | P0h throttle | `g_throttle` / `cmd_duty` median 1.00 | linear |
-| P0i exits against the plan | 0 to 4 s after each minimum (laps 2 to 10): full throttle 80 % of the time; the plan (`v_lam` x 1.05) is above the speed by a median 3.9 m/s (p10 1.3); **part throttle 19 % of the exit time, only 23 % of it within 1 m/s of the plan** | faster exits will meet the plan in places (E1b); most exit part throttle is not the plan: a supervisor or the pedal law's feedback (H6, D14) |
+| P0i exits against the plan | 0 to 4 s after each minimum (laps 2 to 10): full throttle 80 % of the time; the plan (`v_lam` x 1.05) is above the speed by a median 3.9 m/s (p10 1.3); **part throttle 19 % of the exit time, only 23 % of it within 1 m/s of the plan** | faster exits will meet the plan in places (E1b); these figures are the **commanded** throttle: the game received full throttle only half of the exit time (P0v, rev. 4) |
 | P0j tyre temperatures (median per lap, Celsius, laps 0 to 10) | LF 36 54 60 61 61 62 62 62 62 62 64; RF 39 57 64 66 66 67 67 67 67 67 68; LR 47 70 76 78 79 80 80 80 81 81 82; RR 48 71 80 82 83 83 84 84 84 85 85 | fronts 20 C under the rears all session: H5 plausible (cause or effect, D5) |
 | P0k wheel rotation | `rot_lr` is negative forwards; abs(rot) x 0.355 m is about 1.07 x the speed when cruising at 30 m/s | T3 fits the effective radius per axle, not the tyre file's value |
 | P0l rev limiter | rpm over 7300 on 1.2 % of flying-lap time, but the rpm read during a shift's neutral flares to 7431 | D2 measures limiter time without the neutral reads |
@@ -62,6 +63,8 @@ shift counts below are not affected.
 | **P0r steering clip** (rev. 3) | the tracker clips its command to -1..1, then `gtr2-drive-lap.py` adds `(ff - 1) x delta_ff` and clips again | in 5.19 the command never exceeds 0.81 in magnitude: no effect on the base; a correctness fix (F5) |
 | **P0s pedal-law timebase** (rev. 3) | `longitudinal.py`: `DT = 0.01` in the integral, not the measured step; the integral freezes only at the law's own saturation, not when the slip governor or the wide lift overrides the pedal to 0 | at 45 Hz the integral ran at 0.45 x its design rate; at 100 Hz nearly right; windup under overrides remains (F4) |
 | **P0t later-braking accounting** (rev. 3) | `carbook._ggv`'s `ax_drive` is already net of drag; `--optimum-brake-decel`'s callback subtracts drag again | only the optional 5.21 option; fix before C3 reuses it (F6) |
+| **P0u commands read in the middle of a loop** (rev. 4) | `gtr2-drive-lap.py`: steering and pedals reach vJoy through `analog_loop`, a thread on its own clock (`sleep(0.01)`) that reads `shared["steer"]`, `["duty"]` and `["brake"]` whenever it wakes. In `optimum` mode the main loop writes them twice a loop: `designed`'s values first (steering about line 1533, pedals 1662 to 1906), `optimum`'s later (2186, 2225); between the two the thread can send `designed`'s command. 5.19, flying laps 2 to 10, with the loop's final command full throttle and zero brake held for over 0.5 s: **the game's brake was over 0.01 for 0.56 s a lap (up to 0.12), and the throttle under 0.95 for 4.7 s a lap** in jagged dips (median 0.20 s, up to 1.1 s, down to 0.31). The per-gear throttle caps match 11 % of the dips (and are off on the racing line with `--dyn`); the pedal model's stiction is a 0.0014 dead band; `optimum` hands back on 0.3 % of loops. Likely mechanism (inference): the two loops' periods are close to 2:1 (about 10.4 and 20.8 ms), so the read drifts slowly through the window and the reads come in bursts; at 100 Hz with both paced at 10 ms the phase can lock, inside the window (every loop) or outside it | **the base drives partly on `designed`'s commands**, and every model that writes after `designed` (`horizon` too) can. F7 publishes one command set per loop, **before EF1** (100 Hz could make this worse or lock it) |
+| **P0v exit throttle as received** (rev. 4) | 5.19, 0 to 4 s after each speed minimum (35 s a lap): commanded full 79 %, part 11 %; **received (axis and game) full 50 %, part 48 %**. Of the 10.2 s a lap with a full command and the axis under 0.95: 4.8 s in the 0.3 s after the command rises (the human-like pedal reaches 0.95 in about 0.25 s; 1.8 pedal-seconds a lap) and 5.4 s with the command held longer (median 0.81; 1.2 pedal-seconds a lap on exits, 1.4 over the lap) | 1.4 pedal-seconds at a drive acceleration of about 6 m/s^2 is about 8 m/s of speed not gained per lap: a guess of 0.3 to 1.3 s a lap if the rear tyres can take it (some exits are traction-limited, D4). The rise stays (human-like) but can be anticipated (C12) |
 
 ### 1.3 Changes against the draft (revision 1)
 
@@ -125,9 +128,9 @@ code, and it did not see revisions 1 and 2. Each claim below was checked before 
 | A5 | steering feedforward is added after the tracker's clip | true, no effect on the base (P0r) | F5: compose, then clip once; replay must show identical commands on 5.19 |
 | A6 | the later-braking callback subtracts drag twice | true (P0t), optional option only | F6 before C3 reuses `later_braking` |
 | A7 | the slip governor acts on the lowest single-wheel grip | true (`min` over wheels) | D14 classifies each intervention (unloaded wheel, kerb, understeer, oversteer, wheelspin, normal limit) |
-| A8 | a fitted envelope from the current driver is not the car's limit | accepted: D7's p99.5 is a lower bound on capability | section 7: three models (physical capability, closed-loop execution, uncertainty) |
+| A8 | a fitted envelope from the current driver is not the car's limit | accepted: D7's p99.5 is a lower bound on capability | section 8: three models (physical capability, closed-loop execution, uncertainty) |
 | A9 | reproducing the baseline is not predicting a change | accepted: C0 already reproduced 1:52.4 and failed the ladder prediction | M6a (baseline) and **M6b (intervention prediction**, past experiments retrospectively, new ones with locked predictions) |
-| A10 | M6's held-out sessions are contaminated if D cards fit on them | accepted | a data manifest before any fit (section 7) |
+| A10 | M6's held-out sessions are contaminated if D cards fit on them | accepted | a data manifest before any fit (section 8) |
 | A11 | best instantaneous force is not the fastest gear over the next seconds | accepted | C2a chooses by speed gained over the next 2 s including the shift loss; P2 a dynamic-programming gear schedule; D2 judged by cumulative time lost |
 | A12 | the corner catalogue overlaps and omits straights | accepted | T2: a complete partition into sectors (straights included) with interpolated crossing times; T5 labelled optimistic |
 | A13 | the braking guard must cover every upcoming constraint and prove prevention, not just fire early | accepted | C7: continuous feasibility envelope with input lag and the combined limit; closed-loop plant test |
@@ -149,7 +152,44 @@ code, and it did not see revisions 1 and 2. Each claim below was checked before 
   session with no extra out lap.
 - **Stricter statistics as pass gates:** the user's rule stands (correction 1); statistics are reported.
 - **A new vehicle model or CPU work:** not needed (`horizon`'s model and the 100 Hz loop exist).
-- **The draft's per-hypothesis gains as forecasts:** the estimates in section 2 and 13 are kept as planning guesses and labelled so.
+- **The draft's per-hypothesis gains as forecasts:** the estimates in sections 2 and 14 are kept as planning guesses and labelled so.
+
+### 1.6 Revision 4: final review (2026-12-10)
+
+New checks of 5.19's full log and of the driver's threads (P0u, P0v).
+
+**Fixes:**
+
+1. **F7 first.** The game receives commands the base did not compute (P0u): every screen before F7 measures a mix of `optimum` and
+   `designed`, and EF1 would change the mix as well as the rate. Order: F7, the day's E0 with F7's read check, EF7, then EF1.
+2. **EF1 changes the sampling only.** The pedal law's integral advances 10 ms per loop (P0s): at 45 Hz it ran at 0.45 of its design rate, at
+   100 Hz it would run at the full rate, two changes in one screen. F1 converts every per-loop quantity to seconds at the base's effective
+   value (the integral at 0.45 x); EF4 then restores the design rate and the anti-windup as its own mechanism.
+3. **P0i** measured the commanded throttle. The game received full throttle half of the exit time (P0v); H6 is restated: the race and the
+   pedal's rise come before the supervisors.
+4. **Early stops** compare with the same laps of the day's E0, not its mean: the tyres warm until lap 3.
+5. **X1's blip lengths** (0.08 to 0.16 s) were shorter than the pedal's rise (about 0.25 s to 0.95): now 0.15, 0.2 and 0.25 s, commanded so
+   the throttle is up while the gearbox is in neutral (0.11 s).
+6. Cross-references to renumbered sections corrected (phase M is section 8, the kill rules section 13, the budget section 14).
+
+**Gaps closed:**
+
+- **What the game receives** is checked in every session (F7's read check: the share of axis reads that differ from the loop's final
+  command, per input) and is the "received" column of D2, D3, D4 and D14.
+- **Anticipation** of the pedal's rise (C12): a driver starts the throttle before the plan's throttle-on point by the time the pedal takes to
+  rise; the input model's rates unchanged.
+- **Upshift timing** in D2: each upshift's rpm against the crossover of the two gears' thrust curves, less the 0.11 s neutral.
+- **The game's CPU core** in the timing checks (D11, EF1): the cpu log (`cpu_*.csv`) has the game's core at about 90 percent; the driver at
+  100 Hz must not take time from it.
+- **A side effect of F7:** `designed`'s lifts that leaked into the throttle acted as an accidental traction control; without them low-gear
+  exits may spin. EF7 watches the rear slip; a spin goes to D4 and C4 (section 13).
+- **Dividend:** `horizon` also writes after `designed`, with both loops at 10 ms (R6).
+
+**Considered and not adopted:**
+
+- Skipping `designed`'s pipeline in `optimum` mode: it also runs the hand-back, the out lap and the pit lane; publishing once is smaller and
+  covers every model.
+- A faster pedal: the input model stays human-like (user rule).
 
 ## 2. Hypotheses and verified defects
 
@@ -157,6 +197,7 @@ code, and it did not see revisions 1 and 2. Each claim below was checked before 
 
 | # | Defect | Evidence | Card | Screen |
 |---|---|---|---|---|
+| F7 | the axis thread sends `designed`'s intermediate commands during part of each loop: brake touches and throttle dips at full command | P0u, P0v | F7 | EF7 (first) |
 | H0 | the main loop runs at about 45 Hz (old sleep); controllers designed for 100 Hz | P0p | F1 | EF1 |
 | H9 | the tracker's heading and curvature are quantized per 5 m sample: a 5 Hz sawtooth in the steering demand in slow corners | P0q | F2 | EF2 |
 | F3 | gear chooser and slip governor read `designed`'s pedals | A3 | F3 | with E1 (gears), EF3 (governor) |
@@ -172,15 +213,15 @@ code, and it did not see revisions 1 and 2. Each claim below was checked before 
 | H3 | **Rear wheelspin on exits** wastes traction; likelier once H1 puts lower gears and 1st in | none yet | D4 | 0.2 to 0.8 s |
 | H4 | **The steering feedforward lacks the understeer and sideslip terms**: one multiplier (1.6) on L x curvature; RMS 0.50 m, one-sided bias 0.4 to 0.5 m at 1000 to 1750 m (part may be H0 and H9) | 5.24, 5.25 | D6 after EF1, EF2 | 0.3 to 0.8 s and line room |
 | H5 | **Cold fronts** (60 to 67 C against the rears' 80 to 85 C) cost front grip, or are a symptom of low front use | P0j; plan G G7 | D5 | 0 to 1 s |
-| H6 | **Supervisors and the pedal law's feedback cost time on exits**: 19 % of exit time at part throttle, mostly not at the plan; the governor acts on one wheel's grip | P0i, A7 | D14 | 0.2 to 1 s |
+| H6 | **Supervisors and the pedal law's feedback cost time on exits** once F7 has removed the race (the received throttle was part 48 % of the exit time, mostly the race and the pedal's rise); the governor acts on one wheel's grip | P0i, P0v, A7 | D14 on EF7's logs | 0.2 to 1 s |
 | H8 | **Corner minimums at the chicanes are low**: the AI is 2 to 6 m/s faster at three minimums | P0b (simplified-physics caveat) | D1 | 0.3 to 1 s |
 
-The guesses overlap, are not additive and are not forecasts; each is replaced by a measured number. H0 and H9 may change H4, H6 and the
-tracking gate on their own, so D6 and D14 run on logs at 100 Hz once EF1 has run.
+The guesses overlap, are not additive and are not forecasts; each is replaced by a measured number. F7, H0 and H9 may change H3, H4, H6
+and the tracking gate on their own, so D4, D6 and D14 run on logs taken after EF7 and EF1.
 
 ## 3. How to work (plan G section 14 applies; additions here)
 
-1. **Diagnose before building.** Phase D runs on existing logs first, and again on the new incumbent's logs after EF1 and EF2. Each D card ends
+1. **Diagnose before building.** Phase D runs on existing logs first, and again on the new incumbent's logs after EF7, EF1 and EF2. Each D card ends
    with a decision; D15 closes the phase.
 2. **Screens and comparisons.**
    - **References:** B_ref = `optimum-g160s40` as recorded (5.18, 5.19); **B_cur** = the current incumbent (B_ref until a change is
@@ -190,15 +231,15 @@ tracking gate on their own, so D6 and D14 run on logs at 100 Hz once EF1 has run
    - **Pass = the user's rule:** 10 of 10 clean flying laps and a mean at least 0.1 s under the same-queue base (`docs/session-handoff.md`).
      Nothing stricter. **Reported, not gates:** the mean of laps 2 to 10 and lap 1 apart, the standard error of the difference (about 0.10 s
      today), median, the per-corner ledger (R1), the mechanism check (did the planned gear, blip, threshold or guard happen).
-   - **Early stops** (the decision is clear): after flying lap 3, stop if laps 2 and 3 average 0.6 s or more slower than E0; after lap 5, stop
-     if laps 2 to 5 average 0.4 s or more slower.
+   - **Early stops** (the decision is clear): after flying lap 3, stop if laps 2 and 3 average 0.6 s or more slower than the same laps of E0; after lap 5,
+     stop if laps 2 to 5 average 0.4 s or more slower than E0's laps 2 to 5 (the tyres warm until lap 3).
    - **Confirmation** (plan G practice): a pass is repeated once; passed screens are confirmed together by an ABBA block against B_ref at the
      end of each block (after E2, after E4) before they join a saved model. A correctness fix that is not faster but not slower by over 0.1 s
      may join as a fix (recorded as such, not as a speed gain).
    - **Reliability** is reported apart from speed: clean laps in a row on the incumbent and the per-lap failure bound.
 3. **Stop list (until M6b passes):** no global speed-factor bisection, no scalar tuning of `--optimum-ff`, `--optimum-slip`, `--optimum-wide`
-   or `--optimum-wn`, no in-run learning. The loop-rate screen (EF1) is an infrastructure correction, not tuning. (If M6 is blocked, section
-   12 allows a guarded ladder after E2.)
+   or `--optimum-wn`, no in-run learning. The command and loop-rate screens (EF7, EF1) are infrastructure corrections, not tuning. (If M6 is blocked, section
+   13 allows a guarded ladder after E2.)
 4. **Never read a log into the conversation.** Every D card is a subcommand of `scripts/gtr2-optimum-diag.py` (T1) printing at most about 60 lines.
 5. **Rules unchanged:** Simulation mode, aids off (the game's automatic blip included); human-like input models unchanged (rates and lags of
    steering and pedals); track limits by geometry; the AI's path never used (its lap only as aggregates per sector: times, speeds, gears);
@@ -210,26 +251,26 @@ tracking gate on their own, so D6 and D14 run on logs at 100 Hz once EF1 has run
    **Answered:** heel-and-toe (brake and throttle at once, for C1's blip while braking) is allowed (user, 2026-12-09).
 7. **Two tries, then blocked:** a card that fails twice is marked blocked with its evidence; the next card in priority continues.
 8. **Session procedure** (each game session, evaluation or calibration):
-   1. register the row in `docs/current-mission.md` (session H.n or X.n, card, model, the one mechanism, commit, resolved loop and axis rates);
+   1. register the row in `docs/current-mission.md` (session H.n or X.n, card, model, the one mechanism, commit, resolved loop and axis rates, F7's option);
    2. run through `gtr2-explore.py --kind none --laps 10 --offtracks <T6 value> --extra="..." --run` (the launcher is used inside; never
       `GTR2.exe`); X sessions use the exploration kinds with their own stop condition;
    3. one monitor per session that ends with the session; none left over from earlier sessions;
    4. after the session: `git checkout -- UserData ReplayData` in the game folder;
    5. lap times with `gtr2-optimum-diag.py laps`, the sector ledger with `ledger` (R1), the timing summary (loop and axis periods, fresh-frame
-      share), the mechanism check;
+      share, F7's read check, the game core's CPU share), the mechanism check;
    6. record pass, fail or early stop, the decision and the log names; commit `docs:` and the changelog.
 9. **X sessions** (calibration) never count as evaluation, use the shortest run that measures the quantity, and stop on their own condition.
-10. **Data manifest** (before any model fit, section 7): every session is labelled exploration, training, development or test; test sessions
+10. **Data manifest** (before any model fit, section 8): every session is labelled exploration, training, development or test; test sessions
     are never used to fit or to choose parameters; predictions for a new screen are written down before it runs.
 
 ## 4. Order
 
 ```
-F0 F1 (audit) ──> E0 + EF1 (100 Hz) ──> F2 ──> EF2 (tracker reference) ──> new B_cur
-T1 T6 (laps, stop rule) ─┘                     F4 ──> EF4 (pedal-law timebase)      F5, F6 (no screen)
+F0 F7 (one command set per loop) F1 (audit) ──> E0 (read check) + EF7 ──> EF1 (100 Hz) ──> F2 ──> EF2 (tracker) ──> new B_cur
+T1 T6 (laps, stop rule) ─┘                                                  F4 ──> EF4 (pedal-law timebase)    F5, F6 (no screen)
 T2 T3 T4 T5 T7 ──> D1 ──> D2 (H1) ──> F3a + C2a + C1 ──> X1 (blip) ──> E1 ──> E1b (C0 re-fit)
                    D3 (H2) ──> M1 ──> C3 + C7 ──> X2 (lock onset) ──> E2 ──> ABBA block 1
-                   D4 (H3, on E1's logs) ──> C4 ──> X3 ──> E3
+                   D4 (H3, on EF7's and E1's logs) ──> C4 ──> X3 ──> E3
                    D6, D11 (H4, on 100 Hz logs) ──> M5 ──> C5 (C6, C10) ──> E4 ──> ABBA block 2
                    D5, D13 (H5) ──> M4 ──> C8 (ask) ──> E6a; C11 ──> E6b
                    D14 (H6) ──> F3b, C12 ──> EF3, E8
@@ -237,14 +278,14 @@ T2 T3 T4 T5 T7 ──> D1 ──> D2 (H1) ──> F3a + C2a + C1 ──> X1 (bli
 M0 ──> M1..M5 ──> M6a, M6b ──> P2 <──> P1, P4 <──> P3, P7 ──> E5, E7 ──> L1 ──> L2 ──> L3; then P8, C13 only if justified
 ```
 
-- **Critical path to M3:** F0, F1, T1, T6, E0, EF1, F2, EF2; then T2, T7, D1, D2, F3a, C2a, C1, X1, E1, E1b; then D3, M1, C3, C7, X2, E2.
+- **Critical path to M3:** F0, F7, F1, T1, T6, E0, EF7, EF1, F2, EF2; then T2, T7, D1, D2, F3a, C2a, C1, X1, E1, E1b; then D3, M1, C3, C7, X2, E2.
   None of these needs M6: they run on `v_lam` x 1.05 (E1b re-fitted).
-- **Day one:** F0, F1, T1, T6 offline, then the game: E0 and EF1 (and its repeat if it passes). **Day two:** F2 with unit tests and replay,
-  F4, F5, F6; T2, T3, T4, T7; game: E0, EF2. **Day three:** D1, D2, F3a, C2a, C1 with unit tests and replay; D3; D15 draft. **Day four (game):**
+- **Day one:** F0, F7, F1, T1, T6 offline, then the game: E0 (with F7's read check, no fix) and EF7 (and its repeat if it passes). **Day two:**
+  F2 with unit tests and replay, F4, F5, F6; T2, T3, T4, T7; game: E0, EF1 (and its repeat), EF2. **Day three:** D1, D2, F3a, C2a, C1 with unit tests and replay; D3; D15 draft. **Day four (game):**
   X1, E0, E1.
 - E cards are ordered by D15's table until P7 exists, then by P7.
 
-## 5. Phase F: verified correctness fixes (revision 3)
+## 5. Phase F: verified correctness fixes (revisions 3 and 4)
 
 Each fix is an option or a change inside the `optimum` branch only; `designed` and `horizon` unchanged by default; `test_nav_guards.py` passes
 after any edit of `gtr2-drive-lap.py`.
@@ -252,12 +293,13 @@ after any edit of `gtr2-drive-lap.py`.
 | Card | Do | Done when | Commit |
 |---|---|---|---|
 | F0 | **Inventory:** current HEAD; the resolved options of `optimum-g160s40` (print them with the paired tool's dry run); the logs available per session; for each item of section 1.5's table, status confirmed / already fixed / not applicable | a table in section 14.1 | `docs:` |
-| F1 | **Per-loop audit for 100 Hz:** every quantity in the `optimum` branch and in the shared code it still uses that counts loops or assumes a period (the learning's "10 loops", the slip governor's recovery, the wide lift's previous-error test, the gear branches' timers, the pedal law's `DT`, any filter coefficient per loop); state which are per loop and which per second, and what changes at 100 Hz. `horizon` already ran this shared code at 100 Hz (2026-12-06 to 2026-12-08) | the list written; any per-loop quantity that would change behaviour at 100 Hz either converted to seconds (`fix:`) or stated harmless | `docs:` or `fix:` |
+| F1 | **Per-loop audit for 100 Hz:** every quantity in the `optimum` branch and in the shared code it still uses that counts loops or assumes a period (the learning's "10 loops", the slip governor's recovery, the wide lift's previous-error test, the gear branches' timers, the pedal law's `DT`, any filter coefficient per loop); state which are per loop and which per second, and what changes at 100 Hz. `horizon` already ran this shared code at 100 Hz (2026-12-06 to 2026-12-08). **Each per-loop quantity is converted to seconds at the base's effective value at 45 Hz** (the pedal law's integral at 0.45 x its design rate, P0s), so EF1 changes the sampling only | the list written; every per-loop quantity converted (`fix:`; a replay at 45 Hz unchanged within 1e-6) or stated harmless | `docs:` or `fix:` |
 | F2 | **Tracker reference:** project the car onto the path segment (not the nearest sample); interpolate distance, heading (unwrapped) and curvature; preview by arc length (interpolated); the search window kept with a progress guard; the closed-lap seam handled | unit tests: a circle sampled at 5 m gives a constant heading error and curvature while the car moves along it (no step over 0.002 rad); a chicane and the seam; non-uniform spacing. Replay on 5.19: per-loop `dpsi` steps in slow corners fall from p95 0.085 rad to under 0.01; the plant's 2j oracles still pass | `fix:` |
 | F3 | **Pedal order in `optimum` mode:** the gear chooser (F3a) and the slip governor (F3b) read `optimum`'s pedal command (computed before them, or the last applied one), never `designed`'s | replay: on 5.19 the branch each would take with `optimum`'s pedals, printed against what it took; unit test of the order | `fix:` (behind `--optimum-pedal-order`, off by default until screened) |
-| F4 | **Pedal-law timebase:** `Longitudinal.step` takes the measured step (clamped to 5 to 50 ms); the integral freezes whenever the applied pedal differs from the law's output (governor, wide lift, hand-back) and resets on a hand-back | unit tests; replay: no windup after governor lifts in 5.19 | `fix:` (behind `--optimum-pedal-dt`, off by default until screened) |
+| F4 | **Pedal-law timebase:** the integral at its design rate (F1 kept the base's 0.45 x), with the measured step (clamped to 5 to 50 ms); the integral freezes whenever the applied pedal differs from the law's output (governor, wide lift, hand-back) and resets on a hand-back | unit tests; replay: no windup after governor lifts in 5.19 | `fix:` (behind `--optimum-pedal-dt`, off by default until screened) |
 | F5 | **One clip:** compose feedforward scaling, feedback and yaw damping inside the tracker, clip once | replay on 5.19: commands identical within 1e-6 (no saturation there); unit test with opposing terms at saturation | `fix:` |
 | F6 | **Drag accounting** in the later-braking callback (net drive acceleration used once); write the convention (tyre force, drag, grade, net acceleration) in `carbook.py` | analytical tests: straight acceleration, coasting, braking; the 5.21 offline estimate recomputed and recorded | `fix:` |
+| F7 | **One command set per loop:** the main loop publishes steering, throttle, brake and the axis thread's other inputs (scale, gear, `dyn_free`, clutch) once, as one tuple, at the end of every loop (every path, pit lane and hand-backs included, before the sleep); the axis thread reads only that tuple. **Read check** (logging only, always on): the axis thread counts its reads whose values differ from the last published tuple, per input; the full log carries the share per second and the largest difference | unit test with a fake loop that writes an intermediate value and waits inside the window: never read with the option, read without it; replay of the write order in `optimum` mode; `test_nav_guards.py` | `fix:` (behind `--publish-once`, off by default until EF7 passes; `designed` and `horizon` keep the old path until R6) |
 
 ## 6. Phase T: tools (offline)
 
@@ -293,6 +335,8 @@ Each card records the data used, the evidence, a confidence, a time-loss estimat
   `--gear-first-max`); limiter time without the neutral reads; **the time each sector loses to gearing**: the measured acceleration in the gear
   used against the gear C2a would choose (speed gained over the next 2 s including the 0.11 s neutral and 0.2 s clutch time), capped by D4's
   traction estimate, integrated to the sector's end.
+- Upshifts: each full-throttle upshift's rpm against the crossover of the two gears' thrust curves, less the 0.11 s neutral. Every figure uses
+  the throttle the game received (axis and game columns, F7's read check), not the command.
 - **Decision:** H1 holds if the cumulative gearing loss over the lap is 0.3 s or more (any number of sectors), or the full-throttle downshifts
   exceed 4 a lap. Then F3a, C2a, C1, X1, E1 lead. If not, C1 and C2 are dropped with the table as the reason and H2 leads.
 
@@ -323,7 +367,7 @@ Each card records the data used, the evidence, a confidence, a time-loss estimat
   the drive force of the gear C2a would choose (1st included): where it would exceed the grip, C4 comes with C2a there, or C2a picks the next
   gear up at that sector until C4 passes.
 - **Decision:** H3 holds if a target sector spends over 20 percent of its exit past peak slip by 0.05 now, or the projection says the chosen gear
-  exceeds the grip at two or more target sectors. Then C4 with or before E1. Otherwise D4 is re-run on E1's logs.
+  exceeds the grip at two or more target sectors. Then C4 with or before E1. Otherwise D4 is re-run on EF7's logs (the leaked lifts gone) and on E1's.
 
 ### D5 Tyre and brake temperatures (H5)
 
@@ -376,7 +420,8 @@ Each card records the data used, the evidence, a confidence, a time-loss estimat
 
 ### D11 Timing at 100 Hz
 
-- From EF1's logs (`timing`): loop and axis periods (median, p95, p99, max), fresh-frame share, missed deadlines; the plant's tracker and
+- From EF1's logs (`timing`): loop and axis periods (median, p95, p99, max), fresh-frame share, missed deadlines, F7's read check, the cpu
+  log's game and driver core shares; the plant's tracker and
   braking oracles (plan G 2j) at the measured periods and jitter.
 - **Decision:** C10 (retune) only if an oracle still degrades by more than 50 percent at the measured timing; otherwise none.
 
@@ -394,9 +439,10 @@ Each card records the data used, the evidence, a confidence, a time-loss estimat
 ### D14 Limiters, supervisors and transitions (H6)
 
 - First establish which supervisors act in `optimum-g160s40` mode (read the code path: slip governor, wide lift, hand-backs to `designed`, the
-  base driver's throttle hold and dyn cuts, the pedal law's own feedback and rack rate).
+  base driver's throttle hold and dyn cuts, the pedal law's own feedback and rack rate); before any of them, what the game received against the loop's final command (F7's read
+  check, the axis columns) and the pedal's rise (P0v).
 - Per loop, the reason throttle or brake is below what the plan asks: planned speed, braking feasibility ahead, traction, tracking, the slip
-  governor, the wide lift, a legacy override, a shift, the input rack, unknown. For each slip-governor intervention, its class: unloaded or
+  governor, the wide lift, a legacy override, a shift, a read of `designed`'s command (before F7), the input rack, unknown. For each slip-governor intervention, its class: unloaded or
   airborne wheel, kerb, front slide (understeer), rear slide (oversteer), wheelspin, normal running near the peak; one wheel's grip against the
   axle mean (A7).
 - Transitions per corner: brake release to turn-in, turn-in to minimum, minimum to throttle-on, throttle build to full: gaps and overlaps
@@ -454,7 +500,7 @@ M6 also removes the per-section scalar (plan G G12). If M6 fails twice: section 
 | Card | Option | Do | Unlocked by | Done when (offline) |
 |---|---|---|---|---|
 | C2a | `--optimum-gear-ahead` | **The gear for the corner ahead:** from the braking start of each corner (the plan's peak before its minimum), the target is the gear that gains most speed over the 2 s after the plan's next minimum, including the shift loss of any upshift needed in that time (`cargears` with the measured shift times; 1st allowed where D4 says the grip holds); downshift one gear at a time as soon as the lower gear's rpm at the current speed is at most 0.92 x limit (each with C1's blip); no shift while the lateral acceleration is over 8 m/s^2 **after** the target is reached; no downshift after the minimum unless the gear is 2 or more short; upshifts by the existing limiter rule; the shared chooser stays in charge on hand-back, in the pit lane and on the out lap; reads `optimum`'s pedals (F3a) | D2, F3 | unit test on synthetic approaches; replay on 5.19: the target gear reached before turn-in at 90 percent of corners where the rpm allows, and the full-throttle downshifts fall from 8.5 to under 1 a lap (replayed) |
-| C1 | `--optimum-blip S` (heel-and-toe allowed by the user, 2026-12-09) | **Rev-matched downshift:** at each C2a downshift, a throttle stab while the brake is held, to the rpm the lower gear needs at the current speed: level from the `.hdc`'s `DownshiftBlipThrottle` 0.50, length S (start 0.12 s), ended early when the rpm reaches the target, calibrated in X1; input rates unchanged | D2 | unit test of the timing; X1: rpm within 10 percent of the lower gear's at engagement, rear wheel speed not under 0.95 x the cruise ratio (P0f's 0.76 to 0.93 is the before) |
+| C1 | `--optimum-blip S` (heel-and-toe allowed by the user, 2026-12-09) | **Rev-matched downshift:** at each C2a downshift, a throttle stab while the brake is held, to the rpm the lower gear needs at the current speed: level from the `.hdc`'s `DownshiftBlipThrottle` 0.50, length S (start 0.2 s; the pedal needs about 0.25 s to reach 0.95, P0v), commanded so the throttle is up while the gearbox is in neutral, ended early when the rpm reaches the target, calibrated in X1; input rates unchanged | D2 | unit test of the timing; X1: rpm within 10 percent of the lower gear's at engagement, rear wheel speed not under 0.95 x the cruise ratio (P0f's 0.76 to 0.93 is the before) |
 | C2b | `--optimum-gears FILE` | **Planned shifting:** follow P2's schedule by path distance; guards: no downshift if the lower gear's rpm would exceed 0.97 x limit; the limiter upshift kept; the shared chooser on hand-back | P2 | replay: the schedule followed within one sample of distance; its predicted time gain against C2a printed |
 | C3 | `--optimum-brake2` | **Threshold braking:** a braking-point event from M1's map at the measured speed and the approach's curvature (combined limit, trail braking into the turn); until the point, the pedal law may not brake for the plan's earlier zone; the pedal goes to the threshold through M1's inverse mapping at the rack model's rate; front- and rear-lock guard (slip past peak by 0.05 releases 0.05 to 0.1 pedal, re-applies); the release follows the plan's trail; speed feedback trims only near the end of the zone | D3, M1, C7 | replay: the braking points of 5.19's zones and of 5.21's x -1004 approach; plant: stops from 60 to 25 m/s end within +0.5 m/s with the human-like rack; X2: a forced lock released within the measured latency |
 | C4 | `--optimum-traction K` | **Traction governor:** throttle reduced smoothly while the rear slip ratio exceeds the tyre's peak at the wheel's load by K (default 0.05), restored at the pedal model's rate; unloaded wheels, kerbs and shifts ignored (T3's flags); flying laps only | D4, M2 | replay: where it would cut on 5.19 and E1's logs, and no cut in normal running; X3: slip within peak + 0.08 on a hard exit |
@@ -465,7 +511,7 @@ M6 also removes the per-section scalar (plan G G12). If M6 fails twice: section 
 | C9 | none (analysis) | consistency: each recurring slow lap's cause (D8) fixed at its cause | D8 | a cause per slow lap written |
 | C10 | gains | tracker and pedal-law gains retuned at the measured timing, only if D11 says so | D11 | plant oracles pass at the measured period and jitter |
 | C11 | `--optimum-temp` | state-dependent margin from the measured tyre temperatures (M4) for lap 1, not a constant | M4 | lap-1 plan printed against lap-2 plan |
-| C12 | per finding | the cause of each costly supervisor action, and the coordination of brake release, turn-in and throttle build against the front and rear grip in use (D14); one mechanism per screen | D14, F3b | replay shows the action no longer fires where it cost time, and still fires on 5.13, 5.20, 5.26's off-track laps |
+| C12 | per finding | the cause of each costly supervisor action, and the coordination of brake release, turn-in and throttle build against the front and rear grip in use (D14); **anticipation:** the throttle-on command leads the plan's throttle-on point by the pedal's measured rise (about 0.1 to 0.2 s), as a driver anticipates, the input model's rates unchanged; one mechanism per screen | D14, F3b | replay shows the action no longer fires where it cost time, and still fires on 5.13, 5.20, 5.26's off-track laps |
 | C13 | conditional | local receding-horizon adaptation with `horizon`'s solver around `optimum`'s path and speed (the next seconds re-planned from the actual pose, speed and sideslip); human-like inputs; bounded compute and a fallback | P7 residuals, M6b, C7 | plant: better tracking and no worse safety than the fixed tracker; else deferred |
 
 Each C card adds its model codename candidate to `scripts/driving_models.json` (unused until its E card passes), its unit test, and its line to
@@ -477,7 +523,7 @@ Each C card adds its model codename candidate to `scripts/driving_models.json` (
 
 | Card | Measures | How | Stop |
 |---|---|---|---|
-| X1 | blip: rpm at engagement against the lower gear's, rear wheel speed, for blip lengths 0.08, 0.12, 0.16 s | B_cur with C2a and C1 on, 3 flying laps per length | a rear slip under -0.3 or a spin |
+| X1 | blip: rpm at engagement against the lower gear's, rear wheel speed, for blip lengths 0.15, 0.2, 0.25 s (the pedal's rise is about 0.25 s) | B_cur with C2a and C1 on, 3 flying laps per length | a rear slip under -0.3 or a spin |
 | X2 | brake threshold: deceleration and slip ratio per pedal level 0.8, 0.9, 1.0, straight approaches only, by speed band | C3 with a capped threshold per session, C7 on | any slip past peak by 0.1 for 0.2 s, or an off-track |
 | X3 | rear peak slip on exits in low gears | C4 in observe mode (logs where it would cut, does not cut), with C2a | a spin or an off-track |
 
@@ -485,8 +531,9 @@ Each C card adds its model codename candidate to `scripts/driving_models.json` (
 
 | Card | Screen | Mechanism check (reported) | Then |
 |---|---|---|---|
-| E0 | B_cur, each game day and after any change to the game folder or setup | mean within 0.4 s of B_cur's record (otherwise record the conditions and continue) | n/a |
-| EF1 | `--loop-hz 100 --axis-hz 100` on B_cur (existing options; F1's audit done) | loop 10 ms, fresh frames on nearly every loop, tracking RMS and steering activity against E0 | repeat; becomes B_cur on a pass, or as a fix if not slower by over 0.1 s |
+| E0 | B_cur, each game day and after any change to the game folder or setup | mean within 0.4 s of B_cur's record (otherwise record the conditions and continue); F7's read check logged (until EF7 passes it measures the race on the base) | n/a |
+| EF7 | F7 (`--publish-once`) on B_cur at the old loop rate | the read check shows no read of an intermediate command; the received throttle against the command on exits (P0v); no brake at the axis with a zero command; rear slip on low-gear exits (T3 if ready, else rear wheel speed against ground speed) | repeat; becomes B_cur on a pass, or as a fix if not slower by over 0.1 s; an exit spin goes to D4 and C4 (section 13) |
+| EF1 | `--loop-hz 100 --axis-hz 100` on B_cur after EF7 (existing options; F1's conversions done, the base's per-second behaviour kept) | loop 10 ms, fresh frames on nearly every loop, the read check clean, the game core's CPU share not raised, tracking RMS and steering activity against E0 | repeat; becomes B_cur on a pass, or as a fix if not slower by over 0.1 s |
 | EF2 | F2 (tracker reference) | `dpsi` steps gone, steering-rate RMS and lateral RMS in slow corners against E0 | repeat |
 | EF4 | F4 (pedal-law timebase and anti-windup) | no overshoot after governor lifts | repeat |
 | E1 | F3a + C2a + C1 (the gear for the corner ahead, its inputs and its blip; with C4 if D4 asked for it) | full-throttle downshifts under 1 a lap, the target gear at 90 percent of minimums, the blip's rpm match | repeat; becomes `optimum-h1` after ABBA block 1 |
@@ -516,7 +563,7 @@ After every session: R1 (the sector ledger against E0 and B_ref) so each change'
 | R3 | `docs/session-handoff.md` "Now": the card in progress, the next one, the incumbent |
 | R4 | `knowledge/topics/optimum-plateau.md`: D-phase and F-phase findings as facts with sources, hypotheses marked as such; summary line in `knowledge/SUMMARY.md` |
 | R5 | plan G section 7 gate table: the ladder-prediction gate redefined as M6a and M6b; the tracking gate kept at 0.4 m |
-| R6 | dividends: if EF1, F2 (timing, tracker), C2a/C1 (gears) or C3/C7 (braking) pass, a separate card offers them to `designed` or `horizon`, screened on its own |
+| R6 | dividends: if EF7, EF1, F2 (commands, timing, tracker), C2a/C1 (gears) or C3/C7 (braking) pass, a separate card offers them to `designed` or `horizon`, screened on its own; F7 first, since `horizon` also writes after `designed` and runs both loops at 10 ms, where the read window can lock in phase |
 | R7 | setup memo (no changes; read the setup file in use, read only): gearing that puts the slow exits in the torque band (D2), rear brake setting from D3's lock axle, differential power, coast and preload from D4, front tyre warm-up from D5 (pressures, camber, ducts), wing from D7's high-speed margin, fuel load; each with P7's (or D15's) predicted effect, for the user to decide. Brake pressure is at its maximum already (P0g) |
 | R8 | budget: game time per card and per passed change, the information each session gave, reasons for each rejection; reconsidered after each phase |
 
@@ -524,6 +571,8 @@ After every session: R1 (the sector ledger against E0 and B_ref) so each change'
 
 | Finding | Then |
 |---|---|
+| EF7 is not faster | keep it as a fix if not slower by over 0.1 s (the game should receive what the driver computed); continue with EF1 |
+| EF7 spins or goes off on an exit | D4 on its logs (rear slip on low-gear exits), then C4 screened with F7 before EF1: `designed`'s leaked lifts were acting as a traction control |
 | EF1 is not faster | keep the 100 Hz loop as a fix if not slower by over 0.1 s (the controllers were designed for it), record it; continue with F2 |
 | EF1 or EF2 oscillates | the plant oracles at the measured timing (D11), then C10; never a blind gain change |
 | D2 shows the exits are already in the right gear | drop C1, C2a, C2b, X1, E1; H2 leads |
@@ -545,7 +594,7 @@ After every session: R1 (the sector ledger against E0 and B_ref) so each change'
 | Step | Lap (guess, if the defects and hypotheses hold) | Game sessions |
 |---|---|---|
 | now | 1:52.4 | |
-| EF1, EF2, EF4 (timing, tracker, pedal law) | unknown (0 to 1 s); tracking RMS toward 0.4 m | 3 to 6 |
+| EF7, EF1, EF2, EF4 (commands, timing, tracker, pedal law) | unknown (0 to 1.5 s); tracking RMS toward 0.4 m | 4 to 8 |
 | X1, E1 gears with blip (H1), E1b re-fit | 1:51.0 to 1:51.6 | 4 to 6 |
 | X2, E2 braking and guard (H2), ABBA block 1 | 1:50.3 to 1:51.0 (M3 within reach) | 6 to 8 |
 | E3 traction, E4 steering, ABBA block 2 | 1:50.0 to 1:50.8 (M3) | 6 to 10 |
@@ -553,7 +602,7 @@ After every session: R1 (the sector ledger against E0 and B_ref) so each change'
 | L1 ladder | 1:48.5 to 1:49.5 (towards M4) | 4 to 10 |
 
 A 10-lap session takes about 22 minutes (18 m 44 s of flying laps at 1:52.4); an early stop saves a third to two thirds; an X session 5 to 15
-minutes. Offline: about one day to EF1, two more to E1.
+minutes. Offline: about one day to EF7, two more to E1.
 
 ### 14.1 Pre-checks and inventory
 
@@ -580,9 +629,9 @@ review (two notes and a proposed "plan H+", written from the public repository a
 `docs/optimum-implementation-plan-7.md` (sections 1, 4, 7, 9, 14, 15, G7, G12); `docs/fourth-model-plan.md` (milestones);
 `scripts/gtr2_driving/optimum/carbook.py` (`BRAKE_SCALE`, `GGV_GRIP`, `_ggv`), `longitudinal.py` (`DT`, the integral), `tracker.py` (nearest
 sample, preview, clip); `scripts/gtr2_driving/cargears.py`; `scripts/gtr2_driving/telemetry.py` (axes); `scripts/gtr2_driving/horizon/plant.py`,
-`fulllog.py` (row before control); `scripts/gtr2-drive-lap.py` (`--loop-hz`, `--axis-hz`, the 20 ms sleep, the pedal writes, the slip governor,
+`fulllog.py` (row before control); `scripts/gtr2_driving/inputs.py` (`RackModel`); `scripts/gtr2-drive-lap.py` (`analog_loop` and `drive_analog`, `--loop-hz`, `--axis-hz`, the 20 ms sleep, the pedal writes, the slip governor,
 the `--gear-opt` branch, the `optimum` block, the later-braking callback). Game files (read only): the MC12's `.hdc`, the profile's `.PLR`.
-Logs: `full_20261209_185921.csv` and `optimum_20261209_185921.csv` (5.19); `full_20261208_211324.csv`, `_212815.csv`, `_215055.csv` (`horizon`
+Logs: `full_20261209_185921.csv`, `optimum_20261209_185921.csv` and `cpu_20261209_185922.csv` (5.19); `full_20261208_211324.csv`, `_212815.csv`, `_215055.csv` (`horizon`
 at 100 Hz); `ai_imola_mc12.csv`. Engineering references for M5, P3 and P8: Kapania and Gerdes (feedback-feedforward steering at the limits);
 Kapania, Subosits and Gerdes (two-step racing trajectories); TUM's global race trajectory optimisation and lap-time simulation (to study, not
 dependencies).

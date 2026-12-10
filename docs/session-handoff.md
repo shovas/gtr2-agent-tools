@@ -6,9 +6,12 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 ## Now (supersedes everything below that conflicts)
 
 **Mission since 2026-12-09 (user): plan H, `docs/optimum-implementation-plan-8.md`; state in `docs/current-mission.md`. Work is paused**
-until the user resumes it: start no card and no game session before then. On resuming (plan H revision 3), the first cards are F0 and F1
-(inventory, per-loop audit), T1 and T6, then the first game screen EF1: `optimum` has run on the old 20 ms loop sleep (about 45 Hz) while
-the game's telemetry is fresh at 100 Hz, and `--loop-hz 100 --axis-hz 100` already exists; then F2 (the tracker's heading error steps
+until the user resumes it: start no card and no game session before then. On resuming (plan H revision 4), the first cards are F0, F7 and F1
+(inventory, one command set per loop, per-loop audit), T1 and T6, then the game: the day's E0 with F7's read check and the first screen EF7.
+The pedals and steering reach the game through a thread that can read `designed`'s commands in the middle of a loop: in 5.19 the game got
+brake for 0.56 s a lap at a zero brake command and full throttle on exits half the time against 79 % commanded. Then EF1: `optimum` has run
+on the old 20 ms loop sleep (about 45 Hz) while the game's telemetry is fresh at 100 Hz, and `--loop-hz 100 --axis-hz 100` already exists
+(F1 keeps the base's per-second behaviour so EF1 changes the sampling only); then F2 (the tracker's heading error steps
 0.09 rad per 5 m path sample in slow corners) and EF2; then T2, T7, D1 and the gear audit D2. Pass rule: the user's (10 clean, mean 0.1 s
 under the same-queue base), nothing stricter. Pre-checks (plan H 1.2): the shared gear chooser picks the
 gear for the speed now and never shifts at 8 m/s^2 or more of lateral acceleration, so the slow corners are taken in 3rd and 4th at 3000 to

@@ -1,7 +1,7 @@
 # Current mission
 
 **Mission (user, 2026-12-09):** take the fourth driving model `optimum` from its 1:52.4 plateau to M3 (1:50.8) and on towards M4 (1:48.5)
-by carrying out **plan H**, `docs/optimum-implementation-plan-8.md` (revision 3, 2026-12-09: a second outside review merged after checks). Plan H is the mission document; this file points to it and records
+by carrying out **plan H**, `docs/optimum-implementation-plan-8.md` (revision 4, 2026-12-10: a final review; revision 3 merged a second outside review after checks). Plan H is the mission document; this file points to it and records
 the state, one row per card and per game session.
 
 - **State: paused.** The user asked for the plan to be written and work to pause when it was ready (2026-12-09). Start no card and no game
@@ -30,7 +30,10 @@ the state, one row per card and per game session.
 |---|---|
 | Pre-checks (plan H 1.2) | done 2026-12-09 (revision 2 corrected the gear mechanism): the shared chooser picks the gear for the speed now and never shifts at 8 m/s^2 or more of **lateral** acceleration, so the car takes the minimums one or two gears high (3000 to 4000 rpm; the AI one or two lower, 1st in three corners) and makes 8.5 downshifts a lap under full throttle, median 1.1 s after the minimum; the game does not blip and the rear wheels slow 15 to 30 percent at braking downshifts; commanded brake never above 0.88, linear; exits 19 % part throttle, mostly not at the plan; fronts 60 to 67 C against rears 80 to 85 C; the plant cannot test gears, lock or wheelspin. H1 (gears) leads |
 | Revision 3 checks (plan H 1.2, 1.5) | done 2026-12-09: the 22 ms loop is the old sleep, not the telemetry (`horizon`'s 100 Hz logs have a fresh frame every 10 ms); the tracker's heading error steps 0.09 rad per 5 m path sample in slow corners, a jump as large as the feedforward; the gear chooser and slip governor read `designed`'s pedals; the pedal law's integral uses a fixed 10 ms step; the steering clip and the later-braking drag are wrong but inactive on the base |
+| Revision 4 checks (plan H 1.2 P0u, P0v; 1.6) | done 2026-12-10: the pedals and steering reach the game through a thread that can read `designed`'s commands in the middle of a loop; in 5.19, with a final command of full throttle and zero brake, the game got brake for 0.56 s a lap and throttle under 0.95 for 4.7 s a lap; on exits the game received full throttle 50 % of the time against 79 % commanded |
 | F0 inventory | open (next) |
+| F7 one command set per loop (read check, `--publish-once`) | open; before any screen |
+| EF7 F7 on B_cur (game) | open; the first game screen, after the day's E0 with the read check |
 | F1 per-loop audit for 100 Hz | open |
 | EF1 `--loop-hz 100 --axis-hz 100` (game) | open; the first game screen |
 | F2 tracker reference (projection, interpolation), EF2 | open |
