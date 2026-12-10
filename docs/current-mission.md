@@ -32,7 +32,7 @@ the state, one row per card and per game session.
 | Revision 4 checks (plan H 1.2 P0u, P0v; 1.6) | done 2026-12-10: the pedals and steering reach the game through a thread that can read `designed`'s commands in the middle of a loop; in 5.19, with a final command of full throttle and zero brake, the game got brake for 0.56 s a lap and throttle under 0.95 for 4.7 s a lap; on exits the game received full throttle 50 % of the time against 79 % commanded |
 | F0 inventory | done 2026-12-10: HEAD at the start 38094b6; B_ref options = `optimum-g160` + `optimum-g160s40` (passed as `--extra` to `gtr2-explore.py`); track params add `--dyn` and `--steer-scale-low 1.0` (so the steering scale is speed-dependent, and the tracker's gain table was fitted with it) |
 | F7 one command set per loop (read check, `--publish-once`) | done 1588215 (option off by default; read check columns `rc_*` in every full log) |
-| EF7 F7 on B_cur (game) | open; the first game screen, after the day's E0 with the read check |
+| EF7 F7 on B_cur (game) | H.1 (E0) done; H.2 running |
 | F1 per-loop audit for 100 Hz | done 040e588: `--optimum-pedal-dt 0.455` keeps the pedal law's per-second integral of the 22 ms base at any rate (1.0 = design, F4); tracker algebraic, governor release per second, gear timers in seconds, wide lift's sign test stated harmless |
 | EF1 `--loop-hz 100 --axis-hz 100` (game) | open; the first game screen |
 | F2 tracker reference (projection, interpolation), EF2 | F2 done a93593d (`--optimum-track-interp`; step 0.086 to 0.000 rad on a 5 m circle, plant oracle passes); EF2 open |
@@ -72,4 +72,5 @@ the state, one row per card and per game session.
 
 | Session | Card | Model and the one variable | Result |
 |---|---|---|---|
-| H.1 | E0 | B_ref (`optimum-g160s40`), read check logged, 45 Hz loop | running |
+| H.1 | E0 | B_ref (`optimum-g160s40`), read check logged, 45 Hz loop | **10 of 10 clean** (6 kerb impacts, no off-track): 1:53.2, 1:52.7, 1:52.5, 1:52.5, 1:52.0, 1:52.1, 1:52.3, 1:52.0, 1:52.5, 1:52.5 (mean 1:52.4, laps 2 to 10 1:52.3, best 1:52.0) (full_20261210_000943). **Read check: 37.5 % of the axis thread's steering reads, 9.2 % of throttle reads and 13.1 % of brake reads differed from the loop's published command, largest differences 0.73, 1.00, 1.00.** Received: brake at a zero command 0.38 s a lap (max 0.24), throttle under 0.95 at a held full command 5.1 s a lap; exits commanded full 80 %, received 50 %. P0u confirmed |
+| H.2 | EF7 | B_ref + `--publish-once` | running |
