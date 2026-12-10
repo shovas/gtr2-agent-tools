@@ -149,6 +149,7 @@ def main():
     ap.add_argument("--optimum-blip", type=float, default=0.0, help="plan H C1: heel-and-toe (allowed by the user, 2026-12-09): seconds of throttle held at --optimum-blip-level with the brake at each C2a downshift while braking; 0 = none")
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
     ap.add_argument("--optimum-cold", type=float, nargs=3, default=None, metavar=("FACTOR", "T0", "T1"), help="plan H C11: the plan's speed times FACTOR while the front tyres' mean temperature (Celsius, measured live) is at or under T0, rising linearly to 1.0 at T1 (a state-dependent margin for cold tyres, not a lap number)")
+    ap.add_argument("--optimum-trail-rate", type=float, default=0.0, help="plan H H.54: release the brake at most this many pedal units per second while the throttle is below 0.2 (trail release); 0 = off")
     ap.add_argument("--optimum-gear-model-guard", action="store_true", help="plan H H.53: the shared gear model (outside a corner-ahead zone) downshifts only while optimum's own published brake is above 0.05; without it, a throttle lift mid-corner at 36 m/s chose 2nd and spun (H.51, H.52, x -530 z -410)")
     ap.add_argument("--publish-once", action="store_true", help="plan H F7: the axis thread sends only the commands the main loop publishes once at the end of each loop (steering, throttle, brake, scale, gear); without it the thread reads the shared values whenever it wakes and can send another model's command written earlier in the same loop (5.19: brake touches at a zero brake command, throttle dips at full command). The read check (full log columns rc_*) is logged either way")
     ap.add_argument("--focus-test", nargs=2, type=float, metavar=("START", "SECONDS"), help="experiment: at START s (once above 25 m/s) open a Notepad window in front of the game for SECONDS, and report the sim speed rate (distance moved / (speed x wall time)) before, during and after")
@@ -981,6 +982,7 @@ def main():
         t0 = time.time()
         chain, k = chain0, None
         prev_yaw, prev_t, last_move, n, last_shift = None, time.time(), time.time(), 0, 0.0
+        trail_prev_ = [None, time.time()]      # --optimum-trail-rate: last published brake and its time
         yaw_hist = []      # --yaw-window: (time, yaw) samples, so the rate spans a minimum time
         wall_hits = []      # --wall-clear: (lap distance, lateral position) of every impact on the main line
         mv = {"x": 0.0, "z": 0.0, "t": 0.0, "slide": 0.0}      # the direction of travel against the heading, from the last 0.1 s of position changes (a spin: the car slides sideways)
@@ -2433,6 +2435,11 @@ def main():
             if now - last_move > 8.0:
                 result["outcome"] = "stopped moving at x=%.0f z=%.0f" % (x, z); break
             if lps: lps.mark("checks")
+            if args.optimum_trail_rate > 0.0:      # plan H H.54: the brake comes off at most this many pedal units a second while the throttle is low (a driver's trail release); H.53 showed the passing models relied on designed's leaked trailing brake
+                pb_ = trail_prev_[0]; dt_ = min(0.1, max(0.0, now - trail_prev_[1]))
+                if pb_ is not None and shared["brake"] < pb_ and shared["duty"] < 0.2:
+                    shared["brake"] = max(shared["brake"], pb_ - args.optimum_trail_rate * dt_)
+                trail_prev_[0] = shared["brake"]; trail_prev_[1] = now
             shared["out"] = (shared["steer"], shared["duty"], shared["brake"], shared["scale"], shared["gear"], shared.get("dyn_free", False))      # plan H F7: one command set per loop, published in one assignment
             if loop_hz > 0:      # paced by a deadline; late means no sleep and no catching up
                 lp["next"] = max(lp["next"] + 1.0 / loop_hz, time.perf_counter())
