@@ -35,7 +35,9 @@ class Longitudinal:
     def plan_at(self, s):
         return float(np.interp(s % self.length, self.s, self.v, period=self.length))
 
-    def step(self, s, u):
+    def step(self, s, u, dt=None, rate=1.0):
+        """dt None: the integral advances DT per call (the base, plan G). dt given (plan H F1, F4): it advances the measured step, clamped
+        to 5 to 50 ms, times rate (F1 keeps the base's per-second behaviour at 45 Hz with rate 0.455; F4 is rate 1.0, the design)."""
         sp = s + max(u, 0.0) * self.tau
         v0, v1 = self.plan_at(sp), self.plan_at(sp + self.ds)
         a = (v1 * v1 - v0 * v0) / (2.0 * self.ds)
@@ -50,7 +52,7 @@ class Longitudinal:
         raw = ff + fb
         pedal = float(np.clip(raw, -1.0, 1.0))
         if raw == pedal:
-            self.integral += (vnow - u) * DT
+            self.integral += (vnow - u) * (DT if dt is None else min(0.05, max(0.005, dt)) * rate)
         return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": fb}
 
 

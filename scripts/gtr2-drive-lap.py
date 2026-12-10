@@ -131,6 +131,7 @@ def main():
     ap.add_argument("--analog-pedal-slew", type=float, default=5.0, help="analog only: top throttle/brake speed, units/s; 0 = off")
     ap.add_argument("--analog-pedal-accel", type=float, default=40.0, help="analog only: throttle/brake acceleration limit, units/s^2")
     ap.add_argument("--analog-steer-ease", type=float, default=0.4)
+    ap.add_argument("--optimum-pedal-dt", type=float, default=0.0, help="plan H F1/F4: 0 = the pedal law's integral advances 10 ms per loop (the base); RATE > 0 = it advances the measured step times RATE (0.455 keeps the base's per-second behaviour of its 22 ms loop at any loop rate, for EF1; 1.0 is the design rate, EF4)")
     ap.add_argument("--publish-once", action="store_true", help="plan H F7: the axis thread sends only the commands the main loop publishes once at the end of each loop (steering, throttle, brake, scale, gear); without it the thread reads the shared values whenever it wakes and can send another model's command written earlier in the same loop (5.19: brake touches at a zero brake command, throttle dips at full command). The read check (full log columns rc_*) is logged either way")
     ap.add_argument("--focus-test", nargs=2, type=float, metavar=("START", "SECONDS"), help="experiment: at START s (once above 25 m/s) open a Notepad window in front of the game for SECONDS, and report the sim speed rate (distance moved / (speed x wall time)) before, during and after")
     ap.add_argument("--lane-margin", type=float, default=5.0, help="metres past the track's XPITOUT gate where the pit lane is taken to end (the pit speed cap and the no-shift rule stop applying there)")
@@ -2224,7 +2225,10 @@ def main():
                             live_event("OPTIMUM", now - t0, x, z, speed, "learned factors " + " ".join("%.2f" % f_ for f_ in opt_["f"]))
                         opt_["lap"] = tel["lap"]
                     if opt_.get("lon") is not None:      # --optimum-pedals: optimum's own speed law (gtr2_driving/optimum/longitudinal.py) on the path's plan
-                        opd_, _ = opt_["lon"].step(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]), max(-tel["vel"][2], 1.0))
+                        ldt_ = now - opt_["lt"] if opt_.get("lt") is not None else None      # plan H F1/F4: the pedal law's measured step
+                        opt_["lt"] = now
+                        opd_, _ = opt_["lon"].step(float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)]), max(-tel["vel"][2], 1.0),
+                                                   *((ldt_, args.optimum_pedal_dt) if args.optimum_pedal_dt > 0 and ldt_ is not None else ()))
                         if opt_.get("cap", 999.0) < speed and opd_ > 0.0:      # the slip governor still lifts
                             opd_ = 0.0
                         wide_ = oi_["e"] * oi_["delta_ff"] < 0.0 and oi_["e"] - opt_.get("pe", oi_["e"]) > 0.0 if oi_["e"] > 0 else oi_["e"] * oi_["delta_ff"] < 0.0 and oi_["e"] - opt_.get("pe", oi_["e"]) < 0.0
