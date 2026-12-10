@@ -44,6 +44,14 @@ class Longitudinal:
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
 
+    def _minima(self):
+        """Indices of the plan's corner minimums (the lowest point within +-15 points, about 75 m), cached per plan array."""
+        if getattr(self, "_mins_of", None) is not self.v:
+            v, n = self.v, len(self.v)
+            self._mins = np.array([i for i in range(n) if v[i] == min(v[(i + k) % n] for k in range(-15, 16))], int)
+            self._mins_of = self.v
+        return self._mins
+
     def plan_at(self, s):
         return float(np.interp(s % self.length, self.s, self.v, period=self.length)) * self.scale      # scale: plan H C11 (cold tyres)
 
@@ -62,8 +70,14 @@ class Longitudinal:
         if self.guard_decel > 0.0 and u > 5.0:
             # plan H C7: every plan point up to 300 m ahead; after the pedal delay (tau at u) the car must still reach that point's speed
             # at guard_decel; when any point needs more, the pedal goes to the measured threshold (open loop) until none does
-            d = np.arange(5.0, 300.0, 5.0)
-            vp = np.interp((s + d) % self.length, self.s, self.v, period=self.length) * self.scale + self.guard_margin
+            # the constraints are the plan's corner minimums (C7: "each speed constraint ahead"); every plan point (the first version) also
+            # caught corner exits, where the car accelerates faster than the plan's drive model, and fired on 28 % of clean loops
+            mins = self._minima()
+            d = (self.s[mins] - s) % self.length
+            keep = d < 300.0
+            d, vp = d[keep], self.v[mins][keep] * self.scale + self.guard_margin
+            if len(d) == 0:
+                d, vp = np.array([300.0]), np.array([u])
             room = d - u * self.tau
             need = (u * u - vp * vp) / (2.0 * np.maximum(room, 1.0))
             if self.guard_lat > 0.0 and self.kappa is not None:
