@@ -306,6 +306,7 @@ def main():
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
     ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
     ap.add_argument("--optimum-brake-min-gain", type=float, default=0.0, help="plan H E2: rebuilt braking zones whose planned gain is under this many seconds keep the old plan (0 = all zones rebuilt)")
+    ap.add_argument("--optimum-alt-scale", type=float, default=0.0, help="plan H L1 by within-session A/B: with --optimum-brake-from-lap (and --optimum-brake-alternate) the plan's speed is multiplied by this on the \"on\" laps only (0 = off)")
     ap.add_argument("--optimum-brake-alternate", action="store_true", help="plan H E2 method: with --optimum-brake-from-lap, the braking work on alternate laps only (on, off, on, ...), a within-session A/B against session drift")
     ap.add_argument("--optimum-brake-from-lap", type=int, default=0, help="plan H E2: the braking work (map, rebuilt zones, guard) only from this flying lap; earlier laps use the base law and plan (0 = always)")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
@@ -2326,6 +2327,8 @@ def main():
                             L_.brake_map, L_.guard_envelope = (args.optimum_brake_map, args.optimum_brake_envelope) if on_ else (False, False)
                             L_.guard_decel = args.optimum_brake_guard if on_ else 0.0
                             L_.v = opt_["v_brk"] if on_ else opt_["v_plain"]
+                            if args.optimum_alt_scale > 0.0:      # plan H L1 by A/B: the plan scaled on the "on" laps only
+                                L_.scale = args.optimum_alt_scale if on_ else 1.0
                             live_event("OPTIMUM", now - t0, x, z, speed, "braking work %s" % ("on" if on_ else "off"))
                     if opt_.get("lon") is not None:      # --optimum-pedals: optimum's own speed law (gtr2_driving/optimum/longitudinal.py) on the path's plan
                         ldt_ = now - opt_["lt"] if opt_.get("lt") is not None else None      # plan H F1/F4: the pedal law's measured step
