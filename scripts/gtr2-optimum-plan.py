@@ -166,6 +166,7 @@ def main():
     ap.add_argument("--logs", type=int, default=None, help="number of recent control full logs (default by mode: 6, 12, 20)")
     ap.add_argument("--plan-scales", type=float, nargs="*", default=[], help="--export: more uniform grip scales to export besides 0.85 and 0.90 (e.g. 0.875 -> optimum_plan_0875.json)")
     ap.add_argument("--until", default="", help="only control logs older than this stamp (e.g. 20261209: the sessions of plan G phases 3 and 4 are not control sessions)")
+    ap.add_argument("--files", nargs="*", default=None, help="calibrate C0 on these full logs instead of the recent control logs (e.g. optimum's own sessions, to calibrate the plan on the laps it drives)")
     ap.add_argument("--margin", type=float, default=corridor.MARGIN0, help="corridor margin, m (default 1.0: G12's start value)")
     ap.add_argument("--out", default=None, help="write the result as JSON here")
     ap.add_argument("--export", default=None, help="write the phase 3 files into this folder (e.g. scripts/gtr2_ui/runs/optimum)")
@@ -177,6 +178,8 @@ def main():
     root = diag.game_root()
     loc = root / "GameData" / "Locations" / "Imola"
     files = sorted(f for f in glob.glob(str(HERE / "gtr2_ui" / "runs" / "full_*.csv")) if not a.until or Path(f).name < "full_" + a.until)[-nlogs:]
+    if a.files:
+        files = [str(Path(f)) for f in a.files]
     book = carbook.CarBook("gt/maserati_mc12", root)
     ok, lam, test, control_pred = c0(book, files, print)
     # the corridor and the new path
