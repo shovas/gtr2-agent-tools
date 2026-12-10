@@ -149,6 +149,10 @@ def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0):
                     # curve had raised a long curved entry (x -1182) whose old speeds were set by cornering grip, not by braking
                     lat_cap_ = float(np.max(v[p:m + 1] ** 2 * np.abs(kappa[p:m + 1])))
                     cap_ = np.sqrt(lat_cap_ / max(abs(float(kappa[k])), 1e-6))
+                if kappa is not None and lat_max > 0.0 and v[k] ** 2 * abs(float(kappa[k])) > 0.5 * lat_cap_:
+                    # plan H (H.30 lap 7): a point already cornering at more than half the zone's lateral level keeps its old speed (the
+                    # kink at x -553 to -545 was raised from 43 to 46 to 47 to 49 m/s; the car slid out of it at x -514)
+                    cap_ = v[k]
                 out[k] = max(v[k], min(brake_, rise_, cap_))
             i = m + 1
         else:
