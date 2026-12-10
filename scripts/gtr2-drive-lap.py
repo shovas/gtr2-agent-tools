@@ -150,6 +150,7 @@ def main():
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
     ap.add_argument("--optimum-cold", type=float, nargs=3, default=None, metavar=("FACTOR", "T0", "T1"), help="plan H C11: the plan's speed times FACTOR while the front tyres' mean temperature (Celsius, measured live) is at or under T0, rising linearly to 1.0 at T1 (a state-dependent margin for cold tyres, not a lap number)")
     ap.add_argument("--optimum-int-reset", action="store_true", help="plan H H.56: the pedal law's speed integral starts each lap at 0 (it was never reset: H.54 and H.55 went off on lap 8 at the same point as the brake command at the chicane fell lap by lap); the value at each lap start is logged either way")
+    ap.add_argument("--optimum-grip-scale", type=float, default=0.0, help="plan H H.60: after each flying lap, the plan speed is scaled by 1 - K x (base - this lap's mean front grip fraction under more than 15 m/s2 lateral); base = the best of flying laps 1 and 2; event-scoped, nothing stored; 0 = off")
     ap.add_argument("--optimum-trail-ellipse", type=float, default=0.0, help="plan H H.59: with --optimum-trail-rate, the trailed brake is capped by a friction ellipse on the measured lateral acceleration with this limit, m/s2 (D7: about 24); 0 = off")
     ap.add_argument("--optimum-trail-rate", type=float, default=0.0, help="plan H H.54: release the brake at most this many pedal units per second while the throttle is below 0.2 (trail release); 0 = off")
     ap.add_argument("--optimum-gear-model-guard", action="store_true", help="plan H H.53: the shared gear model (outside a corner-ahead zone) downshifts only while optimum's own published brake is above 0.05; without it, a throttle lift mid-corner at 36 m/s chose 2nd and spun (H.51, H.52, x -530 z -410)")
@@ -2342,6 +2343,17 @@ def main():
                         tf_ = sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][:2]) / 2.0 - 273.15
                         cf_, c0_, c1_ = args.optimum_cold
                         opt_["lon"].scale = cf_ + (1.0 - cf_) * max(0.0, min(1.0, (tf_ - c0_) / max(c1_ - c0_, 0.1)))
+                    if opt_.get("lon") is not None and args.optimum_grip_scale > 0.0 and tel.get("wheels"):      # plan H H.60: live front-grip estimate over the stint
+                        gs_ = opt_.setdefault("gs", {"lap": tel["lap"], "sum": 0.0, "n": 0, "base": None})
+                        if abs(tel["accel"][0]) > 15.0:
+                            gs_["sum"] += min(tel["wheels"][0]["grip"], tel["wheels"][1]["grip"]); gs_["n"] += 1
+                        if tel["lap"] != gs_["lap"]:
+                            if gs_["n"] > 50 and tel["lap"] - start_lap >= 2:      # a complete flying lap just ended (the out lap is not measured)
+                                cur_ = gs_["sum"] / gs_["n"]
+                                gs_["base"] = cur_ if gs_["base"] is None else max(gs_["base"], cur_) if tel["lap"] - start_lap <= 3 else gs_["base"]
+                                opt_["lon"].scale = 1.0 - args.optimum_grip_scale * max(0.0, gs_["base"] - cur_)
+                                live_event("OPTIMUM", now - t0, x, z, speed, "front grip %.3f (base %.3f), plan scale %.3f" % (cur_, gs_["base"], opt_["lon"].scale))
+                            gs_.update(lap=tel["lap"], sum=0.0, n=0)
                     if opt_.get("lon") is not None and tel["lap"] != opt_.get("int_lap"):      # plan H H.56: the pedal integral at each lap start (logged; reset with --optimum-int-reset)
                         opt_["int_lap"] = tel["lap"]
                         live_event("OPTIMUM", now - t0, x, z, speed, "pedal integral %.2f%s" % (opt_["lon"].integral, ", reset" if args.optimum_int_reset else ""))
