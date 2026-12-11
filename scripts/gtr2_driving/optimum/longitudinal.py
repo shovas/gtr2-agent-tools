@@ -41,6 +41,7 @@ class Longitudinal:
         self.guard_n = 0
         self.guard_margin = 0.0
         self.guard_envelope = False  # plan H: the envelope form of the guard (over the rebuilt plan at the preview point, in a zone)     # m/s over the plan's speed the guard allows (the car clean-laps corner minimums above the plan's)            # loops in which the guard set the pedal
+        self.fb_clip = None         # plan H revision 8: the braking feedback clip on its own (None = with brake_map, the old coupling)
         self.brake_map = False      # plan H M1: map a braking demand to pedal through the measured table, not the book's linear cap
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
@@ -97,7 +98,7 @@ class Longitudinal:
                 return -BRAKE_MAP_PEDAL[-1], {"v_plan": self.plan_at(s), "a_plan": a, "ff": -BRAKE_MAP_PEDAL[-1], "fb": 0.0, "guard": float(need.max())}
         vnow = self.plan_at(s)                     # feedback against the plan HERE (the preview point's speed is for the feedforward only)
         fb = self.kv * (vnow - u) + self.ki * self.integral
-        if self.brake_map and ff < 0.0 and fb > 0.0 and u >= v0 - 0.5:
+        if (self.brake_map if self.fb_clip is None else self.fb_clip) and ff < 0.0 and fb > 0.0 and u >= v0 - 0.5:      # revision 8: fb_clip None = follows brake_map (as before); True / False set it alone
             # plan H (H.25): in a braking zone the feedback may not cancel the planned braking while the car is at or over the plan's speed at
             # the preview point (H.25: under the plan HERE but over it ahead, fb about +0.7 turned 0.70 into 0.2 to 0.4); once the car is under
             # the plan ahead it is released again (H.26, clipped always: minimums 12.8 against 19.5 m/s, lap 1 +5.8 s)

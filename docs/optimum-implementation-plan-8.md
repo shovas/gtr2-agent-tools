@@ -247,6 +247,26 @@ V1 to V3 are offline and short; they run between game sessions and do not displa
 3. **A subsequent plan covers setups.** Plan I (`docs/optimum-implementation-plan-9.md`) follows plan H: setups per session type (race pace, race best lap, qualifying), Soft tyres and minimum fuel only as far as the 2004 FIA GT rules for the MC12 allowed, the qualifying pass rule the user agreed (median of the best clean laps of 5 fresh sessions).
 4. **No setup change in plan H.** No card in this plan modifies the car setup (`.hdc` values, fuel, tyre compound or pressures, wings, gearing, brake bias, differential, suspension). Driver options that act like a setup (the brake map, the gear choice) change only the driver's inputs, never the car file. Any card that would need a setup change is moved to plan I.
 
+### 1.10 Revision 8: second outside review (2026-12-10, after H.65)
+
+Read and checked against the code; adopted where it held.
+
+| Point | Checked | Decision |
+|---|---|---|
+| B_clean was closed as an architecture though only hypotheses failed; it showed about 1:50.4 pace three times (H.54 laps 2 to 7 sd 0.05 s, H.55, H.61 nine clean laps) | true: the three-failure rule retires hypotheses, not a model | **Reopened as the experimental development model** next to **B_f89 (1:51.40), the accepted reference**. New B_clean hypotheses each get their own three failures |
+| Front grip fraction measures sliding, not capability or wear; competing causes (wear, fuel, temperature, pressure, steering corrections, brake balance, damage, controller state) | true | **Matched-corner lap-by-lap diagnostic** (comparable speed, curvature and steering) before any further remedy; grip fraction alone is not proof of wear |
+| `telemetry.py` decodes wear, pressure and brake temperature but the full log drops them | true (`"wear": f[11]`) | **Done**: the full log carries `wear_*`, `press_*`, `btemp_*` from H.68 on; the wear value's meaning to verify against the game. Fuel is not decoded (rFactor's vehicle block, offset to find) |
+| Hand-back at 10 deg heading error may turn recoverable slides into failures; line-following is not recovery | plausible (H.61 lap 8: hand-back, `opt_s` frozen, spin) | New card **R1**: three states (racing, stability, recovery) with a stability criterion from sideslip, yaw rate, lateral velocity and track room, reusing `horizon`'s dynamics |
+| Every session with the from-lap A/B option had a slow lap 1 (H.49 1:52.9, H.62 1:54.2, H.64 1:53.1, H.65 1:53.0) against H.63's 1:52.3 | true, unexplained | **Placebo A/B session first** (the switch on, A = B); until explained, the brake map and rebuilt-zone rejections (H.64, H.65) are **provisional**: those implementations were poor, the mechanisms not disproved |
+| `--optimum-brake-map` also switches the feedback clip (`longitudinal.py`, the `fb > 0` rule tests `self.brake_map`) | true | **Done**: `--optimum-fb-clip on/off` sets the clip alone (default unchanged); a later test moves the feedback into the acceleration domain before the pedal map, p = f^-1(a_plan + a_fb), so the map is a true actuator model |
+| Slip governor: 76 % unloaded-wheel triggers (D14) | already found; H.66 (filter 0.35) went off at once | Next forms: load-weighted axle grip, front against rear classification, hysteresis, measured acceleration lost per intervention |
+| One trail-release rate cannot serve every corner | true (H.57 to H.59) | Trail release by state (speed error, axle loads, steering and its rate, yaw rate against demand, combined force left, curvature ahead): with R1 and M, not another constant sweep |
+| Average race lap includes stops and traffic; the default setup is not shown to be the limit | agreed | Section 1.9 wording stands; the gap to RL1 to RL3 is not attributed to setup without evidence |
+| Plan I S5's within-session A/B is not possible for setup changes (garage or restart) | true | Plan I S5 amended: setup changes alternate between sessions (ABBA over sessions), each with its same-day base |
+| Offline replay (T7) and a failure regression corpus would save game time | agreed | **T7 promoted** with a corpus of H.51 to H.61, H.62 to H.67 failures; each controller change replayed against it before a session |
+
+**Order from here (revision 8):** H.67 result; the placebo A/B; the matched-corner diagnostic with the new wear columns; B_clean hypotheses (R1 recovery, state-dependent trail); T7 replay and corpus; then M and P. Global sweeps (speed factor, steering gain, release rate) are deferred.
+
 ## 2. Hypotheses and verified defects
 
 **Verified defects** (correctness; each fixed as its own card, screened where it changes behaviour; lap-time effect unknown until screened):
