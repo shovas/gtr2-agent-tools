@@ -2401,6 +2401,7 @@ def main():
                     if opt_.get("lon") is not None:      # --optimum-pedals: optimum's own speed law (gtr2_driving/optimum/longitudinal.py) on the path's plan
                         ldt_ = now - opt_["lt"] if opt_.get("lt") is not None else None      # plan H F1/F4: the pedal law's measured step
                         opt_["lt"] = now
+                        opt_["trk"].wn = args.optimum_wn      # H.102: read each loop so --optimum-alt-arg can alternate the tracker bandwidth
                         opt_["lon"].ff_measured = bool(args.optimum_ff_measured)      # revision 9 (M2): read each loop so --optimum-alt-arg can alternate it
                         opt_["lon"].tau_thr = args.optimum_tau_throttle      # read each loop so --optimum-alt-arg can alternate it
                         opd_, oinfo_ = opt_["lon"].step(oi_["s"], max(-tel["vel"][2], 1.0),
