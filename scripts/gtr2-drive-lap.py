@@ -150,6 +150,7 @@ def main():
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
     ap.add_argument("--optimum-cold", type=float, nargs=3, default=None, metavar=("FACTOR", "T0", "T1"), help="plan H C11: the plan's speed times FACTOR while the front tyres' mean temperature (Celsius, measured live) is at or under T0, rising linearly to 1.0 at T1 (a state-dependent margin for cold tyres, not a lap number)")
     ap.add_argument("--optimum-int-reset", action="store_true", help="plan H H.56: the pedal law's speed integral starts each lap at 0 (it was never reset: H.54 and H.55 went off on lap 8 at the same point as the brake command at the chicane fell lap by lap); the value at each lap start is logged either way")
+    ap.add_argument("--optimum-front-grade", type=float, default=0.0, help="plan H revision 9: graded throttle limit from the loaded front wheels' grip fraction: full throttle at this level, none at --optimum-slip, linear between (0 = off); logged as opt_why 4")
     ap.add_argument("--optimum-ab-keep-plan", action="store_true", help="plan H revision 9: with --optimum-brake-from-lap A/B, both arms keep the accepted plan (rebuilt zones) and braking settings; only --optimum-alt-arg values differ. Without it the off arm uses the plan before the zone rebuild (the E2 test)")
     ap.add_argument("--optimum-slip-release", type=float, default=10.0, help="plan H H.76: the slip governor's speed cap rises back at this rate, m/s2 (10 = the base)")
     ap.add_argument("--optimum-tau-throttle", type=float, default=0.0, help="plan H H.75: on a rising plan the pedal law previews this many seconds ahead instead of 0.15 (throttle anticipation; the pedal rate is unchanged); 0 = off")
@@ -2406,6 +2407,15 @@ def main():
                         if opt_.get("cap", 999.0) < speed and opd_ > 0.0:      # the slip governor still lifts
                             opd_ = 0.0
                             why_ |= 1
+                        if args.optimum_front_grade > args.optimum_slip and opd_ > 0.0 and tel.get("wheels"):      # revision 9: graded front-utilisation throttle limit (1940 m corner: power-on understeer, front grip 0.39 to 0.45 at the failing throttle)
+                            mlf_ = sum(w_["load"] for w_ in tel["wheels"][:4]) / 4.0
+                            gf_ = [w_["grip"] for w_ in tel["wheels"][:2] if w_["load"] >= args.optimum_slip_load * mlf_]
+                            gf_ = min(gf_) if gf_ else 1.0
+                            if gf_ < args.optimum_front_grade:      # throttle tapers from full at the upper level to none at the governor's threshold
+                                lim_ = max(0.0, (gf_ - args.optimum_slip) / (args.optimum_front_grade - args.optimum_slip))
+                                if opd_ > lim_:
+                                    opd_ = lim_
+                                    why_ |= 4
                         wide_ = oi_["e"] * oi_["delta_ff"] < 0.0 and oi_["e"] - opt_.get("pe", oi_["e"]) > 0.0 if oi_["e"] > 0 else oi_["e"] * oi_["delta_ff"] < 0.0 and oi_["e"] - opt_.get("pe", oi_["e"]) < 0.0
                         if args.optimum_wide > 0.0 and abs(oi_["e"]) > args.optimum_wide and wide_ and opd_ > 0.0:      # --optimum-wide: running wide on the outside of the turn and still drifting out: lift (paired run 5: 0 to 2.9 m wide at 44 m/s, steering 10x the feedforward, grip read fine)
                             opd_ = 0.0
