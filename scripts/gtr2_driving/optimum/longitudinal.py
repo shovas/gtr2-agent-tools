@@ -42,6 +42,7 @@ class Longitudinal:
         self.guard_margin = 0.0
         self.guard_envelope = False  # plan H: the envelope form of the guard (over the rebuilt plan at the preview point, in a zone)     # m/s over the plan's speed the guard allows (the car clean-laps corner minimums above the plan's)            # loops in which the guard set the pedal
         self.tau_thr = 0.0          # plan H H.75: > tau = the throttle side previews this far ahead, s
+        self.ff_measured = False    # plan H revision 9: the drive feedforward on the measured full-throttle table (M2), not the book
         self.fb_clip = None         # plan H revision 8: the braking feedback clip on its own (None = with brake_map, the old coupling)
         self.brake_map = False      # plan H M1: map a braking demand to pedal through the measured table, not the book's linear cap
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
@@ -74,7 +75,8 @@ class Longitudinal:
         if a < 0:
             ff = -float(np.interp(-a, BRAKE_MAP_DECEL, BRAKE_MAP_PEDAL)) if self.brake_map else a / float(np.interp(uu, self.gv, self.brake_cap))
         else:
-            force = float(np.interp(uu, self.gv, self.drive)) + self.drag * uu * uu / self.m     # the drive limit's gross acceleration
+            net_ = float(np.interp(uu, MEASURED_DRIVE_V, MEASURED_DRIVE_A)) if self.ff_measured else float(np.interp(uu, self.gv, self.drive))      # revision 9 (M2): measured net drive at full throttle
+            force = net_ + self.drag * uu * uu / self.m     # the drive limit's gross acceleration
             ff = (a + self.drag * uu * uu / self.m) / max(force, 0.5)
         if self.guard_envelope and a < 0.0 and u > v0 + self.guard_margin:
             # plan H C3/C7 (envelope form): the plan's braking zones are the feasible envelope (rebuilt backwards from each minimum with the
