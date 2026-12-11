@@ -29,8 +29,8 @@ B_p106's full `--extra`: `--optimum-path scripts/gtr2_ui/runs/optimum/optimum_pa
 
 ### Levers closed in this stretch (kept value in brackets)
 
-slip-load 0.35 (off) / 0.27 (even) [0.2]; governor 0.30 (off) [0.40]; governor release 15 (+0.16) / 7 (even) [10 m/s2]; wide lift 1.5 m (off) [1.0]; measured exits (+0.26); throttle anticipation 0.35 s (even); zones 11.0 (-0.04 against 10.5's -0.12) [10.5]; zones lat-max 27 (-0.03) [24]; plan scale 1.07 (+0.20) [1.06]; E2 brake map (+1.3 s, provisional); B_clean trail-rate 0.3 / 0.6, ellipse cap, grip scale, + slip-load (all off; B_clean is a longer-term objective).
+slip-load 0.35 (off) / 0.27 (even) [0.2]; governor 0.30 (off) [0.40]; governor release 15 (+0.16) / 7 (even) [10 m/s2]; wide lift 1.5 m (off) [1.0]; measured exits (+0.26); throttle anticipation 0.35 s (even); zones 11.0 (-0.04 against 10.5's -0.12) [10.5]; zones lat-max 27 (-0.03) [24]; plan scale 1.07 (+0.20) [1.06]; governor 0.45 (+0.60, H.86; its 0.40 arm 1:50.49, keep-plan verified) [0.40]; E2 brake map (+1.3 s, provisional); B_clean trail-rate 0.3 / 0.6, ellipse cap, grip scale, + slip-load (all off; B_clean is a longer-term objective).
 
 ### Open (revision 9 order)
 
-H.86 (governor 0.45, keep-plan A/B); B_p106 sector ledger; T7 replay and failure corpus; M2 per gear into planner and feedforward together; P0 base-plan feasibility; acceleration-domain demand (P1, then H.74 reopens); graded front-utilisation throttle limit; R1; B_clean.
+B_p106 sector ledger; T7 replay and failure corpus; M2 per gear into planner and feedforward together; P0 base-plan feasibility; acceleration-domain demand (P1, then H.74 reopens); graded front-utilisation throttle limit; R1; B_clean.
