@@ -5,7 +5,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
-**2026-12-11: B_p106 PASS (H.84), mean 1:50.53; M3 reached** = B_z105 with the second `--optimum-pedals 1.06` (plan scale). First lap under 1:50 (1:50.0). M4 is 1:48.5.
+**2026-12-11: B_p106 PASS (H.84), mean 1:50.53; M3 reached** = B_z105 with the second `--optimum-pedals 1.06` (plan scale). First lap under 1:50 (1:50.0). M4 is 1:48.5. Full command, findings and the revision 9 order: `knowledge/topics/optimum-plan-h.md` (update 2026-12-11) and plan 8 section 1.11. For any alt-arg A/B on B_p106 add `--optimum-ab-keep-plan`. Tyre wear is not readable (plugin; user: not now).
 
 **2026-12-11: B_z105 PASS (H.81), mean 1:50.70** = B_sl20 + `--optimum-brake-decel 10.5 --optimum-lat-max 24` (rebuilt braking zones, after the `later_braking` step bug was fixed in H.78). M3 is 0.10 s away. See docs/current-mission.md H.70 to H.81.
 

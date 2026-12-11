@@ -1,4 +1,4 @@
-# `optimum` under plan H (2026-12-09 to 2026-12-10): what was learned
+# `optimum` under plan H (2026-12-09 to 2026-12-11): what was learned
 
 Sources: `docs/optimum-implementation-plan-8.md` (plan H, revisions 1 to 7), `docs/current-mission.md` (every session H.1 to H.50 with its log name), `docs/optimum-implementation-plan-9.md` (plan I), `knowledge/topics/real-life-reference-times.md`. Car `gt/maserati_mc12` (2004 AF Corse #33), track `4Imol` (2004 FIA GT round 8, 4.933 km), default setup, Simulation mode, no aids.
 
@@ -56,3 +56,5 @@ The game is the 2004 season; the reference car is the real #33. On the **default
 ## Open (next in plan H)
 
 H.50 result; B_clean (`--publish-once` base); E2 2 x 2; D6 tracking audit on the chicane (our minimum 74.9 km/h against the AI's 94.3); D14 governor attribution; V2 (#33's clean race pace), V3 (does the game's MC12 carry the 2004 restricted bodywork); then M and P phases.
+
+Continued (H.51 to H.86, B_sl20 to B_p106, revisions 8 and 9): `knowledge/topics/optimum-plan-h-2.md`.
