@@ -2390,11 +2390,14 @@ def main():
                         opd_, oinfo_ = opt_["lon"].step(oi_["s"], max(-tel["vel"][2], 1.0),
                                                    *((ldt_, args.optimum_pedal_dt) if args.optimum_pedal_dt > 0 and ldt_ is not None else ()))
                         shared["optlog"] = (oi_["s"], oinfo_.get("v_plan", 0.0), oinfo_.get("ff", 0.0), oinfo_.get("fb", 0.0), opd_, opt_["lon"].integral)      # plan H D6: logged in the full log
+                        why_ = 0      # plan H (H.72): why the throttle the pedal law asked for was cut; 1 slip governor, 2 wide lift (logged as opt_why)
                         if opt_.get("cap", 999.0) < speed and opd_ > 0.0:      # the slip governor still lifts
                             opd_ = 0.0
+                            why_ |= 1
                         wide_ = oi_["e"] * oi_["delta_ff"] < 0.0 and oi_["e"] - opt_.get("pe", oi_["e"]) > 0.0 if oi_["e"] > 0 else oi_["e"] * oi_["delta_ff"] < 0.0 and oi_["e"] - opt_.get("pe", oi_["e"]) < 0.0
                         if args.optimum_wide > 0.0 and abs(oi_["e"]) > args.optimum_wide and wide_ and opd_ > 0.0:      # --optimum-wide: running wide on the outside of the turn and still drifting out: lift (paired run 5: 0 to 2.9 m wide at 44 m/s, steering 10x the feedforward, grip read fine)
                             opd_ = 0.0
+                            why_ |= 2
                             if not opt_.get("widen"):
                                 live_event("OPTIMUM", now - t0, x, z, speed, "wide lift (%.1f m)" % oi_["e"])
                             opt_["widen"] = True
@@ -2402,6 +2405,7 @@ def main():
                             opt_["widen"] = False
                         opt_["pe"] = oi_["e"]
                         shared["duty"], shared["brake"] = max(0.0, opd_), max(0.0, -opd_)
+                        shared["optwhy"] = why_
                         opt_["s_now"] = oi_["s"]      # plan H C2a: where the car is on the plan
                         if opt_.get("blip_until", 0.0) > now:      # plan H C1: heel-and-toe, the brake held
                             shared["duty"] = max(shared["duty"], args.optimum_blip_level)

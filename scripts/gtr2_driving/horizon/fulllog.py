@@ -12,7 +12,8 @@ COLUMNS = (["t", "game_dt", "lap", "x", "y", "z", "vx", "vy", "vz", "ax", "ay", 
            + ["%s_%s" % (k, w) for w in WHEELS for k in ("rot", "defl", "ride", "load", "lat", "grip", "temp_k", "surface")]
            + ["rc_reads", "rc_steer", "rc_duty", "rc_brake", "rc_dsteer", "rc_dduty", "rc_dbrake"]
            + ["opt_s", "opt_vplan", "opt_ff", "opt_fb", "opt_pedal", "opt_int"]
-           + ["%s_%s" % (k, w) for w in WHEELS for k in ("wear", "press", "btemp")])      # plan H revision 8: wear (game value, meaning to verify), pressure, brake temperature      # plan H D6: optimum's pedal law terms (empty without optimum)
+           + ["%s_%s" % (k, w) for w in WHEELS for k in ("wear", "press", "btemp")]
+           + ["opt_why"])      # plan H H.72: throttle cut by 1 the slip governor, 2 the wide lift      # plan H revision 8: wear (game value, meaning to verify), pressure, brake temperature      # plan H D6: optimum's pedal law terms (empty without optimum)
 
 
 def format_row(t, tel, shared):
@@ -37,6 +38,7 @@ def format_row(t, tel, shared):
     out += ["%.2f" % v for v in ol] if ol else [""] * 6
     for w in tel["wheels"]:
         out += ["%.5f" % w.get("wear", 0.0), "%.2f" % w.get("press", 0.0), "%.1f" % w.get("btemp", 0.0)]
+    out.append("%d" % shared.get("optwhy", 0))
     return ",".join(out)
 
 
