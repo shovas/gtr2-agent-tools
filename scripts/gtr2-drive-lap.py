@@ -150,6 +150,7 @@ def main():
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
     ap.add_argument("--optimum-cold", type=float, nargs=3, default=None, metavar=("FACTOR", "T0", "T1"), help="plan H C11: the plan's speed times FACTOR while the front tyres' mean temperature (Celsius, measured live) is at or under T0, rising linearly to 1.0 at T1 (a state-dependent margin for cold tyres, not a lap number)")
     ap.add_argument("--optimum-int-reset", action="store_true", help="plan H H.56: the pedal law's speed integral starts each lap at 0 (it was never reset: H.54 and H.55 went off on lap 8 at the same point as the brake command at the chicane fell lap by lap); the value at each lap start is logged either way")
+    ap.add_argument("--optimum-slip-load", type=float, default=0.0, help="plan H D14: the slip governor reads only wheels whose load is at least this share of the mean wheel load (0.35: an unloaded inner wheel no longer sets it off); 0 = all wheels (the base)")
     ap.add_argument("--optimum-grip-scale", type=float, default=0.0, help="plan H H.60: after each flying lap, the plan speed is scaled by 1 - K x (base - this lap's mean front grip fraction under more than 15 m/s2 lateral); base = the best of flying laps 1 and 2; event-scoped, nothing stored; 0 = off")
     ap.add_argument("--optimum-trail-ellipse", type=float, default=0.0, help="plan H H.59: with --optimum-trail-rate, the trailed brake is capped by a friction ellipse on the measured lateral acceleration with this limit, m/s2 (D7: about 24); 0 = off")
     ap.add_argument("--optimum-trail-rate", type=float, default=0.0, help="plan H H.54: release the brake at most this many pedal units per second while the throttle is below 0.2 (trail release); 0 = off")
@@ -1707,6 +1708,10 @@ def main():
                 target_v = plan_at_(chain[k].dist)
             if opt_ is not None and args.optimum_steer and args.optimum_slip > 0.0 and chain is track.main and tel["lap"] - start_lap >= 1 and speed > 20.0 and tel.get("wheels"):      # 4b: the tracker's live slip governor: the lowest axle grip below --optimum-slip caps the target below the speed now, the cap rising again at 3 m/s^2 as grip returns
                 g_ = min(min(w_["grip"] for w_ in tel["wheels"][:2]), min(w_["grip"] for w_ in tel["wheels"][2:4]))
+                if args.optimum_slip_load > 0.0:      # plan H D14 (H.66): only wheels carrying at least this share of the mean load count; an unloaded inner wheel set off 76 % of the governor time in H.63
+                    ml_ = sum(w_["load"] for w_ in tel["wheels"][:4]) / 4.0
+                    gl_ = [w_["grip"] for w_ in tel["wheels"][:4] if w_["load"] >= args.optimum_slip_load * ml_]
+                    g_ = min(gl_) if gl_ else 1.0
                 cap_ = opt_.get("cap", 999.0)
                 if g_ < args.optimum_slip and shared["brake"] < 0.05:      # grip read under braking is the brake, not a slide (4.1d: the governor braked itself into a loop)
                     cap_ = cap_ if cap_ <= speed else min(cap_, max(speed - 1.0, speed * (1.0 - 0.5 * (args.optimum_slip - g_))))      # a lift, not a stop; set once per slide, not lowered every loop
