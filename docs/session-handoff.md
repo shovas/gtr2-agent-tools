@@ -5,6 +5,8 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
+**2026-12-11: B_p106 PASS (H.84), mean 1:50.53; M3 reached** = B_z105 with the second `--optimum-pedals 1.06` (plan scale). First lap under 1:50 (1:50.0). M4 is 1:48.5.
+
 **2026-12-11: B_z105 PASS (H.81), mean 1:50.70** = B_sl20 + `--optimum-brake-decel 10.5 --optimum-lat-max 24` (rebuilt braking zones, after the `later_braking` step bug was fixed in H.78). M3 is 0.10 s away. See docs/current-mission.md H.70 to H.81.
 
 **Update 2026-12-10 (supersedes the paragraph below):** plan H is under way (`/goal` active). Reference **B_g14 = B_ff18 + `--optimum-gear-lat 14`, mean 1:51.74** (H.46); B_ff18 = B_safe with `--optimum-ff 1.8`. H.50 (B_g14 + F8 `--optimum-gear-own-brake` + F9 `--optimum-s-cont`, after an ABBA screen of -0.32 s) was running at the last record. Screen every change by within-session A/B (`--optimum-brake-from-lap 2 --optimum-brake-alternate [--optimum-ab-pattern BAAB] --optimum-alt-arg NAME=VALUE`) before a 10-lap pass session: session drift is 0.5 to 1.0 s. Next in order: B_clean, the E2 2 x 2, D6 on the chicane, D14, V2, V3, then M and P. Revisions 5 to 7: outside review fixes, the 2004 references (M3 1:50.6, RL1 to RL3), no setup change in plan H (setups in plan I, `docs/optimum-implementation-plan-9.md`). Learned: `knowledge/topics/optimum-plan-h.md`.
