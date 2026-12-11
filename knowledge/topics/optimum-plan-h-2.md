@@ -28,6 +28,8 @@ B_p106's full `--extra`: `--optimum-path scripts/gtr2_ui/runs/optimum/optimum_pa
 - **A/B base arm** (revision 9): the from-lap switch restored the plan before the zone rebuild on the "off" laps; for any `--optimum-alt-arg` test on a model with rebuilt zones use `--optimum-ab-keep-plan`. Boolean alt-args were parsed with `bool(text)` (always true), fixed.
 - **First lap**: with the from-lap option set, earlier sessions showed a slow lap 1 (1:52.9 to 1:54.2), not explained; later sessions did not (1:51.1 to 1:51.6).
 
+- **A/B gains under about 0.3 s are unreliable** (H.88 to H.106): front grade -0.19 / -0.26 by A/B failed three pass sessions; wide 1.25 -0.12 by A/B was +0.28 in its pass; the large A/B gains (slip-load -0.70, ff 1.9 -0.61) passed. Rule adopted: an A/B gain under 0.3 s is screened again before a pass session.
+
 ### Levers closed in this stretch (kept value in brackets)
 
 slip-load 0.35 (off) / 0.27 (even) [0.2]; governor 0.30 (off) [0.40]; governor release 15 (+0.16) / 7 (even) [10 m/s2]; wide lift 1.5 m (off) [1.0]; measured exits (+0.26); throttle anticipation 0.35 s (even); zones 11.0 (-0.04 against 10.5's -0.12) [10.5]; zones lat-max 27 (-0.03) [24]; plan scale 1.07 (+0.20) [1.06]; governor 0.45 (+0.60, H.86; its 0.40 arm 1:50.49, keep-plan verified) [0.40]; E2 brake map (+1.3 s, provisional); B_clean trail-rate 0.3 / 0.6, ellipse cap, grip scale, + slip-load (all off; B_clean is a longer-term objective).
