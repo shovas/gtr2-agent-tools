@@ -173,3 +173,27 @@ def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.
             else:
                 i_ += 1
     return out
+
+# plan H M2 (2026-12-10): measured full-throttle acceleration on the straight, median per 5 m/s band (H.68, H.72; 22 133 samples, gear 2+);
+# the book's ax_drive is 3 to 51 % higher
+MEASURED_DRIVE_V = np.array([27.5, 32.5, 37.5, 42.5, 47.5, 52.5, 57.5, 62.5, 67.5, 85.0])
+MEASURED_DRIVE_A = np.array([6.43, 6.38, 5.97, 5.15, 4.70, 3.68, 3.42, 2.90, 2.28, 0.5])
+
+
+def measured_exits(s, v, kappa, lat_max=24.0, laps=2):
+    """plan H P1 (first form): the plan's speed may grow no faster than the measured drive acceleration leaves after the plan's own
+    lateral load (friction ellipse with lat_max); braking and corner minimums are kept (only rises are cut). Periodic over the lap."""
+    s, v, k = np.asarray(s, float), np.asarray(v, float).copy(), np.abs(np.asarray(kappa, float))
+    n = len(v)
+    ds = np.diff(s, append=s[-1] + float(np.mean(np.diff(s))))
+    for _ in range(laps):
+        for j in range(n):
+            i, i1 = j, (j + 1) % n
+            lat = v[i] * v[i] * k[i]
+            share = np.sqrt(max(0.0, 1.0 - (lat / lat_max) ** 2))
+            a = float(np.interp(v[i], MEASURED_DRIVE_V, MEASURED_DRIVE_A)) * share
+            cap = np.sqrt(v[i] * v[i] + 2.0 * ds[i] * a)
+            if v[i1] > cap:
+                v[i1] = cap
+    return v
+

@@ -150,6 +150,7 @@ def main():
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
     ap.add_argument("--optimum-cold", type=float, nargs=3, default=None, metavar=("FACTOR", "T0", "T1"), help="plan H C11: the plan's speed times FACTOR while the front tyres' mean temperature (Celsius, measured live) is at or under T0, rising linearly to 1.0 at T1 (a state-dependent margin for cold tyres, not a lap number)")
     ap.add_argument("--optimum-int-reset", action="store_true", help="plan H H.56: the pedal law's speed integral starts each lap at 0 (it was never reset: H.54 and H.55 went off on lap 8 at the same point as the brake command at the chicane fell lap by lap); the value at each lap start is logged either way")
+    ap.add_argument("--optimum-measured-exits", action="store_true", help="plan H P1 (first form): the plan's exits rise no faster than the measured full-throttle acceleration (M2) after the plan's own lateral load; with --optimum-brake-from-lap it is part of the alternated work")
     ap.add_argument("--optimum-fb-clip", choices=("on", "off"), default=None, help="plan H revision 8: the braking feedback clip (feedback may not cancel planned braking while at or over the plan) on or off on its own; default: it follows --optimum-brake-map, as before")
     ap.add_argument("--optimum-slip-load", type=float, default=0.0, help="plan H D14: the slip governor reads only wheels whose load is at least this share of the mean wheel load (0.35: an unloaded inner wheel no longer sets it off); 0 = all wheels (the base)")
     ap.add_argument("--optimum-grip-scale", type=float, default=0.0, help="plan H H.60: after each flying lap, the plan speed is scaled by 1 - K x (base - this lap's mean front grip fraction under more than 15 m/s2 lateral); base = the best of flying laps 1 and 2; event-scoped, nothing stored; 0 = off")
@@ -1112,6 +1113,9 @@ def main():
                     opt_["lon"].v = olo_.later_braking(G_.s, G_.v, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)),      # plan H F6: the book's ax_drive is already net of drag
                                                        kappa=d_["kappa"], lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain)
                     print("optimum: braking zones rebuilt at %.1f m/s2 (plan lap %.1f s)" % (args.optimum_brake_decel, float(np_.sum(np_.diff(G_.s) / G_.v[:-1]))), flush=True)
+                if args.optimum_measured_exits:      # plan H P1 (first form): exits capped by the measured drive acceleration (M2) and the ellipse
+                    opt_["lon"].v = olo_.measured_exits(opt_["lon"].s, opt_["lon"].v, d_["kappa"], lat_max=args.optimum_lat_max or 24.0)
+                    print("optimum: exits on the measured drive (plan lap %.1f s)" % float(np_.sum(np_.diff(opt_["lon"].s) / opt_["lon"].v[:-1])), flush=True)
                 opt_["lon"].brake_map = args.optimum_brake_map
                 opt_["lon"].fb_clip = {"on": True, "off": False}.get(args.optimum_fb_clip)      # revision 8: separate from the brake map
                 opt_["v_brk"] = opt_["lon"].v.copy()
