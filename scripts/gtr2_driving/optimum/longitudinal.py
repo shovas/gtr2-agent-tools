@@ -162,6 +162,10 @@ def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.
                     # kink at x -553 to -545 was raised from 43 to 46 to 47 to 49 m/s; the car slid out of it at x -514)
                     cap_ = v[k]
                 out[k] = max(v[k], min(brake_, rise_, cap_))
+            for k in range(m - 1, p - 1, -1):      # plan H H.78: a point kept at its old speed (the H.30 rule) left raised points before it
+                # an impossible step (s 3065 to 3070: 43.4 to 36.6 m/s in 5 m; H.65 and H.78 left the road there): never faster than
+                # braking at decel from the next point allows, and never below the old plan
+                out[k] = max(v[k], min(out[k], np.sqrt(out[k + 1] ** 2 + 2.0 * decel * (s[k + 1] - s[k]))))
             i = m + 1
         else:
             i += 1
