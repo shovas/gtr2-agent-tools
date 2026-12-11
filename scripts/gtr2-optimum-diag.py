@@ -8,6 +8,8 @@ Subcommands (each prints at most about 60 lines):
              and the read check columns (rc_*) when the log has them
   sectors    plan H T2/D1: the lap cut at the path's speed maxima (one braking zone and corner per sector); mean sector time over the
              chosen flying laps for each log, and each log's difference from the first; minimum speed and its gear per sector
+  offtracks  plan H T7 (failure corpus): every "off the road" line in the session drive logs (explore_*.drive.log), counted per 50 m
+             of lap distance, with the newest sessions; --since YYYYMMDD limits the sessions (no full log needed)
 
 Usage:
   scripts\.venv\Scripts\python.exe -I scripts\gtr2-optimum-diag.py laps|timing|received|sectors [FULL_LOG ...] [--latest N] [--laps 2-10] [--path NPZ]
@@ -215,15 +217,40 @@ def cmd_sectors(logs, path_file, lo, hi):
     print("lap                               " + tot)
 
 
+def cmd_offtracks(since):
+    import collections
+    import re
+    rows = []
+    for f in sorted(RUNS.glob("explore_*.drive.log")):
+        stamp = f.name[8:23]
+        if stamp < since:
+            continue
+        for line in open(f, encoding="utf-8", errors="replace"):
+            m = re.match(r"t=\s*([\d.]+) off the road (.*?) at lap distance (\d+)", line)
+            if m:
+                rows.append((stamp, float(m.group(1)), int(m.group(3)), m.group(2)))
+    n = len(list(f for f in RUNS.glob("explore_*.drive.log") if f.name[8:23] >= since))
+    print("sessions %d, off-tracks %d (lap distance is the driver's own, not the path's s)" % (n, len(rows)))
+    for k, v in sorted(collections.Counter(r[2] // 50 * 50 for r in rows).items(), key=lambda kv: -kv[1])[:15]:
+        print("  lap distance %4d to %4d m: %3d" % (k, k + 50, v))
+    print("newest:")
+    for r in rows[-10:]:
+        print("  %s  t %7.1f  %4d m  %s" % r)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("sub", choices=("laps", "timing", "received", "sectors"))
+    ap.add_argument("sub", choices=("laps", "timing", "received", "sectors", "offtracks"))
+    ap.add_argument("--since", default="", help="offtracks: only sessions from this date (YYYYMMDD)")
     ap.add_argument("logs", nargs="*")
     ap.add_argument("--latest", type=int, default=0)
     ap.add_argument("--laps", default="2-10")
     ap.add_argument("--path", default=str(RUNS / "optimum" / "optimum_path.npz"), help="sectors: the path file whose speed maxima cut the lap")
     a = ap.parse_args()
     lo, hi = (int(x) for x in a.laps.split("-"))
+    if a.sub == "offtracks":
+        cmd_offtracks(a.since)
+        return
     paths = [Path(p) if Path(p).exists() else RUNS / p for p in a.logs]
     if a.latest:
         paths += sorted(RUNS.glob("full_*.csv"), key=lambda p: p.stat().st_mtime)[-a.latest:]
