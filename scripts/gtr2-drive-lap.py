@@ -150,6 +150,7 @@ def main():
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
     ap.add_argument("--optimum-cold", type=float, nargs=3, default=None, metavar=("FACTOR", "T0", "T1"), help="plan H C11: the plan's speed times FACTOR while the front tyres' mean temperature (Celsius, measured live) is at or under T0, rising linearly to 1.0 at T1 (a state-dependent margin for cold tyres, not a lap number)")
     ap.add_argument("--optimum-int-reset", action="store_true", help="plan H H.56: the pedal law's speed integral starts each lap at 0 (it was never reset: H.54 and H.55 went off on lap 8 at the same point as the brake command at the chicane fell lap by lap); the value at each lap start is logged either way")
+    ap.add_argument("--optimum-ab-keep-plan", action="store_true", help="plan H revision 9: with --optimum-brake-from-lap A/B, both arms keep the accepted plan (rebuilt zones) and braking settings; only --optimum-alt-arg values differ. Without it the off arm uses the plan before the zone rebuild (the E2 test)")
     ap.add_argument("--optimum-slip-release", type=float, default=10.0, help="plan H H.76: the slip governor's speed cap rises back at this rate, m/s2 (10 = the base)")
     ap.add_argument("--optimum-tau-throttle", type=float, default=0.0, help="plan H H.75: on a rising plan the pedal law previews this many seconds ahead instead of 0.15 (throttle anticipation; the pedal rate is unchanged); 0 = off")
     ap.add_argument("--optimum-measured-exits", action="store_true", help="plan H P1 (first form): the plan's exits rise no faster than the measured full-throttle acceleration (M2) after the plan's own lateral load; with --optimum-brake-from-lap it is part of the alternated work")
@@ -1114,6 +1115,8 @@ def main():
                     G_ = opt_["lon"]
                     opt_["lon"].v = olo_.later_braking(G_.s, G_.v, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)),      # plan H F6: the book's ax_drive is already net of drag
                                                        kappa=d_["kappa"], lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain)
+                    for w_ in olo_.validate_plan(G_.s, G_.v, d_["kappa"], decel_max=args.optimum_brake_decel + 3.5):      # revision 9: check every rebuilt plan
+                        print("optimum: plan check: " + w_, flush=True)
                     print("optimum: braking zones rebuilt at %.1f m/s2 (plan lap %.1f s)" % (args.optimum_brake_decel, float(np_.sum(np_.diff(G_.s) / G_.v[:-1]))), flush=True)
                 if args.optimum_measured_exits:      # plan H P1 (first form): exits capped by the measured drive acceleration (M2) and the ellipse
                     opt_["lon"].v = olo_.measured_exits(opt_["lon"].s, opt_["lon"].v, d_["kappa"], lat_max=args.optimum_lat_max or 24.0)
@@ -2377,13 +2380,15 @@ def main():
                         if on_ != opt_.get("brk_on", None):
                             opt_["brk_on"] = on_
                             L_ = opt_["lon"]
-                            L_.brake_map, L_.guard_envelope = (args.optimum_brake_map, args.optimum_brake_envelope) if on_ else (False, False)
-                            L_.guard_decel = args.optimum_brake_guard if on_ else 0.0
-                            L_.v = opt_["v_brk"] if on_ else opt_["v_plain"]
+                            keep_ = args.optimum_ab_keep_plan or on_      # revision 9: --optimum-ab-keep-plan = both arms keep the accepted plan and braking settings (only the alt arguments differ)
+                            L_.brake_map, L_.guard_envelope = (args.optimum_brake_map, args.optimum_brake_envelope) if keep_ else (False, False)
+                            L_.guard_decel = args.optimum_brake_guard if keep_ else 0.0
+                            L_.v = opt_["v_brk"] if keep_ else opt_["v_plain"]
                             for na_, va_ in (a_.split("=", 1) for a_ in args.optimum_alt_arg):      # plan H: any argument by within-session A/B
                                 k_ = na_.strip().lstrip("-").replace("-", "_")
                                 opt_.setdefault("alt0", {}).setdefault(k_, getattr(args, k_))
-                                setattr(args, k_, type(opt_["alt0"][k_])(va_) if on_ else opt_["alt0"][k_])
+                                t_ = type(opt_["alt0"][k_])      # revision 9: bool("False") is True; parse booleans by their text
+                                setattr(args, k_, ((va_.strip().lower() in ("1", "true", "on", "yes")) if t_ is bool else t_(va_)) if on_ else opt_["alt0"][k_])
                             if args.optimum_alt_slip > 0.0:      # plan H D14 by A/B: the slip governor's threshold on the "on" laps only
                                 opt_.setdefault("slip0", args.optimum_slip)
                                 args.optimum_slip = args.optimum_alt_slip if on_ else opt_["slip0"]

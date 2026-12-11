@@ -208,3 +208,17 @@ def measured_exits(s, v, kappa, lat_max=24.0, laps=2):
                 v[i1] = cap
     return v
 
+def validate_plan(s, v, kappa, decel_max=14.0, accel_max=10.0, lat_max=30.0):
+    """plan H revision 9: feasibility check of a speed plan, periodic over the lap (the step H.78 found would have shown here).
+    Returns a list of warnings: deceleration or acceleration between neighbours beyond the limits, lateral demand beyond lat_max."""
+    s, v, k = np.asarray(s, float), np.asarray(v, float), np.abs(np.asarray(kappa, float))
+    ds = np.diff(s, append=s[-1] + float(np.mean(np.diff(s))))
+    a = (np.roll(v, -1) ** 2 - v ** 2) / (2.0 * ds)
+    out = []
+    for name, idx, val in (("deceleration", int(np.argmin(a)), -float(np.min(a))), ("acceleration", int(np.argmax(a)), float(np.max(a))),
+                           ("lateral", int(np.argmax(v * v * k)), float(np.max(v * v * k)))):
+        lim = {"deceleration": decel_max, "acceleration": accel_max, "lateral": lat_max}[name]
+        if val > lim:
+            out.append("%s %.1f m/s2 at s %.0f over %.1f" % (name, val, s[idx], lim))
+    return out
+

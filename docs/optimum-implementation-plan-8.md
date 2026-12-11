@@ -267,6 +267,25 @@ Read and checked against the code; adopted where it held.
 
 **Order from here (revision 8):** H.67 result; the placebo A/B; the matched-corner diagnostic with the new wear columns; B_clean hypotheses (R1 recovery, state-dependent trail); T7 replay and corpus; then M and P. Global sweeps (speed factor, steering gain, release rate) are deferred.
 
+## 1.11 Revision 9 (2026-12-11): third outside review after M3
+
+An outside review of H.69 to H.84 (B_p106, 1:50.53; M3 reached). Each point checked against the source before adoption.
+
+| Point | Checked | Decision |
+|---|---|---|
+| A/B "off" arm restores `v_plain` (the plan before the zone rebuild) | **True** (`gtr2-drive-lap.py`, the from-lap switch). H.70 to H.77 unaffected (no rebuild set, `v_brk` = `v_plain`); H.80, H.82, H.83 tested the zones themselves, as intended. Every future `--optimum-alt-arg` test on B_z105 or B_p106 would have lost the zones on its base laps | **Fixed**: `--optimum-ab-keep-plan` keeps the accepted plan and braking settings on both arms; required for every alt-arg test from now on |
+| `type(x)("False")` is True for booleans | **True** | **Fixed**: booleans parsed by text |
+| Options cached at start do not alternate | Partly: `optimum_slip`, `optimum_slip_load`, `optimum_slip_release`, `optimum_tau_throttle`, `optimum_wide` are read each loop; the plan scale is not (hence pass sessions for 1.06, 1.07) | Kept; an alt-arg on a cached option must be checked first |
+| The step fix keeps infeasible base points (outer `max`) | **True**: `validate_plan` finds the base `v_lam` plan itself asks 14.1 m/s2 braking at s 260 (measured 13.4 at pedal 0.8+) and 10.0 m/s2 drive at s 4540 (measured about 6) | **Adopted**: `validate_plan` (deceleration, acceleration, lateral, periodic) runs on every rebuilt plan and prints a warning; correcting the base plan's two points is a P-phase card (P0), A/B tested |
+| The speed plan doubles as a throttle demand (H.74) | Agreed: the measured-exits loss showed it | Adopted as the direction for phase P: a feasible trajectory plus an acceleration-domain demand; H.74 reopens after it |
+| The feedforward uses the book's drive, not the measured one | **True** (`longitudinal.py` drive feedforward) | Joins M2's per-gear fit; the measured table goes into both planner and feedforward together, not one alone (H.74 lesson) |
+| 1940 m corner: compare successful and failed traversals 150 to 200 m before | Agreed; matched-corner work was planned in revision 8 | Next offline diagnostic, using H.51 to H.73's failures against B_p106's clean passes; no corner-specific code |
+| A graded slip governor instead of a binary cut | New | Card added after the corner diagnostic |
+| Refresh the sector ledger on B_p106 | Agreed | Done with the corner diagnostic |
+| Continue the speed ladder while it gains, validating each plan | Agreed | H.85 (1.07) running |
+
+New order: H.85 result; the 1940 m corner diagnostic and B_p106 sector ledger; T7 replay and failure corpus; M2 per gear into planner and feedforward together; P0 base-plan feasibility; the acceleration-domain demand (P1 reopened); graded governor; R1; B_clean as a longer-term objective.
+
 ## 2. Hypotheses and verified defects
 
 **Verified defects** (correctness; each fixed as its own card, screened where it changes behaviour; lap-time effect unknown until screened):
