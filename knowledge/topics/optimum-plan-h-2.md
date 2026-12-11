@@ -9,7 +9,8 @@ Sources: `docs/current-mission.md` (H.51 to H.86, each with its log name), `docs
 | B_f89 | B_g14 + `--optimum-gear-own-brake --optimum-s-cont` | 1:51.40 | H.50, H.63 |
 | B_sl20 | + `--optimum-slip-load 0.2` (the slip governor reads only wheels at 20 percent or more of the mean load) | 1:50.83 (-0.57) | H.68; 1:50.89 H.72 |
 | B_z105 | + `--optimum-brake-decel 10.5 --optimum-lat-max 24` (rebuilt braking zones, after the H.78 fix) | 1:50.70 (-0.13) | H.81 |
-| **B_p106** | the plan scale (second `--optimum-pedals`) 1.06 (was 1.05) | **1:50.53 (-0.17); M3 reached**; first lap under 1:50 (109.99 s) | H.84 |
+| B_p106 | the plan scale (second `--optimum-pedals`) 1.06 (was 1.05) | 1:50.53 (-0.17); M3 reached; first lap under 1:50 (109.99 s) | H.84 |
+| **B_ff19** | steering feedforward 1.9 (was 1.8; 1.9 had failed on B_safe, safe after the slip-load filter and the zones) | **1:50.27 (-0.26)**; best 1:49.79; A/B -0.61 (H.96) | H.98 (H.97 off at the 1940 m corner) |
 
 B_p106's full `--extra`: `--optimum-path scripts/gtr2_ui/runs/optimum/optimum_path.npz --optimum-steer --optimum-ff 1.8 --optimum-slip 0.6 --optimum-pedals 1.025 --optimum-pedals-lam --optimum-wide 1.0 --plan-file scripts/gtr2_ui/runs/optimum/optimum_plan_lam.json --plan-file-flying --optimum-pedals 1.06 --optimum-slip 0.40 --optimum-gear-ahead --optimum-blip 0.2 --optimum-gear-rpm 0.92 --optimum-gear-lat 14 --optimum-gear-lat-win 0.5 --optimum-gear-brake-only --optimum-gear-own-brake --optimum-s-cont --optimum-slip-load 0.2 --optimum-brake-decel 10.5 --optimum-lat-max 24` (run through `gtr2-explore.py --kind none --laps 10 --offtracks 1 --extra="..." --run`).
 

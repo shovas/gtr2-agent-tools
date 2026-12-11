@@ -5,6 +5,8 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
+**2026-12-11: B_ff19 PASS (H.98), mean 1:50.27** = B_p106 with `--optimum-ff 1.9` (steering feedforward; was 1.8). Best lap 1:49.79. A/B -0.61 s (H.96); first pass attempt H.97 went off at the 1940 m corner.
+
 **2026-12-11 (warning): `Documents\GTR2\Config.ini` has been missing since the 2026-12-10 16:07 run** (and `UserData\Log\weather.txt` since 2026-12-06); snapshot in `<game folder>\_DocumentsGTR2`. Reported to the user; not restored by hand (shared folder rule). Front grade (`--optimum-front-grade`) rejected after three failed sessions (H.89, H.91, H.92).
 
 **2026-12-11: B_p106 PASS (H.84), mean 1:50.53; M3 reached** = B_z105 with the second `--optimum-pedals 1.06` (plan scale). First lap under 1:50 (1:50.0). M4 is 1:48.5. Full command, findings and the revision 9 order: `knowledge/topics/optimum-plan-h.md` (update 2026-12-11) and plan 8 section 1.11. For any alt-arg A/B on B_p106 add `--optimum-ab-keep-plan`. Tyre wear is not readable (plugin; user: not now).
