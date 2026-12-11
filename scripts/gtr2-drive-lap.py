@@ -151,6 +151,7 @@ def main():
     ap.add_argument("--optimum-cold", type=float, nargs=3, default=None, metavar=("FACTOR", "T0", "T1"), help="plan H C11: the plan's speed times FACTOR while the front tyres' mean temperature (Celsius, measured live) is at or under T0, rising linearly to 1.0 at T1 (a state-dependent margin for cold tyres, not a lap number)")
     ap.add_argument("--optimum-int-reset", action="store_true", help="plan H H.56: the pedal law's speed integral starts each lap at 0 (it was never reset: H.54 and H.55 went off on lap 8 at the same point as the brake command at the chicane fell lap by lap); the value at each lap start is logged either way")
     ap.add_argument("--optimum-front-grade", type=float, default=0.0, help="plan H revision 9: graded throttle limit from the loaded front wheels' grip fraction: full throttle at this level, none at --optimum-slip, linear between (0 = off); logged as opt_why 4")
+    ap.add_argument("--optimum-front-grade-from", type=int, default=0, help="plan H H.92: --optimum-front-grade acts only from this lap of the session (0 = from the start; 2 = as in the A/B sessions)")
     ap.add_argument("--optimum-ab-keep-plan", action="store_true", help="plan H revision 9: with --optimum-brake-from-lap A/B, both arms keep the accepted plan (rebuilt zones) and braking settings; only --optimum-alt-arg values differ. Without it the off arm uses the plan before the zone rebuild (the E2 test)")
     ap.add_argument("--optimum-slip-release", type=float, default=10.0, help="plan H H.76: the slip governor's speed cap rises back at this rate, m/s2 (10 = the base)")
     ap.add_argument("--optimum-tau-throttle", type=float, default=0.0, help="plan H H.75: on a rising plan the pedal law previews this many seconds ahead instead of 0.15 (throttle anticipation; the pedal rate is unchanged); 0 = off")
@@ -2407,7 +2408,7 @@ def main():
                         if opt_.get("cap", 999.0) < speed and opd_ > 0.0:      # the slip governor still lifts
                             opd_ = 0.0
                             why_ |= 1
-                        if args.optimum_front_grade > args.optimum_slip and opd_ > 0.0 and tel.get("wheels"):      # revision 9: graded front-utilisation throttle limit (1940 m corner: power-on understeer, front grip 0.39 to 0.45 at the failing throttle)
+                        if args.optimum_front_grade > args.optimum_slip and opd_ > 0.0 and tel.get("wheels") and tel["lap"] - start_lap >= args.optimum_front_grade_from:      # H.92: from this lap (H.89, H.91 slid at the hairpin on lap 2 with it on from the out-lap; the A/B sessions start it on lap 2)      # revision 9: graded front-utilisation throttle limit (1940 m corner: power-on understeer, front grip 0.39 to 0.45 at the failing throttle)
                             mlf_ = sum(w_["load"] for w_ in tel["wheels"][:4]) / 4.0
                             gf_ = [w_["grip"] for w_ in tel["wheels"][:2] if w_["load"] >= args.optimum_slip_load * mlf_]
                             gf_ = min(gf_) if gf_ else 1.0
