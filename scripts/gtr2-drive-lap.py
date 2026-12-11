@@ -150,6 +150,7 @@ def main():
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
     ap.add_argument("--optimum-cold", type=float, nargs=3, default=None, metavar=("FACTOR", "T0", "T1"), help="plan H C11: the plan's speed times FACTOR while the front tyres' mean temperature (Celsius, measured live) is at or under T0, rising linearly to 1.0 at T1 (a state-dependent margin for cold tyres, not a lap number)")
     ap.add_argument("--optimum-int-reset", action="store_true", help="plan H H.56: the pedal law's speed integral starts each lap at 0 (it was never reset: H.54 and H.55 went off on lap 8 at the same point as the brake command at the chicane fell lap by lap); the value at each lap start is logged either way")
+    ap.add_argument("--optimum-tau-throttle", type=float, default=0.0, help="plan H H.75: on a rising plan the pedal law previews this many seconds ahead instead of 0.15 (throttle anticipation; the pedal rate is unchanged); 0 = off")
     ap.add_argument("--optimum-measured-exits", action="store_true", help="plan H P1 (first form): the plan's exits rise no faster than the measured full-throttle acceleration (M2) after the plan's own lateral load; with --optimum-brake-from-lap it is part of the alternated work")
     ap.add_argument("--optimum-fb-clip", choices=("on", "off"), default=None, help="plan H revision 8: the braking feedback clip (feedback may not cancel planned braking while at or over the plan) on or off on its own; default: it follows --optimum-brake-map, as before")
     ap.add_argument("--optimum-slip-load", type=float, default=0.0, help="plan H D14: the slip governor reads only wheels whose load is at least this share of the mean wheel load (0.35: an unloaded inner wheel no longer sets it off); 0 = all wheels (the base)")
@@ -2391,6 +2392,7 @@ def main():
                     if opt_.get("lon") is not None:      # --optimum-pedals: optimum's own speed law (gtr2_driving/optimum/longitudinal.py) on the path's plan
                         ldt_ = now - opt_["lt"] if opt_.get("lt") is not None else None      # plan H F1/F4: the pedal law's measured step
                         opt_["lt"] = now
+                        opt_["lon"].tau_thr = args.optimum_tau_throttle      # read each loop so --optimum-alt-arg can alternate it
                         opd_, oinfo_ = opt_["lon"].step(oi_["s"], max(-tel["vel"][2], 1.0),
                                                    *((ldt_, args.optimum_pedal_dt) if args.optimum_pedal_dt > 0 and ldt_ is not None else ()))
                         shared["optlog"] = (oi_["s"], oinfo_.get("v_plan", 0.0), oinfo_.get("ff", 0.0), oinfo_.get("fb", 0.0), opd_, opt_["lon"].integral)      # plan H D6: logged in the full log

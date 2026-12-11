@@ -41,6 +41,7 @@ class Longitudinal:
         self.guard_n = 0
         self.guard_margin = 0.0
         self.guard_envelope = False  # plan H: the envelope form of the guard (over the rebuilt plan at the preview point, in a zone)     # m/s over the plan's speed the guard allows (the car clean-laps corner minimums above the plan's)            # loops in which the guard set the pedal
+        self.tau_thr = 0.0          # plan H H.75: > tau = the throttle side previews this far ahead, s
         self.fb_clip = None         # plan H revision 8: the braking feedback clip on its own (None = with brake_map, the old coupling)
         self.brake_map = False      # plan H M1: map a braking demand to pedal through the measured table, not the book's linear cap
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
@@ -63,6 +64,12 @@ class Longitudinal:
         sp = s + max(u, 0.0) * self.tau
         v0, v1 = self.plan_at(sp), self.plan_at(sp + self.ds)
         a = (v1 * v1 - v0 * v0) / (2.0 * self.ds)
+        if self.tau_thr > self.tau and a >= 0.0:      # plan H H.75: on a rising plan look further ahead (throttle anticipation; the pedal rate is unchanged)
+            sp = s + max(u, 0.0) * self.tau_thr
+            w0, w1 = self.plan_at(sp), self.plan_at(sp + self.ds)
+            a2 = (w1 * w1 - w0 * w0) / (2.0 * self.ds)
+            if a2 > a:
+                v0, v1, a = w0, w1, a2
         uu = max(u, 1.0)
         if a < 0:
             ff = -float(np.interp(-a, BRAKE_MAP_DECEL, BRAKE_MAP_PEDAL)) if self.brake_map else a / float(np.interp(uu, self.gv, self.brake_cap))
