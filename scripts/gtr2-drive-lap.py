@@ -316,6 +316,7 @@ def main():
     ap.add_argument("--optimum-pedals", type=float, default=0.0, help="--optimum-steer: optimum's own speed law drives the pedals while the tracker steers, on the path's plan at this grip scale (0 = designed's pedals)")
     ap.add_argument("--optimum-pedals-lam", action="store_true", help="--optimum-pedals: use the path file's v_lam plan (C0 grip per 250 m section) times --optimum-pedals as a speed factor (1 = as planned)")
     ap.add_argument("--optimum-learn", action="store_true", help="--optimum-pedals: learn a speed factor per 250 m section within this run (+2 %% per settled lap, -3 %% after a governor lift or 1.5 m off the path; 0.90 to 1.12); nothing is kept after the run")
+    ap.add_argument("--optimum-lock-grip", type=float, default=0.0, help="plan H H.113: when the front axle's mean grip fraction falls under this, the optimum steering may not add lock beyond where it was (0 = off)")
     ap.add_argument("--optimum-learn-no-slide", action="store_true", help="plan H H.111: --optimum-learn marks a section bad only by its path error, not by the low-grip count (which fired in every corner at the limit, H.110)")
     ap.add_argument("--optimum-learn-err", type=float, default=2.0, help="--optimum-learn: the path error (m) that marks a section bad")
     ap.add_argument("--optimum-learn-up", type=float, default=0.02, help="--optimum-learn: the step up after a settled lap (0 = learn downward only)")
@@ -2333,6 +2334,16 @@ def main():
                 obeta_ = abs(math.degrees(math.atan2(-tel["vel"][0], -tel["vel"][2])))
                 ouse_ = (args.optimum_steer and rec["phase"] is None and tel["lap"] - start_lap >= 1 and speed > 12.0 and abs(oi_["e"]) < args.horizon_off
                          and obeta_ < args.horizon_beta)
+                if args.optimum_lock_grip > 0.0 and tel.get("wheels"):      # plan H H.113: the lock limit at the front axle's peak (the 1940 m corner's wide runs: more lock, r +0.87)
+                    gf_ = 0.5 * (tel["wheels"][0]["grip"] + tel["wheels"][1]["grip"])
+                    if gf_ < args.optimum_lock_grip:      # the fronts are past their peak: the hands stop adding lock (hold the lock at which they went past it)
+                        if opt_.get("lock") is None:
+                            opt_["lock"] = abs(shared.get("steer", 0.0))
+                            opt_["lock_n"] = opt_.get("lock_n", 0) + 1
+                        if abs(ocmd_) > opt_["lock"] and ocmd_ * shared.get("steer", 0.0) >= 0.0:
+                            ocmd_ = math.copysign(opt_["lock"], ocmd_)
+                    else:
+                        opt_["lock"] = None
                 if ouse_:
                     shared["steer"] = max(-1.0, min(1.0, ocmd_))
                     if opt_.get("lon") is not None and args.optimum_learn:      # --optimum-learn: mark the section unsettled (a governor lift or over 1.5 m off the path)
