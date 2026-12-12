@@ -43,6 +43,7 @@ class Longitudinal:
         self.guard_envelope = False  # plan H: the envelope form of the guard (over the rebuilt plan at the preview point, in a zone)     # m/s over the plan's speed the guard allows (the car clean-laps corner minimums above the plan's)            # loops in which the guard set the pedal
         self.tau_thr = 0.0          # plan H H.75: > tau = the throttle side previews this far ahead, s
         self.ff_measured = False    # plan H revision 9: the drive feedforward on the measured full-throttle table (M2), not the book
+        self.kv_drive = 0.0  # plan H H.115: the speed gain where the feedforward drives (0 = kv)
         self.int_drive_only = False  # plan H H.107: the speed integral acts only where the feedforward drives (ff >= 0)
         self.fb_clip = None         # plan H revision 8: the braking feedback clip on its own (None = with brake_map, the old coupling)
         self.brake_map = False      # plan H M1: map a braking demand to pedal through the measured table, not the book's linear cap
@@ -107,7 +108,7 @@ class Longitudinal:
                 self.guard_n += 1
                 return -BRAKE_MAP_PEDAL[-1], {"v_plan": self.plan_at(s), "a_plan": a, "ff": -BRAKE_MAP_PEDAL[-1], "fb": 0.0, "guard": float(need.max())}
         vnow = self.plan_at(s)                     # feedback against the plan HERE (the preview point's speed is for the feedforward only)
-        fb = self.kv * (vnow - u) + (0.0 if (self.int_drive_only and ff < 0.0) else self.ki * self.integral)      # H.107: the integral corrects the drive model; with int_drive_only it does not act in braking (about +0.53 pedal there otherwise)
+        fb = (self.kv_drive if (self.kv_drive > 0.0 and ff >= 0.0) else self.kv) * (vnow - u) + (0.0 if (self.int_drive_only and ff < 0.0) else self.ki * self.integral)      # H.107: the integral corrects the drive model; with int_drive_only it does not act in braking (about +0.53 pedal there otherwise)
         if (self.brake_map if self.fb_clip is None else self.fb_clip) and ff < 0.0 and fb > 0.0 and u >= v0 - 0.5:      # revision 8: fb_clip None = follows brake_map (as before); True / False set it alone
             # plan H (H.25): in a braking zone the feedback may not cancel the planned braking while the car is at or over the plan's speed at
             # the preview point (H.25: under the plan HERE but over it ahead, fb about +0.7 turned 0.70 into 0.2 to 0.4); once the car is under
