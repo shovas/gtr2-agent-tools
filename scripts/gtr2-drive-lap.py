@@ -2393,6 +2393,8 @@ def main():
                                 opt_.setdefault("alt0", {}).setdefault(k_, getattr(args, k_))
                                 t_ = type(opt_["alt0"][k_])      # revision 9: bool("False") is True; parse booleans by their text
                                 setattr(args, k_, ((va_.strip().lower() in ("1", "true", "on", "yes")) if t_ is bool else t_(va_)) if on_ else opt_["alt0"][k_])
+                            if args.optimum_ab_keep_plan:      # H.108: with keep-plan the brake map follows the (possibly alternated) argument, applied after the alt arguments
+                                L_.brake_map = bool(args.optimum_brake_map)
                             if args.optimum_alt_slip > 0.0:      # plan H D14 by A/B: the slip governor's threshold on the "on" laps only
                                 opt_.setdefault("slip0", args.optimum_slip)
                                 args.optimum_slip = args.optimum_alt_slip if on_ else opt_["slip0"]
