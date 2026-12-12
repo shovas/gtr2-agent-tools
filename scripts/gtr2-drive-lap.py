@@ -316,6 +316,8 @@ def main():
     ap.add_argument("--optimum-pedals", type=float, default=0.0, help="--optimum-steer: optimum's own speed law drives the pedals while the tracker steers, on the path's plan at this grip scale (0 = designed's pedals)")
     ap.add_argument("--optimum-pedals-lam", action="store_true", help="--optimum-pedals: use the path file's v_lam plan (C0 grip per 250 m section) times --optimum-pedals as a speed factor (1 = as planned)")
     ap.add_argument("--optimum-learn", action="store_true", help="--optimum-pedals: learn a speed factor per 250 m section within this run (+2 %% per settled lap, -3 %% after a governor lift or 1.5 m off the path; 0.90 to 1.12); nothing is kept after the run")
+    ap.add_argument("--optimum-learn-no-slide", action="store_true", help="plan H H.111: --optimum-learn marks a section bad only by its path error, not by the low-grip count (which fired in every corner at the limit, H.110)")
+    ap.add_argument("--optimum-learn-err", type=float, default=2.0, help="--optimum-learn: the path error (m) that marks a section bad")
     ap.add_argument("--optimum-learn-up", type=float, default=0.02, help="--optimum-learn: the step up after a settled lap (0 = learn downward only)")
     ap.add_argument("--optimum-learn-laps", type=int, default=0, help="--optimum-learn: learn over this many flying laps, then hold the factors for the rest of the run (the trial); 0 = learn throughout")
     ap.add_argument("--optimum-wide", type=float, default=0.0, help="--optimum-pedals: lift while the car is more than this many metres outside the path on the outside of the turn and still drifting out (0 = off)")
@@ -2340,7 +2342,7 @@ def main():
                             opt_["hold"][sec_] = True
                         if g2_ < 0.5 and shared["brake"] < 0.05:
                             opt_["nlow"][sec_] += 1
-                        if abs(oi_["e"]) > 2.0 or opt_["nlow"][sec_] >= 10:      # a real excursion: off the path, or a sustained axle slide (10 loops, about 0.2 s) lowers the section (5.1b: the governor at 0.6 fires in ordinary limit cornering)
+                        if abs(oi_["e"]) > args.optimum_learn_err or (opt_["nlow"][sec_] >= 10 and not args.optimum_learn_no_slide):      # a real excursion: off the path, or a sustained axle slide (10 loops, about 0.2 s) lowers the section (5.1b: the governor at 0.6 fires in ordinary limit cornering)
                             opt_["bad"][sec_] = True
                         elif opt_.get("cap", 999.0) < speed:      # a governor lift holds the section
                             opt_["hold"][sec_] = True
