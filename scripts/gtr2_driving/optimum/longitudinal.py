@@ -169,6 +169,8 @@ def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.
                 # an impossible step (s 3065 to 3070: 43.4 to 36.6 m/s in 5 m; H.65 and H.78 left the road there): never faster than
                 # braking at decel from the next point allows, and never below the old plan
                 out[k] = max(v[k], min(out[k], np.sqrt(out[k + 1] ** 2 + 2.0 * decel * (s[k + 1] - s[k]))))
+            for k in range(p, m):      # H.109: and the mirror step: a raised point may not rise faster than the car's drive allows from the point before (12.5 left +15.3 m/s2 at s 4385)
+                out[k + 1] = max(v[k + 1], min(out[k + 1], np.sqrt(out[k] ** 2 + 2.0 * max(float(drive_accel(out[k])), 0.0) * (s[k + 1] - s[k]))))
             i = m + 1
         else:
             i += 1
