@@ -28,6 +28,7 @@ B_p106's full `--extra`: `--optimum-path scripts/gtr2_ui/runs/optimum/optimum_pa
 - **A/B base arm** (revision 9): the from-lap switch restored the plan before the zone rebuild on the "off" laps; for any `--optimum-alt-arg` test on a model with rebuilt zones use `--optimum-ab-keep-plan`. Boolean alt-args were parsed with `bool(text)` (always true), fixed.
 - **First lap**: with the from-lap option set, earlier sessions showed a slow lap 1 (1:52.9 to 1:54.2), not explained; later sessions did not (1:51.1 to 1:51.6).
 
+- **The integral cancels optimum's braking** (H.98, H.93): in braking the feedforward is -0.77, the feedback +0.55 (integral about 6.1 to 6.5 at K_I 0.10), the command -0.14; the integral grows because the plan (about 106 s) is unreachable for the car (110 s), not from a drive-model error (unchanged with the measured feedforward). Taking it out of braking, alone or with the measured brake map, was +1.4 to +1.9 s and led to an off-track (H.107, H.108). B_ff19 (1:50.27) passed after this: steering feedforward 1.9 (H.98).
 - **A/B gains under about 0.3 s are unreliable** (H.88 to H.106): front grade -0.19 / -0.26 by A/B failed three pass sessions; wide 1.25 -0.12 by A/B was +0.28 in its pass; the large A/B gains (slip-load -0.70, ff 1.9 -0.61) passed. Rule adopted: an A/B gain under 0.3 s is screened again before a pass session.
 
 ### Levers closed in this stretch (kept value in brackets)
