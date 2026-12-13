@@ -51,6 +51,28 @@ Plan H measures the driver on the **default setup** (`MC12_Pirelli.hdc` in the g
 | **S7** qualifying attempts | the qualifying protocol on the qualifying setup, compared with RL2 (1:46.975) and RL3 (1:45.593) | best clean lap and the gap recorded; a separate model entry (`optimum-q<n>`) |
 | **S8** race attempts | the race protocols on the race setup: mean against the race pace estimate (V2), best lap against RL1 (1:48.202) | recorded; the race setup kept separate from the qualifying one |
 
+## 3a. S0 inventory (2026-12-13, read from the game folder; nothing changed)
+
+Source: `GameData/Teams/GT/Maserati MC12 Teams/MC12_Pirelli.hdc`, `MC12.grb`, `GameData/Teams/Pirelli_GTSET2.tyr`. A range is (first value, step, count); a setting is the index into it.
+
+| Group | Default (index -> value) | Range |
+|---|---|---|
+| Tyres | brand `Pirelli_GTSET2`; compound index 0 front and rear | compounds in file order: Soft, Medium, Hard, Intermediate, Wet, Monsoon. **Index 0 is the first entry, Soft, but the plan says the default is Medium: open, to be read back in the garage before S4** |
+| Pressures | front 50 -> 170 kPa, rear 55 -> 175 kPa | 120 to 225 kPa, 1 kPa steps |
+| Fuel | 49 -> 50 L; 3 pit stops planned at 64 L | 1 to 100 L |
+| Aero | front wing 1 of 0 to 1 (3.0, 4.0); rear wing 9 of 0 to 11 (11 to 22) | radiator 3 (0 to 3), brake ducts 3 (0 to 4) |
+| Brakes | rear bias 58 -> 0.490 rear (0.200 + 58 x 0.005); pressure 20 -> 1.00 | bias 0.200 to 0.800; pressure 0.80 to 1.00 (the default is the maximum) |
+| Gearing | one final drive only, 10:31 (3.10); gears by index: 1st 0 (2.92), 2nd 3 (2.07), 3rd 7 (1.71), 4th 12 (1.39), 5th 18 (1.16), 6th 22 (1.05) | 26 ratios from 2.92 to 0.92; **final drive not adjustable: top speed is set by 6th gear alone** |
+| Differential | power 8 -> 0.40, coast 10 -> 0.50, preload 1 -> 100 Nm | power and coast 0 to 1.0 in 0.05; preload 80 to 160 Nm |
+| Suspension | front anti-roll 12 -> 130 kN/m, rear 3 -> 20 kN/m; springs front 4 -> 320 kN/m, rear 1 -> 280 kN/m (x 0.60 motion); ride height front 3 -> 0.065 m, rear 4 -> 0.080 m | anti-roll front 10 to 250 kN/m, rear 5 to 100 kN/m; springs 11 steps each; ride height 8 steps each |
+| Alignment | camber front 17 -> -2.8 deg, rear 25 -> -2.0 deg; toe front 19 -> -0.1, rear 21 -> +0.1; caster 10 -> 2.5 deg | camber -4.5 to +2.0 deg; toe -2.0 to +2.0; caster 0 to 7.0 deg |
+| Steering lock | 20 -> 15 deg | 5 to 23 deg (the driver's lock tables depend on it: S6) |
+| Driveline | manual shifts, upshift and downshift delay 0.10 s, `DownshiftBlipThrottle` 0.50 | not setup items |
+
+**Real-life facts (S0, open):** the 2004 FIA GT sporting regulations (tyre allocation per session, qualifying fuel, minimum weight) were not found in a first search; the MC12 raced Imola 2004 in GT1 with revised bodywork and a narrower rear wing, without points (2004 FIA GT Championship, Wikipedia). Until the rules are found, qualifying runs use the race compound and race fuel (user decision 3).
+
+**Leads for S2:** H.134 found the engine at the limiter (7431 rpm) on every lap. If that happens in 6th on the long straights, a longer 6th (index 23 or 24) is the first gearing lever; if it is in the lower gears only, the ratio spacing is. To be read from the B_ff19 logs (gear at limiter by track position) before any game session.
+
 ## 4. User decisions (2026-12-10)
 
 1. **Qualifying pass rule: agreed.** The best clean flying lap in each of 5 fresh qualifying sessions, judged by the median of the 5 bests; a pass when that median is at least 0.1 s under the previous qualifying base. Race-pace setups keep the user rule (10 clean laps, mean).
