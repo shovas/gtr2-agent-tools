@@ -168,22 +168,29 @@ def slot_mode(h, tel, a):
     print("report:", a.out)
 
 
-def snapshot(h):
+DT = {"f4": ("<f4", 4), "f8": ("<f8", 8)}
+
+
+def snapshot(h, dtype="f4"):
+    code, size_ = DT[dtype]
     addrs, vals = [], []
     for base, size in regions(h):
         raw = read(h, base, size)
         if not raw:
             continue
-        f = np.frombuffer(raw[: len(raw) // 4 * 4], dtype="<f4")
-        with np.errstate(invalid="ignore"):
-            i = np.nonzero((f >= 0.3) & (f <= 1.05))[0]
-        addrs.append(base + 4 * i.astype(np.int64))
-        vals.append(f[i].copy())
+        for shift in ((0,) if size_ == 4 else (0, 4)):
+            body = raw[shift:]
+            f = np.frombuffer(body[: len(body) // size_ * size_], dtype=code)
+            with np.errstate(invalid="ignore"):
+                i = np.nonzero((f >= 0.3) & (f <= 1.05))[0]
+            addrs.append(base + shift + size_ * i.astype(np.int64))
+            vals.append(f[i].astype(np.float64))
     return np.concatenate(addrs), np.concatenate(vals)
 
 
-def reread(h, addrs):
-    out = np.full(len(addrs), np.nan, dtype=np.float32)
+def reread(h, addrs, dtype="f4"):
+    code, size_ = DT[dtype]
+    out = np.full(len(addrs), np.nan, dtype=np.float64)
     if not len(addrs):
         return out
     order = np.argsort(addrs)
@@ -192,31 +199,37 @@ def reread(h, addrs):
     while start < len(a):
         lo = a[start]
         end = np.searchsorted(a, lo + (1 << 20), side="left")
-        raw = read(h, int(lo), int(a[end - 1] - lo + 4))
+        raw = read(h, int(lo), int(a[end - 1] - lo + size_))
         if raw:
-            f = np.frombuffer(raw[: len(raw) // 4 * 4], dtype="<f4")
-            out[order[start:end]] = f[((a[start:end] - lo) // 4).astype(np.int64)]
+            buf = np.frombuffer(raw, dtype=np.uint8)
+            offs = (a[start:end] - lo).astype(np.int64)
+            ok = offs + size_ <= len(buf)
+            idx = offs[ok][:, None] + np.arange(size_)
+            out[order[start:end][ok]] = buf[idx].copy().view(code).ravel()
         start = end
     return out
 
 
 def scan_mode(h, tel, a):
     t0 = time.time()
-    addrs, vals = snapshot(h)
+    addrs, vals = snapshot(h, a.dtype)
     first = vals.copy()
     st = tel.read() or {}
     lap = st.get("lap")
-    print("scan: %d floats in 0.3..1.05 at lap %s (%.1f s)" % (len(addrs), lap, time.time() - t0), flush=True)
+    print("scan (%s): %d values in 0.3..1.05 at lap %s (%.1f s)" % (a.dtype, len(addrs), lap, time.time() - t0), flush=True)
     end, falls = time.time() + a.duration, 0
     try:
         while time.time() < end and len(addrs):
             time.sleep(a.every)
-            new = reread(h, addrs)
+            new = reread(h, addrs, a.dtype)
             keep = np.isfinite(new) & (new <= vals + 1e-7) & (new >= 0.3)         # never up, still in range
             addrs, vals, first, new = addrs[keep], vals[keep], first[keep], new[keep]
             vals = new
             st = tel.read() or {}
             if st.get("lap") != lap:
+                if st.get("lap") is None or lap is None or st.get("lap") < lap:
+                    print("lap counter went from %s to %s: session over, stopping" % (lap, st.get("lap")), flush=True)
+                    break
                 lap = st.get("lap")
                 down = vals < first - 1e-6
                 falls += 1
@@ -224,9 +237,15 @@ def scan_mode(h, tel, a):
                     addrs, vals, first = addrs[down], vals[down], first[down]
                 first = vals.copy() if falls >= 2 else first
                 print("lap %s: %d left" % (lap, len(addrs)), flush=True)
+                if len(addrs) < 5000:
+                    Path(a.out).with_suffix(".lap%02d.json" % lap).write_text(json.dumps({"mode": "scan", "lap": lap, "left": int(len(addrs)), "candidates":
+                        [{"addr": "0x%08x" % int(x), "value": float(v), "start": float(f0)} for x, v, f0 in zip(addrs, vals, first)]}, indent=1))
     except KeyboardInterrupt:
         pass
     res = [{"addr": "0x%08x" % int(x), "value": float(v)} for x, v in zip(addrs[:500], vals[:500])]
+    if not res:
+        print("nothing left at the end; the per-lap files (%s) hold the last candidates" % Path(a.out).with_suffix(".lapNN.json").name)
+        return
     Path(a.out).write_text(json.dumps({"mode": "scan", "left": int(len(addrs)), "candidates": res}, indent=1))
     for r in res[:40]:
         print(r["addr"], "%.6f" % r["value"])
@@ -242,6 +261,7 @@ def main():
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "gtr2_ui" / "runs" / "wear_hunt.json"))
     ap.add_argument("--read", help="read a float at this address (hex) instead of hunting; with --stride, also the next 3 wheels")
     ap.add_argument("--stride", default="0", help="bytes between wheel objects (hex) for --read")
+    ap.add_argument("--dtype", choices=("f4", "f8"), default="f4", help="--scan value type: float (f4) or double (f8)")
     ap.add_argument("--scan", action="store_true", help="unknown-value scan: keep floats in 0.3..1.05 that fall every lap")
     ap.add_argument("--slot", action="store_true", help="follow the grid-slot lead instead of the temperature anchors")
     ap.add_argument("--name", help="driver name in the slot (default: the profile folder name from the game's settings)")
