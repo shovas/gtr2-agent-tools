@@ -1,6 +1,6 @@
 # `optimum`, implementation plan J: a corner model for the front-limited car (draft, 2026-12-13)
 
-**Status: started 2026-12-13 under the user's standing goal (work through the plan, decide without asking; review at the end). Written at the end of plan I (`docs/optimum-implementation-plan-9.md`). Results in section 5.**
+**Status: started 2026-12-13 under the user's standing goal; J0 done, J1 closed (the signal exists), J2's option forms rejected (J.1, J.2). Blocked on design for J2's code form (section 6). Results in section 5.**
 
 ## 0. Why
 
@@ -67,3 +67,7 @@ The user's rules bind every card: simulation mode, no aids; human-like inputs; t
 | J.2 | J2 entry: trail release (plan H's H.54 option; its lap-8 off does not apply to a 3-lap qualifying run) | `--optimum-trail-rate 0.4` | 2 x 3 flying, 0 off-tracks | 1:50.57, **1:50.01**, (1:50.14 impact); (1:52.32, 1:49.90, 1:49.96, each with a single-spike impact). Best clean 1:50.01, even with q1's 1:49.90 (1:49.90 if the spikes are seams): **no gain, rejected.** Logs explore_20261213_173214, 174119. |
 
 **State after J.2 (2026-12-13):** the corner audit (J0), the line check and four driver screens (J.1 front-grade throttle, J.2 trail release; plan I's S6 re-screens) show the light car at the same limit by every route tried: the front saturates at every minimum and the car runs 0.7 m inside the path. q1 1:49.90 stands. What is left in plan J is new code, not options: a turn-in model that reaches the path's apex with the front loaded (J2's next form), built and checked in the T7 replay harness before any session.
+
+## 6. Blocker (2026-12-13)
+
+J2's next form, a turn-in model that keeps the front loaded to the path's apex, cannot be checked offline with the tools at hand: the T7 replay harness is open loop (it replays the pedal law on logged states, so a change that alters the car's speed or line is only seen at its first step), and plan H's vehicle model fits the driven corner speeds at rms 3.8 m/s (the envelope fit 1.0), too coarse to rank a turn-in change worth 0.1 to 0.3 s. Without an offline check the form can only be tuned by in-game trial and error, which plan H's three-failure rule and the user's "no blanket fixes" rule both argue against. **Needed first: a closed-loop lateral model of the car** (steering to yaw to path error with the front's saturation), fitted on q1's logs, good enough to reproduce the 0.7 m inside-the-path offset at the J0 corners. That model is J2's real first card.
