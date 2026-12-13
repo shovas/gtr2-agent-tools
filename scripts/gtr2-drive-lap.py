@@ -338,6 +338,7 @@ def main():
     ap.add_argument("--optimum-alt-scale", type=float, default=0.0, help="plan H L1 by within-session A/B: with --optimum-brake-from-lap (and --optimum-brake-alternate) the plan's speed is multiplied by this on the \"on\" laps only (0 = off)")
     ap.add_argument("--optimum-brake-alternate", action="store_true", help="plan H E2 method: with --optimum-brake-from-lap, the braking work on alternate laps only (on, off, on, ...), a within-session A/B against session drift")
     ap.add_argument("--optimum-brake-from-lap", type=int, default=0, help="plan H E2: the braking work (map, rebuilt zones, guard) only from this flying lap; earlier laps use the base law and plan (0 = always)")
+    ap.add_argument("--optimum-fuel-scale", type=float, nargs=3, default=None, metavar=("L_FULL", "L_LIGHT", "SCALE_LIGHT"), help="plan I: the plan speed scale follows the fuel in the tank, read from game memory at each lap start (gtr2_driving/wear.py): 1 at L_FULL litres or more, SCALE_LIGHT at L_LIGHT or less, linear between (a light car holds a faster plan: I.5/I.8 at 16 L held 1.08 where 50 L held 1.06); logged as an OPTIMUM event; off by default")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
     ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
     ap.add_argument("--optimum-learn-part", type=float, default=0.0, help="--optimum-learn: raise a section only where the throttle was partial for more than this share of its loops in the lap, with no slide or wide lift (0 = every settled section)")
@@ -2394,6 +2395,13 @@ def main():
                                 opt_["lon"].scale = 1.0 - args.optimum_grip_scale * max(0.0, gs_["base"] - cur_)
                                 live_event("OPTIMUM", now - t0, x, z, speed, "front grip %.3f (base %.3f), plan scale %.3f" % (cur_, gs_["base"], opt_["lon"].scale))
                             gs_.update(lap=tel["lap"], sum=0.0, n=0)
+                    if opt_.get("lon") is not None and args.optimum_fuel_scale and tel["lap"] != opt_.get("fuel_lap"):      # plan I: plan scale from the fuel load, once a lap
+                        opt_["fuel_lap"] = tel["lap"]
+                        fl_ = _gw.fuel()
+                        if fl_ is not None:
+                            lf_, ll_, sl_ = args.optimum_fuel_scale
+                            opt_["lon"].scale = 1.0 + (sl_ - 1.0) * max(0.0, min(1.0, (lf_ - fl_) / max(lf_ - ll_, 1.0)))
+                            live_event("OPTIMUM", now - t0, x, z, speed, "fuel %.1f L, plan scale %.4f" % (fl_, opt_["lon"].scale))
                     if opt_.get("lon") is not None and tel["lap"] != opt_.get("int_lap"):      # plan H H.56: the pedal integral at each lap start (logged; reset with --optimum-int-reset)
                         opt_["int_lap"] = tel["lap"]
                         live_event("OPTIMUM", now - t0, x, z, speed, "pedal integral %.2f%s" % (opt_["lon"].integral, ", reset" if args.optimum_int_reset else ""))
