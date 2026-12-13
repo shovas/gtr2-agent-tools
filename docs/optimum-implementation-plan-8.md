@@ -1,7 +1,6 @@
 # `optimum`, implementation plan H: from the 1:52.4 plateau to M3 and M4 (2026-12-09)
 
-Status: **the mission document since 2026-12-09 (user), revision 4 (2026-12-10). Only the pre-checks of section 1.2 have run; every card is
-open; work is paused until the user resumes it.** The state is kept in `docs/current-mission.md`.
+Status: **Closed 2026-12-13 (user): plan H ends without reaching M4.** M3 reached (B_ff19, 1:50.27 mean, H.98); M4 1:48.5 not reached (1.77 s short). H.99 to H.134 tried every remaining controller lever without a pass; about 1.4 s of the gap is full-throttle drive (gearing and power), outside plan H's no-setup rule. The work continues in plan I (`docs/optimum-implementation-plan-9.md`), from B_ff19 as the frozen driver. Record only from here on. (Earlier: the mission document since 2026-12-09, revision 4, 2026-12-10.) The state is kept in `docs/current-mission.md`.
 Plan H continues plan G (`docs/optimum-implementation-plan-7.md`). Plan G's passed gates, models, rules and session ledger stand; plan G's
 ledger moved to `docs/optimum-plan-g-ledger.md`. Plan H replaces only plan G's open work after session 5.26.
 History: a draft from an outside review of the plateau (written from the repository without the logs); revision 1 checked it against the logs

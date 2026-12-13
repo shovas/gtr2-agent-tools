@@ -1,6 +1,6 @@
 # `optimum`, implementation plan I: setups for qualifying and best-race-lap targets (2026-12-10)
 
-**Status: planned, not started.** Plan I begins only after plan H (`docs/optimum-implementation-plan-8.md`) is finished (its milestones reached or its cards closed). Until then **no car setup changes** (user, 2026-12-10, confirming the 2026-11-21 pause: driving first, setup later). Before plan I starts, it gets the same review as plan H's revisions (facts checked against the game files and logs of that day).
+**Status: started 2026-12-13 (user's go-ahead after plan H closed with M4 open); the current mission. S0 first; its review against the game files is part of S0.** Earlier status: planned, not started. Plan I begins only after plan H (`docs/optimum-implementation-plan-8.md`) is finished (its milestones reached or its cards closed). Until then **no car setup changes** (user, 2026-12-10, confirming the 2026-11-21 pause: driving first, setup later). Before plan I starts, it gets the same review as plan H's revisions (facts checked against the game files and logs of that day).
 
 ## 0. Why a second plan
 
