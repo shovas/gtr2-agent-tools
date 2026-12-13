@@ -7,13 +7,15 @@ four doubles in GTR2.exe's `.data` section, 0x500 bytes apart (one per wheel obj
 (0x00C16C70 with the exe's fixed image base 0x400000). Each started near 1.0 and fell on every lap, rears about 2.5 times faster than
 fronts (lap 2 to 11: FL 0.99914 to 0.99137, FR 0.99885 to 0.98837, RL 0.99648 to 0.97479, RR 0.99628 to 0.97251).
 Value 1.0 is a new tyre; Crew Chief and CCGEPMonitor treat 0.6875 as worn out, life = (w - 0.6875) / 0.3125 (unchecked here).
+Fuel (litres, double) sits in the same block at GTR2.exe + 0x816768 (0x00C16768), found the same way (--lo 1 --hi 101): 3.04 to
+3.06 L a lap at B_ff19's pace; a float copy is at grid slot + 17196 (the CurrentFuelLevel offset in the user's memory-tool repo).
 Valid for the Steam GTR2.exe with SHA256 0d355d96...550f (the one in the game folder on 2026-12-13); another exe needs a new scan.
 """
 import ctypes
 import ctypes.wintypes as wt
 import struct
 
-BASE, STRIDE = 0x00C16C70, 0x500
+BASE, STRIDE, FUEL = 0x00C16C70, 0x500, 0x00C16768
 EXE_SHA256 = "0d355d96975d1748bdab216c340a7277d69f8faa92f677fbafea0a832f26550f"
 WORN = 0.6875
 
@@ -63,6 +65,17 @@ class Wear:
             return None
         return [struct.unpack_from("<d", buf.raw, w * STRIDE)[0] for w in range(4)]
 
+    def fuel(self):
+        """Fuel in the tank, litres, or None."""
+        if not self.h and not self.open():
+            return None
+        buf = ctypes.create_string_buffer(8)
+        got = ctypes.c_size_t()
+        if not k32.ReadProcessMemory(self.h, ctypes.c_void_p(FUEL), buf, 8, ctypes.byref(got)) or got.value < 8:
+            self.h = None
+            return None
+        return struct.unpack("<d", buf.raw)[0]
+
 
 def life(w):
     """Fraction of tread life left by Crew Chief's convention (1.0 new, 0.0 at w = 0.6875)."""
@@ -70,5 +83,6 @@ def life(w):
 
 
 if __name__ == "__main__":
-    v = Wear().read()
-    print("no game" if v is None else "wear FL FR RL RR: " + " ".join("%.5f" % x for x in v))
+    w_ = Wear()
+    v = w_.read()
+    print("no game" if v is None else "wear FL FR RL RR: " + " ".join("%.5f" % x for x in v) + "  fuel %.2f L" % w_.fuel())

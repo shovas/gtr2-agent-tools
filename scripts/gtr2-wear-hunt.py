@@ -171,7 +171,7 @@ def slot_mode(h, tel, a):
 DT = {"f4": ("<f4", 4), "f8": ("<f8", 8)}
 
 
-def snapshot(h, dtype="f4"):
+def snapshot(h, dtype="f4", lo=0.3, hi=1.05):
     code, size_ = DT[dtype]
     addrs, vals = [], []
     for base, size in regions(h):
@@ -182,7 +182,7 @@ def snapshot(h, dtype="f4"):
             body = raw[shift:]
             f = np.frombuffer(body[: len(body) // size_ * size_], dtype=code)
             with np.errstate(invalid="ignore"):
-                i = np.nonzero((f >= 0.3) & (f <= 1.05))[0]
+                i = np.nonzero((f >= lo) & (f <= hi))[0]
             addrs.append(base + shift + size_ * i.astype(np.int64))
             vals.append(f[i].astype(np.float64))
     return np.concatenate(addrs), np.concatenate(vals)
@@ -212,17 +212,17 @@ def reread(h, addrs, dtype="f4"):
 
 def scan_mode(h, tel, a):
     t0 = time.time()
-    addrs, vals = snapshot(h, a.dtype)
+    addrs, vals = snapshot(h, a.dtype, a.lo, a.hi)
     first = vals.copy()
     st = tel.read() or {}
     lap = st.get("lap")
-    print("scan (%s): %d values in 0.3..1.05 at lap %s (%.1f s)" % (a.dtype, len(addrs), lap, time.time() - t0), flush=True)
+    print("scan (%s): %d values in %g..%g at lap %s (%.1f s)" % (a.dtype, len(addrs), a.lo, a.hi, lap, time.time() - t0), flush=True)
     end, falls = time.time() + a.duration, 0
     try:
         while time.time() < end and len(addrs):
             time.sleep(a.every)
             new = reread(h, addrs, a.dtype)
-            keep = np.isfinite(new) & (new <= vals + 1e-7) & (new >= 0.3)         # never up, still in range
+            keep = np.isfinite(new) & (new <= vals + 1e-7) & (new >= a.lo)         # never up, still in range
             addrs, vals, first, new = addrs[keep], vals[keep], first[keep], new[keep]
             vals = new
             st = tel.read() or {}
@@ -261,6 +261,8 @@ def main():
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "gtr2_ui" / "runs" / "wear_hunt.json"))
     ap.add_argument("--read", help="read a float at this address (hex) instead of hunting; with --stride, also the next 3 wheels")
     ap.add_argument("--stride", default="0", help="bytes between wheel objects (hex) for --read")
+    ap.add_argument("--lo", type=float, default=0.3, help="--scan lowest value kept (default 0.3; fuel: 1)")
+    ap.add_argument("--hi", type=float, default=1.05, help="--scan highest value kept (default 1.05; fuel: 101)")
     ap.add_argument("--dtype", choices=("f4", "f8"), default="f4", help="--scan value type: float (f4) or double (f8)")
     ap.add_argument("--scan", action="store_true", help="unknown-value scan: keep floats in 0.3..1.05 that fall every lap")
     ap.add_argument("--slot", action="store_true", help="follow the grid-slot lead instead of the temperature anchors")
