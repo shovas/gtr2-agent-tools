@@ -53,3 +53,4 @@ The user's rules bind every card: simulation mode, no aids; human-like inputs; t
 
 | # | Card | Change from q1 (Soft, 16 L, B_ff19 at 1.08) | Laps | Result |
 |---|---|---|---|---|
+| J.1 | J2 first form, an existing lever: throttle graded by the front axle's remaining grip | `--optimum-front-grade 0.6` (full throttle above 0.6 front grip, none at the governor's 0.40) | 2 x 3 flying, 0 off-tracks (single-spike impacts) | 1:50.84, (1:50.05 impact), **1:50.06**; 1:50.24, (1:50.91 impact), 1:50.67. The grade acted on 257 rows (opt_why 4, about 1 % of the run). Bests 0.16 and 0.34 s over q1's median: **rejected.** Cutting drive by the front's grip costs exit speed more than it gives back at the minimum; the pick-up has to come from a model of the corner (where the front unloads), not a grip threshold. Logs full_20261213_170814, 171659. |
