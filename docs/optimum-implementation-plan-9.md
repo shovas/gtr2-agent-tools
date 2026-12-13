@@ -121,6 +121,7 @@ Q and R2 stop after their flying laps (`--laps 3` or 4); the in lap is not drive
 | I.4 | S7 qualifying protocol Q (first) | Soft, **16 L** (`FuelSetting=15`) | out lap + 3 flying, 0 off-tracks | 1:50.81 (single-spike impact), 1:50.38, **1:50.21** best; fuel 9.77, 6.74, 3.73 L after each lap (3.03 L a lap; 16 L is enough). Against I.3's first laps at 50 L (1:50.82, 1:50.52) about **-0.2 s for 34 L less**: the fixed speed plan caps the gain again (lighter fuel helps only where the car falls short of the plan). I.5: the same at plan scale 1.08. Game repo: fuel commit kept for I.5. Log full_20261213_114639.csv. |
 | I.5 | S6 plan scale on Q | Soft, 16 L, **`--optimum-pedals 1.08`** (was 1.06) | out lap + 3 flying, 0 off-tracks | 1:50.48, 1:49.99, **1:49.84** best, all clean: **-0.37 s** on I.4's best, every lap faster. The plan scale that the 50 L car could not hold (plan H) works on light fuel. I.6: 1.10. |
 | I.6 | S6 plan scale on Q | Soft, 16 L, `--optimum-pedals 1.10` | **failed on the first flying lap**: a hit at x -1179 z -501, then stopped at x -1149 z -504 (session ended, no lap) | 1.10 too fast; I.7 bisects at 1.09. Log full_20261213_120428.csv. |
+| I.7 | S6 plan scale on Q | Soft, 16 L, `--optimum-pedals 1.09` | 3 flying, **1 off-track** (lap 2) | 1:51.02, (1:51.34 off), 1:50.37: slower than 1.08 and an off. **1.08 is the qualifying plan scale**; I.8 repeats it (protocol Q: best of 2 sessions). |
 
 ## 4. User decisions (2026-12-10)
 
