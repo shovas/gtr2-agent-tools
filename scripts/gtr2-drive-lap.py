@@ -153,6 +153,7 @@ def main():
     ap.add_argument("--optimum-front-grade", type=float, default=0.0, help="plan H revision 9: graded throttle limit from the loaded front wheels' grip fraction: full throttle at this level, none at --optimum-slip, linear between (0 = off); logged as opt_why 4")
     ap.add_argument("--optimum-front-grade-from", type=int, default=0, help="plan H H.92: --optimum-front-grade acts only from this lap of the session (0 = from the start; 2 = as in the A/B sessions)")
     ap.add_argument("--optimum-ff-measured", type=int, default=0, help="plan H revision 9 (M2): 1 = the pedal law's drive feedforward uses the measured full-throttle acceleration table instead of the car book (the book is 3 to 51 percent high); the plan is unchanged")
+    ap.add_argument("--optimum-int-freeze-brake", type=int, default=0, help="plan H H.127: 1 = with --optimum-int-drive-only the speed integral is held in braking zones (it wound up to about 217 in H.124)")
     ap.add_argument("--optimum-int-brake-frac", type=float, default=0.0, help="plan H H.123: with --optimum-int-drive-only 1, the share of the speed integral kept in braking zones (0 = none, 1 = all)")
     ap.add_argument("--optimum-kv-drive", type=float, default=0.0, help="plan H H.115: the pedal law's speed gain (pedal per m/s) where the feedforward drives (corner exits); 0 = K_V 0.15")
     ap.add_argument("--optimum-int-drive-only", type=int, default=0, help="plan H H.107: 1 = the pedal law's speed integral (about +0.53 pedal at its usual 5.3) acts only where the feedforward drives, not in braking zones, where it cancelled planned braking")
@@ -2421,7 +2422,8 @@ def main():
                         opt_["lt"] = now
                         opt_["lon"].int_drive_only = bool(args.optimum_int_drive_only)
                         opt_["lon"].kv_drive = args.optimum_kv_drive      # H.115: alternable
-                        opt_["lon"].int_brake_frac = args.optimum_int_brake_frac      # H.123      # H.107: alternable
+                        opt_["lon"].int_brake_frac = args.optimum_int_brake_frac      # H.123
+                        opt_["lon"].int_freeze_brake = bool(args.optimum_int_freeze_brake)      # H.127      # H.107: alternable
                         opt_["trk"].wn = args.optimum_wn      # H.102: read each loop so --optimum-alt-arg can alternate the tracker bandwidth
                         opt_["lon"].ff_measured = bool(args.optimum_ff_measured)      # revision 9 (M2): read each loop so --optimum-alt-arg can alternate it
                         opt_["lon"].tau_thr = args.optimum_tau_throttle      # read each loop so --optimum-alt-arg can alternate it

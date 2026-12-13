@@ -45,6 +45,7 @@ class Longitudinal:
         self.ff_measured = False    # plan H revision 9: the drive feedforward on the measured full-throttle table (M2), not the book
         self.kv_drive = 0.0  # plan H H.115: the speed gain where the feedforward drives (0 = kv)
         self.int_brake_frac = 0.0  # plan H H.123: with int_drive_only, the share of the integral kept in braking
+        self.int_freeze_brake = False  # plan H H.127: with int_drive_only, hold the integral in braking (no windup)
         self.int_drive_only = False  # plan H H.107: the speed integral acts only where the feedforward drives (ff >= 0)
         self.fb_clip = None         # plan H revision 8: the braking feedback clip on its own (None = with brake_map, the old coupling)
         self.brake_map = False      # plan H M1: map a braking demand to pedal through the measured table, not the book's linear cap
@@ -117,7 +118,7 @@ class Longitudinal:
             fb = 0.0
         raw = ff + fb
         pedal = float(np.clip(raw, -1.0, 1.0))
-        if raw == pedal:
+        if raw == pedal and not (self.int_freeze_brake and self.int_drive_only and ff < 0.0):      # H.127: with int_drive_only the integral is not in braking, so it must not wind up there (217 in H.124)
             self.integral += (vnow - u) * (DT if dt is None else min(0.05, max(0.005, dt)) * rate)
         return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": fb}
 
