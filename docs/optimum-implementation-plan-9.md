@@ -13,7 +13,7 @@ Lap times depend on the car's setup, and setups differ by session:
 | Race, best lap | race setup, light fuel late in a stint, tyres in their window | RL1 **1:48.202** | **no**: race setup but light fuel and peak tyres, not the game's default fuel |
 | Qualifying | qualifying setup: minimum fuel, fresh tyres, a setup for one or two laps | RL2 **1:46.975** (#33), RL3 **1:45.593** (overall pole, Ferrari 550) | **no** |
 
-Plan H measures the driver on the **default setup** (`MC12_Pirelli.hdc` in the game folder: Medium compound, `FuelSetting=49`, about 50 litres, pressures 50/55, `RearBrakeSetting=58`, `BrakePressureSetting=20`, the default gears). That is the right basis for the practice and race-average comparisons, and the wrong one for RL1 to RL3: reaching them on the default setup cannot be assumed, and missing them on it does not show the driver is short.
+Plan H measures the driver on the **default setup** (`MC12_Pirelli.hdc` in the game folder: Medium compound (**S0, 2026-12-13: in fact Soft since 2026-11-22, see section 3a**), `FuelSetting=49`, about 50 litres, pressures 50/55, `RearBrakeSetting=58`, `BrakePressureSetting=20`, the default gears). That is the right basis for the practice and race-average comparisons, and the wrong one for RL1 to RL3: reaching them on the default setup cannot be assumed, and missing them on it does not show the driver is short.
 
 ## 1. Rules carried over (they bind plan I)
 
@@ -57,7 +57,7 @@ Source: `GameData/Teams/GT/Maserati MC12 Teams/MC12_Pirelli.hdc`, `MC12.grb`, `G
 
 | Group | Default (index -> value) | Range |
 |---|---|---|
-| Tyres | brand `Pirelli_GTSET2`; compound index 0 front and rear | compounds in file order: Soft, Medium, Hard, Intermediate, Wet, Monsoon. **Index 0 is the first entry, Soft, but the plan says the default is Medium: open, to be read back in the garage before S4** |
+| Tyres | brand `Pirelli_GTSET2`; compound index 0 front and rear | compounds in file order: Soft, Medium, Hard, Intermediate, Wet, Monsoon. **Index 0 is Soft** (file order; the 2026-11-21 runs used 0 as Soft and saw hotter tyres, `docs/analog-driving.md`). Not yet read back in the garage |
 | Pressures | front 50 -> 170 kPa, rear 55 -> 175 kPa | 120 to 225 kPa, 1 kPa steps |
 | Fuel | 49 -> 50 L; 3 pit stops planned at 64 L | 1 to 100 L |
 | Aero | front wing 1 of 0 to 1 (3.0, 4.0); rear wing 9 of 0 to 11 (11 to 22) | radiator 3 (0 to 3), brake ducts 3 (0 to 4) |
@@ -68,6 +68,12 @@ Source: `GameData/Teams/GT/Maserati MC12 Teams/MC12_Pirelli.hdc`, `MC12.grb`, `G
 | Alignment | camber front 17 -> -2.8 deg, rear 25 -> -2.0 deg; toe front 19 -> -0.1, rear 21 -> +0.1; caster 10 -> 2.5 deg | camber -4.5 to +2.0 deg; toe -2.0 to +2.0; caster 0 to 7.0 deg |
 | Steering lock | 20 -> 15 deg | 5 to 23 deg (the driver's lock tables depend on it: S6) |
 | Driveline | manual shifts, upshift and downshift delay 0.10 s, `DownshiftBlipThrottle` 0.50 | not setup items |
+
+**S0 finding: plans G and H ran on the Soft compound, not Medium.** The original file (`MC12_Pirelli_hdc_BAK_261121_SETUP`) has compound 1 (Medium); game repo commit `4dcc25a` (2026-11-22, a tyre-temperature test) set 0 (Soft) and it was never set back. A diff against the original shows the compound as the **only** difference. So every plan G and plan H lap, B_ff19's 1:50.27 included, is **Soft + 50 L**, and the setup this plan's section 0 calls "the default" (Medium) has not been driven by the current driver. Consequences: (a) B_ff19 is the base for Soft; (b) the race-pace base on the original Medium setup has to be measured (S4's first session) before race comparisons; (c) the 2026-11-21 note that Soft loses pace after about 4 laps (aided driver) did not show in plan H's 10-lap sessions on Soft, which S4 re-checks.
+
+**Fuel and wear (S0):** the profile runs fuel and tyre-wear multipliers at 1 in every session type. Fuel use about 4 L a lap (2026-11-21: 25 L ran dry in lap 7 at about 2:00 pace; at 1:50 pace probably a little more), so 50 L lasts about 12 laps. The engine file gives `FuelConsumption=7.00e-005`, `FuelEstimate=0.78` (units not established). The telemetry carries no fuel or wear field, so S3 measures fuel by its lap-time effect, and wear is seen only as lap-time fade (the wear plugin stays declined, user 2026-12-11).
+
+**S0 is closed** with two notes kept open: the garage read-back of the compound, and the 2004 rules text (no longer a gate).
 
 **Real-life facts (S0, open):** the 2004 FIA GT sporting regulations (tyre allocation per session, qualifying fuel, minimum weight) were not found in a first search; the MC12 raced Imola 2004 in GT1 with revised bodywork and a narrower rear wing, without points (2004 FIA GT Championship, Wikipedia). Qualifying uses Soft and minimum fuel regardless (user, 2026-12-13, decision 3).
 
