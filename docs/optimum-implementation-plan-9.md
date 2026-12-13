@@ -137,6 +137,14 @@ Q and R2 stop after their flying laps (`--laps 3` or 4); the in lap is not drive
 
 **State after I.18 (2026-12-13):** qualifying **optimum-q1 1:49.90** (median of 5 sessions; best lap 1:49.61; Soft, 16 L, plan scale 1.08); race best lap **1:49.74** (Soft, 20 L, 1.07); race pace **B_ff19 1:50.36 same-day** (Soft, 50 L, 1.06; Medium +0.57). Rejected: front wing 2, rear wing 11, plan scale 1.07 at 50 L, fuel-scheduled scale, front anti-roll bar 9 (I.14), pressures +10 kPa (I.15), rear anti-roll bar 6 (I.19), diff power 5 (I.20 to I.24, five sessions). Gearing and brake bias dropped or held offline. Open: balance levers (anti-roll bars, springs, differential) aimed at the 1940 m corner's understeer; tyre pressures (S4); a re-built speed plan for the light car instead of a scale.
 
+### Section times: q1 against the race base (2026-12-13, offline)
+
+15 complete flying laps of q1 (I.5, I.8, I.16 to I.18; 16 L, 1.08) against 10 of I.3 (50 L, 1.06), time per 250 m of logged lap distance (distance from the log's lap start, not the plan's s). Lap means 1:50.18 against 1:50.48 (laps with incidents of either kind left in).
+
+- **Gains** (q1 faster): 2000 to 2750 m -0.32 s, 3000 m -0.11, 4250 m -0.15, 250 m -0.05.
+- **Losses** (q1 slower): **1250 to 1750 m +0.23 s**, with the q1 spread at 1500 m ten times the base's (sd 0.24 against 0.03): the raised plan is overdriven in that stretch and loses time to corrections; 4000 m +0.05, 4750 m +0.06.
+- **Lead for the light-car plan:** the global scale gains about 0.7 s where it works and gives back about 0.35 s in two stretches. A plan re-built for the light car (the plan's own corner speeds from the light car's measured grip, not one scale) is the next driver-side lever; it has to come from a live or session-measured estimate, not a fixed per-section constant (user rule, no blanket fixes).
+
 ## 4. User decisions (2026-12-10)
 
 1. **Qualifying pass rule: agreed.** The best clean flying lap in each of 5 fresh qualifying sessions, judged by the median of the 5 bests; a pass when that median is at least 0.1 s under the previous qualifying base. Race-pace setups keep the user rule (10 clean laps, mean).
