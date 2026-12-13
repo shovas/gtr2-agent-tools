@@ -116,6 +116,7 @@ Q and R2 stop after their flying laps (`--laps 3` or 4); the in lap is not drive
 | # | Card | Setup (change from the Soft default) | Laps | Result |
 |---|---|---|---|---|
 | I.1 | S4 race-pace base, protocol R1 | **Medium** (compound 1), 50 L | 10 flying, 0 off-tracks, 2 impacts (laps 2 and 7, single spikes) | **mean 1:50.84** (1:52.17, 1:50.75, 1:50.41, 1:50.85, 1:50.63, 1:50.32, 1:51.23, 1:50.52, 1:50.78, 1:50.69); best 1:50.32; laps 2 to 10 mean 1:50.69. Against Soft's 1:50.27 (H.98): **Medium +0.57 s a lap**, first lap 1.5 s slower (cold). Wear per lap (memory): FL 0.0005, FR 0.0007, RL 0.0012, RR 0.0013, half of Soft's. Fuel 3.04 L a lap (43.76 to 16.44 L). Log full_20261213_104025.csv. Game repo: a678b8b then reverted (deb0501). |
+| I.2 | S5 aero, lever 1 | **front wing 2** (was 1), Soft, 50 L | 10 flying, **1 off-track** (lap 5, the 1940 m corner, x -530 z -414, 5 m deep), impacts on laps 2, 3, 4, 10 (single spikes) | 1:50.99, 1:50.97, 1:50.43, 1:50.03, (1:53.08 off), 1:51.15, 1:50.47, 1:50.16, 1:50.23, 1:50.45: the 9 laps without the off **mean 1:50.54**, +0.27 against H.98's Soft 1:50.27 (two days older; same-day base I.3 next). Not a pass: an off-track and no gain. Game repo 2243436, reverted. Log full_20261213_110242.csv. |
 
 ## 4. User decisions (2026-12-10)
 
