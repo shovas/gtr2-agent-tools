@@ -69,7 +69,7 @@ Source: `GameData/Teams/GT/Maserati MC12 Teams/MC12_Pirelli.hdc`, `MC12.grb`, `G
 | Steering lock | 20 -> 15 deg | 5 to 23 deg (the driver's lock tables depend on it: S6) |
 | Driveline | manual shifts, upshift and downshift delay 0.10 s, `DownshiftBlipThrottle` 0.50 | not setup items |
 
-**Real-life facts (S0, open):** the 2004 FIA GT sporting regulations (tyre allocation per session, qualifying fuel, minimum weight) were not found in a first search; the MC12 raced Imola 2004 in GT1 with revised bodywork and a narrower rear wing, without points (2004 FIA GT Championship, Wikipedia). Until the rules are found, qualifying runs use the race compound and race fuel (user decision 3).
+**Real-life facts (S0, open):** the 2004 FIA GT sporting regulations (tyre allocation per session, qualifying fuel, minimum weight) were not found in a first search; the MC12 raced Imola 2004 in GT1 with revised bodywork and a narrower rear wing, without points (2004 FIA GT Championship, Wikipedia). Qualifying uses Soft and minimum fuel regardless (user, 2026-12-13, decision 3).
 
 **Leads for S2:** H.134 found the engine at the limiter (7431 rpm) on every lap. If that happens in 6th on the long straights, a longer 6th (index 23 or 24) is the first gearing lever; if it is in the lower gears only, the ratio spacing is. To be read from the B_ff19 logs (gear at limiter by track position) before any game session.
 
@@ -77,7 +77,7 @@ Source: `GameData/Teams/GT/Maserati MC12 Teams/MC12_Pirelli.hdc`, `MC12.grb`, `G
 
 1. **Qualifying pass rule: agreed.** The best clean flying lap in each of 5 fresh qualifying sessions, judged by the median of the 5 bests; a pass when that median is at least 0.1 s under the previous qualifying base. Race-pace setups keep the user rule (10 clean laps, mean).
 2. **The default setup is the starting race setup: yes.**
-3. **Soft tyres and minimum fuel for qualifying: yes, if the 2004 FIA GT rules for the MC12 (GT1 bodywork, entered in GT) allowed them.** S0 checks the 2004 FIA GT sporting and technical regulations (tyre allocation and compounds per session, qualifying fuel, minimum weight and ballast) before any qualifying run; what the rules did not allow is not used.
+3. **Updated 2026-12-13 (user): qualifying uses Soft tyres and minimum fuel, without waiting on the 2004 rules check** (the check stays a note, not a gate). Earlier wording: Soft tyres and minimum fuel for qualifying: yes, if the 2004 FIA GT rules for the MC12 (GT1 bodywork, entered in GT) allowed them.** S0 checks the 2004 FIA GT sporting and technical regulations (tyre allocation and compounds per session, qualifying fuel, minimum weight and ballast) before any qualifying run; what the rules did not allow is not used.
 
 ## 4a. The questions as first asked
 
