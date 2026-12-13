@@ -123,6 +123,7 @@ Q and R2 stop after their flying laps (`--laps 3` or 4); the in lap is not drive
 | I.6 | S6 plan scale on Q | Soft, 16 L, `--optimum-pedals 1.10` | **failed on the first flying lap**: a hit at x -1179 z -501, then stopped at x -1149 z -504 (session ended, no lap) | 1.10 too fast; I.7 bisects at 1.09. Log full_20261213_120428.csv. |
 | I.7 | S6 plan scale on Q | Soft, 16 L, `--optimum-pedals 1.09` | 3 flying, **1 off-track** (lap 2) | 1:51.02, (1:51.34 off), 1:50.37: slower than 1.08 and an off. **1.08 is the qualifying plan scale**; I.8 repeats it (protocol Q: best of 2 sessions). |
 | I.8 | S7 Q, second session (repeat of I.5) | Soft, 16 L, `--optimum-pedals 1.08` | 3 flying, 0 off-tracks | 1:51.31, **1:49.61**, 1:49.64. **Model entry optimum-q1: B_ff19 with `--optimum-pedals 1.08`, Soft, 16 L; protocol Q best of I.5 and I.8 = 1:49.61** (the best lap of any model so far; plan H's best single lap 1:49.79). Against RL2 1:46.975: +2.64 s; RL3 1:45.593: +4.02 s. Game repo fuel commit reverted after this session. |
+| I.9 | S8 race best lap R2 | Soft (race setup: Soft wears under 1 % of tread life a lap, Medium is +0.57 s), **20 L**, `--optimum-pedals 1.08` | 4 flying, **2 off-tracks** (laps 3, 4) | 1:53.28, 1:50.12 (single-spike impact), (1:50.57 off), (1:51.80 off): no clean fast lap. 1.08 is at the edge; I.10 at 1.07. |
 
 ## 4. User decisions (2026-12-10)
 
