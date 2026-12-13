@@ -338,6 +338,7 @@ def main():
     ap.add_argument("--optimum-alt-scale", type=float, default=0.0, help="plan H L1 by within-session A/B: with --optimum-brake-from-lap (and --optimum-brake-alternate) the plan's speed is multiplied by this on the \"on\" laps only (0 = off)")
     ap.add_argument("--optimum-brake-alternate", action="store_true", help="plan H E2 method: with --optimum-brake-from-lap, the braking work on alternate laps only (on, off, on, ...), a within-session A/B against session drift")
     ap.add_argument("--optimum-brake-from-lap", type=int, default=0, help="plan H E2: the braking work (map, rebuilt zones, guard) only from this flying lap; earlier laps use the base law and plan (0 = always)")
+    ap.add_argument("--optimum-grip-plan", type=float, default=0.0, help="plan J: with --optimum-learn, each 250 m section's factor is set from the loaded front axle's spare grip instead of the up/down rule: per learning lap the lowest load-weighted front grip while cornering (|lateral| > 8 m/s2), averaged over the learning laps, gives factor 1 + GAIN x (grip - 0.3), within 0.95..1.06 (sections without cornering stay 1); event-scoped like the learner; 0 = off")
     ap.add_argument("--optimum-learn-load", action="store_true", help="plan J: --optimum-learn judges an axle slide by the load-weighted grip of its two wheels (the loaded outer wheel decides) instead of the plain mean; the plain mean counts the unloaded inner wheel (grip near 0 in every corner), which marked every corner section as sliding (H.110, H.111)")
     ap.add_argument("--optimum-fuel-scale", type=float, nargs=3, default=None, metavar=("L_FULL", "L_LIGHT", "SCALE_LIGHT"), help="plan I: the plan speed scale follows the fuel in the tank, read from game memory at each lap start (gtr2_driving/wear.py): 1 at L_FULL litres or more, SCALE_LIGHT at L_LIGHT or less, linear between (a light car holds a faster plan: I.5/I.8 at 16 L held 1.08 where 50 L held 1.06); logged as an OPTIMUM event; off by default")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
@@ -2365,6 +2366,11 @@ def main():
                             opt_["hold"][sec_] = True
                         if g2_ < 0.5 and shared["brake"] < 0.05:
                             opt_["nlow"][sec_] += 1
+                        if args.optimum_grip_plan > 0.0 and tel.get("wheels") and abs(tel["accel"][0]) > 8.0:      # plan J: lowest loaded-front grip this lap per section
+                            _w = tel["wheels"]
+                            gf_ = sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (0, 1)) / max(_w[0]["load"] + _w[1]["load"], 1.0)
+                            gl_ = opt_.setdefault("gmin", np_.full(len(opt_["f"]), np_.nan))
+                            gl_[sec_] = gf_ if np_.isnan(gl_[sec_]) else min(gl_[sec_], gf_)
                         if abs(oi_["e"]) > args.optimum_learn_err or (opt_["nlow"][sec_] >= 10 and not args.optimum_learn_no_slide):      # a real excursion: off the path, or a sustained axle slide (10 loops, about 0.2 s) lowers the section (5.1b: the governor at 0.6 fires in ordinary limit cornering)
                             opt_["bad"][sec_] = True
                         elif opt_.get("cap", 999.0) < speed:      # a governor lift holds the section
@@ -2376,6 +2382,17 @@ def main():
                         if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not frozen_:      # a lap ended: +2 % where settled, -3 % where not
                             up_ = ~opt_["hold"] if args.optimum_learn_part <= 0.0 else (~opt_["hold"]) & (opt_["npart"] > args.optimum_learn_part * np_.maximum(opt_["ntot"], 1.0))      # --optimum-learn-part: raise only where the throttle was partial (5.19: the reserve is in part-throttle sections)
                             opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(up_, opt_["f"] * (1.0 + args.optimum_learn_up), opt_["f"])), 0.9, 1.12)
+                            if args.optimum_grip_plan > 0.0 and tel["lap"] - start_lap >= 2:      # plan J: factors from the mean of the flying laps' spare front grip (the out lap is cold)
+                                gl_ = opt_.get("gmin", np_.full(len(opt_["f"]), np_.nan))
+                                acc_ = opt_.setdefault("gacc", [])
+                                acc_.append(gl_.copy())
+                                gm_ = np_.nanmean(np_.array(acc_), axis=0) if len(acc_) else gl_
+                                opt_["f"] = np_.where(np_.isnan(gm_), 1.0, np_.clip(1.0 + args.optimum_grip_plan * (np_.nan_to_num(gm_, nan=0.3) - 0.3), 0.95, 1.06))
+                                opt_["gmin"] = np_.full(len(opt_["f"]), np_.nan)
+                                live_event("OPTIMUM", now - t0, x, z, speed, "grip plan: front grip " + " ".join("-" if np_.isnan(g_) else "%.2f" % g_ for g_ in gm_))
+                            elif args.optimum_grip_plan > 0.0:
+                                opt_["f"] = np_.ones(len(opt_["f"]))
+                                opt_["gmin"] = np_.full(len(opt_["f"]), np_.nan)
                             opt_["npart"][:] = 0.0
                             opt_["ntot"][:] = 0.0
                             opt_["bad"][:] = False
