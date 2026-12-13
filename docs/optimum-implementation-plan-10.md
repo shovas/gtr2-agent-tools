@@ -1,6 +1,6 @@
 # `optimum`, implementation plan J: a corner model for the front-limited car (draft, 2026-12-13)
 
-**Status: draft, not started. Written at the end of plan I (`docs/optimum-implementation-plan-9.md`, section 7 and the closing notes) for the user's review; no game session or driver change has been made under it.**
+**Status: started 2026-12-13 under the user's standing goal (work through the plan, decide without asking; review at the end). Written at the end of plan I (`docs/optimum-implementation-plan-9.md`). Results in section 5.**
 
 ## 0. Why
 
@@ -48,3 +48,8 @@ The user's rules bind every card: simulation mode, no aids; human-like inputs; t
 (Logged lap distance from the lap line; means over the laps.)
 
 **Finding:** at seven of the eight minima the car is **already at 0.44 to 0.82 throttle** while the front axle is at its grip limit (the 3140 m corner, at 0.17, is the exception). The brake ends 0 to 50 m before the minimum. On a rear-driven car, drive at the minimum takes load off the front, so the early throttle is one cause of the front saturation plan I found, and the minimum speed varies most where it comes soonest (4540 m sd 1.07, 2625 m 0.78, 1220 m 0.76). **J1 and J2 add a lead:** the drive pick-up point per corner (throttle held until the front's used grip falls from its peak, estimated live) is the first corner-model lever to replay, ahead of corner speeds.
+
+## 5. Results
+
+| # | Card | Change from q1 (Soft, 16 L, B_ff19 at 1.08) | Laps | Result |
+|---|---|---|---|---|
