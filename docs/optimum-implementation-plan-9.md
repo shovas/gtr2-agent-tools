@@ -87,6 +87,18 @@ The tool fits the logged full-throttle acceleration to the engine curve (17 437 
 - Single gear changes: -0.014 to +0.078 s a lap; rev limit settings 7200 to 7800: under 0.003. The best combination found (2nd 2.13, 3rd 1.71, 4th 1.39, 5th 1.21): **-0.03 s a lap**.
 - **Gearing is dropped** (under the 0.05 s cut). The full-throttle part of the gap to M4 is not gearing; on a fixed engine and drag it is the speed the car carries onto each straight (exits) and possibly the aero (wing levels, S2 next).
 
+### S1 session protocols (2026-12-13)
+
+All three use B_ff19 (plan H's frozen driver, command in `docs/current-mission.md` H.98 and the explore runs of 2026-12-13) through `gtr2-explore.py --kind none --run` (launcher inside; the game folder is reverted after each run). Fuel and compound are set **only in the setup file** (`MC12_Pirelli.hdc`, `FuelSetting` index n = n + 1 litres, `FrontTireCompoundSetting`/`RearTireCompoundSetting`: 0 Soft, 1 Medium), changed by a commit in the game repo before the run and reverted by a second commit after it. Each lap's record (`SESSION` lines, `meta["laps"]`) now carries the tyre wear [FL FR RL RR] and the fuel litres read from game memory (`gtr2_driving/wear.py`), so every protocol records its own wear and fuel.
+
+| Protocol | Setup | Fuel | Laps | Result |
+|---|---|---|---|---|
+| **R1 race pace** | race setup (Medium unless S4 says otherwise) | 50 L (`FuelSetting=49`) | out lap + 10 flying | mean of the 10 flying laps; pass rule as plan H (10 clean, mean 0.1 s under the same-queue base) |
+| **R2 race best lap** | race setup | 20 L (`FuelSetting=19`, a late stint) | out lap + up to 4 flying, best of 2 sessions | best clean lap |
+| **Q qualifying** | qualifying setup, **Soft** (user 2026-12-13) | 16 L (`FuelSetting=15`): out lap + 3 flying + in lap at 3.05 L a lap = 15.3 L, the margin covers a slow out lap | out lap + 3 flying, `--offtracks 1`, best of 2 sessions | best clean lap and its lap number (tyre peak) |
+
+Q and R2 stop after their flying laps (`--laps 3` or 4); the in lap is not driven (the tools stop the session), so the fuel margin is for the out lap only.
+
 ## 4. User decisions (2026-12-10)
 
 1. **Qualifying pass rule: agreed.** The best clean flying lap in each of 5 fresh qualifying sessions, judged by the median of the 5 bests; a pass when that median is at least 0.1 s under the previous qualifying base. Race-pace setups keep the user rule (10 clean laps, mean).

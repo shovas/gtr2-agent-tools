@@ -39,6 +39,7 @@ import racingline  # noqa: E402
 import follower  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 import horizon  # noqa: E402
+import wear as gamewear  # noqa: E402  (tyre wear and fuel from the game's memory, read only; plan I S0)
 from horizon import choose, fulllog, provoke, shadow  # noqa: E402
 import telemetry  # noqa: E402
 import cpumon  # noqa: E402
@@ -1101,6 +1102,7 @@ def main():
         brs = {"t": 0.0, "v": 0.0}      # --brake-rise: the pedal's last value and time
         sig = {"prev": None, "rows": [], "lim": 0}      # --sig-log
         runs_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs"
+        _gw = gamewear.Wear()      # per-lap tyre wear [FL FR RL RR] and fuel litres from game memory (the shared-memory wear field is always 1.0)
         flog = fulllog.FullLog(runs_ / ("full_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "layout %s car %s" % (args.aiw, args.car_key)) if args.full_log else None
         shd = None
         chooser = choose.SectionChooser() if args.horizon_choose else None
@@ -1311,7 +1313,7 @@ def main():
                             meta["push"] = used_
                         gmv_ = list(gm.values())
                         diag_ = {"gm_mean": round(sum(gmv_) / len(gmv_), 3) if gmv_ else 1.0, "gm_min": round(min(gmv_), 2) if gmv_ else 1.0, "learned": len(learned), "learned_min": round(min([f_ for _, _, f_ in learned], default=1.0), 2),
-                                 "brake_mean": round(sum(padec.values()) / len(padec), 2) if padec else None, "tyre_wear": round(sum(w_["wear"] for w_ in tel["wheels"]) / 4, 4), "tyre_temp": round(sum(sum(w_["temps"]) / 3 for w_ in tel["wheels"]) / 4, 1)}
+                                 "brake_mean": round(sum(padec.values()) / len(padec), 2) if padec else None, "tyre_wear": [round(x_, 5) for x_ in (_gw.read() or [])] or None, "fuel": (lambda f_: round(f_, 2) if f_ is not None else None)(_gw.fuel()), "tyre_temp": round(sum(sum(w_["temps"]) / 3 for w_ in tel["wheels"]) / 4, 1)}
                         print("SESSION diag: " + " ".join("%s=%s" % kv_ for kv_ in diag_.items()), flush=True)
                         meta["still"] = 0 if (clean_ and meta["best"] is not None and lt_ <= meta["best"] + 1e-9) else meta.get("still", 0) + 1
                         if meta["still"] >= 3 and meta["step"] < args.meta_step:      # no gain for three laps: the step has shrunk too far to explore, widen it again
