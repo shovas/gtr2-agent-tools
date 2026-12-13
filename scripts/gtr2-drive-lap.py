@@ -153,6 +153,7 @@ def main():
     ap.add_argument("--optimum-front-grade", type=float, default=0.0, help="plan H revision 9: graded throttle limit from the loaded front wheels' grip fraction: full throttle at this level, none at --optimum-slip, linear between (0 = off); logged as opt_why 4")
     ap.add_argument("--optimum-front-grade-from", type=int, default=0, help="plan H H.92: --optimum-front-grade acts only from this lap of the session (0 = from the start; 2 = as in the A/B sessions)")
     ap.add_argument("--optimum-ff-measured", type=int, default=0, help="plan H revision 9 (M2): 1 = the pedal law's drive feedforward uses the measured full-throttle acceleration table instead of the car book (the book is 3 to 51 percent high); the plan is unchanged")
+    ap.add_argument("--optimum-tau", type=float, default=0.0, help="plan H H.133: the pedal law's preview time (s): the feedforward reads the plan this far ahead; 0 = TAU_P 0.15")
     ap.add_argument("--optimum-ki", type=float, default=0.0, help="plan H H.131: the pedal law's speed-integral gain (pedal per m/s x s); 0 = K_I 0.10")
     ap.add_argument("--optimum-int-freeze-brake", type=int, default=0, help="plan H H.127: 1 = with --optimum-int-drive-only the speed integral is held in braking zones (it wound up to about 217 in H.124)")
     ap.add_argument("--optimum-int-brake-frac", type=float, default=0.0, help="plan H H.123: with --optimum-int-drive-only 1, the share of the speed integral kept in braking zones (0 = none, 1 = all)")
@@ -2425,6 +2426,8 @@ def main():
                         opt_["lon"].kv_drive = args.optimum_kv_drive      # H.115: alternable
                         opt_["lon"].int_brake_frac = args.optimum_int_brake_frac      # H.123
                         opt_["lon"].int_freeze_brake = bool(args.optimum_int_freeze_brake)      # H.127
+                        if args.optimum_tau > 0.0:      # H.133: the pedal law's preview (pedal lag), alternable
+                            opt_["lon"].tau = args.optimum_tau
                         if args.optimum_ki > 0.0:      # H.131: the speed integral's gain (alternable)
                             opt_["lon"].ki = args.optimum_ki      # H.107: alternable
                         opt_["trk"].wn = args.optimum_wn      # H.102: read each loop so --optimum-alt-arg can alternate the tracker bandwidth
