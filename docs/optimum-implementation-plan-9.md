@@ -111,6 +111,12 @@ All three use B_ff19 (plan H's frozen driver, command in `docs/current-mission.m
 
 Q and R2 stop after their flying laps (`--laps 3` or 4); the in lap is not driven (the tools stop the session), so the fuel margin is for the out lap only.
 
+## 3b. Results (in-game sessions)
+
+| # | Card | Setup (change from the Soft default) | Laps | Result |
+|---|---|---|---|---|
+| I.1 | S4 race-pace base, protocol R1 | **Medium** (compound 1), 50 L | 10 flying, 0 off-tracks, 2 impacts (laps 2 and 7, single spikes) | **mean 1:50.84** (1:52.17, 1:50.75, 1:50.41, 1:50.85, 1:50.63, 1:50.32, 1:51.23, 1:50.52, 1:50.78, 1:50.69); best 1:50.32; laps 2 to 10 mean 1:50.69. Against Soft's 1:50.27 (H.98): **Medium +0.57 s a lap**, first lap 1.5 s slower (cold). Wear per lap (memory): FL 0.0005, FR 0.0007, RL 0.0012, RR 0.0013, half of Soft's. Fuel 3.04 L a lap (43.76 to 16.44 L). Log full_20261213_104025.csv. Game repo: a678b8b then reverted (deb0501). |
+
 ## 4. User decisions (2026-12-10)
 
 1. **Qualifying pass rule: agreed.** The best clean flying lap in each of 5 fresh qualifying sessions, judged by the median of the 5 bests; a pass when that median is at least 0.1 s under the previous qualifying base. Race-pace setups keep the user rule (10 clean laps, mean).
