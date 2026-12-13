@@ -62,7 +62,7 @@ Source: `GameData/Teams/GT/Maserati MC12 Teams/MC12_Pirelli.hdc`, `MC12.grb`, `G
 | Fuel | 49 -> 50 L; 3 pit stops planned at 64 L | 1 to 100 L |
 | Aero | front wing 1 of 0 to 1 (3.0, 4.0); rear wing 9 of 0 to 11 (11 to 22) | radiator 3 (0 to 3), brake ducts 3 (0 to 4) |
 | Brakes | rear bias 58 -> 0.490 rear (0.200 + 58 x 0.005); pressure 20 -> 1.00 | bias 0.200 to 0.800; pressure 0.80 to 1.00 (the default is the maximum) |
-| Gearing | one final drive only, 10:31 (3.10); gears by index: 1st 0 (2.92), 2nd 3 (2.07), 3rd 7 (1.71), 4th 12 (1.39), 5th 18 (1.16), 6th 22 (1.05) | 26 ratios from 2.92 to 0.92; **final drive not adjustable: top speed is set by 6th gear alone** |
+| Gearing | one final drive only, 10:31 (3.10); gears by index: 1st 0 (2.92), 2nd 3 (2.07), 3rd 7 (1.61), 4th 12 (1.33), 5th 18 (1.16), 6th 22 (1.05) | 26 ratios from 2.92 to 0.92; **final drive not adjustable: top speed is set by 6th gear alone** |
 | Differential | power 8 -> 0.40, coast 10 -> 0.50, preload 1 -> 100 Nm | power and coast 0 to 1.0 in 0.05; preload 80 to 160 Nm |
 | Suspension | front anti-roll 12 -> 130 kN/m, rear 3 -> 20 kN/m; springs front 4 -> 320 kN/m, rear 1 -> 280 kN/m (x 0.60 motion); ride height front 3 -> 0.065 m, rear 4 -> 0.080 m | anti-roll front 10 to 250 kN/m, rear 5 to 100 kN/m; springs 11 steps each; ride height 8 steps each |
 | Alignment | camber front 17 -> -2.8 deg, rear 25 -> -2.0 deg; toe front 19 -> -0.1, rear 21 -> +0.1; caster 10 -> 2.5 deg | camber -4.5 to +2.0 deg; toe -2.0 to +2.0; caster 0 to 7.0 deg |
@@ -78,6 +78,14 @@ Source: `GameData/Teams/GT/Maserati MC12 Teams/MC12_Pirelli.hdc`, `MC12.grb`, `G
 **Real-life facts (S0, open):** the 2004 FIA GT sporting regulations (tyre allocation per session, qualifying fuel, minimum weight) were not found in a first search; the MC12 raced Imola 2004 in GT1 with revised bodywork and a narrower rear wing, without points (2004 FIA GT Championship, Wikipedia). Qualifying uses Soft and minimum fuel regardless (user, 2026-12-13, decision 3).
 
 **Leads for S2:** H.134 found the engine at the limiter (7431 rpm) on every lap. If that happens in 6th on the long straights, a longer 6th (index 23 or 24) is the first gearing lever; if it is in the lower gears only, the ratio spacing is. To be read from the B_ff19 logs (gear at limiter by track position) before any game session.
+
+### S2 gearing (2026-12-13, offline, `scripts/gtr2-gearing-sim.py` on B_ff19's H.98 log, laps 2 to 10)
+
+The tool fits the logged full-throttle acceleration to the engine curve (17 437 samples, residual 0.50 m/s2; tyre radius 0.335 m from rpm and speed) and times the 88 full-throttle stretches (10 a lap) under other gearings: the current gearing reproduces the logged stretch times to 0.1 %. Findings:
+
+- The car upshifts at 7040 rpm (median) and spends 0.111 s in neutral per upshift, about 17 upshifts a lap. The 7431 rpm H.134 saw is the engine revving free in neutral, not in gear. Top speed 68.3 m/s in 5th; **6th is never used**.
+- Single gear changes: -0.014 to +0.078 s a lap; rev limit settings 7200 to 7800: under 0.003. The best combination found (2nd 2.13, 3rd 1.71, 4th 1.39, 5th 1.21): **-0.03 s a lap**.
+- **Gearing is dropped** (under the 0.05 s cut). The full-throttle part of the gap to M4 is not gearing; on a fixed engine and drag it is the speed the car carries onto each straight (exits) and possibly the aero (wing levels, S2 next).
 
 ## 4. User decisions (2026-12-10)
 
