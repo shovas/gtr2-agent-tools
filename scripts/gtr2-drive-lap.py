@@ -338,6 +338,7 @@ def main():
     ap.add_argument("--optimum-alt-scale", type=float, default=0.0, help="plan H L1 by within-session A/B: with --optimum-brake-from-lap (and --optimum-brake-alternate) the plan's speed is multiplied by this on the \"on\" laps only (0 = off)")
     ap.add_argument("--optimum-brake-alternate", action="store_true", help="plan H E2 method: with --optimum-brake-from-lap, the braking work on alternate laps only (on, off, on, ...), a within-session A/B against session drift")
     ap.add_argument("--optimum-brake-from-lap", type=int, default=0, help="plan H E2: the braking work (map, rebuilt zones, guard) only from this flying lap; earlier laps use the base law and plan (0 = always)")
+    ap.add_argument("--optimum-learn-load", action="store_true", help="plan J: --optimum-learn judges an axle slide by the load-weighted grip of its two wheels (the loaded outer wheel decides) instead of the plain mean; the plain mean counts the unloaded inner wheel (grip near 0 in every corner), which marked every corner section as sliding (H.110, H.111)")
     ap.add_argument("--optimum-fuel-scale", type=float, nargs=3, default=None, metavar=("L_FULL", "L_LIGHT", "SCALE_LIGHT"), help="plan I: the plan speed scale follows the fuel in the tank, read from game memory at each lap start (gtr2_driving/wear.py): 1 at L_FULL litres or more, SCALE_LIGHT at L_LIGHT or less, linear between (a light car holds a faster plan: I.5/I.8 at 16 L held 1.08 where 50 L held 1.06); logged as an OPTIMUM event; off by default")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
     ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
@@ -2356,7 +2357,10 @@ def main():
                     shared["steer"] = max(-1.0, min(1.0, ocmd_))
                     if opt_.get("lon") is not None and args.optimum_learn:      # --optimum-learn: mark the section unsettled (a governor lift or over 1.5 m off the path)
                         sec_ = min(int(oi_["s"] // 250.0), len(opt_["f"]) - 1)
-                        g2_ = min(0.5 * (tel["wheels"][0]["grip"] + tel["wheels"][1]["grip"]), 0.5 * (tel["wheels"][2]["grip"] + tel["wheels"][3]["grip"])) if tel.get("wheels") else 1.0      # axle means: one wheel on a kerb or in the air is not a slide (5.1d)
+                        g2_ = min(0.5 * (tel["wheels"][0]["grip"] + tel["wheels"][1]["grip"]), 0.5 * (tel["wheels"][2]["grip"] + tel["wheels"][3]["grip"])) if tel.get("wheels") else 1.0
+                        if args.optimum_learn_load and tel.get("wheels"):      # plan J: the loaded wheel decides
+                            _w = tel["wheels"]
+                            g2_ = min(sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (0, 1)) / max(_w[0]["load"] + _w[1]["load"], 1.0), sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (2, 3)) / max(_w[2]["load"] + _w[3]["load"], 1.0))      # axle means: one wheel on a kerb or in the air is not a slide (5.1d)
                         if opt_.get("widen"):      # a wide lift holds the section
                             opt_["hold"][sec_] = True
                         if g2_ < 0.5 and shared["brake"] < 0.05:
