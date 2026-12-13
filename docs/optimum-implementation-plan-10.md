@@ -31,3 +31,20 @@ The user's rules bind every card: simulation mode, no aids; human-like inputs; t
 
 - J1 may need signals the shared memory does not give (tyre load per corner is there; peak slip is not): the game-memory reader (`gtr2_driving/wear.py`) shows other values can be found the same way.
 - In-run learning failed twice in plan H (H.110, H.111: sections pinned at the floor). J2 sets a corner's speed from an estimate of grip, not from success or failure counts, which is the difference to test first in replay.
+
+## 4. J0 corner audit (2026-12-13, offline, q1's 15 flying laps)
+
+| Corner minimum (m) | Entry max (m/s) | Minimum (m/s) | Brake ends (m) | Steering at min | Throttle at min | Minimum spread (sd, m/s) |
+|---|---|---|---|---|---|---|
+| 495 | 68.2 | 33.8 | 495 | 0.10 | 0.82 | 0.59 |
+| 1220 | 63.0 | 34.4 | 1185 | 0.10 | 0.54 | 0.76 |
+| 1485 | 47.2 | 19.5 | 1470 | 0.43 | 0.52 | 0.39 |
+| 2140 | 61.2 | 35.0 | 2105 | 0.13 | 0.47 | 0.34 |
+| 2625 | 58.3 | 25.5 | 2605 | 0.07 | 0.64 | 0.78 |
+| 3140 | 57.6 | 23.4 | 3135 | 0.14 | 0.17 | 0.40 |
+| 3915 | 67.4 | 25.1 | 3865 | 0.18 | 0.44 | 0.57 |
+| 4540 | 59.1 | 25.0 | 4540 | 0.14 | 0.56 | 1.07 |
+
+(Logged lap distance from the lap line; means over the laps.)
+
+**Finding:** at seven of the eight minima the car is **already at 0.44 to 0.82 throttle** while the front axle is at its grip limit (the 3140 m corner, at 0.17, is the exception). The brake ends 0 to 50 m before the minimum. On a rear-driven car, drive at the minimum takes load off the front, so the early throttle is one cause of the front saturation plan I found, and the minimum speed varies most where it comes soonest (4540 m sd 1.07, 2625 m 0.78, 1220 m 0.76). **J1 and J2 add a lead:** the drive pick-up point per corner (throttle held until the front's used grip falls from its peak, estimated live) is the first corner-model lever to replay, ahead of corner speeds.
