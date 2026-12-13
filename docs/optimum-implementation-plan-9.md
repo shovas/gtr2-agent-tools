@@ -95,6 +95,10 @@ Wing coefficients from the `.hdc` (`FWDragParams`/`FWLiftParams`, `RWDragParams`
 - **Corners:** the logged total wheel load fits 2.57 v^2 + 12 292 N (the car makes about 4 100 N of downforce at 40 m/s). With grip proportional to load, a lift change dL slows the grip-limited parts by 0.5 dL / load; summed over the 61.5 s a lap below full throttle (an upper bound: not all of it is grip-limited): rear wing 9 to 11 -0.098 s, 9 to 5 +0.197; front wing 1 to 2 -0.195, 1 to 0 +0.195.
 - **Net (upper bounds):** **front wing 1 to 2 about -0.18 s a lap**, rear wing 9 to 11 about -0.08 s; less wing loses. More front wing also moves the balance forward, which is the right way for the 1940 m corner's steering-saturated understeer (plan H). Ranked for S5: front wing 2 first, then rear wing 10 to 11 (with front wing 2, to hold the balance).
 
+### S2 brake bias (2026-12-13, from plan H's record)
+
+Rear share 0.49 (`RearBrakeSetting` 58 of 0.200 + 0.005 n), pressure at its maximum 1.00. B_ff19 brakes gently and long (plan H braking-zone audit: pedal 0.2 to 0.56; the plan's 12.5 m/s2 needs 0.85), so no wheel reaches its lock limit and the split between axles does not set the stopping distance: **brake bias is held, not tested**, until a driver change brakes at the threshold (plan H's coherent-braking line). Fuel (S3) and compound (S4) are measured in game; aero goes to S5 first.
+
 ### S1 session protocols (2026-12-13)
 
 All three use B_ff19 (plan H's frozen driver, command in `docs/current-mission.md` H.98 and the explore runs of 2026-12-13) through `gtr2-explore.py --kind none --run` (launcher inside; the game folder is reverted after each run). Fuel and compound are set **only in the setup file** (`MC12_Pirelli.hdc`, `FuelSetting` index n = n + 1 litres, `FrontTireCompoundSetting`/`RearTireCompoundSetting`: 0 Soft, 1 Medium), changed by a commit in the game repo before the run and reverted by a second commit after it. Each lap's record (`SESSION` lines, `meta["laps"]`) now carries the tyre wear [FL FR RL RR] and the fuel litres read from game memory (`gtr2_driving/wear.py`), so every protocol records its own wear and fuel.
