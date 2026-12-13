@@ -71,6 +71,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("logs", nargs="+", help="full_*.csv logs of one model and setup")
     ap.add_argument("--laps", default="2-10", help="flying laps to use, first-last (default 2-10)")
+    ap.add_argument("--drag-delta", default="", help="comma list of added drag per unit mass, 1/m (added to the fitted c2): prints the full-throttle time change per lap for each (plan I S2 aero: a wing step changes drag by its DragParams delta x 0.5 rho / mass)")
     ap.add_argument("--hdc", help="car .hdc (default: the MC12 Pirelli file in the game folder)")
     a = ap.parse_args()
     lo, hi = (int(x) for x in a.laps.split("-"))
@@ -137,6 +138,8 @@ def main():
         sys.exit("no full-throttle stretches in the laps given")
     laps_n = (hi - lo + 1) * len(a.logs)
 
+    c2_fit = c2
+
     def run(gi, limit, seg):
         g = [ratios[k] * final for k in gi]
         rpm_of = lambda vv, n: vv * g[n] * 60 / (2 * np.pi * radius)
@@ -179,6 +182,10 @@ def main():
     print("logged upshift rpm median %.0f, neutral %.3f s; %d stretches over %d laps" % (s_rpm, s_neu, len(segs), laps_n))
     print("check: modelled %.2f s against logged %.2f s on the stretches (%.1f %%)" % (base, logged, 100 * (base - logged) / logged))
     per = lambda x: (x - base) / laps_n
+    for d_ in [float(x_) for x_ in a.drag_delta.split(",") if x_.strip()]:
+        c2 = c2_fit + d_
+        print("drag delta %+.2e (c2 %.6f): %+.4f s per lap on the full-throttle stretches" % (d_, c2, per(total(idx, limit_now))))
+        c2 = c2_fit
 
     print("\nsingle changes (s per lap, negative = faster):")
     for gnum in range(2, len(idx) + 1):

@@ -87,6 +87,14 @@ The tool fits the logged full-throttle acceleration to the engine curve (17 437 
 - Single gear changes: -0.014 to +0.078 s a lap; rev limit settings 7200 to 7800: under 0.003. The best combination found (2nd 2.13, 3rd 1.71, 4th 1.39, 5th 1.21): **-0.03 s a lap**.
 - **Gearing is dropped** (under the 0.05 s cut). The full-throttle part of the gap to M4 is not gearing; on a fixed engine and drag it is the speed the car carries onto each straight (exits) and possibly the aero (wing levels, S2 next).
 
+### S2 aero (2026-12-13, offline, B_ff19's H.98 log, laps 2 to 9 of 10)
+
+Wing coefficients from the `.hdc` (`FWDragParams`/`FWLiftParams`, `RWDragParams`/`RWLiftParams`, force = coefficient x 0.5 rho v^2 taken as 0.61 v^2, the same factor for drag and lift so the balance between them holds whatever the true factor). Current: front wing 1 of 0..2, rear wing 9 of 0..11.
+
+- **Straights:** `gtr2-gearing-sim.py --drag-delta` (new option) on the full-throttle stretches: rear wing 9 to 5 -0.031 s a lap, 9 to 11 +0.017; front wing 1 to 0 -0.017, 1 to 2 +0.015. Drag is a small term at this car's speeds.
+- **Corners:** the logged total wheel load fits 2.57 v^2 + 12 292 N (the car makes about 4 100 N of downforce at 40 m/s). With grip proportional to load, a lift change dL slows the grip-limited parts by 0.5 dL / load; summed over the 61.5 s a lap below full throttle (an upper bound: not all of it is grip-limited): rear wing 9 to 11 -0.098 s, 9 to 5 +0.197; front wing 1 to 2 -0.195, 1 to 0 +0.195.
+- **Net (upper bounds):** **front wing 1 to 2 about -0.18 s a lap**, rear wing 9 to 11 about -0.08 s; less wing loses. More front wing also moves the balance forward, which is the right way for the 1940 m corner's steering-saturated understeer (plan H). Ranked for S5: front wing 2 first, then rear wing 10 to 11 (with front wing 2, to hold the balance).
+
 ### S1 session protocols (2026-12-13)
 
 All three use B_ff19 (plan H's frozen driver, command in `docs/current-mission.md` H.98 and the explore runs of 2026-12-13) through `gtr2-explore.py --kind none --run` (launcher inside; the game folder is reverted after each run). Fuel and compound are set **only in the setup file** (`MC12_Pirelli.hdc`, `FuelSetting` index n = n + 1 litres, `FrontTireCompoundSetting`/`RearTireCompoundSetting`: 0 Soft, 1 Medium), changed by a commit in the game repo before the run and reverted by a second commit after it. Each lap's record (`SESSION` lines, `meta["laps"]`) now carries the tyre wear [FL FR RL RR] and the fuel litres read from game memory (`gtr2_driving/wear.py`), so every protocol records its own wear and fuel.
