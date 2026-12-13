@@ -134,6 +134,7 @@ Q and R2 stop after their flying laps (`--laps 3` or 4); the in lap is not drive
 | I.19 | S5 balance on Q (screen) | Soft, 16 L, **rear anti-roll bar 6** (was 3), 1.08 | 3 flying, 0 off-tracks | 1:50.20, (1:50.34 impact), 1:50.14: best 0.24 s over q1's median. Rejected as a screen. |
 | I.20 | S5 differential on Q (screen) | Soft, 16 L, **diff power 5** (was 8: less lock on power), 1.08 | 3 flying, all clean | 1:50.63, **1:49.74**, 1:50.32: best 0.16 s under q1's median; I.21 to I.24 complete 5 sessions. |
 | I.21 to I.24 | S5 differential, sessions 2 to 5 | as I.20 | 4 x 3 flying, **2 off-tracks** (I.21 lap 1, I.22 lap 2) | best clean laps 1:50.18, 1:50.62, 1:49.92, 1:50.13; with I.20's 1:49.74 the **median is 1:50.13**, +0.23 against q1's 1:49.90. **Rejected**: I.20 was the fast end of the spread. |
+| I.25 to I.26 | S6 plan scale on Q, bisection | Soft, 16 L, `--optimum-pedals 1.085` | I.25: 3 flying (one single-spike impact), I.26: **3 off-tracks on the first flying lap** (x 590 to 626, z 434 to 476), stopped | I.25 best 1:50.84. **1.08 is the edge**: 1.085, 1.09 and 1.10 all fail. |
 
 **State after I.18 (2026-12-13):** qualifying **optimum-q1 1:49.90** (median of 5 sessions; best lap 1:49.61; Soft, 16 L, plan scale 1.08); race best lap **1:49.74** (Soft, 20 L, 1.07); race pace **B_ff19 1:50.36 same-day** (Soft, 50 L, 1.06; Medium +0.57). Rejected: front wing 2, rear wing 11, plan scale 1.07 at 50 L, fuel-scheduled scale, front anti-roll bar 9 (I.14), pressures +10 kPa (I.15), rear anti-roll bar 6 (I.19), diff power 5 (I.20 to I.24, five sessions). Gearing and brake bias dropped or held offline. Open: balance levers (anti-roll bars, springs, differential) aimed at the 1940 m corner's understeer; tyre pressures (S4); a re-built speed plan for the light car instead of a scale.
 
@@ -166,3 +167,14 @@ Q and R2 stop after their flying laps (`--laps 3` or 4); the in lap is not drive
 ## 6. Hand-over from plan H
 
 Plan H's last state (final model, options, measured envelopes, D tables, M models) is the input. If plan H ends with milestones open, plan I starts only with the user's go-ahead, and the first item is S0.
+
+## 7. Assessment after I.26 (2026-12-13)
+
+Plan I's short levers are spent on B_ff19:
+
+- **Setup (S2, S4, S5):** gearing (offline, 0.03 s), front wing 2, rear wing 11, front anti-roll bar 9, rear anti-roll bar 6, diff power 5 (five sessions), pressures +10 kPa, Medium compound: none beat the default; brake bias held (the driver brakes below the lock limit).
+- **Fuel and scale (S3, S6):** light fuel lets the fixed plan run at 1.08 (1.085 and up fail); 50 L holds only 1.06; a fuel-scheduled scale lost.
+- **Results (S7, S8):** qualifying q1 1:49.90 (median of 5; best 1:49.61), race best lap 1:49.74, race pace 1:50.36 (Soft, default). These are the plan I bases.
+- **Why the setup levers do not show:** B_ff19 drives a fixed speed plan; a setup that changes grip or balance needs a plan built for it. Raising the whole plan works only to the edge set by the weakest stretches (1250 to 1750 m and the 1940 m corner).
+
+**What remains is driver work, not setup work:** a speed plan built per setup from that setup's measured grip (the light car first), in a form the user's rules allow (estimated live or in the learning session, no fixed per-zone constants). Plan H's envelope plan (H.117 to H.122) is the nearest tool and was slower than B_ff19 on the 50 L car; on the light car it is untested. That is the next plan's first card, and with it S5's levers are re-screened.
