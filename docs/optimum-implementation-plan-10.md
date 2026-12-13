@@ -1,0 +1,33 @@
+# `optimum`, implementation plan J: a corner model for the front-limited car (draft, 2026-12-13)
+
+**Status: draft, not started. Written at the end of plan I (`docs/optimum-implementation-plan-9.md`, section 7 and the closing notes) for the user's review; no game session or driver change has been made under it.**
+
+## 0. Why
+
+Plan I ended with no setup lever adopted. Its findings set this plan's target:
+
+- B_ff19 drives a fixed speed plan times one scale. The light car (16 L) holds 1.08, the full car 1.06; every higher scale goes off in the weakest stretches (1250 to 1750 m, the 1940 m corner).
+- On q1's laps the **front axle is at its grip limit at every corner minimum** (remaining grip 0.00 to 0.08) while the rear keeps 0.13 to 0.39. Front wing 2 and a softer front anti-roll bar did not add usable front grip.
+- Plan H's envelope plan (one lateral limit per speed band) is 0.5 to 0.7 s behind B_ff19 on both fuel loads.
+
+So the time is in how each front-limited corner is driven (line, entry speed, the point where the front is loaded), not in the setup and not in a global scale.
+
+## 1. Rules carried over
+
+The user's rules bind every card: simulation mode, no aids; human-like inputs; track limits by geometry; **event-scoped memory** (a learning session then a trial session in one GTR 2 run, no stored maps); no blanket constants or zones as the fix (estimate live, plan from the estimate); pass rule 10 clean laps, mean 0.1 s faster (race), median of 5 sessions' best clean laps 0.1 s faster (qualifying); quick sessions, stop when the decision is clear.
+
+## 2. Cards
+
+| Card | Work | Done when |
+|---|---|---|
+| **J0** corner audit (offline) | for each of the eight corner minima: entry speed, front grip use along the entry, steering against the path's curvature, the line's radius at the minimum, B_ff19 against the plan | a table of where each corner loses time to front saturation (entry too fast, line too tight, steering past the peak) |
+| **J1** live front-grip estimate | the front axle's used grip per corner, estimated in the learning session from the car's own load and slip signals (no stored values) | the estimate agrees with the logged grip fraction within 0.05 on q1's laps (replay) |
+| **J2** corner speed from the estimate | the plan's minimum per corner set so the front stays just under its peak, from J1's estimate (event-scoped) | replay harness (T7) reproduces B_ff19's laps and the new minimums are reachable |
+| **J3** light car trial | J2 on q1's setup (Soft, 16 L), qualifying protocol | median of 5 sessions under 1:49.80 |
+| **J4** race car trial | J2 on the race setup (50 L) | 10 clean laps, mean under 1:50.26 |
+| **J5** setup re-screen | plan I's front-grip levers (front wing 2, front anti-roll bar 9) with J2 in place | each adopted or rejected by the pass rule |
+
+## 3. Risks
+
+- J1 may need signals the shared memory does not give (tyre load per corner is there; peak slip is not): the game-memory reader (`gtr2_driving/wear.py`) shows other values can be found the same way.
+- In-run learning failed twice in plan H (H.110, H.111: sections pinned at the floor). J2 sets a corner's speed from an estimate of grip, not from success or failure counts, which is the difference to test first in replay.
