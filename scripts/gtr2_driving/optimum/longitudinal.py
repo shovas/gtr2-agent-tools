@@ -84,15 +84,23 @@ class Longitudinal:
             force = net_ + self.drag * uu * uu / self.m     # the drive limit's gross acceleration
             ff = (a + self.drag * uu * uu / self.m) / max(force, 0.5)
         if self.accel_law > 0.0:
-            # plan K K6: acceleration-domain law, no integral. Braking: the plan's deceleration at the preview point plus accel_law x the
-            # speed excess there, through the measured brake map. Driving: full throttle while the car is under the plan here (what the
-            # speed integral's standing bias did by accident), else the measured-drive feedforward with a speed correction.
+            # plan K K6 (second form, after K.4/K.5): brake to reach the coming corner minimums, not to follow the plan's slope. Demand =
+            # the largest (u^2 - v_min^2) / 2(d - u tau) over the plan's minimums within 300 m (d: distance, tau: pedal delay); braking
+            # starts when the demand reaches accel_law x the deceleration it implies at the threshold pedal (accel_law = the fraction of
+            # the measured 12.5 m/s2 at which braking begins), the pedal from the measured map. Otherwise: full throttle while the car is
+            # under the plan here, else the measured-drive feedforward with the speed gain. No integral.
             vnow = self.plan_at(s)
-            if a < 0.0 or u > v0 + 0.5:
-                a_des = min(0.0, a) + self.accel_law * (v0 - u)      # both signs: a car under the plan brakes less (K.4's bug braked at the plan's rate from 26 m/s with the plan at 44)
-                if a_des < -0.2:
-                    pedal = -float(np.interp(-a_des, BRAKE_MAP_DECEL, BRAKE_MAP_PEDAL))
-                    return pedal, {"v_plan": vnow, "a_plan": a, "ff": pedal, "fb": 0.0}
+            mins = self._minima()
+            d = (self.s[mins] - s) % self.length
+            keep = (d < 300.0) & (d > 1.0)
+            need = 0.0
+            if keep.any():
+                room = np.maximum(d[keep] - u * self.tau, 1.0)
+                vm = self.v[mins][keep] * self.scale
+                need = float(np.max((u * u - vm * vm) / (2.0 * room)))
+            if need >= self.accel_law * BRAKE_MAP_DECEL[-1]:
+                pedal = -float(np.interp(need, BRAKE_MAP_DECEL, BRAKE_MAP_PEDAL))
+                return pedal, {"v_plan": vnow, "a_plan": -need, "ff": pedal, "fb": 0.0}
             if u < vnow - 0.3:
                 return 1.0, {"v_plan": vnow, "a_plan": a, "ff": 1.0, "fb": 0.0}
             pedal = float(np.clip(ff + self.kv * (vnow - u), 0.0, 1.0)) if a >= 0.0 else 0.0
