@@ -52,6 +52,7 @@ class Longitudinal:
         self.maint = 0.12      # plan K K6: maintenance throttle floor of the acceleration law between braking and driving
         self.overlap = 0.0      # plan K K8: throttle held under the brake this step (read by the caller)
         self.overlap_kappa = 0.0      # plan K K8: > 0 = hold the maintenance throttle under braking where |kappa| >= this
+        self.unwind_kappa = 0.0      # plan K K9: > 0 = drive throttle limited to maintenance + 0.15 while |kappa| >= this and not falling ahead
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
@@ -109,15 +110,18 @@ class Longitudinal:
                 k_ = abs(float(np.interp(s % self.length, self.s, self.kappa, period=self.length))) if self.kappa is not None else 0.0
                 self.overlap = self.maint if (self.overlap_kappa > 0.0 and k_ >= self.overlap_kappa) else 0.0      # K8: brake with throttle overlap in a turn
                 return pedal, {"v_plan": vnow, "a_plan": -need, "ff": pedal, "fb": 0.0}
-            if u < vnow - 0.3:
-                return 1.0, {"v_plan": vnow, "a_plan": a, "ff": 1.0, "fb": 0.0}
             # K.10 analysis: off the brake and off the drive a 0 pedal leaves the engine braking the rear wheels at the apex (lift-off
             # oversteer, the 1940 m corner offs); a driver holds maintenance throttle there. Floor: the pedal that cancels drag at this
             # speed (the drive feedforward for a = 0), at least self.maint.
             uu_ = max(u, 1.0)
             force_ = float(np.interp(uu_, MEASURED_DRIVE_V, MEASURED_DRIVE_A)) + self.drag * uu_ * uu_ / self.m
             hold_ = max(self.maint, (self.drag * uu_ * uu_ / self.m) / max(force_, 0.5))
-            pedal = float(np.clip(ff + self.kv * (vnow - u), hold_, 1.0)) if a >= 0.0 else hold_
+            pedal = 1.0 if u < vnow - 0.3 else (float(np.clip(ff + self.kv * (vnow - u), hold_, 1.0)) if a >= 0.0 else hold_)
+            if self.unwind_kappa > 0.0 and self.kappa is not None:      # K9: throttle from the steering unwind
+                k0_ = abs(float(np.interp(s % self.length, self.s, self.kappa, period=self.length)))
+                k1_ = abs(float(np.interp((s + 0.5 * u) % self.length, self.s, self.kappa, period=self.length)))
+                if k0_ >= self.unwind_kappa and k1_ >= 0.75 * k0_:      # the turn has not opened by a quarter half a second ahead
+                    pedal = min(pedal, hold_ + 0.15)
             return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": self.kv * (vnow - u)}
         if self.guard_envelope and a < 0.0 and u > v0 + self.guard_margin:
             # plan H C3/C7 (envelope form): the plan's braking zones are the feasible envelope (rebuilt backwards from each minimum with the
