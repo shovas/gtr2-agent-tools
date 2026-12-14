@@ -308,6 +308,12 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - Best single clean lap so far: 1:49.18. The game's fuel setting was restored to 49 (game commit 74a7cfc).
 - Logs `explore_20261214_112722`, `_114329`, `_115931`, `_121537`, `_123148` (`.drive.log`).
 
+**Whole-lap line candidate L.7 (Track A windows 1925 to 2615 and 2950 to 3885 m spliced into the path by `scripts/gtr2-path-splice.py`, the speed plan unchanged; point mass -0.20 s on L.1's envelope), 7-lap screen, 50 L (2026-12-14): rejected.**
+- Laps: 1:50.66, 1:49.50, 1:49.93, 1:50.08, 1:49.33, 1:49.50, 1:49.89. Mean 1:49.84, against 1:49.78 for L.1's race first seven and 1:49.70 for its screen: no gain, +0.06 to +0.14 s.
+- 0 off-tracks, but three laps hit the kerb into the S (x -4.6 to -5.8, z -2.2 to -2.5, 30 to 32 m/s, 93 to 122 m/s^2): a new, harder strike, faster than the known seam at the same place.
+- Reading: the line moves the car on to the kerb at 3100 m, and the unchanged plan and learning do not use the line's higher feasible speed. A line candidate needs its own speed plan and a kerb-aware margin at the S. Kept as a tool, not as a base.
+- Log `explore_20261214_125322.drive.log`.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
