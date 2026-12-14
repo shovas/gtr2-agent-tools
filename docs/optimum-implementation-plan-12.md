@@ -256,6 +256,25 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - K.24's qualifying medians differ from its race pace mostly by the best-of-seven selection. J.7's larger light-fuel gain (0.55 s) probably went through its speed integral, which K.24 removed.
 - **So qualifying improves through the same exit and braking mechanisms as the race; there is no qualifying-only lever in the current controller.** Still open for L10: a plan raised for the light car (plan I used a 1.08 scale on B_ff19), tyre preparation (first flying lap 0.6 to 0.8 s slower) and setup interactions.
 
+**Optimiser review (user-supplied outside review, 2026-12-14), adopted in part.**
+
+- **Correction:**
+  - The SLSQP and COBYLA results show that *this formulation* stalls: raised-cosine offsets around a nested speed solver whose min/max switching puts kinks in the lap time. They do not show that no faster line exists.
+  - The spread between starts (0.05 to 0.1 s) says there are several local optima, not that the search is done.
+- **Adopted, in this order (time-boxed; the aim is faster measured laps, not a solver benchmark):**
+  1. **Explicit squared-speed formulation.**
+     - Variables: the lateral offset n_i and b_i = v_i^2 at every point.
+     - Objective: elapsed time sum 2 ds / (v_i + v_i+1).
+     - Constraints: track bounds on n; lateral b_i kappa_i(n) within the lateral limit; braking and drive (b_i+1 - b_i) / 2ds within their limits; a combined-grip ellipse.
+     - Solver: scipy `trust-constr` with sparse Jacobians, compared with SLSQP from the same start, budget and constraints.
+     - First case: fixed-path speed optimisation, where the problem is near-convex, as a check against the point-mass solver. Then joint path and speed.
+  2. **Robustness across envelopes:** score each candidate under the p90, p95 and p97 envelopes. Prefer lines that gain under all three for the race protocol; qualifying may weight p97.
+  3. **Independent validation:** the original point-mass evaluator, footprint and track-limit checks, continuous arc length and braking feasibility, then the closed-loop screen (`gtr2-corner-sim.py`) before any game run.
+  4. **Richer path shapes:** a periodic B-spline (coarse to fine) instead of raised-cosine bumps, and `differential_evolution` (Sobol start) to explore materially different corner shapes before local refinement. COBYQA as one more derivative-free check.
+  5. **Track B identification:** `scipy.optimize.least_squares` with bounds and a robust loss (soft_l1) for the Horizon fits (drive, brake response, steering-to-yaw, delays).
+- **Considered, needs the user's go-ahead (a download):** CasADi + IPOPT, the method of TUMFTM's global_racetrajectory_optimization (direct collocation, automatic differentiation). Investigate if the scipy formulation in item 1 stalls on the whole lap. CVXPY and OSQP: later, only if needed.
+- Numba stays the fast evaluator and the runtime path. Offline optimisers never enter the driving loop.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
