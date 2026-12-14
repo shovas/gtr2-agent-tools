@@ -8,11 +8,11 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:49.83** | K.24, `full_20261214_082753.csv` |
+| Race pace (10 clean flying laps, learning laps included) | **1:49.71** (L.1, 2026-12-14; K.24 1:49.83) | L.1: K.24 + `--optimum-accel-law 0.9` |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | Q-grip 1:49.57; K.24 running (K.25 to K.29) | plan J, plan K |
-| Race best lap (light-fuel protocol) | 1:49.74 (plan I, I.10, B_ff19 era) | to be re-run on K.24 |
+| Race best lap (light-fuel protocol) | **1:49.30** (K.24, L1; plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
 | M4 race mean | **1:48.500** | plan H |
 | Real MC12 best race lap / qualifying / overall pole | **1:48.202 / 1:46.975 / 1:45.593** | user |
 
@@ -293,6 +293,14 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - Laps 1 to 7 average 1:49.56 against K.24's first seven at 1:49.90 (**-0.35 s**); trial laps 5 to 7 average 1:49.42 against K.24's 1:49.81 (-0.39 s).
 - The impacts on laps 4 and 6 are at s 3108 to 3130 m, the kerb into the S where the known seam is (x 14.6 to 15.0, z -8.4 to -8.8, and x -5.9, z -0.8). Speed falls smoothly there under braking, so the laps count as clean.
 - Full log `full_20261214_104746.csv`. **The 10-lap race protocol is running (L.1).**
+
+**L.1, race protocol, braking onset 0.9 (K.24 + `--optimum-accel-law 0.9`, nothing else), 50 L, 10 flying laps, 0 off-tracks (2026-12-14):**
+- Laps: 1:50.35, 1:49.80, 1:49.40, 1:49.44, 1:49.90, 1:49.89, 1:49.67, 1:49.52, 1:49.60, 1:49.54.
+- **Mean 1:49.71, -0.12 s against K.24's 1:49.83: PASS** (user rule, at least 0.1 s faster over ten clean flying laps).
+- Impacts on laps 2, 3, 4 and 9 are all at the known seam (x 14.4 to 14.5, z -8.1 to -8.3, 22.7 to 23.0 m/s), counted clean as in K.24 and J.7.
+- **L.1 replaces K.24 as the race base** (model `optimum-l1`).
+- The pass is narrower than the 7-lap screen (-0.35 s): laps 5 and 6 (1:49.90, 1:49.89) were slower than the screen's trial laps. Session drift remains about 0.2 s.
+- Logs `explore_20261214_110515.drive.log` and the matching full log.
 
 ## 7. Mission text (user, 2026-12-14, as given)
 
