@@ -85,7 +85,7 @@ The targets are fixed. They are not relaxed or redefined.
 
 | Card | State |
 |---|---|
-| L0 to L9 | scheduled, after plan K's qualifying record |
+| L0 to L9 | ready: K.25 to K.29 recorded (median 1:49.53, not a pass against Q-grip 1:49.57); start at L0 |
 
 ## 7. Mission text (user, 2026-12-14, as given)
 
