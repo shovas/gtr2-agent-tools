@@ -171,6 +171,17 @@ Existing evidence: the same L.1 driver ran at 27 L (qualifying) and 50 L (race) 
 8. **Plan M's learning configuration B is "frozen after 4 laps", but the race protocol counts the learning laps.** Configurations A and C change the learning laps' own times, so the comparison must be by laps 5 to 10 as well as all ten. Noted for M1.
 9. **Docs:** the state table above was stale (L.1 to L.14 missing); updated. Section 1's baseline table carries the incumbent; plan L section 4 now names the current base.
 
+## 6e. Final review (2026-12-14, evening): additions to section 6d
+
+1. **The seam window widened silently (a mistake to correct).**
+   - Section 6d's seam rule says x 14.4 to 15.0, but L.14's lap-10 impact at x 13.9, z -8.0 was counted as clean without saying so. Same speed (23.3 m/s) and the same z band, so it is very likely the same seam.
+   - **Fix:** the record now says so (here). From now on, any impact outside the stated window needs a speed-loss check from the full log (`impacts may be geometry seams`) before it counts as clean.
+2. **Pass arithmetic:** means are compared unrounded. L.12 was 109.515 s, written as 1:49.52. Each record also keeps the unrounded mean, so a borderline pass cannot be decided by rounding.
+3. **"Bisection" has been steps of 1.0 m/s^2.** That is fine while every step passes. At the first failing step, the next value is the midpoint between the last pass and the failure. Steps below 0.25 m/s^2 are not tested, because session noise (about 0.2 s) swamps them.
+4. **A free robustness metric already exists:** kerb strikes per lap are in every SESSION line. L.1 to L.14 average about 2 to 3. If harder braking raises it, the car is running out of room at the entries. This is reported beside each braking step from now on, at no extra cost.
+5. **Plan M can start without a new game slot.** M1's configurations A and C need only one option each (`--optimum-learn` removed; `--optimum-learn-laps 0`). They can take the next free game slots after the braking series. The offline parts of M2 (controller extraction, four-tyre limit) can be built while the game runs.
+6. **The real qualifying target (1:46.975) is 2.3 s below the best qualifying median.** The race-pace levers will not close that alone. Plan I (setups) closed with no lever adopted at an older, softer braking. **Gap:** once braking settles, retest the plan I candidates that were nearly passes. A harder-braking driver may use a setup differently. This is a note only, not new work now.
+
 ## 6b. L2: the K.24 time-loss ledger (2026-12-14, `scripts/gtr2-ledger.py`, K.24 laps 1 to 10)
 
 Units run from the plan's braking point to the next one, so each corner is booked with the straight it feeds. The car's lap is 110.3 s on these medians, the plan's 103.7 s.
