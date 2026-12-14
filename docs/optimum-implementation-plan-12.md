@@ -412,6 +412,13 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - This is a general physical gain (one deceleration for every braking zone), in line with section 2c.
 - Logs `explore_20261214_171446` and `_173106`.
 
+**L.15, braking zones rebuilt at 14.0 m/s^2, 2026-12-14: race protocol not passed.**
+- Screen (7 laps, 0 off-tracks, two seam impacts): 1:49.71, 1:49.14, 1:49.05, 1:48.85, 1:48.86, **1:48.79**, 1:49.02; mean 109.060 s (1:49.06); kerb strikes 2.0 a lap.
+- Race protocol (10 flying laps, 50 L, 0 off-tracks): 1:49.59, 1:49.26, 1:48.96, 1:49.04, 1:49.11, 1:48.98, 1:48.96, 1:48.78, 1:48.92, 1:48.95. **Mean 109.055 s (1:49.06), -0.073 s against L.14's 109.128 s: not a pass.** Kerb strikes 1.8 a lap, no higher than at 13.0.
+- Impacts: five in the seam window (x 14.3 to 14.5), two at x 13.8, z -7.9 to -8.0 (same speed, just outside the stated window: section 6e item 1, unverified, and irrelevant here since the run did not pass), and one at the known S kerb (x -6.2, z -1.0, 29 m/s).
+- First failure of the series: per section 6e item 3, the next step is the midpoint, 13.5 m/s^2. The gain flattens above 13: the braking lever is nearly spent.
+- Logs `explore_20261214_175255` and `_180903`.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
