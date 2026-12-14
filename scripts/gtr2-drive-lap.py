@@ -349,6 +349,7 @@ def main():
     ap.add_argument("--optimum-overlap-kappa", type=float, default=0.0, help="plan K K8: with --optimum-accel-law, brake with the maintenance throttle held under it where the path curvature is at least this (1/m): trail braking with throttle overlap, as J.7 did by accident through the 1940 m corner and the S; 0 = off")
     ap.add_argument("--optimum-learn-scale", type=float, default=0.0, help="plan K: the plan speed scale during the learning laps of --optimum-learn (the trial laps run at 1.0); the clean controller went off only in learning laps (K.14); 0 = off")
     ap.add_argument("--optimum-unwind-kappa", type=float, default=0.0, help="plan K K9: with --optimum-accel-law, throttle above maintenance (+0.15) only once the turn opens (|kappa| half a second ahead under 0.9 x here) wherever |kappa| >= this; K.15 lap 7 took 0.84 throttle at the 1940 m corner's apex while the turn still tightened and ran wide; 0 = off")
+    ap.add_argument("--optimum-brake-hold", type=float, default=1.0, help="plan K K10: with --optimum-accel-law, once braking toward a corner keep braking while the needed deceleration is at least this fraction of the onset (K.17 lap 10: a 0.45 to 0.04 brake gap mid-S, then a snap); 1 = off")
     ap.add_argument("--optimum-learn-load", action="store_true", help="plan J: --optimum-learn judges an axle slide by the load-weighted grip of its two wheels (the loaded outer wheel decides) instead of the plain mean; the plain mean counts the unloaded inner wheel (grip near 0 in every corner), which marked every corner section as sliding (H.110, H.111)")
     ap.add_argument("--optimum-fuel-scale", type=float, nargs=3, default=None, metavar=("L_FULL", "L_LIGHT", "SCALE_LIGHT"), help="plan I: the plan speed scale follows the fuel in the tank, read from game memory at each lap start (gtr2_driving/wear.py): 1 at L_FULL litres or more, SCALE_LIGHT at L_LIGHT or less, linear between (a light car holds a faster plan: I.5/I.8 at 16 L held 1.08 where 50 L held 1.06); logged as an OPTIMUM event; off by default")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
@@ -2483,6 +2484,7 @@ def main():
                         opt_["lon"].accel_law = args.optimum_accel_law      # plan K K6
                         opt_["lon"].overlap_kappa = args.optimum_overlap_kappa      # plan K K8
                         opt_["lon"].unwind_kappa = args.optimum_unwind_kappa      # plan K K9
+                        opt_["lon"].brake_hold = args.optimum_brake_hold      # plan K K10
                         if opt_["lon"].kappa is None:
                             opt_["lon"].kappa = opt_.get("kappa")
                         if args.optimum_tau > 0.0:      # H.133: the pedal law's preview (pedal lag), alternable

@@ -53,6 +53,8 @@ class Longitudinal:
         self.overlap = 0.0      # plan K K8: throttle held under the brake this step (read by the caller)
         self.overlap_kappa = 0.0      # plan K K8: > 0 = hold the maintenance throttle under braking where |kappa| >= this
         self.unwind_kappa = 0.0      # plan K K9: > 0 = drive throttle limited to maintenance + 0.15 while |kappa| >= this and not falling ahead
+        self._braking = False
+        self.brake_hold = 1.0      # plan K K10: once braking, keep braking while need >= this x the onset (1.0 = no hysteresis)
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
@@ -104,7 +106,9 @@ class Longitudinal:
                 vm = self.v[mins][keep] * self.scale
                 need = float(np.max((u * u - vm * vm) / (2.0 * room)))
             over_ = a < 0.0 and u > v0 + 0.3      # K.6: over the plan's own braking curve (which already carries the ellipse) at the preview point
-            if over_ or need >= self.accel_law * BRAKE_MAP_DECEL[-1]:
+            on_ = self.accel_law * BRAKE_MAP_DECEL[-1] * (self.brake_hold if self._braking else 1.0)      # K10: hysteresis, no brake gap mid-turn
+            self._braking = bool(over_ or need >= on_)
+            if self._braking:
                 need = max(need, (-a + 1.0 * (u - v0)) if over_ else 0.0)
                 pedal = -float(np.interp(need, BRAKE_MAP_DECEL, BRAKE_MAP_PEDAL))
                 k_ = abs(float(np.interp(s % self.length, self.s, self.kappa, period=self.length))) if self.kappa is not None else 0.0
