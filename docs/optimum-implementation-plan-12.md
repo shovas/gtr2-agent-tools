@@ -8,7 +8,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:49.52** (L.12, 2026-12-14; L.1 1:49.71, K.24 1:49.83) | L.12: L.1 + `--optimum-brake-decel 11.0` (model `optimum-l12`) |
+| Race pace (10 clean flying laps, learning laps included) | **1:49.36** (L.13, 2026-12-14; L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.13: L.1 + `--optimum-brake-decel 12.0` (model `optimum-l13`) |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:49.28** (L.1, L.2 to L.6, 2026-12-14; Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
@@ -341,6 +341,12 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - Race protocol (10 flying laps, 50 L, 0 off-tracks, one seam impact): 1:50.24, 1:49.45, 1:49.66, 1:49.34, 1:49.54, 1:49.61, 1:49.37, 1:49.39, 1:49.39, 1:49.16. **Mean 1:49.52, -0.19 s against L.1's 1:49.71: PASS.**
 - **L.12 replaces L.1 as the race base** (model `optimum-l12`). Under the acceleration law, 11.0 is clean; in plan H, under the speed-error law, it spun (H.19 to H.24, H.65). Next by bisection: 12.0.
 - Logs `explore_20261214_155821` and `_161431`.
+
+**L.13, braking zones rebuilt at 12.0 m/s^2 (bisection step after L.12), 2026-12-14: race protocol PASS.**
+- Screen (7 laps, all clean): 1:50.09, 1:49.28, 1:49.31, 1:49.34, 1:49.54, 1:49.33, 1:49.26; mean 1:49.45.
+- Race protocol (10 flying laps, 50 L, 0 off-tracks, two seam impacts): 1:50.03, 1:49.27, 1:49.46, 1:49.36, 1:49.21, 1:49.16, 1:49.42, 1:49.35, **1:48.95**, 1:49.39. **Mean 1:49.36, -0.16 s against L.12's 1:49.52: PASS.** The first lap under 1:49.
+- **L.13 replaces L.12 as the race base** (model `optimum-l13`). Next: 13.0, toward the 14.5 to 15 the car shows.
+- Logs `explore_20261214_163642` and `_165254`.
 
 ## 7. Mission text (user, 2026-12-14, as given)
 
