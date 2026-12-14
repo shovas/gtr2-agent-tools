@@ -314,6 +314,12 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - Reading: the line moves the car on to the kerb at 3100 m, and the unchanged plan and learning do not use the line's higher feasible speed. A line candidate needs its own speed plan and a kerb-aware margin at the S. Kept as a tool, not as a base.
 - Log `explore_20261214_125322.drive.log`.
 
+**L.8, window 1925 to 2615 m alone (clear of the S kerb), 7-lap screen, 50 L (2026-12-14): rejected.**
+- Laps: 1:50.46, 1:49.95, 1:49.78, 1:49.83, 1:49.80, 1:49.55, 1:49.60. Mean 1:49.85, against 1:49.78 for L.1's first seven: no gain.
+- 0 off-tracks; the three impacts are all at the known seam (x 14.4 to 14.9, z -8.1 to -8.3, 23 m/s), so they count as clean.
+- **Reading, L.7 and L.8 together:** a line that the point mass calls 0.1 to 0.2 s faster gains nothing when the speed plan and the learning stay the same. The line search's gain is mostly the higher speed that the line permits, and the car does not take it. The next line test must come with its own speed plan (Track A item (b)), or the line lever is closed for this plan.
+- Log `explore_20261214_142916.drive.log`.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
