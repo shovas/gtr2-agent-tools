@@ -11,7 +11,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 | Race pace (10 clean flying laps, learning laps included) | **1:49.71** (L.1, 2026-12-14; K.24 1:49.83) | L.1: K.24 + `--optimum-accel-law 0.9` |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
-| Qualifying (median of 5 sessions' best clean lap, 27 L) | Q-grip 1:49.57; K.24 running (K.25 to K.29) | plan J, plan K |
+| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:49.28** (L.1, L.2 to L.6, 2026-12-14; Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
 | Race best lap (light-fuel protocol) | **1:49.30** (K.24, L1; plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
 | M4 race mean | **1:48.500** | plan H |
 | Real MC12 best race lap / qualifying / overall pole | **1:48.202 / 1:46.975 / 1:45.593** | user |
@@ -301,6 +301,12 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - **L.1 replaces K.24 as the race base** (model `optimum-l1`).
 - The pass is narrower than the 7-lap screen (-0.35 s): laps 5 and 6 (1:49.90, 1:49.89) were slower than the screen's trial laps. Session drift remains about 0.2 s.
 - Logs `explore_20261214_110515.drive.log` and the matching full log.
+
+**L.1, qualifying protocol (27 L, 7 flying laps, 5 sessions, sessions L.2 to L.6, 2026-12-14):**
+- Best clean laps: 1:49.27, 1:49.37, 1:49.28, 1:49.18, 1:49.37. **Median 1:49.28, -0.29 s against Q-grip's 1:49.57: PASS.** (K.24 had 1:49.53, not a pass.)
+- Three laps with one impact were set aside, none of them a session best. Sessions Q4 and Q5 ran 6 laps. 0 off-tracks.
+- Best single clean lap so far: 1:49.18. The game's fuel setting was restored to 49 (game commit 74a7cfc).
+- Logs `explore_20261214_112722`, `_114329`, `_115931`, `_121537`, `_123148` (`.drive.log`).
 
 ## 7. Mission text (user, 2026-12-14, as given)
 
