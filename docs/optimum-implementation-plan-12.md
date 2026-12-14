@@ -45,6 +45,39 @@ The targets are fixed. They are not relaxed or redefined.
    - Short screening runs before 10-lap sessions.
 7. **Cut:** a full setup sweep. Setup cards (L8) need a model-predicted interaction first.
 
+## 2b. Amendments (user review, 2026-12-14), these override sections 2 and 3 where they differ
+
+1. **Two tracks in parallel.**
+   - **Track A:** practical minimum-time trajectories from the measured acceleration envelopes (L2's a(v), the measured lateral and braking limits), point-mass dynamics, materially different legal lines and feasible speed profiles. It screens candidates now.
+   - **Track B:** Horizon-based dynamic modelling (L4), validated step by step, which refines the predictions over time.
+   - A failed calibration never stops trajectory work.
+2. **L4 validation, with a budget of about 60 to 90 minutes before reassessing.**
+   - What to predict: position, speed, yaw response, minimum and exit speed, and sector time.
+   - Validation cases come from the modelled corner, or transfer to it is shown.
+   - One unseen intervention is held back for a prospective test.
+   - If the model falls short, narrow it to one measurable question and carry on with Track A.
+3. **L5 optimises elapsed time directly.**
+   - It accounts for the entry and exit state, the following straight and its braking, the footprint, actuator limits and tracking uncertainty.
+   - A local gain is rejected if it moves an equal or larger loss into a neighbouring sector.
+   - Observed lap noise is reported apart from the model's prediction uncertainty.
+   - The 0.2 s minimum per corner is **removed**: smaller gains count when the mechanism generalises across the lap.
+   - Several materially different legal lines are evaluated; Stage A is not assumed near-optimal.
+4. **The offline parts of L6 and L7 come before L5:** bypassed braking guards, acceleration and braking discontinuities, grip learning overwriting incident reductions, rear-axle limits missing from the front-grip estimates, unrealistic speed targets used to make throttle demand. K.24 stays as it is; no unrelated runtime changes are bundled into one experiment.
+5. **New card L10, qualifying optimisation.**
+   - Question: why K.24 improved race pace (-0.29 s) but not qualifying (-0.04 s).
+   - Work: a separate qualifying ledger (27 L, 7 laps, 5 sessions), optimised for peak performance: low-fuel handling, peak grip, preparation efficiency, trajectory and setup interactions.
+   - The race policy is not assumed optimal for qualifying, and the qualifying rules are unchanged.
+6. **No early limit claims.**
+   - A limit of a subsystem, controller, model or method does not show that a target is unreachable. Before any such claim: alternative lines, combined capability, setup interactions and comparability with the 2004 car are checked, and the open uncertainty is stated.
+   - An exhausted approach leads to a new evidence-driven one.
+   - L2's "exits are front-limited, so the plan's exit is an upper bound" describes the current line and controller only.
+7. **Throughput.**
+   - Prior-art research moves before L4 and L5, and missing reference telemetry blocks nothing.
+   - The 2 to 3 failure rule applies to single hypotheses, not to whole promising architectures.
+   - **Each block produces and evaluates at least one genuine minimum-time trajectory candidate.**
+
+**Revised order:** L0, L1, L2 (done or running) -> L4b prior art (short) -> L6/L7 offline audit -> **Track A (L5a) and Track B (L4) in parallel** -> game tests -> L9 full lap -> L10 qualifying, alongside where it reuses the same tools.
+
 ## 3. Cards, in order
 
 | Card | Work | Done when |
@@ -55,7 +88,7 @@ The targets are fixed. They are not relaxed or redefined.
 | **L3** | Reference laps: complete timed AI laps (aggregates only); one search for human telemetry | AI aggregates beside L2; the human-telemetry result written down |
 | **L4** | Closed-loop short-horizon model of the top corner and the straight after it. Reuse Horizon's plant, tyre, actuator and identification code. Fit on K.24; validate closed-loop on held-out laps and on changed controller inputs (K.11, K.16, K.22) | Predicts the direction and rough size of held-out changes; stop rule in section 2.4 |
 | **L4b** | Prior-art scan, mechanisms only, with licences: TUMFTM, Stanford DDL, ETH MPCC, Berkeley LMPC, F1TENTH | A table of the methods to adopt, with code links and licences |
-| **L5** | Minimum-time optimisation of that corner and straight. Start from Stage A; apply boundary, footprint, steering-rate and pedal-rate limits; regenerate every dependent quantity (mission section 6). Not K.19's mean-path shift | An offline gain at least twice the lap-noise std (about 0.2 s) with a legal path; then a game screening run |
+| **L5** | Minimum-time optimisation of that corner and straight. Start from Stage A; apply boundary, footprint, steering-rate and pedal-rate limits; regenerate every dependent quantity (mission section 6). Not K.19's mean-path shift | An offline elapsed-time gain over the corner and the following straight with no loss moved next door, a legal path, prediction uncertainty stated; then a game screening run |
 | **L6** | Controller separation (mission section 7): the K.24 guard audit first (which guards run after the acceleration-law early returns); then a feasible speed trajectory, usable acceleration with gear torque and overlap, braking feasibility, stability | The audit in this doc; one game test of the coherent law |
 | **L7** | Event-scoped learning fixes (mission section 8): keep incident-based reductions, per-axle capability, artifact rejection, feasible boundaries | Offline: plans with no impossible boundary demands; then the race protocol |
 | **L8** | Hybrid Optimum/Horizon local optimiser, only if L2 or L5 shows tracking is the limit; setup cards only where L4 predicts an interaction | Pre-registered tests |
@@ -88,7 +121,8 @@ The targets are fixed. They are not relaxed or redefined.
 | L0 | **done**: `optimum-k24` in `scripts/driving_models.json` (extends optimum-g160 on base sv2gowo-sss0; resolved options checked equal to the K.24 command, only the shared base differs, which explore adds too); K.24 laps re-read from `full_20261214_082753.csv` (mean 1:49.83). K.25 to K.29 recorded: qualifying median 1:49.53, not a pass against Q-grip 1:49.57 |
 | L1 | running: 2 sessions at 34 L (learning laps 1 to 4 heavier, trial laps 5 to 7 at about 15 to 6 L, the R2 light-car range; 20 L would run dry before the first trial lap at 3.4 L a lap) |
 | L2 | **done**: section 6b; ranked by exit deficit; the exits are front-limited, so L4 starts on unit 4 |
-| L3 to L9 | next: L3 reference laps, L4 model of unit 4 |
+| L4 (Track B) | started: Horizon model refitted on 2026-12-13 logs, tested on 2026-12-14 (K.24 era): position 1 s ahead median 0.47 m (cornering 0.69 m), yaw and sideslip more than twice as good as holding; slide onsets still missed. `horizon_model_k24.json` |
+| L3, L4b, L5a, L6 to L10 | next: L4b prior art, L6/L7 offline audit, L5a Track A minimum-time candidate for unit 4 |
 
 ## 6b. L2: the K.24 time-loss ledger (2026-12-14, `scripts/gtr2-ledger.py`, K.24 laps 1 to 10)
 
