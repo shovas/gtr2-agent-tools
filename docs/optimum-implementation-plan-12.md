@@ -325,6 +325,12 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - **The line lever is closed for plan L:** the line alone (L.7, L.8) and the line with a matched plan (L.9) are within the noise of L.1. The point mass's 0.1 to 0.2 s per window is not available to this driver; its loss is execution at the exits (section 6c), not the line.
 - Log `explore_20261214_144615.drive.log`.
 
+**L.10, the unwind gate only where the lateral demand is at least 15 m/s^2 (L.1 has 12; the 1940 m apex needs 17.5, so it stays gated), 7-lap screen, 50 L (2026-12-14): rejected.**
+- Laps: 2:37.45 (a slow first lap with no off-track and no impact recorded), 1:50.49, 1:50.61, 1:50.69, 1:49.36, 1:49.74, 1:50.53. Laps 2 to 7 average 1:50.24, against about 1:49.7 for L.1: +0.5 s.
+- 0 off-tracks; three seam impacts.
+- Opening the throttle at the medium exits costs time: the gate at 12 is protecting those exits, not capping them. Bisection between 12 and 15 is not worth a run, given this size of loss. The exit lever has to come from the throttle law itself, not the gate threshold.
+- Log `explore_20261214_150247.drive.log`.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
