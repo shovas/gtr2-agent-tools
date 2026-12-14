@@ -331,6 +331,11 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - Opening the throttle at the medium exits costs time: the gate at 12 is protecting those exits, not capping them. Bisection between 12 and 15 is not worth a run, given this size of loss. The exit lever has to come from the throttle law itself, not the gate threshold.
 - Log `explore_20261214_150247.drive.log`.
 
+**L.11, acceleration-law gain 0.95 (L.1 has 0.9), 2026-12-14: race protocol not passed.**
+- Screen (7 laps): 1:50.38, 1:49.98, 1:49.41, 1:49.54, 1:49.57, 1:49.56, 1:49.26; mean 1:49.67.
+- Race protocol (10 flying laps, 50 L, 0 off-tracks, one seam impact): 1:50.38, 1:49.61, 1:49.82, 1:49.58, 1:49.64, 1:49.54, 1:49.54, 1:49.67, 1:49.56, 1:49.39. **Mean 1:49.67, -0.04 s against L.1's 1:49.71: not a pass** (user rule 0.1 s). L.1 stays the base.
+- The two sessions agree (1:49.67 each), so the gain from 0.9 to 0.95 is real but small, and the braking-gain lever is near its top. Logs `explore_20261214_152006` and `_153619`.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
