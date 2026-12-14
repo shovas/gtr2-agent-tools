@@ -49,6 +49,7 @@ class Longitudinal:
         self.int_drive_only = False  # plan H H.107: the speed integral acts only where the feedforward drives (ff >= 0)
         self.fb_clip = None         # plan H revision 8: the braking feedback clip on its own (None = with brake_map, the old coupling)
         self.brake_map = False      # plan H M1: map a braking demand to pedal through the measured table, not the book's linear cap
+        self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
 
@@ -82,6 +83,20 @@ class Longitudinal:
             net_ = float(np.interp(uu, MEASURED_DRIVE_V, MEASURED_DRIVE_A)) if self.ff_measured else float(np.interp(uu, self.gv, self.drive))      # revision 9 (M2): measured net drive at full throttle
             force = net_ + self.drag * uu * uu / self.m     # the drive limit's gross acceleration
             ff = (a + self.drag * uu * uu / self.m) / max(force, 0.5)
+        if self.accel_law > 0.0:
+            # plan K K6: acceleration-domain law, no integral. Braking: the plan's deceleration at the preview point plus accel_law x the
+            # speed excess there, through the measured brake map. Driving: full throttle while the car is under the plan here (what the
+            # speed integral's standing bias did by accident), else the measured-drive feedforward with a speed correction.
+            vnow = self.plan_at(s)
+            if a < 0.0 or u > v0 + 0.5:
+                a_des = min(0.0, a) + self.accel_law * min(0.0, v0 - u)
+                if a_des < -0.2:
+                    pedal = -float(np.interp(-a_des, BRAKE_MAP_DECEL, BRAKE_MAP_PEDAL))
+                    return pedal, {"v_plan": vnow, "a_plan": a, "ff": pedal, "fb": 0.0}
+            if u < vnow - 0.3:
+                return 1.0, {"v_plan": vnow, "a_plan": a, "ff": 1.0, "fb": 0.0}
+            pedal = float(np.clip(ff + self.kv * (vnow - u), 0.0, 1.0)) if a >= 0.0 else 0.0
+            return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": self.kv * (vnow - u)}
         if self.guard_envelope and a < 0.0 and u > v0 + self.guard_margin:
             # plan H C3/C7 (envelope form): the plan's braking zones are the feasible envelope (rebuilt backwards from each minimum with the
             # friction ellipse); over it at the preview point the pedal goes to the threshold
