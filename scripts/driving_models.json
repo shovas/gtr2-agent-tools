@@ -1634,6 +1634,11 @@
       "extends": "optimum-l1",
       "options": "--optimum-brake-decel 12.0",
       "note": "plan L L.13, the race base (2026-12-14): L.1 with the plan's braking zones rebuilt at 12.0 m/s2 (L.12 11.0, L.1 10.5); 10 clean flying laps at 50 L, mean 1:49.36 (L.12 1:49.52)."
+    },
+    "optimum-l14": {
+      "extends": "optimum-l1",
+      "options": "--optimum-brake-decel 13.0",
+      "note": "plan L L.14, the race base (2026-12-14): L.1 with the plan's braking zones rebuilt at 13.0 m/s2 (L.13 12.0); 10 clean flying laps at 50 L, mean 1:49.13 (L.13 1:49.36)."
     }
   }
 }

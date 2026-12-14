@@ -8,7 +8,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:49.36** (L.13, 2026-12-14; L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.13: L.1 + `--optimum-brake-decel 12.0` (model `optimum-l13`) |
+| Race pace (10 clean flying laps, learning laps included) | **1:49.13** (L.14, 2026-12-14; L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.14: L.1 + `--optimum-brake-decel 13.0` (model `optimum-l14`) |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:49.28** (L.1, L.2 to L.6, 2026-12-14; Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
@@ -378,6 +378,13 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - Race protocol (10 flying laps, 50 L, 0 off-tracks, two seam impacts): 1:50.03, 1:49.27, 1:49.46, 1:49.36, 1:49.21, 1:49.16, 1:49.42, 1:49.35, **1:48.95**, 1:49.39. **Mean 1:49.36, -0.16 s against L.12's 1:49.52: PASS.** The first lap under 1:49.
 - **L.13 replaces L.12 as the race base** (model `optimum-l13`). Next: 13.0, toward the 14.5 to 15 the car shows.
 - Logs `explore_20261214_163642` and `_165254`.
+
+**L.14, braking zones rebuilt at 13.0 m/s^2, 2026-12-14: race protocol PASS.**
+- Screen (7 laps, all clean): 1:49.77, 1:49.33, 1:49.13, 1:49.04, 1:49.37, 1:49.26, 1:49.18; mean 1:49.30.
+- Race protocol (10 flying laps, 50 L, 0 off-tracks, three seam impacts at x 13.9 to 14.9, z -8.0 to -8.3, 23 m/s): 1:50.07, 1:49.01, 1:49.08, **1:48.82**, 1:49.12, 1:49.05, 1:48.96, 1:49.15, 1:49.02, 1:49.00. **Mean 1:49.13, -0.23 s against L.13's 1:49.36: PASS.**
+- **L.14 replaces L.13 as the race base** (model `optimum-l14`); best lap 1:48.82. M4 1:48.500 is 0.63 s away. Next: 14.0.
+- This is a general physical gain (one deceleration for every braking zone), in line with section 2c.
+- Logs `explore_20261214_171446` and `_173106`.
 
 ## 7. Mission text (user, 2026-12-14, as given)
 
