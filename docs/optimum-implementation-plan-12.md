@@ -119,7 +119,7 @@ The targets are fixed. They are not relaxed or redefined.
 | Card | State |
 |---|---|
 | L0 | **done**: `optimum-k24` in `scripts/driving_models.json` (extends optimum-g160 on base sv2gowo-sss0; resolved options checked equal to the K.24 command, only the shared base differs, which explore adds too); K.24 laps re-read from `full_20261214_082753.csv` (mean 1:49.83). K.25 to K.29 recorded: qualifying median 1:49.53, not a pass against Q-grip 1:49.57 |
-| L1 | running: 2 sessions at 34 L (learning laps 1 to 4 heavier, trial laps 5 to 7 at about 15 to 6 L, the R2 light-car range; 20 L would run dry before the first trial lap at 3.4 L a lap) |
+| L1 | **done**: K.24 race best lap, 2 sessions at 34 L (learning laps 1 to 4 heavier, trial laps 5 to 7 at about 15 to 6 L; 20 L runs dry before the first trial lap at 3.4 L a lap), 14 flying laps, 0 off-tracks, seam impacts only. Best clean laps 1:49.45 and **1:49.30** (lap 6 of session 2): **race best lap 1:49.30, -0.44 s against plan I's 1:49.74**; RL1 1:48.202 is 1.10 s away. Fuel reverted to 49. |
 | L2 | **done**: section 6b; ranked by exit deficit; the exits are front-limited, so L4 starts on unit 4 |
 | L4 (Track B) | started: Horizon model refitted on 2026-12-13 logs, tested on 2026-12-14 (K.24 era): position 1 s ahead median 0.47 m (cornering 0.69 m), yaw and sideslip more than twice as good as holding; slide onsets still missed. `horizon_model_k24.json` |
 | L5a (Track A) | first candidates: section 6c; legal lines -0.11 to -0.19 s per window (point mass); execution gaps 0.5 to 0.9 s on units 5 and 6 |

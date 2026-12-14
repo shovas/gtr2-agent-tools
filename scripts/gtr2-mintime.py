@@ -7,17 +7,22 @@ lateral limit from curvature) gives the elapsed time of a line. The line is the 
 with the car's centre kept a margin inside the track's boundary lines (never tighter than the current path), and joined smoothly to the unchanged path at both ends.
 The window runs from the braking point before the corner to the next corner's apex, so a gain that only moves time into the next
 braking zone does not count. It first checks the envelope on the current path against the run's own sector times (the prediction
-error per unit), then searches offsets (raised-cosine bumps, several random starts) by a cross-entropy search and reports the best legal line.
+error per unit), then searches offsets (raised-cosine bumps, several random starts) by a cross-entropy search, then polishes each start with scipy's SLSQP (COBYLA tried 2026-12-14: no gain) under the boundary constraints and reports the best legal line.
 
 Usage:   scripts\.venv\Scripts\python.exe -I scripts\gtr2-mintime.py <full_<stamp>.csv> --from 1925 --apex 2095 --to 2615 [--out line.npz]
 Example: scripts\.venv\Scripts\python.exe -I scripts\gtr2-mintime.py scripts\gtr2_ui\runs\full_20261214_082753.csv --from 1925 --apex 2095 --to 2615
-Needs numpy (scripts/requirements.txt). Reads only; writes the candidate path only with --out.
+Needs numpy; scipy (both pinned in scripts/requirements.txt) adds the SLSQP polish of each start, else the cross-entropy result stands. Reads only; writes the candidate path only with --out.
 """
 import argparse
 import importlib.util
 from pathlib import Path
 
 import numpy as np
+
+try:
+    from scipy.optimize import minimize      # SLSQP polish with the track limits as hard constraints (optional)
+except ImportError:
+    minimize = None
 
 HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("ledger", HERE / "gtr2-ledger.py")
@@ -99,6 +104,7 @@ def main():
     ap.add_argument("--to", dest="s1", type=float, required=True)
     ap.add_argument("--margin", type=float, default=0.5, help="distance the car's centre keeps inside the boundary line, m (all four tyres beyond is off; half the car is about 1 m)")
     ap.add_argument("--knots", type=int, default=8)
+    ap.add_argument("--no-scipy", action="store_true", help="skip the SLSQP polish (the cross-entropy search alone, the first version)")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
     laps = tuple(map(int, args.laps.split("-")))
@@ -172,6 +178,13 @@ def main():
             f = np.array([cost(c) for c in pop])
             el = pop[np.argsort(f)[:8]]
             mu, sd = el.mean(0), np.maximum(el.std(0), 0.02)
+        if minimize is not None and not args.no_scipy:
+            pts = slice(None, None, 3)
+            time_ = lambda c: cost(c, True)[0]
+            cons = [{"type": "ineq", "fun": lambda c: (hi - offset(c))[pts]}, {"type": "ineq", "fun": lambda c: (offset(c) - lo)[pts]}]
+            r = minimize(time_, mu, method="SLSQP", constraints=cons, options=dict(maxiter=200, ftol=1e-5, eps=0.02))
+            if cost(r.x, True)[1] < 1e-3 and time_(r.x) < time_(mu) + (0.0 if cost(mu, True)[1] < 1e-3 else 1e9):
+                mu = r.x
         t, viol, v, n, k = cost(mu, True)
         tag = "legal" if viol < 1e-3 else "ILLEGAL %.2f" % viol
         print("  start %d: %.3f s (%+.3f), %s, min speed %.1f, offsets %s" % (start, t, t - t_base, tag, v.min(), np.round(mu, 2)))
