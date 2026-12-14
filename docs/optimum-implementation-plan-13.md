@@ -5,7 +5,7 @@
 ## 1. My review: what I changed and why
 
 - **Targets unchanged.** The real race and qualifying lap times (M4 1:48.500, 1:48.202, 1:46.975, pole 1:45.593) and the acceptance protocols stand. Robustness is reported beside lap time, and it does not replace it.
-- **Order.** The audit and ablation (M1) come first, because they are cheap and size the problem. Robustness tests (M2) start in the offline plant, then move to small in-game forms. Continuous adaptation (M3) follows, as it needs M1's numbers. Local replanning (M4) comes only with evidence, because it is large.
+- **Order.** The audit and ablation (M1) come first, because they are cheap and size the problem. Robustness tests (M2) start in the offline plant, then move to small in-game forms. Continuous adaptation (M3) follows, as it needs M1's numbers. Local replanning (M4-adapt) comes only with evidence, because it is large.
 - **Scope: Imola and the Maserati MC12 only (user, 2026-12-14).** Items that move to another track or car are scrapped: the former M5, and the mission text's "validation on unfamiliar tracks and different cars". Generality is judged within this combination: disturbances, fuel, tyre state, conditions and altered lines.
 - **Constraints carried over:** simulation mode, no aids; human-like inputs (in-game disturbances at human rates); geometry-only track limits; event-scoped learning, no stored maps; no hardcoded per-corner fixes; downloads need the user's yes; never push unasked.
 - **Two limits:**
@@ -38,8 +38,28 @@
    - In the game: the natural change of wear, temperature and fuel over a stint.
 
    The test is whether the driver adjusts before persistent sliding or track-limit failures. The aim is maximum sustainable pace under the current conditions, not equal lap times.
-8. **Adaptive local trajectories, incrementally (M4):** first several short-horizon legal continuations from the actual state (a different apex, brake release or exit when returning to the line would cost stability or speed), reusing Horizon and keeping the human-like actuator limits. A full predictive-controller rewrite comes only after that.
+8. **Adaptive local trajectories, incrementally (M4-adapt):** first several short-horizon legal continuations from the actual state (a different apex, brake release or exit when returning to the line would cost stability or speed), reusing Horizon and keeping the human-like actuator limits. A full predictive-controller rewrite comes only after that.
 9. **Focus:** plan L lap-time work continues. The adaptive work does not wait for every lap-time lever to be exhausted: M1 (ablation) and a small M2 baseline may run between plan L screens. Performance, adaptability and reliability are developed together.
+
+## 1c. Further points from the same review (2026-12-14), adopted
+
+- **Naming:** the trajectory card is **M4-adapt**, so it is not confused with the M4 race milestone (1:48.500).
+- **The four learning configurations, named:**
+
+  | Configuration | Track learning | Vehicle adaptation |
+  |---|---|---|
+  | A, unlearned | off | off |
+  | B, the accepted model | 4 laps, then frozen | the existing feedback |
+  | C, continuous track learner | the whole stint | the existing feedback |
+  | D, adaptive driver | 4 laps, then frozen | continuous vehicle-state estimate (M3) |
+
+  D is the objective. C is only an experiment: the review reads the section learner as averaging all past grip observations with no recency weight, so it would grow less responsive as the tyres wear. M1 checks that in the code before running C.
+- **Harness, the concrete fix:** extract the accepted controller (tracker, acceleration-law pedals, gear choice) into functions that run against either the game's telemetry or the offline plant. That serves plan L as well. The offline track-limit check moves from the car's centre to the four-tyre rule. Separate brake and throttle are needed for the deliberate overlap the accepted model uses.
+- **The capability model:** keep "where the car is" (track knowledge: geometry, surface, line) apart from "what the car can do now" (the vehicle condition: wear, temperature, fuel, grip, balance, uncertainty). Available grip per axle is conceptually the surface grip times a vehicle-condition factor, with load sensitivity, aero and combined slip in the real form. Grip lost at one corner then lowers the expectation at the next ones.
+- **Local continuations (M4-adapt), the first candidates:** when the car is off the line, compare (a) a gradual return to the line, (b) a later apex, (c) less entry speed to protect the exit, and (d) holding the wider line until the car settles. Choose the fastest feasible one under the vehicle model's uncertainty.
+- **Reporting:** robustness is reported separately for nominal driving, disturbed driving and changing vehicle condition, with one fixed metric set (section 1b item 6); that set is the "M2 score" that M3 refers to. Seven laps are a screen only: promising comparisons are repeated as paired sessions with the same disturbance seeds.
+- **M4-adapt and pace:** any trade-off against nominal pace is reported explicitly. The lap-time rules are never relaxed silently.
+- **Scope wording:** robustness shown here is within-car, within-track generalisation (Imola and the MC12), and is described as such.
 
 ## 2. Cards
 
@@ -48,7 +68,7 @@
 | M1 | Audit and ablation. Finish plan L section 2c's audit table with numbers: learning off, learning frozen after 4 laps, learning never frozen, each over 7 flying laps. Audit every tuned constant and stored artefact for Imola-specific assumptions (list and classify). | Dependence on learning measured; constants classified as physical, geometric, or Imola-tuned |
 | M2 | Robustness regression suite. Offline (`gtr2-corner-sim.py` and the Horizon plant): randomised entry position, heading, speed, steering, braking, throttle and grip disturbances, with held-out seeds. In-game: brief human-rate throttle or steering disturbances at random places, plus fuel (27 and 50 L) and tyre states (fresh against end of stint). Measures: clean completion, stability, recovery time, time lost, resumption. Closed-loop only; replayed telemetry does not count. | A repeatable suite with a baseline for the accepted model, re-run per candidate |
 | M3 | Continuous vehicle adaptation. Live estimates of front and rear available grip (demand-aware, not the raw grip fraction), tyre wear and temperature, fuel mass and balance, understeer and oversteer, combined tyre demand, and measured braking and drive capability. Feed them into braking points, entry speeds, steering demand, brake release and throttle, through the whole run. | A candidate that keeps or improves pace and improves the M2 score, especially late in the stint |
-| M4 | Adaptive trajectory execution, with evidence. Horizon's local predictive model over optimum's global plan: alter the immediate trajectory when grip, position, heading or speed differ, preferring stable, fast, legal driving over tracking error. | Better M2 recovery and time lost, no loss of nominal pace |
+| M4-adapt | Adaptive trajectory execution, with evidence. Horizon's local predictive model over optimum's global plan: alter the immediate trajectory when grip, position, heading or speed differ, preferring stable, fast, legal driving over tracking error. | Better M2 recovery and time lost, no loss of nominal pace |
 | ~~M5~~ | Scrapped (user, 2026-12-14): no other track or car yet. | |
 
 ## 3. Mission text (user, 2026-12-14, as given)

@@ -129,7 +129,7 @@ Existing evidence: the same L.1 driver ran at 27 L (qualifying) and 50 L (race) 
 
 ## 4. Acceptance (unchanged, the user's rules)
 
-- **Race:** ten clean flying laps, learning laps included; mean at least 0.1 s under the same-queue base (K.24, 1:49.83).
+- **Race:** ten clean flying laps, learning laps included; mean at least 0.1 s under the current accepted race base (the latest in section 1's table; L.14, 1:49.13, at 2026-12-14; K.24's 1:49.83 at plan start).
 - **Qualifying:** median of five fresh sessions' best clean lap at 27 L.
 - **Race best lap:** the light-fuel protocol.
 - **Clean laps:** seam impacts with no speed loss count as clean. Off-tracks are judged by geometry, all four tyres beyond the line.
