@@ -320,6 +320,11 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - **Reading, L.7 and L.8 together:** a line that the point mass calls 0.1 to 0.2 s faster gains nothing when the speed plan and the learning stay the same. The line search's gain is mostly the higher speed that the line permits, and the car does not take it. The next line test must come with its own speed plan (Track A item (b)), or the line lever is closed for this plan.
 - Log `explore_20261214_142916.drive.log`.
 
+**L.9, the L.8 line with its own speed plan (corner speeds scaled by the square root of the curvature ratio, -3 to +4 %, in 1925 to 2615 m only; `optimum_plan_l9.json`), 7-lap screen, 50 L (2026-12-14): no gain.**
+- Laps: 1:50.54, 1:49.61, 1:49.72, 1:49.55, 1:49.68, 1:49.77, 1:49.70. Mean 1:49.80, against 1:49.78 for L.1. 0 off-tracks; one seam impact (counted clean).
+- **The line lever is closed for plan L:** the line alone (L.7, L.8) and the line with a matched plan (L.9) are within the noise of L.1. The point mass's 0.1 to 0.2 s per window is not available to this driver; its loss is execution at the exits (section 6c), not the line.
+- Log `explore_20261214_144615.drive.log`.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
