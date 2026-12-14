@@ -230,3 +230,40 @@ def validate_plan(s, v, kappa, decel_max=14.0, accel_max=10.0, lat_max=30.0):
             out.append("%s %.1f m/s2 at s %.0f over %.1f" % (name, val, s[idx], lim))
     return out
 
+
+def corner_factors(s, v, f_sec, sec_len=250.0):
+    """Plan K (K2): a per-section factor turned into a per-corner factor. Each corner region runs from one speed peak of the base plan to
+    the next; it takes the factor of the section holding its minimum. The steps then fall at speed peaks, where the feasibility pass
+    below can absorb them, never at an arbitrary 250 m boundary in a braking zone or mid-corner (plan J audit: up to -55 and +47 m/s2)."""
+    s, v = np.asarray(s, float), np.asarray(v, float)
+    n = len(v)
+    peaks = [i for i in range(n) if v[i] >= v[i - 1] and v[i] >= v[(i + 1) % n]]
+    out = np.ones(n)
+    if not peaks:
+        return out
+    for a_, b_ in zip(peaks, peaks[1:] + [peaks[0] + n]):
+        idx = np.arange(a_, b_) % n
+        m = idx[int(np.argmin(v[idx]))]
+        out[idx] = f_sec[min(int(s[m] // sec_len), len(f_sec) - 1)]
+    return out
+
+
+def feasible(s, v_cap, decel, drive_accel, kappa, lat_max, laps=3, forward=True):
+    """Plan K (K2): the fastest speed profile under a ceiling v_cap that the car can follow around the closed lap: a forward pass at the
+    drive acceleration drive_accel(v) reduced by the friction ellipse, and a backward pass at the ellipse's braking deceleration (ellipse),
+    repeated over `laps` laps so the start/finish wrap is consistent. Never above v_cap."""
+    s, cap, k = np.asarray(s, float), np.asarray(v_cap, float), np.abs(np.asarray(kappa, float))
+    n = len(cap)
+    ds = np.diff(s, append=s[-1] + float(np.mean(np.diff(s))))
+    v = cap.copy()
+    for _ in range(laps):
+        for j in (range(1, 2 * n) if forward else ()):
+            i, p = j % n, (j - 1) % n
+            r = min(1.0, v[p] * v[p] * k[p] / lat_max)
+            a = max(0.0, drive_accel(v[p])) * max(np.sqrt(max(0.0, 1.0 - r * r)), 0.0)
+            v[i] = min(v[i], cap[i], np.sqrt(v[p] * v[p] + 2.0 * a * ds[p]))
+        for j in range(2 * n - 2, -1, -1):
+            i, q = j % n, (j + 1) % n
+            d = float(ellipse(decel, v[q], k[q], lat_max))
+            v[i] = min(v[i], np.sqrt(v[q] * v[q] + 2.0 * d * ds[i]))
+    return v

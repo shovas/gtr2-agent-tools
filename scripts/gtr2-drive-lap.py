@@ -343,6 +343,7 @@ def main():
     ap.add_argument("--warm-laps", type=int, default=0, help="plan J J-warm: tyre and brake warming on the out lap and the first N-1 flying laps (1 = the out lap only, 2 = also the first flying lap): on straights (|steer| < 0.06, above 40 m/s) a steering weave of --warm-weave every 1.2 s and a hard brake pulse (0.8 for 0.35 s) every 5 s; 0 = off")
     ap.add_argument("--warm-weave", type=float, default=0.04, help="--warm-laps: weave steering amplitude (axis share)")
     ap.add_argument("--optimum-grip-rebrake", action="store_true", help="plan J: after --optimum-grip-plan sets the section factors, rebuild the braking zones (later_braking at --optimum-brake-decel) on the factored plan, so a faster corner is braked for later instead of the speed stepping at the section boundary")
+    ap.add_argument("--optimum-grip-feasible", action="store_true", help="plan K (K2): with --optimum-grip-plan, the learned factors apply per corner (peak to peak of the base plan, the section holding the corner minimum decides) and the factored plan then passes the closed-lap braking feasibility pass at --optimum-brake-decel with the friction ellipse; removes the impossible steps at 250 m boundaries (audit: -55 and +47 m/s2 in J.7's plan); no forward pass, so exits stay a ceiling the car accelerates into")
     ap.add_argument("--optimum-learn-load", action="store_true", help="plan J: --optimum-learn judges an axle slide by the load-weighted grip of its two wheels (the loaded outer wheel decides) instead of the plain mean; the plain mean counts the unloaded inner wheel (grip near 0 in every corner), which marked every corner section as sliding (H.110, H.111)")
     ap.add_argument("--optimum-fuel-scale", type=float, nargs=3, default=None, metavar=("L_FULL", "L_LIGHT", "SCALE_LIGHT"), help="plan I: the plan speed scale follows the fuel in the tank, read from game memory at each lap start (gtr2_driving/wear.py): 1 at L_FULL litres or more, SCALE_LIGHT at L_LIGHT or less, linear between (a light car holds a faster plan: I.5/I.8 at 16 L held 1.08 where 50 L held 1.06); logged as an OPTIMUM event; off by default")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
@@ -2408,6 +2409,9 @@ def main():
                             opt_["hold"][:] = False
                             opt_["nlow"][:] = 0
                             opt_["lon"].v = opt_["vbase"] * opt_["f"][np_.minimum((opt_["s"] // 250.0).astype(int), len(opt_["f"]) - 1)]
+                            if args.optimum_grip_feasible and args.optimum_grip_plan > 0.0:      # plan K K2: per-corner factors, braking-feasible plan
+                                G_ = opt_["lon"]
+                                G_.v = olo_.feasible(G_.s, opt_["vbase"] * olo_.corner_factors(G_.s, opt_["vbase"], opt_["f"]), args.optimum_brake_decel or 10.5, None, opt_["kappa"], args.optimum_lat_max or 24.0, forward=False)
                             if args.optimum_grip_rebrake and args.optimum_brake_decel > 0.0:      # plan J: braking zones follow the factored corner speeds
                                 G_ = opt_["lon"]
                                 G_.v = olo_.later_braking(G_.s, G_.v, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)), kappa=opt_.get("kappa"), lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain)
