@@ -275,6 +275,25 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - **Considered, needs the user's go-ahead (a download):** CasADi + IPOPT, the method of TUMFTM's global_racetrajectory_optimization (direct collocation, automatic differentiation). Investigate if the scipy formulation in item 1 stalls on the whole lap. CVXPY and OSQP: later, only if needed.
 - Numba stays the fast evaluator and the runtime path. Offline optimisers never enter the driving loop.
 
+**Review item 1, first attempt (`scripts/gtr2-mintime-joint.py`, 2026-12-14, time-boxed): not usable yet.** Window 1925 to 2615 m, 5 m grid, p97 envelope:
+
+| Formulation | Solver | Time | Result |
+|---|---|---|---|
+| Fixed path, speed only | SLSQP | 0.1 s | converged, 14.31 s |
+| Fixed path, speed only | trust-constr | 166 s | converged, 14.11 s |
+| Exact point-mass evaluator on the same path (2 m) | | | 14.73 s |
+| Joint path and speed | SLSQP | 26 s | iteration limit, constraint violation 0.5; its line is **0.70 to 0.85 s slower** on the exact evaluator |
+
+- **Two faults:**
+  - On the same fixed path the formulation is 0.4 to 0.6 s more optimistic than the exact evaluator. The 5 m grid smooths the curvature peaks, so the apex speeds come out too high, and the combined constraint is applied on segment averages.
+  - Finite-difference derivatives in scipy are too slow at the 2 m grid the evaluator needs (2.5 times more variables). trust-constr took 166 s on the fixed path alone.
+- **Next for this item:** either analytic sparse Jacobians written by hand (the constraints are local, three-point stencils), or CasADi + IPOPT, which differentiates the same formulation automatically and is what TUMFTM uses. CasADi is a new download and waits for the user's go-ahead. Until then the cross-entropy and SLSQP-polished offset search (`gtr2-mintime.py`) stays the Track A tool.
+
+**Braking onset 0.9 (pre-registered above), game screen 2026-12-14:** 7 flying laps at 50 L, 0 off-tracks: 1:50.33, 1:49.66, 1:49.43, 1:49.23, 1:49.48, 1:49.37, 1:49.40.
+- Laps 1 to 7 average 1:49.56 against K.24's first seven at 1:49.90 (**-0.35 s**); trial laps 5 to 7 average 1:49.42 against K.24's 1:49.81 (-0.39 s).
+- The impacts on laps 4 and 6 are at s 3108 to 3130 m, the kerb into the S where the known seam is (x 14.6 to 15.0, z -8.4 to -8.8, and x -5.9, z -0.8). Speed falls smoothly there under braking, so the laps count as clean.
+- Full log `full_20261214_104746.csv`. **The 10-lap race protocol is running (L.1).**
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
