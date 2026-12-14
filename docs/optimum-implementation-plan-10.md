@@ -1,6 +1,6 @@
 # `optimum`, implementation plan J: a corner model for the front-limited car (draft, 2026-12-13)
 
-**Status: closed 2026-12-13 2026-12-13 under the user's standing goal; J0 done, J1 closed (the signal exists), J2's option forms rejected (J.1, J.2). Blocked on design for J2's code form (section 6). Results in section 5.**
+**Status: closed 2026-12-13.** Passed with the grip plan: race pace 1:50.12 (J.7), qualifying median 1:49.57 (J.9 to J.13). Every other card closed without gain; summary at the end of the file.
 
 ## 0. Why
 
