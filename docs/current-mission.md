@@ -4,6 +4,7 @@
 by carrying out **plan H**, `docs/optimum-implementation-plan-8.md` (revision 4, 2026-12-10: a final review; revision 3 merged a second outside review after checks). Plan H is the mission document; this file points to it and records
 the state, one row per card and per game session.
 
+- **Next (user, 2026-12-14): plan L, `docs/optimum-implementation-plan-12.md`**, scheduled to start when plan K's K.24 qualifying run is recorded: exploit K.24 (1:49.83) toward M4 1:48.5 and the real times (1:48.202 race lap, 1:46.975 qualifying) through a K.24 time-loss ledger, a validated closed-loop corner model and minimum-time path optimisation. Plan K is in `docs/optimum-implementation-plan-11.md`.
 - **State: **Closed 2026-12-13 (user): plan H ends without reaching M4.** M3 reached (B_ff19, 1:50.27 mean, H.98); M4 1:48.5 not reached (1.77 s short). H.99 to H.134 tried every remaining controller lever without a pass; about 1.4 s of the gap is full-throttle drive (gearing and power), outside plan H's no-setup rule. The work continues in plan I (`docs/optimum-implementation-plan-9.md`), from B_ff19 as the frozen driver.** The next mission is plan I; its state is kept in that plan's own file.
 - **Earlier state: active since 2026-12-10.** The user resumed the work with a goal: work through as many plan H tasks as possible, decide alone,
   review at the end (2026-12-10). Plan H section 3, item 6, lists what always needs the user's yes.

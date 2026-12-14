@@ -1,0 +1,106 @@
+# `optimum`, implementation plan L: exploit K.24, reach the real-world times (2026-12-14)
+
+**Status: scheduled (user mission, 2026-12-14). Starts when plan K's current work ends**, which is when the K.24 qualifying run (K.25 to K.29) is recorded. Plan K (`docs/optimum-implementation-plan-11.md`) is then a record.
+
+The user's mission text is summarised in section 7. Sections 1 to 6 are the working plan: the mission with my review changes, the cards in order, and how each card is judged.
+
+## 1. Accepted baseline and targets
+
+| Item | Value | Source |
+|---|---|---|
+| Race pace (10 clean flying laps, learning laps included) | **1:49.83** | K.24, `full_20261214_082753.csv` |
+| Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
+| Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
+| Qualifying (median of 5 sessions' best clean lap, 27 L) | Q-grip 1:49.57; K.24 running (K.25 to K.29) | plan J, plan K |
+| Race best lap (light-fuel protocol) | 1:49.74 (plan I, I.10, B_ff19 era) | to be re-run on K.24 |
+| M4 race mean | **1:48.500** | plan H |
+| Real MC12 best race lap / qualifying / overall pole | **1:48.202 / 1:46.975 / 1:45.593** | user |
+
+The targets are fixed. They are not relaxed or redefined.
+
+**K.24, the full configuration to register (card L0):**
+- Car: Maserati MC12, default setup, Soft tyres, 50 L (`FuelSetting=49`).
+- Simulation mode with no aids. Speed-sensitive steering is 0/0.
+- Track: Imola, with the weather and time of day the plan K runs used.
+- Learning: 4 learning laps, then the plan is frozen. Event-scoped only, nothing stored.
+- The command line, the git commit and the path and plan files, with their hashes.
+
+## 2. Review of the mission: what I changed and why
+
+1. **The qualifying run is already done (mission step 3.1).** K.24 ran five sessions at 27 L (K.25 to K.29). Best clean laps: 1:49.57, 1:49.50, 1:49.26, 1:49.53, plus the fifth. Every impact that marked a lap unclean was at the seam at x 14.4, z -8.2. L1 records the result and goes straight on to the race-best-lap protocol.
+2. **Straight-line drive is a known limit candidate; L2 must test it, not assume it.**
+   - Plan H's time-loss map put about 1.4 s in full-throttle sections, where the car book's drive overstates the car.
+   - Plan I found no gearing or wing change that beat the default setup.
+   - The mission warns that a slow straight may come from the corner exit before it. L2 therefore measures exit speed and carries its effect down each straight, before any time is booked as "power".
+   - If the drive gap survives that check, it is a candidate physical limit for section 13.10. It would need a validated acceleration model (L4) to show it.
+3. **Human reference telemetry: none to be had offline.**
+   - The game's own replays (`ReplayData`) of AI laps are the practical source of full AI laps. L3 drives AI laps through the existing tools and records the aggregate channels only.
+   - Public human telemetry for this car and track is unlikely to exist. One short search, then the item is closed with the result written down.
+   - Neither source is ever used as the driving model's path or commands.
+4. **The modelling budget is capped.** L4 has a stop condition: if the short-horizon model cannot predict the *sign* of two known changes it was not fitted on (K.16 against K.22 at the 2540 to 2620 m corner, and K.11 at 1940 m) within two working blocks, the model is narrowed, not grown.
+5. **Order changes.** The prior-art scan (mission section 11) moves before the path optimisation (L5): Stage B should reuse a proven method, such as TUMFTM's minimum-time optimiser or a collocation formulation, rather than one invented here. Each source's licence is checked before any code is adapted. The repo's own code remains the base.
+6. **Kept as in plan K:**
+   - The 2 to 3 failure rule per mechanism.
+   - The pre-registration paragraph before each game run (mechanism, region, expected gain, failure modes, offline evidence).
+   - Short screening runs before 10-lap sessions.
+7. **Cut:** a full setup sweep. Setup cards (L8) need a model-predicted interaction first.
+
+## 3. Cards, in order
+
+| Card | Work | Done when |
+|---|---|---|
+| **L0** | Verify and register K.24: replay the configuration from the commit; re-read the K.24 laps from the log; write the registration (section 1) to `scripts/driving_models.json` as `optimum-k24` | The model name reproduces the command; the lap times match the log |
+| **L1** | Baselines on K.24: record the qualifying run (K.25 to K.29) against Q-grip; run the light-fuel race-best-lap protocol | Both results recorded separately from race pace |
+| **L2** | K.24 time-loss ledger: per corner and following straight, every quantity in mission section 4, with exit-speed carry-over; a ranked list with uncertainties (lap-to-lap std) | A ranked table in this doc; the top item picks L4's corner |
+| **L3** | Reference laps: complete timed AI laps (aggregates only); one search for human telemetry | AI aggregates beside L2; the human-telemetry result written down |
+| **L4** | Closed-loop short-horizon model of the top corner and the straight after it. Reuse Horizon's plant, tyre, actuator and identification code. Fit on K.24; validate closed-loop on held-out laps and on changed controller inputs (K.11, K.16, K.22) | Predicts the direction and rough size of held-out changes; stop rule in section 2.4 |
+| **L4b** | Prior-art scan, mechanisms only, with licences: TUMFTM, Stanford DDL, ETH MPCC, Berkeley LMPC, F1TENTH | A table of the methods to adopt, with code links and licences |
+| **L5** | Minimum-time optimisation of that corner and straight. Start from Stage A; apply boundary, footprint, steering-rate and pedal-rate limits; regenerate every dependent quantity (mission section 6). Not K.19's mean-path shift | An offline gain at least twice the lap-noise std (about 0.2 s) with a legal path; then a game screening run |
+| **L6** | Controller separation (mission section 7): the K.24 guard audit first (which guards run after the acceleration-law early returns); then a feasible speed trajectory, usable acceleration with gear torque and overlap, braking feasibility, stability | The audit in this doc; one game test of the coherent law |
+| **L7** | Event-scoped learning fixes (mission section 8): keep incident-based reductions, per-axle capability, artifact rejection, feasible boundaries | Offline: plans with no impossible boundary demands; then the race protocol |
+| **L8** | Hybrid Optimum/Horizon local optimiser, only if L2 or L5 shows tracking is the limit; setup cards only where L4 predicts an interaction | Pre-registered tests |
+| **L9** | Expand successful mechanisms to the full lap; repeat until the targets are met or a physical limit is shown with a validated model | |
+
+**Minimum for each development block:** at least one implementation or game experiment on trajectory optimisation or predictive control (L4 to L6), not only documents.
+
+## 4. Acceptance (unchanged, the user's rules)
+
+- **Race:** ten clean flying laps, learning laps included; mean at least 0.1 s under the same-queue base (K.24, 1:49.83).
+- **Qualifying:** median of five fresh sessions' best clean lap at 27 L.
+- **Race best lap:** the light-fuel protocol.
+- **Clean laps:** seam impacts with no speed loss count as clean. Off-tracks are judged by geometry, all four tyres beyond the line.
+- **Productivity:** measured by accepted lap-time gains, credible recoverable time found, validated model gains, blockers resolved and reliability. Not by cards closed, commits or command-line options.
+
+## 5. Constraints (unchanged)
+
+- Simulation mode, no aids, human-like inputs.
+- Geometry-based track limits.
+- The game AI's line and recorded commands are never a reference.
+- Event-scoped learning only, no stored maps.
+- No hardcoded per-corner fixes.
+- No game-physics edits.
+- No unauthorised changes or pushes.
+
+## 6. State
+
+| Card | State |
+|---|---|
+| L0 to L9 | scheduled, after plan K's qualifying record |
+
+## 7. Mission text (user, 2026-12-14, as given)
+
+The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
+
+1. Recognise K.24, K.23, K.15; preserve and register K.24; verify against the repo and logs; the targets above, not relaxed.
+2. Change strategy: no more overnight tuning of release rates, overlap thresholds, speed factors, curvature thresholds or maintenance throttle without a measured mechanism. Favour gains of several tenths.
+3. Establish K.24's qualifying and race-best-lap potential first; keep the three protocols separate.
+4. Refresh the time-loss ledger on K.24, including exit-speed carry-over and governor time. Get complete AI reference laps; look for human telemetry. Rank recoverable losses.
+5. Closed-loop modelling: reuse Horizon, start with one corner, validate closed-loop on held-out data, predict the direction of changes; not an open-ended simulator project.
+6. Minimum elapsed time, not minimum curvature: start at the top ledger corner; Stage B or collocation; account for dynamics, limits and uncertainty; regenerate every dependent quantity; not K.19's method.
+7. Separate trajectory planning from acceleration demand. Audit the guards K.24 bypasses. Build a coherent law with gear torque, engine braking and overlap. Retest K.1's feasible planner.
+8. Event-scoped learning: keep incident data, per-axle limits, artifact rejection, fuel, temperature and wear, real force use, feasible output.
+9. New architecture if tracking limits: a hybrid Optimum/Horizon short-horizon optimiser, NMPC, MPCC, ILC. Revisit 100 Hz, interpolated steering and nonlinear feedforward on K.24.
+10. Setup only where justified by telemetry and the model; check comparability with the real references; no physics edits.
+11. Prior art with working code: Stanford DDL, TUMFTM, ETH, Berkeley LMPC, F1TENTH. Extract mechanisms, respect licences.
+12. Pre-register each game experiment; 2 to 3 failures per mechanism then new evidence; offline rejection; short screens.
+13. Order: verify K.24, baselines, ledger, reference laps, largest opportunity, validated model, optimise a corner and straight, test, expand, continue until targets or a demonstrated limit.
