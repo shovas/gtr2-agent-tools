@@ -78,6 +78,37 @@ The targets are fixed. They are not relaxed or redefined.
 
 **Revised order:** L0, L1, L2 (done or running) -> L4b prior art (short) -> L6/L7 offline audit -> **Track A (L5a) and Track B (L4) in parallel** -> game tests -> L9 full lap -> L10 qualifying, alongside where it reuses the same tools.
 
+## 2c. Principle: adaptive driving, not lap scripting (user review, 2026-12-14; input, not orders)
+
+The lap-time targets stand. Gains must come from a driver that reacts to the car, not from a lap that works only when repeated identically. These principles join the standing constraints (no hardcoded per-corner fixes, event-scoped learning, human-like inputs):
+1. The precomputed minimum-time path and plan are a preferred reference, not an instruction. When the car is off its plan, the driver should find the best feasible continuation from where it actually is.
+2. Gains should be general physical relationships (braking from the measured deceleration, the friction ellipse, curvature), not location-specific exceptions. L.1, L.12 and L.13 are of this kind: one braking-law gain and one plan deceleration for the whole lap.
+3. Exploratory learning may end after a fixed number of laps. Adaptation to the car's changing state (tyre wear and temperature, fuel, grip) should continue throughout the run.
+4. A grip-fraction reading is not a grip loss by itself: weigh it against tyre demand and the car's state.
+5. Report robustness alongside lap time. A faster driver that works only under narrowly repeated conditions is not a better driver.
+
+**First audit of the accepted model (L.13), from the code (qualitative; to be quantified by L11 and L12):**
+
+| Part | Source | Live? |
+|---|---|---|
+| Path (x, z, curvature, room to the lines) | precomputed from track geometry (`optimum_path.npz`) | fixed for the run |
+| Speed plan | precomputed (`optimum_plan_lam.json`), braking zones rebuilt at a physical deceleration | event-learned factor per 250 m section over 4 flying laps, then **frozen** |
+| Braking | the plan's deceleration plus a gain on the speed excess at the preview point, through the measured brake map | recomputed every loop from the actual speed and distance |
+| Steering | tracker on the path: position, heading, speed, yaw rate | every loop |
+| Throttle | full while under the plan; unwind and overlap gates by curvature and lateral demand | every loop |
+| Gears | look-ahead from geometry, rpm and lateral load | every loop |
+| Slip governor | general thresholds on live wheel grip and load | every loop |
+| Tyre wear, temperature, fuel | read (wear from game memory) but **not used** by L.13's plan | indirect only, through the governor and the tracker |
+| Tuned constants (ff 1.9, slip 0.4, gear-lat 14, unwind 0.006 and 12, ...) | developed at Imola in the MC12 only | generality **not established** |
+
+Existing evidence: the same L.1 driver ran at 27 L (qualifying) and 50 L (race) without retuning; L.7 to L.9 drove three different legal lines without retuning, all clean. Neither is a disturbance test.
+
+**New cards (small, run alongside the lap-time work; they do not block it):**
+- **L11, learning ablation:** L.13 with learning off (`--optimum-learn` removed), and with learning that never freezes (`--optimum-learn-laps 0`), each over 7 flying laps against L.13. This measures how much the lap depends on the event-learned speed profile, and whether continuous adaptation costs or gains anything.
+- **L12, robustness baseline:** in the offline plant first (`gtr2-corner-sim.py`): randomised entry offset (±0.25 to 0.5 m), entry speed (±2 to 5 %) and heading (±1 to 3 degrees), with held-out cases. Measure staying on track, recovery distance and time lost. Then a small in-game form by a brief, human-rate throttle or steering disturbance at random places. Fuel and tyre condition come from the existing 27 L and 50 L sessions and from the last laps of a stint.
+- **L13, continuous vehicle-state adaptation:** feed measured tyre wear, temperature and fuel into the plan's speed factors during the trial, gated by demand-aware grip estimates (principle 4).
+- **Later, with evidence:** local replanning from the actual state (Horizon's predictive model over optimum's global plan, Track B), and a check on another track or car with no retuning.
+
 ## 3. Cards, in order
 
 | Card | Work | Done when |
