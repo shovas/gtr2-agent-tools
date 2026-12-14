@@ -313,3 +313,21 @@ def feasible(s, v_cap, decel, drive_accel, kappa, lat_max, laps=3, forward=True)
             d = float(ellipse(decel, v[q], k[q], lat_max))
             v[i] = min(v[i], np.sqrt(v[q] * v[q] + 2.0 * d * ds[i]))
     return v
+def env_plan(s, kappa, env_v, env_lat, env_brake, vmax=95.0, laps=3):
+    """Plan L (Track A b): the speed plan from the car's own envelope, measured in this session's learning laps: the cornering limit
+    sqrt(lat(v) / |kappa|) and a backward braking pass at the measured deceleration reduced by the friction ellipse. No forward drive
+    pass: on the straights the plan stays at the braking curve, so the pedal law keeps asking for full throttle there."""
+    s, k = np.asarray(s, float), np.abs(np.asarray(kappa, float)) + 1e-6
+    n = len(s)
+    ds = np.diff(s, append=s[-1] + float(np.mean(np.diff(s))))
+    lat = lambda v: np.interp(v, env_v, env_lat)
+    v = np.full(n, vmax)
+    for _ in range(4):
+        v = np.minimum(np.sqrt(lat(v) / k), vmax)
+    for _ in range(laps):
+        for j in range(2 * n - 1, 0, -1):
+            i, q = (j - 1) % n, j % n
+            r = min(1.0, v[q] * v[q] * k[q] / max(float(lat(v[q])), 1.0))
+            b = float(np.interp(v[q], env_v, env_brake)) * max(np.sqrt(max(0.0, 1.0 - r * r)), 0.15)
+            v[i] = min(v[i], np.sqrt(v[q] * v[q] + 2.0 * b * ds[i]))
+    return v

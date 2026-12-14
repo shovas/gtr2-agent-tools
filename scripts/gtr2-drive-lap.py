@@ -168,6 +168,7 @@ def main():
     ap.add_argument("--optimum-slip-load", type=float, default=0.0, help="plan H D14: the slip governor reads only wheels whose load is at least this share of the mean wheel load (0.35: an unloaded inner wheel no longer sets it off); 0 = all wheels (the base)")
     ap.add_argument("--optimum-grip-scale", type=float, default=0.0, help="plan H H.60: after each flying lap, the plan speed is scaled by 1 - K x (base - this lap's mean front grip fraction under more than 15 m/s2 lateral); base = the best of flying laps 1 and 2; event-scoped, nothing stored; 0 = off")
     ap.add_argument("--optimum-trail-ellipse", type=float, default=0.0, help="plan H H.59: with --optimum-trail-rate, the trailed brake is capped by a friction ellipse on the measured lateral acceleration with this limit, m/s2 (D7: about 24); 0 = off")
+    ap.add_argument("--optimum-env-plan", type=float, default=0.0, help="plan L: at the learning freeze, rebuild the speed plan from the car's envelope measured in flying learning laps 2 on (this percentile of the lateral acceleration in pure cornering and of the braking deceleration, per 5 m/s band; corner limits and braking curves, no drive pass); event-scoped; 0 = off")
     ap.add_argument("--optimum-trail-rate", type=float, default=0.0, help="plan H H.54: release the brake at most this many pedal units per second while the throttle is below 0.2 (trail release); 0 = off")
     ap.add_argument("--optimum-gear-model-guard", action="store_true", help="plan H H.53: the shared gear model (outside a corner-ahead zone) downshifts only while optimum's own published brake is above 0.05; without it, a throttle lift mid-corner at 36 m/s chose 2nd and spun (H.51, H.52, x -530 z -410)")
     ap.add_argument("--publish-once", action="store_true", help="plan H F7: the axis thread sends only the commands the main loop publishes once at the end of each loop (steering, throttle, brake, scale, gear); without it the thread reads the shared values whenever it wakes and can send another model's command written earlier in the same loop (5.19: brake touches at a zero brake command, throttle dips at full command). The read check (full log columns rc_*) is logged either way")
@@ -2399,6 +2400,14 @@ def main():
                             nb_ = max(1, int(round(10.0 / P_.ds)))
                             le_ = opt_.setdefault("le", np_.zeros((len(P_.X) // nb_ + 1, 2)))
                             le_[oi_["i"] // nb_] += (oi_["e"], 1.0)
+                        if args.optimum_env_plan > 0.0 and not frozen_ and tel["lap"] - start_lap >= 2 and speed > 15.0:      # plan L: the envelope from this session's learning laps
+                            ev_ = opt_.setdefault("env", {"lat": {}, "brk": {}})
+                            bn_ = int(speed // 5.0)
+                            al_ = -tel["accel"][2]
+                            if abs(al_) < 2.0:
+                                ev_["lat"].setdefault(bn_, []).append(abs(tel["accel"][0]))
+                            elif al_ < -2.0 and shared["brake"] > 0.3:
+                                ev_["brk"].setdefault(bn_, []).append(-al_)
                         if args.optimum_learn_scale > 0.0:      # plan K: a lower plan while learning
                             opt_["lon"].scale = 1.0 if frozen_ else args.optimum_learn_scale
                         if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and frozen_ and not opt_.get("froze"):
@@ -2414,6 +2423,20 @@ def main():
                                 opt_["trk"].p = otk_.Path(P_.X + sh_ * np_.cos(P_.psi), P_.Y - sh_ * np_.sin(P_.psi))
                                 live_event("OPTIMUM", now - t0, x, z, speed, "learned line: |shift| mean %.2f m, max %.2f m" % (float(np_.abs(sh_).mean()), float(np_.abs(sh_).max())))
                             live_event("OPTIMUM", now - t0, x, z, speed, "trial: factors fixed " + " ".join("%.2f" % f_ for f_ in opt_["f"]))
+                            if args.optimum_env_plan > 0.0 and "env" in opt_:      # plan L: the plan from the measured envelope
+                                ev_ = opt_["env"]
+                                def env_pct_(d_, mn_):
+                                    ks_ = sorted(k_ for k_ in d_ if len(d_[k_]) >= mn_)
+                                    return np_.array([5.0 * k_ + 2.5 for k_ in ks_]), np_.array([float(np_.percentile(d_[k_], args.optimum_env_plan)) for k_ in ks_])
+                                lv_, la_ = env_pct_(ev_["lat"], 30)
+                                bv_, ba_ = env_pct_(ev_["brk"], 30)
+                                if len(lv_) >= 3 and len(bv_) >= 3:
+                                    G_ = opt_["lon"]
+                                    ev_v_ = np_.arange(2.5, 100.0, 5.0)
+                                    G_.v = olo_.env_plan(G_.s, opt_["kappa"], ev_v_, np_.interp(ev_v_, lv_, la_), np_.interp(ev_v_, bv_, ba_)) / max(G_.scale, 1e-3)
+                                    live_event("OPTIMUM", now - t0, x, z, speed, "envelope plan: lateral " + " ".join("%.0f:%.1f" % q_ for q_ in zip(lv_, la_)) + " braking " + " ".join("%.0f:%.1f" % q_ for q_ in zip(bv_, ba_)))
+                                else:
+                                    live_event("OPTIMUM", now - t0, x, z, speed, "envelope plan: too few samples, plan kept")
                         if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not frozen_:      # a lap ended: +2 % where settled, -3 % where not
                             up_ = ~opt_["hold"] if args.optimum_learn_part <= 0.0 else (~opt_["hold"]) & (opt_["npart"] > args.optimum_learn_part * np_.maximum(opt_["ntot"], 1.0))      # --optimum-learn-part: raise only where the throttle was partial (5.19: the reserve is in part-throttle sections)
                             opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(up_, opt_["f"] * (1.0 + args.optimum_learn_up), opt_["f"])), 0.9, 1.12)

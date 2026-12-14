@@ -219,6 +219,31 @@ Units run from the plan's braking point to the next one, so each corner is booke
   - The acceleration law's onset rule still brakes early whatever the plan says.
 - Offline check before the game: a closed-loop replay on the Horizon plant (Track B) of unit 5 and unit 6 with the new plan, and the law's braking onset against the measured envelope.
 
+**Envelope speed plan: built, screened on the fitted car, rejected before the game (2026-12-14).**
+- **Built:** `--optimum-env-plan PCT` (off by default) collects the lateral acceleration in pure cornering and the braking deceleration per 5 m/s band in flying learning laps 2 on. At the freeze it rebuilds the plan from them (`longitudinal.env_plan`: cornering limit and ellipse-reduced braking, no drive pass). Event-scoped, nothing stored.
+- **Offline, from K.24's laps 2 to 4:** the plan raises the corner minimums at 465 m (33.4 to 35.1), 1470 (22.1 to 24.0), 2610 (26.2 to 31.0), **3140 (21.9 to 32.0)** and 4515 (24.7 to 28.6) m/s.
+- **Screened on `scripts/gtr2-corner-sim.py`:** the fitted Horizon car (`horizon_model_k24.json`) driven closed-loop by pure-pursuit steering and speed-error pedals, base plan first.
+
+| Stretch | Driven plan on the model car | Envelope p90, p95, p97 |
+|---|---|---|
+| 2950-3300 m | on track, 9.74 s (game 9.53 s) | **off at 3153 to 3156 m** (the S, curvature changes sign at 3110 m) |
+| 2395-2750 m | on track, 9.36 s (game 9.19 s) | **off at 2628 to 2632 m** (the tightening left) |
+| 1925-2300 m and 4335-4700 m | off: the simple model driver fails where the game car does not | screen not valid here |
+
+- **Reading:**
+  - Where the screen is valid (the base plan stays on track, time within 2 %), raising the corner speeds to the point-mass envelope puts the car off. A point mass ignores the yaw transient of a direction change and the tightening radius.
+  - The envelope plan is **not taken to the game**.
+  - The point-mass gaps of section 6c at units 5 and 6 are therefore not all available as corner speed. The braking-zone share is a separate question (next).
+- **Track B status:**
+  - The model car with a simple driver reproduces the game's time within 2 % on two stretches and fails on two. The driver, not the fitted car, is the weak part: the plant's open-loop prediction is 0.5 to 0.7 m at 1 s.
+  - Next for B: give the model car optimum's own steering (the tracker) instead of pure pursuit, so the screen covers the whole lap.
+
+**Next game test (pre-registration): later, harder braking from the law's onset.**
+- Mechanism: in K.24 braking starts when the demand to reach the coming minimum reaches 0.75 x 12.5 = 9.4 m/s^2. The pedal follows that demand, so the car brakes early at 8 to 10 m/s^2 while it shows 14.5 to 15 (unit 6, 2970 to 3095 m, about 0.45 s against the point mass). With the onset at 0.9 (11.25 m/s^2) braking starts later and the demand, hence the pedal, is higher. The corner minimums are unchanged.
+- Expected: 0.1 to 0.3 s a lap from units 6, 5, 8 and 3's braking zones.
+- How it could fail: arriving hot into the tightening left (the K.8 rear-saturation spin), or front lock-ups.
+- Base: K.24 at 50 L. Screen: 7 flying laps (4 learning + 3 trial, K.24's trial laps 5 to 7 median 1:49.70); a full 10-lap race protocol only if the screen gains.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
