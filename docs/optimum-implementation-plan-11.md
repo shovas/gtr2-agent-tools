@@ -37,3 +37,9 @@ J.23 and J.24 in this light: both changed braking on top of the stepped plan; J.
 
 | Card | Change | Offline | Laps | Result |
 |---|---|---|---|---|
+
+## 4. Time-loss ledger, first pass (K3, on J.7's eight flying laps)
+
+- **Lap-to-lap variation is not a lever.** The best 100 m segments across J.7 laps 3 to 10 sum to 1:48.21 against a 1:50.00 mean, but resampling each segment's own spread with no real variation gives an expected gap of 2.37 s: the 1.79 s is noise, not inconsistency the driver could remove. Only the 2100 m segment (0.43 s, one slow lap) stands out.
+- **The game AI log is unusable for a ledger:** `ai_imola_mc12.csv` holds a 15 s out-lap fragment and two 3.6 s pieces, no complete lap.
+- **A physics envelope through the driver's own corner minima** (car book drive with the ellipse, braking 10.5) gives 99.6 s against the driver's 110.2 s on the same path: the car book's drive acceleration is far above what the car shows (the plan H finding: about 1.4 s of full-throttle deficit). The envelope cannot rank corners until the drive model is fitted to measured acceleration (K4). Open.
