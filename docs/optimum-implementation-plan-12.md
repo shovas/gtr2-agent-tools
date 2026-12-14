@@ -154,7 +154,22 @@ Existing evidence: the same L.1 driver ran at 27 L (qualifying) and 50 L (race) 
 | L2 | **done**: section 6b; ranked by exit deficit; the exits are front-limited, so L4 starts on unit 4 |
 | L4 (Track B) | started: Horizon model refitted on 2026-12-13 logs, tested on 2026-12-14 (K.24 era): position 1 s ahead median 0.47 m (cornering 0.69 m), yaw and sideslip more than twice as good as holding; slide onsets still missed. `horizon_model_k24.json` |
 | L5a (Track A) | first candidates: section 6c; legal lines -0.11 to -0.19 s per window (point mass); execution gaps 0.5 to 0.9 s on units 5 and 6 |
-| L3, L4b, L6 to L10 | next: L5a whole-lap line with a regenerated plan, the envelope-based speed plan, the L6/L7 audit |
+| L5a in the game | **closed for now**: L.7, L.8 and L.9 (two lines, one with a matched plan) gave no gain; to be reopened after the braking series (section 6d) |
+| L6 (pedals) | **productive**: L.1 (acceleration-law gain 0.9, 1:49.71), then the braking-zone series L.12 (11.0), L.13 (12.0) and L.14 (13.0 m/s^2, **1:49.13**, the race base); L.10 (unwind 15) and L.11 (gain 0.95) were not passes |
+| L10 | qualifying on L.1: median 1:49.28 (pass against Q-grip 1:49.57); **not yet re-run on L.14** |
+| L3, L4b, L7, L8, L9 | open; the adaptive-driving cards (L11 to L13) are now plan M section 1b, and M1 with a small M2 baseline may run alongside |
+
+## 6d. Self-review of plans L and M (2026-12-14, evening): fixes, gaps and next steps
+
+1. **Session drift is not controlled.** Every pass since L.1 is compared with the previous base's laps from an earlier session, not run in the same queue. Session-to-session drift has been about 0.2 s, and four consecutive passes all point the same way. **Fix:** once the braking series tops out, run one control session of an earlier base (L.12) back to back with the incumbent. If the gap is much smaller than the logged gains, the chain of passes is partly drift, and the incumbent stands but the record says so.
+2. **Records measured on older bases are stale.** Qualifying (1:49.28) and the race best lap (1:49.30) were measured on L.1 and K.24. **Next:** after the braking series, re-run the qualifying protocol and the race best lap on the incumbent. Harder braking at 27 L, with less mass, may gain more or may lock wheels: that is itself a robustness datum.
+3. **Interactions are untested.** L.11 (gain 0.95) and L.10 (unwind 15) were judged on the 10.5 m/s^2 plan. With harder braking zones the best gain and gate may move. **Next:** one screen of the gain 0.95 on the incumbent (cheap, one option).
+4. **The line lever was closed too early.** L.7 to L.9 ran at 10.5 m/s^2. A line that lets the car carry more speed matters more once braking is later and harder. **Next:** reopen L.8 (window 1925 to 2615) on the incumbent after the braking series.
+5. **Margin is shrinking without a measure.** Each braking step takes more of the tyre. The seam impacts stay at the same place and speed, but there is no record of lock-ups, ABS-free wheel slip or distance to the limit in the braking zones. **Fix:** for each braking-series run, log the peak longitudinal slip and the minimum track clearance in the zones (the plan M section 1b item 6 metrics, applied now). This is the first, small piece of the robustness baseline the review asked for.
+6. **The braking value is one global number.** That fits principle 2 (a general physical law), but the car's real capability varies with speed (aero) and with fuel and wear. The natural end of the series is not "the best constant" but braking zones from the measured envelope per speed band. This is the M3 capability estimate applied to braking. The env-plan attempt (rejected) did that with the p97 lateral envelope too, which was the part that went off. **Next, after the series:** braking-only envelope zones, lateral unchanged.
+7. **Stint length limits degradation tests.** At 50 L a run is about 12 laps (`more laps via sessions, not fuel`), so natural tyre wear inside one session is small. Plan M item 7 (progressive degradation in the game) needs either consecutive sessions on the same tyres, if the game allows it without a pit stop reset, or the offline plant only. **Gap recorded; to check in M2.**
+8. **Plan M's learning configuration B is "frozen after 4 laps", but the race protocol counts the learning laps.** Configurations A and C change the learning laps' own times, so the comparison must be by laps 5 to 10 as well as all ten. Noted for M1.
+9. **Docs:** the state table above was stale (L.1 to L.14 missing); updated. Section 1's baseline table carries the incumbent; plan L section 4 now names the current base.
 
 ## 6b. L2: the K.24 time-loss ledger (2026-12-14, `scripts/gtr2-ledger.py`, K.24 laps 1 to 10)
 
