@@ -340,6 +340,8 @@ def main():
     ap.add_argument("--optimum-brake-from-lap", type=int, default=0, help="plan H E2: the braking work (map, rebuilt zones, guard) only from this flying lap; earlier laps use the base law and plan (0 = always)")
     ap.add_argument("--optimum-grip-plan", type=float, default=0.0, help="plan J: with --optimum-learn, each 250 m section's factor is set from the loaded front axle's spare grip instead of the up/down rule: per learning lap the lowest load-weighted front grip while cornering (|lateral| > 8 m/s2), averaged over the learning laps, gives factor 1 + GAIN x (grip - 0.3), within 0.95..1.06 (sections without cornering stay 1); event-scoped like the learner; 0 = off")
     ap.add_argument("--optimum-grip-target", type=float, default=0.3, help="--optimum-grip-plan: the spare front grip a section is planned to keep (factor 1 at this grip)")
+    ap.add_argument("--warm-laps", type=int, default=0, help="plan J J-warm: tyre and brake warming on the out lap and the first N-1 flying laps (1 = the out lap only, 2 = also the first flying lap): on straights (|steer| < 0.06, above 40 m/s) a steering weave of --warm-weave every 1.2 s and a hard brake pulse (0.8 for 0.35 s) every 5 s; 0 = off")
+    ap.add_argument("--warm-weave", type=float, default=0.04, help="--warm-laps: weave steering amplitude (axis share)")
     ap.add_argument("--optimum-learn-load", action="store_true", help="plan J: --optimum-learn judges an axle slide by the load-weighted grip of its two wheels (the loaded outer wheel decides) instead of the plain mean; the plain mean counts the unloaded inner wheel (grip near 0 in every corner), which marked every corner section as sliding (H.110, H.111)")
     ap.add_argument("--optimum-fuel-scale", type=float, nargs=3, default=None, metavar=("L_FULL", "L_LIGHT", "SCALE_LIGHT"), help="plan I: the plan speed scale follows the fuel in the tank, read from game memory at each lap start (gtr2_driving/wear.py): 1 at L_FULL litres or more, SCALE_LIGHT at L_LIGHT or less, linear between (a light car holds a faster plan: I.5/I.8 at 16 L held 1.08 where 50 L held 1.06); logged as an OPTIMUM event; off by default")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
@@ -1920,6 +1922,10 @@ def main():
                 lim_ = gearcar["limit"] if gearcar else 7500.0
                 shared["duty"] = max(0.15, min(1.0, 0.5 + 3.0 * (args.trap_rpm - tel["rpm"] / lim_)))      # steady engine speed, not a flat throttle: the wheels dig in when the throttle is high and stall when it is low (a floor at rear grip 0.8 was tried on 28 Nov and removed: in 1st below 15 m/s the revs stay under 54 percent with traction, so the rule never lifted there)
                 shared["brake"] = 0.0
+            if args.warm_laps > 0 and chain is track.main and last_lap - start_lap < args.warm_laps and speed > 40.0 and abs(shared["steer"]) < 0.06 and shared["brake"] < 0.05:      # plan J J-warm: heat tyres and brakes
+                shared["steer"] += args.warm_weave * math.sin(2.0 * math.pi * now / 1.2)
+                if (now % 5.0) < 0.35:
+                    shared["brake"], shared["duty"] = 0.8, 0.0
             if lps: lps.mark("dyn")
             if args.corner_lift and chain is track.main and speed > (args.outlap_lift_speed if args.outlap_lift_speed > 0.0 and last_lap == start_lap else args.corner_lift_speed) and shared["brake"] < 0.05 and tel.get("wheels"):
                 g_now = min(w_["grip"] for w_ in tel["wheels"][:2])      # front tyres
