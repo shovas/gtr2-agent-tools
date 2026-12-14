@@ -107,3 +107,17 @@ The user pointed out that higher tyre pressure has a purpose, but going faster i
 **Tyre warming (user tip, 2026-12-13):** real drivers weave and do hard accelerate/brake bursts on the formation lap to heat tyres and brakes. Prior art here: `--warmup` (an out-lap weave, follower model; docs/analog-driving.md, 2026-11) was tried twice (1.2 m and 3.0 m amplitude): the tyres reached the same 346 K (73 C) from about lap 6 whatever the out lap did, and the strong weave cost 0.4 s on the mean. So the tyres are not cold because of the out lap: **the steady-state temperature on flying laps is 17 C under the window**, which out-lap warming cannot fix. Warming matters only for the first flying laps; in the Q-grip protocol those are learning laps anyway. Order: (1) bring the steady state into the window with pressure (lower pressure works the carcass harder and runs hotter) and camber, read from the tread temperatures; (2) then an out-lap warming card for the optimum model (weave plus accelerate/brake bursts, which `--warmup` lacks) if the first flying lap still starts cold.
 
 **Deferred card J-warm (user, 2026-12-13): run after the current plan is exhausted, not mixed into it.** Make the first flying lap a warm-up lap (weave plus hard accelerate/brake bursts to heat brakes and tyres), timed laps from the second flying lap. Kept out of the current cards so they change one thing at a time.
+
+| J.18 | J5: **front anti-roll bar 9** (was 12) with the grip plan, race pace | J.7, front ARB 9 | 8 laps, **3 off-tracks** (laps 5, 6), stopped | 1:50.93, (1:50.17 seam), (1:49.86 seam), 1:50.57, (1:50.46 off), (1:57.36 off), 1:51.27, 1:50.27: rejected. |
+| J.19 | J5: **pressures +10** (60/65) with the grip plan, race pace; first run with tread temperatures | J.7, pressures 60/60/65/65 | 10 laps, 1 track-limit lap (lap 4) | 1:51.10, (1:51.30 seam), 1:50.13, (1:53.33 off), 1:50.67, (1:49.91), (1:51.18), (1:49.66), 1:51.43, 1:50.12: **mean 1:50.88, +0.76: rejected.** |
+
+**Tread temperatures, J.19 (laps 3 to 10, C, the game's order 0/1/2; the left/right mirror shows 0 is the car's left edge):**
+
+| wheel | outer | middle | inner | pressure kPa |
+|---|---|---|---|---|
+| LF | 61.6 | 63.3 | 65.7 | 207 |
+| RF | 66.4 | 68.0 | 70.6 | 210 |
+| LR | 79.8 | 83.4 | 84.2 | 224 |
+| RR | 83.2 | 87.0 | 87.6 | 227 |
+
+Reading (section 8 method): **camber**: inner over outer is 4 C on every wheel, a little under the 5 to 10 C target: camber is close, front could take slightly more. **Pressure** at +10: the middle sits between the edges (even), so +10 is about right for the tread shape. **Window**: the rears run 82 to 87 C, near the 90 C optimum; **the fronts run 62 to 70 C, 20 to 25 C cold**. The fronts are the under-worked axle, consistent with the outer-front grip spare in section 7. Next cards, one change each, read by tread temperatures first: J.20 front pressures down to 40 (more carcass work, hotter front; rears default), J.21 more front camber if the inner-outer spread stays under 5 C.
