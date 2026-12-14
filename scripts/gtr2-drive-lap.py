@@ -350,6 +350,7 @@ def main():
     ap.add_argument("--optimum-learn-scale", type=float, default=0.0, help="plan K: the plan speed scale during the learning laps of --optimum-learn (the trial laps run at 1.0); the clean controller went off only in learning laps (K.14); 0 = off")
     ap.add_argument("--optimum-unwind-kappa", type=float, default=0.0, help="plan K K9: with --optimum-accel-law, throttle above maintenance (+0.15) only once the turn opens (|kappa| half a second ahead under 0.9 x here) wherever |kappa| >= this; K.15 lap 7 took 0.84 throttle at the 1940 m corner's apex while the turn still tightened and ran wide; 0 = off")
     ap.add_argument("--optimum-brake-hold", type=float, default=1.0, help="plan K K10: with --optimum-accel-law, once braking toward a corner keep braking while the needed deceleration is at least this fraction of the onset (K.17 lap 10: a 0.45 to 0.04 brake gap mid-S, then a snap); 1 = off")
+    ap.add_argument("--optimum-learn-line", type=float, default=0.0, help="plan K K11: with --optimum-learn, the learning laps record the tracker's lateral error along the path (10 m bins); at the trial the path is moved by the 60 m-smoothed mean error, clipped to this many metres, so the tracker stops fighting a steady offset (K.15 to K.18: about -1.4 m on every lap at the S entry, the offs grow from it); event-scoped, 0 = off")
     ap.add_argument("--optimum-learn-load", action="store_true", help="plan J: --optimum-learn judges an axle slide by the load-weighted grip of its two wheels (the loaded outer wheel decides) instead of the plain mean; the plain mean counts the unloaded inner wheel (grip near 0 in every corner), which marked every corner section as sliding (H.110, H.111)")
     ap.add_argument("--optimum-fuel-scale", type=float, nargs=3, default=None, metavar=("L_FULL", "L_LIGHT", "SCALE_LIGHT"), help="plan I: the plan speed scale follows the fuel in the tank, read from game memory at each lap start (gtr2_driving/wear.py): 1 at L_FULL litres or more, SCALE_LIGHT at L_LIGHT or less, linear between (a light car holds a faster plan: I.5/I.8 at 16 L held 1.08 where 50 L held 1.06); logged as an OPTIMUM event; off by default")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
@@ -2392,10 +2393,25 @@ def main():
                         elif opt_.get("cap", 999.0) < speed:      # a governor lift holds the section
                             opt_["hold"][sec_] = True
                         frozen_ = args.optimum_learn_laps > 0 and tel["lap"] - start_lap > args.optimum_learn_laps      # the trial: the learned factors are fixed
+                        if args.optimum_learn_line > 0.0 and not frozen_ and abs(oi_["e"]) < 3.0:      # plan K K11: lateral error per 10 m bin
+                            P_ = opt_["trk"].p
+                            nb_ = max(1, int(round(10.0 / P_.ds)))
+                            le_ = opt_.setdefault("le", np_.zeros((len(P_.X) // nb_ + 1, 2)))
+                            le_[oi_["i"] // nb_] += (oi_["e"], 1.0)
                         if args.optimum_learn_scale > 0.0:      # plan K: a lower plan while learning
                             opt_["lon"].scale = 1.0 if frozen_ else args.optimum_learn_scale
                         if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and frozen_ and not opt_.get("froze"):
                             opt_["froze"] = True
+                            if args.optimum_learn_line > 0.0 and "le" in opt_:      # plan K K11: move the path to the learned line
+                                P_ = opt_["trk"].p
+                                nb_ = max(1, int(round(10.0 / P_.ds)))
+                                le_ = opt_["le"]
+                                m_ = np_.where(le_[:, 1] > 0, le_[:, 0] / np_.maximum(le_[:, 1], 1.0), 0.0)
+                                m_ = np_.convolve(np_.r_[m_[-3:], m_, m_[:3]], np_.ones(7) / 7.0, mode="same")[3:-3]
+                                m_ = np_.clip(m_, -args.optimum_learn_line, args.optimum_learn_line)
+                                sh_ = m_[np_.arange(len(P_.X)) // nb_]
+                                opt_["trk"].p = otk_.Path(P_.X + sh_ * np_.cos(P_.psi), P_.Y - sh_ * np_.sin(P_.psi))
+                                live_event("OPTIMUM", now - t0, x, z, speed, "learned line: |shift| mean %.2f m, max %.2f m" % (float(np_.abs(sh_).mean()), float(np_.abs(sh_).max())))
                             live_event("OPTIMUM", now - t0, x, z, speed, "trial: factors fixed " + " ".join("%.2f" % f_ for f_ in opt_["f"]))
                         if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not frozen_:      # a lap ended: +2 % where settled, -3 % where not
                             up_ = ~opt_["hold"] if args.optimum_learn_part <= 0.0 else (~opt_["hold"]) & (opt_["npart"] > args.optimum_learn_part * np_.maximum(opt_["ntot"], 1.0))      # --optimum-learn-part: raise only where the throttle was partial (5.19: the reserve is in part-throttle sections)
