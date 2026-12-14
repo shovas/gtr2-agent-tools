@@ -98,7 +98,9 @@ class Longitudinal:
                 room = np.maximum(d[keep] - u * self.tau, 1.0)
                 vm = self.v[mins][keep] * self.scale
                 need = float(np.max((u * u - vm * vm) / (2.0 * room)))
-            if need >= self.accel_law * BRAKE_MAP_DECEL[-1]:
+            over_ = a < 0.0 and u > v0 + 0.3      # K.6: over the plan's own braking curve (which already carries the ellipse) at the preview point
+            if over_ or need >= self.accel_law * BRAKE_MAP_DECEL[-1]:
+                need = max(need, (-a + 1.0 * (u - v0)) if over_ else 0.0)
                 pedal = -float(np.interp(need, BRAKE_MAP_DECEL, BRAKE_MAP_PEDAL))
                 return pedal, {"v_plan": vnow, "a_plan": -need, "ff": pedal, "fb": 0.0}
             if u < vnow - 0.3:
