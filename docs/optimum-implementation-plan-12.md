@@ -419,6 +419,11 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - First failure of the series: per section 6e item 3, the next step is the midpoint, 13.5 m/s^2. The gain flattens above 13: the braking lever is nearly spent.
 - Logs `explore_20261214_175255` and `_180903`.
 
+**L.17, acceleration-law gain 0.95 on L.14 (section 6d item 3, the interaction retest), 7-lap screen, 2026-12-14: rejected.**
+- Laps: 1:49.79, 1:49.62, 1:49.05, 1:49.08, 1:48.87, 1:49.03, 1:48.99; mean 109.204 s, against 109.159 s for L.14's first seven: +0.05 s. 0 off-tracks, one impact at the S kerb (x -6.1, z -1.0, 29 m/s). The gain stays at 0.9.
+- (L.16, braking at 13.5 m/s^2, was skipped: 14.0 gained only 0.073 s, so a half step cannot be expected to clear 0.1 s.)
+- Log `explore_20261214_183050.drive.log`.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
