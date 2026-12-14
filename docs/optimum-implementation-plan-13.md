@@ -1,6 +1,6 @@
 # Plan M: adaptive driving, not lap scripting (scheduled after plan L)
 
-**Status: scheduled (user, 2026-12-14).** Plan M starts when plan L (`docs/optimum-implementation-plan-12.md`) and any plan running then are exhausted. Until then the principle below already applies to plan L work (plan L section 2c, `docs/current-mission.md`), and plan L's small cards L11 (learning ablation), L12 (robustness baseline) and L13 (continuous adaptation) are its first steps. Whatever they finish is not repeated here.
+**Status: scheduled (user, 2026-12-14); amended by the review in section 1b (M1 and a small M2 baseline may run alongside plan L).** The rest of plan M starts when plan L (`docs/optimum-implementation-plan-12.md`) and any plan running then are exhausted. Until then the principle below already applies to plan L work (plan L section 2c, `docs/current-mission.md`), and plan L's small cards L11 (learning ablation), L12 (robustness baseline) and L13 (continuous adaptation) are its first steps. Whatever they finish is not repeated here.
 
 ## 1. My review: what I changed and why
 
@@ -11,6 +11,35 @@
 - **Two limits:**
   - In-game disturbances can only be injected through the driver's own inputs. The game's state (position, speed) cannot be set, so position and heading tests are offline-first.
   - (Scrapped with M5: the note on another track or car.)
+
+## 1b. Amendments (outside review, 2026-12-14), adopted; these override section 2 where they differ
+
+1. **Track learning is not vehicle adaptation.** M1 compares four configurations, each over 7 flying laps: no event learning; 4 learning laps then frozen (the current model); continuous section learning (`--optimum-learn-laps 0`); and 4 learning laps then continuous vehicle-state adaptation. The last one is the intended direction and needs M3, so M1 runs the first three now and the fourth when M3 exists. Location-dependent track knowledge (the per-section factors) is kept apart from the car's changing capability (a car-wide estimate).
+2. **The harness must test the real controller.** Checked: `gtr2-corner-sim.py` uses pure-pursuit steering and a simple speed-error pedal, and the Horizon plant takes one signed pedal, simple gearing and zero initial yaw rate and lateral velocity. M2 therefore reuses optimum's own tracker, acceleration-law pedals and gear logic where practical. It adds separate brake and throttle, actuator delays, realistic initial states and the geometry track-limit rule (all four tyres beyond the line). Every result says whether it ran the real controller or a substitute. Time-boxed: no open-ended simulator work.
+3. **Reuse the disturbance infrastructure:** extend `gtr2_driving/horizon/provoke.py` and the explore options. Randomised, repeatable, human-rate disturbances, with schedules hidden from the controller, held-out seeds, and the applied inputs verified from the log. Start small.
+4. **One coherent vehicle-state estimate.** Checked: four adaptations write the same `lon.scale` (`gtr2-drive-lap.py` lines 2412, 2471, 2480 and 2488: learn scale, cold tyres, grip, fuel) and can overwrite each other. M3 replaces them with one estimator:
+   - front and rear capability estimated separately, from tyre demand, load, temperature, wear and fuel, with an uncertainty;
+   - recent evidence weighted more heavily when capability changes, with no endless averaging of stale grip;
+   - "not enough evidence of grip" kept apart from "evidence of not enough grip".
+   Braking, corner speed, brake release, throttle and steering are driven from that estimate.
+5. **Transfer within Imola:** held-out corner tests. Estimate capability from a subset of corners, validate on the excluded ones, and rotate the exclusions. The per-section speed learning must not see the held-out corners. This tests whether the driver learns the car rather than corner speeds.
+6. **Robustness acceptance reports:**
+   - clean completion rate;
+   - median and worst disturbance time loss;
+   - recovery time and distance;
+   - maximum sideslip and yaw error;
+   - track clearance;
+   - steering oscillation and reversals;
+   - undisturbed lap time.
+
+   Comparisons are made at similar approach speeds and pace, so a driver is not rewarded for slowing down. Tests are paired, with matching seeds; promising candidates then run held-out seeds. The formal lap-time protocols are unchanged.
+7. **Progressive degradation:**
+   - Offline: gradual and sudden front and rear grip changes, independently.
+   - In the game: the natural change of wear, temperature and fuel over a stint.
+
+   The test is whether the driver adjusts before persistent sliding or track-limit failures. The aim is maximum sustainable pace under the current conditions, not equal lap times.
+8. **Adaptive local trajectories, incrementally (M4):** first several short-horizon legal continuations from the actual state (a different apex, brake release or exit when returning to the line would cost stability or speed), reusing Horizon and keeping the human-like actuator limits. A full predictive-controller rewrite comes only after that.
+9. **Focus:** plan L lap-time work continues. The adaptive work does not wait for every lap-time lever to be exhausted: M1 (ablation) and a small M2 baseline may run between plan L screens. Performance, adaptability and reliability are developed together.
 
 ## 2. Cards
 
