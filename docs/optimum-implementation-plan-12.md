@@ -86,7 +86,45 @@ The targets are fixed. They are not relaxed or redefined.
 | Card | State |
 |---|---|
 | L0 | **done**: `optimum-k24` in `scripts/driving_models.json` (extends optimum-g160 on base sv2gowo-sss0; resolved options checked equal to the K.24 command, only the shared base differs, which explore adds too); K.24 laps re-read from `full_20261214_082753.csv` (mean 1:49.83). K.25 to K.29 recorded: qualifying median 1:49.53, not a pass against Q-grip 1:49.57 |
-| L1 to L9 | next: L1 race best lap (light fuel) on optimum-k24 |
+| L1 | running: 2 sessions at 34 L (learning laps 1 to 4 heavier, trial laps 5 to 7 at about 15 to 6 L, the R2 light-car range; 20 L would run dry before the first trial lap at 3.4 L a lap) |
+| L2 | **done**: section 6b; ranked by exit deficit; the exits are front-limited, so L4 starts on unit 4 |
+| L3 to L9 | next: L3 reference laps, L4 model of unit 4 |
+
+## 6b. L2: the K.24 time-loss ledger (2026-12-14, `scripts/gtr2-ledger.py`, K.24 laps 1 to 10)
+
+Units run from the plan's braking point to the next one, so each corner is booked with the straight it feeds. The car's lap is 110.3 s on these medians, the plan's 103.7 s.
+
+| Unit (braking, apex, end, m) | Before apex | Apex to full throttle | Full throttle reached | Exit deficit carried down the straight | Straight-line drive and plan shape |
+|---|---|---|---|---|---|
+| 7: 3640, 3885, 4335 | +0.17 s | +0.17 s | 45 m after apex, 4.8 m/s under the plan | **+1.01 s** | -0.34 s |
+| 4: 1925, 2095, 2395 (the 1940 m corner) | +0.09 s | +0.19 s | 70 m after, 7.2 m/s under | **+0.61 s** | -0.04 s |
+| 6: 2950, 3140, 3640 | +0.08 s | +0.06 s | 20 m after, 3.2 m/s under | +0.61 s | +0.15 s |
+| 8: 4335, 4525, 235 | +0.15 s | +0.10 s | 95 m after, 2.4 m/s under | +0.42 s | +0.48 s |
+| 5: 2395, 2615, 2950 (the tightening left) | +0.07 s | +0.04 s | 20 m after, 2.0 m/s under | +0.33 s | +0.26 s |
+| 2: 970, 1175, 1335 | +0.07 s | +0.08 s | 35 m after, 4.6 m/s under | +0.30 s | +0.02 s |
+| 1, 0, 3 | +0.26 s | +0.13 s | | +0.26 s | +0.83 s |
+| **Lap** | **0.9 s** | **0.8 s** | | **3.5 s** | **1.4 s** |
+
+**Findings:**
+- **Consistency is not a lever.** Median minus best unit time sums to 0.68 s, at the noise level K3 measured. The exit carry-over at the run's own best exit speeds sums to 0.27 s.
+- **The time against the plan is made at the corner exits, not on the straights.**
+  - From the apex the car holds about 0.27 throttle for 20 to 95 m: the lateral-demand unwind gate, the maintenance floor and the slip governor (10 to 27 % of rows).
+  - It reaches full throttle 2 to 7 m/s under the plan and keeps that gap down the whole straight. Where the gap stays constant at full throttle (units 4 and 7), the car's drive matches the plan's.
+- **The exits are front-limited, so the plan's exit is optimistic.**
+  - At those exits the front tyres slide over 50 to 60 % of the patch at 15 to 17 m/s^2 of lateral load. The plan's combined ellipse is 22.5 m/s^2.
+  - Earlier throttle on this rear-drive car takes load off the front, which is what K.7 (offs at 2140 to 2155 m with no front grip) and K.13 to K.14 (exit offs without the gate) showed.
+  - **The 3.5 s carried down the straights is an upper bound, not recoverable time.**
+- **The path is geometrically sound.** It uses the full width (car about 1 m from the inside edge at the apexes, the outside kerb at the exits) and the car tracks it within about 1 m (lap-to-lap sd 0.1 to 0.3 m).
+  - The credible gain is a **different corner shape for a front-limited car**: a later apex and tighter entry that straighten the exit, so full throttle comes sooner and the car runs less lateral load on exit.
+  - That is a minimum-time question (L5) that needs a front-limit model (L4), not a throttle lever.
+- **Measured full-throttle acceleration** (K.24, near-straight rows): 6.7 m/s^2 at 26 to 34 m/s, 5.5 at 39, 4.5 at 49, 3.1 at 59, 2.0 at 69. Straight-line drive and plan shape cost 1.4 s against the plan, mostly in units 3 and 8.
+
+**Ranking for L4 and L5:**
+1. Unit 7, the double-apex corner from 3640 m. The largest exit deficit and the largest apex-to-full-throttle loss.
+2. Unit 4, the 1940 m corner. A regression case, with the most exit time lost after the apex.
+3. Then units 6, 8 and 5.
+
+**Uncertainty:** each unit's lap-to-lap sd is 0.03 to 0.07 s; the plan-relative figures are upper bounds. **L4 starts on unit 4** (1925 to 2395 m). It has a shorter span than unit 7, is a single apex with known off-track cases (K.7, K.9, K.10) and successful traversals, and is a mission-named regression corner. Unit 7 follows once the model predicts unit 4.
 
 ## 7. Mission text (user, 2026-12-14, as given)
 
