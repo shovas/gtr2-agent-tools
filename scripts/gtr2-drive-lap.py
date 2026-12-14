@@ -345,6 +345,7 @@ def main():
     ap.add_argument("--optimum-grip-rebrake", action="store_true", help="plan J: after --optimum-grip-plan sets the section factors, rebuild the braking zones (later_braking at --optimum-brake-decel) on the factored plan, so a faster corner is braked for later instead of the speed stepping at the section boundary")
     ap.add_argument("--optimum-grip-feasible", action="store_true", help="plan K (K2): with --optimum-grip-plan, the learned factors apply per corner (peak to peak of the base plan, the section holding the corner minimum decides) and the factored plan then passes the closed-lap braking feasibility pass at --optimum-brake-decel with the friction ellipse; removes the impossible steps at 250 m boundaries (audit: -55 and +47 m/s2 in J.7's plan); no forward pass, so exits stay a ceiling the car accelerates into")
     ap.add_argument("--optimum-accel-law", type=float, default=0.0, help="plan K K6: the acceleration-domain pedal law (no speed integral): braking from the plan's deceleration plus this gain (1/s) x the speed excess at the preview point, through the measured brake map; full throttle while under the plan; 0 = the speed-error law")
+    ap.add_argument("--optimum-brake-rear", type=float, default=0.0, help="plan K K7 (stability before recovery): while the pedal law brakes, the brake is scaled down by the load-weighted rear grip when it falls under this level (pedal x max(0.25, grip / level)); a brake held through a direction change saturated the rear and spun the car (K.8 lap 6 at 2540 m); 0 = off")
     ap.add_argument("--optimum-learn-load", action="store_true", help="plan J: --optimum-learn judges an axle slide by the load-weighted grip of its two wheels (the loaded outer wheel decides) instead of the plain mean; the plain mean counts the unloaded inner wheel (grip near 0 in every corner), which marked every corner section as sliding (H.110, H.111)")
     ap.add_argument("--optimum-fuel-scale", type=float, nargs=3, default=None, metavar=("L_FULL", "L_LIGHT", "SCALE_LIGHT"), help="plan I: the plan speed scale follows the fuel in the tank, read from game memory at each lap start (gtr2_driving/wear.py): 1 at L_FULL litres or more, SCALE_LIGHT at L_LIGHT or less, linear between (a light car holds a faster plan: I.5/I.8 at 16 L held 1.08 where 50 L held 1.06); logged as an OPTIMUM event; off by default")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
@@ -2508,6 +2509,12 @@ def main():
                         else:
                             opt_["widen"] = False
                         opt_["pe"] = oi_["e"]
+                        if args.optimum_brake_rear > 0.0 and opd_ < 0.0 and tel.get("wheels"):      # plan K K7: ease the brake as the rear saturates
+                            _w = tel["wheels"]
+                            gr_ = sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (2, 3)) / max(_w[2]["load"] + _w[3]["load"], 1.0)
+                            if gr_ < args.optimum_brake_rear:
+                                opd_ *= max(0.25, gr_ / args.optimum_brake_rear)
+                                why_ |= 8
                         shared["duty"], shared["brake"] = max(0.0, opd_), max(0.0, -opd_)
                         shared["optwhy"] = why_
                         opt_["s_now"] = oi_["s"]      # plan H C2a: where the car is on the plan
