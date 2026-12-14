@@ -55,6 +55,7 @@ class Longitudinal:
         self.unwind_kappa = 0.0      # plan K K9: > 0 = drive throttle limited to maintenance + 0.15 while |kappa| >= this and not falling ahead
         self._braking = False
         self.brake_hold = 1.0      # plan K K10: once braking, keep braking while need >= this x the onset (1.0 = no hysteresis)
+        self.unwind_lat = 0.0      # plan K K9b: the unwind gate acts only where u^2 x |kappa| >= this (m/s2)
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
@@ -124,7 +125,7 @@ class Longitudinal:
             if self.unwind_kappa > 0.0 and self.kappa is not None:      # K9: throttle from the steering unwind
                 k0_ = abs(float(np.interp(s % self.length, self.s, self.kappa, period=self.length)))
                 k1_ = abs(float(np.interp((s + 0.5 * u) % self.length, self.s, self.kappa, period=self.length)))
-                if k0_ >= self.unwind_kappa and k1_ >= 0.75 * k0_:      # the turn has not opened by a quarter half a second ahead
+                if k0_ >= self.unwind_kappa and u * u * k0_ >= self.unwind_lat and k1_ >= 0.75 * k0_:      # K9b: only where the turn takes real lateral grip      # the turn has not opened by a quarter half a second ahead
                     pedal = min(pedal, hold_ + 0.15)
             return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": self.kv * (vnow - u)}
         if self.guard_envelope and a < 0.0 and u > v0 + self.guard_margin:
