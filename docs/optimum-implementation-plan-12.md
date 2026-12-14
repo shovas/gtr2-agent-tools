@@ -244,6 +244,18 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - How it could fail: arriving hot into the tightening left (the K.8 rear-saturation spin), or front lock-ups.
 - Base: K.24 at 50 L. Screen: 7 flying laps (4 learning + 3 trial, K.24's trial laps 5 to 7 median 1:49.70); a full 10-lap race protocol only if the screen gains.
 
+**L10, first finding: why K.24 did not improve qualifying (2026-12-14).** Trial laps (5 to 7, after the freeze) of K.24 at 50 L and at 27 L (K.25, K.27, K.28):
+
+| Run | Lap | Partial throttle | ...at or over the plan | ...under the plan | Lateral p90 in partial | Front slide, lateral > 12 |
+|---|---|---|---|---|---|---|
+| K.24 race, 50 L | 109.7 s | 18.7 s | 3.0 s | 15.7 s | 17.5 | 0.48 |
+| qualifying, 27 L | 109.5 to 109.7 s | 18.5 to 20.0 s | 2.4 to 3.4 s | 15.7 to 16.8 s | 17.4 to 17.8 | 0.48 |
+
+- **The hypothesis "K.24 is capped by its plan, so a lighter car gains nothing" is rejected.** Only about 3 s a lap of partial throttle is at the plan; the rest is under it (exit gate, governor).
+- At 27 L the car corners at the same lateral acceleration with the same front slide, and its trial pace is unchanged. 23 L is about 17 kg, a little under 1.5 % of the mass, worth about 0.1 to 0.2 s in drive and braking.
+- K.24's qualifying medians differ from its race pace mostly by the best-of-seven selection. J.7's larger light-fuel gain (0.55 s) probably went through its speed integral, which K.24 removed.
+- **So qualifying improves through the same exit and braking mechanisms as the race; there is no qualifying-only lever in the current controller.** Still open for L10: a plan raised for the light car (plan I used a 1.08 scale on B_ff19), tyre preparation (first flying lap 0.6 to 0.8 s slower) and setup interactions.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
