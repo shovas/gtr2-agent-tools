@@ -50,6 +50,8 @@ class Longitudinal:
         self.fb_clip = None         # plan H revision 8: the braking feedback clip on its own (None = with brake_map, the old coupling)
         self.brake_map = False      # plan H M1: map a braking demand to pedal through the measured table, not the book's linear cap
         self.maint = 0.12      # plan K K6: maintenance throttle floor of the acceleration law between braking and driving
+        self.overlap = 0.0      # plan K K8: throttle held under the brake this step (read by the caller)
+        self.overlap_kappa = 0.0      # plan K K8: > 0 = hold the maintenance throttle under braking where |kappa| >= this
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
@@ -84,6 +86,7 @@ class Longitudinal:
             net_ = float(np.interp(uu, MEASURED_DRIVE_V, MEASURED_DRIVE_A)) if self.ff_measured else float(np.interp(uu, self.gv, self.drive))      # revision 9 (M2): measured net drive at full throttle
             force = net_ + self.drag * uu * uu / self.m     # the drive limit's gross acceleration
             ff = (a + self.drag * uu * uu / self.m) / max(force, 0.5)
+        self.overlap = 0.0
         if self.accel_law > 0.0:
             # plan K K6 (second form, after K.4/K.5): brake to reach the coming corner minimums, not to follow the plan's slope. Demand =
             # the largest (u^2 - v_min^2) / 2(d - u tau) over the plan's minimums within 300 m (d: distance, tau: pedal delay); braking
@@ -103,6 +106,8 @@ class Longitudinal:
             if over_ or need >= self.accel_law * BRAKE_MAP_DECEL[-1]:
                 need = max(need, (-a + 1.0 * (u - v0)) if over_ else 0.0)
                 pedal = -float(np.interp(need, BRAKE_MAP_DECEL, BRAKE_MAP_PEDAL))
+                k_ = abs(float(np.interp(s % self.length, self.s, self.kappa, period=self.length))) if self.kappa is not None else 0.0
+                self.overlap = self.maint if (self.overlap_kappa > 0.0 and k_ >= self.overlap_kappa) else 0.0      # K8: brake with throttle overlap in a turn
                 return pedal, {"v_plan": vnow, "a_plan": -need, "ff": pedal, "fb": 0.0}
             if u < vnow - 0.3:
                 return 1.0, {"v_plan": vnow, "a_plan": a, "ff": 1.0, "fb": 0.0}

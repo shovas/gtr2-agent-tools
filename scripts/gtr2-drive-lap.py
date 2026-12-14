@@ -346,6 +346,7 @@ def main():
     ap.add_argument("--optimum-grip-feasible", action="store_true", help="plan K (K2): with --optimum-grip-plan, the learned factors apply per corner (peak to peak of the base plan, the section holding the corner minimum decides) and the factored plan then passes the closed-lap braking feasibility pass at --optimum-brake-decel with the friction ellipse; removes the impossible steps at 250 m boundaries (audit: -55 and +47 m/s2 in J.7's plan); no forward pass, so exits stay a ceiling the car accelerates into")
     ap.add_argument("--optimum-accel-law", type=float, default=0.0, help="plan K K6: the acceleration-domain pedal law (no speed integral): braking from the plan's deceleration plus this gain (1/s) x the speed excess at the preview point, through the measured brake map; full throttle while under the plan; 0 = the speed-error law")
     ap.add_argument("--optimum-brake-rear", type=float, default=0.0, help="plan K K7 (stability before recovery): while the pedal law brakes, the brake is scaled down by the load-weighted rear grip when it falls under this level (pedal x max(0.25, grip / level)); a brake held through a direction change saturated the rear and spun the car (K.8 lap 6 at 2540 m); 0 = off")
+    ap.add_argument("--optimum-overlap-kappa", type=float, default=0.0, help="plan K K8: with --optimum-accel-law, brake with the maintenance throttle held under it where the path curvature is at least this (1/m): trail braking with throttle overlap, as J.7 did by accident through the 1940 m corner and the S; 0 = off")
     ap.add_argument("--optimum-learn-load", action="store_true", help="plan J: --optimum-learn judges an axle slide by the load-weighted grip of its two wheels (the loaded outer wheel decides) instead of the plain mean; the plain mean counts the unloaded inner wheel (grip near 0 in every corner), which marked every corner section as sliding (H.110, H.111)")
     ap.add_argument("--optimum-fuel-scale", type=float, nargs=3, default=None, metavar=("L_FULL", "L_LIGHT", "SCALE_LIGHT"), help="plan I: the plan speed scale follows the fuel in the tank, read from game memory at each lap start (gtr2_driving/wear.py): 1 at L_FULL litres or more, SCALE_LIGHT at L_LIGHT or less, linear between (a light car holds a faster plan: I.5/I.8 at 16 L held 1.08 where 50 L held 1.06); logged as an OPTIMUM event; off by default")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
@@ -2476,6 +2477,9 @@ def main():
                         opt_["lon"].int_brake_frac = args.optimum_int_brake_frac      # H.123
                         opt_["lon"].int_freeze_brake = bool(args.optimum_int_freeze_brake)      # H.127
                         opt_["lon"].accel_law = args.optimum_accel_law      # plan K K6
+                        opt_["lon"].overlap_kappa = args.optimum_overlap_kappa      # plan K K8
+                        if opt_["lon"].kappa is None:
+                            opt_["lon"].kappa = opt_.get("kappa")
                         if args.optimum_tau > 0.0:      # H.133: the pedal law's preview (pedal lag), alternable
                             opt_["lon"].tau = args.optimum_tau
                         if args.optimum_ki > 0.0:      # H.131: the speed integral's gain (alternable)
@@ -2515,7 +2519,7 @@ def main():
                             if gr_ < args.optimum_brake_rear:
                                 opd_ *= max(0.25, gr_ / args.optimum_brake_rear)
                                 why_ |= 8
-                        shared["duty"], shared["brake"] = max(0.0, opd_), max(0.0, -opd_)
+                        shared["duty"], shared["brake"] = max(0.0, opd_, getattr(opt_["lon"], "overlap", 0.0) if opd_ < 0.0 else 0.0), max(0.0, -opd_)
                         shared["optwhy"] = why_
                         opt_["s_now"] = oi_["s"]      # plan H C2a: where the car is on the plan
                         if opt_.get("blip_until", 0.0) > now:      # plan H C1: heel-and-toe, the brake held
