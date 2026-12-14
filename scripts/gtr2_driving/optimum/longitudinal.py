@@ -49,6 +49,7 @@ class Longitudinal:
         self.int_drive_only = False  # plan H H.107: the speed integral acts only where the feedforward drives (ff >= 0)
         self.fb_clip = None         # plan H revision 8: the braking feedback clip on its own (None = with brake_map, the old coupling)
         self.brake_map = False      # plan H M1: map a braking demand to pedal through the measured table, not the book's linear cap
+        self.maint = 0.12      # plan K K6: maintenance throttle floor of the acceleration law between braking and driving
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
@@ -105,7 +106,13 @@ class Longitudinal:
                 return pedal, {"v_plan": vnow, "a_plan": -need, "ff": pedal, "fb": 0.0}
             if u < vnow - 0.3:
                 return 1.0, {"v_plan": vnow, "a_plan": a, "ff": 1.0, "fb": 0.0}
-            pedal = float(np.clip(ff + self.kv * (vnow - u), 0.0, 1.0)) if a >= 0.0 else 0.0
+            # K.10 analysis: off the brake and off the drive a 0 pedal leaves the engine braking the rear wheels at the apex (lift-off
+            # oversteer, the 1940 m corner offs); a driver holds maintenance throttle there. Floor: the pedal that cancels drag at this
+            # speed (the drive feedforward for a = 0), at least self.maint.
+            uu_ = max(u, 1.0)
+            force_ = float(np.interp(uu_, MEASURED_DRIVE_V, MEASURED_DRIVE_A)) + self.drag * uu_ * uu_ / self.m
+            hold_ = max(self.maint, (self.drag * uu_ * uu_ / self.m) / max(force_, 0.5))
+            pedal = float(np.clip(ff + self.kv * (vnow - u), hold_, 1.0)) if a >= 0.0 else hold_
             return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": self.kv * (vnow - u)}
         if self.guard_envelope and a < 0.0 and u > v0 + self.guard_margin:
             # plan H C3/C7 (envelope form): the plan's braking zones are the feasible envelope (rebuilt backwards from each minimum with the
