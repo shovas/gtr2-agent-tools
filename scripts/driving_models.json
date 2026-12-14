@@ -1624,6 +1624,11 @@
       "extends": "optimum-k24",
       "options": "--optimum-accel-law 0.9",
       "note": "plan L L.1, the race base (2026-12-14): K.24 with the acceleration law's braking onset at 0.9 x the brake map's 12.5 m/s2 (later, harder braking); 10 clean flying laps at 50 L, mean 1:49.71 (K.24 1:49.83)."
+    },
+    "optimum-l12": {
+      "extends": "optimum-l1",
+      "options": "--optimum-brake-decel 11.0",
+      "note": "plan L L.12, the race base (2026-12-14): L.1 with the plan's braking zones rebuilt at 11.0 m/s2 (10.5 before); 10 clean flying laps at 50 L, mean 1:49.52 (L.1 1:49.71)."
     }
   }
 }

@@ -8,7 +8,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:49.71** (L.1, 2026-12-14; K.24 1:49.83) | L.1: K.24 + `--optimum-accel-law 0.9` |
+| Race pace (10 clean flying laps, learning laps included) | **1:49.52** (L.12, 2026-12-14; L.1 1:49.71, K.24 1:49.83) | L.12: L.1 + `--optimum-brake-decel 11.0` (model `optimum-l12`) |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:49.28** (L.1, L.2 to L.6, 2026-12-14; Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
@@ -335,6 +335,12 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - Screen (7 laps): 1:50.38, 1:49.98, 1:49.41, 1:49.54, 1:49.57, 1:49.56, 1:49.26; mean 1:49.67.
 - Race protocol (10 flying laps, 50 L, 0 off-tracks, one seam impact): 1:50.38, 1:49.61, 1:49.82, 1:49.58, 1:49.64, 1:49.54, 1:49.54, 1:49.67, 1:49.56, 1:49.39. **Mean 1:49.67, -0.04 s against L.1's 1:49.71: not a pass** (user rule 0.1 s). L.1 stays the base.
 - The two sessions agree (1:49.67 each), so the gain from 0.9 to 0.95 is real but small, and the braking-gain lever is near its top. Logs `explore_20261214_152006` and `_153619`.
+
+**L.12, the plan's braking zones rebuilt at 11.0 m/s^2 (L.1 has 10.5; section 6b: the car shows 14.5 to 15 m/s^2 at unit 6 and brakes early and light), 2026-12-14: race protocol PASS.**
+- Screen (7 laps, all clean): 1:50.35, 1:49.52, 1:49.59, 1:49.49, 1:49.46, 1:49.43, 1:49.34; mean 1:49.60.
+- Race protocol (10 flying laps, 50 L, 0 off-tracks, one seam impact): 1:50.24, 1:49.45, 1:49.66, 1:49.34, 1:49.54, 1:49.61, 1:49.37, 1:49.39, 1:49.39, 1:49.16. **Mean 1:49.52, -0.19 s against L.1's 1:49.71: PASS.**
+- **L.12 replaces L.1 as the race base** (model `optimum-l12`). Under the acceleration law, 11.0 is clean; in plan H, under the speed-error law, it spun (H.19 to H.24, H.65). Next by bisection: 12.0.
+- Logs `explore_20261214_155821` and `_161431`.
 
 ## 7. Mission text (user, 2026-12-14, as given)
 
