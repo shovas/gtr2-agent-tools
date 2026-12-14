@@ -1614,6 +1614,11 @@
       "extends": "optimum-g160",
       "options": "--optimum-pedals 1.05 --optimum-slip 0.40",
       "note": "optimum at the M2 lap time (plan G 5.18 and 5.19, 2026-12-09): 1.05 x v_lam, slip governor 0.40, ff 1.6, wide lift 1.0, no learning; 20 of 20 clean flying laps, means 1:52.5 and 1:52.4, best 1:52.0."
+    },
+    "optimum-k24": {
+      "extends": "optimum-g160",
+      "options": "--optimum-ff 1.9 --optimum-pedals 1.06 --optimum-slip 0.40 --optimum-gear-ahead --optimum-blip 0.2 --optimum-gear-rpm 0.92 --optimum-gear-lat 14 --optimum-gear-lat-win 0.5 --optimum-gear-brake-only --optimum-gear-own-brake --optimum-s-cont --optimum-slip-load 0.2 --optimum-brake-decel 10.5 --optimum-lat-max 22.5 --optimum-learn --optimum-learn-laps 4 --optimum-learn-load --optimum-grip-plan 0.1 --optimum-grip-target 0.45 --publish-once --optimum-accel-law 0.75 --optimum-overlap-kappa 0.004 --optimum-unwind-kappa 0.006 --optimum-unwind-lat 12 --optimum-trail-rate 2",
+      "note": "plan K K.24, the accepted race base (2026-12-14, tools commit b5173d3): acceleration-domain pedal law with trail release, overlap and the lateral-demand unwind gate; Maserati MC12, default setup, Soft, 50 L, simulation mode, no aids, speed-sensitive steering 0/0, Imola; 4 learning laps at plan scale 1.0 then frozen, event-scoped. Race protocol: 10 clean flying laps, mean 1:49.83 (full_20261214_082753.csv). Qualifying at 27 L: median 1:49.53, best 1:49.26 (K.25 to K.29)."
     }
   }
 }

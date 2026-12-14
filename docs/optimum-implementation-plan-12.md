@@ -85,7 +85,8 @@ The targets are fixed. They are not relaxed or redefined.
 
 | Card | State |
 |---|---|
-| L0 to L9 | ready: K.25 to K.29 recorded (median 1:49.53, not a pass against Q-grip 1:49.57); start at L0 |
+| L0 | **done**: `optimum-k24` in `scripts/driving_models.json` (extends optimum-g160 on base sv2gowo-sss0; resolved options checked equal to the K.24 command, only the shared base differs, which explore adds too); K.24 laps re-read from `full_20261214_082753.csv` (mean 1:49.83). K.25 to K.29 recorded: qualifying median 1:49.53, not a pass against Q-grip 1:49.57 |
+| L1 to L9 | next: L1 race best lap (light fuel) on optimum-k24 |
 
 ## 7. Mission text (user, 2026-12-14, as given)
 
