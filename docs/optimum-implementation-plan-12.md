@@ -194,6 +194,31 @@ Units run from the plan's braking point to the next one, so each corner is booke
   - (b) a speed plan built from the measured envelope instead of the optimistic plan. This is the "unrealistic speed targets" audit item, and K.1's feasible planner revisited under the acceleration law.
 - Neither is a claimed limit.
 
+**Where units 5 and 6 lose against the point mass (car median of laps 1 to 10 against the point mass on the same path, measured envelope):**
+
+| Unit | Loss | Where it is lost | Cause |
+|---|---|---|---|
+| 5, the tightening left | 0.63 s | 0.29 s by the apex (2520 to 2620 m), then 0.34 s down the straight | The apex speed is 26.1 against a feasible 28.6 m/s. The car corners at only 13.5 m/s^2 there (envelope 17 to 19), braking at 0.38 with overlap throttle through the whole turn. The car's own drive matches the point mass on the straight, so the straight only carries the apex deficit. The plan's minimum (26.2) is below the envelope: the plan is conservative here, not optimistic. |
+| 6 | 0.45 s | almost all in the braking zone (2970 to 3095 m) | Braking peaks at 13.8 m/s^2 for one sample, then 9.8 to 7.6 at pedal 0.5 to 0.6. The envelope holds 14.5 to 15. Braking starts when the demand reaches 0.75 x 12.5 = 9.4 m/s^2 and is modulated by the straight-line map within a 300 m lookahead, so the car brakes early and light. |
+
+**L6 audit (offline, longitudinal.py):**
+- The envelope and braking-feasibility guards sit after the acceleration law's returns, so they never run in K.24. K.24 does not switch them on, so this changes nothing today. They are not re-enabled blindly.
+- The law demands full throttle whenever the car is 0.3 m/s under the plan, and the binary unwind gate caps it at maintenance + 0.15 (about 0.27) while the plan's curvature is high. That is the 0.27 plateau at the 1940 m and 3880 m exits.
+- An offline replay of a friction-ellipse exit cap (lateral envelope learned on laps 1 to 4, applied to laps 5 to 10):
+  - It would raise exit throttle at 2085 to 2165 m (0.27 to 0.41-0.57) and at 3880 m (0.43 to 0.57-0.68), but the fronts already slide over half the patch there.
+  - It would trim throttle at exits now at full.
+  - The point mass puts unit 4's whole gap at 0.12 s, so its expected gain is small. **Not the first game test.**
+
+**Next mechanism (pre-registration, Track A b): a speed plan from the car's measured envelope, with braking at the measured deceleration.**
+- What it changes: the point-mass profile of section 6c replaces the plan's corner minimums and braking curves, built from the learning laps only (event-scoped).
+- Where it should help: unit 6's braking (up to 0.45 s), unit 5's apex (up to 0.29 s plus the straight it feeds), unit 3.
+- Expected: 0.3 to 0.8 s a lap if the car can track it, with ±0.3 s per unit of model uncertainty.
+- How it could fail:
+  - The 97th-percentile lateral is too high at the apexes (offs).
+  - Later, harder braking unsettles the car into the tightening left (the K.8 spin case).
+  - The acceleration law's onset rule still brakes early whatever the plan says.
+- Offline check before the game: a closed-loop replay on the Horizon plant (Track B) of unit 5 and unit 6 with the new plan, and the law's braking onset against the measured envelope.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
