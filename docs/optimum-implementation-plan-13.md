@@ -5,11 +5,12 @@
 ## 1. My review: what I changed and why
 
 - **Targets unchanged.** The real race and qualifying lap times (M4 1:48.500, 1:48.202, 1:46.975, pole 1:45.593) and the acceptance protocols stand. Robustness is reported beside lap time, and it does not replace it.
-- **Order.** The audit and ablation (M1) come first, because they are cheap and size the problem. Robustness tests (M2) start in the offline plant, then move to small in-game forms. Continuous adaptation (M3) follows, as it needs M1's numbers. Local replanning (M4) and other tracks and cars (M5) come only with evidence, because both are large.
+- **Order.** The audit and ablation (M1) come first, because they are cheap and size the problem. Robustness tests (M2) start in the offline plant, then move to small in-game forms. Continuous adaptation (M3) follows, as it needs M1's numbers. Local replanning (M4) comes only with evidence, because it is large.
+- **Scope: Imola and the Maserati MC12 only (user, 2026-12-14).** Items that move to another track or car are scrapped: the former M5, and the mission text's "validation on unfamiliar tracks and different cars". Generality is judged within this combination: disturbances, fuel, tyre state, conditions and altered lines.
 - **Constraints carried over:** simulation mode, no aids; human-like inputs (in-game disturbances at human rates); geometry-only track limits; event-scoped learning, no stored maps; no hardcoded per-corner fixes; downloads need the user's yes; never push unasked.
 - **Two limits:**
   - In-game disturbances can only be injected through the driver's own inputs. The game's state (position, speed) cannot be set, so position and heading tests are offline-first.
-  - Another track or car means a new path, a speed plan and a learned plant. That is setup work, not controller retuning, and it is allowed by the principle.
+  - (Scrapped with M5: the note on another track or car.)
 
 ## 2. Cards
 
@@ -19,7 +20,7 @@
 | M2 | Robustness regression suite. Offline (`gtr2-corner-sim.py` and the Horizon plant): randomised entry position, heading, speed, steering, braking, throttle and grip disturbances, with held-out seeds. In-game: brief human-rate throttle or steering disturbances at random places, plus fuel (27 and 50 L) and tyre states (fresh against end of stint). Measures: clean completion, stability, recovery time, time lost, resumption. Closed-loop only; replayed telemetry does not count. | A repeatable suite with a baseline for the accepted model, re-run per candidate |
 | M3 | Continuous vehicle adaptation. Live estimates of front and rear available grip (demand-aware, not the raw grip fraction), tyre wear and temperature, fuel mass and balance, understeer and oversteer, combined tyre demand, and measured braking and drive capability. Feed them into braking points, entry speeds, steering demand, brake release and throttle, through the whole run. | A candidate that keeps or improves pace and improves the M2 score, especially late in the stint |
 | M4 | Adaptive trajectory execution, with evidence. Horizon's local predictive model over optimum's global plan: alter the immediate trajectory when grip, position, heading or speed differ, preferring stable, fast, legal driving over tracking error. | Better M2 recovery and time lost, no loss of nominal pace |
-| M5 | Generalisation. Another track, then another car, with the same controller and no retuning (setup work only: path, plan, plant). | Clean laps, with pace reported against that combination's own references |
+| ~~M5~~ | Scrapped (user, 2026-12-14): no other track or car yet. | |
 
 ## 3. Mission text (user, 2026-12-14, as given)
 

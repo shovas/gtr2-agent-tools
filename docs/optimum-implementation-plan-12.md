@@ -107,7 +107,7 @@ Existing evidence: the same L.1 driver ran at 27 L (qualifying) and 50 L (race) 
 - **L11, learning ablation:** L.13 with learning off (`--optimum-learn` removed), and with learning that never freezes (`--optimum-learn-laps 0`), each over 7 flying laps against L.13. This measures how much the lap depends on the event-learned speed profile, and whether continuous adaptation costs or gains anything.
 - **L12, robustness baseline:** in the offline plant first (`gtr2-corner-sim.py`): randomised entry offset (±0.25 to 0.5 m), entry speed (±2 to 5 %) and heading (±1 to 3 degrees), with held-out cases. Measure staying on track, recovery distance and time lost. Then a small in-game form by a brief, human-rate throttle or steering disturbance at random places. Fuel and tyre condition come from the existing 27 L and 50 L sessions and from the last laps of a stint.
 - **L13, continuous vehicle-state adaptation:** feed measured tyre wear, temperature and fuel into the plan's speed factors during the trial, gated by demand-aware grip estimates (principle 4).
-- **Later, with evidence:** local replanning from the actual state (Horizon's predictive model over optimum's global plan, Track B), and a check on another track or car with no retuning.
+- **Later, with evidence:** local replanning from the actual state (Horizon's predictive model over optimum's global plan, Track B). (A check on another track or car is scrapped: user, 2026-12-14, Imola and the MC12 only for now.)
 
 ## 3. Cards, in order
 
