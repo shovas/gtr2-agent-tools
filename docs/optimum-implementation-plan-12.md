@@ -122,7 +122,8 @@ The targets are fixed. They are not relaxed or redefined.
 | L1 | running: 2 sessions at 34 L (learning laps 1 to 4 heavier, trial laps 5 to 7 at about 15 to 6 L, the R2 light-car range; 20 L would run dry before the first trial lap at 3.4 L a lap) |
 | L2 | **done**: section 6b; ranked by exit deficit; the exits are front-limited, so L4 starts on unit 4 |
 | L4 (Track B) | started: Horizon model refitted on 2026-12-13 logs, tested on 2026-12-14 (K.24 era): position 1 s ahead median 0.47 m (cornering 0.69 m), yaw and sideslip more than twice as good as holding; slide onsets still missed. `horizon_model_k24.json` |
-| L3, L4b, L5a, L6 to L10 | next: L4b prior art, L6/L7 offline audit, L5a Track A minimum-time candidate for unit 4 |
+| L5a (Track A) | first candidates: section 6c; legal lines -0.11 to -0.19 s per window (point mass); execution gaps 0.5 to 0.9 s on units 5 and 6 |
+| L3, L4b, L6 to L10 | next: L5a whole-lap line with a regenerated plan, the envelope-based speed plan, the L6/L7 audit |
 
 ## 6b. L2: the K.24 time-loss ledger (2026-12-14, `scripts/gtr2-ledger.py`, K.24 laps 1 to 10)
 
@@ -159,6 +160,39 @@ Units run from the plan's braking point to the next one, so each corner is booke
 3. Then units 6, 8 and 5.
 
 **Uncertainty:** each unit's lap-to-lap sd is 0.03 to 0.07 s; the plan-relative figures are upper bounds. **L4 starts on unit 4** (1925 to 2395 m). It has a shorter span than unit 7, is a single apex with known off-track cases (K.7, K.9, K.10) and successful traversals, and is a mission-named regression corner. Unit 7 follows once the model predicts unit 4.
+
+## 6c. Track A, first minimum-time candidates (L5a, 2026-12-14, `scripts/gtr2-mintime.py`)
+
+**The measured envelope** (K.24 laps 1 to 10, 97th percentile of clean rows):
+- Lateral: 17 to 20 m/s^2 at 22 to 52 m/s, falling to about 13 above 60 m/s. Above 60 m/s the car rarely corners at the limit, so these bins understate it.
+- Braking: 10 to 16 m/s^2.
+- Drive: L2's a(v).
+
+**Point-mass check of the envelope, current path, per ledger unit:**
+
+| Unit (m) | 0: 235-630 | 1: 630-970 | 2: 970-1335 | 3: 1335-1925 | 4: 1925-2395 | 5: 2395-2950 | 6: 2950-3640 | 7: 3640-4335 |
+|---|---|---|---|---|---|---|---|---|
+| Car minus point mass (s) | -0.04 | -0.31 | -0.26 | +0.34 | +0.12 | **+0.64** | **+0.73** | -0.05 |
+
+- Whole lap: 108.3 s with the 97th-percentile envelope, 111.8 s with the 90th.
+- The per-unit model error is about ±0.3 s, as units 1 and 2 show, where the car beats the point mass. These are counterfactual model uncertainty, not the observed lap noise (unit sd 0.03 to 0.07 s).
+- **This ranking replaces section 6b's plan-relative one for choosing work.** Unit 7, first against the plan, is at par with the car's own envelope. Units 5 and 6 (the tightening left and the corner after it) are where the car loses most against itself, then unit 3.
+
+**Line search** (raised-cosine offset bumps, cross-entropy search, the car's centre at least 0.5 m inside the boundary lines and never tighter than the current path; each window runs to the next apex, so a gain cannot hide in the next braking zone):
+
+| Window (m) | Observed median (sd) | Point mass, current path | Best legal line | Starts' spread |
+|---|---|---|---|---|
+| 1925 to 2615 (unit 4 into 5) | 15.10 s (0.04) | 14.87 s | **-0.107 s**, mostly at 2400 to 2525 m (into unit 5); the 1940 m corner itself is within 0.03 s of its optimum | 0.05 s |
+| 2395 to 3140 (unit 5 into 6) | 18.01 s (0.07) | 17.14 s | **-0.185 s** | 0.05 s |
+| 2950 to 3885 (unit 6 into 7) | 20.44 s (0.07) | 19.93 s | **-0.164 s** | 0.08 s |
+
+**Reading:**
+- The current path is not optimal: legal lines save 0.1 to 0.2 s per window in point-mass terms, with the search not yet converged (0.05 to 0.08 s between starts).
+- The larger lever on the same windows is execution: the car is 0.2 to 0.9 s behind the point mass on its own path, at the exits.
+- So Track A goes two ways:
+  - (a) a whole-lap line optimisation with the regenerated plan, gearing and braking, screened in the game;
+  - (b) a speed plan built from the measured envelope instead of the optimistic plan. This is the "unrealistic speed targets" audit item, and K.1's feasible planner revisited under the acceleration law.
+- Neither is a claimed limit.
 
 ## 7. Mission text (user, 2026-12-14, as given)
 
