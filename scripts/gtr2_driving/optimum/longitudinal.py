@@ -89,7 +89,7 @@ class Longitudinal:
             # speed integral's standing bias did by accident), else the measured-drive feedforward with a speed correction.
             vnow = self.plan_at(s)
             if a < 0.0 or u > v0 + 0.5:
-                a_des = min(0.0, a) + self.accel_law * min(0.0, v0 - u)
+                a_des = min(0.0, a) + self.accel_law * (v0 - u)      # both signs: a car under the plan brakes less (K.4's bug braked at the plan's rate from 26 m/s with the plan at 44)
                 if a_des < -0.2:
                     pedal = -float(np.interp(-a_des, BRAKE_MAP_DECEL, BRAKE_MAP_PEDAL))
                     return pedal, {"v_plan": vnow, "a_plan": a, "ff": pedal, "fb": 0.0}
