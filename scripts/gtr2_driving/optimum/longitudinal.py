@@ -70,17 +70,22 @@ class BumpHold:
 class ThrottleEase:
     """Plan L K18: how much of the asked throttle to pass on (0 to 1), eased off in proportion instead of cut to zero. The sliding axle's
     grip takes it from 1 to 0 over `band` centred on the governor's threshold, the distance wide over `wide_band` m centred on the wide
-    lift's. It falls at once and comes back at `rate` a second."""
-    def __init__(self, grip_at, band, wide_at=0.0, wide_band=0.5, rate=4.0):
+    lift's. It falls at once and comes back at `rate` a second, or, with the tail calm, at up to `back` a second as the axle's grip rises
+    from the top of the band to 0.2 above it (K22: after a wheel goes light over a bump the grip is back long before the throttle was)."""
+    def __init__(self, grip_at, band, wide_at=0.0, wide_band=0.5, rate=4.0, back=0.0):
         self.grip_at, self.band, self.wide_at, self.wide_band, self.rate = grip_at, band, wide_at, wide_band, rate
+        self.back = max(back, rate)
         self.share = 1.0
 
-    def step(self, grip, wide, dt):
-        """grip: axle_grip(); wide: metres wide while still drifting out, else 0."""
+    def step(self, grip, wide, dt, calm=False):
+        """grip: axle_grip(); wide: metres wide while still drifting out, else 0; calm: the tail is not swinging."""
         s = 0.5 + (grip - self.grip_at) / self.band
         if self.wide_at > 0.0:
             s = min(s, 0.5 - (wide - self.wide_at) / self.wide_band)
-        self.share = min(max(0.0, min(1.0, s)), self.share + self.rate * max(0.0, min(dt, 0.1)))
+        rate = self.rate
+        if calm:
+            rate += (self.back - self.rate) * max(0.0, min(1.0, (grip - self.grip_at - self.band / 2) / 0.2))
+        self.share = min(max(0.0, min(1.0, s)), self.share + rate * max(0.0, min(dt, 0.1)))
         return self.share
 
 

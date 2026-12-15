@@ -339,6 +339,12 @@ def t_throttle_ease():
     f = ThrottleEase(0.45, 0.2, 1.0)
     b = [f.step(1.0, 0.7, 0.01), f.step(1.0, 1.0, 0.01), f.step(1.0, 1.3, 0.01)]
     check("throttle eased in proportion", np.allclose(a, [1.0, 0.5, 0.0, 0.2]) and np.allclose(b, [1.0, 0.5, 0.0]), "%s %s" % (np.round(a, 2), np.round(b, 2)))
+    def back(grip, calm, **k):      # K22: the share 0.05 s after a full cut
+        g = ThrottleEase(0.45, 0.2, 1.0, **k)
+        g.step(0.2, 0.0, 0.01, calm)
+        return g.step(grip, 0.0, 0.05, calm)
+    c = [back(1.0, True, back=12.0), back(0.70, True, back=12.0), back(0.55, True, back=12.0), back(0.65, False, back=12.0), back(1.0, False, back=12.0), back(1.0, True)]
+    check("eased throttle back fast only with grip and a calm tail", np.allclose(c, [0.6, 0.5, 0.2, 0.2, 0.2, 0.2]), str(np.round(c, 2)))
 
 
 def t_bump_hold():
