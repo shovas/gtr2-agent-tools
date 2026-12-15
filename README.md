@@ -12,6 +12,10 @@ Visit my site to see what I'm up to:
 
 https://www.shovas.ca/
 
+“For God so loved the world that he gave His one and only Son,  
+that whoever believes in Him shall not perish but have eternal life.”  
+– John 3:16, Holy Bible. Visit https://selah.ca/free-gift to learn more.
+
 ## Support My Work
 
 You can help support my work or just show your appreciation by PayPal, Ko-fi, Buymeacoffee.com, Liberapay, Bitcoin, Litecoin, Dogecoin, or Ripple. Visit https://www.shovas.ca/wiki/Support to support me. Thank you!
