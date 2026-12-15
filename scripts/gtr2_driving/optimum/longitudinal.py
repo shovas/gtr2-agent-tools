@@ -77,6 +77,7 @@ class Longitudinal:
         self.brake_live = 0.0      # plan L K13: > 0 = the threshold deceleration is the car's own, measured this run, x this margin (0 = the fixed map)
         self.brake_meas = None      # plan L K13: the measured deceleration at the threshold pedal (m/s2), None until first seen
         self._hard = 0.0      # plan L K13: seconds the pedal has been held at the threshold
+        self.pedal_blend = 0.0      # plan L K16: > 0 = the acceleration law blends brake and throttle in and out over this speed band (m/s), no on/off switching
         self.unwind_entry = 0.15      # plan L K15: the gate's throttle over maintenance while the turn still tightens (0.15 = as after its tightest point)
         self.unwind_under = 0.0      # plan L K9e: > 0 = the K9c extra applies only while the car is this far (m/s) under the plan here
         self.unwind_room = 1.0      # plan L K9d: 0..1, the share of the K9c extra throttle the predicted room to the outside edge allows (set by the caller)
@@ -180,8 +181,14 @@ class Longitudinal:
             over_ = a < 0.0 and u > v0 + 0.3      # K.6: over the plan's own braking curve (which already carries the ellipse) at the preview point
             on_ = self.accel_law * self.brake_top() * (self.brake_hold if self._braking else 1.0)      # K10: hysteresis, no brake gap mid-turn
             self._braking = bool(over_ or need >= on_)
+            if self.pedal_blend > 0.0:      # K16: the same demand, times a share (centred on the switching point) that rises smoothly with the speed over the plan's braking curve or with the need
+                w_ = self.pedal_blend
+                r_ = max(min(1.0, max(0.0, 0.5 + (u - v0 - 0.3) / w_)) if a < 0.0 else 0.0, min(1.0, max(0.0, (need - 0.925 * on_) / (0.15 * on_))))
+                need = r_ * max(need, (-a + max(0.0, u - v0)) if a < 0.0 else 0.0)
+                self._braking = need > 0.3
             if self._braking:
-                need = max(need, (-a + 1.0 * (u - v0)) if over_ else 0.0)
+                if self.pedal_blend <= 0.0:
+                    need = max(need, (-a + 1.0 * (u - v0)) if over_ else 0.0)
                 pedal = -self.brake_pedal(need)
                 k_ = abs(float(np.interp(s % self.length, self.s, self.kappa, period=self.length))) if self.kappa is not None else 0.0
                 self.overlap = self.maint if (self.overlap_kappa > 0.0 and k_ >= self.overlap_kappa) else 0.0      # K8: brake with throttle overlap in a turn
@@ -193,6 +200,8 @@ class Longitudinal:
             force_ = float(np.interp(uu_, MEASURED_DRIVE_V, MEASURED_DRIVE_A)) + self.drag * uu_ * uu_ / self.m
             hold_ = max(self.maint, (self.drag * uu_ * uu_ / self.m) / max(force_, 0.5))
             pedal = 1.0 if u < vnow - 0.3 else (float(np.clip(ff + self.kv * (vnow - u), hold_, 1.0)) if a >= 0.0 else hold_)
+            if self.pedal_blend > 0.0 and a < 0.0:      # K16: in the plan's braking zones the throttle grows with the speed under the plan, from where the brake has faded out
+                pedal = hold_ + (1.0 - hold_) * min(1.0, max(0.0, (v0 + 0.3 - 0.5 * self.pedal_blend - u) / (2.0 * self.pedal_blend)))
             if self.unwind_kappa > 0.0 and self.kappa is not None:      # K9: throttle from the steering unwind
                 k0_ = abs(float(np.interp(s % self.length, self.s, self.kappa, period=self.length)))
                 k1_ = abs(float(np.interp((s + 0.5 * u) % self.length, self.s, self.kappa, period=self.length)))

@@ -289,6 +289,38 @@ def t_unwind_entry():
           and out[0.15][1] == out[0.0][1] == out[-0.5][1] > 0.2, str({a: [round(x, 2) for x in b] for a, b in out.items()}))
 
 
+def t_pedal_blend():
+    """Plan L K16: near the plan's braking curve a speed change of 0.05 m/s moves the pedal by no more than the handover
+    from maintenance throttle (0.12) to the first brake; the switching law jumps by over 1; far over
+    and far under the plan both give the same pedal."""
+    from gtr2_driving.optimum import carbook as CB, longitudinal as LO
+    s = np.arange(0.0, 1000.0, 5.0)
+    v = np.where(s < 300, 60.0, np.maximum(np.sqrt(np.maximum(60.0 ** 2 - 2 * 8.0 * (s - 300), 1.0)), 30.0))
+    def sweep(b):
+        lon = LO.Longitudinal(s, v, CB.CarBook("gt/maserati_mc12"))
+        lon.accel_law, lon.pedal_blend = 0.9, b
+        return np.array([lon.step(380.0, u)[0] for u in np.arange(44.0, 56.0, 0.05)])
+    old, new = sweep(0.0), sweep(1.0)
+    jo, jn = np.abs(np.diff(old)).max(), np.abs(np.diff(new)).max()
+    check("longitudinal K16: no pedal step around the plan's braking curve", jo > 0.4 and jn < 0.2 and abs(old[0] - new[0]) < 1e-6 and abs(old[-1] - new[-1]) < 1e-6,
+          "largest step %.2f switching, %.2f blended" % (jo, jn))
+
+
+def t_telemetry_conventions():
+    """The errors that spoiled conclusions on 2026-12-15: an unloaded inner wheel read as the axle, and yaw acceleration read as yaw rate."""
+    from gtr2_driving import telecheck as TC
+    w = [{"grip": 0.0, "load": 300.0}, {"grip": 0.9, "load": 5000.0}, {"grip": 0.9, "load": 2500.0}, {"grip": 0.9, "load": 5000.0}]
+    f, r = TC.axle_grips(w)
+    check("telemetry: an unloaded sliding wheel does not read as a sliding axle", f > 0.8 and r > 0.85, "front %.2f rear %.2f" % (f, r))
+    t = np.arange(0.0, 4.0, 0.01)
+    h, rate, acc = 0.4 * np.sin(t), 0.4 * np.cos(t), -0.4 * np.sin(t)
+    check("telemetry: yaw rate told from yaw acceleration", TC.is_rate_of(h, rate, t) and not TC.is_rate_of(h, acc, t))
+    s = np.arange(0.0, 500.0, 5.0)
+    k = np.full(len(s), 0.01)
+    check("telemetry: a path whose speeds were made for another line is refused", TC.path_problems(s, k, np.full(len(s), 45.0), np.full(len(s), 45.0), lat_max=26.0) == []
+          and TC.path_problems(s, k, np.full(len(s), 60.0), np.full(len(s), 60.0), lat_max=26.0) != [] and TC.path_problems(s, k, np.full(len(s), 45.0), np.full(len(s), 40.0), lat_max=26.0) != [])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -314,6 +346,8 @@ def main():
     t_brake_live()
     t_axle_grip()
     t_unwind_entry()
+    t_pedal_blend()
+    t_telemetry_conventions()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))

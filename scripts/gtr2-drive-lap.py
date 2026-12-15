@@ -353,6 +353,7 @@ def main():
     ap.add_argument("--optimum-unwind-kappa", type=float, default=0.0, help="plan K K9: with --optimum-accel-law, throttle above maintenance (+0.15) only once the turn opens (|kappa| half a second ahead under 0.9 x here) wherever |kappa| >= this; K.15 lap 7 took 0.84 throttle at the 1940 m corner's apex while the turn still tightened and ran wide; 0 = off")
     ap.add_argument("--optimum-brake-hold", type=float, default=1.0, help="plan K K10: with --optimum-accel-law, once braking toward a corner keep braking while the needed deceleration is at least this fraction of the onset (K.17 lap 10: a 0.45 to 0.04 brake gap mid-S, then a snap); 1 = off")
     ap.add_argument("--optimum-learn-line", type=float, default=0.0, help="plan K K11: with --optimum-learn, the learning laps record the tracker's lateral error along the path (10 m bins); at the trial the path is moved by the 60 m-smoothed mean error, clipped to this many metres, so the tracker stops fighting a steady offset (K.15 to K.18: about -1.4 m on every lap at the S entry, the offs grow from it); event-scoped, 0 = off")
+    ap.add_argument("--optimum-pedal-blend", type=float, default=0.0, help="plan L K16 (with --optimum-accel-law): brake and throttle are blended in and out over this speed band (m/s, 1.0) instead of switching at 0.3 m/s over or under the plan; ends the brake pulses inside braking zones (0 = switching, the base)")
     ap.add_argument("--optimum-unwind-entry", type=float, default=0.15, help="plan L K15 (with --optimum-unwind-kappa): the throttle the unwind gate allows over the maintenance throttle while the turn still tightens (the path's curvature has not peaked within half a second ahead): 0 = maintenance only, negative = less (down to no throttle); 0.15 = the same as after the peak (the base)")
     ap.add_argument("--optimum-unwind-lat", type=float, default=0.0, help="plan K K9b: with --optimum-unwind-kappa, the gate acts only where the lateral demand u^2 x |kappa| is at least this (m/s2): the 1940 m corner apex needs 17.5, the 3150 m chicane exit 6.3 (K.21 lost 0.33 s there to the gate); 0 = everywhere")
     ap.add_argument("--optimum-learn-load", action="store_true", help="plan J: --optimum-learn judges an axle slide by the load-weighted grip of its two wheels (the loaded outer wheel decides) instead of the plain mean; the plain mean counts the unloaded inner wheel (grip near 0 in every corner), which marked every corner section as sliding (H.110, H.111)")
@@ -1181,6 +1182,14 @@ def main():
                 opt_["lap"] = None
             opt_["log"].write("t,lap,x,z,speed,cmd,steer,e,dpsi,ff,fb,on\n")
             print("optimum tracker: path %s, %s" % (Path(args.optimum_path).name, "steers the flying laps" if args.optimum_steer else "shadow only"), flush=True)
+            # what this run really drives with, read from the controller's own arrays, so that a log names its configuration (2026-12-15)
+            print("RUNCHECK options " + " ".join("%s=%s" % (k_[8:], Path(str(v_)).name if k_.endswith("path") else v_) for k_, v_ in sorted(vars(args).items()) if k_.startswith("optimum_") and v_ not in (None, False, 0, 0.0)), flush=True)
+            if args.optimum_pedals > 0.0:
+                from gtr2_driving import telecheck as otc_
+                vb_ = opt_["v_plain"] if args.optimum_pedals_lam else None
+                for w_ in otc_.path_problems(d_["s"], d_["kappa"], vb_ if vb_ is not None else opt_["lon"].v, d_["v_lam"] * args.optimum_pedals if vb_ is not None else opt_["lon"].v):
+                    print("RUNCHECK WARNING path: " + w_, flush=True)
+                print("RUNCHECK plan lap %.2f s, largest lateral %.1f m/s2" % (float(np_.sum(np_.diff(opt_["lon"].s) / opt_["lon"].v[:-1])), float((opt_["lon"].v ** 2 * np_.abs(d_["kappa"])).max())), flush=True)
         hz = {"on": False, "n": 0, "back": 0, "why": {}}      # --horizon-steer: loops steered by the controller, loops handed back and why
         if args.horizon_steer:
             args.shadow = True
@@ -2543,6 +2552,7 @@ def main():
                         opt_["lon"].unwind_kappa = args.optimum_unwind_kappa      # plan K K9
                         opt_["lon"].unwind_lat = args.optimum_unwind_lat      # plan K K9b
                         opt_["lon"].unwind_entry = args.optimum_unwind_entry      # plan L K15
+                        opt_["lon"].pedal_blend = args.optimum_pedal_blend      # plan L K16
                         opt_["lon"].unwind_ellipse = args.optimum_unwind_ellipse      # plan L K9c
                         opt_["lon"].unwind_under = args.optimum_unwind_under      # plan L K9e
                         opt_["lon"].min_learn = args.optimum_min_learn      # plan L K12
