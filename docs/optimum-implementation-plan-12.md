@@ -468,3 +468,5 @@ The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world l
 **L.20, `--optimum-lat-max 23.5` on L.14 (screen, 7 laps, 2026-12-14 22:12):** all clean (1 seam impact). Mean 109.210 s, +0.05 s against L.14's first seven (109.159). Rejected; the lateral cap is not binding at 22.5.
 
 **L.21, `--optimum-trail-rate 3` on L.14 (screen, 7 laps, 2026-12-14 22:28):** mean 109.269 s, +0.11 s against L.14's first seven (109.159). Rejected. One impact at x 13.9 (outside the seam window; lap 4 left unclean, decision unaffected). Kerb strikes fell to 1 to 2 a lap.
+
+**L.22, `--optimum-trail-rate 1.5` on L.14 (screen, 7 laps, 2026-12-14 22:44):** all clean (1 seam impact). Mean 109.183 s, +0.02 s against L.14's first seven. Neutral, rejected. With L.21 (3: +0.11 s) the trail rate is bracketed; 2 stays. Kerb strikes 1 to 3 a lap.
