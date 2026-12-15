@@ -94,3 +94,7 @@
 ## Results
 
 **M1 A, learning off on L.14 (50 L, 10 laps, 2026-12-14 21:07):** all ten laps clean, no impacts at all (not even the seam), kerb strikes 1 to 5 a lap. Mean **1:49.68** (109.678); laps 5 to 10 mean 1:49.63; spread 109.48 to 109.88 s (0.40 s). Against L.14 with learning (1:49.13) the event-scoped learner is worth about 0.55 s, and the learning-off driver is slower but steadier: no seam strike means it runs a slightly more conservative line through x 14.4. The learner is real adaptation, not noise.
+
+**M1 C, learn throughout (`--optimum-learn-laps 0`) on L.14 (50 L, 10 laps, 2026-12-14 21:28):** all ten laps clean (4 seam impacts at x 14.4 to 14.5, in the window). Mean **1:49.09** (109.085), -0.04 s against L.14's 1:49.13: not a pass by the 0.1 s rule. Laps 5 to 10 mean 1:49.07 with a spread of only 0.11 s (109.02 to 109.13), against L.14's frozen-after-4 trial laps. Learning that never freezes did not drift or degrade over ten laps; it is at least as good as the frozen learner and is the more adaptive policy (it can follow tyre and fuel change). **Decision:** keep the race base as L.14 by the 0.1 s rule, but prefer C as the plan M default for M2 onward, since it is equal on pace and closer to the adaptive principle.
+
+M1 summary: off 1:49.68 / frozen after 4 laps 1:49.13 / throughout 1:49.09.
