@@ -274,6 +274,21 @@ def t_axle_grip():
           "inner %.2f outer %.2f rear %.2f" % (inner, outer, rear))
 
 
+def t_unwind_entry():
+    """Plan L K15: before the tightest point the gate allows maintenance throttle only (or none), after it the base's 0.15 more; the default
+    changes nothing."""
+    from gtr2_driving.optimum import carbook as CB, longitudinal as LO
+    s = np.arange(0.0, 1000.0, 5.0)
+    k = np.interp(s, (0, 400, 500, 620, 1000), (0.0, 0.004, 0.014, 0.009, 0.0))
+    out = {}
+    for e in (0.15, 0.0, -0.5):
+        lon = LO.Longitudinal(s, np.full(len(s), 36.0), CB.CarBook("gt/maserati_mc12"))
+        lon.accel_law, lon.kappa, lon.unwind_kappa, lon.unwind_lat, lon.unwind_entry = 0.9, k, 0.006, 8.0, e
+        out[e] = [lon.step(x, 34.0)[0] for x in (470.0, 520.0)]
+    check("longitudinal K15: less throttle before the tightest point only", abs(out[0.15][0] - out[0.0][0] - 0.15) < 1e-6 and out[-0.5][0] == 0.0
+          and out[0.15][1] == out[0.0][1] == out[-0.5][1] > 0.2, str({a: [round(x, 2) for x in b] for a, b in out.items()}))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -298,6 +313,7 @@ def main():
     t_brake_guard()
     t_brake_live()
     t_axle_grip()
+    t_unwind_entry()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))

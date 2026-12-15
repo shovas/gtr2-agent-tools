@@ -639,3 +639,17 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - **No track-limit events in any session** (L.14 lost one session in five in the gravel at 3925 m). Nine impacts: eight at the seam, one at x 13.8, z -7.9 after the sixth lap of Q4, outside the window and on no counted lap.
 - Every session has six timed laps, not seven: the car stopped at about the same place on the seventh (near 4190 m in Q5). The four complete L.14 qualifying sessions also have six. Running out of the 27 L is the likely reason; the log has no fuel column, so this is inferred.
 - Real qualifying 1:46.975 is 1.57 s away. No same-queue control was run; the gain is above the 0.2 s confirmation level.
+
+**The loss of L.35 at 1925 to 2395 m, traced (Piratella; race logs of L.35 and its control, medians of laps 2 to 10):**
+
+| Distance | Control (L.14): speed, throttle, governor share | L.35: speed, throttle, governor share |
+|---|---|---|
+| 2080 m | 37.6 m/s, 0.05, 0.82 | 38.0 m/s, 0.26, 0 |
+| 2100 m | 35.6, 0.15, 0.33 | 37.1, 0.25, 0 |
+| 2120 m | 34.7, 0.49, 0 | 35.7, 0.12, 0 |
+| 2140 m | 36.6, 0.99 | 35.5, 0.81 |
+| 2220 m | 46.5, 1.00 | 45.6, 1.00 |
+
+- Both cars ask for 0.27 throttle (maintenance 0.12 + 0.15, the K9 gate) before the tightest point (2090 m). The old governor cut it there; K14 lets it through. L.35 is 0.04 s ahead at 2120 m, then reaches its minimum and full throttle 10 to 20 m later, leaves about 1 m/s slower and is 0.07 s behind by 2360 m.
+- **K15 `--optimum-unwind-entry X`:** while the path's curvature has not peaked within the next half second, the gate allows maintenance + X; after the peak 0.15 as before. Applies at every corner. 20 offline checks pass; the default changes nothing.
+- **To screen, 7 laps each:** L.37 (L.35 + X 0: maintenance only), L.38 (L.35 + X -0.3: no throttle; K.10 found lift-off oversteer at 1940 m without maintenance throttle), L.35 control.

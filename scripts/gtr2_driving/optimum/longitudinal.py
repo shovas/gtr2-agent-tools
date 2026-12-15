@@ -77,6 +77,7 @@ class Longitudinal:
         self.brake_live = 0.0      # plan L K13: > 0 = the threshold deceleration is the car's own, measured this run, x this margin (0 = the fixed map)
         self.brake_meas = None      # plan L K13: the measured deceleration at the threshold pedal (m/s2), None until first seen
         self._hard = 0.0      # plan L K13: seconds the pedal has been held at the threshold
+        self.unwind_entry = 0.15      # plan L K15: the gate's throttle over maintenance while the turn still tightens (0.15 = as after its tightest point)
         self.unwind_under = 0.0      # plan L K9e: > 0 = the K9c extra applies only while the car is this far (m/s) under the plan here
         self.unwind_room = 1.0      # plan L K9d: 0..1, the share of the K9c extra throttle the predicted room to the outside edge allows (set by the caller)
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
@@ -197,7 +198,13 @@ class Longitudinal:
                 k1_ = abs(float(np.interp((s + 0.5 * u) % self.length, self.s, self.kappa, period=self.length)))
                 if k0_ >= self.unwind_kappa and u * u * k0_ >= self.unwind_lat and k1_ >= 0.75 * k0_:      # K9b: only where the turn takes real lateral grip      # the turn has not opened by a quarter half a second ahead
                     cap_ = hold_ + 0.15
-                    if self.unwind_ellipse > 0.0 and (self.unwind_under <= 0.0 or u < vnow - self.unwind_under):      # K9c: the throttle the tyres can take now, from the measured lateral demand, never under the K9 cap
+                    tight_ = False
+                    if self.unwind_entry < 0.15:      # K15: before the tightest point within half a second ahead
+                        sa_ = s + np.linspace(0.0, 0.5 * u, 6)
+                        tight_ = float(np.abs(np.interp(sa_ % self.length, self.s, self.kappa, period=self.length)).max()) > 1.02 * k0_
+                        if tight_:
+                            cap_ = max(0.0, hold_ + self.unwind_entry)
+                    if not tight_ and self.unwind_ellipse > 0.0 and (self.unwind_under <= 0.0 or u < vnow - self.unwind_under):      # K9c: the throttle the tyres can take now, from the measured lateral demand, never under the K9 cap
                         cap_ = max(cap_, hold_ + (1.0 - hold_) * self.unwind_room * math.sqrt(max(0.0, 1.0 - (self.a_lat / self.unwind_ellipse) ** 2)))
                     pedal = min(pedal, cap_)
             return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": self.kv * (vnow - u)}
