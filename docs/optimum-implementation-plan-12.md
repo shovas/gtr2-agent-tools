@@ -846,3 +846,7 @@ Ripple (faster than about 0.1 s): stepped 0.0360, smooth 0.0063. K19 is the inte
 **Queued, 7 laps each, after the L.35 control:** L.44 = L.35 + K18, L.45 = L.35 + K19.
 
 **Fuel and wear logging repaired (2026-12-15).** The reader used a fixed address. Windows loads the game at another address after a restart (0x6D0000 on December 13, 0x710000 on December 15), so from December 14 it read zeros. It now looks up the address and adds the offset (0x546C70 wear, 0x546768 fuel). Read back from the running session: 46.42 L, wear 0.99984, 0.99978, 0.99851, 0.99844. Sessions started before the fix have no fuel or wear in their logs.
+
+## 15. L.39's repeat (2026-12-15)
+
+**L.39** (learning throughout), 10 laps, all clean, no impacts: **109.214**. Control L.35 in the run before: 109.143. Difference **+0.071 s**; the first pair was -0.117 s. Mean of the two pairs -0.02 s: the first pass **did not repeat**. Not adopted, L.35 stays the race base. No more runs of this option alone.
