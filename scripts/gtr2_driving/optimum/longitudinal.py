@@ -59,6 +59,7 @@ class Longitudinal:
         self.unwind_lat = 0.0      # plan K K9b: the unwind gate acts only where u^2 x |kappa| >= this (m/s2)
         self.unwind_ellipse = 0.0      # plan L K9c: > 0 = the unwind gate's cap follows the friction ellipse of the measured lateral acceleration at this limit (m/s2)
         self.a_lat = 0.0      # plan L K9c: the car's measured lateral acceleration (m/s2), set by the caller each step
+        self.unwind_room = 1.0      # plan L K9d: 0..1, the share of the K9c extra throttle the predicted room to the outside edge allows (set by the caller)
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
@@ -131,7 +132,7 @@ class Longitudinal:
                 if k0_ >= self.unwind_kappa and u * u * k0_ >= self.unwind_lat and k1_ >= 0.75 * k0_:      # K9b: only where the turn takes real lateral grip      # the turn has not opened by a quarter half a second ahead
                     cap_ = hold_ + 0.15
                     if self.unwind_ellipse > 0.0:      # K9c: the throttle the tyres can take now, from the measured lateral demand, never under the K9 cap
-                        cap_ = max(cap_, hold_ + (1.0 - hold_) * math.sqrt(max(0.0, 1.0 - (self.a_lat / self.unwind_ellipse) ** 2)))
+                        cap_ = max(cap_, hold_ + (1.0 - hold_) * self.unwind_room * math.sqrt(max(0.0, 1.0 - (self.a_lat / self.unwind_ellipse) ** 2)))
                     pedal = min(pedal, cap_)
             return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": self.kv * (vnow - u)}
         if self.guard_envelope and a < 0.0 and u > v0 + self.guard_margin:

@@ -357,6 +357,7 @@ def main():
     ap.add_argument("--optimum-fuel-scale", type=float, nargs=3, default=None, metavar=("L_FULL", "L_LIGHT", "SCALE_LIGHT"), help="plan I: the plan speed scale follows the fuel in the tank, read from game memory at each lap start (gtr2_driving/wear.py): 1 at L_FULL litres or more, SCALE_LIGHT at L_LIGHT or less, linear between (a light car holds a faster plan: I.5/I.8 at 16 L held 1.08 where 50 L held 1.06); logged as an OPTIMUM event; off by default")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
     ap.add_argument("--optimum-unwind-ellipse", type=float, default=0.0, help="plan L K9c: the K9 unwind gate caps the throttle at what the friction ellipse of the measured lateral acceleration leaves at this lateral limit (m/s2), never under the K9 cap; the gate follows the car, not the planned curvature (0 = off)")
+    ap.add_argument("--optimum-unwind-room", type=float, default=0.0, help="plan L K9d: with --optimum-unwind-ellipse, the extra throttle is scaled by the predicted room to the outside edge over the next second (path room minus the outside offset minus its drift x 1 s): none under 0.5 m, all at 0.5 + this (m); 0 = off")
     ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
     ap.add_argument("--optimum-learn-part", type=float, default=0.0, help="--optimum-learn: raise a section only where the throttle was partial for more than this share of its loops in the lap, with no slide or wide lift (0 = every settled section)")
     ap.add_argument("--optimum-wn", type=float, default=2.5, help="the tracker's target closed-loop lateral bandwidth, rad/s (tracker.WN 2.5)")
@@ -1143,6 +1144,7 @@ def main():
                 opt_["v_plain"] = None
                 opt_["lon"] = olo_.Longitudinal(d_["s"], (d_["v_lam"] * args.optimum_pedals) if args.optimum_pedals_lam else d_["v"] * math.sqrt(args.optimum_pedals / 0.85), ocb_.CarBook(args.car_key or "gt/maserati_mc12"))
                 opt_["kappa"] = d_["kappa"]
+                opt_["room"] = np_.minimum(d_["room_l"], d_["room_r"]) if "room_l" in d_ else None      # plan L K9d: the path's smaller room, at exits the outside
                 opt_["v_plain"] = opt_["lon"].v.copy()      # plan H E2: the plan before the braking rebuild (for --optimum-brake-from-lap)
                 if args.optimum_brake_decel > 0.0:      # --optimum-brake-decel: rebuild the braking zones from this deceleration (plan G after 5.20)
                     G_ = opt_["lon"]
@@ -2528,6 +2530,16 @@ def main():
                         opt_["lon"].unwind_lat = args.optimum_unwind_lat      # plan K K9b
                         opt_["lon"].unwind_ellipse = args.optimum_unwind_ellipse      # plan L K9c
                         opt_["lon"].a_lat = abs(float(tel["accel"][0]))      # plan L K9c: measured lateral acceleration
+                        if args.optimum_unwind_room > 0.0 and opt_.get("room") is not None and oi_ and "delta_ff" in oi_:      # plan L K9d: predicted room to the outside edge over the next second
+                            ti_ = oi_; u_ = max(-tel["vel"][2], 1.0); ns_ = len(opt_["s"]); ds_ = float(opt_["s"][1] - opt_["s"][0])
+                            ia_ = int(ti_["i"]); ib_ = ia_ + max(1, int(u_ * 1.0 / ds_))
+                            rm_ = float(np_.min(opt_["room"][np_.arange(ia_, ib_ + 1) % ns_]))
+                            out_ = abs(ti_["e"]) if ti_["e"] * ti_["delta_ff"] < 0.0 else -abs(ti_["e"])      # outside of the turn positive, as the wide lift reads it
+                            dr_ = 0.8 * opt_.get("k9d_dr", 0.0) + 0.2 * (out_ - opt_.get("k9d_out", out_)) / max(ldt_ or 0.02, 0.005); opt_["k9d_out"], opt_["k9d_dr"] = out_, dr_; dr_ = max(0.0, dr_)      # drift outward, smoothed over about 5 loops
+                            clr_ = rm_ - out_ - dr_ * 1.0
+                            opt_["lon"].unwind_room = min(1.0, max(0.0, (clr_ - 0.5) / max(args.optimum_unwind_room, 0.1)))
+                        else:
+                            opt_["lon"].unwind_room = 1.0
                         opt_["lon"].brake_hold = args.optimum_brake_hold      # plan K K10
                         if opt_["lon"].kappa is None:
                             opt_["lon"].kappa = opt_.get("kappa")
