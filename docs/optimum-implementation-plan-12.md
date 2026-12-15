@@ -462,3 +462,5 @@ The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world l
 11. Prior art with working code: Stanford DDL, TUMFTM, ETH, Berkeley LMPC, F1TENTH. Extract mechanisms, respect licences.
 12. Pre-register each game experiment; 2 to 3 failures per mechanism then new evidence; offline rejection; short screens.
 13. Order: verify K.24, baselines, ledger, reference laps, largest opportunity, validated model, optimise a corner and straight, test, expand, continue until targets or a demonstrated limit.
+
+**L.19, learn throughout + `--optimum-learn-up 0.03` on L.14 (50 L, 10 laps, 2026-12-14 21:50):** all clean (2 seam impacts at x 14.4). Mean 1:49.16 (109.161), +0.03 s against L.14 and +0.08 s against M1 C (learn-up 0.02). Rejected: a larger upward step does not find more speed; the learned factors are near their limit already.
