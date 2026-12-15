@@ -75,10 +75,12 @@ def _wrap(a):
     return a
 
 
-def _interp_core_py(X, Y, psi, u, r, i_last, PX, PY, PPSI, PK, ds, gain_v, gain, tau, xla0, xla1, wn, kr, L):
+def _interp_core_py(X, Y, psi, u, r, i_last, PX, PY, PPSI, PK, ds, gain_v, gain, tau, xla0, xla1, wn, kr, L, ahead=False):
     """Plan H F2: the car projected onto the path's segment (not snapped to the nearest point); heading interpolated between the vertex
     headings (each the mean of its two segments), curvature between the vertices, the preview point by arc length. Without it, the heading
-    error stepped by ds x kappa at every point (0.09 rad per 5 m in slow corners, 5.19)."""
+    error stepped by ds x kappa at every point (0.09 rad per 5 m in slow corners, 5.19).
+    ahead (plan L K19): the heading is read half a sample (2.5 m) ahead, as the stepped version does on average: its point i carries the
+    heading of the segment after i. Without it the same gains hold the car about x_la x 2.5 m x kappa wide (H.13 and H.15 went off)."""
     n = PX.shape[0]
     best, bi = 1e18, i_last
     for k in range(-5, 40):
@@ -101,6 +103,8 @@ def _interp_core_py(X, Y, psi, u, r, i_last, PX, PY, PPSI, PK, ds, gain_v, gain,
     h0 = PPSI[j] - 0.5 * _wrap(PPSI[j] - PPSI[(j - 1) % n])      # vertex headings
     h1 = PPSI[j] + 0.5 * _wrap(PPSI[j1] - PPSI[j])
     href = h0 + f * _wrap(h1 - h0)
+    if ahead:
+        href = PPSI[j] + f * _wrap(PPSI[j1] - PPSI[j])
     dpsi = _wrap(psi - href)
     kcar = PK[j] + f * (PK[j1] - PK[j])
     uu = max(u, 5.0)
@@ -133,7 +137,7 @@ class Path:
 
 
 class Tracker:
-    def __init__(self, path, gain_v, gain, tau=TAU, wn=WN, kr=K_R, use_numba=True, xla=None, interp=False):
+    def __init__(self, path, gain_v, gain, tau=TAU, wn=WN, kr=K_R, use_numba=True, xla=None, interp=False, ahead=False):
         self.p = path
         self.gv, self.g = np.asarray(gain_v, float), np.asarray(gain, float)
         self.tau, self.wn, self.kr = tau, wn, kr
@@ -141,12 +145,13 @@ class Tracker:
             self.core = _interp_core if (use_numba and NUMBA) else _interp_core_py
         else:
             self.core = _core if (use_numba and NUMBA) else _core_py
+        self.more = (bool(ahead),) if interp else ()
         self.i = 0
         self.xla = xla or (X_LA0, X_LA1)
 
     def step(self, X, Y, psi, u, r):
         p = self.p
         cmd, self.i, e, dpsi, dff, dfb = self.core(X, Y, psi, u, r, self.i, p.X, p.Y, p.psi, p.kappa, p.ds, self.gv, self.g,
-                                                   self.tau, self.xla[0], self.xla[1], self.wn, self.kr, WHEELBASE)
+                                                   self.tau, self.xla[0], self.xla[1], self.wn, self.kr, WHEELBASE, *self.more)
         share = abs(dff) / max(abs(dff) + abs(dfb), 1e-9)
         return cmd, {"e": e, "dpsi": dpsi, "delta_ff": dff, "delta_fb": dfb, "ff_share": share, "i": self.i}

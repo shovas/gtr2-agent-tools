@@ -791,7 +791,7 @@ The car's pedal speed is limited by the input model: 99 % of throttle movement i
 | Slip governor | throttle to zero at an axle grip of 0.45, then back to what was asked (median full); 13 times, 1.8 s a lap | ease off in proportion, feed it back in | to do |
 | Wide lift | throttle to zero when over 1.0 m wide and drifting; 9 times, 0.6 s a lap | ease off in proportion | to do |
 | Throttle gate in turns (K9) | a fixed cap that is on or off with the path's curvature | open with the steering | four softer forms failed on pace; leave |
-| Steering reference | heading and curvature from the nearest 5 m point of the line | a smooth curve | a smooth version exists (`--optimum-track-interp`, plan H F2); it went off in both its tests (H.13, H.15) on a much older base, most likely because the gains were tuned on the stepped signal; parked for a re-tune that was not done |
+| Steering reference | heading and curvature from the nearest 5 m point of the line | a smooth curve | a smooth version exists (`--optimum-track-interp`, plan H F2); it went off in both its tests (H.13, H.15) on a much older base, most likely because the gains were tuned on the stepped signal; parked for a re-tune that was not done. **Cause found, and K19 built: section 14** |
 | Brake release | at most 2 strokes a second while the throttle is low | the same | fine, already gradual |
 
 **Order of work:** (1) K16; (2) the governor and the wide lift in proportion, one change; (3) the smooth steering reference, its gains matched offline to the present average command first. Each is judged on lap time, track limits and the number of turning points that reach the car.
@@ -827,3 +827,20 @@ One upshift takes 0.09 s without drive, and the car loses about 0.5 m/s against 
 | L.40 | brake 0.35 | 13.65 s | 22.1 | 6.7 | 3 |
 
 No track limit in any of them; no clear winner.
+
+## 14. Throttle easing and smooth steering (2026-12-15)
+
+**K18 `--optimum-ease 0.2`.** In L.35 (`full_20261215_110059.csv`) the slip governor acts 11.6 times a lap for a median 0.15 s; the sliding axle's grip falls to a median of 0.42 and is back at 0.91 when the throttle returns. The full cut costs 1.65 s of asked throttle a lap; easing in proportion over a band of 0.2 around the same threshold (0.45) would take 0.80 s. The wide lift eases the same way over 0.5 m around its 1.0 m. The share falls at once and comes back at 4 a second. Logged as `opt_why` 16.
+
+**K19 `--optimum-track-smooth`: why the smooth steering went off in H.13 and H.15.** Not the gains. The stepped tracker takes the heading of the segment that *follows* the nearest point, so on average it reads the heading 2.5 m ahead of the car. Plain interpolation reads it at the car and loses that look-ahead. Replayed on four L.35 laps, the mean steering into the turn:
+
+| Speed | Stepped (driving today) | Interpolated (H.13, H.15) | Smooth (K19) |
+|---|---|---|---|
+| 18 to 28 m/s | 0.348 | **0.198** | 0.348 |
+| 28 to 38 | 0.258 | 0.182 | 0.261 |
+| 38 to 50 | 0.144 | 0.112 | 0.145 |
+| 50 to 70 | 0.058 | 0.045 | 0.059 |
+
+Ripple (faster than about 0.1 s): stepped 0.0360, smooth 0.0063. K19 is the interpolated tracker with the heading read half a sample ahead. A unit test on a circle holds the average and the ripple.
+
+**Queued, 7 laps each, after the L.35 control:** L.44 = L.35 + K18, L.45 = L.35 + K19.

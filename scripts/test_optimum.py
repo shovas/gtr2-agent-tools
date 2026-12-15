@@ -341,6 +341,21 @@ def t_throttle_ease():
     check("throttle eased in proportion", np.allclose(a, [1.0, 0.5, 0.0, 0.2]) and np.allclose(b, [1.0, 0.5, 0.0]), "%s %s" % (np.round(a, 2), np.round(b, 2)))
 
 
+def t_track_smooth():
+    """K19: on a circle the smooth tracker gives the stepped one's average command without its steps; plain interpolation does not."""
+    from gtr2_driving.optimum import tracker as tk
+    R, n = 56.0, 70
+    a = np.arange(n) * 2 * np.pi / n
+    path = tk.Path(R - R * np.cos(a), R * np.sin(a))      # a right-hand circle
+    out = []
+    for kw in ({}, {"interp": True}, {"interp": True, "ahead": True}):
+        t = tk.Tracker(path, [0.0, 80.0], [0.4, 0.4], **kw)
+        c = [t.step(R - R * np.cos(b), R * np.sin(b), b, 25.0, 25.0 / R)[0] for b in np.linspace(0.0, 2 * np.pi, 1401)[:-1]]
+        out.append((np.mean(c), np.std(c)))
+    (m0, s0), (m1, _), (m2, s2) = out
+    check("smooth steering keeps the average", abs(m2 - m0) < 0.1 * abs(m1 - m0) and s2 < 0.1 * s0, "mean %.4f stepped, %.4f interpolated, %.4f smooth; ripple %.4f to %.4f" % (m0, m1, m2, s0, s2))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -370,6 +385,7 @@ def main():
     t_telemetry_conventions()
     t_gear_stay()
     t_throttle_ease()
+    t_track_smooth()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))

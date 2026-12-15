@@ -146,6 +146,7 @@ def main():
     ap.add_argument("--optimum-gear-lat-plan", action="store_true", help="plan H C2a: the downshift guard uses the plan's lateral here (speed^2 x the path's curvature) instead of the measured lateral (H.28: braking kept the measured lateral high)")
     ap.add_argument("--optimum-gear-lat-win", type=float, default=0.0, help="plan H C2a: the lateral guard uses the peak |lateral| over this many seconds (0 = the current sample, as H.11)")
     ap.add_argument("--optimum-gear-brake-only", action="store_true", help="plan H C2a: corner-ahead downshifts only while braking (heel-and-toe), never on a lift (H.12, H.13: a lift-only 3>2 at x -545 went off)")
+    ap.add_argument("--optimum-track-smooth", action="store_true", help="plan L K19: --optimum-track-interp with the heading read half a path sample (2.5 m) ahead, as the stepped tracker does on average, so the average steering stays the same and only the 5 m zigzag goes")
     ap.add_argument("--optimum-ease", type=float, default=0.0, help="plan L K18 (with --optimum-slip-axle): the slip governor and the wide lift ease the throttle off in proportion, over this band of axle grip (0.2) centred on the governor threshold and over 0.5 m centred on --optimum-wide, and feed it back at 4 a second; without it both cut it to zero and give it back at once. 0 = off")
     ap.add_argument("--optimum-gear-stay", type=float, default=0.0, help="plan L K17: change down only into a gear the plan keeps for at least this many seconds, counted from the corner's slowest point to the revs at which the next upshift comes; road speed is read from revs corrected for wheel slip, and off the brake at the plan's pace there is no downshift at all. A shorter visit costs two shifts for almost no thrust (2-3-2-3 between neighbouring corners). 0 = off")
     ap.add_argument("--optimum-gear-min", type=int, default=2, help="plan H C2a: lowest gear the corner-ahead choice may pick (1st needs the traction work first)")
@@ -1145,7 +1146,7 @@ def main():
             d_ = np_.load(args.optimum_path)
             P_ = json.loads(Path(args.shadow_model).read_text())
             P_ = P_.get("params", P_)
-            opt_ = {"trk": otk_.Tracker(otk_.Path(-d_["x"], -d_["z"]), ohm_.GAIN_V, P_["gain"], wn=args.optimum_wn, interp=args.optimum_track_interp), "on": False, "n": 0, "back": 0,
+            opt_ = {"trk": otk_.Tracker(otk_.Path(-d_["x"], -d_["z"]), ohm_.GAIN_V, P_["gain"], wn=args.optimum_wn, interp=args.optimum_track_interp or args.optimum_track_smooth, ahead=args.optimum_track_smooth), "on": False, "n": 0, "back": 0,
                     "gv": np_.asarray(ohm_.GAIN_V, float), "g": np_.asarray(P_["gain"], float), "log": open(runs_ / ("optimum_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "w", encoding="utf-8", newline="")}
             if args.optimum_pedals > 0.0:
                 from gtr2_driving.optimum import carbook as ocb_, longitudinal as olo_
