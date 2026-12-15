@@ -34,6 +34,7 @@ scripts\.venv\Scripts\pip install -r scripts\requirements.txt
 | capstone | 5.0.9 | disassembly in the crash report (`gtr2-crash-report.py`) | optional: the report works without it, minus the disassembly |
 | pefile | 2024.8.26 | PE section names in the crash report | optional, same |
 | scipy | 1.18.1 | constrained optimisation for plan L's minimum-time racing lines (`gtr2-mintime.py` and the whole-lap optimiser to come) | optional; installed 2026-12-14 at the user's request. Without it the minimum-time tools use their numpy search |
+| casadi | 3.8.2 | nothing yet: reserved for joint line, speed, braking and steering optimisation (plan L); brings the Ipopt solver | optional; installed 2026-12-15 at the user's request. A test problem solves on Python 3.15.2; no tool imports it |
 | numba (with llvmlite 0.50.0) | 0.68.1 | compiled hot loops, the default path wherever it applies (docs/script-conventions.md, "Compile hot code"): the `horizon` controller's rollout (`gtr2_driving/horizon/rollout_nb.py`: a solve of 2.6 ms instead of 11 ms) and the geometric track-limit test of the driver's loop (`gtr2_driving/limits_nb.py`: 22 us instead of 1.9 ms per call, the driver's CPU from 26 to 9 percent of a core) | optional, installed 2026-12-06 at the user's request and working. **Needs the Visual C++ 2015-2022 x64 runtime (`MSVCP140.dll`, see the table above)**; without it `import numba` fails with "DLL load failed while importing _typeconv" and each compiled part falls back to its Python or numpy reference (slower, same answers) |
 
 Everything else (the launcher, the resolution tool, the weather and file tools, the telemetry lap driver, the setup script, the crash-dump reader) uses only the standard library and PowerShell. `gtr2-setup.py` itself must stay standard-library only: it runs before the environment exists.
@@ -49,6 +50,6 @@ Adding a dependency: pin the exact version in `scripts\requirements.txt`, say in
 | Telemetry lap driving with the keyboard | the above (no vJoy) |
 | Analog driving (`--input analog`, `gtr2-lap-check.py`) | the above + vJoy |
 | Car identification from signal logs (`gtr2-vehicle-id.py`, `test_horizon.py`) | Python, numpy, recorded signal logs and the game's car and track files (no game run, no vJoy) |
-| `optimum` driving model (planned; `docs/optimum-implementation-plan.md`) | Python, numpy, numba, the game's car and track files; no new package for the first stage (CasADi for the optional second stage is probed in step 0, not installed) |
+| `optimum` driving model (planned; `docs/optimum-implementation-plan.md`) | Python, numpy, numba, the game's car and track files; no new package for the first stage (CasADi for the optional second stage is installed since 2026-12-15, not used yet) |
 | Weather forcing, file watching | Python (standard library) |
 | Crash reports (`gtr2-crash-report.py`) | Python; capstone and pefile for the full report |
