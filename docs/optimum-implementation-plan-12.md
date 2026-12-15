@@ -936,3 +936,19 @@ Screens are not acceptance. **Queued, 10 laps each in one queue:** L.47 = L.35 +
 **K17 corrected after this run:** its calibration of revs against road speed left out braking by looking at the base driver's pedals. This model's own braking could get in, and reads about 5 % low. It now uses this model's own last pedals.
 
 **Queued:** L.35, then L.49 with the corrected K17, 10 laps each; then the brake disturbance probe on both. If L.49 is again clean and at least 0.1 s faster, it is the race base.
+
+## 21. L.49 confirmed: the new race base (2026-12-15)
+
+Repeat with the corrected K17, control first, 10 laps each:
+
+| Run | Mean | Best | Against L.35 | Track limits |
+|---|---|---|---|---|
+| L.35, control | 108.773 | 108.56 | | none |
+| **L.49** | **108.579** | 108.32 | **-0.194 s** | none |
+
+- **Both runs meet the rule, so L.49 is the race base (model `optimum-l49`).** Over both queues: 20 laps at a mean of **108.644**, against 108.929 for L.35 (**-0.285 s**). That is the better estimate of the gain. M4 (108.500) is 0.08 s away in the second run and 0.14 s on the mean of both.
+- **Impacts:** two at x -3.2, z -2.2 on laps 8 and 9 (about 121 m/s2), the same place as in section 20. Those were the two fastest laps. The spot is a fixed single spike, as at the seam, with no loss of speed seen; counted as clean, again as a judgement.
+- **Disturbance probe** (brake provoked at 2560 to 2640 m at levels 0, 0.2 and 0.35; one lap each): neither driver left the track. Peak sideslip 5.6, 4.7 and 5.8 degrees for L.35; 5.7, 5.1 and 3.0 for L.49. Lap means 109.46 and 109.47. One lap per level is too little to rank them; it shows only that L.49 is no worse here.
+- **Open:** K21 did not fire in the 23 laps, so it is untested in the game.
+
+**Next:** L.49 in the qualifying protocol (27 L, 7 laps, 5 sessions), then the race-best-lap protocol (34 L).
