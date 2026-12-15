@@ -366,6 +366,10 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - Best clean laps: Q1 none, Q2 1:48.81 (seam impact x 14.4), Q3 1:48.96, Q4 1:48.80, Q5 **1:48.49**. **Median 1:48.81, -0.47 s against L.1's 1:49.28: PASS** (well above the 0.2 s confirmation threshold). New qualifying record; first qualifying lap faster than the real best race lap (1:48.202 still 0.29 s away).
 - Robustness: Q1 ran off at about 3925 m (Rivazza exit, gravel, 1.7 s beyond the line) on its first flying lap, recovered, ran off again at 3910 m and stopped in the gravel. One session in five lost: harder braking at low fuel has less margin there. Seam impacts on 5 laps (x 14.4 to 14.9) and one at x 13.9 (counted unclean, per 6e). Kerb strikes 0 to 6 a lap.
 - Game repo: FuelSetting reverted to 49 (revert commit), status clean.
+
+**L.14, race best lap (34 L, 2 sessions x 7 laps, 2026-12-14 20:34 to 21:06):**
+- Best laps: R1 1:48.89 (three times), R2 **1:48.83** (seam impact x 14.4, counts clean). **Race best lap 1:48.83, -0.47 s against the L.1/K.24 record 1:49.30.** Real MC12 best race lap 1:48.202 is 0.63 s away.
+- All 14 laps finished, no track-limit events; 6 seam impacts, all at x 14.4 to 14.9 (in the window). Laps 2 to 7 within 108.83 to 109.84 s. Game repo reverted to FuelSetting 49.
 - Three laps with one impact were set aside, none of them a session best. Sessions Q4 and Q5 ran 6 laps. 0 off-tracks.
 - Best single clean lap so far: 1:49.18. The game's fuel setting was restored to 49 (game commit 74a7cfc).
 - Logs `explore_20261214_112722`, `_114329`, `_115931`, `_121537`, `_123148` (`.drive.log`).
