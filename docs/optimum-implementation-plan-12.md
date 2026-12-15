@@ -724,3 +724,13 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 **Reading:** session to session the same driver moves by 0.1 to 0.2 s, so a 0.1 s rule needs a control each time, and gains under 0.1 s cannot be seen in one pair of runs. The remaining race gap is 0.4 to 0.5 s and no tested lever is left that size.
 
 **Next action:** find the trigger of the Acque Minerali slides in `full_20261215_081523.csv` (laps 5 and 7, from 2450 m on, against laps 2 to 4), since it is both a robustness fault and time on every lap that does it; then L.35 through the disturbance probe of plan M.
+
+## 9. After the report
+
+**The Acque Minerali slides, traced over all L.35 logs (83 laps of 11 sessions, 2026-12-15):** 12 laps have a swing between 2530 and 2680 m (yaw rate reversing past -0.25 rad/s). They cost 0.12 s at the median from 2400 to 2780 m and over 1 s in the worst two.
+
+- **Seven start at 2557 to 2571 m, on the entry; five at 2635 to 2646 m, on the exit.** The entry ones, against the 71 laps without a swing (medians): brake 0.68 against 0.51 at 2490 m; steering 0.12 against 0.07 at 2510 m; at 2530 m, braking at 0.41 with 18 m/s2 of lateral, yaw rate 0.73 against 0.49 and rear grip 0.59 / 0.31 against 0.71 / 0.45; opposite lock from 2540 m.
+- The late last downshift (2573 m or later on all seven, 2561 to 2573 m on most others) follows the swing; it is not its cause.
+- Load-weighted rear-axle grip while braking, 2490 to 2550 m: 0.31 to 0.39 on the seven, median 0.46 on the others (5 % of them under 0.36). So the rear saturates under braking and turning together. Why the brake goes on harder at 2490 m on those laps is not found.
+- **L.40:** L.35 + `--optimum-brake-rear 0.45` (plan K's K7: the brake scaled down by the load-weighted rear grip under this level). K7 was closed at 0.6, where it acted 0.8 s a lap and brought back an off at 1940 m. On these logs the rear is under 0.5 for 0.29 s a lap and under 0.4 for 0.07 s, two thirds or more of it near 3800 m, so it may also change Rivazza.
+- **Queued:** the disturbance probe of plan M (2560 to 2640 m) on L.35 and L.40, then 10 laps of each.
