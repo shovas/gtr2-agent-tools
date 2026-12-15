@@ -883,3 +883,17 @@ Data: 51 flying laps (laps 2 to 10) of seven sessions of the L.35 family, all fr
 - **A cap from the combined demand was checked and dropped.** Asked drive and measured side force over rear load predicts slides well (2 to 6 % chance within 0.3 s below 1.6, 49 to 64 % above 2.0), but crosses only 0.04 to 0.09 s before the slide. The pedal cannot act in that time.
 
 **K20 `--optimum-bump-hold S`:** a slide that starts while that axle carries under 0.7 of its own recent load reaches the governor (or K18's easing) only if it lasts longer than S. It uses the live load only: no places, no maps. Replayed on four logs, 0.15 s leaves 2.5 of 10.6 governor actions a lap. The replay cannot show what the car does when the throttle stays on, so the game decides. Queued: **L.46** = L.35 + `--optimum-bump-hold 0.15`, 7 laps.
+
+## 18. Smooth steering and throttle easing: 7-lap screens (2026-12-15)
+
+Run straight after the L.35 control of section 16 (108.997). No track limits; impacts are the seam only.
+
+| Run | Change | Mean of 7 flying laps | Laps 4 to 7 | Against L.35 |
+|---|---|---|---|---|
+| L.44 | K18, `--optimum-ease 0.2` | **108.700** | 108.49 | **-0.30 s** |
+| L.45 | K19, `--optimum-track-smooth` | 108.901 | 108.79 | -0.10 s |
+
+- **L.44** gains 0.22 s at Acque Minerali (2395 to 2950 m) and 0.19 s from 2950 to 3640 m. It loses 0.09 s from 1925 to 2395 m, where the wide lift now starts easing 0.25 m earlier than it used to cut. The throttle is eased for longer (3.6 s a lap against 1.8 s of cuts) but not fully, and the lost time no longer follows the cut time.
+- **L.45** turns the 5 m zigzag off: steering command turning points 369 to 60 a lap, ripple in turns 0.0084 to 0.0061, with no loss of line. The wide lift acts 3.4 times a lap against 8.4.
+
+Screens are not acceptance. **Queued, 10 laps each in one queue:** L.47 = L.35 + K16 (1.0) + K17 (1.5) + K18 + K19; L.35 as control; L.44.
