@@ -90,3 +90,7 @@
 > Adaptive trajectory execution: where justified by the evidence, investigate combining Optimum's global minimum-time planning with Horizon's local predictive vehicle model. Allow the local controller to alter its immediate trajectory when grip, position, heading or speed differs from expectations. Prioritize stable, fast, legal driving rather than minimizing racing-line tracking error at all costs.
 >
 > Development priorities: do not turn this requirement into another large infrastructure detour. Continue productive Plan L experiments and preserve all existing acceptance protocols. Initially, audit the current model and establish a small robustness baseline. Expand it progressively as new driving capabilities are implemented. Report robustness alongside nominal lap-time performance. A faster driver that only works under narrowly repeated conditions is not necessarily a better driver. The ultimate objective is a fast, reliable, generalizable automated racing driver capable of learning and adapting as a skilled human driver would.
+
+## Results
+
+**M1 A, learning off on L.14 (50 L, 10 laps, 2026-12-14 21:07):** all ten laps clean, no impacts at all (not even the seam), kerb strikes 1 to 5 a lap. Mean **1:49.68** (109.678); laps 5 to 10 mean 1:49.63; spread 109.48 to 109.88 s (0.40 s). Against L.14 with learning (1:49.13) the event-scoped learner is worth about 0.55 s, and the learning-off driver is slower but steadier: no seam strike means it runs a slightly more conservative line through x 14.4. The learner is real adaptation, not noise.
