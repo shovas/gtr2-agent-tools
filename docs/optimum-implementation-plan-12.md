@@ -899,3 +899,22 @@ Run straight after the L.35 control of section 16 (108.997). No track limits; im
 Screens are not acceptance. **Queued, 10 laps each in one queue:** L.47 = L.35 + K16 (1.0) + K17 (1.5) + K18 + K19; L.35 as control; L.44.
 
 **L.46 (K20, 0.15 s): rejected, off the track on its first flying lap (2026-12-15).** At 2625 m (Acque Minerali, 26 m/s, full throttle) the rear went light and slid. The load was back within about 0.05 s, but the grip stayed near 0.4: full drive with side force kept the slide going. The governor acted about 0.15 s after the slide began; sideways speed had grown from 2 to 3.7 m/s and reached 5.2. The car swung back, slid again, and went 5.25 m beyond the line at 2711 m; it could not free itself from the gravel, so the session has no flying lap. The 184 uncut bumps of section 17 were shallower slides (grip 0.45 or more), and they do not carry over to deeper ones in a turn. The option stays in the code, off. Easing in proportion (K18) is the better answer to the same slides: it acts at once but does not close the throttle. No second hold time is tried without new evidence.
+
+## 19. Easing race tests: faster, but off the track; one bug and one missing rule (2026-12-15)
+
+10 laps each, one queue. The means leave out the lap with the excursion, so they show pace, not acceptance.
+
+| Run | Pace, flying laps | Off the track |
+|---|---|---|
+| L.47 = L.35 + K16 (1.0) + K17 (1.5) + K18 + K19 | 108.48 (8 laps) | 1: lap 2, 2827 m, 9.7 m beyond the line |
+| L.35, control | 108.92 (9 laps) | none |
+| L.44 = L.35 + K18 | 108.50 (6 laps) | 2: lap 7, 3201 m, and lap 9, 3237 m; stuck, session ended |
+
+**Neither is accepted.** The speed is real but the runs are not clean.
+
+- **A bug in K18 (fixed).** The easing ignores grip read under braking, but it tested `shared["brake"]` after the base driver had written its own command there. Whenever the base driver would have been braking, the easing read full grip and passed full throttle. L.44, lap 7: at 881.99 to 882.38 s (3140 to 3150 m, after the Variante Alta kerb) the throttle stayed at 0.8 to 1.0 with rear grip 0.1 to 0.5 and no easing logged; it began at 882.40, as the base driver's braking phase ended, and the car spun. In the easing runs 1.3 to 3.8 s a session were masked like this, mostly at 3100 to 3200 m. The slip governor is not affected: it runs earlier, where the value is still this model's own last command. K18 now uses that too. **The L.44 and L.47 times include the bug**, so part of their gain from 2950 to 3640 m may be due to it.
+- **A growing fishtail (K21 added).** L.47, lap 2: a slide at Acque Minerali became about seven seconds of left-right swings (rear slip over 8 degrees, 11 reversals) before the car left the track. Each time the tail passed through straight the grip read well, and the easing fed 0.6 to 1.0 of throttle back in. L.46 went off the same way.
+
+**K21 `--optimum-settle DEG`:** when the rear axle's slip angle passes DEG on alternate sides twice, each within 1 s, the throttle is held to 0.3 at most until the decaying peak is under 3 degrees. It uses the car's motion only, no places. Replayed on the full logs of 14 and 15 December it fires about once in 50 laps, mostly at Acque Minerali; in L.47 it fires 4 s before the car left the track. A replay cannot show what the car does next.
+
+**Queued, 10 laps each:** L.49 = L.47 + K21 (5), L.35 control, L.48 = L.44 + K21 (5), both with the K18 fix.

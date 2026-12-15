@@ -355,6 +355,18 @@ def t_bump_hold():
     check("bump slides held back", 14 <= n <= 16 and abs(bump[-1] - 0.3) < 1e-9 and max(plain) < 0.31, "held %d of 40 steps of 0.01 s" % n)
 
 
+def t_tail_swing():
+    """K21: a growing fishtail is caught at its second reversal and released once calm; one slide, or one left-right change, is not."""
+    from gtr2_driving.optimum.longitudinal import TailSwing
+    def run(angle, secs=4.0):
+        s = TailSwing(5.0)
+        return [s.step(i * 0.02, 25.0 * np.tan(np.radians(angle(i * 0.02))), 0.0, 25.0) for i in range(int(secs / 0.02))]
+    tail = run(lambda t: 8.0 * np.sin(2 * np.pi * t / 1.2) if t < 2.4 else 0.0)
+    slide, change = run(lambda t: 9.0 if t < 1.5 else 0.0), run(lambda t: 7.0 * np.sin(2 * np.pi * t / 1.2) if t < 1.2 else 0.0)
+    first = tail.index(True) * 0.02 if True in tail else 99.0
+    check("a swinging tail is caught and released", 1.2 < first < 1.5 and not tail[-1] and not any(slide) and not any(change), "caught at %.2f s" % first)
+
+
 def t_track_smooth():
     """K19: on a circle the smooth tracker gives the stepped one's average command without its steps; plain interpolation does not."""
     from gtr2_driving.optimum import tracker as tk
@@ -401,6 +413,7 @@ def main():
     t_throttle_ease()
     t_track_smooth()
     t_bump_hold()
+    t_tail_swing()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))

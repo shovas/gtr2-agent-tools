@@ -84,6 +84,35 @@ class ThrottleEase:
         return self.share
 
 
+class TailSwing:
+    """Plan L K21: a tail that swings from side to side is not settled, however good the grip reads as it passes through straight (L.47 fed
+    0.6 to 1.0 of throttle into seven seconds of growing swings). step() is True from the second reversal of the rear slip angle past
+    `limit` degrees (each within `gap` s of the last) until its decaying peak is under `calm` degrees."""
+    THROTTLE = 0.3
+    REAR = 1.3          # m from the car's origin to the rear axle
+    def __init__(self, limit=5.0, gap=1.0, calm=3.0, tau=0.5):
+        self.limit, self.gap, self.calm, self.tau = limit, gap, calm, tau
+        self.side, self.t_side, self.n, self.peak, self.t, self.on = 0, -1e9, 0, 0.0, None, False
+
+    def step(self, t, v_lat, yawrate, speed):
+        """t: s; v_lat: the car's sideways speed, m/s, and yawrate: rad/s, both in the game's signs; speed: m/s."""
+        dt = 0.0 if self.t is None else max(0.0, min(t - self.t, 0.1))
+        self.t = t
+        a = math.degrees(math.atan2(v_lat + self.REAR * yawrate, max(speed, 8.0)))
+        self.peak = max(abs(a), self.peak * math.exp(-dt / self.tau))
+        if t - self.t_side > self.gap:
+            self.n, self.side = 0, 0
+        if abs(a) > self.limit and speed > 15.0:
+            side = 1 if a > 0.0 else -1
+            self.n += self.side != 0 and side != self.side
+            self.side, self.t_side = side, t
+        if self.n >= 2:
+            self.on = True
+        if self.on and self.peak < self.calm:
+            self.on, self.n = False, 0
+        return self.on
+
+
 class Longitudinal:
     def __init__(self, s_plan, v_plan, book, tau=TAU_P, kv=K_V, ki=K_I):
         self.s = np.asarray(s_plan, float)

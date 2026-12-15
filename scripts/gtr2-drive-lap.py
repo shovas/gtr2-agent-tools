@@ -147,6 +147,7 @@ def main():
     ap.add_argument("--optimum-gear-lat-win", type=float, default=0.0, help="plan H C2a: the lateral guard uses the peak |lateral| over this many seconds (0 = the current sample, as H.11)")
     ap.add_argument("--optimum-gear-brake-only", action="store_true", help="plan H C2a: corner-ahead downshifts only while braking (heel-and-toe), never on a lift (H.12, H.13: a lift-only 3>2 at x -545 went off)")
     ap.add_argument("--optimum-track-smooth", action="store_true", help="plan L K19: --optimum-track-interp with the heading read half a path sample (2.5 m) ahead, as the stepped tracker does on average, so the average steering stays the same and only the 5 m zigzag goes")
+    ap.add_argument("--optimum-settle", type=float, default=0.0, help="plan L K21: when the rear axle's slip angle swings past this many degrees on alternate sides twice, each within 1 s, hold the throttle to 0.3 at most until the swings have died away (0 = off; 5 fired only in the two runaway fishtails of 8 logs)")
     ap.add_argument("--optimum-bump-hold", type=float, default=0.0, help="plan L K20 (with --optimum-slip-axle): a slide that starts while that axle is light over a bump or kerb (under 0.7 of its own recent load) reaches the slip governor, or --optimum-ease, only if it lasts longer than this many seconds (0.15); 0 = off")
     ap.add_argument("--optimum-ease", type=float, default=0.0, help="plan L K18 (with --optimum-slip-axle): the slip governor and the wide lift ease the throttle off in proportion, over this band of axle grip (0.2) centred on the governor threshold and over 0.5 m centred on --optimum-wide, and feed it back at 4 a second; without it both cut it to zero and give it back at once. 0 = off")
     ap.add_argument("--optimum-gear-stay", type=float, default=0.0, help="plan L K17: change down only into a gear the plan keeps for at least this many seconds, counted from the corner's slowest point to the revs at which the next upshift comes; road speed is read from revs corrected for wheel slip, and off the brake at the plan's pace there is no downshift at all. A shorter visit costs two shifts for almost no thrust (2-3-2-3 between neighbouring corners). 0 = off")
@@ -2627,11 +2628,21 @@ def main():
                         if ease_:      # K18
                             if opt_.get("ease") is None:
                                 opt_["ease"] = olo_.ThrottleEase(args.optimum_slip_axle, args.optimum_ease, args.optimum_wide)
-                            sh_ = opt_["ease"].step((opt_["g_held"] if "g_held" in opt_ else opt_["axle_grip"](tel["wheels"])) if shared["brake"] < 0.05 else 1.0, abs(oi_["e"]) if wide_ else 0.0, now - opt_.get("ease_t", now))      # grip read under braking is the brake, as for the governor
+                            sh_ = opt_["ease"].step((opt_["g_held"] if "g_held" in opt_ else opt_["axle_grip"](tel["wheels"])) if opt_.get("brk_own", 0.0) < 0.05 else 1.0, abs(oi_["e"]) if wide_ else 0.0, now - opt_.get("ease_t", now))      # grip read under braking is the brake, as for the governor; this model's own last brake: shared["brake"] holds the base driver's here (L.44 spun with the easing masked by it)
                             opt_["ease_t"] = now
                             if opd_ > 0.0 and sh_ < 1.0:
                                 opd_ *= sh_
                                 why_ |= 16
+                        if args.optimum_settle > 0.0 and tel["lap"] - start_lap >= 1:      # K21
+                            if opt_.get("swing") is None:
+                                opt_["swing"] = olo_.TailSwing(args.optimum_settle)
+                            was_ = opt_["swing"].on
+                            if opt_["swing"].step(now, tel["vel"][0], tel["rot"][1], speed):
+                                if not was_:
+                                    live_event("OPTIMUM", now - t0, x, z, speed, "the tail swings: throttle held down until it settles")
+                                if opd_ > olo_.TailSwing.THROTTLE:
+                                    opd_ = olo_.TailSwing.THROTTLE
+                                    why_ |= 32
                         if not ease_ and args.optimum_wide > 0.0 and abs(oi_["e"]) > args.optimum_wide and wide_ and opd_ > 0.0:      # --optimum-wide: running wide on the outside of the turn and still drifting out: lift (paired run 5: 0 to 2.9 m wide at 44 m/s, steering 10x the feedforward, grip read fine)
                             opd_ = 0.0
                             why_ |= 2
@@ -2649,6 +2660,7 @@ def main():
                                 why_ |= 8
                         shared["duty"], shared["brake"] = max(0.0, opd_, getattr(opt_["lon"], "overlap", 0.0) if opd_ < 0.0 else 0.0), max(0.0, -opd_)
                         shared["optwhy"] = why_
+                        opt_["brk_own"] = shared["brake"]
                         opt_["s_now"] = oi_["s"]      # plan H C2a: where the car is on the plan
                         if opt_.get("blip_until", 0.0) > now:      # plan H C1: heel-and-toe, the brake held
                             shared["duty"] = max(shared["duty"], args.optimum_blip_level)
