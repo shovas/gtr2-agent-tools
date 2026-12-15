@@ -100,3 +100,14 @@
 M1 summary: off 1:49.68 / frozen after 4 laps 1:49.13 / throughout 1:49.09.
 
 **M1 C in qualifying (27 L, 2 sessions x 7 laps, 2026-12-15 00:07 to 00:39):** best clean laps 1:48.85 and 1:48.87 (seam impacts in the window counted clean; Q2's lap 7 went 3.6 m beyond the line at 4543 m, Variante Bassa, and is not counted). Against L.14's qualifying sessions (1:48.49, 1:48.80, 1:48.81, 1:48.96): the same. Learning throughout does not find extra pace in the light car; consistent with the ledger finding that qualifying runs the race's corner minimums. Game repo reverted to FuelSetting 49.
+
+**First robustness probe on optimum (2026-12-15, 3 flying laps each, 50 L):** mid-corner pedal disturbance at Acque Minerali (2560 to 2640 m, `gtr2-explore.py --mode quick --kind brake --stretch 2560 2640`, levels lift, 0.2 and 0.35 brake, `--provoke-ignore-impacts`). Two earlier attempts were invalid and are not counted: the car was over the provoker's 30 m/s limit at 2080 m, and at Acque Minerali the optimum pedal law overwrote the disturbance (fixed: it is now applied last). Undisturbed, the 2395 to 2950 m unit takes 13.06 to 13.17 s.
+
+| Level | L.14 (frozen after 4 laps): speed at 2640 m, unit time | C (learning throughout): speed, unit time |
+|---|---|---|
+| lift | 27.5 m/s, 13.10 s (the lift hardly showed) | 25.7 m/s, 13.26 s |
+| brake 0.2 | 23.4 m/s, 13.44 s | 23.9 m/s, 13.50 s |
+| brake 0.35 | 23.4 m/s, 13.49 s | 21.6 m/s, 13.85 s |
+
+- Both recover without leaving the track: no track-limit events, peak sideslip 4 to 8 degrees, no spins, the only impact the known seam. A hard mid-corner brake costs about 0.3 to 0.8 s in the corner.
+- One session of three laps per configuration: the difference at 0.35 brake (C 0.36 s slower) is a hint, not a result. This is the baseline the plan M state estimate must beat or match.
