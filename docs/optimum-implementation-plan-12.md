@@ -844,3 +844,5 @@ No track limit in any of them; no clear winner.
 Ripple (faster than about 0.1 s): stepped 0.0360, smooth 0.0063. K19 is the interpolated tracker with the heading read half a sample ahead. A unit test on a circle holds the average and the ripple.
 
 **Queued, 7 laps each, after the L.35 control:** L.44 = L.35 + K18, L.45 = L.35 + K19.
+
+**Fuel and wear logging repaired (2026-12-15).** The reader used a fixed address. Windows loads the game at another address after a restart (0x6D0000 on December 13, 0x710000 on December 15), so from December 14 it read zeros. It now looks up the address and adds the offset (0x546C70 wear, 0x546768 fuel). Read back from the running session: 46.42 L, wear 0.99984, 0.99978, 0.99851, 0.99844. Sessions started before the fix have no fuel or wear in their logs.
