@@ -850,3 +850,24 @@ Ripple (faster than about 0.1 s): stepped 0.0360, smooth 0.0063. K19 is the inte
 ## 15. L.39's repeat (2026-12-15)
 
 **L.39** (learning throughout), 10 laps, all clean, no impacts: **109.214**. Control L.35 in the run before: 109.143. Difference **+0.071 s**; the first pair was -0.117 s. Mean of the two pairs -0.02 s: the first pass **did not repeat**. Not adopted, L.35 stays the race base. No more runs of this option alone.
+
+## 16. Gear rule and blended pedals: 7-lap screens (2026-12-15)
+
+Same queue, all with no track limits; impacts are the seam only (L.42's is at x 13.8, borderline).
+
+| Run | Change | Mean of 7 flying laps | Against L.35 |
+|---|---|---|---|
+| L.43 | K17, `--optimum-gear-stay 1.5` | 108.934 | -0.06 s |
+| L.41 | K16, `--optimum-pedal-blend 1.0` | 108.934 | -0.06 s |
+| L.42 | K16, `--optimum-pedal-blend 2.0` | 109.059 | +0.06 s |
+| L.35 | control | 108.997 | |
+
+These are screens: every difference is inside the 0.1 to 0.2 s session variation, so none is shown to be faster.
+
+**What the changes did to the inputs (measured):**
+
+- **Gears:** the 3-2-3-2-3 chain near 1200 m happened 5 times in the control's 7 laps and **0 times** with K17. The other chain, 4-3-4-3 near 2000 to 2500 m (7 of 7 laps in both), stays: each visit to 3rd lasts about 6 s and ends at the limiter, so it is ordinary gear use for two corners. The short alternations on the out-lap also stay; K17 is not active there.
+- **Not attributable to the gears:** 970 to 1335 m was 0.074 s faster with K17, but also 0.079 and 0.053 s faster in L.41 and L.42, which keep the old gear rule. The control was slow there.
+- **Pedals, per lap (L.35, then W = 1.0, then W = 2.0):** brake turning points 52, 35, 26; throttle 98, 74, 73; direct jumps between brake and full throttle 35, 2, 3; both pedals over 0.2 for 7.0, 3.8, 3.5 s.
+
+**Decision:** K17 at 1.5 and K16 at 1.0 go into a combined 10-lap race test, with a same-queue L.35. W = 2.0 is dropped: little smoother than 1.0, and the slower of the two.
