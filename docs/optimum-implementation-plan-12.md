@@ -11,7 +11,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 | Race pace (10 clean flying laps, learning laps included) | **1:48.88** (L.35, 2026-12-15; L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`) |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
-| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:48.81** (L.14, 2026-12-14; L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
+| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:48.54** (L.35, 2026-12-15; L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
 | Race best lap (light-fuel protocol) | **1:48.83** (L.14, 2026-12-14; K.24 1:49.30, plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
 | M4 race mean | **1:48.500** | plan H |
 | Real MC12 best race lap / qualifying / overall pole | **1:48.202 / 1:46.975 / 1:45.593** | user |
@@ -633,3 +633,9 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - Sections against the control (median of laps 2 to 10): 4335 m over the line to 235 m -0.11 s (screen -0.12), 3640 to 4335 m -0.06, 235 to 630 m -0.06, 2950 to 3640 m -0.05; **1925 to 2395 m +0.07 s** (screen +0.05), the one repeated loss.
 - **L.36 rejected.** The off is at the last corner, not in the changed line (480 to 960 m), and it has the same governor as L.35. So K14 may have less margin at 4600 m. L.35 itself has 17 flying laps without an off. Laps 3 to 10 of L.36 average 109.185, no faster than the control: the L.30 line does not add to K14 and is closed.
 - **Next:** L.35 in the qualifying protocol (27 L, 5 sessions), also the robustness check at low fuel.
+
+**L.35, qualifying protocol (27 L, 7 laps, 5 sessions, 2026-12-15 06:54 to 08:14): PASS.**
+- Best clean laps: 1:48.54, 1:48.46, 1:48.82, 1:48.64, **1:48.42**. **Median 1:48.54, -0.27 s against L.14's 1:48.81.** Best single lap 1:48.42 (L.14 1:48.49).
+- **No track-limit events in any session** (L.14 lost one session in five in the gravel at 3925 m). Nine impacts: eight at the seam, one at x 13.8, z -7.9 after the sixth lap of Q4, outside the window and on no counted lap.
+- Every session has six timed laps, not seven: the car stopped at about the same place on the seventh (near 4190 m in Q5). The four complete L.14 qualifying sessions also have six. Running out of the 27 L is the likely reason; the log has no fuel column, so this is inferred.
+- Real qualifying 1:46.975 is 1.57 s away. No same-queue control was run; the gain is above the 0.2 s confirmation level.
