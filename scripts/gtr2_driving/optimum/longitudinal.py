@@ -63,6 +63,9 @@ class Longitudinal:
         self.min_learn_cap = 2.5
         self.min_bias = {}      # plan L K12: plan-minimum index -> m/s added to the brake target (this run only)
         self._mwin = None      # plan L K12: (index, lowest speed so far) while in a minimum's window
+        self.brake_live = 0.0      # plan L K13: > 0 = the threshold deceleration is the car's own, measured this run, x this margin (0 = the fixed map)
+        self.brake_meas = None      # plan L K13: the measured deceleration at the threshold pedal (m/s2), None until first seen
+        self._hard = 0.0      # plan L K13: seconds the pedal has been held at the threshold
         self.unwind_under = 0.0      # plan L K9e: > 0 = the K9c extra applies only while the car is this far (m/s) under the plan here
         self.unwind_room = 1.0      # plan L K9d: 0..1, the share of the K9c extra throttle the predicted room to the outside edge allows (set by the caller)
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
@@ -76,6 +79,29 @@ class Longitudinal:
             self._mins = np.array([i for i in range(n) if v[i] == min(v[(i + k) % n] for k in range(-15, 16))], int)
             self._mins_of = self.v
         return self._mins
+
+    def observe_brake(self, decel, pedal, lat, u, dt):
+        """K13: the car's own threshold deceleration: a running mean (about 2 s of braking) while the pedal has been held at 0.80 or more for
+        0.25 s, nearly straight, above 25 m/s; readings outside 8 to 18 m/s2 (a strike, a slide) are not used. This run only."""
+        dt = min(max(dt, 0.0), 0.1)
+        self._hard = self._hard + dt if pedal >= 0.80 else 0.0
+        if self._hard < 0.25 or abs(lat) > 6.0 or u < 25.0 or not 8.0 <= decel <= 18.0:
+            return
+        if self.brake_meas is None:
+            self.brake_meas = BRAKE_MAP_DECEL[-1]      # start from the map: one short reading cannot move it far
+        self.brake_meas += (decel - self.brake_meas) * min(1.0, dt / 2.0)
+
+    def brake_top(self):
+        """The threshold deceleration in use: the map's, or K13's measured one x the margin, 11 to 15 m/s2."""
+        if self.brake_live <= 0.0 or self.brake_meas is None:
+            return BRAKE_MAP_DECEL[-1]
+        return min(15.0, max(11.0, self.brake_meas * self.brake_live))
+
+    def brake_pedal(self, need):
+        """The pedal for a deceleration. K13 moves the map's last point to brake_top() and the one before it half as far."""
+        top = self.brake_top()
+        d = BRAKE_MAP_DECEL if top == BRAKE_MAP_DECEL[-1] else BRAKE_MAP_DECEL[:-2] + (BRAKE_MAP_DECEL[-2] + 0.5 * (top - BRAKE_MAP_DECEL[-1]), top)
+        return float(np.interp(need, d, BRAKE_MAP_PEDAL))
 
     def _close_min(self):
         """K12: a minimum's window has ended: raise (or lower) its brake target by the gain x the shortfall of the car's minimum."""
@@ -140,11 +166,11 @@ class Longitudinal:
                     vm = vm + np.array([self.min_bias.get(int(i_), 0.0) for i_ in mins[keep]])
                 need = float(np.max((u * u - vm * vm) / (2.0 * room)))
             over_ = a < 0.0 and u > v0 + 0.3      # K.6: over the plan's own braking curve (which already carries the ellipse) at the preview point
-            on_ = self.accel_law * BRAKE_MAP_DECEL[-1] * (self.brake_hold if self._braking else 1.0)      # K10: hysteresis, no brake gap mid-turn
+            on_ = self.accel_law * self.brake_top() * (self.brake_hold if self._braking else 1.0)      # K10: hysteresis, no brake gap mid-turn
             self._braking = bool(over_ or need >= on_)
             if self._braking:
                 need = max(need, (-a + 1.0 * (u - v0)) if over_ else 0.0)
-                pedal = -float(np.interp(need, BRAKE_MAP_DECEL, BRAKE_MAP_PEDAL))
+                pedal = -self.brake_pedal(need)
                 k_ = abs(float(np.interp(s % self.length, self.s, self.kappa, period=self.length))) if self.kappa is not None else 0.0
                 self.overlap = self.maint if (self.overlap_kappa > 0.0 and k_ >= self.overlap_kappa) else 0.0      # K8: brake with throttle overlap in a turn
                 return pedal, {"v_plan": vnow, "a_plan": -need, "ff": pedal, "fb": 0.0}

@@ -243,6 +243,26 @@ def t_brake_guard():
           "%.2f %.2f %.2f need %.1f" % (p1, p2, p3, i1.get("guard", 0.0)))
 
 
+def t_brake_live():
+    """Plan L K13: off = the fixed map; a held threshold pedal at 14.6 m/s2 moves the capability there within a lap's braking; light pedal,
+    cornering, low speed and impact-sized readings do not; the pedal for a need falls as the capability rises and stays monotone."""
+    from gtr2_driving.optimum import carbook as CB, longitudinal as LO
+    s = np.arange(0.0, 1000.0, 5.0)
+    lon = LO.Longitudinal(s, np.full(len(s), 50.0), CB.CarBook("gt/maserati_mc12"))
+    off = lon.brake_top() == 12.52 and abs(lon.brake_pedal(12.52) - 0.85) < 1e-9
+    lon.brake_live = 0.97
+    for d, p, lat, u in ((14.6, 0.5, 0.0, 50.0), (14.6, 0.85, 9.0, 50.0), (14.6, 0.85, 0.0, 15.0), (80.0, 0.85, 0.0, 50.0)):
+        for _ in range(200):
+            lon.observe_brake(d, p, lat, u, 0.02)
+        lon.observe_brake(0.0, 0.0, 0.0, 50.0, 0.02)
+    ignored = lon.brake_meas is None
+    for _ in range(400):
+        lon.observe_brake(14.6, 0.85, 1.0, 50.0, 0.02)
+    grid = [lon.brake_pedal(x) for x in np.linspace(0.0, 15.0, 61)]
+    check("longitudinal K13: the brake capability is measured, filtered and used", off and ignored and abs(lon.brake_top() - 14.16) < 0.1
+          and lon.brake_pedal(12.52) < 0.80 and all(b >= a for a, b in zip(grid, grid[1:])), "top %.2f, pedal for 12.52: %.2f" % (lon.brake_top(), lon.brake_pedal(12.52)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -265,6 +285,7 @@ def main():
     t_tracker_interp()
     t_brake_map()
     t_brake_guard()
+    t_brake_live()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))

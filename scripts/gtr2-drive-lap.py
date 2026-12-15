@@ -360,6 +360,7 @@ def main():
     ap.add_argument("--optimum-unwind-room", type=float, default=0.0, help="plan L K9d: with --optimum-unwind-ellipse, the extra throttle is scaled by the predicted room to the outside edge over the next second (path room minus the outside offset minus its drift x 1 s): none under 0.5 m, all at 0.5 + this (m); 0 = off")
     ap.add_argument("--optimum-unwind-under", type=float, default=0.0, help="plan L K9e: with --optimum-unwind-ellipse, the extra throttle applies only while the car is at least this far (m/s) under the plan's speed here; the plan is the feasible speed on the line, so the release cannot carry the car over it (0 = off)")
     ap.add_argument("--optimum-min-learn", type=float, default=0.0, help="plan L K12: event-scoped brake-target learner (with --optimum-accel-law): after each pass of a plan corner minimum, the braking target there rises by this gain x (plan minimum - the car's lowest speed within 80 m after it), 0 to 2.5 m/s, lowered again when the car overshoots; nothing is kept after the run (0 = off)")
+    ap.add_argument("--optimum-brake-live", type=float, default=0.0, help="plan L K13 (with --optimum-accel-law): the threshold deceleration behind the brake map and the braking onset is the car's own, measured this run at a held threshold pedal, x this margin (0.97), 11 to 15 m/s2; it follows fuel and tyres and is not kept after the run (0 = the fixed map, 12.52)")
     ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
     ap.add_argument("--optimum-learn-part", type=float, default=0.0, help="--optimum-learn: raise a section only where the throttle was partial for more than this share of its loops in the lap, with no slide or wide lift (0 = every settled section)")
     ap.add_argument("--optimum-wn", type=float, default=2.5, help="the tracker's target closed-loop lateral bandwidth, rad/s (tracker.WN 2.5)")
@@ -2538,6 +2539,12 @@ def main():
                         opt_["lon"].unwind_ellipse = args.optimum_unwind_ellipse      # plan L K9c
                         opt_["lon"].unwind_under = args.optimum_unwind_under      # plan L K9e
                         opt_["lon"].min_learn = args.optimum_min_learn      # plan L K12
+                        opt_["lon"].brake_live = args.optimum_brake_live      # plan L K13
+                        if args.optimum_brake_live > 0.0 and ldt_ is not None:
+                            opt_["lon"].observe_brake(float(tel["accel"][2]), float(tel["inputs"][1]), float(tel["accel"][0]), speed, ldt_)
+                            if opt_["lon"].brake_meas is not None and abs(opt_["lon"].brake_meas - opt_.get("bm_said", 0.0)) >= 0.25:
+                                opt_["bm_said"] = opt_["lon"].brake_meas
+                                print("brake capability: measured %.2f m/s2, in use %.2f (lap %d)" % (opt_["lon"].brake_meas, opt_["lon"].brake_top(), tel["lap"] - start_lap), flush=True)
                         opt_["lon"].a_lat = abs(float(tel["accel"][0]))      # plan L K9c: measured lateral acceleration
                         if args.optimum_unwind_room > 0.0 and opt_.get("room") is not None and oi_ and "delta_ff" in oi_:      # plan L K9d: predicted room to the outside edge over the next second
                             ti_ = oi_; u_ = max(-tel["vel"][2], 1.0); ns_ = len(opt_["s"]); ds_ = float(opt_["s"][1] - opt_["s"][0])

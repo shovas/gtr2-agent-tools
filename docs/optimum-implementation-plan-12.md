@@ -569,3 +569,15 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - Sections (median of laps 2 to 10, against the control): 630 to 970 m -0.043 s (screen -0.063), 235 to 630 m **+0.048 s** (screen -0.007), 970 to 1335 m -0.009 s (screen -0.056). The gain after the 655 m apex repeats at about 0.05 s; in this run the changed approach (480 to 630 m) gave it back. The screen's -0.19 s was mostly chance.
 - The line is probably a little faster (it led its control in both queues, by 0.19 and 0.09 s), but not by the margin the rules ask. Kept as a candidate to combine with another gain, not adopted: `optimum_path_l30v.npz` (local run file, rebuilt from `gtr2-mintime.py --from 480 --apex 655 --to 960` on `full_20261214_165313.csv`, blended over 45 m, speeds scaled with the curvature, at most +6 %).
 - **L.14's drift:** 109.128 (2026-12-14), 109.254 (7 laps) and 109.195 (2026-12-15). Session to session it moves by about 0.1 s, the size of the acceptance threshold, so a same-queue control stays necessary.
+
+**Block 2, measured braking capability (2026-12-15, two L.14 race logs, laps 2 to 10):** pedal held at 0.80 or more for about a quarter second, |lateral| under 4 m/s2:
+
+| Speed (m/s) | 35-40 | 40-45 | 45-50 | 50-55 | 55-60 | 60-65 | 65-70 |
+|---|---|---|---|---|---|---|---|
+| Deceleration, median (10th percentile) | 14.6 (13.5) | 15.2 (14.9) | 14.6 (13.6) | 14.6 (13.7) | 13.8 (13.0) | 14.7 (14.0) | 14.7 (14.4) |
+
+- **The controller's brake map is 17 % low at the threshold pedal** (12.52 against a measured 14.6); at 0.45 pedal it agrees (8.1 against 8.3, 23 samples only). Grip fraction at full pedal 0.86 to 0.97: no locking. With more than 6 m/s2 of lateral the car still makes 13.7 to 15.1.
+- Nearly flat with speed, so a speed-dependent planner (variant B) has little to use. It rises as fuel burns off: 14.5 to 14.7 and 14.7 to 14.9 over laps 2 to 10 of the two runs.
+- Consequence: braking starts when the need reaches 0.9 x 12.52 = 11.3 m/s2, 77 % of what the car does, and the map then asks for more pedal than the need.
+- **K13 `--optimum-brake-live M`:** the threshold deceleration is measured during the run (running mean over about 2 s of threshold braking, nearly straight, impacts filtered), x M, within 11 to 15 m/s2, and replaces 12.52 in the map and the onset. One writer, this run only, separate from the section learner: plan M's first vehicle-state estimate. Replay: 14.1 after flying lap 1, 14.4 after lap 2, 14.7 at the end; a 27 L run 14.3 to 14.8. 18 offline checks pass.
+- **Queued, 7 laps each:** L.32 (variant C: K13 at 0.97, zones kept at 13.0), L.33 (variant D: K13 and zones at 14.0), L.14 control.
