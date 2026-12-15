@@ -18,7 +18,11 @@ that whoever believes in Him shall not perish but have eternal life.”
 
 ## Support My Work
 
-You can help support my work or just show your appreciation by PayPal, Ko-fi, Buymeacoffee.com, Liberapay, Bitcoin, Litecoin, Dogecoin, or Ripple. Visit https://www.shovas.ca/wiki/Support to support me. Thank you!
+You can help support my work or just show your appreciation by PayPal, Ko-fi, Buymeacoffee.com, Liberapay, Bitcoin, Litecoin, Dogecoin, or Ripple.
+
+Visit https://www.shovas.ca/wiki/Support to support me.
+
+Thank you!
 
 ## Before you start
 
