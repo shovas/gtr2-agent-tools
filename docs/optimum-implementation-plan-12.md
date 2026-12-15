@@ -768,3 +768,30 @@ All constraints of section 5 stay. End of the day: validation against the incumb
 - So the fuel alone is worth about 0.1 to 0.2 s a lap here (200 to 4700 m: -0.21, -0.20, +0.05, -0.13, -0.10 s on laps 2 to 6), and a low-fuel line or speed plan cannot hold the 1.57 s. The qualifying gap is mostly the same deficit as the race's, plus tyre use on the one lap that counts.
 
 **Fuel and tyre wear readings were lost on 2026-12-14** (fuel from the morning, wear from the afternoon): the reader returned zeros and they were logged as values. The game program is unchanged (same hash); the cause is not found. The reader now returns "unknown" for an impossible value.
+
+## 11. Review of the driver's inputs for switching behaviour (user request, 2026-12-15)
+
+Measured on one L.35 race log (`full_20261215_054934.csv`, laps 2 to 10, per lap), and every rule between the command and the pedal read in the code. The log has about 44 rows a second, so anything faster is not seen.
+
+| Input | What the driver commands | What the car gets | Verdict |
+|---|---|---|---|
+| **Brake** | 35 applications (another session), steps of over 0.15 in one row | 59 turning points over 0.15: **21 from brake/throttle switching**, 22 by downshifts, 6 by the governor or wide lift, 10 other | **switching; reaches the car** |
+| **Throttle** | often full or nothing | 116 turning points: 48 by downshifts (mostly the blips), 20 by the governor or wide lift, **17 from brake/throttle switching**, 4 by upshifts, 28 other | **switching; reaches the car** |
+| **Steering** | a zigzag **every 5.0 m at every speed** (0.09 s on straights, 0.18 s in slow corners), rms 0.03, 427 turning points over 0.05 | 40 turning points; ripple rms 0.007 | **stepped command; the rack model hides most of it** |
+| **Gears** | 36 shifts on the lap checked, 18 up and 18 down, none back and forth | the same | fine (69 in the raw count was neutral counted twice) |
+| **Clutch** | not used: logged 0.00 throughout | | open: whether the game works it for us is not checked |
+
+The car's pedal speed is limited by the input model: 99 % of throttle movement is under 5.2 and of brake movement under 4.5 full strokes a second. So single movements are at human speed; the pattern is not human. The earlier realism audit looked only at speeds.
+
+**Rules that switch**
+
+| Rule | What it does | A driver would | State |
+|---|---|---|---|
+| Pedal law | brake at 0.3 m/s over the plan, full throttle at 0.3 m/s under it; braking onset from nothing to about 0.7 | squeeze on, trail off | **K16 built**, L.41 and L.42 queued |
+| Slip governor | throttle to zero at an axle grip of 0.45, then back to what was asked (median full); 13 times, 1.8 s a lap | ease off in proportion, feed it back in | to do |
+| Wide lift | throttle to zero when over 1.0 m wide and drifting; 9 times, 0.6 s a lap | ease off in proportion | to do |
+| Throttle gate in turns (K9) | a fixed cap that is on or off with the path's curvature | open with the steering | four softer forms failed on pace; leave |
+| Steering reference | heading and curvature from the nearest 5 m point of the line | a smooth curve | a smooth version exists (`--optimum-track-interp`, plan H F2); it went off in both its tests (H.13, H.15) on a much older base, most likely because the gains were tuned on the stepped signal; parked for a re-tune that was not done |
+| Brake release | at most 2 strokes a second while the throttle is low | the same | fine, already gradual |
+
+**Order of work:** (1) K16; (2) the governor and the wide lift in proportion, one change; (3) the smooth steering reference, its gains matched offline to the present average command first. Each is judged on lap time, track limits and the number of turning points that reach the car.
