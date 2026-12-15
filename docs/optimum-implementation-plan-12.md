@@ -658,3 +658,18 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - R1 1:48.76, R2 **1:48.51**. **Race best lap 1:48.51, -0.32 s against L.14's 1:48.83**; the real MC12's 1:48.202 is 0.31 s away. All 14 laps finished, no track-limit events, 5 impacts (four at the seam, one at the known S kerb, x -6.2).
 - The K15 code was committed during R1; its default is the base behaviour (checked offline), so R2 counts as L.35.
 - **A weakness: R1's laps 5, 6 and 7 were slow (109.89, 109.17, 110.33).** Against laps 2 to 4 they lost 0.94, 0.28 and 1.43 s, nearly all from 2550 to 2850 m, the exit of Acque Minerali: the governor acted on 31 to 64 % of rows at 2610 to 2640 m and the speed at 2640 to 2670 m was 22.7 (lap 5) and 23.6 m/s (lap 7) against 32.2 on lap 2. They already arrived 1 to 2 m/s slower at 2490 m. No such laps in the race protocol (50 L) or in R2; the cause of the slide was not found. The learning writes its factors on laps 1 to 4, so the laps after it run on frozen values; whether that matters here is not checked.
+
+**The slides in R1 of the race best lap, closer (laps 5 and 7 against lap 2, 2560 to 2680 m):** the rear steps out and the driver swings through opposite lock: steering to -0.39, yaw rate changing sign, the car up to 6.2 m from its path on lap 5. On lap 7 the swing is already there at 2560 m, under braking with 0.12 throttle, so the drive did not start that one. Cause still open.
+
+**K15 entry throttle, screens (7 laps each, one queue, 2026-12-15 08:47 to 09:35): rejected.**
+
+| Run | Change | Mean of 7 | Against the control | Track limits | Kerb strikes (7 laps) |
+|---|---|---|---|---|---|
+| L.37 | L.35 + K15 at 0 (maintenance only) | 109.114 | +0.37 s | 0 | 16 |
+| L.38 | L.35 + K15 at -0.3 (no throttle) | 109.110 | +0.36 s | 0 | 14 |
+| control | L.35 | **108.747** | | 0 | 20 |
+
+- 1925 to 2395 m, the section it was made for, did not change (0.00 and +0.01 s). Losses are spread, the largest at 2950 to 3640 m (+0.16 and +0.17 s). **So the maintenance + 0.15 before the tightest point is not what costs time at Piratella; the trace above describes the loss, not its cause.**
+- The throttle rules around the minimum have now failed in every form tried (K9c, K9d, K9e, K12, K15): that family is closed unless something new is measured.
+- L.35 repeats: 108.747 over 7 laps here, 108.878 over 10, 109.010 in its first screen. Its lap 4, **1:48.38**, is the fastest clean lap so far (50 L, a screen, not a protocol result).
+- **Next:** L.39, L.35 with learning throughout (`--optimum-learn-laps 0`, plan M's configuration C), race protocol with an L.35 control.
