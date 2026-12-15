@@ -37,6 +37,36 @@ def axle_grip(wheels):
 
 
 
+class BumpHold:
+    """Plan L K20: the grip the slip governor reads, with the slides a bump causes held back for a moment. When an axle starts to slide while it
+    carries under `dip` of its own recent load (or did within `back` s), the tyres are light, not overpowered: the load, and the grip with it, is back
+    before a pedal can act. That axle then counts as gripping for up to `hold` s from the start of the slide; a slide that lasts longer, or
+    starts at normal load, is reported as it is."""
+    def __init__(self, hold, grip_at, dip=0.7, tau=0.5, back=0.1):
+        self.hold, self.grip_at, self.dip, self.tau, self.back = hold, grip_at, dip, tau, back
+        self.mean, self.light, self.slide, self.bump = [0.0, 0.0], [9.0, 9.0], [None, None], [False, False]
+
+    def step(self, wheels, dt):
+        dt, out = max(0.0, min(dt, 0.1)), 1.0
+        for a, pair in enumerate((wheels[:2], wheels[2:4])):
+            w = [max(0.0, float(x["load"])) for x in pair]
+            n = sum(w)
+            g = sum(p * float(x["grip"]) for p, x in zip(w, pair)) / n if n > 1.0 else 1.0
+            self.mean[a] = self.mean[a] + (n - self.mean[a]) * min(1.0, dt / self.tau) if self.mean[a] > 0.0 else n
+            self.light[a] = 0.0 if n < self.dip * self.mean[a] else self.light[a] + dt
+            if g >= self.grip_at:
+                self.slide[a] = None
+            else:
+                if self.slide[a] is None:
+                    self.slide[a], self.bump[a] = 0.0, self.light[a] <= self.back
+                else:
+                    self.slide[a] += dt
+                if self.bump[a] and self.slide[a] < self.hold:
+                    g = 1.0
+            out = min(out, g)
+        return out
+
+
 class ThrottleEase:
     """Plan L K18: how much of the asked throttle to pass on (0 to 1), eased off in proportion instead of cut to zero. The sliding axle's
     grip takes it from 1 to 0 over `band` centred on the governor's threshold, the distance wide over `wide_band` m centred on the wide

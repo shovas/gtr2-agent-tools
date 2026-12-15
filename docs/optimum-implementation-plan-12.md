@@ -871,3 +871,15 @@ These are screens: every difference is inside the 0.1 to 0.2 s session variation
 - **Pedals, per lap (L.35, then W = 1.0, then W = 2.0):** brake turning points 52, 35, 26; throttle 98, 74, 73; direct jumps between brake and full throttle 35, 2, 3; both pedals over 0.2 for 7.0, 3.8, 3.5 s.
 
 **Decision:** K17 at 1.5 and K16 at 1.0 go into a combined 10-lap race test, with a same-queue L.35. W = 2.0 is dropped: little smoother than 1.0, and the slower of the two.
+
+## 17. What sets the lap-to-lap spread: slides over bumps, and a throttle cut out of step with them (2026-12-15)
+
+Data: 51 flying laps (laps 2 to 10) of seven sessions of the L.35 family, all from 2026-12-15.
+
+- **Where the spread is.** The largest is at Acque Minerali: section time sd 0.11 s, against 0.02 to 0.06 s elsewhere. The slowest quarter of laps loses 0.21 of its 0.28 s from 2650 m on, after the apex. The throttle is cut for 0.59 s there, against 0.23 s on the fastest quarter; entry line and entry speed are nearly the same.
+- **Over the lap** the slip governor cuts 1.2 to 1.6 s. Across laps, each second of cut goes with 0.36 s of lap time (correlation 0.62); at Acque Minerali with 0.72 s (correlation 0.93). These are correlations: a lap that slides more is slower for that reason too.
+- **What starts the slides.** 80 % of the governor's 362 actions begin with the rear axle carrying under 6000 N (median at onset about 4100, normally about 9300): the car goes light over a bump or kerb. The load is usually back within about 0.05 to 0.1 s. The throttle reaches its lowest 0.15 to 0.2 s after the onset, often when the load is at its highest.
+- **The same bumps without a cut** (full throttle held, lowest grip 0.45 to 0.60, 184 cases): grip back over 0.75 after a median of 0.05 to 0.09 s, 0.15 s at the 90th percentile. Deeper slides were always cut, so there is no such evidence for them.
+- **A cap from the combined demand was checked and dropped.** Asked drive and measured side force over rear load predicts slides well (2 to 6 % chance within 0.3 s below 1.6, 49 to 64 % above 2.0), but crosses only 0.04 to 0.09 s before the slide. The pedal cannot act in that time.
+
+**K20 `--optimum-bump-hold S`:** a slide that starts while that axle carries under 0.7 of its own recent load reaches the governor (or K18's easing) only if it lasts longer than S. It uses the live load only: no places, no maps. Replayed on four logs, 0.15 s leaves 2.5 of 10.6 governor actions a lap. The replay cannot show what the car does when the throttle stays on, so the game decides. Queued: **L.46** = L.35 + `--optimum-bump-hold 0.15`, 7 laps.

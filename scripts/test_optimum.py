@@ -341,6 +341,20 @@ def t_throttle_ease():
     check("throttle eased in proportion", np.allclose(a, [1.0, 0.5, 0.0, 0.2]) and np.allclose(b, [1.0, 0.5, 0.0]), "%s %s" % (np.round(a, 2), np.round(b, 2)))
 
 
+def t_bump_hold():
+    """K20: a short slide on a light axle is held back, a long one and one at normal load are not; off-load wheels do not trip it."""
+    from gtr2_driving.optimum.longitudinal import BumpHold
+    def run(load, grip, n=40):
+        b = BumpHold(0.15, 0.45)
+        w = lambda l, g: [{"load": 3000.0, "grip": 1.0}] * 2 + [{"load": l, "grip": g}] * 2
+        for _ in range(100):
+            b.step(w(4500.0, 1.0), 0.01)
+        return [b.step(w(load if i < 6 else 4500.0, grip), 0.01) for i in range(n)]
+    bump, plain = run(1500.0, 0.3), run(4500.0, 0.3)
+    n = sum(1 for v in bump if v > 0.9)
+    check("bump slides held back", 14 <= n <= 16 and abs(bump[-1] - 0.3) < 1e-9 and max(plain) < 0.31, "held %d of 40 steps of 0.01 s" % n)
+
+
 def t_track_smooth():
     """K19: on a circle the smooth tracker gives the stepped one's average command without its steps; plain interpolation does not."""
     from gtr2_driving.optimum import tracker as tk
@@ -386,6 +400,7 @@ def main():
     t_gear_stay()
     t_throttle_ease()
     t_track_smooth()
+    t_bump_hold()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))

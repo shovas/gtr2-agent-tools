@@ -147,6 +147,7 @@ def main():
     ap.add_argument("--optimum-gear-lat-win", type=float, default=0.0, help="plan H C2a: the lateral guard uses the peak |lateral| over this many seconds (0 = the current sample, as H.11)")
     ap.add_argument("--optimum-gear-brake-only", action="store_true", help="plan H C2a: corner-ahead downshifts only while braking (heel-and-toe), never on a lift (H.12, H.13: a lift-only 3>2 at x -545 went off)")
     ap.add_argument("--optimum-track-smooth", action="store_true", help="plan L K19: --optimum-track-interp with the heading read half a path sample (2.5 m) ahead, as the stepped tracker does on average, so the average steering stays the same and only the 5 m zigzag goes")
+    ap.add_argument("--optimum-bump-hold", type=float, default=0.0, help="plan L K20 (with --optimum-slip-axle): a slide that starts while that axle is light over a bump or kerb (under 0.7 of its own recent load) reaches the slip governor, or --optimum-ease, only if it lasts longer than this many seconds (0.15); 0 = off")
     ap.add_argument("--optimum-ease", type=float, default=0.0, help="plan L K18 (with --optimum-slip-axle): the slip governor and the wide lift ease the throttle off in proportion, over this band of axle grip (0.2) centred on the governor threshold and over 0.5 m centred on --optimum-wide, and feed it back at 4 a second; without it both cut it to zero and give it back at once. 0 = off")
     ap.add_argument("--optimum-gear-stay", type=float, default=0.0, help="plan L K17: change down only into a gear the plan keeps for at least this many seconds, counted from the corner's slowest point to the revs at which the next upshift comes; road speed is read from revs corrected for wheel slip, and off the brake at the plan's pace there is no downshift at all. A shorter visit costs two shifts for almost no thrust (2-3-2-3 between neighbouring corners). 0 = off")
     ap.add_argument("--optimum-gear-min", type=int, default=2, help="plan H C2a: lowest gear the corner-ahead choice may pick (1st needs the traction work first)")
@@ -1153,6 +1154,8 @@ def main():
                 opt_["s"] = d_["s"]
                 opt_["v_plain"] = None
                 opt_["axle_grip"] = olo_.axle_grip      # plan L K14
+                if args.optimum_bump_hold > 0.0 and args.optimum_slip_axle > 0.0:      # plan L K20
+                    opt_["bump"] = olo_.BumpHold(args.optimum_bump_hold, args.optimum_slip_axle + 0.5 * args.optimum_ease)
                 opt_["lon"] = olo_.Longitudinal(d_["s"], (d_["v_lam"] * args.optimum_pedals) if args.optimum_pedals_lam else d_["v"] * math.sqrt(args.optimum_pedals / 0.85), ocb_.CarBook(args.car_key or "gt/maserati_mc12"))
                 opt_["kappa"] = d_["kappa"]
                 opt_["room"] = np_.minimum(d_["room_l"], d_["room_r"]) if "room_l" in d_ else None      # plan L K9d: the path's smaller room, at exits the outside
@@ -1782,6 +1785,8 @@ def main():
                 gthr_ = args.optimum_slip
                 if args.optimum_slip_axle > 0.0 and "axle_grip" in opt_:      # plan L K14: the load-weighted axle grip instead of the lowest wheel
                     g_, gthr_ = opt_["axle_grip"](tel["wheels"]), args.optimum_slip_axle
+                    if opt_.get("bump") is not None:      # K20
+                        g_ = opt_["g_held"] = opt_["bump"].step(tel["wheels"], dt)
                 cap_ = opt_.get("cap", 999.0)
                 if g_ < gthr_ and shared["brake"] < 0.05:      # grip read under braking is the brake, not a slide (4.1d: the governor braked itself into a loop)
                     cap_ = cap_ if cap_ <= speed else min(cap_, max(speed - 1.0, speed * (1.0 - 0.5 * (gthr_ - g_))))      # a lift, not a stop; set once per slide, not lowered every loop
@@ -2622,7 +2627,7 @@ def main():
                         if ease_:      # K18
                             if opt_.get("ease") is None:
                                 opt_["ease"] = olo_.ThrottleEase(args.optimum_slip_axle, args.optimum_ease, args.optimum_wide)
-                            sh_ = opt_["ease"].step(opt_["axle_grip"](tel["wheels"]) if shared["brake"] < 0.05 else 1.0, abs(oi_["e"]) if wide_ else 0.0, now - opt_.get("ease_t", now))      # grip read under braking is the brake, as for the governor
+                            sh_ = opt_["ease"].step((opt_["g_held"] if "g_held" in opt_ else opt_["axle_grip"](tel["wheels"])) if shared["brake"] < 0.05 else 1.0, abs(oi_["e"]) if wide_ else 0.0, now - opt_.get("ease_t", now))      # grip read under braking is the brake, as for the governor
                             opt_["ease_t"] = now
                             if opd_ > 0.0 and sh_ < 1.0:
                                 opd_ *= sh_
