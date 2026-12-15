@@ -8,11 +8,11 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:48.88** (L.35, 2026-12-15; L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
+| Race pace (10 clean flying laps, learning laps included) | **1:48.64** (L.49, 2026-12-15, mean of 20 laps in two runs, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
-| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:48.54** (L.35, 2026-12-15; L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
-| Race best lap (light-fuel protocol) | **1:48.51** (L.35, 2026-12-15; L.14 1:48.83, K.24 1:49.30, plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
+| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:48.27** (L.49, 2026-12-15, section 22; L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
+| Race best lap (light-fuel protocol) | **1:48.35** (L.49, 2026-12-15, section 22; L.35 1:48.51, L.14 1:48.83, K.24 1:49.30, plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
 | M4 race mean | **1:48.500** | plan H |
 | Real MC12 best race lap / qualifying / overall pole | **1:48.202 / 1:46.975 / 1:45.593** | user |
 
@@ -952,3 +952,17 @@ Repeat with the corrected K17, control first, 10 laps each:
 - **Open:** K21 did not fire in the 23 laps, so it is untested in the game.
 
 **Next:** L.49 in the qualifying protocol (27 L, 7 laps, 5 sessions), then the race-best-lap protocol (34 L).
+
+## 22. L.49 in the race-best-lap and qualifying protocols (2026-12-15)
+
+Run back to back without an L.35 control, so the comparison is with L.35's results from earlier the same day. The fuel was put back to 49 afterwards.
+
+| Protocol | L.49 | L.35 | Change | Target | Still missing |
+|---|---|---|---|---|---|
+| Race best lap (34 L, 2 sessions of 7 laps) | **1:48.35** (other session 1:48.41) | 1:48.51 | -0.16 s | 1:48.202 | 0.15 s |
+| Qualifying (27 L, 5 sessions, median of the best laps) | **1:48.27** (1:48.24, 1:48.38, 1:48.21, 1:48.42, 1:48.27) | 1:48.54 | -0.27 s | 1:46.975 | 1.30 s |
+
+- **No track limit in 49 flying laps**, and K21 did not act in any of them.
+- **Impacts on nine laps:** five at the seam of the usual rule, two at x -3.2, z -2.2 and two at x -6.8, z -0.9. The last two spots are outside the rule and are fixed single spikes seen before. No session best depends on them: the bests come from laps with no impact or one at the seam. With only impact-free laps the session bests are 1:48.24, 1:48.38, 1:48.21, 1:48.43 and 1:48.27: the same median.
+- **The seventh qualifying lap is now completed in all five sessions.** L.35 ran out of fuel on it. L.49 eases the throttle where L.35 cut it and changes gear less, so lower fuel use is the likely reason; the fuel reading is missing, so this is inferred. The protocol was not changed. On the first six laps alone the median is 1:48.28, so the extra lap is not where the gain comes from.
+- **Consistency is nearly used up:** over laps 3 to 7 of all seven sessions (35 laps, 240 to 4400 m) the mean is 89.63 s, the best 89.45 s and the sum of each section's best quarter 89.35 s. The largest spread by far is at 3120 to 3280 m (standard deviation 0.057 s; 0.67 s of easing a lap; correlation of section time with easing time 0.94).

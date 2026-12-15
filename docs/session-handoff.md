@@ -5,7 +5,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
-- **2026-12-15, plan L: race base L.49** (model `optimum-l49`): 20 laps in two runs without a track limit, mean 1:48.64 (L.35 in the same queues 1:48.93). Plan 12 sections 19 to 21. Next: qualifying and race-best-lap protocols on it, then the open items of the December 15 brief (plan 12 section 10).
+- **2026-12-15, plan L: race base L.49** (model `optimum-l49`): 20 laps in two runs without a track limit, mean 1:48.64 (L.35 in the same queues 1:48.93). Qualifying 1:48.27 (median of 5 sessions), race best lap 1:48.35, no track limit. Plan 12 sections 19 to 22. Next: the open items of the December 15 brief (plan 12 section 10).
 - **2026-12-14 (later): plan L scheduled** (`docs/optimum-implementation-plan-12.md`, user mission): starts after the K.24 qualifying record; first cards L0 (register K.24), L1 (race best lap), L2 (K.24 ledger).
 - **2026-12-14, plan K (`docs/optimum-implementation-plan-11.md`):** K.24 is the accepted race driver: 10 clean flying laps, mean 1:49.83 (J.7 1:50.12, -0.29 s). The clean acceleration-domain pedal law with trail release, overlap and the lateral-demand unwind gate (command in section 3 of the plan K doc). Next: qualifying protocol (27 L) on K.24, race best lap, then the M4 gap (1:48.5).
 
