@@ -2187,7 +2187,7 @@ def main():
                     opt_["mins"] = [(float(ss_[i_]), float(vv_[i_])) for i_ in range(len(vv_)) if vv_[i_] <= vv_[np_.arange(i_ - w_, i_ + w_ + 1) % len(vv_)].min() + 1e-9]
                     opt_["ga_n"] = [0, 0]
                     opt_["plan_s"], opt_["plan_v"], opt_["stays"] = ss_.tolist(), vv_.tolist(), {}
-                if args.optimum_gear_stay > 0.0 and speed > 20.0 and shared["brake"] < 0.02 and shared["duty"] < 0.5 and now - last_shift > 0.5:      # K17: revs per road speed with the wheels rolling; under braking the rear wheels slip 4 to 10 % and the revs read a lower road speed
+                if args.optimum_gear_stay > 0.0 and speed > 20.0 and shared.get("out") is not None and shared["out"][2] < 0.02 and shared["out"][1] < 0.5 and now - last_shift > 0.5:      # K17 (this model's own last pedals; shared["brake"] and ["duty"] hold the base driver's here): revs per road speed with the wheels rolling; under braking the rear wheels slip 4 to 10 % and the revs read a lower road speed
                     ro_ = tel["rpm"] / (speed * gearcar["gears"][tel["gear"] - 1])
                     opt_["roll"] = ro_ if opt_.get("roll") is None else opt_["roll"] + 0.02 * (ro_ - opt_["roll"])
                 dmin_ = None

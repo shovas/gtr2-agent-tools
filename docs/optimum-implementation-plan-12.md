@@ -918,3 +918,21 @@ Screens are not acceptance. **Queued, 10 laps each in one queue:** L.47 = L.35 +
 **K21 `--optimum-settle DEG`:** when the rear axle's slip angle passes DEG on alternate sides twice, each within 1 s, the throttle is held to 0.3 at most until the decaying peak is under 3 degrees. It uses the car's motion only, no places. Replayed on the full logs of 14 and 15 December it fires about once in 50 laps, mostly at Acque Minerali; in L.47 it fires 4 s before the car left the track. A replay cannot show what the car does next.
 
 **Queued, 10 laps each:** L.49 = L.47 + K21 (5), L.35 control, L.48 = L.44 + K21 (5), both with the K18 fix.
+
+## 20. Fixed easing with the tail rule: L.49 meets the rule (2026-12-15)
+
+10 laps each, one queue, mean of all 10 flying laps:
+
+| Run | Mean | Against L.35 | Track limits |
+|---|---|---|---|
+| **L.49** = L.35 + K16 (1.0) + K17 (1.5) + K18 (0.2) + K19 + K21 (5) | **108.708** (best 108.46, laps 2 to 10 within 0.34 s) | **-0.376 s** | none |
+| L.35, control | 109.084 | | none |
+| L.48 = L.35 + K18 (0.2) + K21 (5) | 108.819 | -0.265 s | none |
+
+- **Where L.49 gains:** 0.18 s from 2950 to 3640 m, 0.09 s from 1335 to 1925 m, 0.07 s from 970 to 1335 m, 0.06 s from 1925 to 2395 m. It is 0.03 s slower at Acque Minerali. So the K18 bug fixed in section 19 explains only part of the earlier gain.
+- **K21 never fired** in either run, so there is still no in-game evidence that it saves a slide.
+- **Impacts:** the seam of the usual rule, and one on L.49's last lap at x -3.2, z -2.2 (122.8 m/s2). That spot is outside the rule's area. The car lost about 0.5 m/s there, its normal rate of slowing, and earlier sessions show the same single spike at the same place. It is counted as clean; that is a judgement, and one reason for a repeat.
+
+**K17 corrected after this run:** its calibration of revs against road speed left out braking by looking at the base driver's pedals. This model's own braking could get in, and reads about 5 % low. It now uses this model's own last pedals.
+
+**Queued:** L.35, then L.49 with the corrected K17, 10 laps each; then the brake disturbance probe on both. If L.49 is again clean and at least 0.1 s faster, it is the race base.
