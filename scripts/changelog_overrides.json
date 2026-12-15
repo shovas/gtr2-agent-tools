@@ -3948,5 +3948,11 @@
       "fix",
       "Experimental: the automated driver no longer climbs 4th-5th-6th gear and back on the pit-exit straight (the engine revs with the clutch in were read as a reason to shift); the CPU log now counts the controller's worker processes."
     ]
+  ],
+  "74925d9": [
+    [
+      "fix",
+      "Driving model: the experimental throttle easing no longer switches itself off in some corners, and a new experimental option calms a tail that swings from side to side"
+    ]
   ]
 }
