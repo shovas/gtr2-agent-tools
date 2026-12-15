@@ -331,6 +331,16 @@ def t_gear_stay():
     check("planned stay in a gear", abs(t - 8.11) < 0.2 and abs(w - t) < 1e-9 and planned_stay(s, v, 1000.0, 600.0, 70.0) == 99.0 and planned_stay(s, v, 1000.0, 400.0, 30.0) == 0.0, "%.2f s" % t)
 
 
+def t_throttle_ease():
+    """K18: full grip passes everything, the threshold half, a deep slide nothing; it comes back at the rate; wide the same way."""
+    from gtr2_driving.optimum.longitudinal import ThrottleEase
+    e = ThrottleEase(0.45, 0.2, 1.0)
+    a = [e.step(1.0, 0.0, 0.01), e.step(0.45, 0.0, 0.01), e.step(0.3, 0.0, 0.01), e.step(1.0, 0.0, 0.05)]
+    f = ThrottleEase(0.45, 0.2, 1.0)
+    b = [f.step(1.0, 0.7, 0.01), f.step(1.0, 1.0, 0.01), f.step(1.0, 1.3, 0.01)]
+    check("throttle eased in proportion", np.allclose(a, [1.0, 0.5, 0.0, 0.2]) and np.allclose(b, [1.0, 0.5, 0.0]), "%s %s" % (np.round(a, 2), np.round(b, 2)))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -359,6 +369,7 @@ def main():
     t_pedal_blend()
     t_telemetry_conventions()
     t_gear_stay()
+    t_throttle_ease()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))

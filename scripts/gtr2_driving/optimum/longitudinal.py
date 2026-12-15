@@ -36,6 +36,24 @@ def axle_grip(wheels):
     return out
 
 
+
+class ThrottleEase:
+    """Plan L K18: how much of the asked throttle to pass on (0 to 1), eased off in proportion instead of cut to zero. The sliding axle's
+    grip takes it from 1 to 0 over `band` centred on the governor's threshold, the distance wide over `wide_band` m centred on the wide
+    lift's. It falls at once and comes back at `rate` a second."""
+    def __init__(self, grip_at, band, wide_at=0.0, wide_band=0.5, rate=4.0):
+        self.grip_at, self.band, self.wide_at, self.wide_band, self.rate = grip_at, band, wide_at, wide_band, rate
+        self.share = 1.0
+
+    def step(self, grip, wide, dt):
+        """grip: axle_grip(); wide: metres wide while still drifting out, else 0."""
+        s = 0.5 + (grip - self.grip_at) / self.band
+        if self.wide_at > 0.0:
+            s = min(s, 0.5 - (wide - self.wide_at) / self.wide_band)
+        self.share = min(max(0.0, min(1.0, s)), self.share + self.rate * max(0.0, min(dt, 0.1)))
+        return self.share
+
+
 class Longitudinal:
     def __init__(self, s_plan, v_plan, book, tau=TAU_P, kv=K_V, ki=K_I):
         self.s = np.asarray(s_plan, float)
