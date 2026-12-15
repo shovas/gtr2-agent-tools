@@ -674,7 +674,7 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - L.35 repeats: 108.747 over 7 laps here, 108.878 over 10, 109.010 in its first screen. Its lap 4, **1:48.38**, is the fastest clean lap so far (50 L, a screen, not a protocol result).
 - **Next:** L.39, L.35 with learning throughout (`--optimum-learn-laps 0`, plan M's configuration C), race protocol with an L.35 control.
 
-**L.39 (L.35 + learning throughout), race protocol with an L.35 control (10 flying laps each, 50 L, 2026-12-15 09:35 to 10:18): not a pass.**
+**L.39 (L.35 + learning throughout), race protocol with an L.35 control (10 flying laps each, 50 L, 2026-12-15 09:35 to 10:18): meets the user's rule, confirmation pending.** (Corrected 2026-12-15: first recorded as "not a pass" against L.35's record run. The user's rule compares with the same-queue base, so -0.117 s over ten clean laps is a pass; a pass under about 0.2 s gets one same-queue repeat before adoption, section 6d.)
 
 | Run | Mean of 10 | Best lap | Track limits | Impacts | Kerb strikes |
 |---|---|---|---|---|---|
@@ -709,7 +709,7 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 | K13 live braking | +0.18, +0.18 | The car brakes at 14.6 m/s2, the map says 12.5; correcting it buys nothing on this line. Works as a live estimate |
 | Throttle around the minimum (K9c, K9d, K9e, K12, K15) | none passed; two with offs | The family is closed |
 | Learn-up, lat-max, trail rate, overlap, steering feedforward (L.19 to L.23, L.29) | none passed | These constants are at or near their best |
-| Learning throughout (C, L.39) | -0.04 on L.14, -0.12 on L.35 against its control | Small at most; never enough for a pass |
+| Learning throughout (C, L.39) | -0.04 on L.14 (no control), -0.12 on L.35 against its control | Small; L.39 meets the 0.1 s rule, repeat pending (corrected) |
 
 **The brief, block by block**
 
@@ -734,3 +734,18 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - Load-weighted rear-axle grip while braking, 2490 to 2550 m: 0.31 to 0.39 on the seven, median 0.46 on the others (5 % of them under 0.36). So the rear saturates under braking and turning together. Why the brake goes on harder at 2490 m on those laps is not found.
 - **L.40:** L.35 + `--optimum-brake-rear 0.45` (plan K's K7: the brake scaled down by the load-weighted rear grip under this level). K7 was closed at 0.6, where it acted 0.8 s a lap and brought back an off at 1940 m. On these logs the rear is under 0.5 for 0.29 s a lap and under 0.4 for 0.07 s, two thirds or more of it near 3800 m, so it may also change Rivazza.
 - **Queued:** the disturbance probe of plan M (2560 to 2640 m) on L.35 and L.40, then 10 laps of each.
+
+## 10. The user's brief of 2026-12-15 (from about 10:40, about 12 hours; allocations flexible)
+
+Continue plans L and M; no new plan, no parameter sweeps. Targets unchanged: race mean 108.500 (M4), race best lap 108.202, qualifying 106.975, pole 105.593. In order:
+
+1. **Acque Minerali instability (first priority):** evaluate L.40; trace good and bad passes from well before the swing; find the signal that diverges first and why the brake request differs; keep entry and exit events apart. The fix must be general, not for one corner.
+2. **Coordinated braking and steering:** a combined-demand controller (front and rear force available, brake release and balance, later braking feasibility), not another threshold constant.
+3. **Integrity checks:** axle grip by load, yaw rate against yaw acceleration, path with its own speeds, run and log matched. Small, not a project.
+4. **Qualifying as its own objective:** ledger of L.35 qualifying against race; confirm why the seventh lap is not timed; low-fuel line and control from measured capability; selected plan I setup interactions. The protocol does not change without the user's approval.
+5. **Plan M, configuration D:** one vehicle-state estimate with uncertainty, apart from the section factors, tested on held-out corners.
+6. **Robustness:** probes for L.35 and the best candidate, hidden and matched schedules, real controller kept apart from any substitute.
+7. **Local trajectories and the line** stay open: a short-horizon selector of feasible continuations; joint path, speed and execution. L.9, L.18, L.30 and L.31 are not repeated without new evidence.
+8. **Measurement:** same-queue, counterbalanced controls; report the accepted result and the representative one; two or three failures of one mechanism end it unless there is new evidence.
+
+All constraints of section 5 stay. End of the day: validation against the incumbent and a report.
