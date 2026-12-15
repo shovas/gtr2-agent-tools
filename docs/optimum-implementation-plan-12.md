@@ -464,3 +464,5 @@ The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world l
 13. Order: verify K.24, baselines, ledger, reference laps, largest opportunity, validated model, optimise a corner and straight, test, expand, continue until targets or a demonstrated limit.
 
 **L.19, learn throughout + `--optimum-learn-up 0.03` on L.14 (50 L, 10 laps, 2026-12-14 21:50):** all clean (2 seam impacts at x 14.4). Mean 1:49.16 (109.161), +0.03 s against L.14 and +0.08 s against M1 C (learn-up 0.02). Rejected: a larger upward step does not find more speed; the learned factors are near their limit already.
+
+**L.20, `--optimum-lat-max 23.5` on L.14 (screen, 7 laps, 2026-12-14 22:12):** all clean (1 seam impact). Mean 109.210 s, +0.05 s against L.14's first seven (109.159). Rejected; the lateral cap is not binding at 22.5.
