@@ -429,6 +429,13 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - The line lever stays closed: no gain at 10.5 or at 13.0 m/s^2.
 - Log `explore_20261214_184702.drive.log`.
 
+**Drift control (section 6d item 1): L.12 re-run late in the day, 7 laps, 2026-12-14 19:03.**
+- Laps: 1:50.21, 1:49.42, 1:49.45, 1:49.23, 1:49.30, 1:49.38, 1:49.31; mean 109.471 s. 0 off-tracks, one seam impact.
+- L.12's first seven earlier in the day: 109.597 s (screen) and 109.601 s (race protocol). **Drift: about 0.13 s faster later in the day.**
+- L.12 now (109.471) against L.14's first seven (109.159): 0.31 s. The logged L.12 to L.14 gain was 0.39 s (10-lap means). So **most of the braking series' gain is real; about 0.1 s of the chain is drift.** L.14 stands as the base, and its 1:49.13 is a slightly optimistic number against L.12.
+- **Consequence for the method:** from now on, a candidate that passes by less than about 0.2 s gets a same-queue confirmation (the base run directly before or after it) before it is adopted.
+- Log `explore_20261214_190315.drive.log`.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
