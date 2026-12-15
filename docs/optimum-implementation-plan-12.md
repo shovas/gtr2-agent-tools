@@ -157,7 +157,8 @@ Existing evidence: the same L.1 driver ran at 27 L (qualifying) and 50 L (race) 
 | L5a in the game | **closed for now**: L.7, L.8 and L.9 (two lines, one with a matched plan) gave no gain; to be reopened after the braking series (section 6d) |
 | L6 (pedals) | **productive**: L.1 (acceleration-law gain 0.9, 1:49.71), then the braking-zone series L.12 (11.0), L.13 (12.0) and L.14 (13.0 m/s^2, **1:49.13**, the race base); L.10 (unwind 15) and L.11 (gain 0.95) were not passes |
 | L10 | qualifying on L.1: median 1:49.28 (pass against Q-grip 1:49.57); on L.14: **median 1:48.81, PASS (-0.47 s)**; one session lost to a gravel run-off at 3925 m |
-| L3, L4b, L7, L8, L9 | open; the adaptive-driving cards (L11 to L13) are now plan M section 1b, and M1 with a small M2 baseline may run alongside |
+| L4b | **done**: section L4b entry; candidate from it: front slip-angle cap at the measured peak |
+| L3, L7, L8, L9 | open; the adaptive-driving cards (L11 to L13) are now plan M section 1b, and M1 with a small M2 baseline may run alongside |
 
 ## 6d. Self-review of plans L and M (2026-12-14, evening): fixes, gaps and next steps
 
@@ -517,3 +518,14 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 **Resolved (2026-12-15):** `grip_*` is the rFactor TelemWheel grip fraction (`telemetry.py`; validated in `docs/analog-driving.md`): 1.0 = full adhesion, about 0.9 in ordinary loaded cornering, under 0.7 = sliding, 0.08 to 0.11 = a locked or spinning wheel. So front 0.33 to 0.66 at the car's minimums means **the front tyres are sliding there: the car is front-limited at its corner minimums**, as plan I found. The ledger's `use_front` (1 - grip fraction, a median over the unit) understated it. This closes the minimum-speed question: the plan's minimums are above what the front tyres give on this line, the K9 gate's 0.27 throttle is not the limiter, and releasing throttle pushes a sliding front wide (L.24, L.25, L.27). The lever is front grip at the minimum (entry speed placement, line, balance), which plan I's setup levers did not unlock.
 
 **L.29, `--optimum-ff 1.7` on L.14 (screen, 7 laps, 2026-12-15 01:16):** no track-limit events; mean 109.613 s (+0.45 s). Rejected. Front grip fraction at the corner minimums is unchanged (630 m 0.63 against 0.66, 970 m 0.46 against 0.51, 1925 m 0.47 against 0.51, 3640 m 0.39 against 0.33): **the front slide at the minimum is not steering scrub from the feedforward**; less feedforward only tracks the line worse. One strike at the known S kerb (x -5.3, z -1.0).
+
+**L4b, prior-art scan (2026-12-15; search results only, licences from third-party listings and unverified; no code copied):**
+
+| Work | Mechanism | Licence (unverified) | Use here |
+|---|---|---|---|
+| TUMFTM `laptime-simulation`, `global_racetrajectory_optimization` | quasi-steady-state speed profile from a raceline within lateral and longitudinal acceleration limits; minimum-curvature line | LGPL-3.0 | same idea as our plan; nothing new |
+| ETH Zurich MPCC (`alexliniger/MPCC`, Liniger et al. 2015) | model predictive contouring control, 50 Hz on embedded hardware | Apache-2.0 | a joint line and speed optimiser (L8), if a validated model exists |
+| UC Berkeley LMPC (Rosolia and Borrelli 2019; Xue, Zhu, Borrelli 2023; `MPC-Berkeley/Racing-LMPC-ROS2`) | each lap is an iteration: past laps give the prediction model and a safe set; a physics model plus a local data-driven error correction copes with scarce data | LGPL-2.1 | closest to the event-scoped learner; the error-dynamics correction is a candidate for plan M |
+| Stanford DDL (Kapania thesis 2016; Laurense, Goh and Gerdes 2017) | g-g feedforward for trail braking and throttle on exit, slip-circle pedal feedback; at the limit, steer to hold the front tyres at the **slip angle of peak force** instead of tracking curvature; friction must be known to about 2 % | thesis and papers | **directly relevant: L.14 is front-limited at its minimums.** Steering by a peak-slip target instead of 1.9 x curvature feedforward is a candidate mechanism |
+
+- **Adopt for a next test (not implemented):** near the corner minimum, cap the front slip angle at the measured peak of the front tyre's force (event-scoped, from the car's own data) instead of adding curvature feedforward and feedback past it; excess steering past the peak gives less front force. Check first in the logs whether the front slip angle passes its peak at 630, 970, 1925 and 3640 m.
