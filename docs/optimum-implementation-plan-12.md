@@ -550,3 +550,15 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - **"Choose the line by its peak curvature" is not supported:** lines with a 5 to 30 % lower peak are 0.1 to 1.9 s slower in a point-mass check in 7 of 8 units (the secondary objective was total curvature, not time, so this does not cover every line). The exception was the bend at 630 m (-0.16 to -0.23 s).
 - **New window 480 to 960 m** (`gtr2-mintime.py`, L.14 envelope): -0.44 s point mass, the largest so far, never tested. The model understates the car here (car 10.03 s, point mass on the current path 10.29 s), so the real gain should be smaller. The line is blended in over 45 m at each end, curvature smoothed, speeds matched in `v_lam` with no more lateral demand than the old plan; plan time -0.135 s.
 - **Queued, same queue, 7 laps each:** L.14 as the control, **L.30** (the 480 to 960 m line), **L.31** (the L.8 line, 1925 to 2615 m, with speeds that reach the pedals).
+
+**L.30 and L.31 screens, same queue (7 laps each, 2026-12-15 02:34 to 03:24):**
+
+| Run | Change | Mean of 7 | Track limits | Outcome |
+|---|---|---|---|---|
+| control | L.14 | 109.254 | 0 | 0.10 s slower than L.14's first seven on 2026-12-14 (109.159) |
+| L.30 | line 480 to 960 m, speeds in `v_lam` | **109.063 (-0.19)** | 0 | to the race protocol, with a same-queue control |
+| L.31 | L.8's line 1925 to 2615 m, speeds in `v_lam` | not computed (two off laps, 115.65 and 110.69) | 2, both at 2598 m | rejected |
+
+- **Where L.30 gains (median of laps 2 to 7, against the control):** 630 to 970 m -0.063 s, 970 to 1335 m -0.056 s, so about -0.12 s can come from the change. The largest other difference, 2950 to 3640 m at -0.12 s, is outside the changed window and counts as chance.
+- All four L.30 impacts are at the seam (x 14.5, z -8.2 to -8.3).
+- The first attempt at this queue drove only the control: the game stuck on its exit confirmation and stayed open, the next launches were refused, and the queue script printed the control's log under the other names. The game was closed through the navigator; the queue now reports a run that did not start.
