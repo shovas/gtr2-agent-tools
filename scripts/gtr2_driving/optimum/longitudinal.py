@@ -59,6 +59,10 @@ class Longitudinal:
         self.unwind_lat = 0.0      # plan K K9b: the unwind gate acts only where u^2 x |kappa| >= this (m/s2)
         self.unwind_ellipse = 0.0      # plan L K9c: > 0 = the unwind gate's cap follows the friction ellipse of the measured lateral acceleration at this limit (m/s2)
         self.a_lat = 0.0      # plan L K9c: the car's measured lateral acceleration (m/s2), set by the caller each step
+        self.min_learn = 0.0      # plan L K12: > 0 = event-scoped brake-target learner: after each pass of a plan minimum the brake target there rises by this x (plan minimum - the car's minimum), within 0..min_learn_cap
+        self.min_learn_cap = 2.5
+        self.min_bias = {}      # plan L K12: plan-minimum index -> m/s added to the brake target (this run only)
+        self._mwin = None      # plan L K12: (index, lowest speed so far) while in a minimum's window
         self.unwind_under = 0.0      # plan L K9e: > 0 = the K9c extra applies only while the car is this far (m/s) under the plan here
         self.unwind_room = 1.0      # plan L K9d: 0..1, the share of the K9c extra throttle the predicted room to the outside edge allows (set by the caller)
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
@@ -72,6 +76,16 @@ class Longitudinal:
             self._mins = np.array([i for i in range(n) if v[i] == min(v[(i + k) % n] for k in range(-15, 16))], int)
             self._mins_of = self.v
         return self._mins
+
+    def _close_min(self):
+        """K12: a minimum's window has ended: raise (or lower) its brake target by the gain x the shortfall of the car's minimum."""
+        if self._mwin is None:
+            return
+        i_, umin_ = self._mwin
+        self._mwin = None
+        short_ = self.v[i_] * self.scale - umin_      # the plan's minimum minus what the car reached (positive: the car undershot)
+        if umin_ > 5.0:
+            self.min_bias[i_] = float(np.clip(self.min_bias.get(i_, 0.0) + self.min_learn * short_, 0.0, self.min_learn_cap))
 
     def plan_at(self, s):
         return float(np.interp(s % self.length, self.s, self.v, period=self.length)) * self.scale      # scale: plan H C11 (cold tyres)
@@ -104,12 +118,26 @@ class Longitudinal:
             # under the plan here, else the measured-drive feedforward with the speed gain. No integral.
             vnow = self.plan_at(s)
             mins = self._minima()
+            if self.min_learn > 0.0:      # K12: the car's lowest speed from 20 m before to 80 m after each plan minimum
+                dd_ = (s - self.s[mins] + 0.5 * self.length) % self.length - 0.5 * self.length
+                inw_ = np.nonzero((dd_ > -20.0) & (dd_ < 80.0))[0]
+                if len(inw_):
+                    i_ = int(mins[inw_[0]])
+                    if self._mwin is None or self._mwin[0] != i_:
+                        self._close_min()
+                        self._mwin = (i_, u)
+                    else:
+                        self._mwin = (i_, min(self._mwin[1], u))
+                else:
+                    self._close_min()
             d = (self.s[mins] - s) % self.length
             keep = (d < 300.0) & (d > 1.0)
             need = 0.0
             if keep.any():
                 room = np.maximum(d[keep] - u * self.tau, 1.0)
                 vm = self.v[mins][keep] * self.scale
+                if self.min_bias:      # K12: the learned brake-target raise per minimum
+                    vm = vm + np.array([self.min_bias.get(int(i_), 0.0) for i_ in mins[keep]])
                 need = float(np.max((u * u - vm * vm) / (2.0 * room)))
             over_ = a < 0.0 and u > v0 + 0.3      # K.6: over the plan's own braking curve (which already carries the ellipse) at the preview point
             on_ = self.accel_law * BRAKE_MAP_DECEL[-1] * (self.brake_hold if self._braking else 1.0)      # K10: hysteresis, no brake gap mid-turn
