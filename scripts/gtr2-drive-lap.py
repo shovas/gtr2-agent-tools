@@ -165,6 +165,7 @@ def main():
     ap.add_argument("--optimum-tau-throttle", type=float, default=0.0, help="plan H H.75: on a rising plan the pedal law previews this many seconds ahead instead of 0.15 (throttle anticipation; the pedal rate is unchanged); 0 = off")
     ap.add_argument("--optimum-measured-exits", action="store_true", help="plan H P1 (first form): the plan's exits rise no faster than the measured full-throttle acceleration (M2) after the plan's own lateral load; with --optimum-brake-from-lap it is part of the alternated work")
     ap.add_argument("--optimum-fb-clip", choices=("on", "off"), default=None, help="plan H revision 8: the braking feedback clip (feedback may not cancel planned braking while at or over the plan) on or off on its own; default: it follows --optimum-brake-map, as before")
+    ap.add_argument("--optimum-slip-axle", type=float, default=0.0, help="plan L K14 (with --optimum-slip and --optimum-pedals): the slip governor acts when the load-weighted grip of an axle is below this (0.55), instead of the lowest single wheel below --optimum-slip; 0 = per wheel (the base)")
     ap.add_argument("--optimum-slip-load", type=float, default=0.0, help="plan H D14: the slip governor reads only wheels whose load is at least this share of the mean wheel load (0.35: an unloaded inner wheel no longer sets it off); 0 = all wheels (the base)")
     ap.add_argument("--optimum-grip-scale", type=float, default=0.0, help="plan H H.60: after each flying lap, the plan speed is scaled by 1 - K x (base - this lap's mean front grip fraction under more than 15 m/s2 lateral); base = the best of flying laps 1 and 2; event-scoped, nothing stored; 0 = off")
     ap.add_argument("--optimum-trail-ellipse", type=float, default=0.0, help="plan H H.59: with --optimum-trail-rate, the trailed brake is capped by a friction ellipse on the measured lateral acceleration with this limit, m/s2 (D7: about 24); 0 = off")
@@ -1146,6 +1147,7 @@ def main():
                 from gtr2_driving.optimum import carbook as ocb_, longitudinal as olo_
                 opt_["s"] = d_["s"]
                 opt_["v_plain"] = None
+                opt_["axle_grip"] = olo_.axle_grip      # plan L K14
                 opt_["lon"] = olo_.Longitudinal(d_["s"], (d_["v_lam"] * args.optimum_pedals) if args.optimum_pedals_lam else d_["v"] * math.sqrt(args.optimum_pedals / 0.85), ocb_.CarBook(args.car_key or "gt/maserati_mc12"))
                 opt_["kappa"] = d_["kappa"]
                 opt_["room"] = np_.minimum(d_["room_l"], d_["room_r"]) if "room_l" in d_ else None      # plan L K9d: the path's smaller room, at exits the outside
@@ -1764,9 +1766,12 @@ def main():
                     ml_ = sum(w_["load"] for w_ in tel["wheels"][:4]) / 4.0
                     gl_ = [w_["grip"] for w_ in tel["wheels"][:4] if w_["load"] >= args.optimum_slip_load * ml_]
                     g_ = min(gl_) if gl_ else 1.0
+                gthr_ = args.optimum_slip
+                if args.optimum_slip_axle > 0.0 and "axle_grip" in opt_:      # plan L K14: the load-weighted axle grip instead of the lowest wheel
+                    g_, gthr_ = opt_["axle_grip"](tel["wheels"]), args.optimum_slip_axle
                 cap_ = opt_.get("cap", 999.0)
-                if g_ < args.optimum_slip and shared["brake"] < 0.05:      # grip read under braking is the brake, not a slide (4.1d: the governor braked itself into a loop)
-                    cap_ = cap_ if cap_ <= speed else min(cap_, max(speed - 1.0, speed * (1.0 - 0.5 * (args.optimum_slip - g_))))      # a lift, not a stop; set once per slide, not lowered every loop
+                if g_ < gthr_ and shared["brake"] < 0.05:      # grip read under braking is the brake, not a slide (4.1d: the governor braked itself into a loop)
+                    cap_ = cap_ if cap_ <= speed else min(cap_, max(speed - 1.0, speed * (1.0 - 0.5 * (gthr_ - g_))))      # a lift, not a stop; set once per slide, not lowered every loop
                 else:
                     cap_ = cap_ + args.optimum_slip_release * dt if cap_ < 100.0 else 999.0      # released by time at 10 m/s^2 (3 held back every corner exit: 4.1e/f 12 s slow) whatever steers (a cap tied to the speed latched: session 4.1b crawled at 11 m/s)
                 opt_["cap"] = cap_

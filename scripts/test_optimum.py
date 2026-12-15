@@ -263,6 +263,17 @@ def t_brake_live():
           and lon.brake_pedal(12.52) < 0.80 and all(b >= a for a, b in zip(grid, grid[1:])), "top %.2f, pedal for 12.52: %.2f" % (lon.brake_top(), lon.brake_pedal(12.52)))
 
 
+def t_axle_grip():
+    """Plan L K14: a light inner wheel sliding alone does not count as a slide; a loaded wheel or a whole axle does; no load reads 1."""
+    from gtr2_driving.optimum import longitudinal as LO
+    w = lambda *a: [{"grip": g, "load": l} for g, l in a]
+    inner = LO.axle_grip(w((0.2, 900.0), (0.9, 5000.0), (0.9, 2000.0), (0.95, 5000.0)))
+    outer = LO.axle_grip(w((0.9, 900.0), (0.3, 5000.0), (0.9, 2000.0), (0.95, 5000.0)))
+    rear = LO.axle_grip(w((0.9, 3000.0), (0.9, 3000.0), (0.3, 4000.0), (0.3, 4000.0)))
+    check("slip governor K14: load-weighted axle grip", inner > 0.75 and outer < 0.45 and abs(rear - 0.3) < 1e-9 and LO.axle_grip(w(*[(0.1, 0.0)] * 4)) == 1.0,
+          "inner %.2f outer %.2f rear %.2f" % (inner, outer, rear))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -286,6 +297,7 @@ def main():
     t_brake_map()
     t_brake_guard()
     t_brake_live()
+    t_axle_grip()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))

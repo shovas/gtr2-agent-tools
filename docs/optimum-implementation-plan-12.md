@@ -594,3 +594,16 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - L.33 by section (median of laps 2 to 7): 235 to 630 m -0.06 s and 1335 to 1925 m -0.08 s, but 1925 to 2395 m +0.08, 2950 to 3640 m +0.08 and 3640 to 4335 m **+0.17 s**. Later braking helps two units and costs more in three. L.32 is within 0.05 s of the control in every section.
 - **Reading:** the brake map error is real, but correcting it does not buy time on this line. Why L.33 loses at 1925 and 3640 m was not examined; both are units where the front reaches its limit in the coast before the minimum, so arriving faster there may simply ask more of it.
 - **Decision:** not adopted for pace; the option stays, off by default. Block 2's variants: A is the base, B has nothing to use (capability flat with speed), C and D no gain. K13 stays as plan M's first state estimate, to be judged on robustness (fuel, tyres, disturbances), which has not been tested.
+
+**Block 3, the slip governor's lifts (2026-12-15, two L.14 race logs, laps 2 to 10):** The governor is opt_why bit 1, a lift to zero throttle.
+
+| Run | Lifts per lap | Lift time per lap | Lifts with no axle really low | Acceleration not gained, all lifts | in lifts with no axle low |
+|---|---|---|---|---|---|
+| 2026-12-14 16:53 | 43.6 | 4.42 s | 24.8 | 10.9 m/s per lap | 3.3 m/s per lap |
+| 2026-12-15 03:46 | 41.2 | 5.01 s | 20.9 | 11.7 m/s per lap | 2.8 m/s per lap |
+
+- "Really low": the load-weighted grip of an axle under 0.55 from just before the lift to its end. "Not gained": (requested pedal - actual throttle) x full-throttle acceleration, summed; an estimate, since more throttle could itself cause a slide.
+- In the 03:46 run the triggering wheel of the lifts away from gear changes carried a median 0.36 of the mean load. The load filter in the base is 0.2; 0.35 went off at once in plan H (H.66, an older base) and is not repeated.
+- **K14 `--optimum-slip-axle T`:** the governor reads the load-weighted grip per axle (the form plan H named after H.66; no test of it was found). Replay: under 0.55 for 1.0 to 1.4 s a lap, against 1.4 to 2.0 s for the present trigger. 19 offline checks pass.
+- Expected gain: at most about 0.2 s (inferred from the 3 m/s, not measured).
+- **Queued, 7 laps each:** L.34 (T 0.55), L.35 (T 0.45), L.14 control.

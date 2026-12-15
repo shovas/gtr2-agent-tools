@@ -25,6 +25,17 @@ BRAKE_MAP_DECEL = (0.0, 2.31, 4.97, 6.27, 8.10, 9.83, 10.40, 11.49, 12.52)
 BRAKE_MAP_PEDAL = (0.0, 0.15, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85)
 
 
+def axle_grip(wheels):
+    """Plan L K14: the lower of the two axles' grip fractions, each the mean of its wheels weighted by load: a light inner wheel that slides
+    counts for the little it carries, a sliding loaded wheel for nearly all. wheels: lf, rf, lr, rr with "grip" and "load". 1.0 with no load."""
+    out = 1.0
+    for pair in (wheels[:2], wheels[2:4]):
+        w = [max(0.0, float(x["load"])) for x in pair]
+        if sum(w) > 1.0:
+            out = min(out, sum(a * float(x["grip"]) for a, x in zip(w, pair)) / sum(w))
+    return out
+
+
 class Longitudinal:
     def __init__(self, s_plan, v_plan, book, tau=TAU_P, kv=K_V, ki=K_I):
         self.s = np.asarray(s_plan, float)
