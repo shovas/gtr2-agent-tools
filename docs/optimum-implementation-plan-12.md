@@ -607,3 +607,16 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - **K14 `--optimum-slip-axle T`:** the governor reads the load-weighted grip per axle (the form plan H named after H.66; no test of it was found). Replay: under 0.55 for 1.0 to 1.4 s a lap, against 1.4 to 2.0 s for the present trigger. 19 offline checks pass.
 - Expected gain: at most about 0.2 s (inferred from the 3 m/s, not measured).
 - **Queued, 7 laps each:** L.34 (T 0.55), L.35 (T 0.45), L.14 control.
+
+**K14 axle slip governor, screens (7 laps each, one queue, 2026-12-15 05:00 to 05:49):**
+
+| Run | Change | Mean of 7 | Against the control | Track limits | Kerb strikes (7 laps) |
+|---|---|---|---|---|---|
+| L.34 | K14 at 0.55 | 109.229 | +0.02 s | 0 | 16 |
+| L.35 | K14 at 0.45 | **109.010** | **-0.20 s** | 0 | 22 |
+| control | L.14 | 109.213 | | 0 | 16 |
+
+- All impacts are at the seam (x 14.3 to 14.9).
+- **L.35 by section (median of laps 2 to 7):** 4335 m over the line to 235 m -0.12 s (17.03 against 17.15 s), 2395 to 2950 m -0.06, 2950 to 3640 m -0.04; 1335 to 1925 m +0.04 and 1925 to 2395 m +0.05 s. The last corner is where the replay put the largest loss to needless lifts.
+- Lifts fell from 36.1 to 10.6 a lap and lift time from 4.1 to 1.4 s.
+- **L.35 goes to the race protocol.** In the same queue L.36 (L.35 with the L.30 line, the candidate kept to combine) and an L.14 control, 10 laps each.
