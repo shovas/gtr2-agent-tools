@@ -356,6 +356,7 @@ def main():
     ap.add_argument("--optimum-learn-load", action="store_true", help="plan J: --optimum-learn judges an axle slide by the load-weighted grip of its two wheels (the loaded outer wheel decides) instead of the plain mean; the plain mean counts the unloaded inner wheel (grip near 0 in every corner), which marked every corner section as sliding (H.110, H.111)")
     ap.add_argument("--optimum-fuel-scale", type=float, nargs=3, default=None, metavar=("L_FULL", "L_LIGHT", "SCALE_LIGHT"), help="plan I: the plan speed scale follows the fuel in the tank, read from game memory at each lap start (gtr2_driving/wear.py): 1 at L_FULL litres or more, SCALE_LIGHT at L_LIGHT or less, linear between (a light car holds a faster plan: I.5/I.8 at 16 L held 1.08 where 50 L held 1.06); logged as an OPTIMUM event; off by default")
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
+    ap.add_argument("--optimum-unwind-ellipse", type=float, default=0.0, help="plan L K9c: the K9 unwind gate caps the throttle at what the friction ellipse of the measured lateral acceleration leaves at this lateral limit (m/s2), never under the K9 cap; the gate follows the car, not the planned curvature (0 = off)")
     ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
     ap.add_argument("--optimum-learn-part", type=float, default=0.0, help="--optimum-learn: raise a section only where the throttle was partial for more than this share of its loops in the lap, with no slide or wide lift (0 = every settled section)")
     ap.add_argument("--optimum-wn", type=float, default=2.5, help="the tracker's target closed-loop lateral bandwidth, rad/s (tracker.WN 2.5)")
@@ -2525,6 +2526,8 @@ def main():
                         opt_["lon"].overlap_kappa = args.optimum_overlap_kappa      # plan K K8
                         opt_["lon"].unwind_kappa = args.optimum_unwind_kappa      # plan K K9
                         opt_["lon"].unwind_lat = args.optimum_unwind_lat      # plan K K9b
+                        opt_["lon"].unwind_ellipse = args.optimum_unwind_ellipse      # plan L K9c
+                        opt_["lon"].a_lat = abs(float(tel["accel"][0]))      # plan L K9c: measured lateral acceleration
                         opt_["lon"].brake_hold = args.optimum_brake_hold      # plan K K10
                         if opt_["lon"].kappa is None:
                             opt_["lon"].kappa = opt_.get("kappa")

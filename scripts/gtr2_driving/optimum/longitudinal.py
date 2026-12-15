@@ -8,6 +8,7 @@ brake_cap the book's braking limit at full pedal (scale 1); drive: pedal = (a + 
 - u) and its integral (K_I) are added, and the result clipped to -1..1. The brake rises at the rack model's own rate (the input model is unchanged). Not yet: the
 front lock guard from wheel rotation, the rear slip governor, the gear choice (in-game work, plan C 4.6).
 """
+import math
 import numpy as np
 
 from . import _HERE  # noqa: F401
@@ -56,6 +57,8 @@ class Longitudinal:
         self._braking = False
         self.brake_hold = 1.0      # plan K K10: once braking, keep braking while need >= this x the onset (1.0 = no hysteresis)
         self.unwind_lat = 0.0      # plan K K9b: the unwind gate acts only where u^2 x |kappa| >= this (m/s2)
+        self.unwind_ellipse = 0.0      # plan L K9c: > 0 = the unwind gate's cap follows the friction ellipse of the measured lateral acceleration at this limit (m/s2)
+        self.a_lat = 0.0      # plan L K9c: the car's measured lateral acceleration (m/s2), set by the caller each step
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
         self.scale = 1.0      # plan H C11: the plan's speed multiplied by this (1.0 = the plan)
         self.length = self.s[-1] + self.ds
@@ -126,7 +129,10 @@ class Longitudinal:
                 k0_ = abs(float(np.interp(s % self.length, self.s, self.kappa, period=self.length)))
                 k1_ = abs(float(np.interp((s + 0.5 * u) % self.length, self.s, self.kappa, period=self.length)))
                 if k0_ >= self.unwind_kappa and u * u * k0_ >= self.unwind_lat and k1_ >= 0.75 * k0_:      # K9b: only where the turn takes real lateral grip      # the turn has not opened by a quarter half a second ahead
-                    pedal = min(pedal, hold_ + 0.15)
+                    cap_ = hold_ + 0.15
+                    if self.unwind_ellipse > 0.0:      # K9c: the throttle the tyres can take now, from the measured lateral demand, never under the K9 cap
+                        cap_ = max(cap_, hold_ + (1.0 - hold_) * math.sqrt(max(0.0, 1.0 - (self.a_lat / self.unwind_ellipse) ** 2)))
+                    pedal = min(pedal, cap_)
             return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": self.kv * (vnow - u)}
         if self.guard_envelope and a < 0.0 and u > v0 + self.guard_margin:
             # plan H C3/C7 (envelope form): the plan's braking zones are the feasible envelope (rebuilt backwards from each minimum with the
