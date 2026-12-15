@@ -424,6 +424,11 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - (L.16, braking at 13.5 m/s^2, was skipped: 14.0 gained only 0.073 s, so a half step cannot be expected to clear 0.1 s.)
 - Log `explore_20261214_183050.drive.log`.
 
+**L.18, the L.9 line and matched plan (window 1925 to 2615 m) on L.14 (section 6d item 4, the line reopened under harder braking), 7-lap screen, 2026-12-14: rejected.**
+- Laps: 1:49.95, 1:49.01, 1:49.15, 1:49.11, 1:48.99, 1:49.39, 1:48.95; mean 109.221 s against L.14's 109.159 s: +0.06 s. 0 off-tracks, two seam impacts.
+- The line lever stays closed: no gain at 10.5 or at 13.0 m/s^2.
+- Log `explore_20261214_184702.drive.log`.
+
 ## 7. Mission text (user, 2026-12-14, as given)
 
 The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world lap times", sections 1 to 13, is the authority where this plan and the mission differ. Summary of its sections:
