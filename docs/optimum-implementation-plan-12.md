@@ -12,7 +12,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:48.54** (L.35, 2026-12-15; L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
-| Race best lap (light-fuel protocol) | **1:48.83** (L.14, 2026-12-14; K.24 1:49.30, plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
+| Race best lap (light-fuel protocol) | **1:48.51** (L.35, 2026-12-15; L.14 1:48.83, K.24 1:49.30, plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
 | M4 race mean | **1:48.500** | plan H |
 | Real MC12 best race lap / qualifying / overall pole | **1:48.202 / 1:46.975 / 1:45.593** | user |
 
@@ -653,3 +653,8 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - Both cars ask for 0.27 throttle (maintenance 0.12 + 0.15, the K9 gate) before the tightest point (2090 m). The old governor cut it there; K14 lets it through. L.35 is 0.04 s ahead at 2120 m, then reaches its minimum and full throttle 10 to 20 m later, leaves about 1 m/s slower and is 0.07 s behind by 2360 m.
 - **K15 `--optimum-unwind-entry X`:** while the path's curvature has not peaked within the next half second, the gate allows maintenance + X; after the peak 0.15 as before. Applies at every corner. 20 offline checks pass; the default changes nothing.
 - **To screen, 7 laps each:** L.37 (L.35 + X 0: maintenance only), L.38 (L.35 + X -0.3: no throttle; K.10 found lift-off oversteer at 1940 m without maintenance throttle), L.35 control.
+
+**L.35, race best lap (34 L, 2 sessions x 7 laps, 2026-12-15 08:15 to 08:47):**
+- R1 1:48.76, R2 **1:48.51**. **Race best lap 1:48.51, -0.32 s against L.14's 1:48.83**; the real MC12's 1:48.202 is 0.31 s away. All 14 laps finished, no track-limit events, 5 impacts (four at the seam, one at the known S kerb, x -6.2).
+- The K15 code was committed during R1; its default is the base behaviour (checked offline), so R2 counts as L.35.
+- **A weakness: R1's laps 5, 6 and 7 were slow (109.89, 109.17, 110.33).** Against laps 2 to 4 they lost 0.94, 0.28 and 1.43 s, nearly all from 2550 to 2850 m, the exit of Acque Minerali: the governor acted on 31 to 64 % of rows at 2610 to 2640 m and the speed at 2640 to 2670 m was 22.7 (lap 5) and 23.6 m/s (lap 7) against 32.2 on lap 2. They already arrived 1 to 2 m/s slower at 2490 m. No such laps in the race protocol (50 L) or in R2; the cause of the slide was not found. The learning writes its factors on laps 1 to 4, so the laps after it run on frozen values; whether that matters here is not checked.
