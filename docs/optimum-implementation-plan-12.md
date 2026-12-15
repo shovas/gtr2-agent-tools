@@ -470,3 +470,17 @@ The user's file "Mission: Exploit the K.24 breakthrough and achieve real-world l
 **L.21, `--optimum-trail-rate 3` on L.14 (screen, 7 laps, 2026-12-14 22:28):** mean 109.269 s, +0.11 s against L.14's first seven (109.159). Rejected. One impact at x 13.9 (outside the seam window; lap 4 left unclean, decision unaffected). Kerb strikes fell to 1 to 2 a lap.
 
 **L.22, `--optimum-trail-rate 1.5` on L.14 (screen, 7 laps, 2026-12-14 22:44):** all clean (1 seam impact). Mean 109.183 s, +0.02 s against L.14's first seven. Neutral, rejected. With L.21 (3: +0.11 s) the trail rate is bracketed; 2 stays. Kerb strikes 1 to 3 a lap.
+
+
+## 7. User mission for the next 12 hours (2026-12-14, late)
+
+User brief, integrated: continue plans L and M, reach M4 and advance adaptive qualifying. Stop global constant sweeps.
+
+- **State (verified):** race base optimum-l14 109.128 s; race best lap on L.14 **1:48.83** (34 L protocol done 2026-12-14, supersedes K.24's 1:49.30; the brief's 1:49.30 predates it); qualifying median 1:48.81; learning off 109.678, frozen after 4 laps 109.128, throughout 109.085. Targets unchanged.
+- **Closed unless a new mechanism justifies them:** global brake-decel above 13.0, accel-law 0.95, lat-max raise, learn-up step, fixed trail rate (1.5 and 3 bracket 2), the tested alternative line. L.23 (overlap-kappa 0.003) was already running when the brief arrived and is the last global sweep.
+- **Block 1 (0-2 h):** ledger on L.14 race and qualifying logs; three largest losses each, split into braking/approach, minimum speed, exit and carry-over, gears, interventions, model error. Measure braking capability (speed, pedal, gear, lateral demand, load, slip, fuel, tyres, overlap) and reconcile the 13.0 planner, the 12.52 brake-map saturation and the 11.27 accel-law onset. Sustained, not peak, deceleration.
+- **Block 2 (2-5 h):** braking-only envelope planner, lateral profile unchanged. Variants A incumbent, B speed-dependent planner, C runtime capability model, D both. Screen offline, game-test the best. Feeds M3 (capability from fuel, tyres, live evidence).
+- **Block 3 (5-8 h):** exit execution from the ledger: state-dependent acceleration limit (actual lateral and yaw, axle use, unwind, sideslip, boundary clearance) instead of the planned-curvature unwind gate; check steering feedforward scrub. General relationships only. Line optimisation only with new evidence.
+- **Block 4 (8-11 h):** qualifying ledger (low-fuel braking, peak grip, balance, tyre preparation, learning speed, line); selective plan I setup retest. Plan M D: first vehicle-state estimate separated from track knowledge, single writer of the speed scale; small robustness comparison.
+- **Block 5 (11-12 h):** formal protocols with same-queue controls; report per section 7 of the brief.
+- **Rule:** a mechanism that fails two or three times without new information is dropped for a materially different one.
