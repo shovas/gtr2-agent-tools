@@ -63,7 +63,8 @@ class Wear:
         if not k32.ReadProcessMemory(self.h, ctypes.c_void_p(BASE), buf, len(buf), ctypes.byref(got)) or got.value < len(buf):
             self.h = None
             return None
-        return [struct.unpack_from("<d", buf.raw, w * STRIDE)[0] for w in range(4)]
+        v = [struct.unpack_from("<d", buf.raw, w * STRIDE)[0] for w in range(4)]
+        return v if all(0.3 < x <= 1.0 for x in v) else None      # zeros (since 2026-12-14) are not a reading
 
     def fuel(self):
         """Fuel in the tank, litres, or None."""
@@ -74,7 +75,8 @@ class Wear:
         if not k32.ReadProcessMemory(self.h, ctypes.c_void_p(FUEL), buf, 8, ctypes.byref(got)) or got.value < 8:
             self.h = None
             return None
-        return struct.unpack("<d", buf.raw)[0]
+        v = struct.unpack("<d", buf.raw)[0]
+        return v if 0.0 < v <= 101.0 else None      # as above: an empty field is unknown, not an empty tank
 
 
 def life(w):
@@ -85,4 +87,4 @@ def life(w):
 if __name__ == "__main__":
     w_ = Wear()
     v = w_.read()
-    print("no game" if v is None else "wear FL FR RL RR: " + " ".join("%.5f" % x for x in v) + "  fuel %.2f L" % w_.fuel())
+    print("no game, or no valid reading" if v is None else "wear FL FR RL RR: " + " ".join("%.5f" % x for x in v) + "  fuel %s L" % w_.fuel())

@@ -760,3 +760,11 @@ All constraints of section 5 stay. End of the day: validation against the incumb
 - **Queued after L.40, L.35 and L.39:** L.41 (W 1.0), L.42 (W 2.0), 7 laps each, L.35 control.
 
 **Integrity checks (`scripts/gtr2_driving/telecheck.py`):** axle grip by load, yaw rate told from yaw acceleration, and a path driven only with its own speeds; each has an offline test. Every drive log now names its line and options and the plan it built (`RUNCHECK`). **First finding: L.31's line asks 30.9 m/s2 of lateral at 1910 m**, a kink where it was joined to the base line (so does L.8's). L.31's rejection was therefore partly a test of a faulty line; its two offs were at 2598 m.
+
+**Qualifying against race on L.35 (2026-12-15; 25 laps of 5 qualifying sessions, 10 laps of 2 race runs, laps 2 to 6):**
+
+- **The seventh lap is fuel exhaustion (confirmed on two of the five sessions, from the car's behaviour; the fuel reading is missing):** the engine dies with the car in gear at full throttle from about 4000 to 4060 m of lap 7, and all five stop between 4148 and 4222 m. 27 L covers the out-lap and about 6.85 laps. The protocol is unchanged.
+- **The light car is hardly lighter:** the summed wheel loads differ by 1.0 % (18432 against 18621 N). At full throttle it gains 1 to 2 % of acceleration in most units; tyre temperatures (65 to 87 C) and braking (within 0.3 m/s2) are the same; corner minimums differ by -0.3 to +0.3 m/s with no direction. The speed plan is the same (median difference 0.001 m/s).
+- So the fuel alone is worth about 0.1 to 0.2 s a lap here (200 to 4700 m: -0.21, -0.20, +0.05, -0.13, -0.10 s on laps 2 to 6), and a low-fuel line or speed plan cannot hold the 1.57 s. The qualifying gap is mostly the same deficit as the race's, plus tyre use on the one lap that counts.
+
+**Fuel and tyre wear readings were lost on 2026-12-14** (fuel from the morning, wear from the afternoon): the reader returned zeros and they were logged as values. The game program is unchanged (same hash); the cause is not found. The reader now returns "unknown" for an impossible value.
