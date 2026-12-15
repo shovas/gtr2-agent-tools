@@ -8,11 +8,11 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:49.13** (L.14, 2026-12-14; L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.14: L.1 + `--optimum-brake-decel 13.0` (model `optimum-l14`) |
+| Race pace (10 clean flying laps, learning laps included) | **1:48.88** (L.35, 2026-12-15; L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`) |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:48.81** (L.14, 2026-12-14; L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
-| Race best lap (light-fuel protocol) | **1:49.30** (K.24, L1; plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
+| Race best lap (light-fuel protocol) | **1:48.83** (L.14, 2026-12-14; K.24 1:49.30, plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
 | M4 race mean | **1:48.500** | plan H |
 | Real MC12 best race lap / qualifying / overall pole | **1:48.202 / 1:46.975 / 1:45.593** | user |
 
@@ -364,7 +364,7 @@ Units run from the plan's braking point to the next one, so each corner is booke
 - Best clean laps: 1:49.27, 1:49.37, 1:49.28, 1:49.18, 1:49.37. **Median 1:49.28, -0.29 s against Q-grip's 1:49.57: PASS.** (K.24 had 1:49.53, not a pass.)
 
 **L.14, qualifying protocol (27 L, 7 laps, 5 sessions, 2026-12-14 19:19 to 20:33):**
-- Best clean laps: Q1 none, Q2 1:48.81 (seam impact x 14.4), Q3 1:48.96, Q4 1:48.80, Q5 **1:48.49**. **Median 1:48.81, -0.47 s against L.1's 1:49.28: PASS** (well above the 0.2 s confirmation threshold). New qualifying record; first qualifying lap faster than the real best race lap (1:48.202 still 0.29 s away).
+- Best clean laps: Q1 none, Q2 1:48.81 (seam impact x 14.4), Q3 1:48.96, Q4 1:48.80, Q5 **1:48.49**. **Median 1:48.81, -0.47 s against L.1's 1:49.28: PASS** (well above the 0.2 s confirmation threshold). New qualifying record; the best lap, 1:48.49, is still 0.29 s slower than the real best race lap (1:48.202). (Corrected 2026-12-15: this line had said it was faster.)
 - Robustness: Q1 ran off at about 3925 m (Rivazza exit, gravel, 1.7 s beyond the line) on its first flying lap, recovered, ran off again at 3910 m and stopped in the gravel. One session in five lost: harder braking at low fuel has less margin there. Seam impacts on 5 laps (x 14.4 to 14.9) and one at x 13.9 (counted unclean, per 6e). Kerb strikes 0 to 6 a lap.
 - Game repo: FuelSetting reverted to 49 (revert commit), status clean.
 
@@ -488,7 +488,7 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 
 **Block 1, refreshed ledger on L.14 (race `full_20261214_165313`, laps 2-10; qualifying Q5 `full_20261214_201758`):**
 - Race and qualifying ledgers are almost identical unit by unit: the light car runs the same corner minimums (within 0.5 m/s) and the same braking points. **Qualifying is not using the lighter car**; the plan and the learner do not scale with fuel.
-- **Loss 1, minimum speed under plan:** the car's corner minimum is under the plan's in every corner: unit 4 (Tamburello-Villeneuve, 1925-2395 m) 2.9 m/s, unit 1 2.0, unit 2 1.8, unit 7 (Rivazza, 3640-4335 m) 1.8, unit 3 1.2, unit 5 1.0. Front-tyre use at the apex is only 0.4 to 0.6 in units 1, 2, 4, 7 and the room at the apex is 1.5 to 6 m: the car is not at the grip or boundary limit there.
+- **Loss 1, minimum speed under plan:** the car's corner minimum is under the plan's in every corner: unit 4 (Piratella, 1925-2395 m) 2.9 m/s, unit 1 2.0, unit 2 1.8, unit 7 (Rivazza, 3640-4335 m) 1.8, unit 3 1.2, unit 5 1.0. Front-tyre use at the apex is only 0.4 to 0.6 in units 1, 2, 4, 7 and the room at the apex is 1.5 to 6 m: the car is not at the grip or boundary limit there.
 - **Loss 2, exit traction:** the slip governor (opt_why 1) cuts throttle 0.4 to 1.0 s per corner, about 5 s a lap in total; partial throttle another 1 to 3.5 s per corner. Rivazza (unit 7) has 23 to 25 steering reversals.
 - **Loss 3, braking:** braking is not early. The car meets the plan's braking curve 4 to 9 m/s below the plan's straight-line peak (the plan is unreachable on the straights, power-limited), so onset is 13 to 57 m after the plan's. Deceleration achieved at pedal over 0.3 is 12.0 to 13.1 m/s2 on the straight-entry zones but 8.7 to 10.8 m/s2 on the curved entries (970, 2395, 2950 m), with median pedal 0.38 to 0.49 there. Braking costs about 0.35 s a lap against the plan, spread over all zones; the curved-entry zones are the braking opportunity, which is a combined-demand question, not a deceleration constant.
 - **Reconciliation:** 13.0 m/s2 is achieved on straight entries (12.9 to 13.1 measured), so the planner constant matches straight-line capability; the 12.52 brake-map saturation is a pedal-to-deceleration map, exceeded at speed by aero load. The gap is on curved entries, where neither number applies.
@@ -620,3 +620,16 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - **L.35 by section (median of laps 2 to 7):** 4335 m over the line to 235 m -0.12 s (17.03 against 17.15 s), 2395 to 2950 m -0.06, 2950 to 3640 m -0.04; 1335 to 1925 m +0.04 and 1925 to 2395 m +0.05 s. The last corner is where the replay put the largest loss to needless lifts.
 - Lifts fell from 36.1 to 10.6 a lap and lift time from 4.1 to 1.4 s.
 - **L.35 goes to the race protocol.** In the same queue L.36 (L.35 with the L.30 line, the candidate kept to combine) and an L.14 control, 10 laps each.
+
+**L.35, race protocol with a same-queue control (10 flying laps each, 50 L, 2026-12-15 05:49 to 06:54): PASS.**
+
+| Run | Change | Mean of 10 | Best lap | Track limits | Impacts | Kerb strikes |
+|---|---|---|---|---|---|---|
+| **L.35** | K14 at 0.45 | **108.878 (1:48.88)** | 108.57 | 0 | 0 | 28 |
+| L.36 | L.35 + L.30's line | 109.878 | 108.94 | **1, at 4624 m, 3.0 m, lap 2** | 1 (S kerb, x -6.1) | 23 |
+| control | L.14 | 109.185 | 108.96 | 0 | 3 (seam) | 23 |
+
+- **L.35: -0.250 s against L.14's record (109.128), -0.307 s against the control.** All ten laps clean, the slowest flying lap after the first 108.96. It replaces L.14 as the race base (model `optimum-l35`). **M4 (1:48.500) is 0.38 s away.**
+- Sections against the control (median of laps 2 to 10): 4335 m over the line to 235 m -0.11 s (screen -0.12), 3640 to 4335 m -0.06, 235 to 630 m -0.06, 2950 to 3640 m -0.05; **1925 to 2395 m +0.07 s** (screen +0.05), the one repeated loss.
+- **L.36 rejected.** The off is at the last corner, not in the changed line (480 to 960 m), and it has the same governor as L.35. So K14 may have less margin at 4600 m. L.35 itself has 17 flying laps without an off. Laps 3 to 10 of L.36 average 109.185, no faster than the control: the L.30 line does not add to K14 and is closed.
+- **Next:** L.35 in the qualifying protocol (27 L, 5 sessions), also the robustness check at low fuel.

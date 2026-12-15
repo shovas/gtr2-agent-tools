@@ -1638,7 +1638,12 @@
     "optimum-l14": {
       "extends": "optimum-l1",
       "options": "--optimum-brake-decel 13.0",
-      "note": "plan L L.14, the race base (2026-12-14): L.1 with the plan's braking zones rebuilt at 13.0 m/s2 (L.13 12.0); 10 clean flying laps at 50 L, mean 1:49.13 (L.13 1:49.36)."
+      "note": "plan L L.14, the race base until L.35 (2026-12-14): L.1 with the plan's braking zones rebuilt at 13.0 m/s2 (L.13 12.0); 10 clean flying laps at 50 L, mean 1:49.13 (L.13 1:49.36)."
+    },
+    "optimum-l35": {
+      "extends": "optimum-l14",
+      "options": "--optimum-slip-axle 0.45",
+      "note": "plan L L.35, the race base (2026-12-15): L.14 with the slip governor on load-weighted axle grip (K14); 10 clean flying laps at 50 L, mean 1:48.88 (L.14 1:49.13, same-queue control 1:49.19)."
     }
   }
 }
