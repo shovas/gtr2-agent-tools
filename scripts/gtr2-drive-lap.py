@@ -501,6 +501,7 @@ def main():
     ap.add_argument("--shadow-path", default=str(Path(__file__).resolve().parent / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.horizon_path.npz"), help="--shadow: the lap path and planned speeds (gtr2-plan-check.py --save-path)")
     ap.add_argument("--provoke", type=float, nargs=2, default=None, metavar=("FROM", "TO"), help="exploration only (docs/third-model-plan.md step 2, gtr2-explore.py): override the pedals in this lap-distance stretch to make the rear slide, one level of --provoke-levels per flying lap; off = absent")
     ap.add_argument("--provoke-kind", choices=("power", "brake"), default="power", help="--provoke: throttle at least the level, or throttle off and brake at least the level")
+    ap.add_argument("--provoke-ignore-impacts", action="store_true", help="--provoke: keep provoking after an impact (a known harmless strike, such as the Imola seam, would otherwise end it)")
     ap.add_argument("--provoke-levels", type=float, nargs="+", default=[0.6, 0.8, 1.0], help="--provoke: pedal level on flying lap 1, 2, ...; none after the last")
     ap.add_argument("--provoke-abort", type=float, default=18.0, help="--provoke: sideslip in degrees at which the pedals go back to the driver for the rest of the pass")
     ap.add_argument("--full-log", action="store_true", help="instrument only: one row per control loop (local velocity, acceleration, rotation, the game's own inputs, commands, axis positions, wheels) to runs/full_<time>.csv, written while driving")
@@ -1187,6 +1188,8 @@ def main():
             except Exception as e:      # never stop a drive for it
                 print("shadow mode not started (%s: %s)" % (type(e).__name__, e), flush=True)
         prov = provoke.Provoker(args.provoke[0], args.provoke[1], args.provoke_kind, args.provoke_levels, abort_deg=args.provoke_abort) if args.provoke else None
+        if prov is not None:
+            prov.ignore_impacts = args.provoke_ignore_impacts
         live_f = {"sig": None, "ev": None}      # real-time logs (policy 29 Nov): one flushed line per signal row and per event, so a test can be watched and stopped while it runs
         try:
             live_f["ev"] = (runs_ / "events_live.log").open("w", encoding="utf-8", buffering=1)

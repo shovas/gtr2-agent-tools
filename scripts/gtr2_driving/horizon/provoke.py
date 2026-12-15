@@ -22,6 +22,7 @@ class Provoker:
         self.abort_deg, self.vmax, self.yaw_min, self.vmin = abort_deg, vmax, yaw_min, vmin
         self.spent = set()       # laps whose level has been used
         self.now = None          # the pass in progress
+        self.ignore_impacts = False      # --provoke-ignore-impacts: a known harmless seam strike does not end the provocation
         self.off = False         # set by an impact, for the rest of the session
         self.passes = []         # finished passes
         self._events = []
@@ -40,7 +41,7 @@ class Provoker:
 
     def update(self, lap, dist, speed, yawrate, beta, impacts, duty, brake):
         """lap: flying lap number (0 = out lap); yawrate deg/s; beta: sideslip deg. -> the (duty, brake) to use."""
-        if impacts > 0 and not self.off:
+        if impacts > 0 and not self.off and not self.ignore_impacts:
             self.off = True
             self._events.append("off for the rest of the session: impact")
         if not self.start <= dist <= self.end or (self.now is not None and lap != self.now["lap"]):
