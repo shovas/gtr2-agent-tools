@@ -581,3 +581,16 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - Consequence: braking starts when the need reaches 0.9 x 12.52 = 11.3 m/s2, 77 % of what the car does, and the map then asks for more pedal than the need.
 - **K13 `--optimum-brake-live M`:** the threshold deceleration is measured during the run (running mean over about 2 s of threshold braking, nearly straight, impacts filtered), x M, within 11 to 15 m/s2, and replaces 12.52 in the map and the onset. One writer, this run only, separate from the section learner: plan M's first vehicle-state estimate. Replay: 14.1 after flying lap 1, 14.4 after lap 2, 14.7 at the end; a 27 L run 14.3 to 14.8. 18 offline checks pass.
 - **Queued, 7 laps each:** L.32 (variant C: K13 at 0.97, zones kept at 13.0), L.33 (variant D: K13 and zones at 14.0), L.14 control.
+
+**K13 live braking, screens (7 laps each, one queue, 2026-12-15 04:10 to 04:58): no gain.**
+
+| Run | Change | Mean of 7 | Against the control | Track limits | Kerb strikes (7 laps) |
+|---|---|---|---|---|---|
+| L.32 | K13 0.97, zones 13.0 (variant C) | 109.317 | +0.18 s; lap 2 was 110.22, without lap 2 in both runs the means are equal (109.167) | 0 | 10 |
+| L.33 | K13 0.97, zones 14.0 (variant D) | 109.324 | +0.18 s | 0 | 12 |
+| control | L.14 | 109.140 | | 0 | 14 |
+
+- The estimator worked in the game as in the replay: 12.5 to 14.1 m/s2 during flying lap 1, 14.3 to 14.6 from lap 2 or 3 on. Impacts are at the seam (x 13.9 to 14.5).
+- L.33 by section (median of laps 2 to 7): 235 to 630 m -0.06 s and 1335 to 1925 m -0.08 s, but 1925 to 2395 m +0.08, 2950 to 3640 m +0.08 and 3640 to 4335 m **+0.17 s**. Later braking helps two units and costs more in three. L.32 is within 0.05 s of the control in every section.
+- **Reading:** the brake map error is real, but correcting it does not buy time on this line. Why L.33 loses at 1925 and 3640 m was not examined; both are units where the front reaches its limit in the coast before the minimum, so arriving faster there may simply ask more of it.
+- **Decision:** not adopted for pace; the option stays, off by default. Block 2's variants: A is the base, B has nothing to use (capability flat with speed), C and D no gain. K13 stays as plan M's first state estimate, to be judged on robustness (fuel, tyres, disturbances), which has not been tested.
