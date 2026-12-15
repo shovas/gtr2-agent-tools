@@ -154,7 +154,7 @@ Existing evidence: the same L.1 driver ran at 27 L (qualifying) and 50 L (race) 
 | L2 | **done**: section 6b; ranked by exit deficit; the exits are front-limited, so L4 starts on unit 4 |
 | L4 (Track B) | started: Horizon model refitted on 2026-12-13 logs, tested on 2026-12-14 (K.24 era): position 1 s ahead median 0.47 m (cornering 0.69 m), yaw and sideslip more than twice as good as holding; slide onsets still missed. `horizon_model_k24.json` |
 | L5a (Track A) | first candidates: section 6c; legal lines -0.11 to -0.19 s per window (point mass); execution gaps 0.5 to 0.9 s on units 5 and 6 |
-| L5a in the game | **closed for now**: L.7, L.8 and L.9 (two lines, one with a matched plan) gave no gain; to be reopened after the braking series (section 6d) |
+| L5a in the game | **open**: L.7, L.8, L.9 and L.18 gave no gain, all at the old line's speeds (the matched plan never reached the pedals); L.31 (speeds fixed) went off twice; L.30 (480 to 960 m) -0.09 s against its control, not a pass, kept to combine |
 | L6 (pedals) | **productive**: L.1 (acceleration-law gain 0.9, 1:49.71), then the braking-zone series L.12 (11.0), L.13 (12.0) and L.14 (13.0 m/s^2, **1:49.13**, the race base); L.10 (unwind 15) and L.11 (gain 0.95) were not passes |
 | L10 | qualifying on L.1: median 1:49.28 (pass against Q-grip 1:49.57); on L.14: **median 1:48.81, PASS (-0.47 s)**; one session lost to a gravel run-off at 3925 m |
 | L4b | **done**: section L4b entry; candidate from it: front slip-angle cap at the measured peak |
@@ -562,3 +562,10 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - **Where L.30 gains (median of laps 2 to 7, against the control):** 630 to 970 m -0.063 s, 970 to 1335 m -0.056 s, so about -0.12 s can come from the change. The largest other difference, 2950 to 3640 m at -0.12 s, is outside the changed window and counts as chance.
 - All four L.30 impacts are at the seam (x 14.5, z -8.2 to -8.3).
 - The first attempt at this queue drove only the control: the game stuck on its exit confirmation and stayed open, the next launches were refused, and the queue script printed the control's log under the other names. The game was closed through the navigator; the queue now reports a run that did not start.
+
+**L.30, race protocol with a same-queue control (10 flying laps each, 50 L, 2026-12-15 03:24 to 04:08): not a pass.**
+- L.30: ten laps, no track-limit events, one impact (seam, x 14.9): mean **109.103 s**, best 108.74. L.14 control straight after: ten laps, no track-limit events, three impacts (seam, x 14.4 to 14.9): mean 109.195 s, best 108.98.
+- -0.025 s against L.14's record (109.128), **-0.092 s against the control**. The rule is 0.1 s, so L.14 stays the race base.
+- Sections (median of laps 2 to 10, against the control): 630 to 970 m -0.043 s (screen -0.063), 235 to 630 m **+0.048 s** (screen -0.007), 970 to 1335 m -0.009 s (screen -0.056). The gain after the 655 m apex repeats at about 0.05 s; in this run the changed approach (480 to 630 m) gave it back. The screen's -0.19 s was mostly chance.
+- The line is probably a little faster (it led its control in both queues, by 0.19 and 0.09 s), but not by the margin the rules ask. Kept as a candidate to combine with another gain, not adopted: `optimum_path_l30v.npz` (local run file, rebuilt from `gtr2-mintime.py --from 480 --apex 655 --to 960` on `full_20261214_165313.csv`, blended over 45 m, speeds scaled with the curvature, at most +6 %).
+- **L.14's drift:** 109.128 (2026-12-14), 109.254 (7 laps) and 109.195 (2026-12-15). Session to session it moves by about 0.1 s, the size of the acceptance threshold, so a same-queue control stays necessary.
