@@ -11,7 +11,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 | Race pace (10 clean flying laps, learning laps included) | **1:49.13** (L.14, 2026-12-14; L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.14: L.1 + `--optimum-brake-decel 13.0` (model `optimum-l14`) |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
-| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:49.28** (L.1, L.2 to L.6, 2026-12-14; Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
+| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:48.81** (L.14, 2026-12-14; L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
 | Race best lap (light-fuel protocol) | **1:49.30** (K.24, L1; plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
 | M4 race mean | **1:48.500** | plan H |
 | Real MC12 best race lap / qualifying / overall pole | **1:48.202 / 1:46.975 / 1:45.593** | user |
@@ -156,7 +156,7 @@ Existing evidence: the same L.1 driver ran at 27 L (qualifying) and 50 L (race) 
 | L5a (Track A) | first candidates: section 6c; legal lines -0.11 to -0.19 s per window (point mass); execution gaps 0.5 to 0.9 s on units 5 and 6 |
 | L5a in the game | **closed for now**: L.7, L.8 and L.9 (two lines, one with a matched plan) gave no gain; to be reopened after the braking series (section 6d) |
 | L6 (pedals) | **productive**: L.1 (acceleration-law gain 0.9, 1:49.71), then the braking-zone series L.12 (11.0), L.13 (12.0) and L.14 (13.0 m/s^2, **1:49.13**, the race base); L.10 (unwind 15) and L.11 (gain 0.95) were not passes |
-| L10 | qualifying on L.1: median 1:49.28 (pass against Q-grip 1:49.57); **not yet re-run on L.14** |
+| L10 | qualifying on L.1: median 1:49.28 (pass against Q-grip 1:49.57); on L.14: **median 1:48.81, PASS (-0.47 s)**; one session lost to a gravel run-off at 3925 m |
 | L3, L4b, L7, L8, L9 | open; the adaptive-driving cards (L11 to L13) are now plan M section 1b, and M1 with a small M2 baseline may run alongside |
 
 ## 6d. Self-review of plans L and M (2026-12-14, evening): fixes, gaps and next steps
@@ -361,6 +361,11 @@ Units run from the plan's braking point to the next one, so each corner is booke
 
 **L.1, qualifying protocol (27 L, 7 flying laps, 5 sessions, sessions L.2 to L.6, 2026-12-14):**
 - Best clean laps: 1:49.27, 1:49.37, 1:49.28, 1:49.18, 1:49.37. **Median 1:49.28, -0.29 s against Q-grip's 1:49.57: PASS.** (K.24 had 1:49.53, not a pass.)
+
+**L.14, qualifying protocol (27 L, 7 laps, 5 sessions, 2026-12-14 19:19 to 20:33):**
+- Best clean laps: Q1 none, Q2 1:48.81 (seam impact x 14.4), Q3 1:48.96, Q4 1:48.80, Q5 **1:48.49**. **Median 1:48.81, -0.47 s against L.1's 1:49.28: PASS** (well above the 0.2 s confirmation threshold). New qualifying record; first qualifying lap faster than the real best race lap (1:48.202 still 0.29 s away).
+- Robustness: Q1 ran off at about 3925 m (Rivazza exit, gravel, 1.7 s beyond the line) on its first flying lap, recovered, ran off again at 3910 m and stopped in the gravel. One session in five lost: harder braking at low fuel has less margin there. Seam impacts on 5 laps (x 14.4 to 14.9) and one at x 13.9 (counted unclean, per 6e). Kerb strikes 0 to 6 a lap.
+- Game repo: FuelSetting reverted to 49 (revert commit), status clean.
 - Three laps with one impact were set aside, none of them a session best. Sessions Q4 and Q5 ran 6 laps. 0 off-tracks.
 - Best single clean lap so far: 1:49.18. The game's fuel setting was restored to 49 (game commit 74a7cfc).
 - Logs `explore_20261214_112722`, `_114329`, `_115931`, `_121537`, `_123148` (`.drive.log`).
