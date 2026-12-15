@@ -810,3 +810,20 @@ One upshift takes 0.09 s without drive, and the car loses about 0.5 m/s against 
 **Not covered:** out-laps (the corner rule starts on the first flying lap), and 5th gear held 1.2 to 2.2 s before the braking zones near 900 and 1900 m, which is right at 60 m/s since 4th is at its limit.
 
 **Queued:** L.43 = L.35 + `--optimum-gear-stay 1.5`, 7 laps, ahead of L.41 and L.42, with the L.35 control.
+
+## 13. L.40 and the first disturbance probe (2026-12-15)
+
+**L.40** (L.35 + `--optimum-brake-rear 0.45`), 10 laps: **109.067**, no track limits, 2 impacts at the known seam. Control L.35 in the same queue: **109.143**, no track limits, 4 impacts (3 at the seam, 1 at x 13.9, borderline). Difference -0.077 s: **not a pass** (the rule is 0.1 s). The section it was built for, 2395 to 2950 m, has a median 0.18 s *slower*. Rejected.
+
+**Disturbance probe** (2560 to 2640 m, one lap per level, one session each, so a first look only):
+
+| Model | Disturbance | Time 2395 to 2945 m | Speed at 2640 m | Peak slip | Steering reversals |
+|---|---|---|---|---|---|
+| L.35 | lift | 13.10 s | 27.4 m/s | 6.5 deg | 0 |
+| L.35 | brake 0.20 | 13.62 s | 21.7 | 5.6 | 0 |
+| L.35 | brake 0.35 | 13.51 s | 23.0 | 6.0 | 1 |
+| L.40 | lift | 13.01 s | 27.5 | 4.7 | 1 |
+| L.40 | brake 0.20 | 13.59 s | 22.4 | 7.8 | 1 |
+| L.40 | brake 0.35 | 13.65 s | 22.1 | 6.7 | 3 |
+
+No track limit in any of them; no clear winner.
