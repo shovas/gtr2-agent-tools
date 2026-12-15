@@ -2322,7 +2322,9 @@ def main():
             if args.stuck_launch and rec.get("launch", 0.0) > now and speed < 5.0 and tel["gear"] >= 1:
                 shared["duty"] = max(0.2, min(1.0, 0.5 + 3.0 * (args.stuck_rpm - tel["rpm"] / (gearcar["limit"] if gearcar else 7500.0))))      # after a recovery: pull away in 1st on the engine speed, not on a full throttle
             if prov is not None and chain is track.main and rec["phase"] is None:      # exploration sessions only (--provoke): last word on the pedals
+                pd0_, pb0_ = shared["duty"], shared["brake"]
                 shared["duty"], shared["brake"] = prov.update(tel["lap"] - start_lap, track.main[k].dist, speed, yawrate, math.degrees(math.atan2(-tel["vel"][0], -tel["vel"][2])), len([i_ for i_ in impacts if not i_.get("pit")]), shared["duty"], shared["brake"])
+                shared["prov_ov"] = (shared["duty"], shared["brake"]) if (shared["duty"], shared["brake"]) != (pd0_, pb0_) else None      # the optimum pedal law writes after this: re-applied just before the publish
                 for e_ in prov.take_events():
                     print("PROVOKE " + e_, flush=True)
                     live_event("PROVOKE", now - t0, x, z, speed, e_)
@@ -2659,6 +2661,12 @@ def main():
                         tb_ = min(tb_, pb_ * math.sqrt(max(0.0, 1.0 - (abs(tel["accel"][0]) / args.optimum_trail_ellipse) ** 2)))
                     shared["brake"] = max(shared["brake"], tb_)
                 trail_prev_[0] = shared["brake"]; trail_prev_[1] = now
+            if prov is not None and shared.get("prov_ov") is not None:      # --provoke with the optimum pedals: the disturbance is the last word
+                if args.provoke_kind == "brake":
+                    shared["duty"], shared["brake"] = 0.0, max(shared["brake"], shared["prov_ov"][1])
+                else:
+                    shared["duty"], shared["brake"] = max(shared["duty"], shared["prov_ov"][0]), 0.0
+                shared["prov_ov"] = None
             shared["out"] = (shared["steer"], shared["duty"], shared["brake"], shared["scale"], shared["gear"], shared.get("dyn_free", False))      # plan H F7: one command set per loop, published in one assignment
             if loop_hz > 0:      # paced by a deadline; late means no sleep and no catching up
                 lp["next"] = max(lp["next"] + 1.0 / loop_hz, time.perf_counter())
