@@ -8,7 +8,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:48.88** (L.35, 2026-12-15; L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`) |
+| Race pace (10 clean flying laps, learning laps included) | **1:48.88** (L.35, 2026-12-15; L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:48.54** (L.35, 2026-12-15; L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
@@ -673,3 +673,54 @@ User brief, integrated: continue plans L and M, reach M4 and advance adaptive qu
 - The throttle rules around the minimum have now failed in every form tried (K9c, K9d, K9e, K12, K15): that family is closed unless something new is measured.
 - L.35 repeats: 108.747 over 7 laps here, 108.878 over 10, 109.010 in its first screen. Its lap 4, **1:48.38**, is the fastest clean lap so far (50 L, a screen, not a protocol result).
 - **Next:** L.39, L.35 with learning throughout (`--optimum-learn-laps 0`, plan M's configuration C), race protocol with an L.35 control.
+
+**L.39 (L.35 + learning throughout), race protocol with an L.35 control (10 flying laps each, 50 L, 2026-12-15 09:35 to 10:18): not a pass.**
+
+| Run | Mean of 10 | Best lap | Track limits | Impacts | Kerb strikes |
+|---|---|---|---|---|---|
+| L.39 | 108.985 | 108.69 | 0 | 3 (seam) | 27 |
+| control, L.35 | 109.102 | 108.81 | 0 | 1 (seam) | 28 |
+
+- -0.12 s against its control, +0.11 s against L.35's record (108.878). No slide like R1's in either run, so it says nothing about that weakness.
+- **L.35 repeated 0.22 s slower than its record run.** A record picked as a pass is likely to be one of its own better runs.
+
+## 8. Report on the 12-hour mission (2026-12-14 23:05 to 2026-12-15 about 10:30)
+
+**Result: M4 not reached. One mechanism, the axle slip governor (K14), gave a new base, L.35, in all three protocols.** Race, race best lap and qualifying are kept apart below.
+
+| Measure | L.14 (start) | L.35 (now) | Target | Still to find |
+|---|---|---|---|---|
+| Race mean, protocol run | 1:49.128 | **1:48.878** | 1:48.500 (M4) | 0.38 s |
+| Race mean, all 10-lap runs | 1:49.169 (3 runs: 109.128, 109.195, 109.185) | **1:48.990** (2 runs: 108.878, 109.102) | 1:48.500 | 0.49 s |
+| Race best lap, 34 L | 1:48.83 | **1:48.51** | 1:48.202 | 0.31 s |
+| Qualifying median, 27 L | 1:48.81 | **1:48.54** | 1:46.975 (pole 1:45.593) | 1.57 s |
+
+- **The protocol pass is valid, but the second row is the better estimate of the gain: about 0.18 s, not 0.25.**
+- **Fastest clean lap:** 1:48.38 (L.35, 50 L, lap 4 of the K15 control; a screen, not a protocol result). Fastest in a protocol: 1:48.42 (qualifying, Q5).
+- **Clean laps and robustness:** L.35 ran 78 timed laps in 11 sessions with no track-limit event; L.14 lost one qualifying session in five. Against that: one best-lap session ended with slides at the Acque Minerali exit (109.89, 109.17, 110.33), and L.36 (the same governor on another line) went off at 4624 m. L.35 has not been through the disturbance probe. Impacts at the seam counted as clean under the rule of section 6d; no lap was left out of a mean.
+
+**What each mechanism did** (screens: mean of 7 laps against a same-queue control, unless noted)
+
+| Mechanism | Result | What it established |
+|---|---|---|
+| **K14 axle slip governor** | -0.20 screen, -0.31 race | About half the governor's lifts came with no axle really sliding |
+| L.30 line, 480 to 960 m | -0.19 screen, -0.09 race | About 0.05 s real; adds nothing to K14 (L.36) |
+| L.31 line, 1925 to 2615 m | two offs at 2598 m | That line asks too much at Acque Minerali |
+| K13 live braking | +0.18, +0.18 | The car brakes at 14.6 m/s2, the map says 12.5; correcting it buys nothing on this line. Works as a live estimate |
+| Throttle around the minimum (K9c, K9d, K9e, K12, K15) | none passed; two with offs | The family is closed |
+| Learn-up, lat-max, trail rate, overlap, steering feedforward (L.19 to L.23, L.29) | none passed | These constants are at or near their best |
+| Learning throughout (C, L.39) | -0.04 on L.14, -0.12 on L.35 against its control | Small at most; never enough for a pass |
+
+**The brief, block by block**
+
+- Block 1 (ledger, braking capability): done.
+- Block 2 (adaptive braking): variants C and D built and screened, no gain. B not built, because the measured capability is nearly flat with speed.
+- Block 3 (corner and exit execution): K14 came from here; the rest failed. The steering feedforward was screened (L.29).
+- Block 4: **partly done.** Qualifying improved through L.35; no qualifying-specific mechanism and no setup interaction was tested. The vehicle-state estimate exists for braking only (K13). Plan M's harness (M2) is not started; the only robustness comparison is the one-session probe on L.14.
+- Block 5: all three protocols run. The race had a same-queue control; qualifying and best lap did not.
+
+**Open:** cards L3, L7, L8, L9; plan M M2 to M4-adapt; the cause of the Acque Minerali slides.
+
+**Reading:** session to session the same driver moves by 0.1 to 0.2 s, so a 0.1 s rule needs a control each time, and gains under 0.1 s cannot be seen in one pair of runs. The remaining race gap is 0.4 to 0.5 s and no tested lever is left that size.
+
+**Next action:** find the trigger of the Acque Minerali slides in `full_20261215_081523.csv` (laps 5 and 7, from 2450 m on, against laps 2 to 4), since it is both a robustness fault and time on every lap that does it; then L.35 through the disturbance probe of plan M.
