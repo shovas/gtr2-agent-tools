@@ -778,7 +778,7 @@ Measured on one L.35 race log (`full_20261215_054934.csv`, laps 2 to 10, per lap
 | **Brake** | 35 applications (another session), steps of over 0.15 in one row | 59 turning points over 0.15: **21 from brake/throttle switching**, 22 by downshifts, 6 by the governor or wide lift, 10 other | **switching; reaches the car** |
 | **Throttle** | often full or nothing | 116 turning points: 48 by downshifts (mostly the blips), 20 by the governor or wide lift, **17 from brake/throttle switching**, 4 by upshifts, 28 other | **switching; reaches the car** |
 | **Steering** | a zigzag **every 5.0 m at every speed** (0.09 s on straights, 0.18 s in slow corners), rms 0.03, 427 turning points over 0.05 | 40 turning points; ripple rms 0.007 | **stepped command; the rack model hides most of it** |
-| **Gears** | 36 shifts on the lap checked, 18 up and 18 down, none back and forth | the same | fine (69 in the raw count was neutral counted twice) |
+| **Gears** | 30 to 36 shifts a lap | the same | **corrected:** first recorded as "none back and forth" from one lap; back and forth between neighbouring corners in nearly every lap (section 12) |
 | **Clutch** | not used: logged 0.00 throughout | | open: whether the game works it for us is not checked |
 
 The car's pedal speed is limited by the input model: 99 % of throttle movement is under 5.2 and of brake movement under 4.5 full strokes a second. So single movements are at human speed; the pattern is not human. The earlier realism audit looked only at speeds.
@@ -795,3 +795,18 @@ The car's pedal speed is limited by the input model: 99 % of throttle movement i
 | Brake release | at most 2 strokes a second while the throttle is low | the same | fine, already gradual |
 
 **Order of work:** (1) K16; (2) the governor and the wide lift in proportion, one change; (3) the smooth steering reference, its gains matched offline to the present average command first. Each is judged on lap time, track limits and the number of turning points that reach the car.
+
+## 12. Gear changes back and forth (user observation, 2026-12-15)
+
+The user saw 2-3-2-3 shifting. Counted over 55 overnight sessions (483 laps with the out-laps), chains of four or more gears alternating between the same two, under 8 s apart: 828. In flying laps: 4-3-4-3 near 2000 to 2480 m (369) and **3-2-3-2-3 near 1150 to 1600 m (234)**; the rest (217) on out-laps. Most single changes are normal (change down, use the gear for 2.4 to 5.7 s, change up at the limiter). Two are not:
+
+1. **About 1150 to 1240 m: 2nd for 2.4 s, at the limiter 0.9 s after the slowest point.** Cause: the corner-gear rule turns engine revs into road speed, and under braking the rear wheels slip (revs per road speed 0.889 against 0.926 rolling, 4 % low; the 5th percentile is 10 % low). 2nd is allowed up to 97 % of the limit 6 m/s over the corner's minimum; at this corner it is refused with rolling revs and allowed with slipping ones, so it changes from lap to lap. The rule also never asked how long the gear would last.
+2. **About 500 m, 0.23 a lap: 3rd to 2nd at 34 m/s with full throttle and no brake**, from the older shared gear rule.
+
+One upshift takes 0.09 s without drive, and the car loses about 0.5 m/s against staying in gear; 2nd gives 1.16 to 1.2 times the force of 3rd at 35 to 38 m/s.
+
+**K17 `--optimum-gear-stay S`:** (a) road speed from the revs corrected by a live estimate of revs per road speed with the wheels rolling; (b) a lower gear is taken for a corner only if the plan keeps it for S seconds from the slowest point to the next upshift; (c) no downshift off the brake at the plan's pace (over 0.8 of the planned speed). Predicted on the plan with S 1.5: only the corner at 1175 m changes, 2nd (1.3 s) to 3rd (3.4 s). H.33, which forced higher gears everywhere by a force share, was 0.62 s slower; this rule leaves the slow corners in 2nd.
+
+**Not covered:** out-laps (the corner rule starts on the first flying lap), and 5th gear held 1.2 to 2.2 s before the braking zones near 900 and 1900 m, which is right at 60 m/s since 4th is at its limit.
+
+**Queued:** L.43 = L.35 + `--optimum-gear-stay 1.5`, 7 laps, ahead of L.41 and L.42, with the L.35 control.

@@ -146,6 +146,7 @@ def main():
     ap.add_argument("--optimum-gear-lat-plan", action="store_true", help="plan H C2a: the downshift guard uses the plan's lateral here (speed^2 x the path's curvature) instead of the measured lateral (H.28: braking kept the measured lateral high)")
     ap.add_argument("--optimum-gear-lat-win", type=float, default=0.0, help="plan H C2a: the lateral guard uses the peak |lateral| over this many seconds (0 = the current sample, as H.11)")
     ap.add_argument("--optimum-gear-brake-only", action="store_true", help="plan H C2a: corner-ahead downshifts only while braking (heel-and-toe), never on a lift (H.12, H.13: a lift-only 3>2 at x -545 went off)")
+    ap.add_argument("--optimum-gear-stay", type=float, default=0.0, help="plan L K17: change down only into a gear the plan keeps for at least this many seconds, counted from the corner's slowest point to the revs at which the next upshift comes; road speed is read from revs corrected for wheel slip, and off the brake at the plan's pace there is no downshift at all. A shorter visit costs two shifts for almost no thrust (2-3-2-3 between neighbouring corners). 0 = off")
     ap.add_argument("--optimum-gear-min", type=int, default=2, help="plan H C2a: lowest gear the corner-ahead choice may pick (1st needs the traction work first)")
     ap.add_argument("--optimum-blip", type=float, default=0.0, help="plan H C1: heel-and-toe (allowed by the user, 2026-12-09): seconds of throttle held at --optimum-blip-level with the brake at each C2a downshift while braking; 0 = none")
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
@@ -2177,6 +2178,10 @@ def main():
                     w_ = max(1, int(60.0 / lo_.ds))
                     opt_["mins"] = [(float(ss_[i_]), float(vv_[i_])) for i_ in range(len(vv_)) if vv_[i_] <= vv_[np_.arange(i_ - w_, i_ + w_ + 1) % len(vv_)].min() + 1e-9]
                     opt_["ga_n"] = [0, 0]
+                    opt_["plan_s"], opt_["plan_v"], opt_["stays"] = ss_.tolist(), vv_.tolist(), {}
+                if args.optimum_gear_stay > 0.0 and speed > 20.0 and shared["brake"] < 0.02 and shared["duty"] < 0.5 and now - last_shift > 0.5:      # K17: revs per road speed with the wheels rolling; under braking the rear wheels slip 4 to 10 % and the revs read a lower road speed
+                    ro_ = tel["rpm"] / (speed * gearcar["gears"][tel["gear"] - 1])
+                    opt_["roll"] = ro_ if opt_.get("roll") is None else opt_["roll"] + 0.02 * (ro_ - opt_["roll"])
                 dmin_ = None
                 for sm_, vm_ in opt_["mins"]:
                     d_m = (sm_ - opt_["s_now"]) % lo_.length
@@ -2188,8 +2193,17 @@ def main():
                     best_ = None
                     for n_ in range(max(1, args.optimum_gear_min), len(g_) + 1):
                         r_ = lambda v_: rpm_ * (g_[n_ - 1] / g_[gear_ - 1]) * v_ / speed
+                        if args.optimum_gear_stay > 0.0 and opt_.get("roll") is not None:
+                            r_ = lambda v_: opt_["roll"] * g_[n_ - 1] * v_
                         if r_(dmin_[1] + 6.0) > 0.97 * gearcar["limit"]:
                             continue
+                        if args.optimum_gear_stay > 0.0 and n_ < gear_:      # K17: not into a gear that is used up at once
+                            sk_ = (round(dmin_[0] + opt_["s_now"]) % int(lo_.length), n_)
+                            st_c = opt_.setdefault("stays", {})
+                            if sk_ not in st_c:
+                                st_c[sk_] = cargears.planned_stay(opt_["plan_s"], opt_["plan_v"], lo_.length, dmin_[0] + opt_["s_now"], 0.97 * gearcar["limit"] / r_(1.0))
+                            if st_c[sk_] < args.optimum_gear_stay:
+                                continue
                         f_ = cargears.torque(gearcar, r_(dmin_[1] + 3.0)) * g_[n_ - 1]
                         if best_ is None or f_ > best_[1]:
                             best_ = (n_, f_)
@@ -2233,6 +2247,8 @@ def main():
                     if want < gear and rpm * g[want - 1] / g[gear - 1] > 0.95 * gearcar["limit"]:
                         want = gear                                                          # the lower gear would over-rev at the speed we have now
                     if flare:
+                        want = gear
+                    if want < gear and args.optimum_gear_stay > 0.0 and opt_ is not None and opt_.get("plan_v") and opt_.get("s_now") is not None and speed > 0.8 * opt_["plan_v"][int(opt_["s_now"] / opt_["lon"].length * len(opt_["plan_v"])) % len(opt_["plan_v"])]:      # K17: no downshift off the brake at the plan's pace (3rd to 2nd at full throttle on an exit, and straight back); well under the plan (recovering) the old choice stands
                         want = gear
                     if want > gear:
                         last_shift = now; shift(True)

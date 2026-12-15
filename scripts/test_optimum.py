@@ -321,6 +321,16 @@ def t_telemetry_conventions():
           and TC.path_problems(s, k, np.full(len(s), 60.0), np.full(len(s), 60.0), lat_max=26.0) != [] and TC.path_problems(s, k, np.full(len(s), 45.0), np.full(len(s), 40.0), lat_max=26.0) != [])
 
 
+def t_gear_stay():
+    """K17: the planned time below a speed, from a point, over the lap's end, and with a braking zone first."""
+    from gtr2_driving.cargears import planned_stay
+    s = [5.0 * i for i in range(200)]
+    v = [20.0 + 0.05 * x if x < 800 else 60.0 - 0.2 * (x - 800) for x in s]
+    t = planned_stay(s, v, 1000.0, 0.0, 30.0)      # 20 to 30 m/s over 200 m: ln(1.5) / 0.05 = 8.1 s
+    w = planned_stay(s[100:] + s[:100], v[100:] + v[:100], 1000.0, 0.0, 30.0)
+    check("planned stay in a gear", abs(t - 8.11) < 0.2 and abs(w - t) < 1e-9 and planned_stay(s, v, 1000.0, 600.0, 70.0) == 99.0 and planned_stay(s, v, 1000.0, 400.0, 30.0) == 0.0, "%.2f s" % t)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -348,6 +358,7 @@ def main():
     t_unwind_entry()
     t_pedal_blend()
     t_telemetry_conventions()
+    t_gear_stay()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))

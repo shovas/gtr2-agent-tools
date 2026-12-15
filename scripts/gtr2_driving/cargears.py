@@ -88,6 +88,26 @@ def best_gear(car, rpm, gear, speed_scale=1.0, cap=0.95, hysteresis=1.04, down_h
     return best
 
 
+
+def planned_stay(s, v, length, s0, v_top):
+    """Seconds the plan (distances `s`, speeds `v`, lap `length`) keeps the car below `v_top` from distance s0 on, up to the next braking:
+    how long a gear that runs out of revs at v_top would be used. Braking before v_top is reached returns 99 (no upshift follows)."""
+    n = len(v)
+    i = min(range(n), key=lambda k: abs((s[k] - s0 + length / 2.0) % length - length / 2.0))
+    t = 0.0
+    low = v[i]
+    for _ in range(n - 1):
+        j = (i + 1) % n
+        if v[j] >= v_top:
+            return t
+        if v[j] < low - 1.0:      # the next braking zone (more than 1 m/s off the highest speed so far)
+            return 99.0
+        low = max(low, v[j])
+        t += ((s[j] - s[i]) % length) / max(0.5 * (v[i] + v[j]), 1.0)
+        i = j
+    return 99.0
+
+
 if __name__ == "__main__":
     c = load(sys.argv[1] if len(sys.argv) > 1 else "gt/maserati_mc12")
     print("gears", [round(x, 2) for x in c["gears"]], "limit", c["limit"])
