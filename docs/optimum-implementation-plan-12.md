@@ -1601,3 +1601,27 @@ The user heard an a-b-a-b gear pattern during L.72's out lap. Searched: 140 logs
 **K33 `--flare-guard RATIO`** (off by default): no limiter upshift and no change by the thrust model while the revs are above RATIO times what the rear wheels imply in the engaged gear. In two sessions with flying laps all 222 flying upshifts had a ratio of 1.0; the six false ones had 3.8 to 4.0. Tested offline only; **not driven**. It prevents the false change; the clutch and the first flare remain.
 
 **L.72** was stopped on its out lap by the disk alarm (`docs/disk-errors-2026-12.md`): no result.
+
+## 47. The guard reviewed: the anti-stall was the real fault (2026-12-16, evening; offline only)
+
+**Review of K33.** The guard stops the false change up, but the clutch is still pressed for a second at full throttle: the car coasts and the engine sits on the limiter. The cause is the anti-stall rule: clutch in under 2,000 rpm, held a fixed second, let out over 0.5 s.
+
+- The engine idles at 1,200 to 1,300 rpm (car file), and 14 sessions of 16 December hold thousands of samples under 2,000 rpm with the clutch out and the engine alive. Both real stalls were in the 14:54 crash session, with the clutch being let out or partly in and the revs collapsing: the fixed second ended while the wheels were nearly stopped.
+- The 2,000 was set in November as an early warning of spins.
+
+**K34 `--anti-stall-live RPM`** (off by default; 1400 checked): above 3 m/s the clutch goes in only when the revs the rear wheels impose are about to fall under RPM within 0.25 s, or in a spin. It comes out once they are safe, the brake is off and the car no longer slides (3 s at most), and leaves the pedal to the stuck-car recovery when that starts. Below 3 m/s the old rule stands.
+
+**Model `scripts/gtr2-clutch-sim.py`:** torque curve, inertia, gears and clutch torque from the car's files; the wanted speed, the drag and the rolling radius from the recording. Both corners, three sessions:
+
+| Version | Clutch presses per corner | On the limiter | Time over about 50 m |
+|---|---|---|---|
+| Recorded | 2 | 1.22 to 1.33 s | 3.98 to 4.03 s |
+| Model, old logic | 1 or 2 | 0.7 to 1.2 s | 3.84 to 3.85 s |
+| Model, K33 alone | 1 | 0.9 to 1.2 s | 3.76 to 3.80 s |
+| Model, K34 (with or without K33) | 0 | 0 s | 3.72 to 3.75 s |
+
+- **About 0.10 to 0.13 s a corner against the modelled old logic**, two corners, out lap only. K33 alone gives roughly half. **No gain is expected on a clean flying lap**, where the clutch was not pressed.
+- **Limits:** the old logic is reproduced well for about 1.2 s (speed within 0.3 m/s); later the second press comes at another moment (speed rms 1.4 to 1.6 m/s over 4 s), and the model is 0.15 s faster than the recording. Use it to rank the versions, not for exact times.
+- With K34, K33 changes nothing in the model; it stays as a second line of defence where the clutch is rightly in.
+
+**The driver's own code** (block and pedal thread, cut out and run in real time on recorded signals with a stand-in joystick): no press at the first corner; at the second, under hard braking, one of 0.32 s instead of about 1.5 s (the model shows none there); held while the wheels are too slow; gives way to the recovery. **Not driven in the game.** To watch on the first drive: a stall, or a press on a flying lap.

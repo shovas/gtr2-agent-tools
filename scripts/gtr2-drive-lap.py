@@ -373,6 +373,7 @@ def main():
     ap.add_argument("--optimum-unwind-ellipse", type=float, default=0.0, help="plan L K9c: the K9 unwind gate caps the throttle at what the friction ellipse of the measured lateral acceleration leaves at this lateral limit (m/s2), never under the K9 cap; the gate follows the car, not the planned curvature (0 = off)")
     ap.add_argument("--optimum-unwind-room", type=float, default=0.0, help="plan L K9d: with --optimum-unwind-ellipse, the extra throttle is scaled by the predicted room to the outside edge over the next second (path room minus the outside offset minus its drift x 1 s): none under 0.5 m, all at 0.5 + this (m); 0 = off")
     ap.add_argument("--optimum-gear-own-power", action="store_true", help="plan L K28: the upshift rules read the throttle and brake this model sent last, not the base driver's; without it the limiter rule waits while the base driver lifts and the car sits on the rev limiter at full throttle")
+    ap.add_argument("--anti-stall-live", type=float, default=0.0, metavar="RPM", help="plan L K34, with --anti-stall: above 3 m/s the clutch goes in only when the revs the driven wheels impose are about to fall under RPM (or in a spin), and comes out as soon as they are safe, the brake is off and the car points where it goes (3 s at most); replaces the press under --stall-rpm for a fixed second. 0 = off; 1400 is the value checked offline (the engine idles at 1200 to 1300)")
     ap.add_argument("--flare-guard", type=float, default=0.0, metavar="RATIO", help="plan L K33: no limiter upshift and no change by the thrust model while they are above RATIO x the revs the driven wheels imply in this gear (clutch in with the throttle open; every gear, unlike --limiter-sanity; wheelspin does not trip it). 0 = off; 1.5 is the value checked offline")
     ap.add_argument("--optimum-gear-shift-rpm", type=float, default=0.0, metavar="RPM", help="plan L K29, with --optimum-gear-own-power: change up only when the revs are about to reach RPM (just under the limiter), not at the thrust model's 0.95 of it (0 = off)")
     ap.add_argument("--optimum-learn-sustained", type=float, default=0.0, metavar="GAIN", help="plan L K32, with --optimum-grip-plan: after each learning lap move a section's factor by GAIN x (lowest 0.3 s mean grip of the worse axle while cornering - --optimum-sustained-target), at most 1.5 %% a lap, 0.95 to 1.12, from the plan J factors of the first flying lap; a section without sustained cornering keeps its factor; 0 = plan J's single lowest front reading")
@@ -1015,6 +1016,28 @@ def main():
         while time.time() - t_s < ramp_s:
             put(level * (1.0 - (time.time() - t_s) / ramp_s)); time.sleep(0.02)
         put(0.0)
+
+    def clutch_live(max_s=3.0):
+        """--anti-stall-live: the pedal goes in and comes out again, over 0.25 s, once the main loop says the engine will survive it (shared["clutch_free"])."""
+        steps_n = (1 << args.wheel_pedal_bits) - 1
+        def put(v):
+            joy.axis("RY", 0.5 - 0.5 * round(v * steps_n) / steps_n)
+        shared["clutch_busy"] = True
+        try:
+            put(1.0)
+            t_s = time.time()
+            time.sleep(0.08)
+            while time.time() - t_s < max_s and state["run"] and not shared.get("clutch_free"):
+                if shared.get("clutch_yield"):      # the stuck-car recovery drives the same pedal now
+                    return
+                time.sleep(0.01)
+            t_s = time.time()
+            while time.time() - t_s < 0.25:
+                put(1.0 - (time.time() - t_s) / 0.25); time.sleep(0.01)
+        finally:
+            if not shared.get("clutch_yield"):
+                put(0.0)
+            shared["clutch_busy"] = False
 
     def clutch_assist(max_s=6.0):
         """Anti-stall with revs (--anti-stall-assist): the clutch goes in and STAYS in while the throttle (raised by the main loop through shared["assist_until"]) brings the revs back above 1.25 x --stall-rpm, then it is let out over 0.6 s; the plain clutch_slip lets the clutch out after 1 s whatever the revs, which kills an engine that has had no throttle (Monza trap harness, 29 Nov: rpm 1298 -> 124 in 1.3 s)."""
@@ -2325,7 +2348,25 @@ def main():
                 mdx_, mdz_ = x - mv["x"], z - mv["z"]
                 mv["slide"] = abs(wrap(track.yaw_of(mdx_, mdz_) - yaw)) if mdx_ * mdx_ + mdz_ * mdz_ > 0.25 else 0.0
                 mv["x"], mv["z"], mv["t"] = x, z, now
-            if args.anti_stall and wheel_dev and chain is track.main and ((tel["rpm"] < args.stall_rpm and 200.0 < tel["rpm"] and speed < 20.0) or (speed > 5.0 and mv["slide"] > args.spin_deg)) and rec["phase"] is None and rec.get("launch", 0.0) < now and now - t0 > 20.0 and now - rec.get("t_anti", -99.0) > 1.5:      # a spin drops the revs below idle in a low gear with no clutch aid: the engine stalls; a driver dips the clutch before it dies
+            live_press = None      # K34: None = the old rule decides
+            shared["clutch_yield"] = rec["phase"] is not None or rec.get("launch", 0.0) > now
+            if args.anti_stall_live > 0.0 and args.anti_stall and gearcar is not None and speed > 3.0 and 0 <= tel["gear"] <= len(gearcar["gears"]):
+                live_press = False
+                if tel["gear"] >= 1:      # gear 0: in the middle of a shift, nothing to judge
+                    if rec.get("watch") is None:
+                        rec["watch"] = cargears.StallWatch(args.anti_stall_live)
+                    press_, free_ = rec["watch"].step(now, (abs(tel["wheels"][2]["rot"]) + abs(tel["wheels"][3]["rot"])) / 2.0 * gearcar["gears"][tel["gear"] - 1] * 9.5493, shared["brake"])
+                    spin_ = speed > 5.0 and mv["slide"] > args.spin_deg
+                    shared["clutch_free"] = free_ and not spin_
+                    live_press = (press_ and speed < 20.0 or spin_) and not shared.get("clutch_busy")
+            else:
+                shared["clutch_free"] = False
+            if live_press and wheel_dev and chain is track.main and rec["phase"] is None and rec.get("launch", 0.0) < now and now - t0 > 20.0 and now - rec.get("t_anti", -99.0) > 0.6:
+                rec["t_anti"] = now
+                shared["clutch_free"] = False
+                print("t=%5.1f revs %.0f at %.1f m/s, %s: clutch in until the wheels can carry the engine" % (now - t0, tel["rpm"], speed, "a spin" if mv["slide"] > args.spin_deg else "about to fall under %.0f" % args.anti_stall_live), flush=True)
+                threading.Thread(target=clutch_live).start()
+            if live_press is None and not shared.get("clutch_busy") and args.anti_stall and wheel_dev and chain is track.main and ((tel["rpm"] < args.stall_rpm and 200.0 < tel["rpm"] and speed < 20.0) or (speed > 5.0 and mv["slide"] > args.spin_deg)) and rec["phase"] is None and rec.get("launch", 0.0) < now and now - t0 > 20.0 and now - rec.get("t_anti", -99.0) > 1.5:      # a spin drops the revs below idle in a low gear with no clutch aid: the engine stalls; a driver dips the clutch before it dies
                 rec["t_anti"] = now
                 if args.spin_gm > 0.0 and args.grip_map and speed > 5.0 and mv["slide"] > args.spin_deg:      # a spin: the corner before this point was taken too fast; its grip factor down for the next pass
                     for bb in range(int(w.dist // 20) - 7, int(w.dist // 20) + 1):

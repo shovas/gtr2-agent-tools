@@ -465,6 +465,26 @@ def t_flaring():
     check("flare: clutch in, real upshift, rolling, idling at rest", r == [True, False, False, False], str(r))
 
 
+def t_stall_watch():
+    """K34: steady 1900 rpm is left alone, a wheel locking under the brake presses early, the clutch stays in while the wheels are slow or the brake is on."""
+    from gtr2_driving.cargears import StallWatch
+    w = StallWatch(1400.0)
+    steady = any(w.step(0.02 * i, 1900.0 + 20.0 * (i % 2), 0.0)[0] for i in range(60))
+    w, at = StallWatch(1400.0), None
+    for i in range(40):
+        n = 2800.0 - 4000.0 * 0.02 * i
+        if at is None and w.step(0.02 * i, n, 0.9)[0]:
+            at = n
+    check("stall watch: quiet when steady, early when locking", not steady and at is not None and at > 1900.0, "pressed at %s rpm" % at)
+    w = StallWatch(1400.0)
+    r = []
+    for n, b in ((500.0, 0.0), (2000.0, 0.5), (2000.0, 0.0)):
+        for i in range(20):
+            x = w.step((w.t or 0.0) + 0.02, n, b)
+        r.append(x[1])
+    check("stall watch: clutch out only with safe revs and no brake", r == [False, False, True], str(r))
+
+
 def t_sustained_grip():
     """K32: a kerb strike does not lower the reading, a sustained slide of either axle does, wheelspin on power does not; steps are small and need evidence."""
     from gtr2_driving.optimum.longitudinal import SustainedGrip
@@ -658,6 +678,7 @@ def main():
     t_learned_gain()
     t_shift_point()
     t_flaring()
+    t_stall_watch()
     t_gear_top_lat()
     t_wide_ahead()
     t_event_memory()
