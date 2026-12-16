@@ -1658,7 +1658,12 @@
     "optimum-l51": {
       "extends": "optimum-l50",
       "options": "--optimum-learn-light 0.5",
-      "note": "plan L L.51, the race base (2026-12-15) and the first under M4 (1:48.50): L.50 with the learning filter for a light front axle (K23); two 10-lap runs at 50 L, no track limits, mean 1:48.23 and 1:48.34 (same-queue L.50 1:48.73 and 1:48.49)."
+      "note": "plan L L.51, the race base until L.54 (2026-12-15) and the first under M4 (1:48.50): L.50 with the learning filter for a light front axle (K23); two 10-lap runs at 50 L, no track limits, mean 1:48.23 and 1:48.34 (same-queue L.50 1:48.73 and 1:48.49)."
+    },
+    "optimum-l54": {
+      "extends": "optimum-l51",
+      "options": "--optimum-unwind-grip 1.0",
+      "note": "plan L L.54, the race base (2026-12-16): L.51 with the throttle the tyres have left after the apex (K25); two 10-lap runs at 50 L, no track limits, mean 1:48.15 and 1:48.04 (same-queue L.51 1:48.28 and 1:48.35)."
     }
   }
 }

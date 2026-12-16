@@ -8,7 +8,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:48.28** (L.51, 2026-12-15, mean of 30 laps in three runs, sections 25 and 26; L.50 1:48.53, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
+| Race pace (10 clean flying laps, learning laps included) | **1:48.09** (L.54, 2026-12-16, mean of 20 laps in two runs, section 30; L.51 1:48.28, sections 25 and 26; L.50 1:48.53, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:47.97** (L.51, 2026-12-15, section 28; L.49 1:48.27, L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
@@ -1176,3 +1176,23 @@ Protocol unchanged (27 L, five sessions of 7 laps), no control:
 **Measure beside lap time:** seconds under 0 and 5 mm by place, speed lost per contact, corner speeds, front and rear grip, top speed. **Pass:** the usual rule (10 clean laps, at least 0.1 s). Bisect between the sides if the optimum lies inside.
 
 **Rules:** allowed setup values only, the file's own ranges; physics values such as the friction are not touched. The change is committed in the game folder and reverted, as the fuel is. **When:** after K25 and L.53 are settled, so that the driver is fixed during the test, and before the final qualifying runs.
+
+## 30. L.54: the throttle the tyres have left after the apex (K25), race base (2026-12-16)
+
+L.54 = L.51 + `--optimum-unwind-grip 1.0` (section 27). 10 laps each, order reversed in the second queue:
+
+| Queue | L.54 | L.51, control | Change | Track limits |
+|---|---|---|---|---|
+| 1 (L.54 first) | 108.150 (best 107.77) | 108.275 (best 108.01) | -0.125 s | none |
+| 2 (L.51 first) | 108.037 (best **107.75**) | 108.348 (best 108.10) | -0.311 s | none |
+| Both | **108.094** | 108.312 | **-0.218 s** | none |
+
+- **L.54 is the race base (model `optimum-l54`).** 1:48.09 over 20 laps, 1:47.75 best at 50 L. Impacts on L.54: two laps of 20, both at the seam.
+- **Where:** 0.09 to 0.11 s from 3640 to 4335 m (Rivazza) and 0.05 to 0.08 s from 970 to 1335 m in both queues; 0.11 s from 2950 to 3640 m in the second only.
+- **What it does:** in the first run the time held at the old cap while under the plan fell from 7.4 to 3.5 s a lap. The minimum speed did not have to rise for the gain: the car leaves the corner earlier.
+- **Why it works where L.24 to L.27 failed:** the share comes from the worse axle's own grip, so it closes when the front saturates; and the car no longer arrives at the Acque Minerali exit unsettled. The second part is inference: the old variants were not run again.
+- **What it still loses:** in the first queue 0.08 s from 630 to 970 m. On seven of nine laps the car ran up to 1.2 to 1.4 m wide after 680 m and the wide easing then cut the throttle to nearly nothing; on the laps that stayed within about 1 m the lap was 107.77 to 107.87.
+
+**K26 `--optimum-wide-ahead SEC`:** the wide easing acts on where the car will be SEC seconds ahead at its present outward drift. A cut that starts while the car is still inside its limit can be smaller. Replay on L.54: at 0.3 s it starts about 15 m earlier at 680 m and acts in few other places; total throttle cut on the recorded path rises from 0.7 to 1.5 s a lap, which only pays if the car then drifts less. The race test decides.
+
+**Running:** L.55 (L.54 + K26 at 0.3), L.54 as control, then L.56 (later braking: zones at 14.0, K13 at 0.97, joined factors K24, on L.54; it replaces L.53, which was built on the rejected L.52).
