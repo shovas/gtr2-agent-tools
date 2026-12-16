@@ -1663,7 +1663,12 @@
     "optimum-l54": {
       "extends": "optimum-l51",
       "options": "--optimum-unwind-grip 1.0",
-      "note": "plan L L.54, the race base (2026-12-16): L.51 with the throttle the tyres have left after the apex (K25); two 10-lap runs at 50 L, no track limits, mean 1:48.15 and 1:48.04 (same-queue L.51 1:48.28 and 1:48.35)."
+      "note": "plan L L.54, the race base until L.59 (2026-12-16): L.51 with the throttle the tyres have left after the apex (K25); two 10-lap runs at 50 L, no track limits, mean 1:48.15 and 1:48.04 (same-queue L.51 1:48.28 and 1:48.35)."
+    },
+    "optimum-l59": {
+      "extends": "optimum-l54",
+      "options": "--optimum-gear-own-power --optimum-gear-shift-rpm 7300",
+      "note": "plan L L.59, the race base (2026-12-16): L.54 with upshifts by the model's own pedals, just under the rev limiter (K28, K29); two 10-lap runs at 50 L, no track limits, mean 1:47.88 and 1:47.95 (same-queue L.54 1:48.14 and 1:48.06)."
     }
   }
 }

@@ -8,7 +8,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:48.09** (L.54, 2026-12-16, mean of 20 laps in two runs, section 30; L.51 1:48.28, sections 25 and 26; L.50 1:48.53, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
+| Race pace (10 clean flying laps, learning laps included) | **1:47.91** (L.59, 2026-12-16, mean of 20 laps in two runs, section 33; L.54 1:48.09, section 30; L.51 1:48.28, sections 25 and 26; L.50 1:48.53, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:47.97** (L.51, 2026-12-15, section 28; L.49 1:48.27, L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
@@ -1244,3 +1244,19 @@ L.54 = L.51 + `--optimum-unwind-grip 1.0` (section 27). 10 laps each, order reve
 **Not enough alone (-0.06 s, rule 0.1 s).** It gains 0.05 s from 630 to 970 m and loses 0.04 s from 1335 to 1925 m: freed from the limiter, the thrust model now changes up at 0.95 of the limit, near 7000 rpm, and that is too early. From the engine file, the next gear pulls less than the present one at every speed up to the limiter (2nd to 3rd 0.84 at 7000 and 0.87 at 7300; 3rd to 4th 0.89 and 0.92; 4th to 5th 0.93 and 0.94). Measured at full throttle in 2nd: 6.1 m/s2 up to 7300 rpm, 5.2 just above it, 3.0 at the limiter. So the best change is at about 7300, and nearly every change so far came before it or after it. `--optimum-gear-top-lat` is not kept in the candidate: no gain.
 
 **K29 `--optimum-gear-shift-rpm RPM`:** change up only when the revs, by their present rise, reach RPM within 0.05 s (measured: 25 ms from command to neutral, plus a control loop). L.59 = L.57 + K29 at 7300, running against L.54.
+
+## 33. L.59: change up just under the limiter (K29), race base (2026-12-16)
+
+L.59 = L.54 + `--optimum-gear-own-power --optimum-gear-shift-rpm 7300` (section 32). 10 laps each, order reversed in the second queue:
+
+| Queue | L.59 | L.54, control | Change | Track limits |
+|---|---|---|---|---|
+| 1 (L.59 first) | **107.878** (best **107.66**) | 108.135 (best 107.91) | -0.257 s | none |
+| 2 (L.54 first) | 107.948 (best 107.80) | 108.061 (best 107.81) | -0.113 s | none |
+| Both | **107.913** | 108.098 | **-0.185 s** | none |
+
+- **L.59 is the race base (model `optimum-l59`).** Laps 2 to 10 lie within 0.26 s in the first run and 0.11 s in the second. Upshift commands now come at 7265 to 7286 rpm (7044 with K28 alone).
+- **Impacts on L.59, 20 laps:** 4 at the seam, 3 at x -3.2, z -2.2 (two laps of the first run, one of the second). Counted clean as before; for the review.
+- **Where:** 0.03 to 0.06 s in most sections, in both queues. **It loses 0.11 to 0.13 s from 1925 to 2395 m** in both.
+
+**Cause of that loss, and K30.** The section factors (plan J) come from the lowest front grip measured while the car corners at over 8 m/s2. From 1750 to 2000 m the lateral is just about 8; L.54 passed it and got a factor of about 1.05, L.59 stayed under it, got no reading and so a factor of exactly 1.00. The plan at 1960 m is 64.8 instead of 68.2 m/s and the braking starts about 12 m earlier for the whole run. No hard cornering means that the grip is all there, not that it is unknown. **`--optimum-learn-unloaded` (K30):** such a section counts as grip 1 (factor 1.055). It matters only where the car brakes in such a section. **Running:** L.60 = L.59 + K30, then L.59.
