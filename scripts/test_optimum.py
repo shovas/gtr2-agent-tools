@@ -469,6 +469,15 @@ def t_sustained_grip():
             s.step(t, sec, w(0.0 if sec == 0 and i in (50, 51) else f, r), lat, power)
     f, low = s.learn(np.ones(5), 0.1, 0.65)
     check("sustained grip: readings", np.allclose(low[[1, 2, 3]], [0.5, 0.5, 0.9]) and 0.8 < low[0] < 0.9 and np.isnan(low[4]), str(np.round(low, 2)))
+    for i in range(100):
+        s.step(t + 1.0 + 0.01 * i, 0, w(0.9, 0.9), 14.0, False, True)
+        s.step(t + 3.0 + 0.01 * i, 1, w(0.7, 0.7), 14.0, False) if i > 98 else None
+    g, low = s.learn(np.ones(5), 0.1, 0.78, 0.5)
+    check("sustained grip: none under braking", np.isnan(low).all() and np.allclose(g, 1.0))
+    for i in range(100):
+        s.step(t + 5.0 + 0.01 * i, 1, w(0.7, 0.7), 14.0, False)
+    g, low = s.learn(np.ones(5), 0.1, 0.78, 0.5)
+    check("sustained grip: dead band", abs(low[1] - 0.7) < 1e-9 and np.allclose(g, 1.0))
     check("sustained grip: steps", np.allclose(f, [1.015, 0.985, 0.985, 1.015, 1.0]) and np.isnan(s.low).all(), str(np.round(f, 4)))
 
 

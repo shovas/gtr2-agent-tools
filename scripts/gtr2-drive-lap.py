@@ -375,7 +375,8 @@ def main():
     ap.add_argument("--optimum-gear-own-power", action="store_true", help="plan L K28: the upshift rules read the throttle and brake this model sent last, not the base driver's; without it the limiter rule waits while the base driver lifts and the car sits on the rev limiter at full throttle")
     ap.add_argument("--optimum-gear-shift-rpm", type=float, default=0.0, metavar="RPM", help="plan L K29, with --optimum-gear-own-power: change up only when the revs are about to reach RPM (just under the limiter), not at the thrust model's 0.95 of it (0 = off)")
     ap.add_argument("--optimum-learn-sustained", type=float, default=0.0, metavar="GAIN", help="plan L K32, with --optimum-grip-plan: after each learning lap move a section's factor by GAIN x (lowest 0.3 s mean grip of the worse axle while cornering - --optimum-sustained-target), at most 1.5 %% a lap, 0.95 to 1.12, from the plan J factors of the first flying lap; a section without sustained cornering keeps its factor; 0 = plan J's single lowest front reading")
-    ap.add_argument("--optimum-sustained-target", type=float, default=0.65, help="--optimum-learn-sustained: the sustained grip it steers to (the tyres' side force peaks at about 0.6)")
+    ap.add_argument("--optimum-sustained-low", type=float, default=0.5, help="--optimum-learn-sustained: a section is slowed only where an axle's sustained grip falls under this; between it and the target the factor stays")
+    ap.add_argument("--optimum-sustained-target", type=float, default=0.78, help="--optimum-learn-sustained: the sustained grip it steers to (the tyres' side force peaks at about 0.6)")
     ap.add_argument("--optimum-learn-unloaded", action="store_true", help="plan L K30, with --optimum-grip-plan: a section where the car never corners hard counts as full spare grip (factor up), not as no change; else the braking point there jumps by 12 m as the lateral passes 8 m/s^2 or not")
     ap.add_argument("--optimum-gear-top-lat", type=float, default=0.0, metavar="A", help="plan L K28, with --optimum-gear-stay: no lower gear for a corner if the plan still corners harder than A m/s^2 where that gear runs out of revs (0 = off)")
     ap.add_argument("--optimum-wide-ahead", type=float, default=0.0, help="plan L K26: with --optimum-ease, the wide easing acts on where the car will be this many seconds ahead at its present outward drift, not on where it is (0 = off)")
@@ -2485,7 +2486,7 @@ def main():
                             opt_["ld_ref"] = opt_.get("ld_ref", ld_) + (ld_ - opt_.get("ld_ref", ld_)) * lt_ / 3.0
                             fl_ = ld_ >= args.optimum_learn_light * opt_["ld_ref"]
                         if args.optimum_learn_sustained > 0.0 and tel.get("wheels"):      # plan L K32
-                            opt_.setdefault("sus", olo_.SustainedGrip(len(opt_["f"]))).step(now, sec_, tel["wheels"], tel["accel"][0], (shared.get("out") or (0.0, 0.0, 0.0))[1] > 0.5)      # the throttle this model sent last
+                            opt_.setdefault("sus", olo_.SustainedGrip(len(opt_["f"]))).step(now, sec_, tel["wheels"], tel["accel"][0], (shared.get("out") or (0.0, 0.0, 0.0))[1] > 0.5, (shared.get("out") or (0.0, 0.0, 0.0))[2] > 0.05)      # the throttle this model sent last
                         if args.optimum_grip_plan > 0.0 and fl_ and tel.get("wheels") and abs(tel["accel"][0]) > 8.0:      # plan J: lowest loaded-front grip this lap per section
                             _w = tel["wheels"]
                             gf_ = sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (0, 1)) / max(_w[0]["load"] + _w[1]["load"], 1.0)
@@ -2551,7 +2552,7 @@ def main():
                                 gm_ = np_.nanmean(np_.array(acc_), axis=0) if len(acc_) else gl_
                                 opt_["f"] = olo_.grip_factors(gm_, args.optimum_grip_plan, args.optimum_grip_target, args.optimum_learn_unloaded)
                                 if args.optimum_learn_sustained > 0.0 and "sus" in opt_:      # plan L K32: from the first flying lap's factors on, small steps on the sustained grip of both axles
-                                    opt_["f"], low_ = opt_["sus"].learn(opt_.get("fsus", opt_["f"]), args.optimum_learn_sustained, args.optimum_sustained_target)
+                                    opt_["f"], low_ = opt_["sus"].learn(opt_.get("fsus", opt_["f"]), args.optimum_learn_sustained, args.optimum_sustained_target, args.optimum_sustained_low)
                                     opt_["fsus"] = opt_["f"]
                                     live_event("OPTIMUM", now - t0, x, z, speed, "sustained grip " + " ".join("-" if np_.isnan(g_) else "%.2f" % g_ for g_ in low_))
                                 opt_["gmin"] = np_.full(len(opt_["f"]), np_.nan)

@@ -1395,3 +1395,21 @@ Standard protocol unchanged (27 L, five sessions of 7 laps):
 - **The real qualifying time, 1:46.975, is 0.17 s from the median and 0.13 s from the best lap.**
 - **L.61 is the qualifying driver (model `optimum-l61`), for short runs only.** L.60 did not run the protocol, so how much of the gain is L.61's preview and how much came with L.54 to L.60 is not separated.
 - One spike outside the seam rule: Q4 lap 7, x -3.2, z -2.2; that lap does not count for anything.
+
+## 39. First lap under the real qualifying time; K32 and the new line, first screens (2026-12-16)
+
+27 L, 6 laps each, in one queue directly after L.61's protocol (its sessions are the control: laps 2 to 6 average 107.27, bests 107.10 to 107.22):
+
+| Option file | Laps | Best | Track limits |
+|---|---|---|---|
+| L.63 = L.61 + K32 | 108.46, 107.10, 107.21, off | 107.10 (spike at x -6.8) | 1 (lap 4, 4624 m), stopped |
+| **L.64 = L.61 + whole-lap line, 0.5 m margin** | 108.25, 107.13, 107.05, **106.91**, 107.20, 107.19 | **106.91, no impact** | none |
+| L.65 = both | 108.23, 107.75, 107.28, 109.64 | 107.28 | 1 (lap 4, 2598 m), stopped |
+
+- **L.64 lap 4, 1:46.91, is the first lap under the real MC12's 1:46.975.** One lap in a screen, not a protocol result.
+- **The line by section (median against L.61):** 1335 to 1925 m **-0.165 s**, 3640 to 4335 m -0.07, 970 to 1335 m -0.05, 235 to 630 m -0.02; 630 to 970 m +0.03; 1925 to 2950 m none; **2950 to 3640 m +0.27 s** with new kerb hits at x -3.5 to -6.2, z -1.7 to -2.7 (three laps of five): the smaller margin does not work at the chicane. These places are near the two spots of section 27, but the hits come from the new line and are not counted as clean.
+- **K32 by section (L.63):** gains 0.09 s at 235 to 630 m and 0.07 s at 2950 to 3640 m, loses 0.10 at 630 to 970 m and 0.25 at 2395 to 2950 m. Two faults of the rule: it counted grip left while braking as room for a faster corner (2250 to 2500 m rose by 9 %, the car came too fast into the 2520 m corner), and it kept raising corners already at 0.72 to 0.78.
+
+**Second forms, running (27 L, 6 laps each: L.66, L.67, L.66):**
+- **L.66:** L.64's line only where it measured a gain (3270 m over the start line to 620 m, and 970 to 1930 m), eased over 60 m; the old path elsewhere. This picks the reference line by measured section time; the controls are the same everywhere.
+- **L.67 = L.66 + K32 corrected:** no reading while the brake is on; up only above 0.78 of sustained grip, down only under 0.5 (`--optimum-sustained-low`), unchanged between.

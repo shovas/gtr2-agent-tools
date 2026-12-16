@@ -136,35 +136,37 @@ class SustainedGrip:
     """Plan L K32: the grip each axle keeps for at least SPAN seconds of cornering, per section and lap. One low reading (a wheel off the
     ground over a kerb) says nothing about the corner; the load-weighted mean over SPAN does. The rear counts only off the power: wheelspin
     at an exit is the throttle's matter, not the speed plan's. learn() moves a section's factor a little each lap towards the target grip,
-    up only where both axles showed more; a section without sustained cornering keeps its factor (no evidence)."""
+    up only where both axles showed more than `target`, down only where one fell under `low`, unchanged between them; a section without
+    sustained cornering off the brakes keeps its factor (no evidence: grip left while braking belongs to the braking, L.63)."""
     SPAN, LAT, STEP, LOW, HIGH = 0.3, 7.0, 0.015, 0.95, 1.12
     def __init__(self, n):
         self.q, self.low = [], np.full((n, 2), np.nan)
 
-    def step(self, t, sec, wheels, lat, power):
-        """t: s; sec: the section; wheels: telemetry (lf, rf, lr, rr); lat: m/s2; power: the throttle is open past half."""
+    def step(self, t, sec, wheels, lat, power, braking=False):
+        """t: s; sec: the section; wheels: telemetry (lf, rf, lr, rr); lat: m/s2; power: the throttle is open past half; braking: the brake is on."""
         w = [max(float(x["load"]), 0.0) for x in wheels]
         g = [a * float(x["grip"]) for a, x in zip(w, wheels)]
         if self.q and not 0.0 <= t - self.q[-1][0] < 0.1:
             self.q = []
-        self.q.append((t, g[0] + g[1], w[0] + w[1], g[2] + g[3], w[2] + w[3], lat, power))
+        self.q.append((t, g[0] + g[1], w[0] + w[1], g[2] + g[3], w[2] + w[3], lat, power, braking))
         while t - self.q[0][0] > self.SPAN:
             self.q.pop(0)
         if t - self.q[0][0] < 0.8 * self.SPAN:
             return
         a = np.array(self.q, float).mean(0)
-        if abs(a[5]) < self.LAT:
+        if abs(a[5]) < self.LAT or a[7] > 0.0:
             return
         if a[2] > 1.0:
             self.low[sec, 0] = np.fmin(self.low[sec, 0], a[1] / a[2])
         if a[4] > 1.0 and a[6] == 0.0:
             self.low[sec, 1] = np.fmin(self.low[sec, 1], a[3] / a[4])
 
-    def learn(self, f, gain, target):
+    def learn(self, f, gain, target, low=None):
         """The new factors after a lap, and the readings used (nan: no evidence); starts the next lap's readings."""
-        low = np.fmin(self.low[:, 0], self.low[:, 1])
+        g = np.fmin(self.low[:, 0], self.low[:, 1])
         self.low[:] = np.nan
-        return np.clip(f + np.clip(gain * np.nan_to_num(low - target), -self.STEP, self.STEP), self.LOW, self.HIGH), low
+        e = np.nan_to_num(np.maximum(g - target, 0.0) + np.minimum(g - (target if low is None else low), 0.0))
+        return np.clip(f + np.clip(gain * e, -self.STEP, self.STEP), self.LOW, self.HIGH), g
 
 
 def turn_preview(tau, tau_turn, lat, lat_max):
