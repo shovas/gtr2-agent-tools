@@ -1563,3 +1563,22 @@ So front grip and track width carry the remaining time; faster pedals and steeri
 | 1 ms steps between samples | 0.14 to 0.24 |
 
 The log has about one sample per metre, and at the chicane the load goes from 0 to 15 kN between samples, so single samples are a poor target. Not shown: whether the heights, the wheel positions or the suspension values are wrong. No kerb constraint is built on this. The places where the car is measured to unload stay the only kerb information the line optimiser has.
+
+## 45. L.70 and L.71 slower; an incident's cut is now temporary; tracking error found; stopped by a disk fault (2026-12-16, 15:20)
+
+27 L, 7 laps planned each:
+
+| Option file | Result |
+|---|---|
+| L.70 (= L.68 with K32, fourth form) | laps 2 to 7: 106.74, 107.01, 106.99, 107.08, 106.90, 107.63; all clean |
+| L.71 (= L.70 on the smooth CasADi line) | slid on the exit at 1240 m on the first flying lap, off at 1326 m, stuck; no flying lap |
+
+- **L.70, cause:** the new evidence rule still gave the chicane's gain (-0.18 s at 2950 to 3640 m). The loss (+0.22 s at 3640 to 4335 m, +0.09 s at 2395 to 2950 m) came from the incident cut, which was never given back: 3 % at 3750 m after one lap, 6 % at 2500 m after two.
+- **K32, fifth form** (commit bfca14d; 70 offline checks, 0 failed; **not yet driven**): the learned gain is kept relative to the grip plan; an incident undoes the latest raise and cuts 3 %; each clean lap gives back half of the cut; incidents lap after lap add up. L.72 = L.70's options with it. Its first session was cut off on lap 1 or 2 by the computer's crash: no result.
+- **L.71** and L.69 both failed on a corner exit, under throttle. The model does not represent that limit, so its line gains are not to be trusted.
+
+**The car does not drive the planned line (L.68, laps 3 to 6):** it cuts corners by 1 to 1.5 m at 1500, 2500, 2600, 3100 and 4000 m, the same within about 0.05 m on every lap. The tracker feeds back heading, so the nose-in angle of cornering (2 to 4 degrees) counts as an error; the feedforward of 1.9 L kappa, about twice the angle the car needs, works against it, and the two cancel only on average. The fitted car model with the tracker reproduces the pattern (correlation 0.83, 0.33 m rms). A correction for the cornering sideslip was planned as cards M5 and C5 (plan 8) and never built. In the model, a half share of it, capped at 13 m/s2, lowers the error from 0.60 to 0.48 m rms; the full correction runs off the road. Whether cutting costs time is not known.
+
+**Where L.68's best lap loses against the model on the same planned line:** 2.0 s in all, of which about 1.2 s between 2450 and 2750 m and 3000 and 3250 m. Braking 0.88 s, driving out 0.87 s, cornering at the limit 0.22 s. Part of it is the line difference above.
+
+**Stopped:** the computer's only disk logged write errors from 14:58 and Windows crashed at about 15:05 (a "write protect" failure is in its log, also on 2026-12-13). No more sessions until the disk is dealt with: a session writes large logs. Next after that: L.72, one session, then the protocol if it is clean and under 1:46.60.

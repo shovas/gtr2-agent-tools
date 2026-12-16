@@ -5,6 +5,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
+- **2026-12-16 (15:20): stopped, the disk is failing.** Do not start the game before the user has dealt with it. Both repositories, the shared config and the fuel (49) were restored and checked. Resume with L.72 (plan 12 section 45).
 - **2026-12-16 (14:35):** L.68 (K32, third form) 1:46.30 best, all clean; L.69 failed (plan 12 section 43). Running: L.70 (K32 with corrected evidence) and L.71 (smooth line), then the protocol on the faster one.
 - **2026-12-16 (14:00): the real MC12 qualifying time is beaten.** Model `optimum-l66`, standard protocol: median 1:46.75, best 1:46.69 (plan 12 section 42). Next target: the pole, 1:45.593. Running: L.69 (line from the CasADi single-track optimum, section 41) and L.68 (K32 third form).
 - **2026-12-16 (10:50): the objective is now qualifying** (user): beat 1:46.975, then 1:45.593. Plan 12 section 37. Standard protocol on L.61 (model `optimum-l61`, short runs only): median 1:47.14, best 1:47.10 (section 38). Running: L.63 to L.65, K32 (sustained-grip learning) and a re-optimised line.
