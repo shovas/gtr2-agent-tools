@@ -150,6 +150,7 @@ def main():
     ap.add_argument("--optimum-settle", type=float, default=0.0, help="plan L K21: when the rear axle's slip angle swings past this many degrees on alternate sides twice, each within 1 s, hold the throttle to 0.3 at most until the swings have died away (0 = off; 5 fired only in the two runaway fishtails of 8 logs)")
     ap.add_argument("--optimum-bump-hold", type=float, default=0.0, help="plan L K20 (with --optimum-slip-axle): a slide that starts while that axle is light over a bump or kerb (under 0.7 of its own recent load) reaches the slip governor, or --optimum-ease, only if it lasts longer than this many seconds (0.15); 0 = off")
     ap.add_argument("--optimum-ease-back", type=float, default=0.0, help="plan L K22 (with --optimum-ease and --optimum-settle): with the tail calm, the eased throttle comes back at up to this share a second as the axle's grip returns (off: 4)")
+    ap.add_argument("--optimum-learn-light", type=float, default=0.0, help="plan L K23 (with --optimum-grip-plan): while learning, a front grip reading counts only while the front axle carries at least this share of its own recent load (3 s); a light axle over a kerb says nothing about the corner's spare grip (0: every reading counts)")
     ap.add_argument("--optimum-ease", type=float, default=0.0, help="plan L K18 (with --optimum-slip-axle): the slip governor and the wide lift ease the throttle off in proportion, over this band of axle grip (0.2) centred on the governor threshold and over 0.5 m centred on --optimum-wide, and feed it back at 4 a second; without it both cut it to zero and give it back at once. 0 = off")
     ap.add_argument("--optimum-gear-stay", type=float, default=0.0, help="plan L K17: change down only into a gear the plan keeps for at least this many seconds, counted from the corner's slowest point to the revs at which the next upshift comes; road speed is read from revs corrected for wheel slip, and off the brake at the plan's pace there is no downshift at all. A shorter visit costs two shifts for almost no thrust (2-3-2-3 between neighbouring corners). 0 = off")
     ap.add_argument("--optimum-gear-min", type=int, default=2, help="plan H C2a: lowest gear the corner-ahead choice may pick (1st needs the traction work first)")
@@ -2436,7 +2437,14 @@ def main():
                             opt_["hold"][sec_] = True
                         if g2_ < 0.5 and shared["brake"] < 0.05:
                             opt_["nlow"][sec_] += 1
-                        if args.optimum_grip_plan > 0.0 and tel.get("wheels") and abs(tel["accel"][0]) > 8.0:      # plan J: lowest loaded-front grip this lap per section
+                        fl_ = True
+                        if args.optimum_learn_light > 0.0 and tel.get("wheels"):      # K23
+                            ld_ = max(tel["wheels"][0]["load"], 0.0) + max(tel["wheels"][1]["load"], 0.0)
+                            lt_ = max(0.0, min(now - opt_.get("ld_t", now), 0.1))
+                            opt_["ld_t"] = now
+                            opt_["ld_ref"] = opt_.get("ld_ref", ld_) + (ld_ - opt_.get("ld_ref", ld_)) * lt_ / 3.0
+                            fl_ = ld_ >= args.optimum_learn_light * opt_["ld_ref"]
+                        if args.optimum_grip_plan > 0.0 and fl_ and tel.get("wheels") and abs(tel["accel"][0]) > 8.0:      # plan J: lowest loaded-front grip this lap per section
                             _w = tel["wheels"]
                             gf_ = sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (0, 1)) / max(_w[0]["load"] + _w[1]["load"], 1.0)
                             gl_ = opt_.setdefault("gmin", np_.full(len(opt_["f"]), np_.nan))
