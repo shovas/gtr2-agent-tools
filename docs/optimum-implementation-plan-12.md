@@ -11,7 +11,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 | Race pace (10 clean flying laps, learning laps included) | **1:47.77** (L.60, 2026-12-16, mean of 20 laps in two runs, section 34; L.59 1:47.91, section 33; L.54 1:48.09, section 30; L.51 1:48.28, sections 25 and 26; L.50 1:48.53, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
-| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:47.14** (L.61, 2026-12-16, section 38; L.51 1:47.97, section 28; L.49 1:48.27, L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
+| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:46.75** (L.66, 2026-12-16, section 42; L.61 1:47.14, section 38; L.51 1:47.97, section 28; L.49 1:48.27, L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
 | Race best lap (light-fuel protocol) | **1:47.96** (L.51, 2026-12-15, section 26; L.49 1:48.35, L.35 1:48.51, L.14 1:48.83, K.24 1:49.30, plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
 | M4 race mean | **1:48.500** | plan H |
 | Real MC12 best race lap / qualifying / overall pole | **1:48.202 / 1:46.975 / 1:45.593** | user |
@@ -1462,3 +1462,23 @@ Two user briefs (minimum-time optimal control with CasADi; scikit-learn, Polars,
 5. scikit-learn: the residual of the single-track model (yaw rate and lateral acceleration), held out by session and by corner.
 6. CMA-ES: only for a controller problem with interacting settings that the plant can rank.
 7. Moving-horizon estimation and predictive control in shadow mode belong to plan M; they start after the qualifying target.
+
+## 42. Qualifying on L.66: 1:46.75, under the real MC12's 1:46.975 (2026-12-16, 12:41 to 13:59)
+
+Standard protocol unchanged (27 L, five sessions of 7 laps):
+
+| Session | Best lap, strict impact rule (seam only excepted) |
+|---|---|
+| Q1 | 106.76 |
+| Q2 | 106.75 |
+| Q3 | 106.71 |
+| Q4 | **106.69** |
+| Q5 | 106.81 (a 106.74 lap has a spike at x -6.8, z -0.9, outside the seam rule, and does not count here) |
+
+- **Median 1:46.75, best lap 1:46.69; L.61 1:47.14 (-0.39 s).** The median is 0.22 s under the real time, and each of the five session bests is under it. 35 laps without a track limit.
+- Every best lap above is free of any impact, the seam included.
+- **Spikes outside the seam rule, for the user's review:** Q3 lap 3 (x -3.2, z -2.2), Q5 lap 3 (x -3.2, z -2.2) and lap 5 (x -6.8, z -0.9). None is used in the result. Impacts at the seam: Q1 lap 2, Q2 lap 3, Q3 laps 3 and 7, Q4 lap 4.
+- The last lap of each session loses 0.3 to 0.8 s: the fuel runs out (section 38). The protocol is not changed.
+- **The line was picked by section from measured gains on this track** (windows 3270 to 620 m and 970 to 1930 m, section 39). The driver has no rule for a place; the reference line has. L.69's line replaces this hand choice by one optimisation and one rule on measured wheel loads.
+- **Model `optimum-l66`, short runs only**; no race-distance run. The path is local (`scripts/gtr2_ui/runs/optimum/l66_qualifying/`, with the scripts that made it; sha256 starts b60ddfc918daf2ca).
+- **Open target: the pole, 1:45.593**, 1.16 s from the median.

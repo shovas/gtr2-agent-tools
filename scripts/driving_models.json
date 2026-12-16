@@ -1679,6 +1679,11 @@
       "extends": "optimum-l60",
       "options": "--optimum-tau 0.11",
       "note": "plan L L.61, the qualifying driver for short runs only (2026-12-16): L.60 with a 0.11 s pedal preview; standard protocol 27 L, five sessions of 7 laps, median of bests 1:47.14, best 1:47.10, no track limits. Not for the race: one track limit on lap 9 of 10 at 50 L."
+    },
+    "optimum-l66": {
+      "extends": "optimum-l61",
+      "options": "--optimum-path scripts/gtr2_ui/runs/optimum/optimum_path_l66.npz",
+      "note": "plan L L.66, the qualifying driver for short runs only (2026-12-16): L.61 on a whole-lap optimised line, kept where it measured a gain; standard protocol 27 L, five sessions of 7 laps, median of bests 1:46.75, best 1:46.69, no track limits: under the real MC12's 1:46.975. The path is a local file (plan 12 section 42). Not run over a race distance."
     }
   }
 }
