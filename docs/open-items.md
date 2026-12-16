@@ -2,6 +2,7 @@
 
 Read this before choosing the next task. Moved verbatim from `CLAUDE.md`.
 
+- **Getting going after a spin (2026-12-16):** after a provoked spin L.60 spent over 80 s stalling and reversing with the steering on full lock at a standstill (plan 12 section 36).
 - **First screen done (2026-12-16): 5 mm lower +0.02 s, 5 mm higher +0.09 s, standard kept (plan 12 section 35); rake, packers and springs not tested.** Ride height against floor contact (user, 2026-12-16) (as low as possible without the floor slowing the car): plan 12 section 29, card RH, after K25 and L.53.
 - **Documentation:** `CHANGES.md` entries carry only the day, not a time (`YYYY-MM-DD HH:MM:SS +/-HHMM` wanted). The test and sweep scripts (`test_*.py`, `gtr2-nav-suite.py`, `gtr2-lap-campaign.py`) have no `--mode` option yet (suite is about 330 s, so Normal needs a subset of tours).
 - **Reminder: full sweep of every car at every track (pit-lane exit and full lap, `--input wheel`) is still to do.** After an interrupted run use `gtr2-recover.py --force --revert` (stale nav servers and an orphaned game make every later run fail).

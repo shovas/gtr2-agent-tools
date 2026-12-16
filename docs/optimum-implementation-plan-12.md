@@ -1298,3 +1298,30 @@ L.60, 50 L, 6 laps each in one queue, both ends moved together, reverted after. 
 - Impacts of the lower car: three at the seam, two at x -6.8, z -0.8 (outside the seam rule; laps 2 and 3). Standard: one at x -3.2, z -2.2 (lap 3).
 
 **K31 `--optimum-tau-turn SEC`** (section 34) is built; 41 offline checks pass. **Running:** L.62 = L.61 + `--optimum-tau-turn 0.15` against L.60, 10 laps each.
+
+## 36. L.62 rejected, preview closed for the race; provoked slides at larger angles (2026-12-16)
+
+**K31 / L.62 against L.60**, 10 laps each, one queue:
+
+| Option file | Mean | Best | Track limits |
+|---|---|---|---|
+| L.62 = L.61 + `--optimum-tau-turn 0.15` | 107.935 | **107.48** | 1 (lap 10, 2675 m, 109.65) |
+| L.60, control | **107.763** | 107.51 | none |
+
+- **Rejected.** On its nine clean laps L.62 is only 0.02 s under the control (107.744), and it goes off at the same corner as L.61. The cornering preview lowered the turn-in speed by only 0.2 m/s; the rear grip there still falls from lap to lap (0.63, 0.61, 0.60, 0.57 on laps 7 to 10). `--optimum-tau-turn` stays in the code, off.
+- **The shorter preview is closed for the race** until there is fresh evidence. Both failures came on laps 9 and 10, with the rear tyres most worn. **Qualifying is different:** L.61 laps 3 to 7 were 107.29 to 107.52. So L.61 is the qualifying candidate, and only for short runs on fresh tyres.
+- **L.60 has now 36 race laps in four runs without a track limit**; the three 10-lap runs average 107.774, 107.760 and 107.763. Impacts outside the seam rule: one at x -3.2, z -2.2 on lap 8 (and lap 3 of the ride height control).
+
+**Larger rear disturbances (section 27, K21).** L.60, throttle forced from 2600 m, pedals handed back at 18.5 degrees of sideslip; the driver does not know the schedule.
+
+| Forced throttle | Yaw rate at hand-back | Result |
+|---|---|---|
+| 0.60 | about 1.1 rad/s | Peak 21 degrees, one swing to the other side, caught in about 2.5 s; lap 110.88, no track limit |
+| 0.80 | about 1.5 rad/s | Spun: throttle closed within 0.3 s and steering turned against it, but full lock came only 1.2 s later, as the car was already round |
+| 1.00 | | Not reached |
+
+- **The driver can catch a slide of about 20 degrees when it grows at 1.1 rad/s, not at 1.5.** One run of each level, so this shows where the limit roughly is, not how often it holds.
+- **K21 acted in neither:** it needs two swings, the first slide had one and the second none. It is still without an in-game rescue. A spin of this kind needs an earlier cut, before the angle grows, not K21.
+- **After the spin the car did not get going again:** over 80 s of stalls and reversing attempts with the steering on full lock at a standstill. That is a separate fault of the recovery, not looked into.
+
+**Running:** L.61 in qualifying: the event (practice at 50 L, three sessions of two flying laps at 12 L), then the standard protocol (27 L, five sessions of 7 laps).
