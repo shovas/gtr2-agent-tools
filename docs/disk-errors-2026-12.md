@@ -23,4 +23,16 @@ The user asked (2026-12-16) to resume work, watch the SSD, record any rise in er
 
 A monitor writes disk load, queue and new errors every 10 s, with a flag for the game running. Compared: error rate while driving against idle, and the write load just before a burst against other times. Alarm: any failed flush, or 10 errors in 10 minutes; the queue then stops after the session that is running. No bulk copies.
 
-Results: to be added here.
+### First run, 16:50 to 17:02 (L.72, stopped on its out lap)
+
+| | Minutes | Event 51 | Failed flushes (140) |
+|---|---|---|---|
+| Game running (16:52:31 to 16:55:27) | 3 | 16 | 0 |
+| Game closed | about 8 | 2 | 1 |
+
+- The first error came at 16:54:38, about two minutes after the game started. The session was writing next to nothing (0.07 MB/s on average), so **heavy writing is not needed**.
+- The rate was far higher with the game running, and fell when it closed. One run: this fits a link with the game running, it does not prove one, because bursts also begin and end with no game running (12 December).
+- **Errors go on without the game:** 16:56:33, and at 16:59:39 a failed flush ("Write Protect Error"), four minutes after it closed. My own reading of old logs was under way in those minutes, so this was not an idle PC.
+- A Windows service change (event 7040) came 2 s before the first error, and 28 s and 114 s before two earlier bursts, but not before the other ten: no pattern.
+
+**Decision:** driving paused, since writes are being refused. Proving the link would take several alternating periods with and without the game, each risking files on the only drive.
