@@ -1281,3 +1281,20 @@ L.59 = L.54 + `--optimum-gear-own-power --optimum-gear-shift-rpm 7300` (section 
 - **Checked offline and dropped: learning from the rear axle too.** The rear tyres wear 2.5 times as fast as the front (0.972 and 0.989 left after 10 laps), and the learning reads the front only and stops after lap 4. But from 2500 to 2750 m the lowest front and rear grip are the same (about 0.52), lap after lap, so it would not have changed the plan.
 
 **Next, K31 / L.62:** the short preview in a straight line only. As the car takes on lateral acceleration, the preview goes back to 0.15 s (full at half the lateral limit). No place in the rule.
+
+## 35. Card RH, first screen: the standard ride height stays (2026-12-16)
+
+L.60, 50 L, 6 laps each in one queue, both ends moved together, reverted after. Laps 2 to 6:
+
+| Ride height | Mean, laps 2 to 6 | Best | Floor under 0 / 5 / 20 mm, s a lap | Impacts | Track limits |
+|---|---|---|---|---|---|
+| Standard (65 front, 80 rear) | **107.602** | 107.50 | 0.27 / 0.54 / 5.3 | 1 | 0 |
+| 5 mm lower | 107.622 | **107.49** | 0.46 / 1.03 / 10.1 | 5 | 0 |
+| 5 mm higher | 107.692 | 107.59 | 0.16 / 0.29 / 2.6 | 1 | 0 |
+
+- **Lower is not faster (+0.02 s) and touches the floor about twice as long;** higher is 0.09 s slower. The optimum is at or just under the standard height, and no step here can give 0.1 s. One run each, so differences of a few hundredths are not settled.
+- Section by section the lower car gains about 0.035 s at 1925 to 2395 and 3640 to 4335 m and gives it back from 2950 to 3640 m. Top speed is the same at all three heights (69.6 m/s).
+- **Not tested:** rake (one end alone), and packers or springs to hold a lower car off the ground (step 3 of section 29). The plan and the driver were tuned at the standard height, so this compares the heights for this driver, not for one re-tuned to each.
+- Impacts of the lower car: three at the seam, two at x -6.8, z -0.8 (outside the seam rule; laps 2 and 3). Standard: one at x -3.2, z -2.2 (lap 3).
+
+**K31 `--optimum-tau-turn SEC`** (section 34) is built; 41 offline checks pass. **Running:** L.62 = L.61 + `--optimum-tau-turn 0.15` against L.60, 10 laps each.
