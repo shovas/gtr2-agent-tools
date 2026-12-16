@@ -136,22 +136,31 @@ class SustainedGrip:
     """Plan L K32: the grip each axle keeps for at least SPAN seconds of cornering, per section and lap. One low reading (a wheel off the
     ground over a kerb) says nothing about the corner; the load-weighted mean over SPAN does. The rear counts only off the power: wheelspin
     at an exit is the throttle's matter, not the speed plan's. learn() moves a section's factor a little each lap towards the target grip,
-    up only where both axles showed more than `target`, down only where one fell under `low`, unchanged between them; a section without
+    up only where both axles were observed (NEED readings each) and both showed more than `target`, down where either fell under `low`,
+    unchanged otherwise: a missing axle is no evidence of spare grip. A window stays inside one section, one direction of cornering, off the
+    brakes throughout, and with both wheels of the axle together on the ground (over AIR of the axle's usual load).
+    Under power the rear's reading is a lower bound: the drive only takes
+    side grip away. Above UNDER (side force peaks near 0.6) it proves spare grip, below it says nothing; a section without
     sustained cornering off the brakes keeps its factor (no evidence: grip left while braking belongs to the braking, L.63).
     `corner` marks the sections that hold a corner minimum of the plan; only they move: the speed of any other section only sets how fast the
     car arrives at the next corner (L.67)."""
-    SPAN, LAT, STEP, LOW, HIGH = 0.3, 7.0, 0.015, 0.95, 1.12
+    SPAN, LAT, STEP, LOW, HIGH, NEED, AIR, UNDER = 0.3, 7.0, 0.015, 0.95, 1.12, 5, 0.25, 0.70
     def __init__(self, n, corner=None):
-        self.q, self.low = [], np.full((n, 2), np.nan)
+        self.q, self.low, self.count, self.usual = [], np.full((n, 2), np.nan), np.zeros((n, 3), int), None
+        self.power = np.full(n, np.nan)
         self.corner = np.ones(n, bool) if corner is None else np.asarray(corner, bool)
 
     def step(self, t, sec, wheels, lat, power, braking=False):
         """t: s; sec: the section; wheels: telemetry (lf, rf, lr, rr); lat: m/s2; power: the throttle is open past half; braking: the brake is on."""
         w = [max(float(x["load"]), 0.0) for x in wheels]
         g = [a * float(x["grip"]) for a, x in zip(w, wheels)]
-        if self.q and not 0.0 <= t - self.q[-1][0] < 0.1:
+        ax = np.array([w[0] + w[1], w[2] + w[3]])
+        dt = t - self.q[-1][0] if self.q else 0.0
+        self.usual = ax if self.usual is None else self.usual + (ax - self.usual) * min(max(dt, 0.0), 0.1) / 3.0
+        if self.q and (not 0.0 <= dt < 0.1 or sec != self.sec or lat * self.q[-1][5] < 0.0):
             self.q = []
-        self.q.append((t, g[0] + g[1], w[0] + w[1], g[2] + g[3], w[2] + w[3], lat, power, braking))
+        self.sec = sec
+        self.q.append((t, g[0] + g[1], ax[0], g[2] + g[3], ax[1], lat, power, braking, ax[0] < self.AIR * self.usual[0], ax[1] < self.AIR * self.usual[1]))
         while t - self.q[0][0] > self.SPAN:
             self.q.pop(0)
         if t - self.q[0][0] < 0.8 * self.SPAN:
@@ -159,16 +168,29 @@ class SustainedGrip:
         a = np.array(self.q, float).mean(0)
         if abs(a[5]) < self.LAT or a[7] > 0.0:
             return
-        if a[2] > 1.0:
+        if a[2] > 1.0 and a[8] == 0.0:
             self.low[sec, 0] = np.fmin(self.low[sec, 0], a[1] / a[2])
-        if a[4] > 1.0 and a[6] == 0.0:
+            self.count[sec, 0] += 1
+        if a[4] > 1.0 and a[6] == 0.0 and a[9] == 0.0:
             self.low[sec, 1] = np.fmin(self.low[sec, 1], a[3] / a[4])
+            self.count[sec, 1] += 1
+        elif a[4] > 1.0 and a[9] == 0.0:
+            self.power[sec] = np.fmin(self.power[sec], a[3] / a[4])
+            self.count[sec, 2] += 1
+
+    def clear(self):
+        self.low[:], self.power[:], self.count[:] = np.nan, np.nan, 0
 
     def learn(self, f, gain, target, low=None):
         """The new factors after a lap, and the readings used (nan: no evidence); starts the next lap's readings."""
-        g = np.fmin(self.low[:, 0], self.low[:, 1])
-        self.low[:] = np.nan
-        e = self.corner * np.nan_to_num(np.maximum(g - target, 0.0) + np.minimum(g - (target if low is None else low), 0.0))
+        seen = np.where(self.count[:, :2] >= self.NEED, self.low, np.nan)
+        spare = np.isnan(seen[:, 1]) & (self.count[:, 2] >= self.NEED) & (self.power > self.UNDER)
+        seen[:, 1] = np.where(spare, np.inf, seen[:, 1])
+        g = np.fmin(seen[:, 0], seen[:, 1])
+        both = ~np.isnan(seen).any(1)
+        self.clear()
+        up, down = np.nan_to_num(np.maximum(g - target, 0.0)), np.nan_to_num(np.minimum(g - (target if low is None else low), 0.0))
+        e = self.corner * (up * both + down)
         return np.clip(f + np.clip(gain * e, -self.STEP, self.STEP), self.LOW, self.HIGH), g
 
 

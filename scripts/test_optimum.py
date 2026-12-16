@@ -482,7 +482,29 @@ def t_sustained_grip():
         c.step(0.01 * i, i // 100, w(0.95, 0.95), 14.0, False)
     check("sustained grip: only sections with a corner minimum move", np.allclose(c.learn(np.ones(2), 0.1, 0.78, 0.5)[0], [1.015, 1.0]))
     check("sustained grip: dead band", abs(low[1] - 0.7) < 1e-9 and np.allclose(g, 1.0))
-    check("sustained grip: steps", np.allclose(f, [1.015, 0.985, 0.985, 1.015, 1.0]) and np.isnan(s.low).all(), str(np.round(f, 4)))
+    check("sustained grip: steps, none from the front and a low rear under power", np.allclose(f, [1.015, 0.985, 0.985, 1.0, 1.0]) and np.isnan(s.low).all(), str(np.round(f, 4)))
+    ld = lambda f, r, a=3000.0, z=3000.0: [{"load": a, "grip": f}] * 2 + [{"load": z, "grip": r}] * 2
+    def one(samples, n=1):
+        q = SustainedGrip(n)
+        for i, (sec, wh, lat, power, brake) in enumerate(samples):
+            q.step(0.01 * i, sec, wh, lat, power, brake)
+        return q.learn(np.ones(n), 0.1, 0.78, 0.5)
+    for name, samples, want in (
+            ("rear alone (front wheels without load)", [(0, ld(0.9, 0.9, 0.0), 14.0, False, False)] * 100, 1.0),
+            ("both axles spare", [(0, ld(0.9, 0.9), 14.0, False, False)] * 100, 1.012),
+            ("one axle saturated, the other not seen", [(0, ld(0.3, 0.9), 14.0, True, False)] * 100, 0.985),
+            ("one axle saturated, the other spare", [(0, ld(0.9, 0.3), 14.0, False, False)] * 100, 0.985),
+            ("rear spare under power", [(0, ld(0.9, 0.9), 14.0, True, False)] * 100, 1.012),
+            ("rear under power above the peak", [(0, ld(0.9, 0.74), 14.0, True, False)] * 100, 1.012),
+            ("rear low under power, nothing said", [(0, ld(0.9, 0.5), 14.0, True, False)] * 100, 1.0),
+            ("too few readings", [(0, ld(0.9, 0.9), 14.0, False, False)] * 27, 1.0),
+            ("trail braking is no evidence", [(0, ld(0.9, 0.9), 14.0, False, i < 80) for i in range(100)], 1.0),
+            ("a quick change of direction is no evidence", [(0, ld(0.9, 0.9), 14.0 if i // 20 % 2 else -14.0, False, False) for i in range(100)], 1.0)):
+        check("sustained grip: " + name, np.allclose(one(samples)[0], want), str(one(samples)[0]))
+    g, low = one([(0, ld(0.9, 0.2, 3000.0, 100.0 if 100 < i < 130 else 3000.0), 14.0, False, False) if 100 < i < 130 else (0, ld(0.9, 0.9), 14.0, False, False) for i in range(200)])
+    check("sustained grip: an axle in the air says nothing", abs(low[0] - 0.9) < 1e-6 and np.allclose(g, 1.012), str(low))
+    g, low = one([(0, ld(0.3, 0.3), 14.0, False, False)] * 100 + [(1, ld(0.9, 0.9), 14.0, False, False)] * 100, 2)
+    check("sustained grip: a window stays in its section", np.allclose(low, [0.3, 0.9]) and np.allclose(g, [0.985, 1.012]), str(low))
 
 
 def t_turn_preview():

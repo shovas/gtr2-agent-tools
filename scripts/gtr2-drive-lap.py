@@ -2487,11 +2487,8 @@ def main():
                             fl_ = ld_ >= args.optimum_learn_light * opt_["ld_ref"]
                         if args.optimum_learn_sustained > 0.0 and tel.get("wheels"):      # plan L K32
                             if "sus" not in opt_:
-                                L_ = opt_["lon"]
-                                cs_ = np_.zeros(len(opt_["f"]), bool)
-                                cs_[[min(int(L_.s[i_] // 250.0), len(cs_) - 1) for i_ in L_._minima()]] = True
-                                opt_["sus"] = olo_.SustainedGrip(len(opt_["f"]), cs_)
-                            opt_["sus"].step(now, sec_, tel["wheels"], tel["accel"][0], (shared.get("out") or (0.0, 0.0, 0.0))[1] > 0.5, (shared.get("out") or (0.0, 0.0, 0.0))[2] > 0.05)      # the throttle this model sent last
+                                opt_["sus"] = olo_.SustainedGrip(len(opt_["f"]))
+                            opt_["sus"].step(now, sec_, tel["wheels"], tel["accel"][0], (shared.get("out") or (0.0, 0.0, 0.0))[1] > 0.5, max((shared.get("out") or (0.0, 0.0, 0.0))[2], shared.get("pos", (0.0, 0.0, 0.0))[2]) > 0.05)      # the pedals this model sent last, and the brake still applied
                         if args.optimum_grip_plan > 0.0 and fl_ and tel.get("wheels") and abs(tel["accel"][0]) > 8.0:      # plan J: lowest loaded-front grip this lap per section
                             _w = tel["wheels"]
                             gf_ = sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (0, 1)) / max(_w[0]["load"] + _w[1]["load"], 1.0)
@@ -2557,7 +2554,15 @@ def main():
                                 gm_ = np_.nanmean(np_.array(acc_), axis=0) if len(acc_) else gl_
                                 opt_["f"] = olo_.grip_factors(gm_, args.optimum_grip_plan, args.optimum_grip_target, args.optimum_learn_unloaded)
                                 if args.optimum_learn_sustained > 0.0 and "sus" in opt_:      # plan L K32: from the first flying lap's factors on, small steps on the sustained grip of both axles
-                                    opt_["f"], low_ = opt_["sus"].learn(opt_.get("fsus", opt_["f"]), args.optimum_learn_sustained, args.optimum_sustained_target, args.optimum_sustained_low)
+                                    L_ = opt_["lon"]
+                                    cs_ = np_.zeros(len(opt_["f"]), bool)      # the corner minimums of the plan this lap was driven on
+                                    cs_[[min(int(L_.s[i_] // 250.0), len(cs_) - 1) for i_ in L_._minima()]] = True
+                                    opt_["sus"].corner = cs_
+                                    fs_ = opt_.get("fsus", opt_["f"])
+                                    if "fsus" in opt_:      # an incident, or a grip plan that fell, also lowers the learned factor
+                                        fs_ = np_.where(opt_["bad"], fs_ * 0.97, fs_) + np_.minimum(opt_["f"] - opt_["fgp"], 0.0)
+                                    opt_["fgp"] = opt_["f"].copy()
+                                    opt_["f"], low_ = opt_["sus"].learn(fs_, args.optimum_learn_sustained, args.optimum_sustained_target, args.optimum_sustained_low)
                                     opt_["fsus"] = opt_["f"]
                                     live_event("OPTIMUM", now - t0, x, z, speed, "sustained grip " + " ".join("-" if np_.isnan(g_) else "%.2f" % g_ for g_ in low_))
                                 opt_["gmin"] = np_.full(len(opt_["f"]), np_.nan)
@@ -2565,7 +2570,7 @@ def main():
                             elif args.optimum_grip_plan > 0.0:
                                 opt_["f"] = np_.ones(len(opt_["f"]))
                                 if "sus" in opt_:      # K32: the out lap is cold
-                                    opt_["sus"].low[:] = np_.nan
+                                    opt_["sus"].clear()
                                 opt_["gmin"] = np_.full(len(opt_["f"]), np_.nan)
                             opt_["npart"][:] = 0.0
                             opt_["ntot"][:] = 0.0
