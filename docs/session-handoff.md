@@ -5,6 +5,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
+- **2026-12-16 (14:35):** L.68 (K32, third form) 1:46.30 best, all clean; L.69 failed (plan 12 section 43). Running: L.70 (K32 with corrected evidence) and L.71 (smooth line), then the protocol on the faster one.
 - **2026-12-16 (14:00): the real MC12 qualifying time is beaten.** Model `optimum-l66`, standard protocol: median 1:46.75, best 1:46.69 (plan 12 section 42). Next target: the pole, 1:45.593. Running: L.69 (line from the CasADi single-track optimum, section 41) and L.68 (K32 third form).
 - **2026-12-16 (10:50): the objective is now qualifying** (user): beat 1:46.975, then 1:45.593. Plan 12 section 37. Standard protocol on L.61 (model `optimum-l61`, short runs only): median 1:47.14, best 1:47.10 (section 38). Running: L.63 to L.65, K32 (sustained-grip learning) and a re-optimised line.
 - **2026-12-16 (08:00), plan L: race base L.60** (model `optimum-l60`, L.59 + `--optimum-learn-unloaded`, K30): 20 laps, no track limit, mean 1:47.77 (L.59 in the same queues 1:47.96), best lap 1:47.49 at 50 L. Plan 12 sections 33 and 34. Running: card RH. Then L.62, K21 test, qualifying.

@@ -17,7 +17,7 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Fix causes with live judgement. A tuned constant, a cap or a special zone shows which quantity is wrong; it is not the fix (2026-11-29).
 - Reliability first: a fast lap that leaves the track is not a fast lap (2026-11-29).
 - Racecraft before tuning, and driving basics before car setup (2026-11-21, 2026-11-22).
-- Conservative driving is not evidence that the tyres are at their limit. Keep apart what was shown possible, what was shown to saturate, and what nobody has tested (2026-12-16).
+- Conservative driving is not evidence that the tyres are at their limit. Keep apart what was shown possible, what was shown to saturate, and what nobody has tested; missing evidence never shows spare grip (2026-12-16).
 - Judge robustness beside lap time: other fuel loads, worn tyres, less grip, small disturbances (2026-12-14).
 
 ## Experiments
@@ -37,6 +37,8 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Study proven prior work before inventing, and look at its actual formulation, not its description (2026-12-16).
 - Better fit to past data does not prove better prediction when the controls change. Test on sessions and corners the model has not seen (2026-12-16).
 - Check an optimiser's answer with an independent method before spending game time on it (2026-12-16).
+- Two checks that share the same inputs are one check. An independent method needs its own view of the geometry and data (2026-12-16).
+- An accepted result should be possible to regenerate, not only to keep (2026-12-16).
 - When a model promises far more than the car has ever shown, suspect the model first *(agent, 2026-12-16)*.
 - Complement what works; do not replace it because something more sophisticated exists (2026-12-16).
 

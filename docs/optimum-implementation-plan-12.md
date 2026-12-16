@@ -1447,7 +1447,7 @@ Two user briefs (minimum-time optimal control with CasADi; scikit-learn, Polars,
 | A point mass is not enough at the chicane | 34 m/s against 22 driven |
 | **The single-track model predicts measured line gains** | L.66 against the old path, predicted / measured (two runs): 235 to 630 m -0.08 / -0.07, -0.04; 970 to 1335 m -0.08 / -0.06, -0.06; 1335 to 1925 m -0.19 / -0.16, -0.17; 3640 to 4335 m -0.06 / -0.06, -0.05 |
 | Where it fails | kerbs are not in the model: L.64 at the chicane, predicted -0.08, measured +0.27 |
-| **What limits the chicane: the kerb** | at 3110 to 3130 m the rear axle load falls to zero and lands at up to 9 kN on one wheel, in every lap; sampled every 10 m on one lap, the front grip fraction stays at 0.74 or more; the rear falls to 0.46 under braking at 3070 m and to 0.64 at 3160 m, so the front has room and the rear at times does not |
+| **What limits the chicane: the kerb** (too strong: L.68 gained 0.18 s there with more corner speed, section 43) | at 3110 to 3130 m the rear axle load falls to zero and lands at up to 9 kN on one wheel, in every lap; sampled every 10 m on one lap, the front grip fraction stays at 0.74 or more; the rear falls to 0.46 under braking at 3070 m and to 0.64 at 3160 m, so the front has room and the rear at times does not |
 | Absolute lap time is optimistic | 101.1 s on L.66's line against 106.7 driven: use differences between lines only |
 
 **Limits of this evidence:** the sections used for the check are the ones L.66 was built from after L.64's run, so they are measured places, not blind ones. L.69 is the first blind test.
@@ -1482,3 +1482,64 @@ Standard protocol unchanged (27 L, five sessions of 7 laps):
 - **The line was picked by section from measured gains on this track** (windows 3270 to 620 m and 970 to 1930 m, section 39). The driver has no rule for a place; the reference line has. L.69's line replaces this hand choice by one optimisation and one rule on measured wheel loads.
 - **Model `optimum-l66`, short runs only**; no race-distance run. The path is local (`scripts/gtr2_ui/runs/optimum/l66_qualifying/`, with the scripts that made it; sha256 starts b60ddfc918daf2ca).
 - **Open target: the pole, 1:45.593**, 1.16 s from the median.
+
+## 43. L.69 fails, and why; L.68 gains 0.45 s; K32's evidence corrected (2026-12-16, afternoon)
+
+User brief of 14:15: the pole (1:45.593) is the target; complete L.69 and L.68, correct K32's evidence, kerbs and numerical checks for the optimiser, sensitivity with the dynamic model, the new libraries where they help, Q-min, plan M.
+
+27 L, 6 laps each, straight after L.66's protocol (its sessions are the control):
+
+| Option file | Laps 2 to 6 | Track limits |
+|---|---|---|
+| L.69 (line from the single-track optimum) | 107.56 (spike at x -3.2, z -2.2), off | 1 (lap 3, 4573 m), stopped |
+| **L.68 = L.66 + K32, third form** | 106.80, 106.54, 106.59, 106.45, **106.30**, no impact | none |
+
+**L.69, predicted against measured (lap 2 against L.66's lap 2):**
+
+| Section | Predicted | Measured |
+|---|---|---|
+| 235 to 630 | -0.09 | -0.03 |
+| 630 to 970 | -0.13 | **+0.09** |
+| 970 to 1335 | -0.06 | **+0.14** |
+| 1335 to 1925 | -0.05 | +0.04 |
+| 1925 to 2395 | -0.07 | -0.05 |
+| 2395 to 2950 | -0.07 | -0.06 |
+| 2950 to 3640 | -0.01 | -0.05 |
+| 3640 to 4335 | -0.12 | **+0.22** |
+
+- Three sections hold; four have the wrong sign or lose. The line was followed as well as L.66's, so it is not tracking.
+- **Mechanism:** the losses are on the exits of corners where the line swings back quickly. At 540 m the car corners at 17.7 m/s2 instead of 14.8 and the driver has 0.44 of throttle instead of 0.94; it leaves 2 m/s slower. With the measured cornering cap in the model, L.69's line swings its cornering at 68 m/s3 (99th percentile) against L.66's 56.
+- A first explanation, too much drive allowed while cornering, was checked and is wrong: the driven laps do better than the ellipse used (0.67 to 0.92 of full drive at the cornering limit).
+- The optimum is flat: lines up to 2 m apart cost almost nothing in the model, so it picks swings that only the model can drive.
+
+**Numerical checks:** sections at 5, 2.5 and 1.25 m mesh: 2.5 m is within 0.04 s of 1.25 m everywhere; 5 m is 0.17 s off at the chicane. The line itself differs by 0.29 m rms (2.0 m at most) between 2.5 and 1.25 m. The numba evaluator gets its curvature from the path file, smoothed over about 35 m, so it shares part of the error of section 41: it is not a full second opinion at the chicane. Not done: adaptive mesh, wheel footprint (the axles swing at most 0.39 m at the largest heading angle).
+
+**L.71's line (queued):** the same problem with the measured cornering cap, a cost for quick swings of cornering and for leaving L.66's line. Predicted -0.69 s over 235 to 4335 m (L.69 with the same model -0.59), 0.29 m rms from L.66's line, swings 44 m/s3, calmer than L.66. Corner speeds at most 2 % up; the rest is left to the learner.
+
+**Sensitivity, single track, measured cornering cap, line re-optimised (lap time):**
+
+| Change | Time |
+|---|---|
+| cornering cap +3 % / -3 % | -0.38 / +0.47 s |
+| front tyre +5 % | -0.46 s |
+| rear tyre +5 % | -0.17 s |
+| drive +2 % | -0.26 s |
+| braking +5 % | -0.15 s |
+| margin 0.1 m less | -0.33 s |
+| cornering swings at half the cost | -0.12 s |
+| combined-slip cost -10 % | -0.01 s |
+| pedal or steering rate +-25 % | 0.00 s |
+
+So front grip and track width carry the remaining time; faster pedals and steering do not, for the ideal line. What the driver itself could recover is a separate question.
+
+**K32, what was wrong (the user's review):** `np.fmin` let one axle alone raise a section. L.68's gain came through exactly that: it raised only 3000 to 3250 m, by 1.5 % a lap to 1.085, and won 0.18 s there, and in that section the rear was never read, because the driver is on the throttle.
+
+**K32, fourth form (in the queue; 55 offline checks):**
+- up only with both axles observed (five readings each); down when either is under the low limit; a missing axle is no evidence;
+- under power the rear's reading is a lower bound (drive only takes side grip away): above 0.70 it proves spare grip, below it says nothing. Side force peaks near 0.6. In L.68's log the chicane's rear reads 0.71 to 0.76 under power, so it still qualifies, now on evidence from both axles;
+- a window stays inside one section and one direction of cornering, off the brakes (commanded or still applied), with the axle on the ground;
+- the corner mask is taken from the plan the lap was driven on; an incident (-3 %) or a falling grip plan now also lowers the learned factor, which it used to overwrite.
+
+**Queue:** L.70 (= L.68 with the fourth form) and L.71 (= L.70 on the new line), one session of 7 laps each at 27 L, then the standard protocol on the faster clean one, in new sessions.
+
+**Polars, first use:** 136 full logs (970 laps since 2026-12-15) to one lap table in 21 s, 84 kB of parquet. In 676 legal laps no run's median beats L.68 by more than 0.05 s in any section, nor together with the next section. Older runs hold no repeatable faster section to learn from; new time has to come from lines or cornering speed not driven yet.
