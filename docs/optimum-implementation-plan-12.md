@@ -1429,3 +1429,36 @@ Standard protocol unchanged (27 L, five sessions of 7 laps):
 - **L.67:** K32 gains 0.12 s at 2950 to 3640 m and 0.06 s more at 1335 to 1925 m, and loses 0.17 s at 2395 to 2950 m. The factor of the section from 2250 m rose to 1.11: it has sustained cornering on the throttle and spare grip there, but no corner minimum, so its speed only decides how fast the car arrives at the next corner.
 
 **Next:** the standard protocol on L.66 (running). Then L.68 = L.66 + K32 third form: only a section that holds one of the plan's corner minimums may move.
+
+## 41. User briefs of 2026-12-16 on CasADi and the other libraries: what is taken up, first CasADi result
+
+Two user briefs (minimum-time optimal control with CasADi; scikit-learn, Polars, CMA-ES, Matplotlib). The rule taken from both: a library earns its place through a faster accepted lap, a better prediction, more robustness or less experiment time. Offline only; nothing new enters the 100 Hz loop.
+
+**Prior work read:** TUMFTM `opt_mintime` (source: distance as the free variable, states speed, sideslip, yaw rate, offset and heading, Gauss-Legendre collocation, load-dependent Magic Formula, friction circle per wheel, actuator rates; LGPL-3.0, no code copied). Of the MPCC repository only the text (its equations are pictures), of arXiv 1711.07300 only the abstract; acados and the CasADi manual not read yet.
+
+**Checked here:** CasADi 3.8.2 with Ipopt (MUMPS); also fatrop, OSQP, qpOASES, HPIPM.
+
+**Built (scratch scripts, not in the repository until a line passes in the game):** whole-lap minimum time in distance, trapezoidal collocation at 2.5 m, periodic. First a point mass, then a single-track car with Horizon's K.24 axle fit, steering and acceleration rates as controls.
+
+| Finding | Evidence |
+|---|---|
+| It converges reliably | point mass about 1 s at 5 m; the same 98.905 s from four starts. Single track 3 to 8 s at 2.5 m |
+| First answers were wrong, and why | 5 s of gain came from a reference whose smoothing cut the 3140 m chicane's curvature from about 0.026 to 0.016 1/m. The older optimiser (section 37) smooths over a similar length, a probable part of why L.64 lost time there |
+| A point mass is not enough at the chicane | 34 m/s against 22 driven |
+| **The single-track model predicts measured line gains** | L.66 against the old path, predicted / measured (two runs): 235 to 630 m -0.08 / -0.07, -0.04; 970 to 1335 m -0.08 / -0.06, -0.06; 1335 to 1925 m -0.19 / -0.16, -0.17; 3640 to 4335 m -0.06 / -0.06, -0.05 |
+| Where it fails | kerbs are not in the model: L.64 at the chicane, predicted -0.08, measured +0.27 |
+| **What limits the chicane: the kerb** | at 3110 to 3130 m the rear axle load falls to zero and lands at up to 9 kN on one wheel, in every lap; the grip fraction stays at 0.77 or more through the corner |
+| Absolute lap time is optimistic | 101.1 s on L.66's line against 106.7 driven: use differences between lines only |
+
+**Limits of this evidence:** the sections used for the check are the ones L.66 was built from after L.64's run, so they are measured places, not blind ones. L.69 is the first blind test.
+
+**L.69 (queued):** the single-track optimum at 0.75 m margin. It stays on L.66's line where an axle is unloaded (under 3 % of its median load) in three laps or more: 1520, 2600, 3100 and 4520 m, 580 m in all. This rule comes from measured wheel loads, not from a list of corners. Predicted against L.66: **-0.60 s** over 235 to 4335 m (every section faster, largest at 630 to 970 m -0.13 and 3640 to 4335 m -0.12); the existing numba evaluator, independent of the solver, says -0.74 s for the lap. The advantage holds with 5 % less grip and with 10 % less braking. Smallest room to the edge 0.57 m (L.66: 0.44).
+
+**Order of the further applications:**
+1. L.69 in the game, then predicted against measured by section. If it holds, the tool goes into `scripts/` with a test, and the full protocol follows.
+2. Kerbs: the height of the kerbs along the line (the corridor and surface tools have the geometry) as a limit in the problem, so the chicane can be optimised.
+3. Counterfactual: from the car's real state before the section with the largest loss, the model's best continuation against what the driver did; the aim is a general mechanism, never a command sequence.
+4. Polars: the full logs to parquet with run, commit and options; then the same section ledger by a lazy query, timed against `gtr2-ledger.py`. Matplotlib: one fixed candidate-against-incumbent page (time difference, speed, line, loads). PyArrow is not added: Polars writes parquet itself.
+5. scikit-learn: the residual of the single-track model (yaw rate and lateral acceleration), held out by session and by corner.
+6. CMA-ES: only for a controller problem with interacting settings that the plant can rank.
+7. Moving-horizon estimation and predictive control in shadow mode belong to plan M; they start after the qualifying target.
