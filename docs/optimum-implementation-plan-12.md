@@ -1076,3 +1076,51 @@ L.51 = L.50 + K23 `--optimum-learn-light 0.5`. 10 laps each, order reversed in t
 - Less fuel gave little: laps 2 to 7 average 108.08 here against 108.15 for laps 2 to 10 at 50 L the same evening.
 
 **Running:** qualifying on L.51 (27 L, five sessions). **Next:** L.53 (later braking on the joined factors), with L.51 as control.
+
+## 27. Overnight brief integrated, and where the time is now (user, 2026-12-15, about 23:15)
+
+The brief asks to finish the race milestones, then give qualifying at least half of the effort, through driving mechanisms and not a larger speed factor. Targets, protocols and constraints do not change. It was written from the published state of L.50; since then:
+
+| Brief | State |
+|---|---|
+| Finish L.51, M4, race best lap (sections 1, 2) | done: 1:48.28 over 30 laps, 1:47.96 (sections 25, 26) |
+| Load filter K23 (6) | done, in the race base |
+| Qualifying on the accepted race model (2) | running on L.51 |
+| New ledger (3), impact spikes (11) | below |
+| Capability identification (5), coordinated throttle (7, 8) | K25, below |
+| K21 under larger rear disturbances (9) | open; the probes so far peaked at 5.8 degrees and did not set it off |
+| Qualifying's own plan, a setup retest, lines (4, 10) | open, after K25: each needs a named reason why the result should now differ |
+
+**Ledger, L.51 at 50 L (laps 4 to 10) and its first qualifying session (laps 3 to 7 or 4 to 7):**
+
+- Per race lap: full throttle 62.2 s, hard braking 19.1, light braking 9.6, part throttle 6.5, coasting 10.6.
+- The car is 5.1 s over its own plan (4.8 in qualifying). Most of it is on straights, where the plan's speed is 5 to 8 m/s too high for the engine: a model error, not time to be found.
+- **Light against heavy:** the qualifying session is faster by 0.02 to 0.07 s in each section up to 2395 m and slower by 0.02 to 0.03 s in each one after it. Corner minimums differ by 0.3 m/s at most. As in section 10, fuel alone does not separate the two; they share the same losses.
+- Straight braking above 40 m/s at about 0.85 pedal: 13.6 to 14.5 m/s2 with front and rear grip still at 0.85 to 0.97. The plan uses 13.0, so L.53 (14.0) has support.
+
+**The tyre curve (L.51, coasting or light throttle, side force over load against the load-weighted axle grip):**
+
+| Axle, load | 0.5 to 0.6 | 0.6 to 0.7 | 0.7 to 0.8 | 0.8 to 0.9 | 0.9 to 0.97 |
+|---|---|---|---|---|---|
+| Front, middle third | 1.48 | 1.50 | 1.42 | 1.25 | 0.99 |
+| Rear, middle third | few | 1.49 | 1.44 | 1.30 | 1.09 |
+
+The side force peaks at a grip of about 0.5 to 0.7 and falls with load. **This settles the open question of section 7 on what `grip_*` means for an axle: 0.6 is the limit, 0.8 leaves 10 to 15 % of side force.**
+
+**Largest loss found: the throttle cap after the apex.** For 7.4 s a lap the car is under its plan and the K9 unwind gate holds the throttle at 0.27; it slows by about 0.5 m/s2 while full throttle would give 5 to 7. At 1180 to 1200 m, 2110 to 2130 m and 4000 to 4020 m the axles are at 0.75 to 0.9.
+
+**Why this is opened again** (L.24 to L.27 closed it, section 7): those four released the throttle by lateral acceleration, room or speed, none of which shows a saturated front. Three of them went off, mostly at the Acque Minerali exit, where two causes of instability have since been found and reduced (pedal switching, K16; the factor step, K23). And the tyre limit is now measured. One more attempt, with the rule that a failure closes it.
+
+**K25 `--optimum-unwind-grip TOP`:** past the turn's tightest point, the gate also allows the share of drive throttle the worse axle has left: none at 0.6, all at TOP. It falls at once, rises at 4 a second, and is never under the old cap. No places and no stored values. More throttle moves load off the front, its grip falls and the share with it. Replay over L.51: the cap would be 0.35 to 0.75 in most of these stretches and unchanged where the tyres are at the limit (2050 m).
+
+**Impact spikes, audited from the wheel signals (L.51, 50 L):**
+
+| Place | At the spike | Reading |
+|---|---|---|
+| x -6.8, z -0.9 | front right ride height -17 to -26 mm, vertical 28 to 32 m/s2, speed -0.3 to -0.5 m/s | the floor touches the kerb |
+| x 15.0, z -8.7 (seam) | front left -8 mm, vertical 35 m/s2, speed -0.4 m/s | the same |
+| x -3.2, z -2.2 | vertical 49 m/s2, speed -0.2 to -0.4 m/s; rear right 24 to 39 mm the sample before | probably the same, not shown |
+
+They are real contacts with the ground or kerb, not walls and not telemetry faults; no later lap shows damage in its time. The seam exception is **not** widened. On the strict rule (seam only) L.51's three race runs have 6 laps of 30 with another spike; results keep being reported with that stated, for the user to decide.
+
+**Order:** qualifying on L.51; K25 (L.54 = L.51 + TOP 1.0) with L.51 as control; L.53; the winner through qualifying; K21 under larger rear disturbances; then qualifying's own plan. Final hour: validation and report.
