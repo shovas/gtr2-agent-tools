@@ -64,7 +64,32 @@ Function starts are found from the padding before them; they are not confirmed f
 | wear 0x546C70 | read at 0x0EB398 and 0x0EBBA9 with a register offset (indexed access), and at 0x0EE13D |
 
 - The fuel and wear fields lie 0x508 apart, so they probably belong to one player-car object with wheel blocks of 0x500 bytes: inferred.
-- **Next leads:** 0x191770 and 0x183B30 (fuel writers) for the consumption formula; 0x0EB360, 0x0EBB80 and 0x0ED870 for how wear affects grip. Nothing is concluded from them yet.
+- The 2026-12-16 idea that the three wear readers show how wear affects grip is **wrong**: they are display code (below).
+
+## Fuel and tyre wear in the code (2026-12-16)
+
+Read with `gtr2-exe-look.py code` and `refs`; constants read from `.rdata`. Offsets written `car+` are in the per-car physics object.
+
+**Fuel burn, function 0x188590** (argument: time step; seen):
+
+```
+fuel (car+0x431C) -= [car+0x433C] * [car+0x4328] * [car+0x3F04] * dt      ; skipped when fuel <= 0
+if the result is not above 0: fuel = 0, and state [[car]+0x4BB8] = 9 if it was 0
+mass (car+0x3EA4) = [car+0x3EC4] + [car+0x3EA0] + 0.74 * fuel
+1/mass (car+0x3EA8)
+```
+
+- **Fuel weighs 0.74 kg a litre** (double at 0x2A1C50; seen, the unit is inferred). 10 L less is 7.4 kg less.
+- The three factors are open. Likely a consumption rate from the setup or car file, the fuel multiplier of the game options, and an engine quantity (revs or load).
+- Empty tank: code 9 probably marks the car as out of fuel: inferred.
+- 0x183B30 sets a car's fuel and, for the player's car, the copy at 0x546768. 0x191BEE refreshes that copy. 0x180C4B goes the other way, from the copy into the car, and recomputes the mass: when it runs is open.
+
+**Tyre wear shown to the player:** life = (wear - 0.6875) / 0.3125 (doubles at 0x26F938 and 0x26F930; seen at 0x0EB398, 0x0EBBA9, 0x0EE13D). So **1.0 is new and 0.6875 is worn out in the game's own display**; this confirms the value `scripts/gtr2_driving/wear.py` listed as unchecked. 0x0EE13D prints 100 - 100 * life with `%.0f`, the percentage worn, or `X` when the byte at 0x546C20 is set.
+
+- **Player block:** per wheel 0x500 bytes from 0x546C20: +0x00 byte flag (wheel lost or tyre gone: inferred), +0x50 wear.
+- **Car object:** per wheel 0xFC bytes from car+0x3F14, wear as a float at +0xB0. 0x191C90 to 0x191CEB copies the player block into it.
+
+**Next leads:** the other uses of the 0.6875 constant at 0x04231D and 0x042390; readers of car+0x3F14+0xB0 for the effect of wear on grip; parameter names `WearRate` (string 0x2A0464, used at 0x169AF3), `FuelConsumption` (0x2A27D0, at 0x1958C7), `FuelEstimate` (0x2A27C0, at 0x1958E2), `PlayerFuelMult` (0x29E7C4, at 0x152C5E).
 
 ## Crash cases
 

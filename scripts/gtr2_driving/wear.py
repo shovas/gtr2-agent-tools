@@ -7,7 +7,7 @@ four doubles in GTR2.exe's `.data` section, 0x500 bytes apart (one per wheel obj
 The exe is loaded at a different address after a restart of Windows (0x6D0000 on 2026-12-13, 0x710000 on 2026-12-15), so the module's base is
 looked up each time; the fixed address used until 2026-12-15 read zeros from 2026-12-14 on. Each started near 1.0 and fell on every lap, rears about 2.5 times faster than
 fronts (lap 2 to 11: FL 0.99914 to 0.99137, FR 0.99885 to 0.98837, RL 0.99648 to 0.97479, RR 0.99628 to 0.97251).
-Value 1.0 is a new tyre; Crew Chief and CCGEPMonitor treat 0.6875 as worn out, life = (w - 0.6875) / 0.3125 (unchecked here).
+Value 1.0 is a new tyre; Crew Chief and CCGEPMonitor treat 0.6875 as worn out, life = (w - 0.6875) / 0.3125 (confirmed in the exe, docs/reverse-engineering.md).
 Fuel (litres, double) sits in the same block at GTR2.exe + 0x546768, found the same way (--lo 1 --hi 101): 3.04 to
 3.06 L a lap at B_ff19's pace; a float copy is at grid slot + 17196 (the CurrentFuelLevel offset in the user's memory-tool repo).
 Valid for the Steam GTR2.exe with SHA256 0d355d96...550f (the one in the game folder on 2026-12-13); another exe needs a new scan.
