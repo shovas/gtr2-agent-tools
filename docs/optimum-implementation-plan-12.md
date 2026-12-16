@@ -1143,3 +1143,13 @@ Protocol unchanged (27 L, five sessions of 7 laps), no control:
 - Race best lap (1:47.96) and qualifying (1:47.97) are the same pace: the lighter car still gives nothing, as section 27 found.
 
 **Minimum fuel (user, 2026-12-16):** real qualifying laps are driven on the least fuel possible, even for 0.1 s or less, so this is not to be discounted. The protocol above does not do it: at about 3.4 L a lap, lap 2 starts with roughly 20 L, and by the time the car is light (laps 6 and 7) its tyres are past their best laps (2 to 3). **Card Q-min:** a short run, out-lap, one lap and one or two flying laps, on about 11 to 14 L, against L.51 on 27 L in the same queue. Expected about 0.1 s (estimate from mass alone). L.51 already drives 1:47.9 to 1:48.1 on lap 2, so the short run does not depend on the later learning laps. Reported beside the standard protocol, which stays as it is until the user changes it.
+
+**Short sessions and practice first (user, 2026-12-16), part of card Q-min:**
+
+- **Why seven laps in a row are wrong for qualifying:** the average over the five sessions is nearly flat by lap (laps 2 to 7: 108.04, 108.05, 108.08, 107.98, 108.07, 108.07). Measured fuel at the start of those laps: 20.4, 17.0, 13.7, 10.3, 7.0, 3.6 L. Less fuel and worn tyres seem to cancel, and lap 5 is the first after learning ends; the three are not separated yet. (So "past their best" for laps 6 and 7 above is not shown by the times.)
+- **Short sessions:** out-lap and two flying laps on about 12 L, fresh tyres each time, eight to ten sessions, compared by the median of the session bests.
+- **Practice, then qualifying, in one event:** a practice session learns; the qualifying sessions start with what it learned and drive fast from the first flying lap. The existing rule holds: one run of the game, at least 10 clean practice laps, no stored map, the memory removed when the sequence ends or is interrupted.
+- **What is carried:** the 20 section speed factors the driver sets in laps 1 to 4. They are references, like a driver's knowledge of the corners; the live reactions (grip, slides, fuel, brakes) stay live. Cold tyres are not learned knowledge: the driver must still judge them on the day.
+- **What exists:** `gtr2-explore.py --learn-trial` and `gtr2-lap-check.py --trial-args` already run a learning and a trial session in one run of the game, for `horizon`. **To build:** `optimum` saving and loading its factors, and several trial sessions after one practice.
+- **To check first:** whether the fuel can change between practice (about 40 L) and qualifying (12 L) without closing the game.
+- **Steps:** (a) short sessions without memory, L.51 control on 27 L; (b) the same with practice. The difference between (a) and (b) is what the memory is worth.
