@@ -371,6 +371,7 @@ def main():
     ap.add_argument("--optimum-lat-max", type=float, default=0.0, help="plan H: the friction ellipse's lateral limit, m/s2, for --optimum-brake-decel's rebuilt zones and --optimum-brake-guard (0 = straight-line braking, as before; the logs peak at about 20)")
     ap.add_argument("--optimum-unwind-ellipse", type=float, default=0.0, help="plan L K9c: the K9 unwind gate caps the throttle at what the friction ellipse of the measured lateral acceleration leaves at this lateral limit (m/s2), never under the K9 cap; the gate follows the car, not the planned curvature (0 = off)")
     ap.add_argument("--optimum-unwind-room", type=float, default=0.0, help="plan L K9d: with --optimum-unwind-ellipse, the extra throttle is scaled by the predicted room to the outside edge over the next second (path room minus the outside offset minus its drift x 1 s): none under 0.5 m, all at 0.5 + this (m); 0 = off")
+    ap.add_argument("--optimum-wide-ahead", type=float, default=0.0, help="plan L K26: with --optimum-ease, the wide easing acts on where the car will be this many seconds ahead at its present outward drift, not on where it is (0 = off)")
     ap.add_argument("--optimum-unwind-grip", type=float, default=0.0, help="plan L K25: past the turn's tightest point the K9 unwind gate also allows the throttle the tyres have left: none when the worse axle's load-weighted grip is at 0.6 (the measured peak of the tyre curve), all of it at this level; never under the K9 cap; not on the out-lap (0 = off)")
     ap.add_argument("--optimum-unwind-under", type=float, default=0.0, help="plan L K9e: with --optimum-unwind-ellipse, the extra throttle applies only while the car is at least this far (m/s) under the plan's speed here; the plan is the feasible speed on the line, so the release cannot carry the car over it (0 = off)")
     ap.add_argument("--optimum-min-learn", type=float, default=0.0, help="plan L K12: event-scoped brake-target learner (with --optimum-accel-law): after each pass of a plan corner minimum, the braking target there rises by this gain x (plan minimum - the car's lowest speed within 80 m after it), 0 to 2.5 m/s, lowered again when the car overshoots; nothing is kept after the run (0 = off)")
@@ -2668,7 +2669,14 @@ def main():
                         if ease_:      # K18
                             if opt_.get("ease") is None:
                                 opt_["ease"] = olo_.ThrottleEase(args.optimum_slip_axle, args.optimum_ease, args.optimum_wide, back=args.optimum_ease_back)
-                            sh_ = opt_["ease"].step((opt_["g_held"] if "g_held" in opt_ else opt_["axle_grip"](tel["wheels"])) if opt_.get("brk_own", 0.0) < 0.05 else 1.0, abs(oi_["e"]) if wide_ else 0.0, now - opt_.get("ease_t", now), opt_.get("brk_own", 0.0) < 0.05 and opt_.get("swing") is not None and (now - opt_["swing"].t_side > args.optimum_ease_calm if args.optimum_ease_calm > 0.0 else opt_["swing"].peak < opt_["swing"].limit))      # grip read under braking is the brake, as for the governor; this model's own last brake: shared["brake"] holds the base driver's here (L.44 spun with the easing masked by it)
+                            outw_ = abs(oi_["e"]) if wide_ else 0.0
+                            if args.optimum_wide_ahead > 0.0:      # K26
+                                if opt_.get("ahead") is None:
+                                    opt_["ahead"] = olo_.WideAhead(args.optimum_wide_ahead)
+                                pw_ = opt_["ahead"].step(oi_["e"], oi_["delta_ff"], now - opt_.get("ahead_t", now))
+                                opt_["ahead_t"] = now
+                                outw_ = max(outw_, pw_) if wide_ else 0.0
+                            sh_ = opt_["ease"].step((opt_["g_held"] if "g_held" in opt_ else opt_["axle_grip"](tel["wheels"])) if opt_.get("brk_own", 0.0) < 0.05 else 1.0, outw_, now - opt_.get("ease_t", now), opt_.get("brk_own", 0.0) < 0.05 and opt_.get("swing") is not None and (now - opt_["swing"].t_side > args.optimum_ease_calm if args.optimum_ease_calm > 0.0 else opt_["swing"].peak < opt_["swing"].limit))      # grip read under braking is the brake, as for the governor; this model's own last brake: shared["brake"] holds the base driver's here (L.44 spun with the easing masked by it)
                             opt_["ease_t"] = now
                             if opd_ > 0.0 and sh_ < 1.0:
                                 opd_ *= sh_

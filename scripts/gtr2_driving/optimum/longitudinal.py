@@ -104,6 +104,25 @@ class UnwindGrip:
         return self.share
 
 
+class WideAhead:
+    """Plan L K26: how far outside the path the car will be `ahead` seconds from now if it keeps drifting as it does (the drift smoothed over
+    TAU s). The wide easing then starts while the car is still inside its limit, with a small cut, not after it, with a full one."""
+    TAU = 0.1
+    def __init__(self, ahead):
+        self.ahead, self.out, self.turn, self.drift = ahead, None, 0, 0.0
+
+    def step(self, e, turn, dt):
+        """e: metres off the path; turn: the steering feedforward (its sign is the turn's). Returns the metres wide to act on: now plus the coming drift, 0 inside the path."""
+        side = 1 if turn > 0.0 else -1
+        out = -e * side
+        if self.out is None or side != self.turn or dt > 0.2:
+            self.drift = 0.0
+        elif dt > 0.0:
+            self.drift += ((out - self.out) / dt - self.drift) * min(1.0, dt / self.TAU)
+        self.out, self.turn = out, side
+        return max(0.0, out + self.ahead * max(0.0, self.drift)) if out > 0.0 else 0.0
+
+
 class TailSwing:
     """Plan L K21: a tail that swings from side to side is not settled, however good the grip reads as it passes through straight (L.47 fed
     0.6 to 1.0 of throttle into seven seconds of growing swings). step() is True from the second reversal of the rear slip angle past

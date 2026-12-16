@@ -421,6 +421,18 @@ def t_event_runner():
           and not E(off, "limits") and not E(wall, "limits") and not E(ok[:9], "limits"))
 
 
+def t_wide_ahead():
+    """K26: drifting out at 2 m/s and 0.6 m wide counts as 1.2 m with 0.3 s ahead, in a left and a right turn; drifting back or inside it adds nothing."""
+    from gtr2_driving.optimum.longitudinal import WideAhead
+    def run(side, rate, start, n=60):
+        w, r = WideAhead(0.3), 0.0
+        for i in range(n):
+            r = w.step(-side * (start + rate * 0.01 * i), 0.1 * side, 0.01)
+        return r
+    r = [run(1, 2.0, -0.58), run(-1, 2.0, -0.58), run(1, -2.0, 1.78), run(1, 2.0, -3.0)]
+    check("wide ahead: now plus the outward drift", np.allclose(r, [1.2, 1.2, 0.6, 0.0], atol=0.02), str(np.round(r, 2)))
+
+
 def t_bump_hold():
     """K20: a short slide on a light axle is held back, a long one and one at normal load are not; off-load wheels do not trip it."""
     from gtr2_driving.optimum.longitudinal import BumpHold
@@ -493,6 +505,7 @@ def main():
     t_throttle_ease()
     t_track_smooth()
     t_bump_hold()
+    t_wide_ahead()
     t_event_memory()
     t_event_runner()
     t_unwind_grip()
