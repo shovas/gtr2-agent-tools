@@ -8,7 +8,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:47.91** (L.59, 2026-12-16, mean of 20 laps in two runs, section 33; L.54 1:48.09, section 30; L.51 1:48.28, sections 25 and 26; L.50 1:48.53, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
+| Race pace (10 clean flying laps, learning laps included) | **1:47.77** (L.60, 2026-12-16, mean of 20 laps in two runs, section 34; L.59 1:47.91, section 33; L.54 1:48.09, section 30; L.51 1:48.28, sections 25 and 26; L.50 1:48.53, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:47.97** (L.51, 2026-12-15, section 28; L.49 1:48.27, L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
@@ -1264,3 +1264,20 @@ L.59 = L.54 + `--optimum-gear-own-power --optimum-gear-shift-rpm 7300` (section 
 **Next, L.61 = L.60 + `--optimum-tau 0.11`.** Measured on L.59 (102 brake applications above 45 m/s): 75 ms from the brake command to 5 m/s2, 155 ms to 10 m/s2; the command itself needs 30 ms from 0.3 to 0.6. That is a delay of about 0.1 s. The pedal law previews 0.15 s, so it brakes a little early and the car runs 0.3 to 1.5 m/s under its plan in 11 of 13 braking stretches (over it by 0.5 at 3700 m). Unlike L.56 this does not ask for more deceleration than the plan; but L.56's lesson stands: watch the rear grip at turn-in at 2520 m.
 
 **K30, first queue (10 laps each, no track limits):** L.60 **107.774** (best **107.49**, laps 3 to 10 within 0.16 s), then L.59 107.941 (best 107.70): **-0.167 s**. Where: 0.126 s from 1925 to 2395 m, as predicted, and 0.094 s from 2950 to 3640 m: the braking zone before 3140 m starts in a section without a reading too (plan at 2920 m 65.3 instead of 61.9 m/s). Impacts: L.60 two, both at the seam; L.59 three, all at x -3.2, z -2.2. **Running:** L.59, L.60 (repeat), L.61 (tau 0.11).
+
+## 34. L.60 is the race base (K30); brake preview 0.11 s rejected as it is (L.61) (2026-12-16)
+
+10 laps each:
+
+| Queue | L.60 | L.59, control | Change | L.61 (tau 0.11) |
+|---|---|---|---|---|
+| 1 (L.60 first) | **107.774** (best **107.49**) | 107.941 (best 107.70) | -0.167 s | |
+| 2 (L.59 first) | **107.760** (best 107.54) | 107.969 (best 107.73) | -0.209 s | 107.857 (best **107.29**), 1 track limit |
+| Both | **107.767** | 107.955 | **-0.188 s** | |
+
+- **L.60 is the race base (model `optimum-l60`).** No track limit in 20 laps; two seam impacts in the first run, none in the second. The gain is at 1925 to 2395 m again (0.12 s) and 2950 to 3640 m (0.07 s).
+- **L.61 fails:** a track limit on lap 9 (2675 m, 110.40). Its other nine laps average 107.57, 0.2 s under L.60, with gains mostly from 2950 to 4335 m.
+- **Where L.61 goes wrong:** at 2520 m, braking while turning in, the rear axle has 0.57 and 0.54 of its grip left on laps 9 and 10, against 0.65 to 0.69 on L.60 laps 7 and 9. This is the same place as L.52 and L.56, so the third failure there. At 2480 m L.61 and L.60 are equally fast; the extra 0.3 to 0.4 m/s comes only after turn-in.
+- **Checked offline and dropped: learning from the rear axle too.** The rear tyres wear 2.5 times as fast as the front (0.972 and 0.989 left after 10 laps), and the learning reads the front only and stops after lap 4. But from 2500 to 2750 m the lowest front and rear grip are the same (about 0.52), lap after lap, so it would not have changed the plan.
+
+**Next, K31 / L.62:** the short preview in a straight line only. As the car takes on lateral acceleration, the preview goes back to 0.15 s (full at half the lateral limit). No place in the rule.

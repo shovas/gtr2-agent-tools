@@ -1668,7 +1668,12 @@
     "optimum-l59": {
       "extends": "optimum-l54",
       "options": "--optimum-gear-own-power --optimum-gear-shift-rpm 7300",
-      "note": "plan L L.59, the race base (2026-12-16): L.54 with upshifts by the model's own pedals, just under the rev limiter (K28, K29); two 10-lap runs at 50 L, no track limits, mean 1:47.88 and 1:47.95 (same-queue L.54 1:48.14 and 1:48.06)."
+      "note": "plan L L.59, race base until L.60 (2026-12-16): L.54 with upshifts by the model's own pedals, just under the rev limiter (K28, K29); two 10-lap runs at 50 L, no track limits, mean 1:47.88 and 1:47.95 (same-queue L.54 1:48.14 and 1:48.06)."
+    },
+    "optimum-l60": {
+      "extends": "optimum-l59",
+      "options": "--optimum-learn-unloaded",
+      "note": "plan L L.60, the race base (2026-12-16): L.59 with sections without hard cornering counted as full spare grip (K30); two 10-lap runs at 50 L, no track limits, mean 1:47.77 and 1:47.76 (same-queue L.59 1:47.94 and 1:47.97), best lap 1:47.49."
     }
   }
 }
