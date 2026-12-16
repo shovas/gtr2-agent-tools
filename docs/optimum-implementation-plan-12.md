@@ -1196,3 +1196,17 @@ L.54 = L.51 + `--optimum-unwind-grip 1.0` (section 27). 10 laps each, order reve
 **K26 `--optimum-wide-ahead SEC`:** the wide easing acts on where the car will be SEC seconds ahead at its present outward drift. A cut that starts while the car is still inside its limit can be smaller. Replay on L.54: at 0.3 s it starts about 15 m earlier at 680 m and acts in few other places; total throttle cut on the recorded path rises from 0.7 to 1.5 s a lap, which only pays if the car then drifts less. The race test decides.
 
 **Running:** L.55 (L.54 + K26 at 0.3), L.54 as control, then L.56 (later braking: zones at 14.0, K13 at 0.97, joined factors K24, on L.54; it replaces L.53, which was built on the rejected L.52).
+
+## 31. K26 and later braking: both rejected (2026-12-16)
+
+10 laps each, one queue, control L.54 between the two:
+
+| Option file | Mean | Best | Track limits | Against L.54 |
+|---|---|---|---|---|
+| L.55 = L.54 + K26 at 0.3 s | 108.301 | 108.06 | none | **+0.18 s, rejected** |
+| L.54, control | 108.122 | 107.91 | none | |
+| L.56 = L.54 + zones at 14.0, K13 at 0.97, joined factors (K24) | 108.347 | 107.78 | 1 (lap 10, 2593 m) | **+0.23 s, rejected** |
+
+- **K26** loses 0.16 s from 630 to 970 m, the section it was made for. Cutting earlier costs more than the drift it avoids. The option stays in the code, off.
+- **Later braking** gains about 0.1 s from 2395 to 2950 m on its good laps and loses 0.11 s from 3640 to 4335 m. At 2520 m, braking while turning in, the rear axle has 0.57 of its grip left on the good lap read, against 0.70 on L.54; laps 7 and 9 lost 0.7 and 0.3 s at the exit of that corner and lap 10 spun off at its entry. With L.52 this is the second failure of harder braking, so it needs new evidence before another try: the straight part of the zone has spare grip, the turn-in has not.
+- L.54 now has 30 race laps in three runs, no track limit, mean **1:48.10**. Two laps of the control had the spike at x -3.2, z -2.2 (section 27; outside the seam rule, probably the floor).
