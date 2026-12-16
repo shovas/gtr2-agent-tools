@@ -8,7 +8,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:48.53** (L.50, 2026-12-15, mean of 20 laps in two runs, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
+| Race pace (10 clean flying laps, learning laps included) | **1:48.28** (L.51, 2026-12-15, mean of 20 laps in two runs, section 25; L.50 1:48.53, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:48.27** (L.49, 2026-12-15, section 22; L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
@@ -1025,3 +1025,21 @@ L.51 halves the step (2.2 m/s, 0.39 to 0.43 of brake). One session each way, so 
 **Not continued:** more values of the easing, release, slip or pedal thresholds; lines L.9, L.18, L.30 and L.31; solver work without a driving use.
 
 **Qualifying** is not saturated and not close: fuel alone is worth 0.1 to 0.2 s a lap (section 10), so most of the 1.3 s is pace the race car lacks too. The gains above are therefore the first step for it as well. Its own line and plan come after them.
+
+## 25. L.51 reaches M4 (2026-12-15)
+
+L.51 = L.50 + K23 `--optimum-learn-light 0.5`. 10 laps each, order reversed in the second queue:
+
+| Queue | L.51 | L.50, control | Change | Track limits |
+|---|---|---|---|---|
+| 1 (L.51 first) | 108.228 (best 108.00) | 108.733 | -0.505 s (-0.44 s over laps 3 to 10) | L.51 none, **L.50 one** (lap 2, 2669 m, section 24) |
+| 2 (L.50 first) | 108.336 (best 108.08) | 108.492 | -0.156 s | none |
+| Both | **108.282** | 108.613 | -0.331 s | |
+
+- **L.51 is the race base (model `optimum-l51`) and the first car under M4: 1:48.28 over 20 laps against 1:48.50.** Both runs are under it on their own.
+- **The second queue's 0.16 s is the safer estimate of the gain.** The first includes the control's incident.
+- **Where:** 0.17 s from 2395 to 2950 m (Acque Minerali) in the second queue, nothing over 0.03 s elsewhere; 0.22 s there in the first. The plan's step at 2500 m falls from about 2.8 to 1.9 m/s in the second queue and the brake peak from about 0.65 to 0.31 (laps 4 to 10); on lap 2 it was still 0.71.
+- **L.50 over its four runs (40 laps): mean 108.573, one track limit.** It replaced L.49 on two clean runs; the later incident shows that 20 clean laps do not prove an off-track rate near zero. The same caution applies to L.51's 20.
+- **Impacts on L.51:** four of 20 laps have one at x -6.8, z -0.9 or x -3.2, z -2.2 (outside the usual rule), three at the seam. Counted as clean, as before.
+
+**Running next:** L.52 (K24 and the longer calm) with L.51 as control, the brake disturbance probe on L.51, and the race-best-lap protocol on L.51.

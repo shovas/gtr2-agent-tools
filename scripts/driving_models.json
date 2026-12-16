@@ -1653,7 +1653,12 @@
     "optimum-l50": {
       "extends": "optimum-l49",
       "options": "--optimum-ease-back 12",
-      "note": "plan L L.50, the race base (2026-12-15): L.49 with the faster throttle return (K22); two 10-lap runs at 50 L, no track limits, mean 1:48.54 and 1:48.52 (same-queue L.49 1:48.74 and 1:48.74)."
+      "note": "plan L L.50, the race base until L.51 (2026-12-15): L.49 with the faster throttle return (K22); two 10-lap runs at 50 L, no track limits, mean 1:48.54 and 1:48.52 (same-queue L.49 1:48.74 and 1:48.74); one track limit in its 40 race laps of that day."
+    },
+    "optimum-l51": {
+      "extends": "optimum-l50",
+      "options": "--optimum-learn-light 0.5",
+      "note": "plan L L.51, the race base (2026-12-15) and the first under M4 (1:48.50): L.50 with the learning filter for a light front axle (K23); two 10-lap runs at 50 L, no track limits, mean 1:48.23 and 1:48.34 (same-queue L.50 1:48.73 and 1:48.49)."
     }
   }
 }
