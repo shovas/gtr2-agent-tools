@@ -185,10 +185,18 @@ def run_path(lines, *flags, timeout=300):
     return r.returncode == 0, (r.stdout + r.stderr).strip()
 
 
-def learned_enough(result, laps):
-    """the last `laps` flying laps of a learning session, all clean and in a row."""
+def learned_enough(result, laps, by="clean"):
+    """the last `laps` flying laps of a learning session, all clean and in a row; by "limits": all without a track limit (impacts are reported, not judged)."""
     last = result.get("session_laps", [])[-laps:]
-    return len(last) == laps and all(x["clean"] for x in last)
+    return len(last) == laps and all(x["clean"] if by == "clean" else x["track_limits"] == 0 for x in last)
+
+
+def with_fuel(data, setting):
+    """The bytes of a car's .hdc with its one FuelSetting line changed (the setting is litres - 1); everything else stays."""
+    new, n = re.subn(rb"(?m)^FuelSetting=\d+", b"FuelSetting=%d" % setting, data)
+    if n != 1:
+        raise ValueError("FuelSetting is on %d lines of the car file" % n)
+    return new
 
 
 def _session(aiw, car_key, fast, input_mode, drive_args):
@@ -223,9 +231,11 @@ def _session(aiw, car_key, fast, input_mode, drive_args):
     return result, message
 
 
-def one_run(venue, trk, aiw, car_key, car_path, fast, input_mode="keyboard", drive_args=(), trial_args=(), learn_laps=10):
+def one_run(venue, trk, aiw, car_key, car_path, fast, input_mode="keyboard", drive_args=(), trial_args=(), learn_laps=10, trials=1, trial_fuel=None, learn_judge="clean"):
     """One lap (or session). Returns (result dict or None, message). With `trial_args`: a learning session, then, only when its last `learn_laps` laps were all
-    clean, a trial session with those arguments, in a new practice session of the same run of the game; the result is the trial's."""
+    clean (`learn_judge`), `trials` trial sessions with those arguments, each in a new practice session of the same run of the game; the result is the last
+    trial's. `trial_fuel`: the car file's FuelSetting for the trials; the file is put back whatever happens."""
+    hdc, hdc_bytes = None, None
     before = suite.untracked()
     PLR.write_bytes(set_values(PLR.read_bytes(), profile_values(venue, trk, aiw, car_path, input_mode in ("analog", "wheel"), input_mode == "wheel")))
     LAST_PROFILE.clear()
@@ -238,16 +248,33 @@ def one_run(venue, trk, aiw, car_key, car_path, fast, input_mode="keyboard", dri
         if trial_args and result is not None and not message:
             runs = SCRIPTS / "gtr2_ui" / "runs"
             (runs / "lap_drive_learning.log").write_bytes((runs / "lap_drive.log").read_bytes())
-            enough = learned_enough(result, learn_laps)
+            enough = learned_enough(result, learn_laps, learn_judge)
             print("learning session: %s, laps %s: %s" % (result.get("outcome"), [(x["time"], x["clean"]) for x in result.get("session_laps", [])], "enough" if enough else "NOT %d clean laps in a row, the sequence is void" % learn_laps), flush=True)
             if not enough:
                 result = dict(result, outcome="sequence void: the learning session ended with: %s" % result.get("outcome"))
             elif not suite.game_running():
                 result, message = None, "the game closed between the sessions, the sequence is void"
             else:
-                result, message = _session(aiw, car_key, fast, input_mode, trial_args)
-                print("trial session: %s, laps %s" % ((result or {}).get("outcome"), [(x["time"], x["clean"]) for x in (result or {}).get("session_laps", [])]), flush=True)
+                if trial_fuel is not None:
+                    sys.path.insert(0, str(SCRIPTS))
+                    from gtr2_driving import cargears
+                    hdc = Path(cargears.find_hdc(car_key))
+                    hdc_bytes = hdc.read_bytes()
+                    hdc.write_bytes(with_fuel(hdc_bytes, trial_fuel))
+                for k in range(1, trials + 1):
+                    if k > 1 and not suite.game_running():
+                        result, message = None, "the game closed between the sessions, the sequence is void"
+                        break
+                    result, message = _session(aiw, car_key, fast, input_mode, trial_args)
+                    if (runs / "lap_drive.log").exists() and result is not None:
+                        (runs / ("lap_drive_trial%d.log" % k)).write_bytes((runs / "lap_drive.log").read_bytes())
+                    laps_ = (result or {}).get("session_laps", [])
+                    print("trial session %d of %d: %s, laps %s, fuel left after lap 1: %s" % (k, trials, (result or {}).get("outcome"), [(x["time"], x["clean"]) for x in laps_], laps_[0].get("fuel") if laps_ else "?"), flush=True)
+                    if result is None or message:
+                        break
     finally:
+        if hdc_bytes is not None:
+            hdc.write_bytes(hdc_bytes)
         if "left open" not in message:
             closed = suite.exit_game()
             if closed:
@@ -310,6 +337,9 @@ def main():
     ap.add_argument("--drive-args", default="", help="extra options for gtr2-drive-lap.py, e.g. \"--analog-steer 0.3\"")
     ap.add_argument("--trial-args", default="", help="make this a learning session (--drive-args) followed by a trial session with these driver options, in a new practice session of the same run of the game; the trial starts only after --learn-laps clean laps in a row")
     ap.add_argument("--learn-laps", type=int, default=10)
+    ap.add_argument("--learn-judge", choices=("clean", "limits"), default="clean", help="what the learning laps must be: clean, or without a track limit only")
+    ap.add_argument("--trials", type=int, default=1, help="with --trial-args: this many trial sessions after the one learning session")
+    ap.add_argument("--trial-fuel", type=int, default=None, metavar="SETTING", help="with --trial-args: the car file's FuelSetting (litres - 1) for the trial sessions; put back afterwards")
     ap.add_argument("--no-fast", action="store_true", help="drive at the slow default settings instead of --fast")
     ap.add_argument("--all-layouts", action="store_true", help="every layout with --car (about 3 to 7 minutes each)")
     ap.add_argument("--all-cars", action="store_true", help="every car on LAYOUT (with --all-layouts: every car at every layout, 34 x 24 runs)")
@@ -374,7 +404,7 @@ def main():
             if a.garage_exit and a.skip_done and garage_done(venue, trk, car, a.input):
                 print("skip %s/%s %s (already ok)" % (venue, trk, car), flush=True)
                 continue
-            result, message = one_run(venue, trk, aiw, car, car_files[car], not a.no_fast, a.input, (["--total", "40", "--stop-at-merge", "2"] if a.garage_exit else ["--laps-crossed", "1", "--total", "420"] if a.quick else []) + a.drive_args.split(), a.trial_args.split(), a.learn_laps)
+            result, message = one_run(venue, trk, aiw, car, car_files[car], not a.no_fast, a.input, (["--total", "40", "--stop-at-merge", "2"] if a.garage_exit else ["--laps-crossed", "1", "--total", "420"] if a.quick else []) + a.drive_args.split(), a.trial_args.split(), a.learn_laps, a.trials, a.trial_fuel, a.learn_judge)
             if a.garage_exit:
                 ok, why = garage_verdict(LAST_OUT[0], result, message)
                 start = record_box_start(Path(trk).stem, car, LAST_OUT[0])

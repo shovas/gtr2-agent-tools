@@ -1,0 +1,33 @@
+"""What `optimum` learned in the practice session of one event, handed to the qualifying sessions of the same event (plan L, card Q-min).
+
+Purpose: a real driver knows the track from practice when qualifying starts. The memory is the speed factor of each 250 m section and nothing
+else; the live reactions are not stored. It belongs to one run of the game: gtr2-explore.py --event writes, uses and deletes it, and a memory
+of another track, car, path or plan is refused. It is not a stored map of the track.
+Usage (from gtr2-drive-lap.py): save(path, key, factors, laps) and load(path, key, n)."""
+import json
+import math
+
+
+def key(aiw_stem, car, args):
+    """What the factors are relative to: change any of these and they mean something else."""
+    return {"layout": str(aiw_stem).lower(), "car": str(car).lower(), "path": str(args.optimum_path).replace("\\", "/").rsplit("/", 1)[-1],
+            "pedals": args.optimum_pedals, "brake_decel": args.optimum_brake_decel, "lat_max": args.optimum_lat_max, "learn_up": args.optimum_learn_up,
+            "grip_plan": args.optimum_grip_plan, "grip_target": args.optimum_grip_target, "factor_blend": args.optimum_factor_blend}
+
+
+def save(path, k, factors, laps):
+    path.write_text(json.dumps({"key": k, "laps": int(laps), "factors": [round(float(f), 5) for f in factors]}), encoding="utf-8")
+
+
+def load(path, k, n=None):
+    """The factors as a list; ValueError when the memory is missing, of something else, or not plausible. n: the number of sections (None = not checked)."""
+    try:
+        m = json.loads(path.read_text(encoding="utf-8"))
+        f = [float(x) for x in m["factors"]]
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise ValueError("no usable event memory in %s (%s)" % (path.name, type(e).__name__)) from None
+    if m.get("key") != k:
+        raise ValueError("the event memory is of something else: " + ", ".join("%s %r, now %r" % (a, (m.get("key") or {}).get(a), b) for a, b in k.items() if (m.get("key") or {}).get(a) != b))
+    if not f or (n is not None and len(f) != n) or not all(math.isfinite(x) and 0.85 <= x <= 1.15 for x in f):
+        raise ValueError("the event memory has %d factors from %s to %s: not plausible for this path" % (len(f), min(f, default=None), max(f, default=None)))
+    return f

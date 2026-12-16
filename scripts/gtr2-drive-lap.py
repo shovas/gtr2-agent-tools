@@ -375,6 +375,8 @@ def main():
     ap.add_argument("--optimum-min-learn", type=float, default=0.0, help="plan L K12: event-scoped brake-target learner (with --optimum-accel-law): after each pass of a plan corner minimum, the braking target there rises by this gain x (plan minimum - the car's lowest speed within 80 m after it), 0 to 2.5 m/s, lowered again when the car overshoots; nothing is kept after the run (0 = off)")
     ap.add_argument("--optimum-brake-live", type=float, default=0.0, help="plan L K13 (with --optimum-accel-law): the threshold deceleration behind the brake map and the braking onset is the car's own, measured this run at a held threshold pedal, x this margin (0.97), 11 to 15 m/s2; it follows fuel and tyres and is not kept after the run (0 = the fixed map, 12.52)")
     ap.add_argument("--optimum-brake-decel", type=float, default=0.0, help="--optimum-pedals: rebuild each braking zone of the plan from this deceleration (m/s2), keeping the corner minimums (0 = off)")
+    ap.add_argument("--optimum-event-save", default=None, metavar="NAME", help="practice of one event: when --optimum-learn-laps ends, write the learned section factors to gtr2_ui/runs/NAME (gtr2-explore.py --event deletes it when the event is over)")
+    ap.add_argument("--optimum-event-load", default=None, metavar="NAME", help="qualifying of the same event: start with the section factors practice wrote to gtr2_ui/runs/NAME (it must exist and be of this track, car, path and plan) and learn nothing more")
     ap.add_argument("--optimum-learn-part", type=float, default=0.0, help="--optimum-learn: raise a section only where the throttle was partial for more than this share of its loops in the lap, with no slide or wide lift (0 = every settled section)")
     ap.add_argument("--optimum-wn", type=float, default=2.5, help="the tracker's target closed-loop lateral bandwidth, rad/s (tracker.WN 2.5)")
     ap.add_argument("--optimum-steer", action="store_true", help="--optimum-path: the tracker steers the flying laps (the driver keeps the pedals, and takes the steering back past --horizon-off metres or --horizon-beta degrees of sideslip)")
@@ -592,6 +594,16 @@ def main():
     ap.add_argument("--fixed", action="store_true", help="fixed-limit mode: the planner uses --lat-accel and --decel as given (and the per-track \"<stem>:fixed\" numbers of track_params.json) and none of the live systems start by themselves. The default for --fast is live: the cornering grip map, the braking map (--brake-ctl --brake-adapt), wheel control (--dyn), contact learning and stall recovery, starting from generic priors and adapting to what the car does")
     ap.add_argument("--no-track-params", action="store_true", help="ignore scripts/gtr2_driving/track_params.json")
     args = ap.parse_args()
+    if args.optimum_event_save or args.optimum_event_load:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from gtr2_driving.optimum import eventmem as oem_
+        if args.optimum_event_save and args.optimum_event_load or not args.optimum_learn or not args.optimum_learn_laps or args.optimum_learn_line or args.optimum_env_plan or args.optimum_grip_feasible or args.optimum_grip_rebrake:
+            ap.error("--optimum-event-save or --optimum-event-load (not both) goes with --optimum-learn and --optimum-learn-laps, without the learned line, envelope plan, --optimum-grip-feasible or --optimum-grip-rebrake")
+        if args.optimum_event_load:      # refused before anything else is loaded or started
+            try:
+                oem_.load(Path(__file__).resolve().parent / "gtr2_ui" / "runs" / args.optimum_event_load, oem_.key(Path(args.aiw).stem, args.car_key, args))
+            except ValueError as e_:
+                ap.error(str(e_))
     if args.session_laps > 0:
         args.laps_crossed = args.session_laps + 1
     # Per-track settings (gtr2_driving/track_params.json): maps an AIW file stem (lower case) to extra options for a
@@ -1186,6 +1198,10 @@ def main():
                 opt_["lon"].kappa = d_["kappa"]
                 opt_["vbase"] = opt_["lon"].v.copy()
                 opt_["f"] = np_.ones(int(d_["s"][-1] // 250.0) + 1)      # --optimum-learn: speed factor per 250 m section, this run only (no stored map, G12)
+                if args.optimum_event_load:      # what practice learned in this event (plan L, Q-min)
+                    opt_["f"] = np_.array(oem_.load(runs_ / args.optimum_event_load, oem_.key(Path(args.aiw).stem, args.car_key, args), len(opt_["f"])))
+                    opt_["lon"].v = opt_["vbase"] * olo_.section_factors(d_["s"], opt_["f"], args.optimum_factor_blend)
+                    print("event memory: factors from practice " + " ".join("%.3f" % f_ for f_ in opt_["f"]), flush=True)
                 opt_["bad"] = np_.zeros_like(opt_["f"], dtype=bool)
                 opt_["hold"] = np_.zeros_like(opt_["f"], dtype=bool)
                 opt_["nlow"] = np_.zeros(len(opt_["f"]), dtype=int)
@@ -2456,7 +2472,7 @@ def main():
                             opt_["bad"][sec_] = True
                         elif opt_.get("cap", 999.0) < speed:      # a governor lift holds the section
                             opt_["hold"][sec_] = True
-                        frozen_ = args.optimum_learn_laps > 0 and tel["lap"] - start_lap > args.optimum_learn_laps      # the trial: the learned factors are fixed
+                        frozen_ = bool(args.optimum_event_load) or args.optimum_learn_laps > 0 and tel["lap"] - start_lap > args.optimum_learn_laps      # the trial: the learned factors are fixed
                         if args.optimum_learn_line > 0.0 and not frozen_ and abs(oi_["e"]) < 3.0:      # plan K K11: lateral error per 10 m bin
                             P_ = opt_["trk"].p
                             nb_ = max(1, int(round(10.0 / P_.ds)))
@@ -2485,6 +2501,9 @@ def main():
                                 opt_["trk"].p = otk_.Path(P_.X + sh_ * np_.cos(P_.psi), P_.Y - sh_ * np_.sin(P_.psi))
                                 live_event("OPTIMUM", now - t0, x, z, speed, "learned line: |shift| mean %.2f m, max %.2f m" % (float(np_.abs(sh_).mean()), float(np_.abs(sh_).max())))
                             live_event("OPTIMUM", now - t0, x, z, speed, "trial: factors fixed " + " ".join("%.2f" % f_ for f_ in opt_["f"]))
+                            if args.optimum_event_save:
+                                oem_.save(runs_ / args.optimum_event_save, oem_.key(Path(args.aiw).stem, args.car_key, args), opt_["f"], args.optimum_learn_laps)
+                                print("event memory: saved to %s" % args.optimum_event_save, flush=True)
                             if args.optimum_env_plan > 0.0 and "env" in opt_:      # plan L: the plan from the measured envelope
                                 ev_ = opt_["env"]
                                 def env_pct_(d_, mn_):

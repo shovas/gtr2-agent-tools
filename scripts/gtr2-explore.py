@@ -31,6 +31,7 @@ LEVELS = {"power": {"quick": (0.6, 0.8, 1.0), "normal": (0.5, 0.65, 0.8, 0.9, 1.
           "brake": {"quick": (0.0, 0.2, 0.35), "normal": (0.0, 0.1, 0.2, 0.3, 0.4), "full": (0.0, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5)},
           "none": {"quick": (0.0, 0.0), "normal": (0.0, 0.0, 0.0), "full": (0.0,) * 5}}      # "none": no provocation, only flying laps (a check of the setup with the full-rate log); the values are unused
 SEQUENCE = "sequence_memory.npz"      # in gtr2_ui/runs: the memory of one learning and trial sequence
+EVENT = "optimum_event.json"      # in gtr2_ui/runs: what optimum learned in the practice of one event (--event)
 LEARNED = HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.json"
 
 
@@ -63,6 +64,9 @@ def main():
     ap.add_argument("--grips", type=float, nargs="+", default=None, help="--control: the grip scales the controller plans under (default 0.85 0.7)")
     ap.add_argument("--pedals", action="store_true", help="--control: the controller also drives the throttle and the brake (step 8)")
     ap.add_argument("--learn-trial", type=int, default=0, metavar="LAPS", help="--control: one learning and trial sequence (docs/session-handoff.md 0a): a learning session of --laps (10) flying laps, back to the main menu, a trial session of LAPS flying laps with the learned memory; the memory is removed at the end whatever happens")
+    ap.add_argument("--event", type=int, default=0, metavar="LAPS", help="--kind none, for optimum (plan L, Q-min): one event in one run of the game: practice of --laps (10) flying laps without a track limit, then --event-sessions qualifying sessions of LAPS flying laps that start with what practice learned; the memory is removed at the end whatever happens")
+    ap.add_argument("--event-sessions", type=int, default=5, help="--event: the number of qualifying sessions")
+    ap.add_argument("--event-fuel", type=int, default=None, metavar="SETTING", help="--event: FuelSetting (litres - 1) of the qualifying sessions; default: as in practice")
     ap.add_argument("--extra", default="", help="more driver arguments, appended last so they win (the rate options of docs/horizon-human-model-program.md, e.g. \"--loop-hz 0 --axis-hz 0 --horizon-hz 25\" for the old 43 Hz loop; every session with --follower horizon now defaults to 100 Hz)")
     ap.add_argument("--run", action="store_true", help="start the game session (only with the user's agreement)")
     args = ap.parse_args()
@@ -73,6 +77,12 @@ def main():
         args.laps = args.laps or 10
         if args.laps < 10:
             raise SystemExit("a learning session is at least 10 clean flying laps in a row")
+    if args.event:
+        if args.kind != "none" or args.control or args.shadow or args.learn_trial or "--optimum-learn-laps" not in args.extra:
+            raise SystemExit("--event goes with --kind none and an --extra that has --optimum-learn-laps, without --control, --shadow or --learn-trial")
+        args.laps = args.laps or 10
+        if args.laps < 10 or args.event < 1 or args.event_sessions < 1 or (args.event_fuel is not None and not 1 <= args.event_fuel <= 99):
+            raise SystemExit("--event: practice is at least 10 flying laps in a row, at least one qualifying session of one lap, FuelSetting 1 to 99")
     if args.laps:
         if args.kind != "none":
             raise SystemExit("--laps goes with --kind none")
@@ -90,6 +100,9 @@ def main():
     if args.extra:
         drive += " " + args.extra
         trial += (" " + args.extra) if trial else ""
+    if args.event:
+        trial = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, (0.0,) * args.event, args.offtracks) + " " + args.extra + " --optimum-event-load " + EVENT
+        drive += " --optimum-event-save " + EVENT
     if args.kind == "none":
         print("plain session (mode %s): %d flying laps, no provocation; stops after %d off-track(s) or the end" % (args.mode, len(levels), args.offtracks))
     else:
@@ -114,17 +127,19 @@ def main():
     before = set(runs.glob("signals_*.csv")) | set(runs.glob("full_*.csv"))
     out = runs / ("explore_%s.out" % stamp)
     laps = len(levels)
-    for name in (SEQUENCE, SEQUENCE + ".choose.json"):
+    for name in (SEQUENCE, SEQUENCE + ".choose.json", EVENT):
         (runs / name).unlink(missing_ok=True)      # nothing of an earlier sequence
+    for old in list(runs.glob("lap_drive_trial*.log")) + [runs / "lap_drive_learning.log"]:
+        old.unlink(missing_ok=True)
     if args.learn_trial:
         LEARNED.unlink(missing_ok=True)      # nor the driver's stored grip map: it starts empty, the trial loads what this learning session wrote, and the stored file is put back below
     try:
         print("starting; live output in %s" % out.name, flush=True)
         with out.open("w", encoding="utf-8") as f:
             code = subprocess.run([str(paired.PY), "-I", str(HERE / "gtr2-lap-check.py"), paired.LAYOUT, "--car", "gt/maserati_mc12", "--input", "wheel",
-                                   "--timeout", str(130 * laps + 500), "--drive-args=" + drive] + (["--trial-args=" + trial, "--learn-laps", str(laps)] if trial else []), cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
+                                   "--timeout", str(130 * laps + 500), "--drive-args=" + drive] + (["--trial-args=" + trial, "--learn-laps", str(laps)] if trial else []) + (["--learn-judge", "limits", "--trials", str(args.event_sessions)] + (["--trial-fuel", str(args.event_fuel)] if args.event_fuel is not None else []) if args.event else []), cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
     finally:
-        for name in (SEQUENCE, SEQUENCE + ".choose.json"):
+        for name in (SEQUENCE, SEQUENCE + ".choose.json", EVENT):
             (runs / name).unlink(missing_ok=True)      # the sequence is over or void: its memory ends with it
         if args.learn_trial and LEARNED.exists():
             shutil.copyfile(LEARNED, runs / "sequence_driver_map.json")      # what the sequence learned, for reading only: nothing loads it
@@ -141,6 +156,10 @@ def main():
     if drive_log.exists():
         shutil.copyfile(drive_log, runs / ("explore_%s.drive.log" % stamp))
         events = [ln for ln in drive_log.read_text(encoding="utf-8", errors="replace").splitlines() if ln.startswith("PROVOKE")]
+    if trial:      # the practice and each trial session keep their own log
+        for src in [runs / "lap_drive_learning.log"] + sorted(runs.glob("lap_drive_trial*.log")):
+            if src.exists():
+                shutil.copyfile(src, runs / ("explore_%s.%s.log" % (stamp, src.stem[len("lap_drive_"):])))
     with (runs / "explore.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps({"stamp": stamp, "mode": args.mode, "kind": args.kind, "stretch": args.stretch, "levels": levels,
                             "lap_check": code, "logs": new, "events": events}) + "\n")

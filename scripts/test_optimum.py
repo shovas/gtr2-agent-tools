@@ -372,6 +372,51 @@ def t_unwind_grip():
     check("unwind share acts past the tightest point only", a[0] == b[0] and a[1] < 0.35 and 0.5 < b[1] < 0.7, "%s -> %s" % (np.round(a, 2), np.round(b, 2)))
 
 
+def t_event_memory():
+    """Q-min: practice's factors come back exactly for the same track, car, path and plan, and are refused for anything else, damaged or gone."""
+    import argparse, tempfile
+    from gtr2_driving.optimum import eventmem as EM
+    a = argparse.Namespace(optimum_path="x/optimum_path.npz", optimum_pedals=1.06, optimum_brake_decel=13.0, optimum_lat_max=22.5, optimum_learn_up=0.02,
+                           optimum_grip_plan=0.1, optimum_grip_target=0.45, optimum_factor_blend=0.0)
+    def refused(*x):
+        try:
+            EM.load(*x)
+        except ValueError:
+            return True
+        return False
+    with tempfile.TemporaryDirectory() as d:
+        p, k, f = Path(d) / "m.json", EM.key("4imol", "gt/maserati_mc12", a), [1.0, 1.0312, 0.988]
+        gone = refused(p, k)
+        EM.save(p, k, f, 4)
+        same = EM.load(p, k, 3) == f
+        a.optimum_brake_decel = 14.0
+        other = refused(p, EM.key("4imol", "gt/maserati_mc12", a)) and refused(p, EM.key("monza", "gt/maserati_mc12", a)) and refused(p, k, 20)
+        EM.save(p, k, [1.0, 2.0, 1.0], 4)
+        odd = refused(p, k)
+        p.write_text("{", encoding="utf-8")
+        check("event memory: same event only", gone and same and other and odd and refused(p, k), str((gone, same, other, odd)))
+
+
+def t_event_runner():
+    """Q-min: the fuel change touches its one line only; practice judged by track limits lets an impact through and nothing else."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("lap_check", Path(__file__).resolve().parent / "gtr2-lap-check.py")
+    LC = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(LC)
+    data = b"FuelRange=(1.0, 1.0, 100)\r\nFuelSetting=49\r\n// \xe9\r\n"
+    new = LC.with_fuel(data, 11)
+    try:
+        LC.with_fuel(data + data, 11)
+        twice = False
+    except ValueError:
+        twice = True
+    lap = lambda clean, lim: {"clean": clean, "track_limits": lim}
+    ok, hit, off = [lap(True, 0)] * 10, [lap(True, 0)] * 9 + [lap(False, 0)], [lap(True, 0)] * 9 + [lap(False, 1)]
+    E = lambda laps, by: LC.learned_enough({"session_laps": laps}, 10, by)
+    check("event runner: fuel line and practice rule", new == data.replace(b"=49", b"=11") and twice and E(ok, "clean") and not E(hit, "clean") and E(hit, "limits")
+          and not E(off, "limits") and not E(ok[:9], "limits"))
+
+
 def t_bump_hold():
     """K20: a short slide on a light axle is held back, a long one and one at normal load are not; off-load wheels do not trip it."""
     from gtr2_driving.optimum.longitudinal import BumpHold
@@ -444,6 +489,8 @@ def main():
     t_throttle_ease()
     t_track_smooth()
     t_bump_hold()
+    t_event_memory()
+    t_event_runner()
     t_unwind_grip()
     t_section_factors()
     t_tail_swing()
