@@ -1587,3 +1587,5 @@ The log has about one sample per metre, and at the chicane the load goes from 0 
 - making the tracker follow L.66's line exactly (cards M5 and C5) would probably cost time; not to be built for that purpose alone;
 - new lines should be optimised from the driven path, and the tracker's cutting counted in, which L.69 and L.71 did not do. A possible part of why both failed; not shown;
 - the driver's own loss against the model on the path it drives is larger than the 2.0 s above, about 3 s. The model has no limit for throttle on a corner exit, so this is not all reachable.
+
+**Line optimised from the driven path (15:25, offline, not driven):** shifts of at most 0.3 m promise 0.10 s over 235 to 4335 m, at most 0.6 m promise 0.32 s; L.71 had promised 0.69 s. A check of the extra cornering a line asks for on corner exits flags L.69 at 550 m, where it did lose its throttle, but not L.71 at 1240 m, where it slid: it is not a sufficient test. At the 0.6 m size it flags 600, 2150 and 2700 m. No option file was made. Order once the game can run: L.72 first (learning on the proven line), a small line change after it.
