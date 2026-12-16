@@ -1625,3 +1625,41 @@ The user heard an a-b-a-b gear pattern during L.72's out lap. Searched: 140 logs
 - With K34, K33 changes nothing in the model; it stays as a second line of defence where the clutch is rightly in.
 
 **The driver's own code** (block and pedal thread, cut out and run in real time on recorded signals with a stand-in joystick): no press at the first corner; at the second, under hard braking, one of 0.32 s instead of about 1.5 s (the model shows none there); held while the wheels are too slow; gives way to the recovery. **Not driven in the game.** To watch on the first drive: a stall, or a press on a flying lap.
+
+## 48. Gear and clutch decisions rebuilt; a-b-a-b resolved offline (2026-12-16, evening; offline only, user's review followed)
+
+**Correction to section 46:** "no quick a-b-a-b" came from a 1.5 s limit on each stay. With 4 s, 126 sessions (1,118 laps, 14 to 16 December) hold 455 chains: **2-3-2-3 on 119 out laps** (what the user heard; each stay 2.5 to 3.3 s) and 3-2-3-2 near 1150 m on 326 flying laps, the last on 15 December, cured by K17. Besides, 4th was taken for 0.4 s just before the brake at 1350 m on 244 of 264 flying laps.
+
+**The user's hypotheses on K33 and K34** (K34 rebuilt as `gtr2_driving/drivetrain.py`, `LiveClutch` and `PedalOwner`):
+
+| Hypothesis | Result |
+|---|---|
+| Gear changes fake a fall of the revs | Real: the rate included the gear ratio. Now from the wheels' own deceleration |
+| The 3 s timeout can stall the engine | Real. No timeout: the clutch stays in until the wheels carry the engine; else a lower gear, and in 1st a launch on a slipping clutch |
+| Pedal ownership | Real, twice: recovery could collide with the release ramp, and one that starts without the clutch left the pedal in. One owner for all five writers |
+| Hysteresis | Missing. Out at 10 % above the threshold for in |
+| K33 blocks a needed change | No: it acts only when the wheels imply under 67 % of the limit |
+| Spin lesson lost | Real regression: the grip factor was not lowered after a spin. Restored |
+| (found besides) | K34 read the base driver's brake on flying laps; now this model's own |
+| 0 presses in the model, 0.32 s in the real code | A rear wheel was locking in the recording; the model assumed rolling wheels. With it the model also shows one press |
+
+**K35 `--optimum-gear-predict S`** (off by default; 0.005 checked) separates "can change" from "pays". Both choices are driven forward up to 3 s against the plan ahead: torque in each gear, 0.09 s without drive, the energy of the engine's falling revs, the limiter, the next braking, a live loss (drag, fuel, slope) and the live traction limit when the rear wheels spin. A held gear stays held unless the change becomes clearly better. A first version with a fixed hold time before the brake was dropped. Only plan knowledge is used, no places. Not used on the out lap (no plan) or under 0.8 of the plan's speed.
+
+Predicted against recorded gain of 194 changes up at five places: 0.029 and 0.027 s; 0.000 and -0.001; 0.006 and 0.003; -0.001 and -0.001; -0.002 and -0.001. Changes that matter gain 0.06 s or more.
+
+**Replay** (`scripts/gtr2-gear-replay.py`, the driver's own gear block in closed loop; the old options give back the recorded sequence, 29 of 29 laps in the last check): 39 sessions of 16 December, 300 flying laps and their out laps.
+
+| | Given back within 0.8 s | a-b-a-b | Changes a flying lap |
+|---|---|---|---|
+| Recorded | 253 | 36 | 30.4 |
+| K33 + K34 + K35 | **0** | **0** | 25.1 |
+
+- The out-lap chain is gone with K33 even when the clutch is in as recorded. K33 alone leaves the changes before the brake; K35 alone leaves the out-lap chain. Both are needed.
+- Altered conditions (7 sessions or fewer each): speed -6 %: 0; control loop irregular by up to 80 ms: 0; speed +3 %: 6 left against 104. Laps with incidents: 3 chains become 0. Gears at the slow points are unchanged (29 of 2,120 differ; the old logic's replay differs in 19).
+- **Price:** up to 1.1 s on the limiter in 4th before one braking zone (1900 m), where 5th would gain 0.003 to 0.006 s.
+
+**Causes over 22 sessions** (`scripts/gtr2-shift-events.py`, Polars; plots with Matplotlib): flare 44, before the brake 142; no change up from wheelspin, so a short shift for traction has no case yet. Every gear command now has its reason in `shifts_*.csv` and the live event log.
+
+**Tests:** `scripts/test_drivetrain.py` (26 checks on an engine, clutch and car model): steady slow corner, five gear changes, locking, braking to a stop, wrong gear, spin, hovering at the threshold, loop of 10 to 80 ms, recovery taking the pedal. In the crash session of 14:54 the rebuilt clutch is in at the first real stall, where the old one was letting it out.
+
+**Not shown:** nothing here was driven. The replay uses recorded speeds and pedals, so it cannot show effects on grip, line or a stall in the game. **When driving is allowed again:** base, K33 alone, K34 alone, K33 + K34, then K35 on top; compare false changes, clutch presses, stalls, limiter time, corner exit, lap time, incidents. A lap-time gain is not required for a proven out-lap fix; a loss is not accepted.

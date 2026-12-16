@@ -114,26 +114,6 @@ def flaring(rpm, wheel_rot, ratio, limit):
     return rpm > limit * max(wheel_rot * ratio * 9.5493, 600.0)
 
 
-class StallWatch:
-    """Plan L K34: when the engine really needs the clutch. Judged on the revs the driven wheels impose in this gear (clutch out, those are the
-    engine's): the clutch goes in when they are about to fall under SAFE within LEAD s, by how fast they fall, so a steady 1900 rpm in a slow
-    corner is left alone and a wheel locking under the brake is caught early. It comes out as soon as they are safe and the brake is off."""
-    LEAD, TAU = 0.25, 0.06
-
-    def __init__(self, safe):
-        self.safe, self.n, self.t, self.rate = safe, None, None, 0.0
-
-    def step(self, t, implied, brake):
-        """implied: revs from the driven wheels -> (press the clutch, safe to let it out)"""
-        if self.t is None or t - self.t > 0.2:
-            self.rate = 0.0
-        elif t > self.t:
-            self.rate += ((implied - self.n) / (t - self.t) - self.rate) * min(1.0, (t - self.t) / self.TAU)
-        self.t, self.n = t, implied
-        ahead = implied + self.LEAD * min(self.rate, 0.0)
-        return ahead < self.safe, ahead >= self.safe and brake < 0.1
-
-
 class ShiftPoint:
     """Plan L K29: the moment to change up at full throttle. Where every gear pulls harder than the next one up to the rev limiter, the best
     point is just under it; the command has to come LEAD s earlier, by how fast the revs rise (smoothed over TAU s)."""
