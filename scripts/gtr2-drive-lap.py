@@ -2486,7 +2486,12 @@ def main():
                             opt_["ld_ref"] = opt_.get("ld_ref", ld_) + (ld_ - opt_.get("ld_ref", ld_)) * lt_ / 3.0
                             fl_ = ld_ >= args.optimum_learn_light * opt_["ld_ref"]
                         if args.optimum_learn_sustained > 0.0 and tel.get("wheels"):      # plan L K32
-                            opt_.setdefault("sus", olo_.SustainedGrip(len(opt_["f"]))).step(now, sec_, tel["wheels"], tel["accel"][0], (shared.get("out") or (0.0, 0.0, 0.0))[1] > 0.5, (shared.get("out") or (0.0, 0.0, 0.0))[2] > 0.05)      # the throttle this model sent last
+                            if "sus" not in opt_:
+                                L_ = opt_["lon"]
+                                cs_ = np_.zeros(len(opt_["f"]), bool)
+                                cs_[[min(int(L_.s[i_] // 250.0), len(cs_) - 1) for i_ in L_._minima()]] = True
+                                opt_["sus"] = olo_.SustainedGrip(len(opt_["f"]), cs_)
+                            opt_["sus"].step(now, sec_, tel["wheels"], tel["accel"][0], (shared.get("out") or (0.0, 0.0, 0.0))[1] > 0.5, (shared.get("out") or (0.0, 0.0, 0.0))[2] > 0.05)      # the throttle this model sent last
                         if args.optimum_grip_plan > 0.0 and fl_ and tel.get("wheels") and abs(tel["accel"][0]) > 8.0:      # plan J: lowest loaded-front grip this lap per section
                             _w = tel["wheels"]
                             gf_ = sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (0, 1)) / max(_w[0]["load"] + _w[1]["load"], 1.0)

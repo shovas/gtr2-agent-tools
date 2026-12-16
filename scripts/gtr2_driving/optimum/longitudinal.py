@@ -137,10 +137,13 @@ class SustainedGrip:
     ground over a kerb) says nothing about the corner; the load-weighted mean over SPAN does. The rear counts only off the power: wheelspin
     at an exit is the throttle's matter, not the speed plan's. learn() moves a section's factor a little each lap towards the target grip,
     up only where both axles showed more than `target`, down only where one fell under `low`, unchanged between them; a section without
-    sustained cornering off the brakes keeps its factor (no evidence: grip left while braking belongs to the braking, L.63)."""
+    sustained cornering off the brakes keeps its factor (no evidence: grip left while braking belongs to the braking, L.63).
+    `corner` marks the sections that hold a corner minimum of the plan; only they move: the speed of any other section only sets how fast the
+    car arrives at the next corner (L.67)."""
     SPAN, LAT, STEP, LOW, HIGH = 0.3, 7.0, 0.015, 0.95, 1.12
-    def __init__(self, n):
+    def __init__(self, n, corner=None):
         self.q, self.low = [], np.full((n, 2), np.nan)
+        self.corner = np.ones(n, bool) if corner is None else np.asarray(corner, bool)
 
     def step(self, t, sec, wheels, lat, power, braking=False):
         """t: s; sec: the section; wheels: telemetry (lf, rf, lr, rr); lat: m/s2; power: the throttle is open past half; braking: the brake is on."""
@@ -165,7 +168,7 @@ class SustainedGrip:
         """The new factors after a lap, and the readings used (nan: no evidence); starts the next lap's readings."""
         g = np.fmin(self.low[:, 0], self.low[:, 1])
         self.low[:] = np.nan
-        e = np.nan_to_num(np.maximum(g - target, 0.0) + np.minimum(g - (target if low is None else low), 0.0))
+        e = self.corner * np.nan_to_num(np.maximum(g - target, 0.0) + np.minimum(g - (target if low is None else low), 0.0))
         return np.clip(f + np.clip(gain * e, -self.STEP, self.STEP), self.LOW, self.HIGH), g
 
 

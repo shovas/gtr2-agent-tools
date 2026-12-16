@@ -477,6 +477,10 @@ def t_sustained_grip():
     for i in range(100):
         s.step(t + 5.0 + 0.01 * i, 1, w(0.7, 0.7), 14.0, False)
     g, low = s.learn(np.ones(5), 0.1, 0.78, 0.5)
+    c = SustainedGrip(2, [True, False])
+    for i in range(200):
+        c.step(0.01 * i, i // 100, w(0.95, 0.95), 14.0, False)
+    check("sustained grip: only sections with a corner minimum move", np.allclose(c.learn(np.ones(2), 0.1, 0.78, 0.5)[0], [1.015, 1.0]))
     check("sustained grip: dead band", abs(low[1] - 0.7) < 1e-9 and np.allclose(g, 1.0))
     check("sustained grip: steps", np.allclose(f, [1.015, 0.985, 0.985, 1.015, 1.0]) and np.isnan(s.low).all(), str(np.round(f, 4)))
 
