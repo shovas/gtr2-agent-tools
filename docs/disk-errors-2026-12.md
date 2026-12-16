@@ -17,7 +17,7 @@ The user asked (2026-12-16) to resume work, watch the SSD, record any rise in er
 - **Driving alone does not bring the errors on:** 110 hours on eight days without one. Of 577 errors during sessions since then, most fall in a few bursts.
 - The burst of 12 December (23:15) began with no session running.
 - The long burst of 16 December began at 14:58, two minutes or so after a mistaken copy of 25 GB started, and continued until Windows crashed at about 15:05. One case: it fits "heavy writing sets it off", it does not prove it.
-- Errors come in bursts with days between them, and came back minutes after both crashes. The drive, its cable or its port is the likely cause; our work can at most set a burst off.
+- Errors come in bursts with days between them, and came back after both restarts (about 40 minutes after the one of 13 December, 2 minutes after today's). The drive, its cable or its port is the likely cause; our work can at most set a burst off.
 
 ## Test from 2026-12-16 16:50
 
