@@ -35,4 +35,6 @@ A monitor writes disk load, queue and new errors every 10 s, with a flag for the
 - **Errors go on without the game:** 16:56:33, and at 16:59:39 a failed flush ("Write Protect Error"), four minutes after it closed. My own reading of old logs was under way in those minutes, so this was not an idle PC.
 - A Windows service change (event 7040) came 2 s before the first error, and 28 s and 114 s before two earlier bursts, but not before the other ten: no pattern.
 
-**Decision:** driving paused, since writes are being refused. Proving the link would take several alternating periods with and without the game, each risking files on the only drive.
+- **Afterwards, game closed:** no further error from 16:59:46 to 17:10, when the monitor was stopped. In all: 16 errors in 3 minutes with the game, 3 in about 16 minutes without.
+
+**Decision (confirmed by the user, 2026-12-16):** driving paused, since writes are being refused. Proving the link would take several alternating periods with and without the game, each risking files on the only drive.
