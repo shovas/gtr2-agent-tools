@@ -987,3 +987,41 @@ Run back to back without an L.35 control, so the comparison is with L.35's resul
 - **Impacts** on L.50: two laps of the second run only at x -6.8, z -0.9 or x -3.2, z -2.2 (outside the usual rule, the fixed spikes of sections 20 to 22), the rest at the seam; lap 9 had one of each. Counted as clean, as before.
 
 **K23 `--optimum-learn-light SHARE` (queued).** The grip plan sets each 250 m section from the lowest front-grip reading of the learning laps. Readings taken while the front axle is light over a kerb are part of that and say nothing about the corner. They are why the factor at 3000 to 3250 m differs from session to session (1.003 to 1.029 in a replay of 11 sessions). K23 counts a reading only while the axle carries at least SHARE of its own recent load. In the replay, 0.5 raises that section to 1.013 to 1.032 and the Acque Minerali one from about 0.988 to 1.003. Acque Minerali is where the car has slid before, so the race test decides: L.51 = L.50 + K23 (0.5), with L.50 as the control.
+
+## 24. Mid-plan review integrated (user, 2026-12-15, about 21:10)
+
+The user's review asks for priorities set by the latest evidence, causes before symptoms, coordinated control, and race and qualifying judged apart. Targets, protocols and constraints do not change. Order of work until the end of the block is set here; section 10 stays the list of open topics.
+
+**Accepted today (race, 50 L):** L.35, then L.49 (-0.29 s against L.35 in the same queues), then L.50 (-0.21 s against L.49).
+
+**What was learned about the car and the driver:**
+- Most of today's gains came from the driver's own commands, not from grip: pedals switching at the plan's edge (K16), gear changes back and forth (K17), throttle cut to zero or returned late (K18, K22).
+- The car is at full throttle for 62 of about 108 s a lap. The driver has nothing to gain there except exit speed.
+- Deceleration is flat from 0.85 to 1.0 of pedal, so the pedal cap is not a loss.
+
+**The Acque Minerali sequence, traced on L.50's off-track (lap 2, third queue):**
+
+| Stage | What happened |
+|---|---|
+| Initiating cause | The learned factor changes in one step at 2500 m: the plan falls 5.6 m/s from 2492 to 2505 m on lap 2 (3.1 on later laps; 1.4 with no factors) |
+| Controller | 0.77 of brake at turn-in (0.31 with no factors) |
+| Car | Front grip down to 0.47 while turning, then the rear slides from about 2534 m, still on the brake |
+| Loss of stability | Swings from side to side; throttle fed back in between them, K22 making it quicker; K21 acted for the first time, the swings died within about 0.5 s, but the car crossed the line as it acted |
+| Time | About 1.3 s on that lap. On ordinary laps about 0.15 s in this stretch against L.51 |
+
+L.51 halves the step (2.2 m/s, 0.39 to 0.43 of brake). One session each way, so the link is strong but not proven; L.52 tests it directly.
+
+**An assumption reopened:** later braking (L.33, zones at 14.0 with K13) was rejected for losing at 1925 to 2395 m and 3640 to 4335 m. Both stretches contain a factor step in a braking zone (2000 and 3750 m). That test may have measured the step, not the braking. It is worth one retest on a step-free plan.
+
+**Ranked:**
+
+| # | Mechanism | Credible gain | Confidence | Cost |
+|---|---|---|---|---|
+| 1 | Factors joined without a step (K24), with K22 waiting 1.5 s after a slide (L.52) | 0.05 to 0.2 s, and fewer slides | good: cause traced | 1 queue |
+| 2 | Later braking from the car's own measured deceleration (K13 at 0.97, zones 14.0) on the step-free plan (L.53) | 0.1 s | fair: lost once, for a reason now in doubt | 1 queue |
+| 3 | Qualifying: the same driver at 27 L, then its own plan from the light car's measured braking and corner speeds | 1.3 s missing; no single cause known | low | 80 min a protocol |
+| 4 | Entry controller that trades brake against front grip while turning | depends on what is left after 1 | not sized | new code; only if 1 leaves slides |
+
+**Not continued:** more values of the easing, release, slip or pedal thresholds; lines L.9, L.18, L.30 and L.31; solver work without a driving use.
+
+**Qualifying** is not saturated and not close: fuel alone is worth 0.1 to 0.2 s a lap (section 10), so most of the 1.3 s is pace the race car lacks too. The gains above are therefore the first step for it as well. Its own line and plan come after them.
