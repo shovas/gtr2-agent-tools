@@ -8,11 +8,11 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:48.28** (L.51, 2026-12-15, mean of 20 laps in two runs, section 25; L.50 1:48.53, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
+| Race pace (10 clean flying laps, learning laps included) | **1:48.28** (L.51, 2026-12-15, mean of 30 laps in three runs, sections 25 and 26; L.50 1:48.53, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:48.27** (L.49, 2026-12-15, section 22; L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
-| Race best lap (light-fuel protocol) | **1:48.35** (L.49, 2026-12-15, section 22; L.35 1:48.51, L.14 1:48.83, K.24 1:49.30, plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
+| Race best lap (light-fuel protocol) | **1:47.96** (L.51, 2026-12-15, section 26; L.49 1:48.35, L.35 1:48.51, L.14 1:48.83, K.24 1:49.30, plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
 | M4 race mean | **1:48.500** | plan H |
 | Real MC12 best race lap / qualifying / overall pole | **1:48.202 / 1:46.975 / 1:45.593** | user |
 
@@ -1042,4 +1042,37 @@ L.51 = L.50 + K23 `--optimum-learn-light 0.5`. 10 laps each, order reversed in t
 - **L.50 over its four runs (40 laps): mean 108.573, one track limit.** It replaced L.49 on two clean runs; the later incident shows that 20 clean laps do not prove an off-track rate near zero. The same caution applies to L.51's 20.
 - **Impacts on L.51:** four of 20 laps have one at x -6.8, z -0.9 or x -3.2, z -2.2 (outside the usual rule), three at the seam. Counted as clean, as before.
 
-**Running next:** L.52 (K24 and the longer calm) with L.51 as control, the brake disturbance probe on L.51, and the race-best-lap protocol on L.51.
+**Run next:** L.52, the disturbance probe and the race-best-lap protocol, all in section 26.
+
+## 26. L.52 rejected; the real MC12's best race lap is beaten (2026-12-15)
+
+**L.52 = L.51 + K24 (`--optimum-factor-blend 100`) + `--optimum-ease-calm 1.5`**, one queue, 10 laps each, L.52 first:
+
+| | L.52 | L.51, control |
+|---|---|---|
+| Mean of 10 laps | 108.351 (best 108.04) | **108.275** (best 107.97) |
+| Track limits | none | none |
+| Plan drop 2492 to 2505 m, lap 2 / later | 1.6 / 1.6 m/s | 2.8 / 2.1 m/s |
+| Brake peak at 2485 to 2530 m, lap 2 / later | 0.40 / 0.32 to 0.42 | 0.69 / 0.34 to 0.46 |
+| Peak slip angle at 2440 to 2680 m | 7.6 to 10.0 deg | 7.8 to 8.5 deg |
+
+- **Not adopted.** 0.08 s slower in one queue (inside session variation), so no gain is shown. L.51 stays the race base.
+- **The mechanism works as built:** the step is smaller and the brake peak at turn-in on lap 2 falls from 0.69 to 0.40. Acque Minerali gains 0.03 s.
+- **It did not make the car calmer there:** the slip angle still reached 9.4 and 10.0 degrees on laps 8 and 9. So the step explains the hard braking on lap 2, not every slide. Section 24's claim is narrowed to that.
+- **Where it lost:** 0.07 s from 2950 to 3640 m and 0.03 s from 1335 to 1925 m. Two options changed together, so which one costs time at the Variante Alta is not known.
+- **L.51 over three runs (30 laps): mean 108.280**, no track limit.
+
+**Disturbance probe on L.51** (as in section 13, one lap per level): no track limit, peak sideslip 5.6, 4.8 and 4.6 degrees at levels 0, 0.2 and 0.35; lap mean 109.01 (L.35 109.46, L.49 109.47, other queues). A first look only.
+
+**Race best lap on L.51** (34 L, two sessions of 7 laps, no control):
+
+| Session | Laps 5 to 7 | Best |
+|---|---|---|
+| R1 | 108.08, 108.10, 108.09 | 108.08 |
+| R2 | 108.06, 107.96, 108.06 | **107.96** |
+
+- **Race best lap 1:47.96 (L.49 1:48.35). The real MC12's best race lap, 1:48.202, is beaten by 0.24 s.** The record lap had no impact of any kind and no track limit.
+- It does not rest on one lap: all three trial laps of both sessions are under 1:48.202, and L.51 also drove 1:47.97 with 50 L in the queue above.
+- Less fuel gave little: laps 2 to 7 average 108.08 here against 108.15 for laps 2 to 10 at 50 L the same evening.
+
+**Running:** qualifying on L.51 (27 L, five sessions). **Next:** L.53 (later braking on the joined factors), with L.51 as control.
