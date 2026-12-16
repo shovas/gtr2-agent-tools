@@ -11,7 +11,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 | Race pace (10 clean flying laps, learning laps included) | **1:48.28** (L.51, 2026-12-15, mean of 30 laps in three runs, sections 25 and 26; L.50 1:48.53, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
-| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:48.27** (L.49, 2026-12-15, section 22; L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
+| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:47.97** (L.51, 2026-12-15, section 28; L.49 1:48.27, L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
 | Race best lap (light-fuel protocol) | **1:47.96** (L.51, 2026-12-15, section 26; L.49 1:48.35, L.35 1:48.51, L.14 1:48.83, K.24 1:49.30, plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
 | M4 race mean | **1:48.500** | plan H |
 | Real MC12 best race lap / qualifying / overall pole | **1:48.202 / 1:46.975 / 1:45.593** | user |
@@ -1124,3 +1124,20 @@ The side force peaks at a grip of about 0.5 to 0.7 and falls with load. **This s
 They are real contacts with the ground or kerb, not walls and not telemetry faults; no later lap shows damage in its time. The seam exception is **not** widened. On the strict rule (seam only) L.51's three race runs have 6 laps of 30 with another spike; results keep being reported with that stated, for the user to decide.
 
 **Order:** qualifying on L.51; K25 (L.54 = L.51 + TOP 1.0) with L.51 as control; L.53; the winner through qualifying; K21 under larger rear disturbances; then qualifying's own plan. Final hour: validation and report.
+
+## 28. Qualifying on L.51: 1:47.97 (2026-12-15, 22:50 to 00:10)
+
+Protocol unchanged (27 L, five sessions of 7 laps), no control:
+
+| Session | Best clean lap |
+|---|---|
+| Q1 | 107.97 (seam impact; 107.99 without one) |
+| Q2 | 107.99 |
+| Q3 | 107.99 |
+| Q4 | **107.91** |
+| Q5 | 107.97 |
+
+- **Median 1:47.97 (L.49 1:48.27, -0.30 s); best lap 1:47.91.** 35 laps without a track limit. The median is the same on the strict impact rule (seam only).
+- **The real qualifying time, 1:46.975, is 1.00 s away.**
+- The sessions agree within 0.08 s, so the driver repeats itself; more attempts will not find the second. It needs a faster way round.
+- Race best lap (1:47.96) and qualifying (1:47.97) are the same pace: the lighter car still gives nothing, as section 27 found.
