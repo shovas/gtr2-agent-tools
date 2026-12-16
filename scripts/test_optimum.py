@@ -347,6 +347,15 @@ def t_throttle_ease():
     check("eased throttle back fast only with grip and a calm tail", np.allclose(c, [0.6, 0.5, 0.2, 0.2, 0.2, 0.2]), str(np.round(c, 2)))
 
 
+def t_section_factors():
+    """K24: off it is the old step; on, it keeps the sections' own values away from the boundaries and has no step."""
+    from gtr2_driving.optimum.longitudinal import section_factors
+    s, f = np.arange(0.0, 1000.0, 1.0), [1.0, 1.04, 0.98, 1.0]
+    a, b = section_factors(s, f), section_factors(s, f, 100.0)
+    old = np.asarray(f)[np.minimum((s // 250.0).astype(int), 3)]
+    check("section factors joined without a step", np.array_equal(a, old) and np.abs(np.diff(b)).max() < 0.0007 and np.allclose(b[[125, 375, 625, 900]], f) and abs(b[500] - 1.01) < 1e-6, "largest step %.4f" % np.abs(np.diff(b)).max())
+
+
 def t_bump_hold():
     """K20: a short slide on a light axle is held back, a long one and one at normal load are not; off-load wheels do not trip it."""
     from gtr2_driving.optimum.longitudinal import BumpHold
@@ -419,6 +428,7 @@ def main():
     t_throttle_ease()
     t_track_smooth()
     t_bump_hold()
+    t_section_factors()
     t_tail_swing()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]

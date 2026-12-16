@@ -448,6 +448,19 @@ def validate_plan(s, v, kappa, decel_max=14.0, accel_max=10.0, lat_max=30.0):
     return out
 
 
+def section_factors(s, f_sec, blend=0.0, sec_len=250.0):
+    """The learned factor at each plan point. With `blend` (K24) it changes evenly over that many metres centred on a section boundary
+    instead of in one step: a step of 4 % at 2500 m asked for 0.77 of brake at turn-in and started slides at Acque Minerali."""
+    s, f = np.asarray(s, float), np.asarray(f_sec, float)
+    i = np.minimum((s // sec_len).astype(int), len(f) - 1)
+    if blend <= 0.0 or len(f) < 2:
+        return f[i]
+    b = sec_len * np.arange(1, len(f))
+    h = min(blend, sec_len) / 2.0
+    xp = np.ravel(np.column_stack([b - h, b + h]))
+    return np.interp(s, xp, np.ravel(np.column_stack([f[:-1], f[1:]])))
+
+
 def corner_factors(s, v, f_sec, sec_len=250.0):
     """Plan K (K2): a per-section factor turned into a per-corner factor. Each corner region runs from one speed peak of the base plan to
     the next; it takes the factor of the section holding its minimum. The steps then fall at speed peaks, where the feasibility pass

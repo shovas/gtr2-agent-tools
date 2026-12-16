@@ -151,6 +151,8 @@ def main():
     ap.add_argument("--optimum-bump-hold", type=float, default=0.0, help="plan L K20 (with --optimum-slip-axle): a slide that starts while that axle is light over a bump or kerb (under 0.7 of its own recent load) reaches the slip governor, or --optimum-ease, only if it lasts longer than this many seconds (0.15); 0 = off")
     ap.add_argument("--optimum-ease-back", type=float, default=0.0, help="plan L K22 (with --optimum-ease and --optimum-settle): with the tail calm, the eased throttle comes back at up to this share a second as the axle's grip returns (off: 4)")
     ap.add_argument("--optimum-learn-light", type=float, default=0.0, help="plan L K23 (with --optimum-grip-plan): while learning, a front grip reading counts only while the front axle carries at least this share of its own recent load (3 s); a light axle over a kerb says nothing about the corner's spare grip (0: every reading counts)")
+    ap.add_argument("--optimum-factor-blend", type=float, default=0.0, help="plan L K24: the learned section factors change evenly over this many metres at each section boundary instead of in one step (0: step)")
+    ap.add_argument("--optimum-ease-calm", type=float, default=0.0, help="plan L K22 (with --optimum-ease-back): the tail counts as calm only this many seconds after its slip angle was last past the --optimum-settle limit (0: when its decaying peak is under the limit)")
     ap.add_argument("--optimum-ease", type=float, default=0.0, help="plan L K18 (with --optimum-slip-axle): the slip governor and the wide lift ease the throttle off in proportion, over this band of axle grip (0.2) centred on the governor threshold and over 0.5 m centred on --optimum-wide, and feed it back at 4 a second; without it both cut it to zero and give it back at once. 0 = off")
     ap.add_argument("--optimum-gear-stay", type=float, default=0.0, help="plan L K17: change down only into a gear the plan keeps for at least this many seconds, counted from the corner's slowest point to the revs at which the next upshift comes; road speed is read from revs corrected for wheel slip, and off the brake at the plan's pace there is no downshift at all. A shorter visit costs two shifts for almost no thrust (2-3-2-3 between neighbouring corners). 0 = off")
     ap.add_argument("--optimum-gear-min", type=int, default=2, help="plan H C2a: lowest gear the corner-ahead choice may pick (1st needs the traction work first)")
@@ -2515,7 +2517,7 @@ def main():
                             opt_["bad"][:] = False
                             opt_["hold"][:] = False
                             opt_["nlow"][:] = 0
-                            opt_["lon"].v = opt_["vbase"] * opt_["f"][np_.minimum((opt_["s"] // 250.0).astype(int), len(opt_["f"]) - 1)]
+                            opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
                             if args.optimum_grip_feasible and args.optimum_grip_plan > 0.0:      # plan K K2: per-corner factors, braking-feasible plan
                                 G_ = opt_["lon"]
                                 G_.v = olo_.feasible(G_.s, opt_["vbase"] * olo_.corner_factors(G_.s, opt_["vbase"], opt_["f"]), args.optimum_brake_decel or 10.5, None, opt_["kappa"], args.optimum_lat_max or 24.0, forward=False)
@@ -2637,7 +2639,7 @@ def main():
                         if ease_:      # K18
                             if opt_.get("ease") is None:
                                 opt_["ease"] = olo_.ThrottleEase(args.optimum_slip_axle, args.optimum_ease, args.optimum_wide, back=args.optimum_ease_back)
-                            sh_ = opt_["ease"].step((opt_["g_held"] if "g_held" in opt_ else opt_["axle_grip"](tel["wheels"])) if opt_.get("brk_own", 0.0) < 0.05 else 1.0, abs(oi_["e"]) if wide_ else 0.0, now - opt_.get("ease_t", now), opt_.get("brk_own", 0.0) < 0.05 and opt_.get("swing") is not None and opt_["swing"].peak < opt_["swing"].limit)      # grip read under braking is the brake, as for the governor; this model's own last brake: shared["brake"] holds the base driver's here (L.44 spun with the easing masked by it)
+                            sh_ = opt_["ease"].step((opt_["g_held"] if "g_held" in opt_ else opt_["axle_grip"](tel["wheels"])) if opt_.get("brk_own", 0.0) < 0.05 else 1.0, abs(oi_["e"]) if wide_ else 0.0, now - opt_.get("ease_t", now), opt_.get("brk_own", 0.0) < 0.05 and opt_.get("swing") is not None and (now - opt_["swing"].t_side > args.optimum_ease_calm if args.optimum_ease_calm > 0.0 else opt_["swing"].peak < opt_["swing"].limit))      # grip read under braking is the brake, as for the governor; this model's own last brake: shared["brake"] holds the base driver's here (L.44 spun with the easing masked by it)
                             opt_["ease_t"] = now
                             if opd_ > 0.0 and sh_ < 1.0:
                                 opd_ *= sh_
