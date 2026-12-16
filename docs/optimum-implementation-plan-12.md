@@ -1210,3 +1210,27 @@ L.54 = L.51 + `--optimum-unwind-grip 1.0` (section 27). 10 laps each, order reve
 - **K26** loses 0.16 s from 630 to 970 m, the section it was made for. Cutting earlier costs more than the drift it avoids. The option stays in the code, off.
 - **Later braking** gains about 0.1 s from 2395 to 2950 m on its good laps and loses 0.11 s from 3640 to 4335 m. At 2520 m, braking while turning in, the rear axle has 0.57 of its grip left on the good lap read, against 0.70 on L.54; laps 7 and 9 lost 0.7 and 0.3 s at the exit of that corner and lap 10 spun off at its entry. With L.52 this is the second failure of harder braking, so it needs new evidence before another try: the straight part of the zone has spare grip, the turn-in has not.
 - L.54 now has 30 race laps in three runs, no track limit, mean **1:48.10**. Two laps of the control had the spike at x -3.2, z -2.2 (section 27; outside the seam rule, probably the floor).
+
+## 32. First practice-then-qualifying event, and time on the rev limiter (K28) (2026-12-16)
+
+**Event run** (`--event 2 --event-sessions 3 --event-fuel 11`, L.54; one run of the game, 42 min): 10 practice laps at 50 L, then three sessions of two flying laps at 12 L.
+
+| | Flying lap 1 | Flying lap 2 |
+|---|---|---|
+| Practice (50 L) | 109.28 | 108.30 |
+| Session 1 | 108.11 | 107.92 |
+| Session 2 | 108.11 | **107.78** |
+| Session 3 | 108.05 | 108.09 (seam impact) |
+
+- **The mechanism works:** the running game takes the new fuel (5.4 L after the first flying lap, 2.0 L after the second), the practice memory is loaded, the first flying lap is 1.2 s faster than the first lap of practice, no track limit in any lap.
+- **It does not yet give a qualifying time.** The best, 107.78, is no better than the race best lap (107.75 at 50 L). About 28 kg less (2 %) shows as 0.2 to 0.3 m/s on the straights. So the remaining 0.8 s has to come from the driving, not from the fuel.
+
+**A loss found on the way.** From 630 to 970 m the laps fall into two groups, 6.33 to 6.36 s and 6.41 to 6.56 s, in every run of L.54. They part at 560 m, before the car runs wide: on the slow laps the driver takes 2nd for the corner at 460 m and then sits on the rev limiter at full throttle for 0.7 s, mid-corner; on the fast laps it stays in 3rd. This, and not only the throttle of K25, is behind the loss described in section 30.
+
+**Over the whole lap:** about 1.2 to 1.6 s on the limiter in gear (over 7300 of 7400 rpm, over half throttle): 4050 m 0.42 s, 550 m 0.3 to 0.4 s, 1550 to 1600 m 0.25 s, 4650 m 0.2 s, 750 m 0.2 s. At 570 m the car gains 2 to 3 m/s2 there against 5 in the next gear. An upshift itself costs about 0.01 s. Cause: the upshift rules read `shared["duty"]` and `shared["brake"]`, which at that point hold the base driver's pedals; where that one lifts, the limiter rule waits. K17 had found the same for another rule.
+
+**K28, two options:**
+- `--optimum-gear-own-power`: the upshift rules read the pedals this model sent last.
+- `--optimum-gear-top-lat A`: no lower gear for a corner if it runs out of revs within 4 s while the plan still corners harder than A. At 11 it changes one choice on the recorded plans, 2nd to 3rd at 460 m; no places in the rule.
+
+**Running:** L.58 (both), L.54 control, L.57 (the first only), 10 laps each.

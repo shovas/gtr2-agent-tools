@@ -433,6 +433,16 @@ def t_wide_ahead():
     check("wide ahead: now plus the outward drift", np.allclose(r, [1.2, 1.2, 0.6, 0.0], atol=0.02), str(np.round(r, 2)))
 
 
+def t_gear_top_lat():
+    """K28: the lateral where a gear runs out of revs: in the bend, past it, and 0 when braking comes first."""
+    from gtr2_driving import cargears
+    s = [10.0 * i for i in range(100)]
+    v = [30.0 + 0.2 * i if i < 60 else 42.0 - 0.5 * (i - 60) for i in range(100)]
+    lat = [12.0 if i < 30 else 2.0 for i in range(100)]
+    r = [cargears.planned_top_lateral(s, v, lat, 1000.0, 0.0, x, w) for x, w in ((35.0, 99.0), (39.0, 99.0), (45.0, 99.0), (35.0, 4.0))]
+    check("gear top lateral: in the bend, after it, never reached, too far off", r == [12.0, 2.0, 0.0, 0.0], str(r))
+
+
 def t_bump_hold():
     """K20: a short slide on a light axle is held back, a long one and one at normal load are not; off-load wheels do not trip it."""
     from gtr2_driving.optimum.longitudinal import BumpHold
@@ -505,6 +515,7 @@ def main():
     t_throttle_ease()
     t_track_smooth()
     t_bump_hold()
+    t_gear_top_lat()
     t_wide_ahead()
     t_event_memory()
     t_event_runner()

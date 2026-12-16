@@ -108,6 +108,26 @@ def planned_stay(s, v, length, s0, v_top):
     return 99.0
 
 
+def planned_top_lateral(s, v, lat, length, s0, v_top, within=4.0):
+    """The plan's lateral acceleration (`lat`, m/s^2, beside `s` and `v`) where the car first reaches v_top after distance s0: how hard it
+    still corners when a gear that runs out of revs at v_top has to be changed. 0 when it brakes before v_top
+    (by more than 3 m/s: a small dip in a bend is not the next braking zone)
+    or takes longer than `within` seconds to get there (a gear used that long is worth having)."""
+    n = len(v)
+    i = min(range(n), key=lambda k: abs((s[k] - s0 + length / 2.0) % length - length / 2.0))
+    low, t = v[i], 0.0
+    for _ in range(n - 1):
+        if v[i] >= v_top:
+            return abs(lat[i])
+        if v[i] < low - 3.0 or t > within:
+            return 0.0
+        low = max(low, v[i])
+        j = (i + 1) % n
+        t += ((s[j] - s[i]) % length) / max(0.5 * (v[i] + v[j]), 1.0)
+        i = j
+    return 0.0
+
+
 if __name__ == "__main__":
     c = load(sys.argv[1] if len(sys.argv) > 1 else "gt/maserati_mc12")
     print("gears", [round(x, 2) for x in c["gears"]], "limit", c["limit"])
