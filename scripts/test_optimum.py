@@ -563,6 +563,30 @@ def t_track_smooth():
     check("smooth steering keeps the average", abs(m2 - m0) < 0.1 * abs(m1 - m0) and s2 < 0.1 * s0, "mean %.4f stepped, %.4f interpolated, %.4f smooth; ripple %.4f to %.4f" % (m0, m1, m2, s0, s2))
 
 
+def t_slip_warning():
+    """Plan M: the sideslip warning on its own (shadow; nothing in the driver uses it yet)."""
+    import math
+    from gtr2_driving.optimum.stability import SlipWarning
+
+    def run(beta_at, v=30.0, dt=0.02, n=100, sign=1.0):
+        w = SlipWarning()
+        for i in range(n):
+            b = math.radians(sign * beta_at(i * dt))
+            if w.update(i * dt, -v * math.sin(b), -v * math.cos(b))[0]:
+                return i * dt
+        return None
+    grow = lambda t: 2.0 + 25.0 * max(0.0, t - 0.5)      # a slide growing 25 degrees/s from 0.5 s: 12 degrees at 0.9 s
+    at = run(grow)
+    check("slip warning: a growing slide is announced before 12 degrees", at is not None and 0.5 < at < 0.85, str(at))
+    check("slip warning: the same to the other side", run(grow, sign=-1.0) == at)
+    check("slip warning: a steady 6 degree corner is not a warning", run(lambda t: 6.0) is None)
+    check("slip warning: a slide being caught is not a warning", run(lambda t: max(0.0, 11.0 - 30.0 * t)) is None)
+    check("slip warning: silent at low speed", run(grow, v=10.0) is None)
+    w = SlipWarning()
+    w.update(0.0, 0.0, -30.0)
+    check("slip warning: a gap in the samples gives no false rate", not w.update(2.0, -30.0 * math.sin(0.15), -30.0 * math.cos(0.15))[0])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -597,6 +621,7 @@ def main():
     t_grip_factors()
     t_turn_preview()
     t_sustained_grip()
+    t_slip_warning()
     t_shift_point()
     t_gear_top_lat()
     t_wide_ahead()

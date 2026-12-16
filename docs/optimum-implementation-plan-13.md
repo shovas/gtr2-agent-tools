@@ -113,3 +113,21 @@ M1 summary: off 1:49.68 / frozen after 4 laps 1:49.13 / throughout 1:49.09.
 - One session of three laps per configuration: the difference at 0.35 brake (C 0.36 s slower) is a hint, not a result. This is the baseline the plan M state estimate must beat or match.
 
 **Sizing configuration D on the accepted model (2026-12-15, 51 flying laps of seven L.35-family sessions, 50 L):** held-out corner test. For each of seven corner units, the lap's deviation in used axle grip (side force over load, 97th percentile), lowest speed and time was compared with the mean deviation of the other six. Mean correlation: front grip 0.07, rear grip -0.09, lowest speed -0.09, time -0.10. **After lap 2 there is no car-wide change to track in a 7 to 10 lap run:** used grip stays within about 2 %, tyre temperature within 2 to 4 C. Lap 1 is different: tyres 10 to 15 C cooler, grip 1 to 3 % lower. So a car-wide estimate cannot make the nominal race run faster; its value is in warm-up, long stints, fuel change and disturbances, and it has to be tested there. The lap-to-lap spread is local (plan L section 17).
+
+### Early warning of a loss of control, offline (2026-12-16)
+
+`scripts/gtr2_driving/optimum/stability.py` (`SlipWarning`): warns when the sideslip plus 0.2 s of its smoothed rate passes 12 degrees while the slide grows, above 15 m/s. It knows nothing of track position. Not wired into the driver yet; shadow mode comes first.
+
+Measured on 211 full logs since 2026-12-14 (about 1,800 lap lengths). Event: sideslip past 12 degrees for at least 0.1 s. 95 events, 29 of them went past 25 degrees. "Warned" means at least 0.15 s ahead:
+
+| Day | Events per 100 laps | Sideslip over 8 degrees: warned, false alarms per 100 laps | This signal: warned, false alarms per 100 laps |
+|---|---|---|---|
+| 14 Dec | 10.0 | 57 of 66, 30 | 53 of 66, 15 |
+| 15 Dec | 1.8 | 13 of 13, 17 | 13 of 13, 9 |
+| 16 Dec | 3.7 | 14 of 16, 12 | **16 of 16, 5**, median 0.44 s ahead |
+
+- The form was picked from 14 candidates on all three days together, so the table by day shows consistency, not a held-out test. New runs are the held-out test.
+- Nearly all events happen off the throttle or on light braking while turning, few under power.
+- Warnings also rank the lines by how hard they are to drive: L.66 none in 6 laps, L.68 one, L.69 nine in 6 laps. To be reported beside lap time from now on.
+
+Next: log it in the driver (shadow), then a response that eases the pedals, tested offline before any lap.
