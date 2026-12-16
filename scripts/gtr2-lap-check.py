@@ -186,9 +186,10 @@ def run_path(lines, *flags, timeout=300):
 
 
 def learned_enough(result, laps, by="clean"):
-    """the last `laps` flying laps of a learning session, all clean and in a row; by "limits": all without a track limit (impacts are reported, not judged)."""
+    """the last `laps` flying laps of a learning session, all clean and in a row; by "limits": all without a track limit and without
+    any impact but the floor on a kerb (telecheck.hit_kind): a barrier, or an impact of unknown kind, voids the practice."""
     last = result.get("session_laps", [])[-laps:]
-    return len(last) == laps and all(x["clean"] if by == "clean" else x["track_limits"] == 0 for x in last)
+    return len(last) == laps and all(x["clean"] if by == "clean" else x["track_limits"] == 0 and x["impacts"] <= x.get("floor_hits", 0) for x in last)
 
 
 def with_fuel(data, setting):
@@ -337,7 +338,7 @@ def main():
     ap.add_argument("--drive-args", default="", help="extra options for gtr2-drive-lap.py, e.g. \"--analog-steer 0.3\"")
     ap.add_argument("--trial-args", default="", help="make this a learning session (--drive-args) followed by a trial session with these driver options, in a new practice session of the same run of the game; the trial starts only after --learn-laps clean laps in a row")
     ap.add_argument("--learn-laps", type=int, default=10)
-    ap.add_argument("--learn-judge", choices=("clean", "limits"), default="clean", help="what the learning laps must be: clean, or without a track limit only")
+    ap.add_argument("--learn-judge", choices=("clean", "limits"), default="clean", help="what the learning laps must be: clean, or without a track limit and any impact but the floor on a kerb")
     ap.add_argument("--trials", type=int, default=1, help="with --trial-args: this many trial sessions after the one learning session")
     ap.add_argument("--trial-fuel", type=int, default=None, metavar="SETTING", help="with --trial-args: the car file's FuelSetting (litres - 1) for the trial sessions; put back afterwards")
     ap.add_argument("--no-fast", action="store_true", help="drive at the slow default settings instead of --fast")

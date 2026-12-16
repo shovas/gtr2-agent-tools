@@ -45,6 +45,7 @@ import telemetry  # noqa: E402
 import cpumon  # noqa: E402
 import vjoy  # noqa: E402
 import trackmap  # noqa: E402
+from telecheck import hit_kind  # noqa: E402
 
 user32 = ctypes.windll.user32
 KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x1, 0x2, 0x8
@@ -1386,7 +1387,7 @@ def main():
                         if meta["still"] >= 3 and meta["step"] < args.meta_step:      # no gain for three laps: the step has shrunk too far to explore, widen it again
                             meta["step"] = min(args.meta_step, meta["step"] * 2.0)
                             meta["still"] = 0
-                        meta["laps"].append({"lap": tel["lap"] - 1, "time": round(lt_, 2), "clean": clean_, **diag_, "impacts": d_imp, "track_limits": d_lim, "kerbs": d_kerb, "push": round(used_, 3), "next_push": round(meta["push"], 3)})
+                        meta["laps"].append({"lap": tel["lap"] - 1, "time": round(lt_, 2), "clean": clean_, **diag_, "impacts": d_imp, "floor_hits": sum(1 for i_ in impacts if i_["lap"] == tel["lap"] - 1 and i_["kind"] == "floor"), "track_limits": d_lim, "kerbs": d_kerb, "push": round(used_, 3), "next_push": round(meta["push"], 3)})
                         print("SESSION lap %d: %.2f s, %s (impacts %d, track limits %d, kerb strikes %d) push %.3f -> %.3f, best %s" % (tel["lap"] - 1, lt_, "clean" if clean_ else "NOT clean", d_imp, d_lim, d_kerb, used_, meta["push"], ("%.2f" % meta["best"]) if meta["best"] else "none"), flush=True)
                     meta["map0"] = (dict(gm), dict(padec))
                     meta["t"], meta["imp"], meta["lim"], meta["kerb"] = now, n_imp, n_lim, len(kerbs)
@@ -1474,8 +1475,8 @@ def main():
                 print("t=%5.1f BUMP %.1f m/s^2 at (%.1f, %.1f): no structure within %.2f m (nearest %s)" % (now - t0, a_h, x, z, args.hit_gap, "none within 6 m" if geo_gap is None else "%s at %.2f m" % (geo_name, geo_gap)), flush=True)
             elif a_h > (args.impact_track if (args.impact_track > 0 and chain is track.main) else args.impact_accel) and now - last_impact > 0.3 and spiky:
                 last_impact = now
-                impacts.append({"t": round(now - t0, 2), "x": round(x, 1), "z": round(z, 1), "a": round(a_h, 1), "pit": chain is track.pit, "gap": None if geo_gap is None else round(geo_gap, 2), "obj": geo_name})
-                live_event("IMPACT", now - t0, x, z, speed, "a=%.0f obj=%s pit=%s lap=%d" % (a_h, geo_name, chain is track.pit, tel["lap"]))
+                impacts.append({"t": round(now - t0, 2), "x": round(x, 1), "z": round(z, 1), "a": round(a_h, 1), "pit": chain is track.pit, "gap": None if geo_gap is None else round(geo_gap, 2), "obj": geo_name, "kind": hit_kind(geo_name, tel["accel"][1], tel["accel"][0], tel["accel"][2]), "lap": tel["lap"]})
+                live_event("IMPACT", now - t0, x, z, speed, "a=%.0f obj=%s kind=%s pit=%s lap=%d" % (a_h, geo_name, impacts[-1]["kind"], chain is track.pit, tel["lap"]))
                 if chain is track.main and args.wall_clear > 0.0:
                     wall_hits.append((w.dist, track.lateral(w, x, z)))
                     print("t=%5.1f learned a wall at %.0f m, %.1f m from the centre line: the aim stays %.1f m clear" % (now - t0, w.dist, wall_hits[-1][1], args.wall_clear), flush=True)

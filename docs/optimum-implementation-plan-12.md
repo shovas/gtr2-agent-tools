@@ -1152,5 +1152,27 @@ Protocol unchanged (27 L, five sessions of 7 laps), no control:
 - **What is carried:** the 20 section speed factors the driver sets in laps 1 to 4. They are references, like a driver's knowledge of the corners; the live reactions (grip, slides, fuel, brakes) stay live. Cold tyres are not learned knowledge: the driver must still judge them on the day.
 - **What exists:** `gtr2-explore.py --learn-trial` and `gtr2-lap-check.py --trial-args` already run a learning and a trial session in one run of the game, for `horizon`. **Built (2026-12-16, offline tests only, not yet run in the game):** `gtr2-explore.py --event LAPS --event-sessions N --event-fuel SETTING`: practice of 10 flying laps, then N qualifying sessions of LAPS flying laps in the same run of the game, starting with practice's factors and learning nothing more (`--optimum-event-save`, `--optimum-event-load`). The memory is refused for another track, car, path or plan, and deleted at the end or on any interruption.
 - **To check in the game first:** the runner changes `FuelSetting` in the car file between practice and qualifying and puts it back afterwards; whether the running game reads it again for a new session is not known. The fuel reading after the first qualifying lap shows it.
-- **Practice is judged by track limits, not by the strict clean rule:** the floor contacts of section 27 fall on about one lap in five, so ten strictly clean laps in a row would be rare. Impacts are still listed. Qualifying laps are judged as always.
+- **Practice is judged by track limits and by what was hit, not by the strict clean rule** (user, 2026-12-16): the floor contacts of section 27 fall on about one lap in five, so ten strictly clean laps in a row would be rare. A floor contact on a kerb is let through; a front, side or rear hit on a barrier, or any impact of unknown kind, voids the practice. Every impact now carries its kind (`telecheck.hit_kind`). In all logs so far, 728 kerb hits had at least 25 m/s2 of vertical, the 10 barrier hits (one place, about 5 m/s) had 0.4 to 0.5, and 34 kerb hits lay between and count as unknown. Qualifying and race laps are judged as always.
 - **Steps:** (a) short sessions without memory, L.51 control on 27 L; (b) the same with practice. The difference between (a) and (b) is what the memory is worth.
+
+## 29. Card RH: ride height against floor contact (user, 2026-12-16; to do)
+
+**Aim (user):** as real race cars: as low as possible, but not so low that the floor's contact slows the car.
+
+**Theory.** Lower means a lower centre of gravity, less load transfer and more downforce from the floor, until the floor touches: then it carries load the tyres lose, drags, and the diffuser can stall. The fastest height is therefore the lowest one that touches rarely and briefly. Spring rate, packers and bump stops set how low that is; front and rear height apart set the rake, which moves the aero balance.
+
+**In this car (game file, read only):**
+- Front 65 mm (50 to 85 in 5 mm steps, setting 3 of 0 to 7), rear 80 mm (60 to 95, setting 4). Rake 15 mm.
+- The underbody has its own contact points, a spring of 262,500 N/m and a **friction coefficient of 4.0**, so each contact brakes the car hard: 0.3 to 0.5 m/s lost per spike (section 27).
+- The diffuser has an optimum rake, starts to stall at 10 mm at the rear, and body drag grows with height.
+
+**Measured (L.51 and L.54, laps 2 to 10, lowest corner of the floor):** under 0 mm for 0.25 s a lap, under 5 mm for 0.5 s, under 20 mm for 5.2 s. Mostly at 2600 to 2650 m (compression at the Acque Minerali exit), then 3600, 3100 and 2850 m. Above 60 m/s the car runs at about 45 mm at every corner, so it is **not** touching on the straights: contact is from kerbs and compressions, and there is room to go lower as well as higher.
+
+**What to test, one change at a time, race fuel, same-queue control, order reversed on the repeat:**
+1. Both ends +5 mm: does less contact gain time, or does the lost downforce cost more?
+2. Both ends -5 mm: the other side of the optimum.
+3. Only if one of them shows a direction: rake (rear alone), or packers and springs to hold a low car off the ground.
+
+**Measure beside lap time:** seconds under 0 and 5 mm by place, speed lost per contact, corner speeds, front and rear grip, top speed. **Pass:** the usual rule (10 clean laps, at least 0.1 s). Bisect between the sides if the optimum lies inside.
+
+**Rules:** allowed setup values only, the file's own ranges; physics values such as the friction are not touched. The change is committed in the game folder and reverted, as the fuel is. **When:** after K25 and L.53 are settled, so that the driver is fixed during the test, and before the final qualifying runs.

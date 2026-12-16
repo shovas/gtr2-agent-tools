@@ -35,3 +35,15 @@ def path_problems(s, kappa, v_path, v_used, lat_max=26.0):
     if lat.max() > lat_max:
         out.append("%.1f m/s2 of lateral at %.0f m, over %.1f" % (lat.max(), s[int(lat.argmax())], lat_max))
     return out
+
+
+def hit_kind(obj, vert, lat, long_):
+    """What an impact was, from the nearest structure's name and the acceleration (m/s2, car axes). "floor": a kerb and at least 25 of vertical,
+    the floor or underbody touching kerb or ground. "front", "rear" or "side": any other structure (a barrier, a wall), by the larger horizontal
+    part (slowing = front). "unknown": a kerb without the vertical part, or no structure found; it is never excused. Limits from the logs of
+    2026-12: 728 kerb hits had 25 or more, the 10 barrier hits 0.4 to 0.5, 34 kerb hits were between."""
+    if str(obj or "").lower().startswith("kerb"):
+        return "floor" if abs(vert) >= 25.0 else "unknown"
+    if not obj:
+        return "unknown"
+    return "side" if abs(lat) > abs(long_) else ("front" if long_ > 0.0 else "rear")

@@ -410,11 +410,15 @@ def t_event_runner():
         twice = False
     except ValueError:
         twice = True
-    lap = lambda clean, lim: {"clean": clean, "track_limits": lim}
-    ok, hit, off = [lap(True, 0)] * 10, [lap(True, 0)] * 9 + [lap(False, 0)], [lap(True, 0)] * 9 + [lap(False, 1)]
+    lap = lambda clean, lim, hits=0, floor=0: {"clean": clean, "track_limits": lim, "impacts": hits, "floor_hits": floor}
+    ok, hit, off = [lap(True, 0)] * 10, [lap(True, 0)] * 9 + [lap(False, 0, 1, 1)], [lap(True, 0)] * 9 + [lap(False, 1)]
+    wall = [lap(True, 0)] * 9 + [lap(False, 0, 2, 1)]
+    from gtr2_driving.telecheck import hit_kind
+    kinds = [hit_kind(*x) for x in (("Kerbs21", 34.9, 0.8, 76.7), ("Kerbs21", 12.0, 2.0, 30.0), ("Barrier30", -0.5, -17.2, 25.3), ("Barrier30", 0.1, 30.0, 5.0), ("Wall01", 0.2, 1.0, -40.0), (None, 40.0, 0.0, 50.0))]
+    check("impact kinds: floor, front, side, rear, else unknown", kinds == ["floor", "unknown", "front", "side", "rear", "unknown"], str(kinds))
     E = lambda laps, by: LC.learned_enough({"session_laps": laps}, 10, by)
     check("event runner: fuel line and practice rule", new == data.replace(b"=49", b"=11") and twice and E(ok, "clean") and not E(hit, "clean") and E(hit, "limits")
-          and not E(off, "limits") and not E(ok[:9], "limits"))
+          and not E(off, "limits") and not E(wall, "limits") and not E(ok[:9], "limits"))
 
 
 def t_bump_hold():
