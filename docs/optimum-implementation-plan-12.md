@@ -11,7 +11,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 | Race pace (10 clean flying laps, learning laps included) | **1:47.77** (L.60, 2026-12-16, mean of 20 laps in two runs, section 34; L.59 1:47.91, section 33; L.54 1:48.09, section 30; L.51 1:48.28, sections 25 and 26; L.50 1:48.53, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
-| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:47.97** (L.51, 2026-12-15, section 28; L.49 1:48.27, L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
+| Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:47.14** (L.61, 2026-12-16, section 38; L.51 1:47.97, section 28; L.49 1:48.27, L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
 | Race best lap (light-fuel protocol) | **1:47.96** (L.51, 2026-12-15, section 26; L.49 1:48.35, L.35 1:48.51, L.14 1:48.83, K.24 1:49.30, plan I 1:49.74) | 34 L start, trial laps at 15 to 6 L |
 | M4 race mean | **1:48.500** | plan H |
 | Real MC12 best race lap / qualifying / overall pole | **1:48.202 / 1:46.975 / 1:45.593** | user |
@@ -1378,3 +1378,20 @@ At the 3140 m chicane the plan asks for 8 to 9 m/s2 of cornering where the car h
 **K32 `--optimum-learn-sustained GAIN`:** after each learning lap a section's factor moves by GAIN x (sustained grip of the worse axle - 0.65), at most 1.5 % a lap, within 0.95 to 1.12. Up only where both axles showed more, down where one is past the target, unchanged without sustained cornering (no evidence). The rear counts only off the power. No places in the rule; this event only.
 
 **Queue (27 L, 6 laps each, straight after L.61's protocol, whose sessions are the control):** L.63 = L.61 + K32 (gain 0.1, 10 learning laps, factors joined over 100 m); L.64 = L.61 on a re-optimised whole-lap line with a 0.5 m margin and its speeds matched; L.65 = both.
+
+## 38. Qualifying on L.61: 1:47.14 (2026-12-16, 10:01 to 11:20)
+
+Standard protocol unchanged (27 L, five sessions of 7 laps):
+
+| Session | Best clean lap |
+|---|---|
+| Q1 | 107.13 |
+| Q2 | **107.10** |
+| Q3 | 107.22 |
+| Q4 | 107.16 (seam impact; 107.17 without one) |
+| Q5 | 107.14 |
+
+- **Median 1:47.14 (L.51 1:47.97, -0.83 s); best lap 1:47.10.** 35 laps without a track limit. The median is the same on the strict impact rule.
+- **The real qualifying time, 1:46.975, is 0.17 s from the median and 0.13 s from the best lap.**
+- **L.61 is the qualifying driver (model `optimum-l61`), for short runs only.** L.60 did not run the protocol, so how much of the gain is L.61's preview and how much came with L.54 to L.60 is not separated.
+- One spike outside the seam rule: Q4 lap 7, x -3.2, z -2.2; that lap does not count for anything.

@@ -1674,6 +1674,11 @@
       "extends": "optimum-l59",
       "options": "--optimum-learn-unloaded",
       "note": "plan L L.60, the race base (2026-12-16): L.59 with sections without hard cornering counted as full spare grip (K30); two 10-lap runs at 50 L, no track limits, mean 1:47.77 and 1:47.76 (same-queue L.59 1:47.94 and 1:47.97), best lap 1:47.49."
+    },
+    "optimum-l61": {
+      "extends": "optimum-l60",
+      "options": "--optimum-tau 0.11",
+      "note": "plan L L.61, the qualifying driver for short runs only (2026-12-16): L.60 with a 0.11 s pedal preview; standard protocol 27 L, five sessions of 7 laps, median of bests 1:47.14, best 1:47.10, no track limits. Not for the race: one track limit on lap 9 of 10 at 50 L."
     }
   }
 }

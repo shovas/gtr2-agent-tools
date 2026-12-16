@@ -5,7 +5,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
-- **2026-12-16 (10:50): the objective is now qualifying** (user): beat 1:46.975, then 1:45.593. Plan 12 section 37. Best so far 1:47.10 (L.61, short runs only). Running: L.61 protocol, then K32 (sustained-grip learning) and a re-optimised line.
+- **2026-12-16 (10:50): the objective is now qualifying** (user): beat 1:46.975, then 1:45.593. Plan 12 section 37. Standard protocol on L.61 (model `optimum-l61`, short runs only): median 1:47.14, best 1:47.10 (section 38). Running: L.63 to L.65, K32 (sustained-grip learning) and a re-optimised line.
 - **2026-12-16 (08:00), plan L: race base L.60** (model `optimum-l60`, L.59 + `--optimum-learn-unloaded`, K30): 20 laps, no track limit, mean 1:47.77 (L.59 in the same queues 1:47.96), best lap 1:47.49 at 50 L. Plan 12 sections 33 and 34. Running: card RH. Then L.62, K21 test, qualifying.
 - **2026-12-16 (06:00), plan L: race base until L.60, L.59** (model `optimum-l59`, L.54 + upshift just under the limiter, K28 and K29): 20 laps, no track limit, mean 1:47.91 (L.54 in the same queues 1:48.10), best lap 1:47.66 at 50 L. Plan 12 sections 31 to 33. Running: L.60 (K30). Then card RH, K21 test, qualifying.
 - **2026-12-16 (01:40), plan L: L.54, race base until L.59** (model `optimum-l54`, L.51 + `--optimum-unwind-grip 1.0`): 20 laps, no track limit, mean 1:48.09 (L.51 in the same queues 1:48.31), best lap 1:47.75 at 50 L. Plan 12 section 30. Running: L.55 (K26) and L.56 (later braking) against L.54. Then Q-min (short qualifying after practice, section 28) and card RH (ride height, section 29).
