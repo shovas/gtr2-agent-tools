@@ -1543,3 +1543,23 @@ So front grip and track width carry the remaining time; faster pedals and steeri
 **Queue:** L.70 (= L.68 with the fourth form) and L.71 (= L.70 on the new line), one session of 7 laps each at 27 L, then the standard protocol on the faster clean one, in new sessions.
 
 **Polars, first use:** 136 full logs (970 laps since 2026-12-15) to one lap table in 21 s, 84 kB of parquet. In 676 legal laps no run's median beats L.68 by more than 0.05 s in any section, nor together with the next section. Older runs hold no repeatable faster section to learn from; new time has to come from lines or cornering speed not driven yet.
+
+## 44. L.66's line can be rebuilt; kerb loads not yet predictable (2026-12-16, 14:45)
+
+**L.69, second session (27 L):** 108.76, 107.55, 107.62, 108.95, then 118.93 with two track limits. No impact. Slower than L.66 on every lap again, so the line is rejected; the mechanism is in section 43.
+
+**K32, fourth form:** installed in the live driver; 58 offline checks, 0 failed (commit 38a64de). L.70 is its first game test.
+
+**Reproducible line:** `scripts/gtr2-line-build.py` replaces the two scratch scripts. From `optimum_path.npz` and `full_20261216_101738.csv` it gives L.64's line, and with `--keep 3270-620 970-1930` L.66's; the largest difference in any column is 0. Limits:
+- both inputs are local run files; a fresh clone does not have them;
+- the stretches were chosen from measured section times, so the choice is still a manual step.
+
+**Kerb geometry, first attempt: not usable yet.** The collision meshes of road, kerb, grass and sand give a height under all four wheels everywhere on the lap (28,555 triangles). A quarter-car model over those heights was compared with the logged wheel loads of one L.66 lap, slow load changes removed:
+
+| Version | Best correlation per wheel |
+|---|---|
+| heights at the log's samples | 0.14 to 0.24 |
+| wheel position scanned on a grid | 0.21 to 0.26 |
+| 1 ms steps between samples | 0.14 to 0.24 |
+
+The log has about one sample per metre, and at the chicane the load goes from 0 to 15 kN between samples, so single samples are a poor target. Not shown: whether the heights, the wheel positions or the suspension values are wrong. No kerb constraint is built on this. The places where the car is measured to unload stay the only kerb information the line optimiser has.
