@@ -172,6 +172,7 @@ def main():
     ap.add_argument("--optimum-int-drive-only", type=int, default=0, help="plan H H.107: 1 = the pedal law's speed integral (about +0.53 pedal at its usual 5.3) acts only where the feedforward drives, not in braking zones, where it cancelled planned braking")
     ap.add_argument("--optimum-ab-keep-plan", action="store_true", help="plan H revision 9: with --optimum-brake-from-lap A/B, both arms keep the accepted plan (rebuilt zones) and braking settings; only --optimum-alt-arg values differ. Without it the off arm uses the plan before the zone rebuild (the E2 test)")
     ap.add_argument("--optimum-slip-release", type=float, default=10.0, help="plan H H.76: the slip governor's speed cap rises back at this rate, m/s2 (10 = the base)")
+    ap.add_argument("--optimum-tau-turn", type=float, default=0.0, help="plan L K31, with --optimum-tau: the preview (s) while cornering; it blends in with the measured lateral acceleration, full at half of --optimum-lat-max; 0 = the same preview everywhere")
     ap.add_argument("--optimum-tau-throttle", type=float, default=0.0, help="plan H H.75: on a rising plan the pedal law previews this many seconds ahead instead of 0.15 (throttle anticipation; the pedal rate is unchanged); 0 = off")
     ap.add_argument("--optimum-measured-exits", action="store_true", help="plan H P1 (first form): the plan's exits rise no faster than the measured full-throttle acceleration (M2) after the plan's own lateral load; with --optimum-brake-from-lap it is part of the alternated work")
     ap.add_argument("--optimum-fb-clip", choices=("on", "off"), default=None, help="plan H revision 8: the braking feedback clip (feedback may not cancel planned braking while at or over the plan) on or off on its own; default: it follows --optimum-brake-map, as before")
@@ -2659,6 +2660,8 @@ def main():
                             opt_["lon"].kappa = opt_.get("kappa")
                         if args.optimum_tau > 0.0:      # H.133: the pedal law's preview (pedal lag), alternable
                             opt_["lon"].tau = args.optimum_tau
+                            if args.optimum_tau_turn > 0.0:      # plan L K31
+                                opt_["lon"].tau = olo_.turn_preview(args.optimum_tau, args.optimum_tau_turn, tel["accel"][0], args.optimum_lat_max or 22.5)
                         if args.optimum_ki > 0.0:      # H.131: the speed integral's gain (alternable)
                             opt_["lon"].ki = args.optimum_ki      # H.107: alternable
                         opt_["trk"].wn = args.optimum_wn      # H.102: read each loop so --optimum-alt-arg can alternate the tracker bandwidth

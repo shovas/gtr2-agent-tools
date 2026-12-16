@@ -457,6 +457,13 @@ def t_shift_point():
     check("shift point: leads the rising revs", 7225.0 <= at <= 7255.0 and not steady and not jump, "at %.0f rpm" % at)
 
 
+def t_turn_preview():
+    """K31: the straight-line preview without lateral load, the turn's from half the limit up, the same to both sides."""
+    from gtr2_driving.optimum.longitudinal import turn_preview as f
+    v = [f(0.11, 0.15, a, 22.0) for a in (0.0, 5.5, -5.5, 11.0, 20.0)]
+    check("turn preview: blends with the lateral", np.allclose(v, [0.11, 0.13, 0.13, 0.15, 0.15]), str(np.round(v, 3)))
+
+
 def t_grip_factors():
     """Plan J factors as before without K30 (no reading: 1.0); with it a section without hard cornering counts as full grip."""
     from gtr2_driving.optimum.longitudinal import grip_factors
@@ -538,6 +545,7 @@ def main():
     t_track_smooth()
     t_bump_hold()
     t_grip_factors()
+    t_turn_preview()
     t_shift_point()
     t_gear_top_lat()
     t_wide_ahead()

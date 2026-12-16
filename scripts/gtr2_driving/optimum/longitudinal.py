@@ -132,6 +132,12 @@ def grip_factors(grip, gain, target, unloaded=False):
     return f
 
 
+def turn_preview(tau, tau_turn, lat, lat_max):
+    """Plan L K31: the pedal preview (s), tau in a straight line and tau_turn from half the lateral limit up. The short preview gives back the
+    brake's delay; while turning in, the rear axle has no grip left for the later braking (L.61)."""
+    return tau + (tau_turn - tau) * min(1.0, abs(lat) / max(0.5 * lat_max, 1.0))
+
+
 class TailSwing:
     """Plan L K21: a tail that swings from side to side is not settled, however good the grip reads as it passes through straight (L.47 fed
     0.6 to 1.0 of throttle into seven seconds of growing swings). step() is True from the second reversal of the rear slip angle past
