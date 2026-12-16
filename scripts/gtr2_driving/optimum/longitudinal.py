@@ -89,6 +89,21 @@ class ThrottleEase:
         return self.share
 
 
+class UnwindGrip:
+    """Plan L K25: the share of the drive throttle (0 to 1) the tyres have left while the car turns, for the unwind gate. The measured tyre
+    curve (plan 12 section 27) has its largest side force at a grip fraction of 0.5 to 0.6 on both axles, so 0 at PEAK and 1 at `top`, from
+    the worse axle: a sliding front runs wide, a sliding rear spins. Falls at once, rises at RATE a second."""
+    PEAK = 0.6
+    RATE = 4.0
+    def __init__(self, top):
+        self.top, self.share = max(top, self.PEAK + 0.05), 0.0
+
+    def step(self, front, rear, dt):
+        s = max(0.0, min(1.0, (min(front, rear) - self.PEAK) / (self.top - self.PEAK)))
+        self.share = min(s, self.share + self.RATE * max(0.0, min(dt, 0.1)))
+        return self.share
+
+
 class TailSwing:
     """Plan L K21: a tail that swings from side to side is not settled, however good the grip reads as it passes through straight (L.47 fed
     0.6 to 1.0 of throttle into seven seconds of growing swings). step() is True from the second reversal of the rear slip angle past
@@ -161,6 +176,7 @@ class Longitudinal:
         self._hard = 0.0      # plan L K13: seconds the pedal has been held at the threshold
         self.pedal_blend = 0.0      # plan L K16: > 0 = the acceleration law blends brake and throttle in and out over this speed band (m/s), no on/off switching
         self.unwind_entry = 0.15      # plan L K15: the gate's throttle over maintenance while the turn still tightens (0.15 = as after its tightest point)
+        self.unwind_share = 0.0      # plan L K25: 0..1, the share of the drive throttle over maintenance that the tyres have left (UnwindGrip, set by the caller); after the turn's tightest point only
         self.unwind_under = 0.0      # plan L K9e: > 0 = the K9c extra applies only while the car is this far (m/s) under the plan here
         self.unwind_room = 1.0      # plan L K9d: 0..1, the share of the K9c extra throttle the predicted room to the outside edge allows (set by the caller)
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
@@ -297,6 +313,10 @@ class Longitudinal:
                             cap_ = max(0.0, hold_ + self.unwind_entry)
                     if not tight_ and self.unwind_ellipse > 0.0 and (self.unwind_under <= 0.0 or u < vnow - self.unwind_under):      # K9c: the throttle the tyres can take now, from the measured lateral demand, never under the K9 cap
                         cap_ = max(cap_, hold_ + (1.0 - hold_) * self.unwind_room * math.sqrt(max(0.0, 1.0 - (self.a_lat / self.unwind_ellipse) ** 2)))
+                    if self.unwind_share > 0.0:      # K25: past the tightest point within half a second ahead, what the tyres have left
+                        sa_ = s + np.linspace(0.0, 0.5 * u, 6)
+                        if float(np.abs(np.interp(sa_ % self.length, self.s, self.kappa, period=self.length)).max()) <= 1.02 * k0_:
+                            cap_ = max(cap_, hold_ + (1.0 - hold_) * self.unwind_share)
                     pedal = min(pedal, cap_)
             return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": self.kv * (vnow - u)}
         if self.guard_envelope and a < 0.0 and u > v0 + self.guard_margin:

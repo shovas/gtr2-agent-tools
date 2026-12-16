@@ -356,6 +356,22 @@ def t_section_factors():
     check("section factors joined without a step", np.array_equal(a, old) and np.abs(np.diff(b)).max() < 0.0007 and np.allclose(b[[125, 375, 625, 900]], f) and abs(b[500] - 1.01) < 1e-6, "largest step %.4f" % np.abs(np.diff(b)).max())
 
 
+def t_unwind_grip():
+    """K25: the unwind gate gives the throttle the tyres have left, past the tightest point only, never under its old cap, nothing at 0."""
+    from gtr2_driving.optimum import carbook as CB, longitudinal as LO
+    g = LO.UnwindGrip(1.0)
+    r = [g.step(1.0, 0.8, 0.05) for _ in range(5)] + [g.step(0.7, 0.9, 0.05), g.step(0.5, 1.0, 0.05), g.step(1.0, 1.0, 0.05)]
+    check("unwind share from the worse axle, up slowly, down at once", np.allclose(r, [0.2, 0.4, 0.5, 0.5, 0.5, 0.25, 0.0, 0.2]), str(np.round(r, 2)))
+    x = np.arange(0.0, 1000.0, 5.0)
+    k = np.interp(x, (0, 400, 500, 620, 1000), (0.0, 0.004, 0.014, 0.0125, 0.0))
+    def pedal(s, share):
+        lon = LO.Longitudinal(x, np.full(len(x), 36.0), CB.CarBook("gt/maserati_mc12"))
+        lon.accel_law, lon.kappa, lon.unwind_kappa, lon.unwind_lat, lon.unwind_share = 0.9, k, 0.006, 8.0, share
+        return lon.step(s, 34.0)[0]
+    a, b = [pedal(s, 0.0) for s in (470.0, 520.0)], [pedal(s, 0.5) for s in (470.0, 520.0)]
+    check("unwind share acts past the tightest point only", a[0] == b[0] and a[1] < 0.35 and 0.5 < b[1] < 0.7, "%s -> %s" % (np.round(a, 2), np.round(b, 2)))
+
+
 def t_bump_hold():
     """K20: a short slide on a light axle is held back, a long one and one at normal load are not; off-load wheels do not trip it."""
     from gtr2_driving.optimum.longitudinal import BumpHold
@@ -428,6 +444,7 @@ def main():
     t_throttle_ease()
     t_track_smooth()
     t_bump_hold()
+    t_unwind_grip()
     t_section_factors()
     t_tail_swing()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
