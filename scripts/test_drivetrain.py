@@ -123,6 +123,10 @@ def t_gain():
     check("the same with the tyres spinning: the change costs little or nothing", spun > up_early, "%.3f" % spun)
     d = change_gain(CAR, 3, 2, 0.96 * 7400.0 / 28.7 / 6.41, 28.7, 2.0)
     check("3rd to 2nd that is used up at once: not worth it", d < 0.02, "%.3f" % d)
+    lim = lambda d, c: change_gain(CAR, 4, 5, v4, 28.7, 2.8, (*plan(400.0, peak=v4 + 1.5), 400.0 - d), limiter_cost=c)
+    r = [lim(d, 0.01) for d in (15.0, 25.0, 75.0, 100.0)]
+    check("limiter cost: 4th is held for a moment before the brake, not for a second", r[0] < 0.005 and r[1] < 0.005 and r[2] > 0.005 and r[3] > 0.005, " ".join("%.4f" % x for x in r))
+    check("limiter cost changes near ties only", abs(lim(75.0, 0.01) - lim(75.0, 0.0)) < 0.02)
     import time
     t0 = time.perf_counter()
     for _ in range(50):

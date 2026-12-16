@@ -86,14 +86,15 @@ class LiveClutch:
         return self.pedal, down
 
 
-def change_gain(car, gear, to, speed, roll, loss, plan=None, mass=1265.0, cap=None, neutral=0.09, horizon=3.0, dt=0.05, inertia=0.315):
+def change_gain(car, gear, to, speed, roll, loss, plan=None, mass=1265.0, cap=None, neutral=0.09, horizon=3.0, dt=0.05, inertia=0.315, limiter_cost=0.0):
     """Seconds gained at the end of the look-ahead by changing from `gear` to `to` now over staying in `gear`, both at full throttle.
 
     roll: revs per (m/s x ratio) with the wheels rolling; loss: deceleration without drive, m/s2 (measured live, so fuel, drag, slope and tyres are
     in it); cap: the most the tyres can add now, m/s2 (None: not limited); plan: (distances, speeds, lap length, distance now).
     The engine gives the energy of its falling revs to the car on a change up and takes it on a change down (inertia, kg m2). Where the plan
     brakes, both cars are held to its speed there, so a change made just before the brake shows only what it gained until then. After a change
-    down the gear goes up again at the limiter, which costs its own interruption."""
+    down the gear goes up again at the limiter, which costs its own interruption. limiter_cost: seconds a second on the limiter counts as: a driver with time before the brake takes the next
+    gear rather than sit on the limiter, even when the clock hardly tells the two apart."""
     peak = None
     if plan is not None:
         ps, pv, length, s0 = plan
@@ -101,6 +102,7 @@ def change_gain(car, gear, to, speed, roll, loss, plan=None, mass=1265.0, cap=No
         i0 = int((s0 % length) / step)
     out = []
     for first in (gear, to):
+        on = 0.0      # seconds on the limiter
         g, v, s, t, off, top, came = first, speed, 0.0, 0.0, neutral if first != gear else 0.0, 0.0, gear
         while t < horizon:
             r = roll * v * car["gears"][g - 1]
@@ -120,6 +122,7 @@ def change_gain(car, gear, to, speed, roll, loss, plan=None, mass=1265.0, cap=No
                 a = cargears.torque(car, r) * car["gears"][g - 1] * roll / RPM / mass
                 a = (a if cap is None else min(a, cap)) - loss
             v1 = v + a * dt
+            on += dt if off <= 0.0 and r >= 0.99 * car["limit"] and (plan is None or pv[(i0 + int(s / step)) % n] >= top - 1.0 or v1 < pv[(i0 + int(s / step)) % n]) else 0.0
             if r < car["limit"] <= roll * v1 * car["gears"][g - 1]:
                 v1 = car["limit"] / (roll * car["gears"][g - 1]) + 1e-3
             if plan is not None:
@@ -129,5 +132,5 @@ def change_gain(car, gear, to, speed, roll, loss, plan=None, mass=1265.0, cap=No
                     v1 = min(v1, p)
             s += 0.5 * (v + v1) * dt
             v, t = v1, t + dt
-        out.append((s, v))
-    return (out[1][0] - out[0][0]) / max(out[0][1], 5.0) + (0.0 if plan is not None and abs(out[1][1] - out[0][1]) < 0.3 else (out[1][1] - out[0][1]) / max(out[0][1], 5.0) * 0.5)
+        out.append((s, v, on))
+    return limiter_cost * (out[0][2] - out[1][2]) + (out[1][0] - out[0][0]) / max(out[0][1], 5.0) + (0.0 if plan is not None and abs(out[1][1] - out[0][1]) < 0.3 else (out[1][1] - out[0][1]) / max(out[0][1], 5.0) * 0.5)

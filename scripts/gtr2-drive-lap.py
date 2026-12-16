@@ -376,6 +376,7 @@ def main():
     ap.add_argument("--optimum-gear-own-power", action="store_true", help="plan L K28: the upshift rules read the throttle and brake this model sent last, not the base driver's; without it the limiter rule waits while the base driver lifts and the car sits on the rev limiter at full throttle")
     ap.add_argument("--anti-stall-live", type=float, default=0.0, metavar="RPM", help="plan L K34, with --anti-stall: the clutch goes in only when the revs the driven wheels impose are about to fall under RPM (or in a spin) and comes out when they are 10 % above it with the brake off; wheels too slow for the gear: a lower gear, and in 1st a launch on a slipping clutch. Replaces the press under --stall-rpm for a fixed second. 0 = off; 1400 is the value checked offline (the engine idles at 1200 to 1300)")
     ap.add_argument("--optimum-gear-predict", type=float, default=0.0, metavar="S", help="plan L K35, with --optimum-gear-ahead: a change up at the limiter, or any change by the thrust model, is made only if driving both choices forward against the plan ahead (torque, interruption, next braking, tyres) shows it gains at least S seconds. 0 = off; 0.005 is the value checked offline")
+    ap.add_argument("--optimum-gear-limiter-cost", type=float, default=0.01, metavar="S", help="with --optimum-gear-predict: what a second on the rev limiter counts as, in seconds of lap time (a preference, not physics: no driver sits on the limiter when there is time to change)")
     ap.add_argument("--flare-guard", type=float, default=0.0, metavar="RATIO", help="plan L K33: no limiter upshift and no change by the thrust model while they are above RATIO x the revs the driven wheels imply in this gear (clutch in with the throttle open; every gear, unlike --limiter-sanity; wheelspin does not trip it). 0 = off; 1.5 is the value checked offline")
     ap.add_argument("--optimum-gear-shift-rpm", type=float, default=0.0, metavar="RPM", help="plan L K29, with --optimum-gear-own-power: change up only when the revs are about to reach RPM (just under the limiter), not at the thrust model's 0.95 of it (0 = off)")
     ap.add_argument("--optimum-learn-sustained", type=float, default=0.0, metavar="GAIN", help="plan L K32, with --optimum-grip-plan: after each learning lap move a section's factor by GAIN x (lowest 0.3 s mean grip of the worse axle while cornering - --optimum-sustained-target), at most 1.5 %% a lap, 0.95 to 1.12, from the plan J factors of the first flying lap; a section without sustained cornering keeps its factor; 0 = plan J's single lowest front reading")
@@ -2285,7 +2286,7 @@ def main():
             def pred_(to_):      # K35: True = the change is not worth it. The loss is learned on the way: full throttle, no shift, wheels gripping
                 if args.optimum_gear_predict <= 0.0 or gearcar is None or opt_ is None or not opt_.get("plan_v") or opt_.get("s_now") is None or opt_.get("roll") is None or opt_.get("loss") is None or tel["lap"] - start_lap < 1 or not 1 <= tel["gear"] <= len(gearcar["gears"]) or not 1 <= to_ <= len(gearcar["gears"]) or speed < 0.8 * opt_["plan_v"][int(opt_["s_now"] / opt_["lon"].length * len(opt_["plan_v"])) % len(opt_["plan_v"])]:
                     return False
-                opt_["gain"] = drivetrain.change_gain(gearcar, tel["gear"], to_, speed, opt_["roll"], opt_["loss"], (opt_["plan_s"], opt_["plan_v"], opt_["lon"].length, opt_["s_now"]), cap=opt_.get("acap"))
+                opt_["gain"] = drivetrain.change_gain(gearcar, tel["gear"], to_, speed, opt_["pull"], opt_["loss"], (opt_["plan_s"], opt_["plan_v"], opt_["lon"].length, opt_["s_now"]), cap=opt_.get("acap"), limiter_cost=args.optimum_gear_limiter_cost)
                 no_ = opt_["gain"] < args.optimum_gear_predict * (3.0 if opt_.get("held") == tel["gear"] else 1.0)      # a gear once held stays held unless the change has become clearly better: a late change is the worst of the three
                 opt_["held"] = tel["gear"] if no_ else None
                 return no_
@@ -2296,7 +2297,9 @@ def main():
                 spun_ = whl_ > 1.08 * opt_["roll"] * speed * gearcar["gears"][tel["gear"] - 1]
                 opt_["acap"] = -tel["accel"][2] + (opt_.get("loss") or 1.5) if spun_ else None      # spinning now: more torque adds nothing
                 if not spun_:
-                    ls_ = max(0.0, cargears.torque(gearcar, tel["rpm"]) * gearcar["gears"][tel["gear"] - 1] * opt_["roll"] / 9.5493 / 1265.0 + tel["accel"][2])
+                    rp_ = tel["rpm"] / (speed * gearcar["gears"][tel["gear"] - 1])      # revs per road speed under power: about 3 % above the rolling value (tyre slip); with that one 4th seemed to have 2 m/s more in it than it has
+                    opt_["pull"] = rp_ if opt_.get("pull") is None else opt_["pull"] + 0.05 * (rp_ - opt_["pull"])
+                    ls_ = max(0.0, cargears.torque(gearcar, tel["rpm"]) * gearcar["gears"][tel["gear"] - 1] * opt_["pull"] / 9.5493 / 1265.0 + tel["accel"][2])
                     opt_["loss"] = ls_ if opt_.get("loss") is None else opt_["loss"] + 0.05 * (ls_ - opt_["loss"])
             if rec["phase"] is not None or (args.kerb_mode and now < kerb_until):
                 pass

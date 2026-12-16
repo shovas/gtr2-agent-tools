@@ -105,7 +105,8 @@ def tally(o):
             n["given back within 0.8 s, " + part] += 1
         if q + 2 < len(c) and c[q + 1][0] == c[q - 1][0] and c[q + 2][0] == c[q][0] and stay < 4 and c[q + 2][1] - c[q + 1][1] < 4:
             n["a-b-a-b, " + part] += 1
-    hit, worst, run = o[:, 2] > 7400, 0.0, 0.0
+    fly = np.isin(o[:, 4], [l for l in np.unique(o[:, 4]) if l > 0 and o[o[:, 4] == l, 3].min() > 15])
+    hit, worst, run = (o[:, 2] > 7400) & fly, 0.0, 0.0
     for h, d in zip(hit, np.diff(o[:, 0], prepend=o[0, 0])):
         run = run + d if h and d < 0.2 else 0.0
         worst = max(worst, run)

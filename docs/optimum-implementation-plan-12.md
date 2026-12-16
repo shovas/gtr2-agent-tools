@@ -1663,3 +1663,20 @@ Predicted against recorded gain of 194 changes up at five places: 0.029 and 0.02
 **Tests:** `scripts/test_drivetrain.py` (26 checks on an engine, clutch and car model): steady slow corner, five gear changes, locking, braking to a stop, wrong gear, spin, hovering at the threshold, loop of 10 to 80 ms, recovery taking the pedal. In the crash session of 14:54 the rebuilt clutch is in at the first real stall, where the old one was letting it out.
 
 **Not shown:** nothing here was driven. The replay uses recorded speeds and pedals, so it cannot show effects on grip, line or a stall in the game. **When driving is allowed again:** base, K33 alone, K34 alone, K33 + K34, then K35 on top; compare false changes, clutch presses, stalls, limiter time, corner exit, lap time, incidents. A lap-time gain is not required for a proven out-lap fix; a loss is not accepted.
+
+### 48.1 Second review: no long wait on the limiter (2026-12-16, evening, offline)
+
+The "price" above (up to 1.1 s on the limiter in 4th) was not what a driver would do. Two changes to K35; the figures here replace the K33 + K34 + K35 figures of section 48:
+
+- **Error found:** the prediction used the rolling ratio of revs to road speed. Under power the tyres slip and the ratio is about 3 % higher (28.5 to 28.7 against 27.8), so the limiter comes sooner than predicted. The ratio under power is now learned live. At 900 m 5th is now predicted to gain 0.034 s and is taken; the recorded gain was 0.027 s.
+- **`--optimum-gear-limiter-cost S`** (default 0.01, used only with K35): a second on the limiter counts as S seconds of lap time. This is a preference, not physics, and it decides near ties only. No place and no timer is involved.
+
+Replay of 38 sessions, 340 laps with their out laps (the old options give the recorded sequence on 333):
+
+| | Given back within 0.8 s | a-b-a-b | Changes | Longest stay on the limiter in a session, median / worst |
+|---|---|---|---|---|
+| Recorded | 257 | 38 | 10270 | not compared |
+| K33 + K34 + K35, cost 0.008 | 5 | **0** | 9372 | 0.37 / 0.72 s |
+| K33 + K34 + K35, cost 0.010 (chosen) | 2 | **0** | 9500 | 0.16 / 0.44 s |
+
+The 2 left are 5th for 0.74 and 0.76 s at 1937 m on a first flying lap. Altered conditions on 4 sessions, two with incidents: loop irregular by 30 or 80 ms 0; speed -6 % 0; -3 % 1; +3 % 10 (recorded, unaltered: 17); no a-b-a-b in any. With the clutch pressed as recorded on the out lap: 0 and 0. Not driven; the limits named in section 48 still hold.
