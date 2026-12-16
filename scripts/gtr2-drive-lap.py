@@ -373,6 +373,7 @@ def main():
     ap.add_argument("--optimum-unwind-room", type=float, default=0.0, help="plan L K9d: with --optimum-unwind-ellipse, the extra throttle is scaled by the predicted room to the outside edge over the next second (path room minus the outside offset minus its drift x 1 s): none under 0.5 m, all at 0.5 + this (m); 0 = off")
     ap.add_argument("--optimum-gear-own-power", action="store_true", help="plan L K28: the upshift rules read the throttle and brake this model sent last, not the base driver's; without it the limiter rule waits while the base driver lifts and the car sits on the rev limiter at full throttle")
     ap.add_argument("--optimum-gear-shift-rpm", type=float, default=0.0, metavar="RPM", help="plan L K29, with --optimum-gear-own-power: change up only when the revs are about to reach RPM (just under the limiter), not at the thrust model's 0.95 of it (0 = off)")
+    ap.add_argument("--optimum-learn-unloaded", action="store_true", help="plan L K30, with --optimum-grip-plan: a section where the car never corners hard counts as full spare grip (factor up), not as no change; else the braking point there jumps by 12 m as the lateral passes 8 m/s^2 or not")
     ap.add_argument("--optimum-gear-top-lat", type=float, default=0.0, metavar="A", help="plan L K28, with --optimum-gear-stay: no lower gear for a corner if the plan still corners harder than A m/s^2 where that gear runs out of revs (0 = off)")
     ap.add_argument("--optimum-wide-ahead", type=float, default=0.0, help="plan L K26: with --optimum-ease, the wide easing acts on where the car will be this many seconds ahead at its present outward drift, not on where it is (0 = off)")
     ap.add_argument("--optimum-unwind-grip", type=float, default=0.0, help="plan L K25: past the turn's tightest point the K9 unwind gate also allows the throttle the tyres have left: none when the worse axle's load-weighted grip is at 0.6 (the measured peak of the tyre curve), all of it at this level; never under the K9 cap; not on the out-lap (0 = off)")
@@ -2543,7 +2544,7 @@ def main():
                                 acc_ = opt_.setdefault("gacc", [])
                                 acc_.append(gl_.copy())
                                 gm_ = np_.nanmean(np_.array(acc_), axis=0) if len(acc_) else gl_
-                                opt_["f"] = np_.where(np_.isnan(gm_), 1.0, np_.clip(1.0 + args.optimum_grip_plan * (np_.nan_to_num(gm_, nan=args.optimum_grip_target) - args.optimum_grip_target), 0.95, 1.06))
+                                opt_["f"] = olo_.grip_factors(gm_, args.optimum_grip_plan, args.optimum_grip_target, args.optimum_learn_unloaded)
                                 opt_["gmin"] = np_.full(len(opt_["f"]), np_.nan)
                                 live_event("OPTIMUM", now - t0, x, z, speed, "grip plan: front grip " + " ".join("-" if np_.isnan(g_) else "%.2f" % g_ for g_ in gm_))
                             elif args.optimum_grip_plan > 0.0:

@@ -457,6 +457,14 @@ def t_shift_point():
     check("shift point: leads the rising revs", 7225.0 <= at <= 7255.0 and not steady and not jump, "at %.0f rpm" % at)
 
 
+def t_grip_factors():
+    """Plan J factors as before without K30 (no reading: 1.0); with it a section without hard cornering counts as full grip."""
+    from gtr2_driving.optimum.longitudinal import grip_factors
+    g = [np.nan, 0.45, 0.65, 0.95, 0.0]
+    a, b = grip_factors(g, 0.1, 0.45), grip_factors(g, 0.1, 0.45, True)
+    check("grip factors: unloaded section", np.allclose(a, [1.0, 1.0, 1.02, 1.05, 0.955]) and np.allclose(b, [1.055, 1.0, 1.02, 1.05, 0.955]), str(np.round(b, 3)))
+
+
 def t_bump_hold():
     """K20: a short slide on a light axle is held back, a long one and one at normal load are not; off-load wheels do not trip it."""
     from gtr2_driving.optimum.longitudinal import BumpHold
@@ -529,6 +537,7 @@ def main():
     t_throttle_ease()
     t_track_smooth()
     t_bump_hold()
+    t_grip_factors()
     t_shift_point()
     t_gear_top_lat()
     t_wide_ahead()

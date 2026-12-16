@@ -123,6 +123,15 @@ class WideAhead:
         return max(0.0, out + self.ahead * max(0.0, self.drift)) if out > 0.0 else 0.0
 
 
+def grip_factors(grip, gain, target, unloaded=False):
+    """Plan J: section factors from the mean lowest front grip of each section (nan: the car never cornered hard there). Factor 1 + gain x
+    (grip - target), 0.95 to 1.06. `unloaded` (plan L K30): a section without hard cornering has its grip to spare and counts as grip 1, not as
+    factor 1; its plan speed only matters where the car brakes there."""
+    g = np.asarray(grip, float)
+    f = np.clip(1.0 + gain * (np.nan_to_num(g, nan=1.0 if unloaded else target) - target), 0.95, 1.06)
+    return f
+
+
 class TailSwing:
     """Plan L K21: a tail that swings from side to side is not settled, however good the grip reads as it passes through straight (L.47 fed
     0.6 to 1.0 of throttle into seven seconds of growing swings). step() is True from the second reversal of the rear slip angle past
