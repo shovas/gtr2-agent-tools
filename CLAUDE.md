@@ -6,6 +6,7 @@ Guidance for Claude Code in this repository: the always-loaded core. Detail live
 
 | Situation | Read |
 |---|---|
+| Principles, preferences, aspirations: read at the start; add lasting ones from user prompts | `WISDOM.md` |
 | Writing or changing a script | `docs/script-conventions.md` |
 | Writing a recurring test, sweep, benchmark or parameter search | `docs/execution-modes.md` |
 | Editing any file (CRLF scripts, game text and binary files) | `docs/editing-files.md` |

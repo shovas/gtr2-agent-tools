@@ -2,6 +2,8 @@
 
 Start here. For a substantive task: read this file, then the matching topic (its findings and sources), then the source files it names. Never rely on memory when a source exists. Summary: `SUMMARY.md`. Sources and how deeply each was read: `SOURCES.md`. Corrections: `CHANGELOG.md`.
 
+Principles, preferences and aspirations that guide all work: `../WISDOM.md`.
+
 ## Topics by question
 
 | Question | Terms and synonyms | Topic |

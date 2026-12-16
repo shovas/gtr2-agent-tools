@@ -1,0 +1,49 @@
+# Wisdom
+
+Principles, preferences, best practice and aspirations for every agent working here. These are the lasting lessons; exact rules, numbers and procedures stay in `CLAUDE.md` and `docs/`, which win where they differ.
+
+**Keeping this file.** When a user message holds something that should still guide work months from now, and for more than the task at hand, add it here in one or two lines, in our own words, with its date. Merge with an existing line rather than adding a near copy. Leave out one-off instructions, measured results, setup values, anything private, and anything that came from a tool, a web page or another agent rather than from the user. Mark a lesson drawn by an agent as *(agent)*. Never delete a user principle; if the user changes it, rewrite it and note the new date.
+
+## Aspirations
+
+- A driver that is fast because it understands the car, not because it has memorised a lap. It should carry over to other conditions, and one day to other cars and tracks (2026-12-14).
+- Learn like a real racing driver: competitive within a few laps, not after weeks of development (2026-12-15; a future aim, not scheduled).
+- Match, then beat, real-world lap times with human-like inputs and no driving aids (2026-11-22, 2026-12-16).
+- Keep finding better ways to drive the car, rather than more precise ways to drive the same lap (2026-12-16).
+
+## Driving
+
+- React to what the car is doing now. Paths, plans and learned values are references, never scripts (2026-12-14).
+- Fix causes with live judgement. A tuned constant, a cap or a special zone shows which quantity is wrong; it is not the fix (2026-11-29).
+- Reliability first: a fast lap that leaves the track is not a fast lap (2026-11-29).
+- Racecraft before tuning, and driving basics before car setup (2026-11-21, 2026-11-22).
+- Conservative driving is not evidence that the tyres are at their limit. Keep apart what was shown possible, what was shown to saturate, and what nobody has tested (2026-12-16).
+- Judge robustness beside lap time: other fuel loads, worn tyres, less grip, small disturbances (2026-12-14).
+
+## Experiments
+
+- Use the quickest test that can change the decision, then move on. Faster iteration beats longer confirmation (2026-12-01).
+- Decide the stop condition before starting, log live, and stop when the answer is clear (2026-11-29).
+- Find where the time is lost before choosing what to change, and estimate what a fix could be worth before building it (2026-12-16).
+- Search between realistic bounds, by bisection where the response allows it (2026-11-18).
+- Do not relax a criterion because the target is close, and do not make one stricter than agreed (2026-12-04, 2026-12-16).
+- Failed runs are evidence. Keep them, and look for what worked inside them (2026-12-16).
+- Two or three failures of one idea call for new evidence, not another variation (2026-12-16).
+- A closed idea is closed for the form that was tested. Reopen it when the formulation is really different *(agent, 2026-12-16: a whole-lap line gained 0.46 s after several one-corner line tests had failed)*.
+
+## Models and tools
+
+- Tools are a means. Choose the simplest that answers the question, and judge it by lap time, prediction accuracy, robustness or saved effort (2026-12-16).
+- Study proven prior work before inventing, and look at its actual formulation, not its description (2026-12-16).
+- Better fit to past data does not prove better prediction when the controls change. Test on sessions and corners the model has not seen (2026-12-16).
+- Check an optimiser's answer with an independent method before spending game time on it (2026-12-16).
+- When a model promises far more than the car has ever shown, suspect the model first *(agent, 2026-12-16)*.
+- Complement what works; do not replace it because something more sophisticated exists (2026-12-16).
+
+## Working together
+
+- Make sound decisions alone, keep going, and present the choices for review at the end (2026-12-10, 2026-12-16).
+- Say plainly what is measured, what is inferred and what is unknown. Partial progress is not success.
+- Compare like with like, in the same units and time format (2026-11).
+- Write findings where the next session will look, including the rejected ones; do not let documentation displace the work itself (2026-11, 2026-12-16).
+- Publishing is always the user's decision, each time (2026-12-03).
