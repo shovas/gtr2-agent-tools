@@ -457,6 +457,21 @@ def t_shift_point():
     check("shift point: leads the rising revs", 7225.0 <= at <= 7255.0 and not steady and not jump, "at %.0f rpm" % at)
 
 
+def t_sustained_grip():
+    """K32: a kerb strike does not lower the reading, a sustained slide of either axle does, wheelspin on power does not; steps are small and need evidence."""
+    from gtr2_driving.optimum.longitudinal import SustainedGrip
+    w = lambda f, r: [{"load": 3000.0, "grip": g} for g in (f, f, r, r)]
+    s, t = SustainedGrip(5), 0.0
+    for sec, f, r, lat, power in ((0, 0.9, 0.9, 14.0, False), (1, 0.5, 0.9, 14.0, False), (2, 0.9, 0.5, 14.0, False), (3, 0.9, 0.5, 14.0, True), (4, 0.9, 0.9, 2.0, False)):
+        t += 1.0
+        for i in range(100):
+            t += 0.01
+            s.step(t, sec, w(0.0 if sec == 0 and i in (50, 51) else f, r), lat, power)
+    f, low = s.learn(np.ones(5), 0.1, 0.65)
+    check("sustained grip: readings", np.allclose(low[[1, 2, 3]], [0.5, 0.5, 0.9]) and 0.8 < low[0] < 0.9 and np.isnan(low[4]), str(np.round(low, 2)))
+    check("sustained grip: steps", np.allclose(f, [1.015, 0.985, 0.985, 1.015, 1.0]) and np.isnan(s.low).all(), str(np.round(f, 4)))
+
+
 def t_turn_preview():
     """K31: the straight-line preview without lateral load, the turn's from half the limit up, the same to both sides."""
     from gtr2_driving.optimum.longitudinal import turn_preview as f
@@ -546,6 +561,7 @@ def main():
     t_bump_hold()
     t_grip_factors()
     t_turn_preview()
+    t_sustained_grip()
     t_shift_point()
     t_gear_top_lat()
     t_wide_ahead()
