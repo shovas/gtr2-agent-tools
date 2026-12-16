@@ -1413,3 +1413,19 @@ Standard protocol unchanged (27 L, five sessions of 7 laps):
 **Second forms, running (27 L, 6 laps each: L.66, L.67, L.66):**
 - **L.66:** L.64's line only where it measured a gain (3270 m over the start line to 620 m, and 970 to 1930 m), eased over 60 m; the old path elsewhere. This picks the reference line by measured section time; the controls are the same everywhere.
 - **L.67 = L.66 + K32 corrected:** no reading while the brake is on; up only above 0.78 of sustained grip, down only under 0.5 (`--optimum-sustained-low`), unchanged between.
+
+## 40. L.66: laps under the real qualifying time, repeated (2026-12-16)
+
+27 L, 6 laps each, one queue:
+
+| Option file | Laps 2 to 6 | Best | Impacts | Track limits |
+|---|---|---|---|---|
+| **L.66** | 106.95, 106.84, 106.85, **106.70**, 106.71 | 106.70 | none | none |
+| L.67 = L.66 + K32, second form | 106.73, 106.69, 106.71, 107.08, (106.46) | 106.69 clean; 106.46 with a spike at x -3.2, outside the seam rule | 1 | none |
+| **L.66, repeat** | 106.98, 106.73, 106.75, 106.69 (seam), 106.81 | 106.69 | 1 (seam) | none |
+
+- **L.66 is 0.46 s under L.61 at its laps 2 to 6** (average 106.80 against 107.27), and nine of its ten laps are under 1:46.975. The gains are where they were measured on L.64: 1335 to 1925 m -0.165 s in both runs, 970 to 1335 m -0.06, 3640 to 4335 m -0.05 to -0.06, 235 to 630 m -0.04 to -0.07.
+- **So the line was worth more than the earlier closures said** (L.7 to L.9, L.18, L.36). What is different: the whole lap in one optimisation, the speeds matched in the column the pedals read, a smaller margin to the edge, the measured sections picked, and a driver that follows its path better.
+- **L.67:** K32 gains 0.12 s at 2950 to 3640 m and 0.06 s more at 1335 to 1925 m, and loses 0.17 s at 2395 to 2950 m. The factor of the section from 2250 m rose to 1.11: it has sustained cornering on the throttle and spare grip there, but no corner minimum, so its speed only decides how fast the car arrives at the next corner.
+
+**Next:** the standard protocol on L.66 (running). Then L.68 = L.66 + K32 third form: only a section that holds one of the plan's corner minimums may move.
