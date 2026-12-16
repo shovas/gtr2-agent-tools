@@ -372,6 +372,7 @@ def main():
     ap.add_argument("--optimum-unwind-ellipse", type=float, default=0.0, help="plan L K9c: the K9 unwind gate caps the throttle at what the friction ellipse of the measured lateral acceleration leaves at this lateral limit (m/s2), never under the K9 cap; the gate follows the car, not the planned curvature (0 = off)")
     ap.add_argument("--optimum-unwind-room", type=float, default=0.0, help="plan L K9d: with --optimum-unwind-ellipse, the extra throttle is scaled by the predicted room to the outside edge over the next second (path room minus the outside offset minus its drift x 1 s): none under 0.5 m, all at 0.5 + this (m); 0 = off")
     ap.add_argument("--optimum-gear-own-power", action="store_true", help="plan L K28: the upshift rules read the throttle and brake this model sent last, not the base driver's; without it the limiter rule waits while the base driver lifts and the car sits on the rev limiter at full throttle")
+    ap.add_argument("--optimum-gear-shift-rpm", type=float, default=0.0, metavar="RPM", help="plan L K29, with --optimum-gear-own-power: change up only when the revs are about to reach RPM (just under the limiter), not at the thrust model's 0.95 of it (0 = off)")
     ap.add_argument("--optimum-gear-top-lat", type=float, default=0.0, metavar="A", help="plan L K28, with --optimum-gear-stay: no lower gear for a corner if the plan still corners harder than A m/s^2 where that gear runs out of revs (0 = off)")
     ap.add_argument("--optimum-wide-ahead", type=float, default=0.0, help="plan L K26: with --optimum-ease, the wide easing acts on where the car will be this many seconds ahead at its present outward drift, not on where it is (0 = off)")
     ap.add_argument("--optimum-unwind-grip", type=float, default=0.0, help="plan L K25: past the turn's tightest point the K9 unwind gate also allows the throttle the tyres have left: none when the worse axle's load-weighted grip is at 0.6 (the measured peak of the tyre curve), all of it at this level; never under the K9 cap; not on the out-lap (0 = off)")
@@ -2254,15 +2255,19 @@ def main():
                                 best_ = (n_, best_[1])
                                 break
                     gat_ = best_[0] if best_ is not None else gear_
-            pwr_, brk_ = shared["duty"], shared["brake"]
+            pwr_, brk_, up_ok = shared["duty"], shared["brake"], None      # up_ok: K29 True or False, None = the old rules
             if args.optimum_gear_own_power and gearcar is not None and shared.get("out") is not None and opt_ is not None and opt_.get("lon") is not None and chain is track.main and rec["phase"] is None and tel["lap"] - start_lap >= 1:      # K28: the pedals this model sent last; shared's are the base driver's here
                 pwr_, brk_ = shared["out"][1], shared["out"][2]
+                if args.optimum_gear_shift_rpm > 0.0:      # K29
+                    if opt_.get("shiftpt") is None:
+                        opt_["shiftpt"] = cargears.ShiftPoint(args.optimum_gear_shift_rpm)
+                    up_ok = opt_["shiftpt"].step(now, tel["rpm"], tel["gear"])
             if rec["phase"] is not None or (args.kerb_mode and now < kerb_until):
                 pass
             elif gearcar is not None and chain is track.main and off4 and speed < args.off_gear_max and rec["phase"] is None and not in_lane:      # off the road below --off-gear-max: first gear, held (the throttle then follows the rpm, see --trap-escape); no up or down shifts on wheelspin
                 if tel["gear"] != 1 and now - last_shift > 1.0:      # a gear read of 0 appears during a shift: a second after the last command, not 0.5
                     last_shift = now; shift(tel["gear"] < 1)
-            elif gearcar is not None and (chain is track.main or chain is track.pit) and not in_lane and 1 <= tel["gear"] < len(gearcar["gears"]) and tel["rpm"] > 0.97 * gearcar["limit"] and pwr_ > 0.5 and now - last_shift > 0.5 and (args.limiter_sanity <= 0.0 or tel["gear"] < 3 or speed / 0.322 * gearcar["gears"][tel["gear"] - 1] * 9.5493 > args.limiter_sanity * gearcar["limit"]):      # --limiter-sanity: from 3rd gear the rpm the speed implies must be near the limit too (a stuck rpm read after a shift made lap 1 climb to 6th at 15 m/s); on the rev limiter under power: upshift whatever the lateral load or the pedals (the rpm fallback did this before the optimiser became the only chooser; the optimiser is blocked above 8 m/s^2 lateral, so fast corners sat on the limiter)
+            elif gearcar is not None and (chain is track.main or chain is track.pit) and not in_lane and 1 <= tel["gear"] < len(gearcar["gears"]) and (tel["rpm"] > 0.97 * gearcar["limit"] if up_ok is None else up_ok) and pwr_ > 0.5 and now - last_shift > 0.5 and (args.limiter_sanity <= 0.0 or tel["gear"] < 3 or speed / 0.322 * gearcar["gears"][tel["gear"] - 1] * 9.5493 > args.limiter_sanity * gearcar["limit"]):      # --limiter-sanity: from 3rd gear the rpm the speed implies must be near the limit too (a stuck rpm read after a shift made lap 1 climb to 6th at 15 m/s); on the rev limiter under power: upshift whatever the lateral load or the pedals (the rpm fallback did this before the optimiser became the only chooser; the optimiser is blocked above 8 m/s^2 lateral, so fast corners sat on the limiter)
                 last_shift = now; shift(True)
             elif gat_ is not None:      # plan H C2a: towards the corner's gear, one at a time; no other shift in the zone (the limiter rule above still acts)
                 g_ = gearcar["gears"]
@@ -2291,7 +2296,7 @@ def main():
                         want = gear
                     if want < gear and args.optimum_gear_stay > 0.0 and opt_ is not None and opt_.get("plan_v") and opt_.get("s_now") is not None and speed > 0.8 * opt_["plan_v"][int(opt_["s_now"] / opt_["lon"].length * len(opt_["plan_v"])) % len(opt_["plan_v"])]:      # K17: no downshift off the brake at the plan's pace (3rd to 2nd at full throttle on an exit, and straight back); well under the plan (recovering) the old choice stands
                         want = gear
-                    if want > gear:
+                    if want > gear and up_ok is not False:
                         last_shift = now; shift(True)
                     elif want < gear and not (args.optimum_gear_model_guard and not (shared.get("out") is not None and shared["out"][2] > 0.05)):      # --optimum-gear-model-guard (H.53): outside a corner zone, no downshift unless optimum itself brakes; H.51/H.52 dropped to 2nd under a lift mid-corner at x -530 z -410 and spun
                         last_shift = now; shift(False)

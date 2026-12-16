@@ -443,6 +443,20 @@ def t_gear_top_lat():
     check("gear top lateral: in the bend, after it, never reached, too far off", r == [12.0, 2.0, 0.0, 0.0], str(r))
 
 
+def t_shift_point():
+    """K29: with the revs rising 900 a second the command comes about 45 rpm early, steady revs wait for the target, and a gear change starts the rate afresh."""
+    from gtr2_driving.cargears import ShiftPoint
+    sp, at = ShiftPoint(7280.0), None
+    for i in range(200):
+        if sp.step(i * 0.02, 6000.0 + 18.0 * i, 2):
+            at = 6000.0 + 18.0 * i
+            break
+    st = ShiftPoint(7280.0)
+    steady = any(st.step(i * 0.02, 7270.0, 2) for i in range(50))
+    jump = st.step(1.02, 7200.0, 3)
+    check("shift point: leads the rising revs", 7225.0 <= at <= 7255.0 and not steady and not jump, "at %.0f rpm" % at)
+
+
 def t_bump_hold():
     """K20: a short slide on a light axle is held back, a long one and one at normal load are not; off-load wheels do not trip it."""
     from gtr2_driving.optimum.longitudinal import BumpHold
@@ -515,6 +529,7 @@ def main():
     t_throttle_ease()
     t_track_smooth()
     t_bump_hold()
+    t_shift_point()
     t_gear_top_lat()
     t_wide_ahead()
     t_event_memory()

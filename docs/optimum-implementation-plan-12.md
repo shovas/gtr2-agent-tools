@@ -1233,4 +1233,14 @@ L.54 = L.51 + `--optimum-unwind-grip 1.0` (section 27). 10 laps each, order reve
 - `--optimum-gear-own-power`: the upshift rules read the pedals this model sent last.
 - `--optimum-gear-top-lat A`: no lower gear for a corner if it runs out of revs within 4 s while the plan still corners harder than A. At 11 it changes one choice on the recorded plans, 2nd to 3rd at 460 m; no places in the rule.
 
-**Running:** L.58 (both), L.54 control, L.57 (the first only), 10 laps each.
+**Result, 10 laps each, no track limits:**
+
+| Option file | Mean | Best | Limiter in gear, s a lap |
+|---|---|---|---|
+| L.58 = L.54 + both parts | 108.105 | 107.79 | about 0 |
+| L.54, control | 108.096 | 107.82 | 1.4 |
+| L.57 = L.54 + own power only | 108.039 | 107.79 | about 0 |
+
+**Not enough alone (-0.06 s, rule 0.1 s).** It gains 0.05 s from 630 to 970 m and loses 0.04 s from 1335 to 1925 m: freed from the limiter, the thrust model now changes up at 0.95 of the limit, near 7000 rpm, and that is too early. From the engine file, the next gear pulls less than the present one at every speed up to the limiter (2nd to 3rd 0.84 at 7000 and 0.87 at 7300; 3rd to 4th 0.89 and 0.92; 4th to 5th 0.93 and 0.94). Measured at full throttle in 2nd: 6.1 m/s2 up to 7300 rpm, 5.2 just above it, 3.0 at the limiter. So the best change is at about 7300, and nearly every change so far came before it or after it. `--optimum-gear-top-lat` is not kept in the candidate: no gain.
+
+**K29 `--optimum-gear-shift-rpm RPM`:** change up only when the revs, by their present rise, reach RPM within 0.05 s (measured: 25 ms from command to neutral, plus a control loop). L.59 = L.57 + K29 at 7300, running against L.54.

@@ -108,6 +108,24 @@ def planned_stay(s, v, length, s0, v_top):
     return 99.0
 
 
+class ShiftPoint:
+    """Plan L K29: the moment to change up at full throttle. Where every gear pulls harder than the next one up to the rev limiter, the best
+    point is just under it; the command has to come LEAD s earlier, by how fast the revs rise (smoothed over TAU s)."""
+    LEAD, TAU = 0.05, 0.08      # measured: 25 ms from command to neutral, plus one control loop of 23 ms
+
+    def __init__(self, target):
+        self.target, self.rpm, self.gear, self.t, self.rate = target, None, None, None, 0.0
+
+    def step(self, t, rpm, gear):
+        """-> True when the revs will reach the target within LEAD s."""
+        if self.gear != gear or self.t is None or t - self.t > 0.2:
+            self.rate = 0.0
+        elif t > self.t:
+            self.rate += ((rpm - self.rpm) / (t - self.t) - self.rate) * min(1.0, (t - self.t) / self.TAU)
+        self.t, self.rpm, self.gear = t, rpm, gear
+        return rpm + self.LEAD * min(max(self.rate, 0.0), 1500.0) >= self.target
+
+
 def planned_top_lateral(s, v, lat, length, s0, v_top, within=4.0):
     """The plan's lateral acceleration (`lat`, m/s^2, beside `s` and `v`) where the car first reaches v_top after distance s0: how hard it
     still corners when a gear that runs out of revs at v_top has to be changed. 0 when it brakes before v_top
