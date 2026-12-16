@@ -1447,7 +1447,7 @@ Two user briefs (minimum-time optimal control with CasADi; scikit-learn, Polars,
 | A point mass is not enough at the chicane | 34 m/s against 22 driven |
 | **The single-track model predicts measured line gains** | L.66 against the old path, predicted / measured (two runs): 235 to 630 m -0.08 / -0.07, -0.04; 970 to 1335 m -0.08 / -0.06, -0.06; 1335 to 1925 m -0.19 / -0.16, -0.17; 3640 to 4335 m -0.06 / -0.06, -0.05 |
 | Where it fails | kerbs are not in the model: L.64 at the chicane, predicted -0.08, measured +0.27 |
-| **What limits the chicane: the kerb** | at 3110 to 3130 m the rear axle load falls to zero and lands at up to 9 kN on one wheel, in every lap; the grip fraction stays at 0.77 or more through the corner |
+| **What limits the chicane: the kerb** | at 3110 to 3130 m the rear axle load falls to zero and lands at up to 9 kN on one wheel, in every lap; sampled every 10 m on one lap, the front grip fraction stays at 0.74 or more; the rear falls to 0.46 under braking at 3070 m and to 0.64 at 3160 m, so the front has room and the rear at times does not |
 | Absolute lap time is optimistic | 101.1 s on L.66's line against 106.7 driven: use differences between lines only |
 
 **Limits of this evidence:** the sections used for the check are the ones L.66 was built from after L.64's run, so they are measured places, not blind ones. L.69 is the first blind test.
