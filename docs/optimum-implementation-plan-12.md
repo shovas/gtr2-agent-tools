@@ -1582,3 +1582,8 @@ The log has about one sample per metre, and at the chicane the load goes from 0 
 **Where L.68's best lap loses against the model on the same planned line:** 2.0 s in all, of which about 1.2 s between 2450 and 2750 m and 3000 and 3250 m. Braking 0.88 s, driving out 0.87 s, cornering at the limit 0.22 s. Part of it is the line difference above.
 
 **Stopped:** the computer's only disk logged write errors from 14:58 and Windows crashed at about 15:05 (a "write protect" failure is in its log, also on 2026-12-13). No more sessions until the disk is dealt with: a session writes large logs. Next after that: L.72, one session, then the protocol if it is clean and under 1:46.60.
+
+**Addition (15:20, offline): the corner cutting is not a loss.** The single-track model's best lap on the path L.68 really drove is 102.69 s, 1.25 s less over 235 to 4335 m than on the planned line (per section: -0.21, -0.08, -0.26, -0.03, -0.03, +0.04, -0.60, -0.08). Half of it is at the 3000 m chicane, where the path's smoothing flatters the result; without that section it is still 0.65 s. So:
+- making the tracker follow L.66's line exactly (cards M5 and C5) would probably cost time; not to be built for that purpose alone;
+- new lines should be optimised from the driven path, and the tracker's cutting counted in, which L.69 and L.71 did not do. A possible part of why both failed; not shown;
+- the driver's own loss against the model on the path it drives is larger than the 2.0 s above, about 3 s. The model has no limit for throttle on a corner exit, so this is not all reachable.
