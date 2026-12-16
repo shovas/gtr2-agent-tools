@@ -1648,7 +1648,12 @@
     "optimum-l49": {
       "extends": "optimum-l35",
       "options": "--optimum-ease 0.2 --optimum-gear-stay 1.5 --optimum-pedal-blend 1.0 --optimum-track-smooth --optimum-settle 5",
-      "note": "plan L L.49, the race base (2026-12-15): L.35 with blended pedals (K16), the gear-stay rule (K17), proportional throttle easing (K18), smooth steering (K19) and tail settling (K21); two 10-lap runs at 50 L, no track limits, mean 1:48.71 and 1:48.58 (same-queue L.35 1:49.08 and 1:48.77)."
+      "note": "plan L L.49, the race base until L.50 (2026-12-15): L.35 with blended pedals (K16), the gear-stay rule (K17), proportional throttle easing (K18), smooth steering (K19) and tail settling (K21); two 10-lap runs at 50 L, no track limits, mean 1:48.71 and 1:48.58 (same-queue L.35 1:49.08 and 1:48.77)."
+    },
+    "optimum-l50": {
+      "extends": "optimum-l49",
+      "options": "--optimum-ease-back 12",
+      "note": "plan L L.50, the race base (2026-12-15): L.49 with the faster throttle return (K22); two 10-lap runs at 50 L, no track limits, mean 1:48.54 and 1:48.52 (same-queue L.49 1:48.74 and 1:48.74)."
     }
   }
 }

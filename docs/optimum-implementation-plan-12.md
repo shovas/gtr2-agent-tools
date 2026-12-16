@@ -8,7 +8,7 @@ The user's mission text is summarised in section 7. Sections 1 to 6 are the work
 
 | Item | Value | Source |
 |---|---|---|
-| Race pace (10 clean flying laps, learning laps included) | **1:48.64** (L.49, 2026-12-15, mean of 20 laps in two runs, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
+| Race pace (10 clean flying laps, learning laps included) | **1:48.53** (L.50, 2026-12-15, mean of 20 laps in two runs, section 23; L.49 1:48.64, sections 20 and 21; L.35 1:48.88, L.14 1:49.13, L.13 1:49.36, L.12 1:49.52, L.1 1:49.71, K.24 1:49.83) | L.35: L.14 + `--optimum-slip-axle 0.45` (model `optimum-l35`); its repeat the same day was 1:49.10, mean of the two 1:48.99 |
 | Best trial run | 9 laps, mean 1:49.64 | K.23 (not a protocol result) |
 | Best single lap | 1:49.40 | K.15 (learn-scale 0.97, went off in trial; not a protocol result) |
 | Qualifying (median of 5 sessions' best clean lap, 27 L) | **1:48.27** (L.49, 2026-12-15, section 22; L.35 1:48.54, L.14 1:48.81, L.1 1:49.28, Q-grip 1:49.57, K.24 1:49.53) | plan J, plan K, plan L |
@@ -966,3 +966,24 @@ Run back to back without an L.35 control, so the comparison is with L.35's resul
 - **Impacts on nine laps:** five at the seam of the usual rule, two at x -3.2, z -2.2 and two at x -6.8, z -0.9. The last two spots are outside the rule and are fixed single spikes seen before. No session best depends on them: the bests come from laps with no impact or one at the seam. With only impact-free laps the session bests are 1:48.24, 1:48.38, 1:48.21, 1:48.43 and 1:48.27: the same median.
 - **The seventh qualifying lap is now completed in all five sessions.** L.35 ran out of fuel on it. L.49 eases the throttle where L.35 cut it and changes gear less, so lower fuel use is the likely reason. The session logs show 3.34 to 3.37 L a lap for L.49, with about 0.3 L left at the end, against 3.40 to 3.44 L a lap in the qualifying sessions of 14 December. L.35's own sessions have no fuel reading, so for L.35 itself it stays an inference. The protocol was not changed. On the first six laps alone the median is 1:48.28, so the extra lap is not where the gain comes from.
 - **Consistency is nearly used up:** over laps 3 to 7 of all seven sessions (35 laps, 240 to 4400 m) the mean is 89.63 s, the best 89.45 s and the sum of each section's best quarter 89.35 s. The largest spread by far is at 3120 to 3280 m (standard deviation 0.057 s; 0.67 s of easing a lap; correlation of section time with easing time 0.94).
+
+## 23. Faster throttle return: L.50 is the race base (2026-12-15)
+
+**What cost time at 3120 to 3280 m.** 51 passes of L.49 were ranked by section time. After the kerb the rear wheels go light for about 0.1 s, the axle reads little grip and the easing cuts the throttle, as it should. The grip is back (0.98) within about 0.1 s of the cut starting, but the easing came back at 4 a second and the pedal has its own lag, so the throttle took about 0.3 s more. This happened on about half the laps and cost about 0.1 s each time.
+
+**K22 `--optimum-ease-back RATE`:** with the tail calm (K21's decaying slip-angle peak under its limit) and no braking, the eased throttle comes back at 4 a second at the top of the easing band, rising to RATE as the axle's grip reaches 0.2 above it. No places; the cut itself is unchanged.
+
+10 laps each, order reversed in the second queue:
+
+| Queue | L.50 = L.49 + K22 (12) | L.49, control | Change | Track limits |
+|---|---|---|---|---|
+| 1 (L.50 first) | 108.543 (best 108.29) | 108.736 | -0.193 s | none |
+| 2 (L.49 first) | 108.523 (best 108.36) | 108.740 | -0.217 s | none |
+| Both | **108.533** | 108.738 | **-0.205 s** | none |
+
+- **L.50 is the race base (model `optimum-l50`).** M4 (108.500) is 0.03 s away.
+- **The gain is where it was expected:** 0.18 and 0.19 s of it from 2950 to 3640 m, nothing over 0.03 s elsewhere.
+- **A caveat on the cause:** in both queues L.50 also learned a faster plan for that section (25.9 against 25.5 m/s at 3150 m). L.49 has learned anything from 25.3 to 26.2 there, and the relation over the 51 passes puts the difference at about 0.04 s. It may be chance or an effect of K22; either way it is a minor part of the gain.
+- **Impacts** on L.50: two laps of the second run only at x -6.8, z -0.9 or x -3.2, z -2.2 (outside the usual rule, the fixed spikes of sections 20 to 22), the rest at the seam; lap 9 had one of each. Counted as clean, as before.
+
+**K23 `--optimum-learn-light SHARE` (queued).** The grip plan sets each 250 m section from the lowest front-grip reading of the learning laps. Readings taken while the front axle is light over a kerb are part of that and say nothing about the corner. They are why the factor at 3000 to 3250 m differs from session to session (1.003 to 1.029 in a replay of 11 sessions). K23 counts a reading only while the axle carries at least SHARE of its own recent load. In the replay, 0.5 raises that section to 1.013 to 1.032 and the Acque Minerali one from about 0.988 to 1.003. Acque Minerali is where the car has slid before, so the race test decides: L.51 = L.50 + K23 (0.5), with L.50 as the control.
