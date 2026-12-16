@@ -563,6 +563,31 @@ def t_track_smooth():
     check("smooth steering keeps the average", abs(m2 - m0) < 0.1 * abs(m1 - m0) and s2 < 0.1 * s0, "mean %.4f stepped, %.4f interpolated, %.4f smooth; ripple %.4f to %.4f" % (m0, m1, m2, s0, s2))
 
 
+def t_learned_gain():
+    """K32, fifth form: raises and incident cuts per section."""
+    from gtr2_driving.optimum.longitudinal import LearnedGain
+    same, no = (lambda f: f), np.zeros(2, bool)
+    hit = np.array([True, False])
+    g = LearnedGain(2)
+    a = g.learn([1.0, 1.0], no, lambda f: f * 1.01)
+    check("learned gain: a raise goes through", np.allclose(a, 1.01))
+    check("learned gain: it stays while nothing happens, and the plan's rise and fall both come through",
+          np.allclose(g.learn([1.02, 1.0], no, same), [1.0302, 1.01]) and np.allclose(g.learn([1.0, 1.0], no, same), 1.01))
+    g = LearnedGain(2)
+    g.learn([1.0, 1.0], no, lambda f: f * 1.01)
+    b = g.learn([1.0, 1.0], hit, lambda f: f * 1.01)
+    check("learned gain: an incident undoes the latest raise, cuts 3 %, and blocks a raise; the other section is free", np.allclose(b, [0.97, 1.0201]), str(b))
+    c = [g.learn([1.0, 1.0], no, same)[0] for _ in range(6)]
+    check("learned gain: clean laps give the cut back, steadily", c[0] > 0.98 and all(y >= x for x, y in zip(c, c[1:])) and 0.999 < c[-1] <= 1.0, str(np.round(c, 4)))
+    g = LearnedGain(1)
+    d = [g.learn([1.0], [True], same)[0] for _ in range(8)]
+    check("learned gain: incidents on every lap add up, to a floor of 0.9", abs(d[0] - 0.97) < 1e-9 and d[1] < 0.95 and 0.9 <= d[-1] < 0.91, str(np.round(d, 4)))
+    g, rng, f = LearnedGain(1), np.random.default_rng(1), None
+    for _ in range(200):
+        f = g.learn([1.0 + rng.normal(0, 0.005)], [False], same)
+    check("learned gain: a noisy plan does not ratchet the factor down", abs(f[0] - 1.0) < 0.02, "%.4f" % f[0])
+
+
 def t_slip_warning():
     """Plan M: the sideslip warning on its own (shadow; nothing in the driver uses it yet)."""
     import math
@@ -622,6 +647,7 @@ def main():
     t_turn_preview()
     t_sustained_grip()
     t_slip_warning()
+    t_learned_gain()
     t_shift_point()
     t_gear_top_lat()
     t_wide_ahead()

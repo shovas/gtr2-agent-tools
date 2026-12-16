@@ -132,6 +132,38 @@ def grip_factors(grip, gain, target, unloaded=False):
     return f
 
 
+class LearnedGain:
+    """Plan L K32, fifth form: what the sustained-grip learning adds to the grip plan, per section, kept apart from what an incident takes away.
+
+    The gain is a factor on the grip plan of the moment, so the plan's own rises and falls both come through. An incident in a section undoes
+    the section's latest raise and cuts it by CUT; each lap without one gives back BACK of what is still cut, so one noisy lap does not slow
+    the rest of the session, while incidents on lap after lap add up."""
+    CUT = 0.03
+    BACK = 0.5
+    FLOOR = 0.9
+
+    def __init__(self, n):
+        self.gain = np.ones(n)
+        self.before = np.ones(n)        # the gain before the latest raise
+        self.keep = np.ones(n)          # what the incidents leave
+
+    def incidents(self, bad):
+        bad = np.asarray(bad, bool)
+        self.gain = np.where(bad, np.minimum(self.gain, self.before), self.gain)
+        self.keep = np.where(bad, np.maximum(self.keep * (1.0 - self.CUT), self.FLOOR), 1.0 - (1.0 - self.keep) * (1.0 - self.BACK))
+
+    def learn(self, plan, bad, step):
+        """plan: the grip plan's factors now; step(factors) -> the factors after this lap's evidence. Returns the factors to drive."""
+        plan = np.asarray(plan, float)
+        self.incidents(bad)
+        base = plan * self.gain
+        new = np.asarray(step(base), float)
+        new = np.where(np.asarray(bad, bool), np.minimum(new, base), new)      # no raise on a lap with an incident
+        self.before = self.gain
+        self.gain = new / plan
+        return new * self.keep
+
+
 class SustainedGrip:
     """Plan L K32: the grip each axle keeps for at least SPAN seconds of cornering, per section and lap. One low reading (a wheel off the
     ground over a kerb) says nothing about the corner; the load-weighted mean over SPAN does. The rear counts only off the power: wheelspin

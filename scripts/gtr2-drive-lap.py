@@ -2558,12 +2558,17 @@ def main():
                                     cs_ = np_.zeros(len(opt_["f"]), bool)      # the corner minimums of the plan this lap was driven on
                                     cs_[[min(int(L_.s[i_] // 250.0), len(cs_) - 1) for i_ in L_._minima()]] = True
                                     opt_["sus"].corner = cs_
-                                    fs_ = opt_.get("fsus", opt_["f"])
-                                    if "fsus" in opt_:      # an incident, or a grip plan that fell, also lowers the learned factor
-                                        fs_ = np_.where(opt_["bad"], fs_ * 0.97, fs_) + np_.minimum(opt_["f"] - opt_["fgp"], 0.0)
-                                    opt_["fgp"] = opt_["f"].copy()
-                                    opt_["f"], low_ = opt_["sus"].learn(fs_, args.optimum_learn_sustained, args.optimum_sustained_target, args.optimum_sustained_low)
-                                    opt_["fsus"] = opt_["f"]
+                                    if "gain" not in opt_:
+                                        opt_["gain"] = olo_.LearnedGain(len(opt_["f"]))
+                                    low_ = []
+
+                                    def sus_(f_):
+                                        out_, g_ = opt_["sus"].learn(f_, args.optimum_learn_sustained, args.optimum_sustained_target, args.optimum_sustained_low)
+                                        low_[:] = list(g_)
+                                        return out_
+                                    opt_["f"] = opt_["gain"].learn(opt_["f"], opt_["bad"], sus_)
+                                    if opt_["bad"].any():
+                                        live_event("OPTIMUM", now - t0, x, z, speed, "incident cut in sections " + " ".join("%d" % (250 * i_) for i_ in np_.flatnonzero(opt_["bad"])))
                                     live_event("OPTIMUM", now - t0, x, z, speed, "sustained grip " + " ".join("-" if np_.isnan(g_) else "%.2f" % g_ for g_ in low_))
                                 opt_["gmin"] = np_.full(len(opt_["f"]), np_.nan)
                                 live_event("OPTIMUM", now - t0, x, z, speed, "grip plan: front grip " + " ".join("-" if np_.isnan(g_) else "%.2f" % g_ for g_ in gm_))
