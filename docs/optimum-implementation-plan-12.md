@@ -1325,3 +1325,56 @@ L.60, 50 L, 6 laps each in one queue, both ends moved together, reverted after. 
 - **After the spin the car did not get going again:** over 80 s of stalls and reversing attempts with the steering on full lock at a standstill. That is a separate fault of the recovery, not looked into.
 
 **Running:** L.61 in qualifying: the event (practice at 50 L, three sessions of two flying laps at 12 L), then the standard protocol (27 L, five sessions of 7 laps).
+
+## 37. Mission update: qualifying first (user, 2026-12-16, about 10:35)
+
+Plans L and M continue; no new plan. **Objective: the real MC12 qualifying time, 1:46.975, then the overall pole, 1:45.593.** Both race targets are beaten and stay recorded; race work does not take over the day. All constraints and acceptance rules stand. Min-fuel results are reported beside the standard protocol. After two or three failures a hypothesis needs new evidence. Adaptive driving is advanced through the same work; no memorised corner controls.
+
+| Update, section | Where it goes |
+|---|---|
+| 1, 2 verify results, baseline, Q-min | below; L.61 standard protocol running |
+| 3 ledger | below |
+| 4 grip identification | **K32**, below |
+| 5 drivetrain | measured worth first: 2 % more drive is 0.25 s; upshifts are done (K29), gear choice in corners open |
+| 6 preview by state | K31 was the first form, rejected for the race; next form needs actuator state |
+| 7 lines | L.64, below |
+| 8 sensitivity | below |
+| 9 plan M | K32 is also its first track-capability estimate; a disturbance test on the winner |
+
+**Verified from the local logs:** L.60 1:47.77 over 20 laps (36 laps without a track limit), best 1:47.49; L.62 rejected; L.61 one track limit in its 10 race laps on lap 9, then 10 clean practice laps at 50 L (1:47.59 mean).
+
+**Q-min on L.61 (event, 10 practice laps, then three sessions of two flying laps, FuelSetting 11):** 107.65, **107.15**; 107.68, 107.19; 107.93, 107.31. No impact, no track limit. Fuel 5.3 L at the start of the second flying lap, 1.9 L at its end; 3.41 L a lap. Tyres 74 C on that lap, against 76 C on the best laps of the standard protocol, so the light laps are driven on cooler tyres.
+
+**Lap 7 of the standard protocol runs out of fuel:** it starts with 3.29 L, less than the 3.41 L a lap takes, and loses power from about 4060 m (0.3 to 0.6 s). It never was a measure of the driver. The protocol is unchanged; its best laps are laps 4 to 6.
+
+**Ledger, qualifying laps of L.61 (a lap):** full throttle 61.6 s, part throttle 15.7, braking 28.8, coasting 0.9. Light against heavy: corner minimums equal within 0.5 m/s, straights 0.1 to 0.2 m/s faster. Loaded front tyres at the corner minimums 0.76 to 0.81 of grip, rear 0.80 to 0.87; the side force peaks near 0.6.
+
+**Sensitivity (point mass on the optimum path, the car's own envelope from laps 3 to 6, whole lap; curvature smoothed over about 20 m):**
+
+| Change | Same line | Line re-optimised |
+|---|---|---|
+| Cornering +3 % | **-0.95 s** | -0.94 s |
+| Braking +5 % | -0.24 s | -0.24 s |
+| Drive +2 % | -0.26 s | -0.26 s |
+| Line, same edge margin (1.0 m) | | -0.21 s |
+| Line, 0.5 m margin | | -0.73 s |
+
+- **Cornering speed is worth four times as much as anything else.** The present line is close to the best for its margin; what is left in lines is mainly using more of the track. (A first run claimed over 1 s for the line; most of that was ripple in the path's curvature and too low a cornering limit above 50 m/s.)
+- Observed against the point mass: +0.7 s at 2395 to 2950 m and +1.0 s at 2950 to 3640 m; within 0.2 s elsewhere. A point mass ignores direction changes, so not all of it is there to be had.
+
+**Why: the learner cannot see sustained grip.** It takes the single lowest front reading in each 250 m. Where a wheel leaves the ground over a kerb that is near zero. Against the lowest 0.3 s mean of each axle:
+
+| Section | Lowest reading | Sustained front, rear |
+|---|---|---|
+| 1000 m | 0.59 | 0.72, 0.77 |
+| 2000 m | 0.49 | 0.56, 0.65 |
+| 2250 m | 0.59 | 0.84, 0.89 |
+| 2500 m | 0.37 | 0.67, 0.58 |
+| 3000 m | 0.58 | 0.81, 0.75 |
+| 3750 m | 0.44 | 0.55, 0.58 |
+
+At the 3140 m chicane the plan asks for 8 to 9 m/s2 of cornering where the car holds 16 elsewhere.
+
+**K32 `--optimum-learn-sustained GAIN`:** after each learning lap a section's factor moves by GAIN x (sustained grip of the worse axle - 0.65), at most 1.5 % a lap, within 0.95 to 1.12. Up only where both axles showed more, down where one is past the target, unchanged without sustained cornering (no evidence). The rear counts only off the power. No places in the rule; this event only.
+
+**Queue (27 L, 6 laps each, straight after L.61's protocol, whose sessions are the control):** L.63 = L.61 + K32 (gain 0.1, 10 learning laps, factors joined over 100 m); L.64 = L.61 on a re-optimised whole-lap line with a 0.5 m margin and its speeds matched; L.65 = both.
