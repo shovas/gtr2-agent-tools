@@ -1141,3 +1141,5 @@ Protocol unchanged (27 L, five sessions of 7 laps), no control:
 - **The real qualifying time, 1:46.975, is 1.00 s away.**
 - The sessions agree within 0.08 s, so the driver repeats itself; more attempts will not find the second. It needs a faster way round.
 - Race best lap (1:47.96) and qualifying (1:47.97) are the same pace: the lighter car still gives nothing, as section 27 found.
+
+**Minimum fuel (user, 2026-12-16):** real qualifying laps are driven on the least fuel possible, even for 0.1 s or less, so this is not to be discounted. The protocol above does not do it: at about 3.4 L a lap, lap 2 starts with roughly 20 L, and by the time the car is light (laps 6 and 7) its tyres are past their best laps (2 to 3). **Card Q-min:** a short run, out-lap, one lap and one or two flying laps, on about 11 to 14 L, against L.51 on 27 L in the same queue. Expected about 0.1 s (estimate from mass alone). L.51 already drives 1:47.9 to 1:48.1 on lap 2, so the short run does not depend on the later learning laps. Reported beside the standard protocol, which stays as it is until the user changes it.
