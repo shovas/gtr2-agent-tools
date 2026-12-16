@@ -48,4 +48,5 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Say plainly what is measured, what is inferred and what is unknown. Partial progress is not success.
 - Compare like with like, in the same units and time format (2026-11).
 - Write findings where the next session will look, including the rejected ones; do not let documentation displace the work itself (2026-11, 2026-12-16).
+- Document every look inside a binary thoroughly: offsets, method, certainty, dead ends. The knowledge should add up over the years, perhaps until the game is nearly fully understood (2026-12-16; `docs/reverse-engineering.md`).
 - Publishing is always the user's decision, each time (2026-12-03).

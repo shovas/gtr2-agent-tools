@@ -4,6 +4,8 @@ Start here. For a substantive task: read this file, then the matching topic (its
 
 Principles, preferences and aspirations that guide all work: `../WISDOM.md`.
 
+Inside the game's binaries (functions, data offsets, structures, crash cases): `../docs/reverse-engineering.md`.
+
 ## Topics by question
 
 | Question | Terms and synonyms | Topic |

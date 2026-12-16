@@ -19,6 +19,7 @@ Guidance for Claude Code in this repository: the always-loaded core. Detail live
 | Any push or publication | `docs/publishing.md` |
 | Full text of the rules below | `docs/agent-rules-detail.md` |
 | Game launch, window, resolution, crashes | `docs/launcher-and-config.md`, `docs/crash-and-compat-layer.md` |
+| **Any debugging, disassembly or memory work on an EXE or other binary** (document it thoroughly there, user policy) | `docs/reverse-engineering.md` |
 | Menus, page recognition, tours | `docs/ui-navigation.md` |
 | Driving laps, steering, tuning, vJoy | `docs/analog-driving.md`, `docs/controller-competition.md` |
 | Driving theory, tyre physics | `docs/driving-theory.md` |
