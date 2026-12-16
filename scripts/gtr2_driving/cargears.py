@@ -108,6 +108,12 @@ def planned_stay(s, v, length, s0, v_top):
     return 99.0
 
 
+def flaring(rpm, wheel_rot, ratio, limit):
+    """Plan L K33: True when the engine turns over `limit` times faster than the driven wheels (rad/s) and the overall gear ratio imply: the
+    clutch is in with the throttle open, and the revs say nothing about the gear. With the clutch out the quotient is 1.0, wheelspin included."""
+    return rpm > limit * max(wheel_rot * ratio * 9.5493, 600.0)
+
+
 class ShiftPoint:
     """Plan L K29: the moment to change up at full throttle. Where every gear pulls harder than the next one up to the rev limiter, the best
     point is just under it; the command has to come LEAD s earlier, by how fast the revs rise (smoothed over TAU s)."""

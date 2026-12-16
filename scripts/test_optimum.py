@@ -457,6 +457,14 @@ def t_shift_point():
     check("shift point: leads the rising revs", 7225.0 <= at <= 7255.0 and not steady and not jump, "at %.0f rpm" % at)
 
 
+def t_flaring():
+    """K33: the recorded false upshift (7433 rpm in 2nd at 10 m/s) is a flare; the same revs with the wheels turning as fast (wheelspin or a real upshift) are not."""
+    from gtr2_driving.cargears import flaring
+    real = 7280.0 / 6.41 / 9.5493
+    r = [flaring(7433.0, 31.0, 6.41, 1.5), flaring(7280.0, real, 6.41, 1.5), flaring(1900.0, 31.0, 6.41, 1.5), flaring(800.0, 0.0, 10.0, 1.5)]
+    check("flare: clutch in, real upshift, rolling, idling at rest", r == [True, False, False, False], str(r))
+
+
 def t_sustained_grip():
     """K32: a kerb strike does not lower the reading, a sustained slide of either axle does, wheelspin on power does not; steps are small and need evidence."""
     from gtr2_driving.optimum.longitudinal import SustainedGrip
@@ -649,6 +657,7 @@ def main():
     t_slip_warning()
     t_learned_gain()
     t_shift_point()
+    t_flaring()
     t_gear_top_lat()
     t_wide_ahead()
     t_event_memory()

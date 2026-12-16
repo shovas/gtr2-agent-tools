@@ -1589,3 +1589,15 @@ The log has about one sample per metre, and at the chicane the load goes from 0 
 - the driver's own loss against the model on the path it drives is larger than the 2.0 s above, about 3 s. The model has no limit for throttle on a corner exit, so this is not all reachable.
 
 **Line optimised from the driven path (15:25, offline, not driven):** shifts of at most 0.3 m promise 0.10 s over 235 to 4335 m, at most 0.6 m promise 0.32 s; L.71 had promised 0.69 s. A check of the extra cornering a line asks for on corner exits flags L.69 at 550 m, where it did lose its throttle, but not L.71 at 1240 m, where it slid: it is not a sufficient test. At the 0.6 m size it flags 600, 2150 and 2700 m. No option file was made. Order once the game can run: L.72 first (learning on the proven line), a small line change after it.
+
+## 46. Repeated gear changes on the out lap; L.72 stopped by the disk again (2026-12-16, 17:00)
+
+The user heard an a-b-a-b gear pattern during L.72's out lap. Searched: 140 logs of 15 and 16 December, about 1,274 laps.
+
+- **No quick a-b-a-b** (each stay after the first under 1.5 s) in any of them.
+- **A false 2-3-2 at two slow corners of the out lap**, at x -505 z 0 and x 10 z -10, in all three sessions examined (L.72 and two earlier ones). At 10 to 11 m/s the revs stand at the limiter (7433) while the rear wheels imply about 1,900: the clutch is in and the throttle open. The driver changed up to 3rd on those revs, the engine flared to the limiter a second time in 3rd, and 2nd came back after 2.5 s. An earlier session's log (14:54) shows the anti-stall putting the clutch in near 12 m/s on its out lap; L.72's own log was not kept, so the same cause there is inferred.
+- **On flying laps** 4th is taken for about 0.4 s before the braking at 1100 to 1200 m, and 5th for about 1.2 s after 1700 m. These are single changes up just before braking, not hunting. What they cost is not measured.
+
+**K33 `--flare-guard RATIO`** (off by default): no limiter upshift and no change by the thrust model while the revs are above RATIO times what the rear wheels imply in the engaged gear. In two sessions with flying laps all 222 flying upshifts had a ratio of 1.0; the six false ones had 3.8 to 4.0. Tested offline only; **not driven**. It prevents the false change; the clutch and the first flare remain.
+
+**L.72** was stopped on its out lap by the disk alarm (`docs/disk-errors-2026-12.md`): no result.
