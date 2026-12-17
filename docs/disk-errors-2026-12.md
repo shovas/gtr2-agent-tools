@@ -42,3 +42,5 @@ A monitor writes disk load, queue and new errors every 10 s, with a flag for the
 ## New drive (from 2026-12-17)
 
 The user replaced the SSD (466 GB, SATA) and allowed driving again. Checked at 00:12: both repositories pass `git fsck --full`, the game folder is clean, `Documents\GTR2` shows only its known harmless drift, and Windows has logged no disk error on the new drive. The monitor runs on during driving, with the same alarm; results are added below.
+
+**First night of driving on it (2026-12-17, 00:14 to 08:19):** 32 game sessions with full logs, a sample every 10 s (2,801 rows). No bad block (event 51), no failed flush (event 140), no other disk error; the alarm never fired. Longest queue 33, highest rates 251 MB/s read and 17 MB/s write. Windows reports the drive as healthy. The old drive gave its first error two minutes into a session, so this is a clear difference; the monitor runs on.
