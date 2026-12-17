@@ -1,6 +1,6 @@
 # Current mission
 
-**Since 2026-12-16 (user): qualifying first.** Beat the real MC12 qualifying time (1:46.975), then work toward the pole (1:45.593), inside plans L and M: `docs/optimum-implementation-plan-12.md` section 37. The race targets are reached (L.60). **The MC12 qualifying time is beaten since 2026-12-16 14:00 (L.66, median 1:46.75, section 42); the pole is the open target.** Since 2026-12-17: L.84, median 1:46.34, best 1:46.10 (section 53). What follows is the history.
+**Since 2026-12-16 (user): qualifying first.** Beat the real MC12 qualifying time (1:46.975), then work toward the pole (1:45.593), inside plans L and M: `docs/optimum-implementation-plan-12.md` section 37. The race targets are reached (L.60). **The MC12 qualifying time is beaten since 2026-12-16 14:00 (L.66, median 1:46.75, section 42); the pole is the open target.** Since 2026-12-17: L.84, median 1:46.34, best 1:46.10 (section 53). **Current brief (2026-12-17, 11:45): section 56.** What follows is the history.
 
 **Mission (user, 2026-12-09):** take the fourth driving model `optimum` from its 1:52.4 plateau to M3 (1:50.8) and on towards M4 (1:48.5)
 by carrying out **plan H**, `docs/optimum-implementation-plan-8.md` (revision 4, 2026-12-10: a final review; revision 3 merged a second outside review after checks). Plan H is the mission document; this file points to it and records

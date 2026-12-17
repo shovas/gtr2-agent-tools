@@ -1892,3 +1892,76 @@ In the logs of the whole night (30 sessions with an error over 2 m) 57 section-l
 **K42, `--optimum-learn-err-room 2.0`:** a path error counts as an incident only where less than 2 m of track are left on that side. It only removes cuts; slides, real runs wide and the track-limit rule are as before. This is the mission's point that exact line tracking is no objective in itself. The sustained-grip learner does not run away with the freed corner: its front reads 0.71 to 0.75 against a target of 0.72, and K41 blocks raises there because the rear is at its limit under power.
 
 **L.86** = L.85 + K42. Expected gain: about 0.05 s a lap, up to 0.4 s on the laps after repeated cuts. Queued: the standard protocol (27 L, five sessions of 7 laps), then 10 laps at 50 L on L.60 and on L.86.
+
+## 56. Brief of 2026-12-17, 11:45: closing the gap to the pole
+
+Eight work items from the user: (1) finish L.86 and K42, and check the room calculation; (2) fuel that lasts the whole protocol, L.84 rebaselined on it, actual fuel recorded, evidence kept per run; (3) loop frequency: audit, measure, profile, compare 44, 60 and 100 Hz; (4) a reachable speed plan from measured acceleration, checked on held-out sessions, without lowering the ambition; (5) why grip is left unused; (6) line trials only with unshifted control laps; (7) physical state estimates and weighted learning instead of on and off classes; (8) promotion against the fastest validated baseline.
+
+### 56.1 L.86 (K42), standard protocol, 27 L, 10:07 to 11:26
+
+| Session | Laps 2 to 7 | Best, accepted rule | Best without any impact |
+|---|---|---|---|
+| 1 | 106.74, 106.53, 106.31, 106.24, 106.15, 106.52 | 106.15 | 106.15 |
+| 2 | 106.62, 106.58, 106.38, 106.29, 106.22, **109.10 off** | 106.22 (seam) | 106.29 |
+| 3 | 106.69, 106.56, 106.33, 106.29, 106.04, 106.43 | **106.04** | 106.04 |
+| 4 | 106.83, 106.49, 106.33, 106.29, 106.17, 106.66 | 106.17 | 106.17 |
+| 5 | 106.58, 106.35, 106.33, 106.22, 106.25, 106.50 | 106.22 (seam) | 106.33 |
+
+Median **1:46.17**, best **1:46.04**, the same median on both rules; L.84 1:46.34 and 1:46.10. **One track limit** (session 2, lap 7, 2675 m); L.84 had none. Not promoted.
+
+**The departure.** The minimum speed at 2615 m was as on the lap before (26.0 m/s). At 2617 m the inside rear wheel was in the air and the throttle went from 0.40 to 0.93 in about 0.2 s; the outside rear, at 14.5 m/s2, fell from 0.82 to 0.43 of its grip and the tail went to 10 degrees. So the cause is power on an unloaded rear axle, which happened here before K42 (L.46, L.68, the line trials). Whether K42 makes it more likely is open: one in 35 laps against none in 70 of L.84 and L.85 does not decide it.
+
+**K42's room, checked on 1,907 section-laps with a path error over 1.2 m (6 real departures):**
+
+| Rule | Departures caught | False alarms |
+|---|---|---|
+| Error over 2 m (old) | 6 | 67 (63 at 2500 to 2750 m) |
+| **K42: over 2 m and under 2 m of room** | 6 | **3** |
+| Footprint, heading and drift 0.5 s ahead: all four wheels over the line | 6 | 473 |
+
+The prediction sees real departures 0.2 to 0.4 s ahead, but the car drives over kerbs on purpose, so it cannot tell them apart. K42 only feeds the learner after the lap, where the simple rule is better. Slides and track limits are detected separately, unchanged.
+
+### 56.2 Evidence and fuel
+
+`runs/run_<id>.json` and `runs/events_<id>.log` now keep every run's options, code version, events, laps and fuel (start, each lap, end). **FuelSetting 27** (28 L) is the qualifying fuel from here on: all five L.85 sessions ended with 0.94 to 0.95 L and drove lap 7 at full power. Queued: L.84 and L.86 in turn, five sessions each.
+
+### 56.3 Earlier rejections that were not fair
+
+The false cuts of sections 49 and 55 also fell on rejected candidates:
+
+| Session | Lost against L.73 | Of it where the learner had cut the plan |
+|---|---|---|
+| L.74, throttle earlier (`--optimum-unwind-grip 0.85`) | 0.68 s | 0.42 s at 2395 to 2950 m (plan minimum 28.7 down to 24.4 m/s) |
+| L.75, 100 Hz | 0.73 s | 0.59 s at 2395 to 2950 m and 3640 to 4335 m |
+
+Elsewhere both are within about 0.1 s a section of L.73. Both are to be driven again with K38 and K42 (**L.87** = L.86 + `--optimum-unwind-grip 0.85`).
+
+### 56.4 Loop frequency: measured so far
+
+- Physics steps of 2.5 ms (400 Hz). The shared memory changes about 320 times a second (median 3.2 ms, 99 % under 4.4 ms) and is 1.6 ms old on average when read (`scripts/gtr2-telemetry-rate.py`).
+- The control loop: median 22.9 ms, 5 to 95 % 22.0 to 23.7, 99 % 29.4 ms. No loop reads the same sample twice.
+- Audit: the pedal law, throttle easing, grip share, slide timers, tail swing and shift point use measured time. Three filters of the gear prediction took a fixed share per loop; they now keep their time constant. The old 10-loop incident count is off with K38.
+
+### 56.5 A reachable speed plan
+
+**Model:** full-throttle acceleration = (engine torque from the car's file x gear ratio x k1 - k2 v2 - k3 x lateral + k4) / (mass with fuel) - gravity x gradient (heights from the logs). Fitted on 96,716 samples of six sessions at 27, 28 and 50 L; residual 0.145 m/s2.
+
+**Held out (four sessions):** median error 0.000 to +0.007 m/s2, at most 0.01 in any gear. The mass itself cannot be told apart from the fit; the fuel's effect is assumed from its weight and leaves no bias between 27 and 50 L.
+
+**Power or traction:** up to about 7 m/s2 lateral the car reaches the engine's limit at all speeds from 15 to 34 m/s; above 12 m/s2 the tyres limit it (4 to 5 m/s2 at 12 to 18 m/s2 lateral under 27 m/s).
+
+**Result on lap 6 of 13 sessions** (forward pass with those limits and 0.1 s per upshift, corner minimums and braking of the driver's plan kept):
+
+| | s a lap |
+|---|---|
+| Plan to reachable plan: never available | 5.0 |
+| Reachable plan to driven | 1.4 |
+| of it braking | 0.23 |
+| of it part throttle (580 m a lap) | 0.58 |
+| of it full throttle (mostly speed already missing at the exit) | 0.58 |
+
+The 1.4 s is an upper bound: at 2095 m the plan asks 39 m/s where both axles are at their side-force peak at 37.
+
+**Does the optimistic plan hurt decisions?** Braking uses the car's own speed and the corner minimums ahead, the learner only corner sections, and the gear prediction is limited by its own measured pull; none of them reads the unreachable part. The plan therefore stays as it is for control, and the reachable plan is the yardstick for losses.
+
+**Where the time is:** after the apex at 1175 to 1210, 2110 to 2150, 3880 to 3900 and 4010 to 4025 m, where the throttle stays at 0.4 to 0.65 while the front has about 0.75 and the rear 0.86 of their grip. The limit there is the driver's own remaining-grip rule (K25 with `--optimum-unwind-grip 1.0`), the rule L.74 relaxed.
