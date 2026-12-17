@@ -2295,8 +2295,8 @@ def main():
             def pred_(to_):      # K35: True = the change is not worth it. The loss is learned on the way: full throttle, no shift, wheels gripping
                 if args.optimum_gear_predict <= 0.0 or gearcar is None or opt_ is None or not opt_.get("plan_v") or opt_.get("s_now") is None or opt_.get("roll") is None or opt_.get("loss") is None or tel["lap"] - start_lap < 1 or not 1 <= tel["gear"] <= len(gearcar["gears"]) or not 1 <= to_ <= len(gearcar["gears"]) or speed < 0.8 * opt_["plan_v"][int(opt_["s_now"] / opt_["lon"].length * len(opt_["plan_v"])) % len(opt_["plan_v"])]:
                     return False
-                opt_["gain"] = drivetrain.change_gain(gearcar, tel["gear"], to_, speed, opt_["pull"], opt_["loss"], (opt_["plan_s"], opt_["plan_v"], opt_["lon"].length, opt_["s_now"]), cap=opt_.get("acap"), limiter_cost=args.optimum_gear_limiter_cost)
-                no_ = opt_["gain"] < args.optimum_gear_predict * (3.0 if opt_.get("held") == tel["gear"] else 1.0)      # a gear once held stays held unless the change has become clearly better: a late change is the worst of the three
+                opt_["shift_gain"] = drivetrain.change_gain(gearcar, tel["gear"], to_, speed, opt_["pull"], opt_["loss"], (opt_["plan_s"], opt_["plan_v"], opt_["lon"].length, opt_["s_now"]), cap=opt_.get("acap"), limiter_cost=args.optimum_gear_limiter_cost)
+                no_ = opt_["shift_gain"] < args.optimum_gear_predict * (3.0 if opt_.get("held") == tel["gear"] else 1.0)      # a gear once held stays held unless the change has become clearly better: a late change is the worst of the three
                 opt_["held"] = tel["gear"] if no_ else None
                 return no_
             if opt_ is not None and opt_.get("held") is not None and gearcar is not None and tel["rpm"] < 0.9 * gearcar["limit"]:

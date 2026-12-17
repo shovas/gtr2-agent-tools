@@ -133,6 +133,10 @@ def t_gain():
     ds = [2.0 * i for i in range(400)]
     a, b = corner_gain(CAR, 3, 2, 28.5, 2.0, (ds, pv, 800.0, 0.0)), corner_gain(CAR, 3, 2, 28.5, 2.0, (ds, pw, 800.0, 0.0))
     check("corner gear: 2nd gains nothing where 3rd follows the plan, and gains out of a slow corner", a < 0.005 < b, "%.3f %.3f" % (a, b))
+    import re
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gtr2-drive-lap.py"), encoding="utf-8").read()
+    gear, rest = [set(re.findall(r'opt_\["(\w+)"\] = ', x)) for x in (lambda i, j: (src[i:j], src[:i] + src[j:]))(src.index("gat_ = None      # plan H C2a"), src.index("if args.debug_stop and args.debug_stop[0] <= now"))]
+    check("the gear code shares no stored value with the rest of the driver (K35 once overwrote K32's learner)", not gear & rest, str(sorted(gear & rest)))
     import time
     t0 = time.perf_counter()
     for _ in range(50):
