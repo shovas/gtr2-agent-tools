@@ -1854,3 +1854,22 @@ At 4525 m the front keeps 0.81 to 0.84 of its grip, so the learner raises the sp
 | **L.84** | 108.31, 106.87, 106.70, 106.52, 106.54, 106.47, 106.34, 106.40, 106.75, 106.66 | **1:46.76** |
 
 -1.00 s a lap. L.60 repeats its record (1:47.77), so the day is comparable. On lap 9 L.84 slid to 12 degrees in the last corner, the fault K41 is for. L.60 was adopted on two such runs; the second for L.84 is queued, so this is a race candidate, not yet the race base.
+
+## 54. L.85: steadier last corner, no faster lap for lap (2026-12-17, 08:03 to 09:21)
+
+L.85 = L.84 + K41, five sessions of 7 laps at **FuelSetting 27** (28 L, one litre more than the standard protocol, so that lap 7 has fuel; about 0.94 L left at the end):
+
+| Session | Laps 2 to 7 | Best, accepted rule (seam excepted) | Best without any impact |
+|---|---|---|---|
+| 1 | 106.76, 106.52, 106.33, 106.31, 106.46, 106.15 | 106.15 | 106.15 |
+| 2 | 106.69, 106.52, 106.37, 106.31, 106.35, 106.05 | **106.05** | 106.05 |
+| 3 | 106.64, 106.53, 106.37, 106.35, 106.19, 106.10 | 106.10 | 106.10 |
+| 4 | 106.63, 106.48, 106.41, 106.31, 106.25, 106.23 | 106.23 (seam) | 106.25 |
+| 5 | 106.79, 106.55, 106.34, 106.45, 106.76, 106.46 | 106.34 | 106.34 |
+
+Median **1:46.15**, best **1:46.05**, no track limit in 35 laps. It is not a standard-protocol result, and the 0.19 s over L.84's median is not K41's:
+
+- **Laps 2 to 6, where both had fuel, are equal:** +0.003 s a lap (25 laps each). Best of laps 1 to 6, median of five sessions, all laps counted: L.84 1:46.30, L.85 1:46.31.
+- **The gain is lap 7**, mean 1:46.20 against 1:46.56, 0.33 s of it after 4335 m, where L.84 ran dry.
+- **The last corner is steadier.** From 4335 m on, laps 2 to 6: 0.05 s faster in the mean, standard deviation 0.036 s against 0.108 s. Over 10 degrees of sideslip on laps 2 to 7: none in 30 laps, L.84 two in 30 (10 and 13 degrees). Two against none in 30 laps is weak evidence by itself.
+- **The same time is lost from 2395 to 2950 m:** 0.056 s on laps 2 to 6. The plan speed there falls by 2 to 4 % after lap 4 or 5 in most sessions; session 5 went from 27.2 to 24.9 m/s at 2615 m and lost up to 0.45 s a lap. K41 can only hold a factor, not lower it, and L.84 had the same drop in its first session. In session 5 the rear read under 0.5 for 0.18 to 0.29 s at about 2630 m, at 0.35 to 0.45 throttle, which `SlideTimer` takes as off the power (its limit is 0.5). An incident cut on a car that is in fact on the power is the likely cause there (inference: the event logs of these sessions were overwritten); the other sessions show no such reading in the replay, so their drops are unexplained.
