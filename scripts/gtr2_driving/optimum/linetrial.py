@@ -6,6 +6,9 @@ the apex and the exit of every corner of the plan, towards the inside or the out
 mirror of the first, so a shift is compared with its opposite inside one session. scripts/gtr2-line-trial.py reads the effects.
 It is an experiment on the reference line, not a driving model: nothing is fed back while driving.
 Usage (from gtr2-drive-lap.py --optimum-line-trial SEED): t = LineTrial(s, X, Y, psi, kappa, v, room_l, room_r, seed); X, Y, scale, signs = t.lap(n)."""
+import json
+from pathlib import Path
+
 import numpy as np
 
 WHERE = (-60.0, 0.0, 50.0)      # m from the corner's lowest speed: entry, apex, exit
@@ -24,6 +27,20 @@ def signs(seed, lap, n):
     """The pattern of flying lap `lap` (2, 3, ...): +1 towards the inside, -1 towards the outside; laps 2 and 3, 4 and 5, ... are mirrored."""
     pair, second = divmod(lap - 2, 2)
     return np.random.default_rng((int(seed), int(pair))).choice((-1.0, 1.0), size=n) * (-1.0 if second else 1.0)
+
+
+def save(path, line, use):
+    Path(path).write_text(json.dumps({"line": Path(line).name, "shifts": [float(x) for x in use]}) + "\n", encoding="utf-8")
+
+
+def load(path, line):
+    """The shifts of a file written by save(); ValueError if they were measured on another line."""
+    m = json.loads(Path(path).read_text(encoding="utf-8"))
+    if m["line"] != Path(line).name:
+        raise ValueError("the shifts in %s belong to %s, not to %s" % (Path(path).name, m["line"], Path(line).name))
+    if not all(abs(x) <= 1.0 for x in m["shifts"]):
+        raise ValueError("a shift larger than the one driven in the trials")
+    return m["shifts"]
 
 
 class LineTrial:

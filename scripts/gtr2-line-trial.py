@@ -5,7 +5,9 @@ pairs. The difference inside a pair holds twice the effect of the pattern and no
 between them. One least-squares fit a corner (two corners closer than 200 m together). Read-only.
 Needs numpy and polars (scripts/.venv). Usage, from the tools repo:
     scripts\\.venv\\Scripts\\python.exe -I scripts\\gtr2-line-trial.py --path optimum_path.npz 1:full_A.csv 2:full_B.csv     (SEED:LOG)
-        [--write NEW.npz --min-t 2.0]      builds the line with every shift that was faster by at least this many standard errors
+        [--shifts NEW.json --min-t 2.0]    writes every shift that was faster by at least this many standard errors, for --optimum-line-shift
+The shifts are applied by the driver, not written into a new line file: a new file has its braking zones rebuilt, which changed entry speeds
+and gears and lost 0.4 s (L.82).
 Output: per corner and place the time a 0.25 m shift to the INSIDE costs (+) or saves (-), its standard error and t."""
 import argparse
 import io
@@ -70,8 +72,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("sessions", nargs="+", metavar="SEED:LOG")
     ap.add_argument("--path", required=True, help="the line the sessions were driven on (.npz)")
-    ap.add_argument("--write", metavar="NEW.npz", help="write the line with the shifts that measured faster, each at the size it was driven with")
-    ap.add_argument("--min-t", type=float, default=2.0, help="--write: use a shift only if its effect is at least this many standard errors (2)")
+    ap.add_argument("--shifts", metavar="NEW.json", help="write the shifts that measured faster, each at the size it was driven with")
+    ap.add_argument("--min-t", type=float, default=2.0, help="--shifts: use a shift only if its effect is at least this many standard errors (2)")
     a = ap.parse_args()
     d = np.load(a.path)
     i_ = lt.corners(d["s"], d["kappa"], d["v"])
@@ -98,25 +100,9 @@ def main():
         for k, c_, e_ in zip(cols, c, e):
             if np.isfinite(e_) and abs(c_) >= a.min_t * e_:
                 use[k], gain = -np.sign(c_), gain + abs(c_)
-    if a.write:
-        new = moved(d, use)
-        np.savez(a.write, **new[0])
-        print("%d of %d shifts used, %.3f s a lap if the effects add up; moved by up to %.2f m: %s" % (np.count_nonzero(use), len(use), gain, new[1], a.write))
-
-
-def moved(d, use):
-    """The line file's columns with the shifts `use`, and the largest move in metres."""
-    from gtr2_driving.optimum import tracker
-    p = tracker.Path(-d["x"], -d["z"])
-    t = lt.LineTrial(d["s"], p.X, p.Y, p.psi, d["kappa"], d["v"], d["room_l"], d["room_r"], 0)
-    X, Y, f, m = t.shifted(use)
-    out = {k: np.array(d[k]) for k in d.files} if hasattr(d, "files") else dict(d)
-    q, w = tracker.Path(X, Y), np.exp(-0.5 * (np.arange(-8, 9) / 2.0) ** 2)
-    dk = np.convolve(np.r_[(q.kappa - p.kappa)[-8:], q.kappa - p.kappa, (q.kappa - p.kappa)[:8]], w / w.sum(), mode="valid")
-    out.update(x=-X, z=-Y, kappa=d["kappa"] + dk, v=d["v"] * f, room_l=d["room_l"] + m, room_r=d["room_r"] - m)
-    if "v_lam" in out:
-        out["v_lam"] = d["v_lam"] * f
-    return out, float(np.abs(m).max())
+    if a.shifts:
+        lt.save(a.shifts, a.path, use)
+        print("%d of %d shifts used, %.3f s a lap if the effects add up: %s" % (np.count_nonzero(use), len(use), gain, a.shifts))
 
 
 if __name__ == "__main__":
