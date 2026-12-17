@@ -1680,3 +1680,45 @@ Replay of 38 sessions, 340 laps with their out laps (the old options give the re
 | K33 + K34 + K35, cost 0.010 (chosen) | 2 | **0** | 9500 | 0.16 / 0.44 s |
 
 The 2 left are 5th for 0.74 and 0.76 s at 1937 m on a first flying lap. Altered conditions on 4 sessions, two with incidents: loop irregular by 30 or 80 ms 0; speed -6 % 0; -3 % 1; +3 % 10 (recorded, unaltered: 17); no a-b-a-b in any. With the clutch pressed as recorded on the out lap: 0 and 0. Not driven; the limits named in section 48 still hold.
+
+## 49. Live validation night (2026-12-17, from 00:15; new SSD)
+
+**Preflight.** Both repositories pass `git fsck --full`, the game folder is clean, `pip check` is clean, inputs and the log period are as on 16 December, no disk error. **Correction:** `optimum` has been running at about **44 Hz** (22.5 ms median loop), not at 100 Hz as assumed in some notes.
+
+All sessions: 27 L class (FuelSetting 26), 7 laps unless stated, L.66 path. Impact spikes (seam, x -3.2, x -6.9) are not marked here.
+
+| Session | Laps 2 to 7 | Track limits | Reading |
+|---|---|---|---|
+| L.72 (K32 fifth form; the same options as L.68) | 1:46.89, 1:46.96, 1:46.60, 1:46.47, **1:46.40**, off | 3 (lap 7, stopped) | fast, but not clean: no protocol |
+| L.72 + K33 (3 laps) | 1:46.69, 1:46.75 | 0 | |
+| L.72 + K34 (3 laps) | 1:46.77, 1:46.90 | 0 | |
+| L.72 + K33 + K34 (3 laps) | 1:46.81, 1:46.61 | 0 | |
+| L.72 + K33 + K34 + K35 | none: the driver program stopped after lap 1 (1:48.13) | 0 | **software fault**, below |
+| **L.73** = all of those + K36 | 1:46.73, 1:46.62, 1:46.54, **1:46.47**, 1:46.54, 1:47.12 (low fuel) | 0 | keeps the pace, no a-b-a-b |
+| L.74 = L.73 + `--optimum-unwind-grip 0.85` | 1:46.97, 1:47.08, 1:47.09, 1:47.15, 1:47.18, 1:47.37 | 0 | **rejected** |
+| L.75 = L.73 at 100 Hz | 1:47.10, 1:46.80, 1:47.07, 1:47.30, 1:47.68, 1:47.76 | 0 | slower, but **not a fair test** (K38) |
+
+L.74 and L.75 also have K36's threshold at 0.012 instead of 0.005 (3rd at 470 m on every lap; same speed there).
+
+**L.72's off.** At 435 m it took 2nd for the 460 m corner; full throttle in 2nd broke the rear at 515 m. Over 221 laps 2nd and 3rd are equally fast there (4.476 s), with a lowest rear grip of 0.48 in 2nd and 0.76 in 3rd. **K36 `--optimum-gear-corner-predict S`:** the lower of two gears only where driving both out of the corner along the plan gains S seconds. Its signs agree with the recordings at all corners compared. The live value at 460 m is 0.007 s, so the threshold is 0.012.
+
+**Gear and clutch in the game:**
+
+| | a-b-a-b | Upshifts from a flare | Clutch presses (out lap) | Limiter (out lap) |
+|---|---|---|---|---|
+| L.72 | 1 chain | 2 | 4, 4.11 s | 3.32 s |
+| K33 | 0 | 0 | 2, 2.07 s | 2.02 s |
+| K34 | 0 | 0 | 0 | 1.19 s |
+| K33 + K34 | 0 | 0 | 0 | 1.16 s |
+| L.73 (all) | 0, and none on 7 flying laps | 0 | 0 | 1.21 s; longest stay 0.10 s |
+
+- No stall. Time without drive in a change up: median 0.115 s, 90 % under 0.121 s.
+- Without K35, 5th or 4th is still given back quickly two or three times a session; with K35 never.
+- **K35's 3 s predictions** (227 changes up, 2.5 s and 9.5 m/s on average): median speed error -0.11 m/s, 10 to 90 % -1.09 to +0.25. With 4 to 8 m/s2 of cornering +0.18. The one real weakness is **into 3rd: -1.0 m/s** (-1.9 at 2700 m), where the car gains more than predicted, most likely because the live loss was measured in 2nd with the tyres slipping. It does not change a decision we know of. No change up happened with more than 8 m/s2, so that case is untested.
+- **The fault:** K35 stored its prediction under a name K32 used for its learner; the driver stopped at the end of flying lap 1. Not a driving failure. Renamed, and `test_drivetrain.py` now checks that the gear code shares no stored value with the rest.
+
+**K38, incidents by slide time.** The learner's incident was "axle grip under 0.5 for 10 control loops", added up over a 250 m section. Replayed on five sessions: it cuts 3000 to 3250 m on **nearly every lap** (0.23 to 0.33 s in total, more than half of it rear wheelspin on the power), and at 100 Hz ten loops are only 0.1 s, so L.75 was cut in up to five sections a lap. With one continuous slide of 0.2 s, the rear counted only off the power, those cuts go; L.72's real slide and the later laps of L.74 at 2500 m stay. `--optimum-slide-time 0.2`.
+
+**K37, why the smooth lines lost.** The exit-traction limit does **not** explain L.69: predicted -0.20 s against L.66, driven +0.40 s. Part of the cause is in the driver. The unwind gate (K9) holds the throttle near 0.3 until the path has opened by a quarter, and K25 lifts it only past the tightest point, to 2 %. L.69's arcs have nearly constant radius, so between 235 and 970 m the gate held it for 0.67 s a lap (L.66: 0.28 s) with 0.9 of grip left and the car 3.5 m/s under its plan. `--optimum-unwind-ahead 1.0` lifts the gate there (0.44 s a lap on L.69, nothing on L.66). It does not explain the loss at 3640 to 4335 m, where L.69 is 2.7 m/s slower at the hairpin.
+
+**Early warning on new laps:** no false alarm on about 16 clean flying laps of L.72 and the gear arms, none on L.73, one on L.68 and one on L.74. It announced L.72's slide 0.18 s before 12 degrees, when the throttle was already at 0.12: it detects, but could not have prevented this one.
