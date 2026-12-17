@@ -1748,3 +1748,32 @@ L.74 and L.75 also have K36's threshold at 0.012 instead of 0.005 (3rd at 470 m 
 **Spare grip per corner** (lowest 0.3 s mean, L.78, front axle; side force peaks near 0.6): 0.57 to 0.60 at 1250 and 2000 m, 0.64 to 0.73 at 250, 500, 3750 m, 0.73 to 0.75 at 1000 and 4000 m, 0.80 to 0.83 at 4500 m. So most corners are at the front tyres' limit and only three have something left. K32 moves 4500 m by 0.3 % a lap. **L.79** = L.80 with gain 0.3 and target 0.72.
 
 **K39, line trials.** 86 laps on L.66's line differ by 0.06 m (median standard deviation), so old laps cannot rank a 0.25 m change. `--optimum-line-trial SEED` shifts entry, apex and exit of all ten corners by a seeded pattern, laps in mirrored pairs; four sessions give 12 pairs and should resolve about 0.01 s a shift. Queued on L.80.
+
+## 51. Bolder learner, and a line from measured shifts (2026-12-17, from 03:17)
+
+| Session (27 L class, 7 laps) | Laps 2 to 7 | Track limits |
+|---|---|---|
+| **L.79** = L.78 + `--optimum-gear-lat 15` + K32 gain 0.3, target 0.72 | 106.72, 106.51, 106.32 (impact), 106.22 (impact), **106.15**, 106.32 | 0 |
+| L.81 = L.79 with gain 0.4, target 0.67 | 106.64, 106.51, 106.35, 106.33, 106.61, 106.48 | 0 |
+
+- **L.79:** 0.24 s faster than L.78's first session (median of laps 3 to 6, section sums). 0.15 s of it is from 235 to 630 m: the 470 m corner's minimum rises from 33.1 to 34.2 m/s, where the front still had 0.75 of its grip. 2nd at 2615 m on every lap: the gate change works as replayed. No slide over 12 degrees.
+- **L.81 is rejected:** the 470 m corner gains another 0.03 s, 1175 m loses 0.09 s (over the tyre) and lap 6 loses 0.3 s at 2615 m. The learner's target is bracketed: 0.78 too shy, 0.67 too bold.
+
+**K39 line trials** (seeds 1 to 4; seed 1 on L.80, seeds 2 to 4 on L.79; 28 L setting; 10 usable pairs). Laps 106.5 to 107.1 with the shifts on. Seeds 1 and 4 left the road on lap 7 after 1175 m, both with the entry shifted to the inside and the exit to the outside there. Effect of 0.25 m to the **inside**, + = slower:
+
+| Corner | Entry | Apex | Exit |
+|---|---|---|---|
+| 470 m | +0.004 | **-0.021** (t 2.5) | +0.006 |
+| 660 m | +0.011 | **-0.044** (7.2) | -0.001 |
+| 1175 m | +0.010 | -0.011 | -0.017 |
+| 1480 m | -0.006 | +0.010 (2.2) | **-0.033** (5.9) |
+| 2095 m | -0.007 | -0.006 | -0.001 |
+| 2615 m | -0.049 | +0.119 | **+0.171** (3.0), noisy: standard error 0.06 |
+| 3140 m | +0.012 (2.1) | **+0.039** (6.7) | -0.010 |
+| 3885 m | +0.013 | **-0.019** (6.4) | +0.006 |
+| 4005 m | +0.007 | -0.001 | +0.005 |
+| 4525 m | -0.004 | **-0.023** (6.1) | +0.007 (2.1) |
+
+With 30 effects and 2 to 6 degrees of freedom each, one or two of those near t 2 are expected by chance, and effects picked for being large are overestimated. Outside 2615 m the used shifts add up to about 0.2 s.
+
+**L.82** = L.79 on the line with the ten shifts of t 2 or more, each at the size it was driven with (`gtr2-line-trial.py --write`; at most 0.27 m, edge margins at least 0.3 m). Its first session is its screen, the next four the rest of the protocol.
