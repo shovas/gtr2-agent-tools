@@ -387,6 +387,28 @@ def t_edge_room():
     check("K42: a path without its edges counts every error", LO.edge_room(2.1, 0, None) == 0.0)
 
 
+def t_run_record():
+    """One record per run: two runs in the same second keep apart, fuel start and end are readings, no user name is written."""
+    import json as js
+    import tempfile
+    sys.path.insert(0, str(Path(__file__).resolve().parent / "gtr2_driving"))
+    import runrecord
+    with tempfile.TemporaryDirectory() as tmp:
+        user = "C:" + "\\Users\\" + "somebody\\x.npz"
+        a, b = (runrecord.RunRecord(tmp, {"path": user, "_wd": 1}, stamp="20260101_000000") for _ in range(2))
+        for x in (21.4, None, 0.9):
+            a.fuel(x)
+        a.event("1.00 SHIFT up\n")
+        b.event("other\n")
+        a.lap({"lap": 1, "time": 106.1})
+        a.close("completed")
+        b.close()
+        text = (Path(tmp) / ("run_%s.json" % a.id)).read_text(encoding="utf-8")
+        ja = js.loads(text)
+        check("run record: two runs, two ids, each its own events", a.id != b.id and (Path(tmp) / ja["files"]["events"]).read_text(encoding="utf-8") == "1.00 SHIFT up\n")
+        check("run record: fuel 21.4 to 0.9, one lap, outcome; no user name", (ja["fuel_start"], ja["fuel_end"], len(ja["laps"]), ja["outcome"]) == (21.4, 0.9, 1, "completed") and "somebody" not in text and "_wd" not in text)
+
+
 def t_slide_timer():
     """K38: one continuous slide of 0.2 s at any loop rate; broken dips and wheelspin on the power are none."""
     from gtr2_driving.optimum import longitudinal as LO
@@ -729,6 +751,7 @@ def main():
     t_unwind_grip()
     t_slide_timer()
     t_edge_room()
+    t_run_record()
     t_line_trial()
     t_section_factors()
     t_tail_swing()

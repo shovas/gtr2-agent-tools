@@ -40,6 +40,7 @@ import racingline  # noqa: E402
 import follower  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 import horizon  # noqa: E402
+import runrecord  # noqa: E402  (one record per run: options, code version, events, fuel, laps)
 import wear as gamewear  # noqa: E402  (tyre wear and fuel from the game's memory, read only; plan I S0)
 from horizon import choose, fulllog, provoke, shadow  # noqa: E402
 import telemetry  # noqa: E402
@@ -1184,6 +1185,8 @@ def main():
         sig = {"prev": None, "rows": [], "lim": 0}      # --sig-log
         runs_ = Path(__file__).resolve().parent / "gtr2_ui" / "runs"
         _gw = gamewear.Wear()      # per-lap tyre wear [FL FR RL RR] and fuel litres from game memory (the shared-memory wear field is always 1.0)
+        runrec = runrecord.RunRecord(runs_, vars(args), root=Path(__file__).resolve().parent)      # events_<id>.log and run_<id>.json: the live files are overwritten by the next session
+        runrec.fuel(_gw.fuel())
         flog = fulllog.FullLog(runs_ / ("full_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "layout %s car %s" % (args.aiw, args.car_key)) if args.full_log else None
         shd = None
         chooser = choose.SectionChooser() if args.horizon_choose else None
@@ -1279,6 +1282,8 @@ def main():
             prov.ignore_impacts = args.provoke_ignore_impacts
         live_f = {"sig": None, "ev": None}      # real-time logs (policy 29 Nov): one flushed line per signal row and per event, so a test can be watched and stopped while it runs
         try:
+            runrec.file("full", getattr(flog.f, "name", None) if flog is not None and flog.f is not None else None)
+            runrec.file("optimum", opt_["log"].name if opt_ is not None else None)
             live_f["ev"] = (runs_ / "events_live.log").open("w", encoding="utf-8", buffering=1)
             if args.sig_log:
                 live_f["sig"] = (runs_ / "signals_live.csv").open("w", encoding="utf-8", buffering=1)
@@ -1292,6 +1297,7 @@ def main():
                     live_f["ev"].write("%.2f %s x=%.0f z=%.0f v=%.1f %s\n" % (t_, kind, x_, z_, speed_, info_))
             except OSError:
                 pass
+            runrec.event("%.2f %s x=%.0f z=%.0f v=%.1f %s\n" % (t_, kind, x_, z_, speed_, info_))
         sid = {"hist": [], "k": {}}      # steering identification (--steer-id): samples of yaw rate per steering command per m/s, by speed bin
         stn = {"g": {},"last": 0.0, "hist": [], "lat2": 0.0, "lat_n": 0, "lats": []}      # Stanley follower: learned steering gain per speed bin, cross-track statistics
         gearcar = cargears.load(args.car_key) if args.gear_opt and args.car_key else None
@@ -1433,6 +1439,8 @@ def main():
                             meta["step"] = min(args.meta_step, meta["step"] * 2.0)
                             meta["still"] = 0
                         meta["laps"].append({"lap": tel["lap"] - 1, "time": round(lt_, 2), "clean": clean_, **diag_, "impacts": d_imp, "floor_hits": sum(1 for i_ in impacts if i_["lap"] == tel["lap"] - 1 and i_["kind"] == "floor"), "track_limits": d_lim, "kerbs": d_kerb, "push": round(used_, 3), "next_push": round(meta["push"], 3)})
+                        runrec.fuel(diag_["fuel"])
+                        runrec.lap(meta["laps"][-1])
                         print("SESSION lap %d: %.2f s, %s (impacts %d, track limits %d, kerb strikes %d) push %.3f -> %.3f, best %s" % (tel["lap"] - 1, lt_, "clean" if clean_ else "NOT clean", d_imp, d_lim, d_kerb, used_, meta["push"], ("%.2f" % meta["best"]) if meta["best"] else "none"), flush=True)
                     meta["map0"] = (dict(gm), dict(padec))
                     meta["t"], meta["imp"], meta["lim"], meta["kerb"] = now, n_imp, n_lim, len(kerbs)
@@ -2886,6 +2894,7 @@ def main():
             args._wd = wd_
             if now - wd_["t"] > 1.0:
                 wd_["t"] = now
+                runrec.fuel(_gw.fuel())
                 cpu_row = cpu.sample(cpu_loop)
                 cpu_loop.clear()
                 try:
@@ -2989,6 +2998,8 @@ def main():
                     f_.write("t,speed,sideslip,yawrate,front_grip,rear_grip,lap,x,z,plan_speed,gear,rpm,duty,brake,lat_err,line_off,target_v,herr,steer,aim,br,lat_fl,lat_fr,lat_rl,lat_rr,load_fl,load_fr,load_rl,load_rr,ax_lat,ax_long,ay_vert,lvc,ld,duty0,brake0,lim,a_lat,kk,gscale,cv0,cv1,ofg,org\n")
                     for r_ in sig["rows"]:
                         f_.write(",".join(str(v_) for v_ in r_) + "\n")
+                runrec.file("signals", sf_)
+                runrec.file("shifts", sf_.name.replace("signals_", "shifts_", 1))
                 print("signals logged to %s (%d rows)" % (sf_.name, len(sig["rows"])), flush=True)
                 with sf_.with_name(sf_.name.replace("signals_", "shifts_", 1)).open("w", encoding="utf-8") as s_:      # the commanded gear changes on the same clock as the signal rows (t, +1 up / -1 down)
                     s_.write("t,direction,reason\n")
@@ -3009,6 +3020,8 @@ def main():
         o_ = locals().get("opt_")      # plan H C7 (locals: a run that failed before the optimum set-up has none)
         if o_ is not None and o_.get("lon") is not None:
             result["optimum_guard_loops"] = o_["lon"].guard_n      # plan H C7
+        runrec.file("cpu", getattr(getattr(cpu, "f", None), "name", None))
+        runrec.close(result.get("outcome"))
         result.update(off_road_at=[[k, n, round(sum(off_lat[k]) / len(off_lat[k]), 1)] for k, n in sorted(off_buckets.items(), key=lambda kv: -kv[1])[:8]], impacts=impacts[:10], kerbs=kerbs[:10], contacts=contacts[:300],kerb_count=len(kerbs), recoveries=rec["n"], grip_map=({str(k_ * 20): round(v_, 2) for k_, v_ in sorted(gm.items()) if abs(v_ - 1.0) > 0.01} if args.grip_map else None), grip_map_hist={k_: [v_[0], round(v_[1] / max(v_[0], 1), 1)] for k_, v_ in sorted(gmh.items())}, brake_slip_hist={str(round(k_ / 20.0, 2)): [v_[0], round(v_[1] / max(v_[0], 1), 1)] for k_, v_ in sorted(bslip.items())}, limit_guard_samples=guard_n, grip_map_up=gms["up"], grip_map_down=gms["down"], learned_zones=[[int(a_), int(b_), round(f_, 2)] for a_, b_, f_ in learned], plan_decel={str(k_ * 10): round(v_, 1) for k_, v_ in sorted(padec.items())}, lat_rms=round(math.sqrt(stn["lat2"] / max(stn["lat_n"], 1)), 2), lat_p95=round(sorted(stn["lats"])[int(len(stn["lats"]) * 0.95)], 2) if stn["lats"] else 0.0, st_gain=[round(stn["g"].get(i, 0.0), 3) for i in range(8)], live_final=[round(live["a_lat"], 2), round(live["a_brk"], 2), round(live["kk"] * 1e4, 2)], live_range=[round(live["lat_lo"], 1), round(live["lat_hi"], 1), round(live["brk_lo"], 1), round(live["brk_hi"], 1)], live_penalties=live["pen"], track_limit_events=len([e for e in limit_events if e['seconds'] >= 0.06]), track_limit_seconds=round(sum(e['seconds'] for e in limit_events if e['seconds'] >= 0.06), 2), track_limit_list=[e for e in limit_events if e['seconds'] >= 0.06][:10], dyn_throttle_cut_share=round(dyn["tc_n"] / max(dyn["thr_n"], 1), 3), dyn_brake_cut_share=round(dyn["abs_n"] / max(dyn["brk_n"], 1), 3), pit_impacts=sum(1 for i in impacts if i["pit"]), bumps=bumps, peak_accel_pit=round(peak_pit, 1), peak_accel=round(peak_all, 1), seconds=round(time.time() - t0), off_road_share=round(off_samples / max(samples, 1), 4), steer_travel=round(steer_travel / max(samples, 1) * 100, 2), max_offset=round(max_lat, 1))
     finally:
         state["run"] = False
