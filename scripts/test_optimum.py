@@ -542,8 +542,8 @@ def t_sustained_grip():
     check("sustained grip: dead band", abs(low[1] - 0.7) < 1e-9 and np.allclose(g, 1.0))
     check("sustained grip: steps, none from the front and a low rear under power", np.allclose(f, [1.015, 0.985, 0.985, 1.0, 1.0]) and np.isnan(s.low).all(), str(np.round(f, 4)))
     ld = lambda f, r, a=3000.0, z=3000.0: [{"load": a, "grip": f}] * 2 + [{"load": z, "grip": r}] * 2
-    def one(samples, n=1):
-        q = SustainedGrip(n)
+    def one(samples, n=1, drive=False):
+        q = SustainedGrip(n, drive=drive)
         for i, (sec, wh, lat, power, brake) in enumerate(samples):
             q.step(0.01 * i, sec, wh, lat, power, brake)
         return q.learn(np.ones(n), 0.1, 0.78, 0.5)
@@ -559,6 +559,11 @@ def t_sustained_grip():
             ("trail braking is no evidence", [(0, ld(0.9, 0.9), 14.0, False, i < 80) for i in range(100)], 1.0),
             ("a quick change of direction is no evidence", [(0, ld(0.9, 0.9), 14.0 if i // 20 % 2 else -14.0, False, False) for i in range(100)], 1.0)):
         check("sustained grip: " + name, np.allclose(one(samples)[0], want), str(one(samples)[0]))
+    exit_ = [(0, ld(0.9, 0.9), 14.0, False, False)] * 100 + [(0, ld(0.9, 0.55), 14.0, True, False)] * 100
+    ok_ = [(0, ld(0.9, 0.9), 14.0, False, False)] * 100 + [(0, ld(0.9, 0.8), 14.0, True, False)] * 100
+    slide = [(0, ld(0.3, 0.9), 14.0, False, False)] * 100 + [(0, ld(0.9, 0.55), 14.0, True, False)] * 100
+    got = [float(one(q, drive=True)[0][0]) for q in (exit_, ok_, slide)] + [float(one(exit_, drive=False)[0][0])]
+    check("sustained grip: K41 raises no corner whose driven rear is at its limit, still lowers a slide; off by default", np.allclose(got, [1.0, 1.012, 0.985, 1.012]), str(got))
     g, low = one([(0, ld(0.9, 0.2, 3000.0, 100.0 if 100 < i < 130 else 3000.0), 14.0, False, False) if 100 < i < 130 else (0, ld(0.9, 0.9), 14.0, False, False) for i in range(200)])
     check("sustained grip: an axle in the air says nothing", abs(low[0] - 0.9) < 1e-6 and np.allclose(g, 1.012), str(low))
     g, low = one([(0, ld(0.3, 0.3), 14.0, False, False)] * 100 + [(1, ld(0.9, 0.9), 14.0, False, False)] * 100, 2)

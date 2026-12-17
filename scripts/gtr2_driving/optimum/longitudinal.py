@@ -192,9 +192,12 @@ class SustainedGrip:
     side grip away. Above UNDER (side force peaks near 0.6) it proves spare grip, below it says nothing; a section without
     sustained cornering off the brakes keeps its factor (no evidence: grip left while braking belongs to the braking, L.63).
     `corner` marks the sections that hold a corner minimum of the plan; only they move: the speed of any other section only sets how fast the
-    car arrives at the next corner (L.67)."""
+    car arrives at the next corner (L.67).
+    `drive` (plan L K41): also no raise where the rear under power went under UNDER. Off the power that axle shows plenty of grip while the
+    exit already uses all of it; the last corner of Imola was raised lap after lap that way and got slower (L.84)."""
     SPAN, LAT, STEP, LOW, HIGH, NEED, AIR, UNDER = 0.3, 7.0, 0.015, 0.95, 1.12, 5, 0.25, 0.70
-    def __init__(self, n, corner=None):
+    def __init__(self, n, corner=None, drive=False):
+        self.drive = drive
         self.q, self.low, self.count, self.usual = [], np.full((n, 2), np.nan), np.zeros((n, 3), int), None
         self.power = np.full(n, np.nan)
         self.corner = np.ones(n, bool) if corner is None else np.asarray(corner, bool)
@@ -237,6 +240,8 @@ class SustainedGrip:
         seen[:, 1] = np.where(spare, np.inf, seen[:, 1])
         g = np.fmin(seen[:, 0], seen[:, 1])
         both = ~np.isnan(seen).any(1)
+        if self.drive:
+            both &= ~((self.count[:, 2] >= self.NEED) & (self.power <= self.UNDER))
         self.clear()
         up, down = np.nan_to_num(np.maximum(g - target, 0.0)), np.nan_to_num(np.minimum(g - (target if low is None else low), 0.0))
         e = self.corner * (up * both + down)

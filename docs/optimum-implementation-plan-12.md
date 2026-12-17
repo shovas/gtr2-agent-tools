@@ -1833,3 +1833,15 @@ Standard protocol, L.84 = L.79 + K40 (27 L, five sessions of 7 laps):
 - Gap to the pole: 0.75 s in the median, 0.51 s for the best lap.
 - Q2 lap 5 slid to 10 degrees in the last corner (4534 to 4556 m), 0.4 s lost. Lap 7 ran out of fuel as described in section 52.
 - L.84 is the new qualifying driver: model `optimum-l84`.
+
+**K41: the last corner is raised without gain (07:30).** L.79 and the five L.84 sessions, medians by flying lap 2 to 6:
+
+| Corner section | Time, s | Plan minimum, m/s | Correlation of the two, laps 3 to 6 |
+|---|---|---|---|
+| 470 m | 8.432, 8.388, 8.375, 8.364, 8.346 | 33.78 to 34.30 | -0.99 |
+| 1175 m | 7.810, 7.786, 7.778, 7.767, 7.761 | 36.37 to 36.72 | -0.76 |
+| 3140 m | 14.675, 14.620, 14.543, 14.457, 14.397 | 23.07 to 24.34 | -0.96 |
+| 2615 m | 12.799, 12.797, 12.840, 12.867, 12.881 | 26.89 to 26.34 | -0.72 |
+| **4525 m** | 12.071, 12.072, 12.047, 12.089, **12.151** | 24.97 to 25.26 | +0.22 |
+
+At 4525 m the front keeps 0.81 to 0.84 of its grip, so the learner raises the speed every lap; the rear, with 0.95 left off the power, has only 0.49 to 0.66 under it, about the peak of side force. The car steps out by 7 to 10 degrees at 4535 m on laps 5 and 6. `SustainedGrip` says that a reading under 0.70 under power proves nothing about spare grip, but still let the raise through when the rear had been seen off the power. With `--optimum-sustained-drive` such a section is not raised; lowering after a slide is unchanged. On these laps it would have held 4525 and 2615 m (and 3885 m, where the front stops the raise anyway) and left 470, 1175 and 3140 m free on nearly all laps. **L.85** = L.84 + K41, to be driven at FuelSetting 27.

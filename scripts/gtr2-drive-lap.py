@@ -146,6 +146,7 @@ def main():
     ap.add_argument("--optimum-s-cont", action="store_true", help="plan H F9 (revision 5): the car's position along the plan is its projection onto the path segment (continuous arc length), not the nearest waypoint's; used by the pedal law, gear planning, braking work and governors")
     ap.add_argument("--optimum-gear-own-brake", action="store_true", help="plan H F8 (revision 5): --optimum-gear-brake-only reads only optimum's own published brake, not shared[\"brake\"] (which can be designed's)")
     ap.add_argument("--optimum-gear-lat-plan", action="store_true", help="plan H C2a: the downshift guard uses the plan's lateral here (speed^2 x the path's curvature) instead of the measured lateral (H.28: braking kept the measured lateral high)")
+    ap.add_argument("--optimum-sustained-drive", action="store_true", help="plan L K41: --optimum-learn-sustained raises no corner where the rear tyres under power were at their limit (L.84: the last corner was raised every lap on its spare front grip and got 0.08 s slower)")
     ap.add_argument("--optimum-gear-calm-down", action="store_true", help="plan L K40: on flying laps the general braking and thrust rules change gear only if the peak |lateral| over --optimum-gear-lat-win was under 8 m/s2, not just the current sample (L.83: a dip of one sample let a 3>2 through at 16 m/s2 in mid-corner, and the rear slid)")
     ap.add_argument("--optimum-gear-lat-win", type=float, default=0.0, help="plan H C2a: the lateral guard uses the peak |lateral| over this many seconds (0 = the current sample, as H.11)")
     ap.add_argument("--optimum-gear-brake-only", action="store_true", help="plan H C2a: corner-ahead downshifts only while braking (heel-and-toe), never on a lift (H.12, H.13: a lift-only 3>2 at x -545 went off)")
@@ -2583,7 +2584,7 @@ def main():
                             fl_ = ld_ >= args.optimum_learn_light * opt_["ld_ref"]
                         if args.optimum_learn_sustained > 0.0 and tel.get("wheels"):      # plan L K32
                             if "sus" not in opt_:
-                                opt_["sus"] = olo_.SustainedGrip(len(opt_["f"]))
+                                opt_["sus"] = olo_.SustainedGrip(len(opt_["f"]), drive=args.optimum_sustained_drive)
                             opt_["sus"].step(now, sec_, tel["wheels"], tel["accel"][0], (shared.get("out") or (0.0, 0.0, 0.0))[1] > 0.5, max((shared.get("out") or (0.0, 0.0, 0.0))[2], shared.get("pos", (0.0, 0.0, 0.0))[2]) > 0.05)      # the pedals this model sent last, and the brake still applied
                         if args.optimum_grip_plan > 0.0 and fl_ and tel.get("wheels") and abs(tel["accel"][0]) > 8.0:      # plan J: lowest loaded-front grip this lap per section
                             _w = tel["wheels"]
