@@ -47,7 +47,7 @@ import telemetry  # noqa: E402
 import cpumon  # noqa: E402
 import vjoy  # noqa: E402
 import trackmap  # noqa: E402
-from telecheck import hit_kind  # noqa: E402
+from telecheck import failing, hit_kind  # noqa: E402
 
 user32 = ctypes.windll.user32
 KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x1, 0x2, 0x8
@@ -1110,7 +1110,7 @@ def main():
         lim_cut = {"t": -99.0}
         bev = {"on": False, "peak": 0.0, "lock": False, "bands": set(), "cut": False, "dsum": {}, "short": 0.0}
         learned = []        # (from lap distance, to lap distance, factor)
-        meta = {"push": args.meta_start, "step": args.meta_step, "best": None, "best_push": args.meta_start, "t": None, "imp": 0, "lim": 0, "kerb": 0, "laps": []}
+        meta = {"push": args.meta_start, "step": args.meta_step, "best": None, "best_push": args.meta_start, "t": None, "imp": 0, "bad_imp": 0, "lim": 0, "kerb": 0, "laps": []}
         mem_file = Path(__file__).resolve().parent / "gtr2_driving" / "learned" / ("%s_%s.json" % (Path(args.aiw).stem.lower(), (args.car_key or "car").replace("/", "_").lower()))
         gm = {}             # --grip-map: 20 m bin of lap distance -> factor on the planner's cornering grip
         gmh = {}
@@ -1390,7 +1390,8 @@ def main():
                     if meta["t"] is not None:      # the first change only ends the out lap
                         lt_ = now - meta["t"]
                         d_imp, d_lim, d_kerb = n_imp - meta["imp"], n_lim - meta["lim"], len(kerbs) - meta["kerb"]
-                        clean_ = d_imp == 0 and d_lim == 0      # kerb strikes no longer count (user, 2026-11-19): only an impact or all four wheels beyond the white line makes a lap unclean
+                        d_bad = len(failing(impacts)) - meta["bad_imp"]      # without the underbody on a kerb (user, 2026-12-17)
+                        clean_ = d_bad == 0 and d_lim == 0      # kerb strikes no longer count (user, 2026-11-19): only an impact or all four wheels beyond the white line makes a lap unclean
                         if args.ilc > 0.0 and clean_:      # learn from this clean lap: move the aim point against the error the car had at each 10 m
                             for k_, v_ in ilc_lap.items():
                                 if len(v_) >= 2:
@@ -1438,12 +1439,12 @@ def main():
                         if meta["still"] >= 3 and meta["step"] < args.meta_step:      # no gain for three laps: the step has shrunk too far to explore, widen it again
                             meta["step"] = min(args.meta_step, meta["step"] * 2.0)
                             meta["still"] = 0
-                        meta["laps"].append({"lap": tel["lap"] - 1, "time": round(lt_, 2), "clean": clean_, **diag_, "impacts": d_imp, "floor_hits": sum(1 for i_ in impacts if i_["lap"] == tel["lap"] - 1 and i_["kind"] == "floor"), "track_limits": d_lim, "kerbs": d_kerb, "push": round(used_, 3), "next_push": round(meta["push"], 3)})
+                        meta["laps"].append({"lap": tel["lap"] - 1, "time": round(lt_, 2), "clean": clean_, **diag_, "impacts": d_imp, "floor_hits": d_imp - d_bad, "track_limits": d_lim, "kerbs": d_kerb, "push": round(used_, 3), "next_push": round(meta["push"], 3)})
                         runrec.fuel(diag_["fuel"])
                         runrec.lap(meta["laps"][-1])
-                        print("SESSION lap %d: %.2f s, %s (impacts %d, track limits %d, kerb strikes %d) push %.3f -> %.3f, best %s" % (tel["lap"] - 1, lt_, "clean" if clean_ else "NOT clean", d_imp, d_lim, d_kerb, used_, meta["push"], ("%.2f" % meta["best"]) if meta["best"] else "none"), flush=True)
+                        print("SESSION lap %d: %.2f s, %s (impacts %d, track limits %d, kerb strikes %d, underbody on kerb %d) push %.3f -> %.3f, best %s" % (tel["lap"] - 1, lt_, "clean" if clean_ else "NOT clean", d_bad, d_lim, d_kerb, d_imp - d_bad, used_, meta["push"], ("%.2f" % meta["best"]) if meta["best"] else "none"), flush=True)
                     meta["map0"] = (dict(gm), dict(padec))
-                    meta["t"], meta["imp"], meta["lim"], meta["kerb"] = now, n_imp, n_lim, len(kerbs)
+                    meta["t"], meta["imp"], meta["bad_imp"], meta["lim"], meta["kerb"] = now, n_imp, len(failing(impacts)), n_lim, len(kerbs)
                     if clean_ and bmar:
                         for b_ in list(bmar):
                             bmar[b_] -= args.bm_heal
@@ -3022,7 +3023,7 @@ def main():
             result["optimum_guard_loops"] = o_["lon"].guard_n      # plan H C7
         runrec.file("cpu", getattr(getattr(cpu, "f", None), "name", None))
         runrec.close(result.get("outcome"))
-        result.update(off_road_at=[[k, n, round(sum(off_lat[k]) / len(off_lat[k]), 1)] for k, n in sorted(off_buckets.items(), key=lambda kv: -kv[1])[:8]], impacts=impacts[:10], kerbs=kerbs[:10], contacts=contacts[:300],kerb_count=len(kerbs), recoveries=rec["n"], grip_map=({str(k_ * 20): round(v_, 2) for k_, v_ in sorted(gm.items()) if abs(v_ - 1.0) > 0.01} if args.grip_map else None), grip_map_hist={k_: [v_[0], round(v_[1] / max(v_[0], 1), 1)] for k_, v_ in sorted(gmh.items())}, brake_slip_hist={str(round(k_ / 20.0, 2)): [v_[0], round(v_[1] / max(v_[0], 1), 1)] for k_, v_ in sorted(bslip.items())}, limit_guard_samples=guard_n, grip_map_up=gms["up"], grip_map_down=gms["down"], learned_zones=[[int(a_), int(b_), round(f_, 2)] for a_, b_, f_ in learned], plan_decel={str(k_ * 10): round(v_, 1) for k_, v_ in sorted(padec.items())}, lat_rms=round(math.sqrt(stn["lat2"] / max(stn["lat_n"], 1)), 2), lat_p95=round(sorted(stn["lats"])[int(len(stn["lats"]) * 0.95)], 2) if stn["lats"] else 0.0, st_gain=[round(stn["g"].get(i, 0.0), 3) for i in range(8)], live_final=[round(live["a_lat"], 2), round(live["a_brk"], 2), round(live["kk"] * 1e4, 2)], live_range=[round(live["lat_lo"], 1), round(live["lat_hi"], 1), round(live["brk_lo"], 1), round(live["brk_hi"], 1)], live_penalties=live["pen"], track_limit_events=len([e for e in limit_events if e['seconds'] >= 0.06]), track_limit_seconds=round(sum(e['seconds'] for e in limit_events if e['seconds'] >= 0.06), 2), track_limit_list=[e for e in limit_events if e['seconds'] >= 0.06][:10], dyn_throttle_cut_share=round(dyn["tc_n"] / max(dyn["thr_n"], 1), 3), dyn_brake_cut_share=round(dyn["abs_n"] / max(dyn["brk_n"], 1), 3), pit_impacts=sum(1 for i in impacts if i["pit"]), bumps=bumps, peak_accel_pit=round(peak_pit, 1), peak_accel=round(peak_all, 1), seconds=round(time.time() - t0), off_road_share=round(off_samples / max(samples, 1), 4), steer_travel=round(steer_travel / max(samples, 1) * 100, 2), max_offset=round(max_lat, 1))
+        result.update(off_road_at=[[k, n, round(sum(off_lat[k]) / len(off_lat[k]), 1)] for k, n in sorted(off_buckets.items(), key=lambda kv: -kv[1])[:8]], impacts=(failing(impacts) + [i_ for i_ in impacts if i_ not in failing(impacts)])[:10], kerbs=kerbs[:10], contacts=contacts[:300],kerb_count=len(kerbs), recoveries=rec["n"], grip_map=({str(k_ * 20): round(v_, 2) for k_, v_ in sorted(gm.items()) if abs(v_ - 1.0) > 0.01} if args.grip_map else None), grip_map_hist={k_: [v_[0], round(v_[1] / max(v_[0], 1), 1)] for k_, v_ in sorted(gmh.items())}, brake_slip_hist={str(round(k_ / 20.0, 2)): [v_[0], round(v_[1] / max(v_[0], 1), 1)] for k_, v_ in sorted(bslip.items())}, limit_guard_samples=guard_n, grip_map_up=gms["up"], grip_map_down=gms["down"], learned_zones=[[int(a_), int(b_), round(f_, 2)] for a_, b_, f_ in learned], plan_decel={str(k_ * 10): round(v_, 1) for k_, v_ in sorted(padec.items())}, lat_rms=round(math.sqrt(stn["lat2"] / max(stn["lat_n"], 1)), 2), lat_p95=round(sorted(stn["lats"])[int(len(stn["lats"]) * 0.95)], 2) if stn["lats"] else 0.0, st_gain=[round(stn["g"].get(i, 0.0), 3) for i in range(8)], live_final=[round(live["a_lat"], 2), round(live["a_brk"], 2), round(live["kk"] * 1e4, 2)], live_range=[round(live["lat_lo"], 1), round(live["lat_hi"], 1), round(live["brk_lo"], 1), round(live["brk_hi"], 1)], live_penalties=live["pen"], track_limit_events=len([e for e in limit_events if e['seconds'] >= 0.06]), track_limit_seconds=round(sum(e['seconds'] for e in limit_events if e['seconds'] >= 0.06), 2), track_limit_list=[e for e in limit_events if e['seconds'] >= 0.06][:10], dyn_throttle_cut_share=round(dyn["tc_n"] / max(dyn["thr_n"], 1), 3), dyn_brake_cut_share=round(dyn["abs_n"] / max(dyn["brk_n"], 1), 3), pit_impacts=sum(1 for i in impacts if i["pit"]), bumps=bumps, peak_accel_pit=round(peak_pit, 1), peak_accel=round(peak_all, 1), seconds=round(time.time() - t0), off_road_share=round(off_samples / max(samples, 1), 4), steer_travel=round(steer_travel / max(samples, 1) * 100, 2), max_offset=round(max_lat, 1))
     finally:
         state["run"] = False
         shared["steer"] = shared["brake"] = 0.0

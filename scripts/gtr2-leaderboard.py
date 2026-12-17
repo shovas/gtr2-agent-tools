@@ -131,7 +131,7 @@ def clean_pace(results: list[dict]) -> list[dict]:
         # not the other laps (the 1:52.98 lap is one of those). A 3.5 s "lap" appeared once, hence the plausible range.
         for lap in laps:
             t = lap.get("time")
-            ok = (lap.get("clean") and lap.get("track_limits", 1) == 0 and lap.get("impacts", 1) == 0
+            ok = (lap.get("clean") and lap.get("track_limits", 1) == 0 and lap.get("impacts", 1) <= lap.get("floor_hits", 0)
                   and isinstance(t, (int, float)) and 60.0 <= float(t) <= 400.0)
             if ok:
                 by[key].append(float(t))

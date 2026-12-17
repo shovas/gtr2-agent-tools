@@ -1987,5 +1987,29 @@ Asked by the user: what are the spikes at (-3.2, -2.2) and (-6.9, -0.9)? Read fr
 
 - **The geometry.** `Kerbs21` is a sawtooth kerb: ramps of 0.7 to 0.9 m, each ending in an upright step of up to 13 cm across the kerb. At all three places the steps lie under the middle and rear of the car at the moment of the spike (the kerb is within 0.22 to 0.28 m of the car's reference height there, the road 0.30 to 0.38 m), and no other structure is near. So the rear underbody strikes the steps. This is inferred from position and height; the game does not say which part touched.
 - **Correction:** the place at (15.0, -8.7) is **not a seam in the mesh** either, as the documents have called it since plan J. It is the same kerb and the same kind of contact. The three belong together: either all count or none.
-- **Cost.** At the first two places a pass with a spike is 0.23 +- 0.02 m/s slower one second later than one without, at the same entry speed. At the third the comparison is not usable (it comes out 0.9 m/s faster, so the passes differ in more than the contact). No slide or departure follows.
-- **The rules.** The user's kerb rule (2026-11-19) calls a lap unclean for a wall, a car or track limits, not for a kerb. The practice rule (2026-12-16) lets floor contact on a kerb through. The lap judge still counts these spikes as impacts in qualifying and race laps, with an exception for one place only. **Not changed here: the user decides.** `telecheck.hit_kind` already tells the kinds apart (floor: kerb and 25 m/s2 or more of vertical); all 223 spikes at the first two places pass that limit, 29 of the 266 at the third do not and would read "unknown".
+- **Cost (superseded by 56.8: it compared strikes seen with strikes missed).** At the first two places a pass with a spike is 0.23 +- 0.02 m/s slower one second later than one without, at the same entry speed. At the third the comparison is not usable (it comes out 0.9 m/s faster, so the passes differ in more than the contact). No slide or departure follows.
+- **The rules.** The user's kerb rule (2026-11-19) calls a lap unclean for a wall, a car or track limits, not for a kerb. The practice rule (2026-12-16) lets floor contact on a kerb through. The lap judge still counts these spikes as impacts in qualifying and race laps, with an exception for one place only. **Decided since: section 56.8.** `telecheck.hit_kind` already tells the kinds apart (floor: kerb and 25 m/s2 or more of vertical); all 223 spikes at the first two places pass that limit, 29 of the 266 at the third do not and would read "unknown".
+
+### 56.8 Kerb contact: the rule, and what it costs
+
+**Decision (user, 2026-12-17):** underbody contact with a kerb does not disqualify a lap. It is not thereby "fine": it is acceptable when the lap is legal (track limits) and the contact does not cost lap time. So two separate judgements:
+
+1. **Validity** (`telecheck.failing`): an impact classed "floor" no longer makes a lap unclean, in the driver, the lap check, the out-lap sweep and the leaderboard. Walls, cars, unknown hits and track limits still do. The vertical limit for "floor" goes from 25 to 15 m/s2: all 835 logged kerb hits had 21 or more, the barrier hits 0.4 to 0.5. The stored list of impacts (10 at most) now names the failing ones first, so kerb contacts cannot crowd out a wall.
+2. **Lap time** (`scripts/gtr2-kerb-cost.py`, from logs already driven).
+
+**The old count was a lottery.** A strike lasts one or two physics steps of 2.5 ms, the log has a row every 23 ms. Measured by the speed that disappears in one row, the car strikes the chicane's kerb on **every** lap; a spike over 55 m/s2 was recorded for only 11 to 21 % of the losses at the first kerb and about 40 % at the second. Corrects 56.7: its 0.23 m/s compared laps where the strike was seen with laps where it was missed, and is not the cost of a strike.
+
+**Cost, 319 legal flying laps of 53 sessions of 17 December** (same session, lap number and approach speed; errors clustered by session):
+
+| Kerb | Speed taken, median | Harder contact by 0.5 m/s, as driven | The contact alone (same speed and line on arrival) |
+|---|---|---|---|
+| 2600 to 2616 m | 0.41 m/s | -0.024 +- 0.020 s | 0.000 +- 0.013 s |
+| 3102 to 3140 m (start/finish chicane) | 2.07 m/s | +0.016 +- 0.006 s | +0.008 +- 0.004 s |
+
+Control: 0.3 % of rows braking on plain road show such a loss.
+
+- **At the chicane, harder contact goes with slightly slower laps**, never with faster ones. The contact alone is at the edge of what the data can show. Extended to all of the 2.07 m/s it would be about 0.03 s a lap (an extrapolation: no pass is free of contact). The car is braking there, so part of the speed would have gone anyway.
+- **At 2600 m no effect is shown** either way.
+- **Not known:** whether a line that clears the steps would be faster. Speed on arrival is worth far more (0.13 s per 1 m/s at 3100 m), so a line that gives up speed to spare the floor would lose. That is a line trial with control laps (item 6), judged by this measure; no driver change from this.
+
+**Results under the rule.** L.86's race run (56.6) is ten clean laps, mean 1:46.65, 1.12 s under L.60 in the same queue: **it passes the race rule**, as one run. Qualifying: L.86's one track limit stays a track limit; its median is 1:46.17 as before.

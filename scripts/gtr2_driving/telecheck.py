@@ -37,13 +37,23 @@ def path_problems(s, kappa, v_path, v_used, lat_max=26.0):
     return out
 
 
+KERB_FLOOR_VERT = 15.0      # m/s2
+
+
 def hit_kind(obj, vert, lat, long_):
-    """What an impact was, from the nearest structure's name and the acceleration (m/s2, car axes). "floor": a kerb and at least 25 of vertical,
-    the floor or underbody touching kerb or ground. "front", "rear" or "side": any other structure (a barrier, a wall), by the larger horizontal
-    part (slowing = front). "unknown": a kerb without the vertical part, or no structure found; it is never excused. Limits from the logs of
-    2026-12: 728 kerb hits had 25 or more, the 10 barrier hits 0.4 to 0.5, 34 kerb hits were between."""
+    """What an impact was, from the nearest structure's name and the acceleration (m/s2, car axes). "floor": a kerb and at least
+    KERB_FLOOR_VERT of vertical, the underbody striking the kerb. "front", "rear" or "side": any other structure (a barrier, a wall), by the
+    larger horizontal part (slowing = front). "unknown": a kerb without the vertical part, or no structure found; it is never excused.
+    Limit from the logs of 2026-12: all 835 kerb hits had 21 or more, the 10 barrier hits 0.4 to 0.5 (it was 25, which left 21 kerb hits
+    unknown; plan 12 section 56.8)."""
     if str(obj or "").lower().startswith("kerb"):
-        return "floor" if abs(vert) >= 25.0 else "unknown"
+        return "floor" if abs(vert) >= KERB_FLOOR_VERT else "unknown"
     if not obj:
         return "unknown"
     return "side" if abs(lat) > abs(long_) else ("front" if long_ > 0.0 else "rear")
+
+
+def failing(impacts):
+    """The impacts that make a lap unclean: on the track, and not the underbody on a kerb (user, 2026-12-17). One without a kind (old results)
+    counts."""
+    return [i for i in impacts if not i.get("pit") and i.get("kind") != "floor"]

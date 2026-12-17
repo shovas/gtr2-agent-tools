@@ -5,6 +5,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
+- **2026-12-17 (afternoon): kerb rule.** Underbody contact with a kerb does not void a lap; it must be legal and must not cost time, measured by `scripts/gtr2-kerb-cost.py` (plan 12 section 56.8). Under it L.86 passes the race rule against L.60.
 - **2026-12-17 (11:55): new brief, plan 12 section 56.** L.86 qualifies in 1:46.17 (best 1:46.04) with one track limit: not promoted. Queue: L.86 race run; L.84 and L.86 in turn at FuelSetting 27 (5 each); 44, 60 and 100 Hz and L.87 (earlier throttle, fair retest of L.74); then practice and qualifying in one event on L.86. Every run now leaves `runs/run_<id>.json` and `runs/events_<id>.log`.
 - **2026-12-17 (10:05): the speed drop at 2575 m is explained** (plan 12 section 55): the learner cut the corner for being 2 m off the line, with 6 m of track left. K42 (`--optimum-learn-err-room 2.0`) stops that; L.86 = L.85 + K42. Second race runs at 50 L: L.84 1:46.74, L.85 1:46.67. Running: L.86 standard protocol, then L.60 and L.86 for 10 laps at 50 L; that queue decides the race base.
 - **2026-12-17 (09:35): L.85 (L.84 + K41) at FuelSetting 27: median 1:46.15, best 1:46.05, no track limit**, but laps 2 to 6 equal L.84; the gain is the fuel on lap 7 (plan 12 section 54). L.84 stays the qualifying driver under the standard protocol. Open: the speed drop at 2500 to 2750 m after lap 4 or 5. Running: 10 laps at 50 L on L.84 (second run) and on L.85.

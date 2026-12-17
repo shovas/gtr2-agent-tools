@@ -14,6 +14,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "gtr2_driving"))
+import telecheck  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 RESULTS = HERE / "gtr2_ui" / "runs" / "lap_results.jsonl"
 OUT = HERE / "gtr2_ui" / "runs" / "outlap_sweep.jsonl"
@@ -30,7 +33,7 @@ def clean(res):
     x = (res or {}).get("result") or {}
     if x.get("outcome") != "completed":
         return False, "not completed (%s)" % x.get("outcome")
-    hits = [i for i in x.get("impacts", []) if not i.get("pit")]
+    hits = telecheck.failing(x.get("impacts", []))
     if hits:
         return False, "%d impact(s), peak %.0f m/s^2" % (len(hits), x.get("peak_accel", 0))
     if x.get("track_limit_events", 0) > 0:

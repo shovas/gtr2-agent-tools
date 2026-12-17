@@ -26,6 +26,8 @@ from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS / "gtr2_ui"))
+sys.path.insert(0, str(SCRIPTS / "gtr2_driving"))
+import telecheck  # noqa: E402
 
 
 def _load(name, file):
@@ -157,7 +159,7 @@ def judge(result, limit=CLEAN_LIMIT):
         return False, "lap not completed (%s)" % result.get("outcome")
     if result.get("pit_impacts", 0) > 0:
         return False, "the garage exit hit the wall (%d impacts, first %s)" % (result["pit_impacts"], result["impacts"][0] if result.get("impacts") else "?")
-    hits = [i for i in result.get("impacts", []) if not i.get("pit")]
+    hits = telecheck.failing(result.get("impacts", []))      # the underbody on a kerb does not count (user, 2026-12-17)
     if hits:       # a hit on the track counts like one in the garage exit (the garage-mouth lip is already left out by the driver as a BUMP)
         return False, "%d impact(s) on the track, peak %.0f m/s^2, first %s" % (len(hits), result.get("peak_accel", 0), hits[0])
     if KERB_BUDGET is not None and result.get("kerb_count", 0) > KERB_BUDGET:

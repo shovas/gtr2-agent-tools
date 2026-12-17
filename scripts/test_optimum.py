@@ -498,8 +498,32 @@ def t_event_runner():
     kinds = [hit_kind(*x) for x in (("Kerbs21", 34.9, 0.8, 76.7), ("Kerbs21", 12.0, 2.0, 30.0), ("Barrier30", -0.5, -17.2, 25.3), ("Barrier30", 0.1, 30.0, 5.0), ("Wall01", 0.2, 1.0, -40.0), (None, 40.0, 0.0, 50.0))]
     check("impact kinds: floor, front, side, rear, else unknown", kinds == ["floor", "unknown", "front", "side", "rear", "unknown"], str(kinds))
     E = lambda laps, by: LC.learned_enough({"session_laps": laps}, 10, by)
+    from gtr2_driving.telecheck import failing
+    f_ = [{"kind": "floor", "pit": False}] * 10
+    J = lambda im: LC.judge({"outcome": "completed", "impacts": im, "track_limit_events": 0, "track_limit_list": []})[0]
+    check("the underbody on a kerb does not fail a lap; a wall, an unknown hit and an old result do", hit_kind("Kerbs21", 21.7, 1.7, 74.1) == "floor" and J(f_)
+          and not J(failing(f_ + [{"kind": "front"}])) and not J([{"kind": "unknown"}]) and not J([{"a": 70.0}]))
     check("event runner: fuel line and practice rule", new == data.replace(b"=49", b"=11") and twice and E(ok, "clean") and not E(hit, "clean") and E(hit, "limits")
           and not E(off, "limits") and not E(wall, "limits") and not E(ok[:9], "limits"))
+
+
+def t_kerb_cost():
+    """gtr2-kerb-cost.py: one row's extra loss is found, steady braking is not; a known cost comes back from grouped data."""
+    import importlib.util
+    import numpy as np
+    sp = importlib.util.spec_from_file_location("kerb_cost", Path(__file__).resolve().parent / "gtr2-kerb-cost.py")
+    K = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(K)
+    t = np.arange(60) * 0.023
+    v = 40.0 - 12.0 * t
+    w = v - 0.4 * (np.arange(60) >= 30)
+    r = np.random.default_rng(1)
+    g = np.repeat(np.arange(30), 6)
+    x = r.normal(1.0, 0.3, (180, 1))
+    y = 0.05 * x[:, 0] + g * 0.1 + r.normal(0.0, 0.01, 180)
+    c, e = K.within(y, x, g)
+    check("kerb cost: a strike's speed loss without the braking, and its time cost", K.row_loss(t, v).sum() == 0.0 and abs(K.row_loss(t, w).sum() - 0.4) < 0.02
+          and abs(c[0] - 0.05) < 4 * e[0] and K.verdict(c[0], e[0]) == "costs time" and K.verdict(0.01, 0.01) == "no effect shown", "%.3f +- %.3f" % (c[0], e[0]))
 
 
 def t_wide_ahead():
@@ -745,6 +769,7 @@ def main():
     t_shift_point()
     t_flaring()
     t_gear_top_lat()
+    t_kerb_cost()
     t_wide_ahead()
     t_event_memory()
     t_event_runner()
