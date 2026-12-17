@@ -38,3 +38,7 @@ A monitor writes disk load, queue and new errors every 10 s, with a flag for the
 - **Afterwards, game closed:** no further error from 16:59:46 to 17:10, when the monitor was stopped. In all: 16 errors in 3 minutes with the game, 3 in about 16 minutes without.
 
 **Decision (confirmed by the user, 2026-12-16):** driving paused, since writes are being refused. Proving the link would take several alternating periods with and without the game, each risking files on the only drive.
+
+## New drive (from 2026-12-17)
+
+The user replaced the SSD (466 GB, SATA) and allowed driving again. Checked at 00:12: both repositories pass `git fsck --full`, the game folder is clean, `Documents\GTR2` shows only its known harmless drift, and Windows has logged no disk error on the new drive. The monitor runs on during driving, with the same alarm; results are added below.

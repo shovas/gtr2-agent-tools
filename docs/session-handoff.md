@@ -5,7 +5,8 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
-- **2026-12-16 (17:05): driving paused again.** Disk errors came two minutes into L.72 and a write failed after the game closed (`docs/disk-errors-2026-12.md`). To do when the disk is sound: L.72 as it is, then the arms of plan 12 section 48: `--flare-guard 1.5`, `--anti-stall-live 1400`, both, then `--optimum-gear-predict 0.005` on top.
+- **2026-12-17 (00:15): driving again, on a new SSD** (user: in-game runs allowed, "nothing is off limits now until something goes wrong"). Running: L.72 as it is, then the gear arms K33, K34, both (3 laps each), then all with K35. Next: L.73 = L.72 + `--optimum-unwind-grip 0.85` (the exits at 1190, 2110 and 3880 m hold 0.35 to 0.45 throttle with grip to spare).
+- **2026-12-16 (17:05): driving paused again (superseded by the line above).** Disk errors came two minutes into L.72 and a write failed after the game closed (`docs/disk-errors-2026-12.md`). To do when the disk is sound: L.72 as it is, then the arms of plan 12 section 48: `--flare-guard 1.5`, `--anti-stall-live 1400`, both, then `--optimum-gear-predict 0.005` on top.
 - **2026-12-16 (16:55), superseded: driving again on the user's word, with the disk monitored** (`docs/disk-errors-2026-12.md`). Running: L.72, then its protocol if clean and under 1:46.60. This replaces the stop below.
 - **2026-12-16 (15:20): stopped, the disk is failing.** Do not start the game before the user has dealt with it. Both repositories, the shared config and the fuel (49) were restored and checked. Resume with L.72 (plan 12 section 45).
 - **2026-12-16 (14:35):** L.68 (K32, third form) 1:46.30 best, all clean; L.69 failed (plan 12 section 43). Running: L.70 (K32 with corrected evidence) and L.71 (smooth line), then the protocol on the faster one.
