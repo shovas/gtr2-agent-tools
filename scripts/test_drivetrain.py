@@ -127,6 +127,12 @@ def t_gain():
     r = [lim(d, 0.01) for d in (15.0, 25.0, 75.0, 100.0)]
     check("limiter cost: 4th is held for a moment before the brake, not for a second", r[0] < 0.005 and r[1] < 0.005 and r[2] > 0.005 and r[3] > 0.005, " ".join("%.4f" % x for x in r))
     check("limiter cost changes near ties only", abs(lim(75.0, 0.01) - lim(75.0, 0.0)) < 0.02)
+    from drivetrain import corner_gain
+    pv = [min(60.0, (33.6 ** 2 + 2 * 3.5 * 2.0 * i) ** 0.5) for i in range(400)]
+    pw = [min(60.0, (24.0 ** 2 + 2 * 7.0 * 2.0 * i) ** 0.5) for i in range(400)]
+    ds = [2.0 * i for i in range(400)]
+    a, b = corner_gain(CAR, 3, 2, 28.5, 2.0, (ds, pv, 800.0, 0.0)), corner_gain(CAR, 3, 2, 28.5, 2.0, (ds, pw, 800.0, 0.0))
+    check("corner gear: 2nd gains nothing where 3rd follows the plan, and gains out of a slow corner", a < 0.005 < b, "%.3f %.3f" % (a, b))
     import time
     t0 = time.perf_counter()
     for _ in range(50):

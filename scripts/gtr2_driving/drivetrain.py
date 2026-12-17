@@ -134,3 +134,29 @@ def change_gain(car, gear, to, speed, roll, loss, plan=None, mass=1265.0, cap=No
             v, t = v1, t + dt
         out.append((s, v, on))
     return limiter_cost * (out[0][2] - out[1][2]) + (out[1][0] - out[0][0]) / max(out[0][1], 5.0) + (0.0 if plan is not None and abs(out[1][1] - out[0][1]) < 0.3 else (out[1][1] - out[0][1]) / max(out[0][1], 5.0) * 0.5)
+
+
+def corner_gain(car, high, low, roll, loss, plan, neutral=0.09, horizon=3.0, dt=0.05, mass=1265.0):
+    """Seconds gained by leaving a corner in gear `low` instead of `high`, both chosen under the brake before its slowest point (plan L K36).
+
+    plan: (distances, speeds, lap length, the slowest point's distance). Neither car goes faster than the plan, so a lower gear gains only where
+    the higher one is too weak to follow it. Each change up on the way costs its interruption."""
+    ps, pv, length, s0 = plan
+    n, step = len(pv), length / len(pv)
+    i0 = int((s0 % length) / step)
+    out = []
+    for g in (high, low):
+        v, s, t, off = pv[i0 % n], 0.0, 0.0, 0.0
+        while t < horizon:
+            r = roll * v * car["gears"][g - 1]
+            if off > 0.0:
+                a, off = -loss, off - dt
+            elif r >= 0.985 * car["limit"] and g < len(car["gears"]):
+                a, g, off = -loss, g + 1, neutral - dt
+            else:
+                a = cargears.torque(car, r) * car["gears"][g - 1] * roll / RPM / mass
+                a -= loss
+            v1 = min(v + a * dt, pv[(i0 + int((s + v * dt) / step)) % n])
+            s, v, t = s + 0.5 * (v + v1) * dt, v1, t + dt
+        out.append((s, v))
+    return (out[1][0] - out[0][0]) / max(out[0][1], 5.0)

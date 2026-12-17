@@ -377,6 +377,7 @@ def main():
     ap.add_argument("--anti-stall-live", type=float, default=0.0, metavar="RPM", help="plan L K34, with --anti-stall: the clutch goes in only when the revs the driven wheels impose are about to fall under RPM (or in a spin) and comes out when they are 10 % above it with the brake off; wheels too slow for the gear: a lower gear, and in 1st a launch on a slipping clutch. Replaces the press under --stall-rpm for a fixed second. 0 = off; 1400 is the value checked offline (the engine idles at 1200 to 1300)")
     ap.add_argument("--optimum-gear-predict", type=float, default=0.0, metavar="S", help="plan L K35, with --optimum-gear-ahead: a change up at the limiter, or any change by the thrust model, is made only if driving both choices forward against the plan ahead (torque, interruption, next braking, tyres) shows it gains at least S seconds. 0 = off; 0.005 is the value checked offline")
     ap.add_argument("--optimum-gear-limiter-cost", type=float, default=0.01, metavar="S", help="with --optimum-gear-predict: what a second on the rev limiter counts as, in seconds of lap time (a preference, not physics: no driver sits on the limiter when there is time to change)")
+    ap.add_argument("--optimum-gear-corner-predict", type=float, default=0.0, metavar="S", help="plan L K36 (with --optimum-gear-ahead): take the lower of two gears for a corner only if driving both out of it along the plan shows a gain of at least S seconds (0.005); 0 = off")
     ap.add_argument("--flare-guard", type=float, default=0.0, metavar="RATIO", help="plan L K33: no limiter upshift and no change by the thrust model while they are above RATIO x the revs the driven wheels imply in this gear (clutch in with the throttle open; every gear, unlike --limiter-sanity; wheelspin does not trip it). 0 = off; 1.5 is the value checked offline")
     ap.add_argument("--optimum-gear-shift-rpm", type=float, default=0.0, metavar="RPM", help="plan L K29, with --optimum-gear-own-power: change up only when the revs are about to reach RPM (just under the limiter), not at the thrust model's 0.95 of it (0 = off)")
     ap.add_argument("--optimum-learn-sustained", type=float, default=0.0, metavar="GAIN", help="plan L K32, with --optimum-grip-plan: after each learning lap move a section's factor by GAIN x (lowest 0.3 s mean grip of the worse axle while cornering - --optimum-sustained-target), at most 1.5 %% a lap, 0.95 to 1.12, from the plan J factors of the first flying lap; a section without sustained cornering keeps its factor; 0 = plan J's single lowest front reading")
@@ -960,7 +961,7 @@ def main():
     def shift(up, why="?"):
         try:      # the commanded shift, on the signal log's clock (for shift-timing analysis, not the game's gear field); a logging problem must never stop a drive
             sig.setdefault("shifts", []).append((round(time.time() - t0, 2), 1 if up else -1, why))
-            live_event("SHIFT", time.time() - t0, 0.0, 0.0, 0.0, "%s: %s" % ("up" if up else "down", why))
+            live_event("SHIFT", time.time() - t0, x, z, speed, "%s: %s" % ("up" if up else "down", why))
         except Exception:
             pass
         if analog:
@@ -2274,6 +2275,14 @@ def main():
                             if cargears.torque(gearcar, r_) * g_[n_ - 1] >= args.optimum_gear_force_frac * best_[1]:
                                 best_ = (n_, best_[1])
                                 break
+                    if best_ is not None and args.optimum_gear_corner_predict > 0.0 and best_[0] < min(gear_, len(g_)) and (opt_.get("pull") or opt_.get("roll")):      # K36: the lower gear only if it lets the car leave the corner faster; a 2nd that gains nothing only loads the rear tyres
+                        ck_ = (round(dmin_[0] + opt_["s_now"]) // 10 % int(lo_.length // 10 + 1), best_[0], tel["lap"])
+                        cg_ = opt_.setdefault("corner_gain", {})
+                        if ck_ not in cg_:
+                            cg_[ck_] = drivetrain.corner_gain(gearcar, best_[0] + 1, best_[0], opt_.get("pull") or opt_["roll"], opt_.get("loss") or 2.0, (opt_["plan_s"], opt_["plan_v"], lo_.length, dmin_[0] + opt_["s_now"]))
+                            live_event("GEAR", now - t0, x, z, speed, "corner at %.1f m/s: gear %d instead of %d gains %.3f s" % (dmin_[1], best_[0], best_[0] + 1, cg_[ck_]))
+                        if cg_[ck_] < args.optimum_gear_corner_predict:
+                            best_ = (best_[0] + 1, best_[1])
                     gat_ = best_[0] if best_ is not None else gear_
             pwr_, brk_, up_ok = shared["duty"], shared["brake"], None      # up_ok: K29 True or False, None = the old rules
             if args.optimum_gear_own_power and gearcar is not None and shared.get("out") is not None and opt_ is not None and opt_.get("lon") is not None and chain is track.main and rec["phase"] is None and tel["lap"] - start_lap >= 1:      # K28: the pedals this model sent last; shared's are the base driver's here
