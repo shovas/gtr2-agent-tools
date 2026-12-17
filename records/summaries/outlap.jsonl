@@ -1,0 +1,5 @@
+{"source":"outlap_sweep.jsonl","row":{"layout":"Imola4Imol","car":"gt/maserati_mc12","scale":1.0,"attempt":1,"clean":false,"why":"1 impact(s), peak 29 m/s^2","seconds":200}}
+{"source":"outlap_sweep.jsonl","row":{"layout":"Imola4Imol","car":"gt/maserati_mc12","scale":0.99,"attempt":1,"clean":false,"why":"1 track-limit event(s), 0.5 s","seconds":181}}
+{"source":"outlap_sweep.jsonl","row":{"layout":"Imola4Imol","car":"gt/maserati_mc12","scale":0.98,"attempt":1,"clean":false,"why":"1 track-limit event(s), 0.4 s","seconds":182}}
+{"source":"outlap_sweep.jsonl","row":{"layout":"Imola4Imol","car":"gt/maserati_mc12","scale":0.97,"attempt":1,"clean":true,"why":"clean (2 kerb strikes)","seconds":183}}
+{"source":"outlap_sweep.jsonl","row":{"layout":"Imola4Imol","car":"gt/maserati_mc12","scale":0.97,"attempt":2,"clean":true,"why":"clean (2 kerb strikes)","seconds":183}}

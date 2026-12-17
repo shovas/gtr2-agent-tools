@@ -1,0 +1,343 @@
+16.33 SHIFT x=-338 z=418 v=27.4 up: more thrust in 2
+19.17 SHIFT x=-432 z=411 v=38.6 up: more thrust in 3
+21.53 SHIFT x=-534 z=400 v=48.3 up: more thrust in 4
+24.19 SHIFT x=-653 z=375 v=37.0 down: braking
+24.71 SHIFT x=-670 z=370 v=32.6 down: braking
+31.08 SHIFT x=-777 z=268 v=37.7 up: more thrust in 3
+36.56 SHIFT x=-907 z=105 v=48.8 up: more thrust in 4
+41.24 SHIFT x=-992 z=-121 v=41.3 down: more thrust in 2
+41.92 SHIFT x=-1000 z=-146 v=36.9 down: braking
+49.67 SHIFT x=-1047 z=-329 v=37.8 up: more thrust in 3
+51.99 SHIFT x=-1117 z=-389 v=36.4 down: braking
+61.12 SHIFT x=-1093 z=-498 v=37.5 up: more thrust in 3
+63.75 SHIFT x=-983 z=-479 v=48.8 up: more thrust in 4
+69.93 SHIFT x=-681 z=-467 v=36.4 down: braking
+70.45 SHIFT x=-663 z=-469 v=33.7 down: braking
+75.81 SHIFT x=-541 z=-415 v=37.8 up: more thrust in 3
+81.17 SHIFT x=-537 z=-195 v=36.4 down: braking
+95.65 SHIFT x=-388 z=-12 v=38.0 up: more thrust in 3
+98.01 SHIFT x=-286 z=-7 v=48.8 up: more thrust in 4
+101.34 SHIFT x=-130 z=1 v=36.9 down: braking
+101.85 SHIFT x=-112 z=2 v=34.4 down: braking
+112.60 SHIFT x=106 z=15 v=37.9 up: more thrust in 3
+115.04 SHIFT x=201 z=57 v=48.7 up: more thrust in 4
+117.85 SHIFT x=320 z=151 v=59.3 up: more thrust in 5
+121.47 SHIFT x=464 z=294 v=46.4 down: more thrust in 3
+123.02 SHIFT x=519 z=327 v=36.7 down: braking
+123.52 SHIFT x=535 z=334 v=33.8 down: braking
+136.32 SHIFT x=498 z=481 v=37.9 up: more thrust in 3
+138.81 SHIFT x=400 z=439 v=48.8 up: more thrust in 4
+142.52 SHIFT x=226 z=389 v=41.4 down: more thrust in 2
+143.20 SHIFT x=200 z=389 v=36.8 down: braking
+153.79 SHIFT x=-29 z=361 v=37.8 up: more thrust in 3
+156.11 SHIFT x=-128 z=380 v=49.0 up: more thrust in 4
+158.83 OPTIMUM x=-273 z=405 v=58.8 pedal integral 0.00
+158.83 OPTIMUM x=-273 z=405 v=58.8 tracker steers
+160.56 SHIFT x=-374 z=409 v=61.1 up: revs at the limiter
+162.22 GEAR x=-479 z=403 v=65.0 corner at 33.2 m/s: gear 2 instead of 3 gains 0.004 s
+164.13 SHIFT x=-605 z=388 v=62.2 down: corner ahead wants 3
+164.97 SHIFT x=-651 z=378 v=51.5 down: corner ahead wants 3
+173.48 SHIFT x=-898 z=146 v=50.2 up: revs at the limiter
+176.80 SHIFT x=-957 z=-30 v=61.5 up: revs at the limiter
+177.17 GEAR x=-965 z=-52 v=62.3 corner at 35.6 m/s: gear 3 instead of 4 gains 0.067 s
+178.36 SHIFT x=-993 z=-122 v=62.1 down: corner ahead wants 3
+180.36 SHIFT x=-1001 z=-226 v=44.3 down: corner ahead wants 3
+185.25 GEAR x=-1101 z=-377 v=49.0 corner at 21.2 m/s: gear 2 instead of 3 gains 0.158 s
+186.67 SHIFT x=-1153 z=-421 v=40.7 down: corner ahead wants 2
+193.64 SHIFT x=-1074 z=-498 v=39.3 up: revs at the limiter
+196.09 SHIFT x=-966 z=-476 v=50.3 up: revs at the limiter
+199.52 GEAR x=-777 z=-457 v=60.5 corner at 38.2 m/s: gear 3 instead of 4 gains 0.042 s
+201.47 SHIFT x=-661 z=-472 v=51.6 down: corner ahead wants 3
+207.61 SHIFT x=-515 z=-315 v=50.8 up: revs at the limiter
+209.62 GEAR x=-536 z=-207 v=59.2 corner at 26.7 m/s: gear 2 instead of 3 gains 0.035 s
+211.13 SHIFT x=-555 z=-125 v=50.3 down: corner ahead wants 2
+213.26 SHIFT x=-534 z=-35 v=36.2 down: corner ahead wants 2
+217.72 SHIFT x=-414 z=-9 v=39.2 up: revs at the limiter
+220.18 SHIFT x=-303 z=-10 v=50.6 up: revs at the limiter
+221.97 GEAR x=-207 z=-4 v=56.9 corner at 22.4 m/s: gear 2 instead of 3 gains 0.280 s
+223.88 SHIFT x=-97 z=3 v=51.9 down: corner ahead wants 2
+224.77 SHIFT x=-56 z=5 v=39.8 down: corner ahead wants 2
+229.98 SHIFT x=96 z=7 v=39.2 up: revs at the limiter
+232.11 SHIFT x=182 z=49 v=50.2 up: revs at the limiter
+235.25 SHIFT x=322 z=155 v=61.6 up: revs at the limiter
+236.88 GEAR x=394 z=230 v=66.1 corner at 28.8 m/s: gear 2 instead of 3 gains 0.018 s
+239.15 SHIFT x=511 z=320 v=61.0 down: corner ahead wants 2
+239.87 SHIFT x=548 z=338 v=51.8 down: corner ahead wants 2
+240.63 SHIFT x=580 z=353 v=41.2 down: corner ahead wants 2
+248.37 SHIFT x=504 z=489 v=39.2 up: revs at the limiter
+250.61 SHIFT x=414 z=444 v=50.3 up: revs at the limiter
+252.76 GEAR x=307 z=400 v=57.8 corner at 24.6 m/s: gear 2 instead of 3 gains 0.031 s
+255.02 SHIFT x=176 z=388 v=52.0 down: corner ahead wants 2
+255.94 SHIFT x=134 z=390 v=39.9 down: corner ahead wants 2
+262.04 SHIFT x=-33 z=357 v=39.2 up: revs at the limiter
+264.33 SHIFT x=-134 z=380 v=50.6 up: revs at the limiter
+266.87 OPTIMUM x=-273 z=402 v=59.6 incident cut in sections 0
+266.87 OPTIMUM x=-273 z=402 v=59.6 sustained grip 0.91 0.77 0.73 - 0.73 0.65 0.93 - 0.61 0.95 0.76 - 0.90 0.98 0.97 0.57 0.79 0.96 0.84 -
+266.87 OPTIMUM x=-273 z=402 v=59.6 grip plan: front grip 0.88 0.55 0.68 - 0.63 0.55 0.89 - 0.54 0.88 0.49 - 0.57 - 0.90 0.48 0.67 0.72 0.53 -
+266.87 OPTIMUM x=-273 z=402 v=59.6 learned factors 1.01 1.02 1.02 1.05 1.02 1.01 1.06 1.05 1.01 1.04 1.00 1.05 1.03 1.05 1.04 1.00 1.04 1.03 1.01 1.05
+266.87 OPTIMUM x=-273 z=402 v=59.6 pedal integral 0.00
+267.27 SHIFT x=-296 z=405 v=60.8 up: revs at the limiter
+269.87 GEAR x=-462 z=404 v=66.9 corner at 33.2 m/s: gear 2 instead of 3 gains 0.007 s
+272.02 SHIFT x=-607 z=388 v=62.4 down: corner ahead wants 3
+272.72 SHIFT x=-647 z=380 v=52.4 down: corner ahead wants 3
+281.15 SHIFT x=-897 z=147 v=50.5 up: revs at the limiter
+284.38 SHIFT x=-955 z=-24 v=61.5 up: revs at the limiter
+284.82 GEAR x=-965 z=-50 v=62.5 corner at 35.6 m/s: gear 3 instead of 4 gains 0.067 s
+286.12 SHIFT x=-995 z=-128 v=62.7 down: corner ahead wants 3
+287.99 SHIFT x=-1001 z=-226 v=45.1 down: corner ahead wants 3
+292.81 GEAR x=-1100 z=-376 v=49.2 corner at 21.2 m/s: gear 2 instead of 3 gains 0.158 s
+294.24 SHIFT x=-1153 z=-421 v=40.9 down: corner ahead wants 2
+300.90 SHIFT x=-1080 z=-500 v=39.0 up: revs at the limiter
+303.44 SHIFT x=-969 z=-477 v=50.4 up: revs at the limiter
+306.88 GEAR x=-779 z=-457 v=60.7 corner at 38.2 m/s: gear 3 instead of 4 gains 0.042 s
+308.95 SHIFT x=-655 z=-473 v=52.5 down: corner ahead wants 3
+314.82 SHIFT x=-515 z=-318 v=50.8 up: revs at the limiter
+316.86 GEAR x=-535 z=-209 v=59.3 corner at 26.7 m/s: gear 2 instead of 3 gains 0.034 s
+318.76 SHIFT x=-555 z=-104 v=49.3 down: corner ahead wants 2
+320.73 SHIFT x=-529 z=-27 v=33.7 down: corner ahead wants 2
+324.87 SHIFT x=-415 z=-9 v=38.9 up: revs at the limiter
+327.40 SHIFT x=-302 z=-10 v=50.7 up: revs at the limiter
+329.15 GEAR x=-208 z=-4 v=56.8 corner at 22.4 m/s: gear 2 instead of 3 gains 0.280 s
+331.23 SHIFT x=-87 z=4 v=51.9 down: corner ahead wants 2
+332.01 SHIFT x=-51 z=6 v=40.7 down: corner ahead wants 2
+334.16 IMPACT x=15 z=-9 v=23.6 a=68 obj=Kerbs21 kind=floor pit=False lap=2
+336.99 SHIFT x=96 z=7 v=39.3 up: revs at the limiter
+339.14 SHIFT x=182 z=50 v=50.3 up: revs at the limiter
+342.25 SHIFT x=321 z=154 v=61.6 up: revs at the limiter
+343.88 GEAR x=393 z=229 v=66.2 corner at 28.8 m/s: gear 2 instead of 3 gains 0.018 s
+346.43 SHIFT x=528 z=328 v=58.5 down: corner ahead wants 2
+346.87 SHIFT x=550 z=339 v=52.6 down: corner ahead wants 2
+347.66 SHIFT x=584 z=355 v=41.3 down: corner ahead wants 2
+355.19 SHIFT x=505 z=489 v=39.1 up: revs at the limiter
+357.47 SHIFT x=413 z=444 v=50.4 up: revs at the limiter
+359.61 GEAR x=306 z=400 v=57.9 corner at 24.6 m/s: gear 2 instead of 3 gains 0.031 s
+361.92 SHIFT x=172 z=388 v=52.2 down: corner ahead wants 2
+362.74 SHIFT x=134 z=390 v=40.3 down: corner ahead wants 2
+368.78 SHIFT x=-33 z=357 v=39.3 up: revs at the limiter
+371.07 SHIFT x=-134 z=380 v=50.7 up: revs at the limiter
+373.60 OPTIMUM x=-272 z=402 v=59.7 sustained grip 0.98 0.75 0.72 - 0.74 0.60 0.91 0.98 0.60 0.94 0.73 - 0.91 0.98 0.96 0.69 0.73 0.95 0.79 -
+373.60 OPTIMUM x=-272 z=402 v=59.7 grip plan: front grip 0.93 0.53 0.66 - 0.62 0.54 0.87 - 0.54 0.85 0.53 - 0.54 - 0.88 0.48 0.64 0.67 0.58 -
+373.60 OPTIMUM x=-272 z=402 v=59.7 learned factors 1.03 1.03 1.02 1.05 1.02 1.01 1.07 1.05 1.01 1.04 1.01 1.05 1.04 1.05 1.04 1.00 1.04 1.02 1.03 1.05
+373.60 OPTIMUM x=-272 z=402 v=59.7 pedal integral 0.00
+374.00 SHIFT x=-296 z=404 v=60.9 up: revs at the limiter
+376.60 GEAR x=-462 z=404 v=66.9 corner at 33.2 m/s: gear 2 instead of 3 gains 0.007 s
+378.75 SHIFT x=-607 z=388 v=62.7 down: corner ahead wants 3
+379.45 SHIFT x=-647 z=380 v=52.6 down: corner ahead wants 3
+387.84 SHIFT x=-897 z=149 v=50.9 up: revs at the limiter
+391.00 SHIFT x=-953 z=-20 v=61.5 up: revs at the limiter
+391.49 GEAR x=-964 z=-48 v=62.6 corner at 35.6 m/s: gear 3 instead of 4 gains 0.067 s
+392.84 SHIFT x=-995 z=-129 v=62.5 down: corner ahead wants 3
+394.71 SHIFT x=-1000 z=-228 v=44.7 down: corner ahead wants 3
+399.47 GEAR x=-1100 z=-376 v=49.1 corner at 21.2 m/s: gear 2 instead of 3 gains 0.157 s
+400.89 SHIFT x=-1152 z=-420 v=41.2 down: corner ahead wants 2
+407.54 SHIFT x=-1081 z=-500 v=39.1 up: revs at the limiter
+410.09 SHIFT x=-969 z=-477 v=50.5 up: revs at the limiter
+413.50 GEAR x=-780 z=-457 v=60.7 corner at 38.2 m/s: gear 3 instead of 4 gains 0.042 s
+415.60 SHIFT x=-654 z=-473 v=52.4 down: corner ahead wants 3
+421.43 SHIFT x=-515 z=-319 v=50.8 up: revs at the limiter
+423.47 GEAR x=-535 z=-209 v=59.3 corner at 26.7 m/s: gear 2 instead of 3 gains 0.034 s
+425.36 SHIFT x=-555 z=-105 v=49.4 down: corner ahead wants 2
+427.35 SHIFT x=-529 z=-27 v=33.8 down: corner ahead wants 2
+431.46 SHIFT x=-416 z=-8 v=38.9 up: revs at the limiter
+434.00 SHIFT x=-302 z=-10 v=50.7 up: revs at the limiter
+435.77 GEAR x=-207 z=-4 v=56.9 corner at 22.4 m/s: gear 2 instead of 3 gains 0.280 s
+437.85 SHIFT x=-86 z=4 v=52.0 down: corner ahead wants 2
+438.61 SHIFT x=-51 z=6 v=41.0 down: corner ahead wants 2
+443.43 SHIFT x=92 z=5 v=38.9 up: revs at the limiter
+445.66 SHIFT x=182 z=49 v=50.2 up: revs at the limiter
+448.80 SHIFT x=321 z=155 v=61.6 up: revs at the limiter
+450.43 GEAR x=393 z=229 v=66.2 corner at 28.8 m/s: gear 2 instead of 3 gains 0.018 s
+452.98 SHIFT x=528 z=328 v=58.4 down: corner ahead wants 2
+453.41 SHIFT x=550 z=339 v=52.6 down: corner ahead wants 2
+454.20 SHIFT x=583 z=354 v=41.3 down: corner ahead wants 2
+461.71 SHIFT x=506 z=489 v=39.2 up: revs at the limiter
+463.98 SHIFT x=413 z=444 v=50.5 up: revs at the limiter
+466.11 GEAR x=307 z=401 v=57.9 corner at 24.6 m/s: gear 2 instead of 3 gains 0.031 s
+468.45 SHIFT x=171 z=388 v=52.0 down: corner ahead wants 2
+469.26 SHIFT x=134 z=390 v=40.4 down: corner ahead wants 2
+475.17 SHIFT x=-31 z=356 v=39.3 up: revs at the limiter
+477.50 SHIFT x=-133 z=380 v=50.9 up: revs at the limiter
+480.06 OPTIMUM x=-274 z=402 v=59.9 sustained grip 0.98 0.74 0.72 - 0.73 0.60 0.90 0.98 0.60 0.94 0.69 - 0.91 0.98 0.96 0.69 0.73 0.95 0.82 -
+480.06 OPTIMUM x=-274 z=402 v=59.9 grip plan: front grip 0.95 0.55 0.67 - 0.63 0.54 0.85 - 0.54 0.84 0.52 - 0.60 - 0.88 0.49 0.63 0.66 0.56 -
+480.06 OPTIMUM x=-274 z=402 v=59.9 learned factors 1.04 1.04 1.02 1.05 1.03 1.01 1.09 1.05 1.01 1.04 1.01 1.05 1.06 1.05 1.04 1.00 1.04 1.02 1.03 1.05
+480.06 OPTIMUM x=-274 z=402 v=59.9 pedal integral 0.00
+480.43 SHIFT x=-296 z=405 v=61.0 up: revs at the limiter
+483.01 GEAR x=-461 z=404 v=67.0 corner at 33.2 m/s: gear 2 instead of 3 gains 0.007 s
+485.21 SHIFT x=-609 z=387 v=62.6 down: corner ahead wants 3
+485.90 SHIFT x=-648 z=379 v=52.7 down: corner ahead wants 3
+494.26 SHIFT x=-897 z=148 v=50.9 up: revs at the limiter
+497.39 SHIFT x=-953 z=-20 v=61.5 up: revs at the limiter
+497.88 GEAR x=-964 z=-48 v=62.6 corner at 35.6 m/s: gear 3 instead of 4 gains 0.067 s
+499.25 SHIFT x=-995 z=-130 v=62.6 down: corner ahead wants 3
+501.14 SHIFT x=-1000 z=-230 v=44.3 down: corner ahead wants 3
+505.89 GEAR x=-1101 z=-377 v=49.1 corner at 21.2 m/s: gear 2 instead of 3 gains 0.157 s
+507.32 SHIFT x=-1153 z=-421 v=40.8 down: corner ahead wants 2
+513.91 SHIFT x=-1081 z=-500 v=39.2 up: revs at the limiter
+516.43 SHIFT x=-970 z=-477 v=50.6 up: revs at the limiter
+519.87 GEAR x=-780 z=-457 v=60.8 corner at 38.2 m/s: gear 3 instead of 4 gains 0.042 s
+520.25 SHIFT x=-757 z=-459 v=61.9 up: revs at the limiter
+521.30 SHIFT x=-691 z=-467 v=61.9 down: corner ahead wants 3
+522.01 SHIFT x=-651 z=-473 v=52.0 down: corner ahead wants 3
+527.80 SHIFT x=-515 z=-319 v=50.9 up: revs at the limiter
+529.82 GEAR x=-535 z=-210 v=59.3 corner at 26.7 m/s: gear 2 instead of 3 gains 0.033 s
+531.72 SHIFT x=-555 z=-105 v=49.4 down: corner ahead wants 2
+533.71 SHIFT x=-529 z=-27 v=33.8 down: corner ahead wants 2
+537.92 SHIFT x=-413 z=-9 v=39.2 up: revs at the limiter
+540.38 SHIFT x=-303 z=-10 v=50.7 up: revs at the limiter
+542.16 GEAR x=-207 z=-4 v=56.9 corner at 22.4 m/s: gear 2 instead of 3 gains 0.280 s
+544.25 SHIFT x=-85 z=4 v=52.3 down: corner ahead wants 2
+545.01 SHIFT x=-50 z=6 v=41.2 down: corner ahead wants 2
+547.07 IMPACT x=15 z=-9 v=24.4 a=74 obj=Kerbs21 kind=floor pit=False lap=4
+549.72 SHIFT x=92 z=5 v=39.0 up: revs at the limiter
+551.96 SHIFT x=182 z=49 v=50.3 up: revs at the limiter
+555.02 SHIFT x=319 z=152 v=61.5 up: revs at the limiter
+556.72 GEAR x=394 z=230 v=66.3 corner at 28.8 m/s: gear 2 instead of 3 gains 0.017 s
+559.25 SHIFT x=528 z=328 v=58.4 down: corner ahead wants 2
+559.69 SHIFT x=550 z=338 v=52.7 down: corner ahead wants 2
+560.47 SHIFT x=583 z=354 v=41.4 down: corner ahead wants 2
+567.98 SHIFT x=506 z=489 v=39.3 up: revs at the limiter
+570.25 SHIFT x=414 z=445 v=50.5 up: revs at the limiter
+572.37 GEAR x=307 z=401 v=58.0 corner at 24.6 m/s: gear 2 instead of 3 gains 0.031 s
+574.70 SHIFT x=172 z=388 v=52.2 down: corner ahead wants 2
+575.52 SHIFT x=134 z=389 v=40.4 down: corner ahead wants 2
+581.72 SHIFT x=-38 z=358 v=39.3 up: revs at the limiter
+584.01 SHIFT x=-139 z=381 v=50.8 up: revs at the limiter
+586.49 OPTIMUM x=-274 z=402 v=59.5 sustained grip 0.98 0.72 0.70 - 0.72 0.59 0.89 0.98 0.58 0.94 0.75 - 0.90 0.98 0.96 0.67 0.76 0.95 0.68 -
+586.49 OPTIMUM x=-274 z=402 v=59.5 grip plan: front grip 0.95 0.52 0.66 - 0.63 0.53 0.84 - 0.54 0.84 0.51 - 0.62 - 0.87 0.50 0.63 0.65 0.56 -
+586.49 OPTIMUM x=-274 z=402 v=59.5 learned factors 1.05 1.04 1.02 1.05 1.03 1.01 1.10 1.05 1.01 1.04 1.01 1.05 1.08 1.05 1.04 1.00 1.04 1.02 1.03 1.05
+586.49 OPTIMUM x=-274 z=402 v=59.5 pedal integral 0.00
+586.88 SHIFT x=-297 z=405 v=60.7 up: revs at the limiter
+589.48 GEAR x=-463 z=404 v=66.9 corner at 33.2 m/s: gear 2 instead of 3 gains 0.007 s
+591.64 SHIFT x=-609 z=387 v=62.6 down: corner ahead wants 3
+592.33 SHIFT x=-648 z=379 v=52.7 down: corner ahead wants 3
+600.72 SHIFT x=-897 z=147 v=50.9 up: revs at the limiter
+603.83 SHIFT x=-953 z=-19 v=61.5 up: revs at the limiter
+604.34 GEAR x=-964 z=-48 v=62.6 corner at 35.6 m/s: gear 3 instead of 4 gains 0.067 s
+605.70 SHIFT x=-995 z=-130 v=62.5 down: corner ahead wants 3
+607.60 SHIFT x=-1000 z=-230 v=44.2 down: corner ahead wants 3
+612.29 GEAR x=-1099 z=-376 v=49.2 corner at 21.2 m/s: gear 2 instead of 3 gains 0.156 s
+613.73 SHIFT x=-1153 z=-420 v=41.0 down: corner ahead wants 2
+620.29 SHIFT x=-1082 z=-500 v=39.3 up: revs at the limiter
+622.80 SHIFT x=-972 z=-477 v=50.6 up: revs at the limiter
+626.25 GEAR x=-781 z=-457 v=60.9 corner at 38.2 m/s: gear 3 instead of 4 gains 0.042 s
+626.68 SHIFT x=-755 z=-459 v=62.0 up: revs at the limiter
+627.68 SHIFT x=-692 z=-467 v=62.0 down: corner ahead wants 3
+628.39 SHIFT x=-652 z=-473 v=52.2 down: corner ahead wants 3
+634.16 SHIFT x=-515 z=-320 v=50.8 up: revs at the limiter
+636.22 GEAR x=-535 z=-209 v=59.4 corner at 26.7 m/s: gear 2 instead of 3 gains 0.033 s
+638.10 SHIFT x=-555 z=-106 v=49.3 down: corner ahead wants 2
+640.09 SHIFT x=-529 z=-28 v=33.8 down: corner ahead wants 2
+644.20 SHIFT x=-416 z=-8 v=38.9 up: revs at the limiter
+646.73 SHIFT x=-303 z=-10 v=50.7 up: revs at the limiter
+648.50 GEAR x=-208 z=-4 v=56.9 corner at 22.4 m/s: gear 2 instead of 3 gains 0.277 s
+650.64 SHIFT x=-83 z=4 v=52.1 down: corner ahead wants 2
+651.42 SHIFT x=-47 z=5 v=40.6 down: corner ahead wants 2
+656.07 SHIFT x=93 z=6 v=39.0 up: revs at the limiter
+658.29 SHIFT x=182 z=49 v=50.2 up: revs at the limiter
+661.43 SHIFT x=321 z=155 v=61.6 up: revs at the limiter
+663.06 GEAR x=394 z=230 v=66.3 corner at 28.8 m/s: gear 2 instead of 3 gains 0.017 s
+665.57 SHIFT x=527 z=327 v=58.8 down: corner ahead wants 2
+666.03 SHIFT x=550 z=338 v=52.7 down: corner ahead wants 2
+666.81 SHIFT x=583 z=354 v=41.4 down: corner ahead wants 2
+674.33 SHIFT x=506 z=489 v=39.2 up: revs at the limiter
+676.58 SHIFT x=414 z=445 v=50.4 up: revs at the limiter
+678.71 GEAR x=308 z=401 v=58.0 corner at 24.6 m/s: gear 2 instead of 3 gains 0.031 s
+681.05 SHIFT x=172 z=388 v=52.1 down: corner ahead wants 2
+681.88 SHIFT x=134 z=390 v=40.3 down: corner ahead wants 2
+687.79 SHIFT x=-31 z=356 v=39.4 up: revs at the limiter
+690.04 SHIFT x=-130 z=379 v=50.7 up: revs at the limiter
+692.66 OPTIMUM x=-273 z=402 v=60.0 sustained grip - 0.76 0.69 - 0.73 0.58 0.87 0.98 0.57 0.94 0.74 - 0.91 0.98 0.96 0.68 0.73 0.95 0.81 -
+692.66 OPTIMUM x=-273 z=402 v=60.0 grip plan: front grip 0.95 0.51 0.66 - 0.62 0.53 0.83 0.98 0.54 0.83 0.53 - 0.59 - 0.87 0.49 0.62 0.64 0.56 -
+692.66 OPTIMUM x=-273 z=402 v=60.0 learned factors 1.05 1.05 1.02 1.05 1.03 1.01 1.11 1.05 1.01 1.04 1.01 1.05 1.09 1.05 1.04 1.00 1.04 1.02 1.03 1.05
+692.66 OPTIMUM x=-273 z=402 v=60.0 pedal integral 0.00
+693.05 SHIFT x=-296 z=405 v=61.1 up: revs at the limiter
+695.61 GEAR x=-460 z=404 v=67.1 corner at 33.2 m/s: gear 2 instead of 3 gains 0.007 s
+697.83 SHIFT x=-611 z=387 v=62.6 down: corner ahead wants 3
+698.55 SHIFT x=-651 z=378 v=52.2 down: corner ahead wants 3
+706.84 SHIFT x=-897 z=148 v=50.9 up: revs at the limiter
+709.97 SHIFT x=-953 z=-20 v=61.5 up: revs at the limiter
+710.46 GEAR x=-964 z=-48 v=62.6 corner at 35.6 m/s: gear 3 instead of 4 gains 0.067 s
+711.84 SHIFT x=-995 z=-130 v=62.5 down: corner ahead wants 3
+713.73 SHIFT x=-1000 z=-231 v=44.2 down: corner ahead wants 3
+718.45 GEAR x=-1100 z=-376 v=49.1 corner at 21.2 m/s: gear 2 instead of 3 gains 0.155 s
+719.86 SHIFT x=-1152 z=-420 v=41.0 down: corner ahead wants 2
+726.42 SHIFT x=-1082 z=-500 v=39.3 up: revs at the limiter
+728.90 SHIFT x=-972 z=-477 v=50.6 up: revs at the limiter
+732.36 GEAR x=-781 z=-457 v=60.9 corner at 38.2 m/s: gear 3 instead of 4 gains 0.042 s
+732.73 SHIFT x=-758 z=-459 v=62.0 up: revs at the limiter
+733.78 SHIFT x=-692 z=-467 v=62.1 down: corner ahead wants 3
+734.50 SHIFT x=-652 z=-473 v=52.1 down: corner ahead wants 3
+740.27 SHIFT x=-515 z=-319 v=50.8 up: revs at the limiter
+742.33 GEAR x=-535 z=-208 v=59.4 corner at 26.7 m/s: gear 2 instead of 3 gains 0.033 s
+744.21 SHIFT x=-555 z=-105 v=49.3 down: corner ahead wants 2
+746.22 SHIFT x=-528 z=-27 v=33.7 down: corner ahead wants 2
+750.33 SHIFT x=-416 z=-8 v=38.7 up: revs at the limiter
+752.86 SHIFT x=-302 z=-10 v=50.7 up: revs at the limiter
+754.63 GEAR x=-207 z=-4 v=56.9 corner at 22.4 m/s: gear 2 instead of 3 gains 0.279 s
+756.79 SHIFT x=-81 z=4 v=52.1 down: corner ahead wants 2
+757.55 SHIFT x=-46 z=5 v=40.9 down: corner ahead wants 2
+762.02 SHIFT x=90 z=4 v=39.1 up: revs at the limiter
+764.26 SHIFT x=181 z=49 v=50.6 up: revs at the limiter
+767.30 SHIFT x=317 z=150 v=61.6 up: revs at the limiter
+769.01 GEAR x=393 z=229 v=66.4 corner at 28.8 m/s: gear 2 instead of 3 gains 0.019 s
+771.45 SHIFT x=522 z=325 v=60.0 down: corner ahead wants 2
+772.00 SHIFT x=550 z=338 v=52.6 down: corner ahead wants 2
+772.78 SHIFT x=583 z=354 v=41.2 down: corner ahead wants 2
+780.30 SHIFT x=506 z=489 v=39.3 up: revs at the limiter
+782.56 SHIFT x=414 z=445 v=50.5 up: revs at the limiter
+784.68 GEAR x=308 z=401 v=58.0 corner at 24.6 m/s: gear 2 instead of 3 gains 0.031 s
+787.00 SHIFT x=173 z=388 v=52.2 down: corner ahead wants 2
+787.85 SHIFT x=134 z=390 v=40.3 down: corner ahead wants 2
+793.95 SHIFT x=-36 z=357 v=39.3 up: revs at the limiter
+796.23 SHIFT x=-136 z=381 v=50.7 up: revs at the limiter
+798.73 OPTIMUM x=-273 z=402 v=59.6 sustained grip 0.98 0.73 0.69 - 0.71 0.58 0.84 0.98 0.58 0.94 0.72 - 0.89 0.98 0.95 0.65 0.74 0.95 0.75 -
+798.73 OPTIMUM x=-273 z=402 v=59.6 grip plan: front grip 0.96 0.50 0.65 - 0.62 0.53 0.82 0.98 0.54 0.82 0.54 - 0.56 - 0.88 0.49 0.62 0.64 0.57 -
+798.73 OPTIMUM x=-273 z=402 v=59.6 learned factors 1.05 1.05 1.02 1.05 1.03 1.01 1.12 1.05 1.01 1.04 1.01 1.05 1.10 1.05 1.04 1.00 1.04 1.02 1.04 1.05
+798.73 OPTIMUM x=-273 z=402 v=59.6 pedal integral 0.00
+799.13 SHIFT x=-297 z=405 v=60.8 up: revs at the limiter
+801.71 GEAR x=-461 z=404 v=67.0 corner at 33.2 m/s: gear 2 instead of 3 gains 0.007 s
+803.93 SHIFT x=-611 z=387 v=62.6 down: corner ahead wants 3
+804.65 SHIFT x=-652 z=378 v=52.2 down: corner ahead wants 3
+812.94 SHIFT x=-897 z=147 v=50.9 up: revs at the limiter
+816.06 SHIFT x=-953 z=-20 v=61.5 up: revs at the limiter
+816.56 GEAR x=-964 z=-49 v=62.6 corner at 35.6 m/s: gear 3 instead of 4 gains 0.066 s
+817.93 SHIFT x=-995 z=-130 v=62.5 down: corner ahead wants 3
+819.77 SHIFT x=-1000 z=-228 v=44.9 down: corner ahead wants 3
+824.49 GEAR x=-1099 z=-375 v=49.2 corner at 21.2 m/s: gear 2 instead of 3 gains 0.154 s
+825.92 SHIFT x=-1152 z=-420 v=41.1 down: corner ahead wants 2
+832.47 SHIFT x=-1082 z=-500 v=39.3 up: revs at the limiter
+834.97 SHIFT x=-972 z=-477 v=50.6 up: revs at the limiter
+838.40 GEAR x=-782 z=-457 v=60.9 corner at 38.2 m/s: gear 3 instead of 4 gains 0.042 s
+838.64 SHIFT x=-768 z=-458 v=61.6 up: revs at the limiter
+839.84 SHIFT x=-693 z=-467 v=62.1 down: corner ahead wants 3
+840.56 SHIFT x=-652 z=-473 v=52.1 down: corner ahead wants 3
+846.38 SHIFT x=-515 z=-318 v=50.7 up: revs at the limiter
+848.43 GEAR x=-536 z=-208 v=59.3 corner at 26.7 m/s: gear 2 instead of 3 gains 0.032 s
+850.31 SHIFT x=-555 z=-105 v=49.3 down: corner ahead wants 2
+852.30 SHIFT x=-529 z=-27 v=33.8 down: corner ahead wants 2
+856.57 SHIFT x=-411 z=-9 v=39.3 up: revs at the limiter
+859.05 SHIFT x=-299 z=-10 v=50.7 up: revs at the limiter
+860.76 GEAR x=-207 z=-4 v=56.8 corner at 22.4 m/s: gear 2 instead of 3 gains 0.276 s
+862.94 SHIFT x=-80 z=5 v=52.1 down: corner ahead wants 2
+863.71 SHIFT x=-45 z=6 v=41.0 down: corner ahead wants 2
+868.16 SHIFT x=91 z=5 v=39.1 up: revs at the limiter
+870.42 SHIFT x=182 z=49 v=50.5 up: revs at the limiter
+873.43 SHIFT x=317 z=150 v=61.5 up: revs at the limiter
+875.14 GEAR x=393 z=228 v=66.4 corner at 28.8 m/s: gear 2 instead of 3 gains 0.018 s
+877.65 SHIFT x=526 z=327 v=59.1 down: corner ahead wants 2
+878.14 SHIFT x=550 z=338 v=52.6 down: corner ahead wants 2
+878.92 SHIFT x=583 z=354 v=41.2 down: corner ahead wants 2
+886.45 SHIFT x=505 z=489 v=39.3 up: revs at the limiter
+888.69 SHIFT x=414 z=445 v=50.5 up: revs at the limiter
+890.81 GEAR x=307 z=401 v=58.0 corner at 24.6 m/s: gear 2 instead of 3 gains 0.031 s
+893.16 SHIFT x=172 z=388 v=51.9 down: corner ahead wants 2
+893.99 SHIFT x=134 z=390 v=40.2 down: corner ahead wants 2
+900.16 SHIFT x=-39 z=358 v=39.4 up: revs at the limiter
+902.43 SHIFT x=-139 z=381 v=50.8 up: revs at the limiter
+904.89 OPTIMUM x=-273 z=402 v=59.5 incident cut in sections 2500
+904.89 OPTIMUM x=-273 z=402 v=59.5 sustained grip - 0.70 0.68 - 0.74 0.57 0.84 - 0.57 0.93 0.72 - 0.88 0.98 0.95 0.63 0.73 0.95 0.70 -
+904.89 OPTIMUM x=-273 z=402 v=59.5 grip plan: front grip 0.96 0.50 0.65 - 0.62 0.53 0.81 0.98 0.53 0.82 0.53 - 0.54 - 0.87 0.50 0.62 0.64 0.56 -
+904.89 OPTIMUM x=-273 z=402 v=59.5 learned factors 1.05 1.05 1.02 1.05 1.04 1.01 1.12 1.05 1.01 1.04 0.98 1.05 1.11 1.05 1.04 1.00 1.04 1.02 1.04 1.05
+904.89 OPTIMUM x=-273 z=402 v=59.5 pedal integral 0.00
+905.30 SHIFT x=-297 z=405 v=60.8 up: revs at the limiter
+907.87 GEAR x=-462 z=404 v=66.9 corner at 33.2 m/s: gear 2 instead of 3 gains 0.007 s

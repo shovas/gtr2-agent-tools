@@ -5,6 +5,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
+- **Driving records:** at the end of a driving day run `gtr2-records.py` and commit `records/` (limit 0.5 MB a day). Never delete anything in `scripts/gtr2_ui/runs/` (user, 2026-12-17).
 - **2026-12-17 (14:50): L.86 is the qualifying driver** (model `optimum-l86`): median 1:46.06, best 1:45.97 on 28 L, 0.13 s faster than L.84 in turn (plan 12 section 56.9). Running: loop rate 44, 60, 100 Hz and L.87; then practice and qualifying in one event.
 - **2026-12-17 (afternoon): kerb rule.** Underbody contact with a kerb does not void a lap; it must be legal and must not cost time, measured by `scripts/gtr2-kerb-cost.py` (plan 12 section 56.8). Under it L.86 passes the race rule against L.60.
 - **2026-12-17 (11:55): new brief, plan 12 section 56.** L.86 qualifies in 1:46.17 (best 1:46.04) with one track limit: not promoted. Queue: L.86 race run; L.84 and L.86 in turn at FuelSetting 27 (5 each); 44, 60 and 100 Hz and L.87 (earlier throttle, fair retest of L.74); then practice and qualifying in one event on L.86. Every run now leaves `runs/run_<id>.json` and `runs/events_<id>.log`.
