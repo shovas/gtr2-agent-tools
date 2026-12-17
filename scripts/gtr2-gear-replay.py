@@ -53,7 +53,7 @@ def replay(z, args, car, no_clutch=False, scale=1.0, jitter=0.0, start=60.0):
     s, v, length = plan_of(z)
     shared, opt = {"duty": 0, "brake": 0, "out": None}, {"lon": types.SimpleNamespace(s=s, v=v, length=length, ds=2.0, kappa=None), "s_now": None}
     ns = dict(args=args, gearcar=car, cargears=cargears, drivetrain=drivetrain, np_=np, collections=collections, math=math, opt_=opt, shared=shared, rec={"phase": None}, kerb_until=0, track=types.SimpleNamespace(main=1, pit=2), chain=1,
-              in_lane=False, off4=False, start_lap=0, last_shift=-9.0, w=types.SimpleNamespace(dist=0.0), shift=lambda up, r="?": cmd.append((up, r)), threading=None)
+              in_lane=False, off4=False, start_lap=0, last_shift=-9.0, t0=0.0, x=0.0, z=0.0, live_event=lambda *a: None, w=types.SimpleNamespace(dist=0.0), shift=lambda up, r="?": cmd.append((up, r)), threading=None)
     t, rg, wheel = z["t"], z["gear"].astype(int), (abs(z["rot_lr"]) + abs(z["rot_rr"])) / 2
     i0 = int(np.searchsorted(t, start))
     gear, pend, out, last_r, nxt, dv, tl = max(rg[i0], 1), None, [], 2000.0, 0.0, 0.0, float(t[i0])
