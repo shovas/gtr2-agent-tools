@@ -405,6 +405,10 @@ def t_line_trial():
     t = LT.LineTrial(s, X, Y, a + 0.5 * np.pi, np.full(len(a), 0.002), v, np.full(len(a), 9.0), np.full(len(a), 0.4), 5)
     r = [np.hypot(*t.lap(n)[:2]) for n in range(1, 8)]
     check("line trial: lap 1 unshifted, shifts within the margin", len(t.at) == 1 and np.allclose(r[0], 500.0) and 0.1 < max(abs(x - 500.0).max() for x in r[1:]) < 0.6 and min(x.min() for x in r) >= 499.89, "%.2f %.2f" % (min(x.min() for x in r), max(x.max() for x in r)))
+    d = dict(s=s, x=-X, z=-Y, kappa=np.full(len(a), 0.002), v=v, room_l=np.full(len(a), 9.0), room_r=np.full(len(a), 0.4), v_lam=v)
+    n, far = R.moved(d, np.array([0.0, -1.0, 0.0]))
+    z = np.hypot(n["x"], n["z"])
+    check("line trial: a faster shift to the outside is written as such", abs(z.max() - 500.25) < 0.02 and abs(far - 0.25) < 0.01 and n["room_r"].max() > 0.64 and np.allclose(R.moved(d, np.zeros(3))[0]["x"], d["x"]), "%.2f" % z.max())
     rng, true = np.random.default_rng(1), np.array([0.03, -0.02, 0.0])
     P = np.array([LT.signs(k, n, 3) for k in range(6) for n in (2, 4, 6)])
     c, e = R.fit(2.0 * P @ true + 0.05 + rng.normal(0.0, 0.03, len(P)), P)

@@ -45,12 +45,17 @@ class LineTrial:
         if n < 2:
             return self.X, self.Y, np.ones(len(self.s)), np.zeros(len(self.rows))
         g = signs(self.seed, n, len(self.rows))
-        m = g @ self.rows      # + = towards the side that adds room on the left
+        X, Y, f, _ = self.shifted(g)
+        return X, Y, f, g
+
+    def shifted(self, g):
+        """The line with each shift g (1 = its full size to the inside), the speed factor, and the metres moved (+ = more room on the left)."""
+        m = np.asarray(g, float) @ self.rows
         m = np.minimum(np.maximum(m, -np.maximum(self.rl - ROOM, 0.0)), np.maximum(self.rr - ROOM, 0.0))
         X, Y = self.X + m * np.cos(self.psi), self.Y - m * np.sin(self.psi)
         k0, k1 = self._k(self.X, self.Y), self._k(X, Y)
         f = np.where(k0 > 0.004, np.clip(np.sqrt(k0 / np.maximum(k1, 1e-4)), 0.98, 1.02), 1.0)
-        return X, Y, f, g
+        return X, Y, f, m
 
     @staticmethod
     def _k(X, Y):
