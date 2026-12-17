@@ -1874,7 +1874,7 @@ Median **1:46.15**, best **1:46.05**, no track limit in 35 laps. It is not a sta
 - **The last corner is steadier.** From 4335 m on, laps 2 to 6: 0.05 s faster in the mean, standard deviation 0.036 s against 0.108 s. Over 10 degrees of sideslip on laps 2 to 7: none in 30 laps, L.84 two in 30 (10 and 13 degrees). Two against none in 30 laps is weak evidence by itself.
 - **The same time is lost from 2395 to 2950 m:** 0.056 s on laps 2 to 6. The plan speed there falls by 2 to 4 % after lap 4 or 5 in most sessions; session 5 went from 27.2 to 24.9 m/s at 2615 m and lost up to 0.45 s a lap. K41 can only hold a factor, not lower it, and L.84 had the same drop in its first session. In session 5 the rear read under 0.5 for 0.18 to 0.29 s at about 2630 m, at 0.35 to 0.45 throttle, which `SlideTimer` takes as off the power (its limit is 0.5). The cause of the drops is in section 55.
 
-## 55. The 2575 m corner was cut for being off the line, with 6 m of track left: K42 (2026-12-17, 09:22 to 10:40)
+## 55. The 2575 m corner was cut for being off the line, with 6 m of track left: K42 (2026-12-17, 09:22 to 10:05)
 
 **Race fuel, second run (50 L, 10 laps, no track limit in either):**
 
