@@ -1923,7 +1923,7 @@ The prediction sees real departures 0.2 to 0.4 s ahead, but the car drives over 
 
 ### 56.2 Evidence and fuel
 
-`runs/run_<id>.json` and `runs/events_<id>.log` now keep every run's options, code version, events, laps and fuel (start, each lap, end). **FuelSetting 27** (28 L) is the qualifying fuel from here on: all five L.85 sessions ended with 0.94 to 0.95 L and drove lap 7 at full power. Queued: L.84 and L.86 in turn, five sessions each.
+(From the session of 12:08 on; the runs before it, L.86's included, have no such record.) `runs/run_<id>.json` and `runs/events_<id>.log` now keep every run's options, code version, events, laps and fuel (start, each lap, end). **FuelSetting 27** (28 L) is the qualifying fuel from here on: all five L.85 sessions ended with 0.94 to 0.95 L and drove lap 7 at full power. Queued: L.84 and L.86 in turn, five sessions each.
 
 ### 56.3 Earlier rejections that were not fair
 
@@ -1965,3 +1965,12 @@ The 1.4 s is an upper bound: at 2095 m the plan asks 39 m/s where both axles are
 **Does the optimistic plan hurt decisions?** Braking uses the car's own speed and the corner minimums ahead, the learner only corner sections, and the gear prediction is limited by its own measured pull; none of them reads the unreachable part. The plan therefore stays as it is for control, and the reachable plan is the yardstick for losses.
 
 **Where the time is:** after the apex at 1175 to 1210, 2110 to 2150, 3880 to 3900 and 4010 to 4025 m, where the throttle stays at 0.4 to 0.65 while the front has about 0.75 and the rear 0.86 of their grip. The limit there is the driver's own remaining-grip rule (K25 with `--optimum-unwind-grip 1.0`), the rule L.74 relaxed.
+
+### 56.6 Race, 50 L, ten flying laps, L.60 and L.86 in one queue (11:25 to 12:07)
+
+| | Laps 1 to 10 | Mean | Track limits | Laps with an impact |
+|---|---|---|---|---|
+| L.60 | 109.01, 107.81, 107.70, 107.56, 107.67, 107.54, 107.60, 107.59, 107.60, 107.59 | 1:47.77 | 0 | 1 (lap 1, the known seam) |
+| L.86 | 108.31, 106.90, 106.69, 106.51, 106.46, 106.26, 106.30, 106.23, 106.36, 106.43 | **1:46.65** | 0 | 3 (laps 4, 7, 8) |
+
+1.12 s a lap faster than the race base. **Not a pass of the race rule as it stands (10 clean laps):** lap 7's impact is at the accepted seam (15.1, -8.8), but those of lap 4 (-3.2, -2.2) and lap 8 (-6.9, -1.0) are at the two places whose nature is still open. One run each; L.85 (1:46.67, section 55) is as fast, so this race shows no gain from K42. L.60 stays the race base until the impacts are settled.
