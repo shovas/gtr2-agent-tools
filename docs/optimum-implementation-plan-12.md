@@ -2028,3 +2028,38 @@ FuelSetting 27: 27.99 L at the start, 0.74 to 0.81 L at the end of every session
 - **Enough fuel alone gave L.84 0.15 s** (median 1:46.34 to 1:46.19). Results at FuelSetting 26 are not to be compared with these.
 - **Reliability:** L.86 has one track limit in 70 qualifying laps (56.1, power on an unloaded rear axle), L.84 none. K42 is not shown to be the cause, nor cleared.
 - **Adopted for qualifying** as model `optimum-l86`; candidates are compared with it on 28 L. To the pole: 0.47 s from the median, 0.38 s from the best lap.
+
+## 57. Loop rate, and what limits the throttle at corner exits (2026-12-17 afternoon)
+
+### 57.1 Loop rate: 44 Hz stays
+
+L.86, 28 L, 7 laps a session, two sessions each in turn; no track limits. Times are laps 2 to 7.
+
+| Rate | Session means | Session bests | Period median / 99 % / longest | Steering travel a lap |
+|---|---|---|---|---|
+| 44 Hz | 1:46.30, 1:46.39 | 1:46.08, 1:46.17 | 23.0 / 29 to 30 / 38 ms | 10.3 to 10.4 |
+| 60 Hz | 1:46.37, 1:46.45 | 1:46.05, 1:46.25 | 16.7 / 17.5 / 18 ms | 9.6 to 9.9 |
+| 100 Hz | 1:46.48, 1:46.46 | 1:46.22, 1:46.18 | 10.0 / 10.8 / 37 ms | 9.4 to 9.5 |
+
+Higher rates are steadier in time and steer 4 to 9 % less; throttle and brake travel do not change. None is faster: 60 Hz is level within the spread,
+100 Hz about 0.1 s slower. Telemetry is fresh at every rate (the same sample twice in under 0.1 % of loops). **Inference, not tested:** the driver's filters
+and gains were tuned at 44 Hz. The work per loop (2.0 to 2.2 ms) limits none of them.
+
+### 57.2 Why earlier throttle alone fails (L.87, L.91)
+
+- **L.87** (K25 with the top at 0.85, one 28 L session): +0.21 s a lap over laps 2 to 7, best 1:46.08. At 2140 m it is 1.0 m/s faster than L.86, then
+  over 1 m off the path, the throttle is eased, and it is 1.1 m/s slower at 2170 m.
+- **Tyre forces (66 laps):** peak side force over load is about 1.60 front, 1.55 rear. At most exits the rear axle could carry two to three times the
+  drive used; the front axle is what is full. K25 uses the worse axle's grip share, so front grip limits rear drive without knowing the forces.
+- **K43** (`--optimum-traction`): the throttle both axles can carry now, from the wheels' loads and side forces. **K44** (`--optimum-light-wheel`): with
+  a driven wheel off the ground the throttle only rises slowly. **K45** (`--optimum-wide-room`): the easing for running wide judged by the room left.
+- **L.91** = L.86 + K43 + K44 + K45, one session: best 1:45.96, five of six flying laps 0.10 to 0.21 s slower than L.86's mean, one lap with a slide at 3990 m
+  (+2.3 s, cause not found). It gains 0.13 to 0.19 s at the last corner on laps 3 to 7 (11 m of room) and loses up to 0.30 s at 1925 to 2395 m, where the
+  faster car has no room left. What the tyres carry now is not enough to know; the car must also fit a second later.
+
+### 57.3 K46: will the car still fit (`--optimum-room-power M`)
+
+Over the next second: offset now, its drift, and the side acceleration the front axle cannot give at the speed reached, against the room to the edge; the
+hardest acceleration that stays inside limits K43. L.86's law stays the floor. A simpler form of the prediction, checked on logged laps: correlation with the
+real change of offset 0.84 at 0.5 s and 0.72 at 0.8 s, no bias. Replay at 2130 m: 6.8 m/s2 allowed in L.86's state, 1.3 in L.91's; the last corner free.
+**L.92** = L.86 + K43 + K44 + K46 (without K45): queued in turn with L.86.
