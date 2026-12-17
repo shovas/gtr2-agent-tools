@@ -1974,3 +1974,18 @@ The 1.4 s is an upper bound: at 2095 m the plan asks 39 m/s where both axles are
 | L.86 | 108.31, 106.90, 106.69, 106.51, 106.46, 106.26, 106.30, 106.23, 106.36, 106.43 | **1:46.65** | 0 | 3 (laps 4, 7, 8) |
 
 1.12 s a lap faster than the race base. **Not a pass of the race rule as it stands (10 clean laps):** lap 7's impact is at the accepted seam (15.1, -8.8), but those of lap 4 (-3.2, -2.2) and lap 8 (-6.9, -1.0) are at the two places whose nature is still open. One run each; L.85 (1:46.67, section 55) is as fast, so this race shows no gain from K42. L.60 stays the race base until the impacts are settled.
+
+### 56.7 The impact spikes at the start/finish chicane: kerb contact, not seams
+
+Asked by the user: what are the spikes at (-3.2, -2.2) and (-6.9, -0.9)? Read from the track's own collision meshes and from every logged pass of 16 and 17 December (755 laps). Offline only.
+
+| Place | Spikes over 55 m/s2 | Object | Vertical part |
+|---|---|---|---|
+| (-3.2, -2.2) | 51 | `Kerbs21` | about 50 m/s2 |
+| (-6.9, -0.9) | 165 | `Kerbs21` | 30 to 41 m/s2 |
+| (15.0, -8.7), accepted so far as "the seam" | 266 (the whole kerb, x 12 to 18) | `Kerbs21` | 20 to 41 m/s2 |
+
+- **The geometry.** `Kerbs21` is a sawtooth kerb: ramps of 0.7 to 0.9 m, each ending in an upright step of up to 13 cm across the kerb. At all three places the steps lie under the middle and rear of the car at the moment of the spike (the kerb is within 0.22 to 0.28 m of the car's reference height there, the road 0.30 to 0.38 m), and no other structure is near. So the rear underbody strikes the steps. This is inferred from position and height; the game does not say which part touched.
+- **Correction:** the place at (15.0, -8.7) is **not a seam in the mesh** either, as the documents have called it since plan J. It is the same kerb and the same kind of contact. The three belong together: either all count or none.
+- **Cost.** At the first two places a pass with a spike is 0.23 +- 0.02 m/s slower one second later than one without, at the same entry speed. At the third the comparison is not usable (it comes out 0.9 m/s faster, so the passes differ in more than the contact). No slide or departure follows.
+- **The rules.** The user's kerb rule (2026-11-19) calls a lap unclean for a wall, a car or track limits, not for a kerb. The practice rule (2026-12-16) lets floor contact on a kerb through. The lap judge still counts these spikes as impacts in qualifying and race laps, with an exception for one place only. **Not changed here: the user decides.** `telecheck.hit_kind` already tells the kinds apart (floor: kerb and 25 m/s2 or more of vertical); all 223 spikes at the first two places pass that limit, 29 of the 266 at the third do not and would read "unknown".
