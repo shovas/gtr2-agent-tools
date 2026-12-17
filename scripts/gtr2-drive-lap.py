@@ -691,7 +691,7 @@ def main():
         if args.designed_cap > 0.0 and speed > args.designed_cap_speed:
             steer_ = max(-args.designed_cap, min(args.designed_cap, steer_))
         return steer_
-    for k_ in ("plan_file", "optimum_path"):      # a path relative to the tools repository (driving_models.json) also works when the driver runs elsewhere
+    for k_ in ("plan_file", "optimum_path", "optimum_line_shift"):      # a path relative to the tools repository (driving_models.json) also works when the driver runs elsewhere
         v_ = getattr(args, k_, "")
         if v_ and not Path(v_).is_absolute() and not Path(v_).exists() and (Path(__file__).resolve().parent.parent / v_).exists():
             setattr(args, k_, str(Path(__file__).resolve().parent.parent / v_))
