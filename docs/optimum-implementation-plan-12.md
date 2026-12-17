@@ -1789,3 +1789,27 @@ With 30 effects and 2 to 6 degrees of freedom each, one or two of those near t 2
 
 **K40, a downshift in mid-corner (06:00).** On lap 8 of the 50 L run the car took 2nd at 462 m, at 13 to 16 m/s2, the rear at half its grip; it slid to 10 degrees and lost 0.3 s. The shift came from the general "braking" rule, which asks only whether the current sample of lateral acceleration is under 8 m/s2; the corner-ahead rule has used the 0.5 s peak since plan H for this very reason. On flying laps of tonight's 22 sessions the general rules changed gear 7 times; 4 times with a peak over 8, 3 of them over 17. The other two were on lap 7 of the line trials 1 and 4, the laps that left the road (in trial 1 0.13 s before the off was logged, in trial 4 14 s before); whether the shift caused them is not established. `--optimum-gear-calm-down` gives those rules the same peak on flying laps. On the out lap it would block about 3 shifts a session without need, so the old rule stays there.
 - **L.84** = L.79 + K40, the model for the five qualifying sessions.
+- **L.83 at 27 L** (the fuel of L.79): 108.14, 106.96 (impact), 106.75, 106.65, 106.55 (impact), 106.53, 106.68; no track limits. 0.34 s slower than L.79 (median of laps 3 to 6): +0.14 s at 235 to 630 m, +0.23 s at 2950 to 3640 m, +0.12 s at 3640 to 4335 m. The rejection holds at equal fuel.
+
+## 52. Time-loss ledger and early warning (2026-12-17)
+
+**Time behind the driver's own speed plan, s a lap (laps 3 to 6):**
+
+| Model | Braking | Part throttle, grip spare | Part throttle, at the limit | Full throttle |
+|---|---|---|---|---|
+| L.78 | 0.25 | 0.39 | 0.14 | 5.25 |
+| L.79 | 0.25 | 0.41 | 0.16 | 5.40 |
+
+The plan itself rises with the learner, so these are distances to a moving target, not lap times: L.79 is the faster car. The full-throttle row is the plan asking for more acceleration than the car has; it is not recoverable by driving and only says that the plan is optimistic on the straights.
+
+| Opportunity | Evidence tonight | Size | Status |
+|---|---|---|---|
+| Corner speed where the front tyres have grip left | K32 with a bolder target: L.79 against L.78's first session | 0.24 s measured | in L.79, protocol running with K40 |
+| Right gear at 2615 m | 3rd instead of 2nd on 4 of 24 laps | 0.3 s on those laps | fixed by the 15 m/s2 gate (L.79: 2nd on every lap) |
+| Mid-corner downshift | one slide on L.83, 0.3 s | rare | K40 |
+| Consistency | best sections of one night against the best lap | about 0.2 s | open |
+| Part throttle with grip spare | ledger | at most 0.4 s; L.74 opened the throttle earlier and lost 0.5 s | no working lever known |
+| Braking | ledger | at most 0.25 s; later braking failed in L.33, L.56, L.61 | no working lever known |
+| Racing line | whole-lap lines L.69, L.71, L.76 and measured shifts L.82, L.83 all slower | unknown | closed in both present forms |
+
+**Early warning (sideslip and its rate).** On the clean laps of L.72, L.73, L.78, L.79 and L.82 it raised nothing, so it does tell a kerb from a slide; L.68, L.74 and L.81 had one warning each. But it comes late: 0.18 s before the slide of L.72, with the throttle already at 0.12, and on L.83 lap 8 only at 10 degrees, half a second after the downshift that started it. **Verdict: useful to classify and to find causes, as it did for K40; no gain shown as a live control input, so it stays out of the driver.**
