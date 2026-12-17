@@ -394,6 +394,8 @@ def main():
     ap.add_argument("--optimum-line-shift", default=None, metavar="FILE", help="plan L K39: drive every lap on the line moved by the shifts gtr2-line-trial.py --shifts wrote, applied exactly as the trials did (after the braking zones are built)")
     ap.add_argument("--optimum-slide-time", type=float, default=0.0, metavar="S", help="plan L K38 (with --optimum-learn): a section counts as an incident when one slide (axle grip under 0.5, the rear only off the power) lasts S seconds (0.2); 0 = the old count of 10 control loops added up over the section, whose length depends on the loop rate")
     ap.add_argument("--optimum-unwind-ahead", type=float, default=0.0, metavar="V", help="plan L K37 (with --optimum-unwind-grip): also before the tightest point, while the plan stays at least V m/s over the car's speed for the next half second: a turn of nearly constant radius otherwise holds the throttle at the K9 cap all the way through (0 = off)")
+    ap.add_argument("--optimum-traction", type=float, default=0.0, metavar="SHARE", help="plan L K43: past the turn's tightest point allow the throttle both axles can carry now, computed from the wheels' loads and side forces, at this share of the measured peak force (0.96; 0 = off)")
+    ap.add_argument("--optimum-light-wheel", action="store_true", help="plan L K44: with a driven wheel off the ground the throttle may only rise slowly, until both carry load again")
     ap.add_argument("--optimum-unwind-grip", type=float, default=0.0, help="plan L K25: past the turn's tightest point the K9 unwind gate also allows the throttle the tyres have left: none when the worse axle's load-weighted grip is at 0.6 (the measured peak of the tyre curve), all of it at this level; never under the K9 cap; not on the out-lap (0 = off)")
     ap.add_argument("--optimum-unwind-under", type=float, default=0.0, help="plan L K9e: with --optimum-unwind-ellipse, the extra throttle applies only while the car is at least this far (m/s) under the plan's speed here; the plan is the feasible speed on the line, so the release cannot carry the car over it (0 = off)")
     ap.add_argument("--optimum-min-learn", type=float, default=0.0, help="plan L K12: event-scoped brake-target learner (with --optimum-accel-law): after each pass of a plan corner minimum, the braking target there rises by this gain x (plan minimum - the car's lowest speed within 80 m after it), 0 to 2.5 m/s, lowered again when the car overshoots; nothing is kept after the run (0 = off)")
@@ -2777,6 +2779,18 @@ def main():
                             opt_["lon"].unwind_share = opt_["ugrip"].step(gx_[0], gx_[1], ldt_ or 0.0)
                         else:
                             opt_["lon"].unwind_share = 0.0
+                        if args.optimum_traction > 0.0 and gearcar is not None and tel.get("wheels") and tel["lap"] - start_lap >= 1 and 1 <= tel["gear"] <= len(gearcar["gears"]):      # plan L K43
+                            if opt_.get("traction") is None:
+                                opt_["traction"] = olo_.Traction(args.optimum_traction)
+                            L3_, u3_ = opt_["lon"], max(-tel["vel"][2], 1.0)
+                            ek_ = 1.0
+                            if L3_.kappa is not None:      # the share of the turn left once the pedal acts
+                                ka_, kb_ = (abs(float(np_.interp(q_ % L3_.length, L3_.s, L3_.kappa, period=L3_.length))) for q_ in (oi_["s"], oi_["s"] + 0.12 * u3_))
+                                ek_ = max(0.6, min(1.0, kb_ / max(ka_, 1e-4)))
+                            fu_ = olo_.Traction.full_force(cargears.torque(gearcar, tel["rpm"]), gearcar["gears"][tel["gear"] - 1])
+                            L3_.unwind_drive = opt_["traction"].step(tel["wheels"], -float(tel["accel"][2]), u3_, fu_, ldt_ or 0.0, ek_)
+                        else:
+                            opt_["lon"].unwind_drive = 0.0
                         opt_["lon"].min_learn = args.optimum_min_learn      # plan L K12
                         opt_["lon"].brake_live = args.optimum_brake_live      # plan L K13
                         if args.optimum_brake_live > 0.0 and ldt_ is not None:
@@ -2850,6 +2864,13 @@ def main():
                                 if opd_ > olo_.TailSwing.THROTTLE:
                                     opd_ = olo_.TailSwing.THROTTLE
                                     why_ |= 32
+                        if args.optimum_light_wheel and tel.get("wheels") and tel["lap"] - start_lap >= 1:      # plan L K44
+                            if opt_.get("light") is None:
+                                opt_["light"] = olo_.LightWheel()
+                            lw_ = opt_["light"].step(tel["wheels"][2]["load"], tel["wheels"][3]["load"], max(0.0, opd_), abs(tel["accel"][0]) > 5.0 and speed < 50.0, ldt_ or 0.0)
+                            if opd_ > lw_ + 1e-6:
+                                opd_ = lw_
+                                why_ |= 64
                         if not ease_ and args.optimum_wide > 0.0 and abs(oi_["e"]) > args.optimum_wide and wide_ and opd_ > 0.0:      # --optimum-wide: running wide on the outside of the turn and still drifting out: lift (paired run 5: 0 to 2.9 m wide at 44 m/s, steering 10x the feedforward, grip read fine)
                             opd_ = 0.0
                             why_ |= 2

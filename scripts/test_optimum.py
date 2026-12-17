@@ -507,6 +507,30 @@ def t_event_runner():
           and not E(off, "limits") and not E(wall, "limits") and not E(ok[:9], "limits"))
 
 
+def t_traction():
+    """K43, K44: the throttle follows what both axles can carry; a lifted driven wheel slows its rise, never lowers it."""
+    from gtr2_driving.optimum.longitudinal import LightWheel, Traction
+    W = lambda ff, sf, fr, sr: [{"load": ff / 2, "lat": sf / 2}] * 2 + [{"load": fr / 2, "lat": sr / 2}] * 2
+    def cap(w, hz=50, n=100, ease=1.0):
+        t = Traction(0.96)
+        for _ in range(n):
+            c = t.step(w, 2.0, 37.0, 7900.0, 1.0 / hz, ease)
+        return c, t.by
+    room, sat, light = cap(W(6350, 8600, 9450, 10100)), cap(W(5650, 8600, 9150, 10250)), cap(W(6350, 8600, 6900, 10100))
+    a, b = cap(W(5650, 8600, 9150, 10250), 44), cap(W(5650, 8600, 9150, 10250), 100)
+    check("traction: room on both axles gives power, a full front or a light rear holds it back, an opening turn frees it", room[0] > 0.9 and sat[0] < 0.6 and sat[1] == "front"
+          and light[0] < 0.4 and light[1] == "rear" and cap(W(5650, 8600, 9150, 10250), ease=0.8)[0] > 0.9 and abs(a[0] - b[0]) < 0.01, "%.2f %.2f %.2f" % (room[0], sat[0], light[0]))
+    def lift(hz):
+        l, out = LightWheel(), []
+        for i in range(hz):
+            t = i / hz
+            out.append(l.step(0.0 if 0.2 <= t < 0.4 else 3000.0, 7000.0, 0.4 if t < 0.2 else 1.0, True, 1.0 / hz))
+        return out
+    o, q = lift(50), lift(100)
+    check("light wheel: the throttle rises slowly while a driven wheel is up, then promptly, at any loop rate", max(o[:20]) < 0.65 and o[-1] == 1.0 and o[32] > 0.9 and abs(o[19] - q[39]) < 0.03
+          and LightWheel().step(0.0, 7000.0, 0.0, True, 0.02) == 0.0 and LightWheel().step(0.0, 7000.0, 1.0, False, 0.02) == 1.0, "%.2f %.2f" % (o[19], o[32]))
+
+
 def t_kerb_cost():
     """gtr2-kerb-cost.py: one row's extra loss is found, steady braking is not; a known cost comes back from grouped data."""
     import importlib.util
@@ -769,6 +793,7 @@ def main():
     t_shift_point()
     t_flaring()
     t_gear_top_lat()
+    t_traction()
     t_kerb_cost()
     t_wide_ahead()
     t_event_memory()

@@ -104,6 +104,63 @@ class UnwindGrip:
         return self.share
 
 
+class Traction:
+    """Plan L K43: the throttle both axles can take now, from forces instead of grip thresholds. The rear axle carries its side force and the drive
+    within one friction circle; driving harder also takes load off the front axle, which must still carry its own side force, or the car runs
+    wide. Loads and side forces are the wheels' own, measured live (an unloaded rear axle lowers the cap at once, its return raises it at
+    RATE); the side force is scaled by `ease`, the share of the turn left once the pedal acts. Measured on 66 laps (plan 12 section 57):
+    peak force over load 1.60 front, 1.55 rear; `margin` is the share of it to use. SHIFT: load moved per drive force (150 N per m/s2)."""
+    MU_F, MU_R, SHIFT, DRAG, ROLL, TAU, RATE = 1.60, 1.55, 0.119, 0.572, 200.0, 0.04, 6.0
+
+    def __init__(self, margin, mass=1259.0):
+        self.margin, self.mass, self.cap, self.x, self.by = margin, mass, 0.0, None, ""
+
+    @staticmethod
+    def full_force(torque, ratio):
+        """Drive force at full throttle (N), fitted on 96,716 samples (plan 12 section 56.5)."""
+        return 2.217 * torque * ratio + 726.0
+
+    def drive_room(self, load_f, side_f, load_r, side_r, now):
+        """(largest drive force N, the axle that sets it); now: the drive force now."""
+        rear = math.sqrt(max(0.0, (self.margin * self.MU_R * load_r) ** 2 - side_r ** 2))
+        front = now + (load_f - side_f / (self.margin * self.MU_F)) / self.SHIFT
+        return (rear, "rear") if rear < front else (front, "front")
+
+    def step(self, wheels, accel, u, full, dt, ease=1.0):
+        """wheels: lf, rf, lr, rr with load and lat (N); accel: forward m/s2; full: the engine's force at the wheels at full throttle (N)."""
+        dt = max(0.0, min(dt, 0.1))
+        w = [(max(0.0, float(x["load"])), float(x["lat"])) for x in wheels[:4]]
+        y = [w[0][0] + w[1][0], abs(w[0][1] + w[1][1]), w[2][0] + w[3][0], abs(w[2][1] + w[3][1]), self.mass * accel + self.DRAG * u * u + self.ROLL]
+        k = dt / (self.TAU + dt)
+        self.x = y if self.x is None else [a + k * (b - a) for a, b in zip(self.x, y)]
+        f, self.by = self.drive_room(self.x[0], ease * self.x[1], min(self.x[2], y[2]), ease * self.x[3], self.x[4])
+        idle = -0.2 * full      # the engine brakes with about a fifth of its drive at a closed throttle; in between nearly linear
+        c = max(0.0, min(1.0, (f - idle) / max(1.0, full - idle)))
+        self.cap = min(c, self.cap + self.RATE * dt)
+        return self.cap
+
+
+class LightWheel:
+    """Plan L K44: how fast the throttle may rise. With a driven wheel off the ground (under LIGHT of its axle's load) the other one carries the
+    whole axle's side force and most of the drive, and the load comes back with a jolt. From then until both have carried at least FIRM of it
+    for CALM s the throttle grows by SLOW a second only, after that by BACK a second until it is where the driver wants it. It never lowers
+    the throttle."""
+    LIGHT, FIRM, CALM, SLOW, BACK = 0.06, 0.25, 0.05, 1.0, 5.0
+
+    def __init__(self):
+        self.left, self.out, self.on = 0.0, 0.0, False
+
+    def step(self, load_l, load_r, want, turning, dt):
+        dt, n, low = max(0.0, min(dt, 0.1)), max(0.0, load_l) + max(0.0, load_r), min(load_l, load_r)
+        if turning and (n < 100.0 or low < self.LIGHT * n):
+            self.left, self.on = self.CALM, True
+        elif self.left > 0.0 and n >= 100.0 and low >= self.FIRM * n or not turning:
+            self.left = max(0.0, self.left - dt)
+        self.out = min(want, max(0.0, self.out) + (self.SLOW if self.left > 0.0 else self.BACK) * dt) if self.on else want
+        self.on = self.on and (self.left > 0.0 or self.out < want)
+        return self.out
+
+
 class WideAhead:
     """Plan L K26: how far outside the path the car will be `ahead` seconds from now if it keeps drifting as it does (the drift smoothed over
     TAU s). The wide easing then starts while the car is still inside its limit, with a small cut, not after it, with a full one."""
@@ -337,6 +394,7 @@ class Longitudinal:
         self.unwind_entry = 0.15      # plan L K15: the gate's throttle over maintenance while the turn still tightens (0.15 = as after its tightest point)
         self.unwind_share = 0.0      # plan L K25: 0..1, the share of the drive throttle over maintenance that the tyres have left (UnwindGrip, set by the caller); after the turn's tightest point only
         self.unwind_ahead = 0.0      # plan L K37: > 0 = the K25 share also applies before the tightest point while the plan stays this far (m/s) over the car's speed for the next half second
+        self.unwind_drive = 0.0      # plan L K43: the throttle both axles can take now (Traction, set by the caller); after the turn's tightest point
         self.unwind_under = 0.0      # plan L K9e: > 0 = the K9c extra applies only while the car is this far (m/s) under the plan here
         self.unwind_room = 1.0      # plan L K9d: 0..1, the share of the K9c extra throttle the predicted room to the outside edge allows (set by the caller)
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
@@ -477,7 +535,7 @@ class Longitudinal:
                         sa_ = s + np.linspace(0.0, 0.5 * u, 6)
                         if float(np.abs(np.interp(sa_ % self.length, self.s, self.kappa, period=self.length)).max()) <= 1.02 * k0_ or (
                                 self.unwind_ahead > 0.0 and u + self.unwind_ahead < self.scale * float(np.interp(sa_ % self.length, self.s, self.v, period=self.length).min())):
-                            cap_ = max(cap_, hold_ + (1.0 - hold_) * self.unwind_share)
+                            cap_ = max(cap_, hold_ + (1.0 - hold_) * self.unwind_share, self.unwind_drive)
                     pedal = min(pedal, cap_)
             return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": self.kv * (vnow - u)}
         if self.guard_envelope and a < 0.0 and u > v0 + self.guard_margin:
