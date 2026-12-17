@@ -2063,3 +2063,10 @@ Over the next second: offset now, its drift, and the side acceleration the front
 hardest acceleration that stays inside limits K43. L.86's law stays the floor. A simpler form of the prediction, checked on logged laps: correlation with the
 real change of offset 0.84 at 0.5 s and 0.72 at 0.8 s, no bias. Replay at 2130 m: 6.8 m/s2 allowed in L.86's state, 1.3 in L.91's; the last corner free.
 **L.92** = L.86 + K43 + K44 + K46 (without K45): queued in turn with L.86.
+
+**L.92 result (two 28 L sessions, in turn with one L.86):** laps 2 to 7 mean 1:46.54 and 1:46.55, against 1:46.35 for L.86, which ran in between; bests 1:46.07 and
+1:46.21. No track limits. Over 12 laps against 42 of L.86 it is 0.18 s slower at 1925 to 2395 m and 0.12 s faster at the last corner. It still runs wide at
+2140 m. **Why K46 did not prevent it:** at 2115 m it allowed 6 to 7 m/s2, more than full throttle gives in third gear, so it limited nothing until the car was
+already off the path. Replayed with the front grip measured at these loads (1.45 instead of 1.54) it allows 4.5 m/s2 at 2115 m, still about what was driven.
+The path's curvature falls through the exit, so the side force it needs falls too; what makes the car run wide is not on the path. **Open:** predict from the
+car's own heading and yaw rate, not from the path, before trying K46 again.
