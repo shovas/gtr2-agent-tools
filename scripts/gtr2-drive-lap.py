@@ -146,6 +146,7 @@ def main():
     ap.add_argument("--optimum-s-cont", action="store_true", help="plan H F9 (revision 5): the car's position along the plan is its projection onto the path segment (continuous arc length), not the nearest waypoint's; used by the pedal law, gear planning, braking work and governors")
     ap.add_argument("--optimum-gear-own-brake", action="store_true", help="plan H F8 (revision 5): --optimum-gear-brake-only reads only optimum's own published brake, not shared[\"brake\"] (which can be designed's)")
     ap.add_argument("--optimum-gear-lat-plan", action="store_true", help="plan H C2a: the downshift guard uses the plan's lateral here (speed^2 x the path's curvature) instead of the measured lateral (H.28: braking kept the measured lateral high)")
+    ap.add_argument("--optimum-gear-calm-down", action="store_true", help="plan L K40: on flying laps the general braking and thrust rules change gear only if the peak |lateral| over --optimum-gear-lat-win was under 8 m/s2, not just the current sample (L.83: a dip of one sample let a 3>2 through at 16 m/s2 in mid-corner, and the rear slid)")
     ap.add_argument("--optimum-gear-lat-win", type=float, default=0.0, help="plan H C2a: the lateral guard uses the peak |lateral| over this many seconds (0 = the current sample, as H.11)")
     ap.add_argument("--optimum-gear-brake-only", action="store_true", help="plan H C2a: corner-ahead downshifts only while braking (heel-and-toe), never on a lift (H.12, H.13: a lift-only 3>2 at x -545 went off)")
     ap.add_argument("--optimum-track-smooth", action="store_true", help="plan L K19: --optimum-track-interp with the heading read half a path sample (2.5 m) ahead, as the stepped tracker does on average, so the average steering stays the same and only the 5 m zigzag goes")
@@ -2225,6 +2226,7 @@ def main():
                     print("R %5.2f v=%.2f %s" % (now - t0, speed, tel["dump"].hex()), flush=True)
                 wl = tel["wheels"]
                 print("W %5.2f rpm=%5.0f rot=%s grip=%s load=%s lat=%s defl=%s" % (now - t0, tel["rpm"], ",".join("%.1f" % w["rot"] for w in wl), ",".join("%.2f" % w["grip"] for w in wl), ",".join("%.0f" % w["load"] for w in wl), ",".join("%.0f" % w["lat"] for w in wl), ",".join("%.3f" % w["defl"] for w in wl)), flush=True)
+            glat_ = abs(tel["accel"][0])      # the lateral the general shift rules look at
             gat_ = None      # plan H C2a: the gear for the corner ahead while braking towards the plan's next minimum
             if opt_ is not None:      # plan H C2a: the peak |lateral| over the last --optimum-gear-lat-win s (H.12, H.13: a momentary dip between two corners let a 3>2 through at x -545)
                 lq_ = opt_.setdefault("latq", collections.deque())
@@ -2232,6 +2234,8 @@ def main():
                 while lq_ and now - lq_[0][0] > args.optimum_gear_lat_win:
                     lq_.popleft()
                 opt_["latpk"] = max(a_ for _, a_ in lq_)
+                if args.optimum_gear_calm_down and tel["lap"] - start_lap >= 1:      # K40; the out lap keeps the old rule
+                    glat_ = opt_["latpk"]
                 if args.optimum_gear_lat_plan and opt_.get("lon") is not None and opt_["lon"].kappa is not None and opt_.get("s_now") is not None:
                     # plan H (H.28): the lateral the plan's curvature asks for here (v^2 kappa), not the measured one; threshold braking held
                     # the measured lateral at 12 to 21 into x -490 and blocked the early downshift, the late ones went mid-corner
@@ -2342,7 +2346,7 @@ def main():
                     if args.optimum_blip > 0.0 and pub_ is not None and pub_[2] > 0.05:
                         opt_["blip_until"] = now + args.optimum_blip
                         opt_["ga_n"][1] += 1
-            elif gearcar is not None and now - last_shift > args.gear_cooldown and not in_lane and (chain is track.main or chain is track.pit) and brk_ < 0.05 and abs(tel["accel"][0]) < 8.0 and pwr_ >= args.gear_model_duty:      # --gear-model-duty: the model path only at or above this throttle duty (0 = always, as before); below it the rpm rule decides
+            elif gearcar is not None and now - last_shift > args.gear_cooldown and not in_lane and (chain is track.main or chain is track.pit) and brk_ < 0.05 and glat_ < 8.0 and pwr_ >= args.gear_model_duty:      # --gear-model-duty: the model path only at or above this throttle duty (0 = always, as before); below it the rpm rule decides
                 gear, rpm = tel["gear"], tel["rpm"]
                 flare = args.limiter_sanity > 0.0 and 3 <= gear <= len(gearcar["gears"]) and rpm > 1.5 * speed / 0.322 * gearcar["gears"][gear - 1] * 9.5493      # clutch in with the throttle open: the engine flares to the limiter while the wheels turn it slowly. The model would read the flare as revs to shift away from, and every shift keeps the clutch in a little longer (the out lap climbed 4-5-6 and back at 16 m/s, 6 Dec): hold the gear until the revs follow the speed again
                 if gear >= 1:
@@ -2366,7 +2370,7 @@ def main():
                         last_shift = now; shift(True, "more thrust in %d" % want)
                     elif want < gear and not (args.optimum_gear_model_guard and not (shared.get("out") is not None and shared["out"][2] > 0.05)):      # --optimum-gear-model-guard (H.53): outside a corner zone, no downshift unless optimum itself brakes; H.51/H.52 dropped to 2nd under a lift mid-corner at x -530 z -410 and spun
                         last_shift = now; shift(False, "more thrust in %d" % want)
-            elif gearcar is not None and chain is track.main and rec["phase"] is None and not in_lane and brk_ >= 0.05 and abs(tel["accel"][0]) < 8.0 and tel["gear"] >= 2 and now - last_shift > 0.5:      # braking into a corner: the optimiser never downshifts under the brake (above), so the car kept too high a gear for the turn and went wide; a downshift is taken when the lower gear keeps the revs under 85% of the limit (no over-rev, a driven-wheel lock is the risk the 85% guards)
+            elif gearcar is not None and chain is track.main and rec["phase"] is None and not in_lane and brk_ >= 0.05 and glat_ < 8.0 and tel["gear"] >= 2 and now - last_shift > 0.5:      # braking into a corner: the optimiser never downshifts under the brake (above), so the car kept too high a gear for the turn and went wide; a downshift is taken when the lower gear keeps the revs under 85% of the limit (no over-rev, a driven-wheel lock is the risk the 85% guards)
                 gear, rpm = tel["gear"], tel["rpm"]
                 want = cargears.best_gear(gearcar, rpm, gear, 1.0, args.gear_cap, hysteresis=args.gear_up_hyst, down_hysteresis=args.gear_down_hyst, speed=speed, first_max=args.gear_first_max)
                 g_ = gearcar["gears"]
