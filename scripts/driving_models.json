@@ -1694,6 +1694,11 @@
       "extends": "optimum-l78",
       "options": "--optimum-gear-lat 15 --optimum-learn-sustained 0.3 --optimum-sustained-target 0.72 --optimum-gear-calm-down",
       "note": "plan L L.84, the qualifying driver (2026-12-17): L.78 with a bolder sustained-grip learner (gain 0.3, target 0.72), the downshift gate at 15 m/s2 and no mid-corner downshift by the general rules (K40); standard protocol 27 L, five sessions of 7 laps, median of bests 1:46.34, best 1:46.10, no track limits, the same median on laps without any impact (plan 12 section 53)."
+    },
+    "optimum-l86": {
+      "extends": "optimum-l84",
+      "options": "--optimum-sustained-drive --optimum-learn-err-room 2.0",
+      "note": "plan L L.86, the qualifying driver (2026-12-17): L.84 with sustained grip also learned on the power (K41) and path errors taken as incidents only near the edge of the track (K42); 28 L (FuelSetting 27), five sessions of 7 laps in turn with L.84: median 1:46.06, best 1:45.97 (L.84 1:46.19, 1:46.08); one track limit in 70 qualifying laps; docs/optimum-implementation-plan-12.md section 56.9"
     }
   }
 }

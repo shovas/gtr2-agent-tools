@@ -2013,3 +2013,18 @@ Control: 0.3 % of rows braking on plain road show such a loss.
 - **Not known:** whether a line that clears the steps would be faster. Speed on arrival is worth far more (0.13 s per 1 m/s at 3100 m), so a line that gives up speed to spare the floor would lose. That is a line trial with control laps (item 6), judged by this measure; no driver change from this.
 
 **Results under the rule.** L.86's race run (56.6) is ten clean laps, mean 1:46.65, 1.12 s under L.60 in the same queue: **it passes the race rule**, as one run. Qualifying: L.86's one track limit stays a track limit; its median is 1:46.17 as before.
+
+### 56.9 L.84 and L.86 on enough fuel, in turn (12:08 to 14:45): L.86 is the qualifying driver
+
+FuelSetting 27: 27.99 L at the start, 0.74 to 0.81 L at the end of every session; tyres 77 to 78 C at the end.
+
+| | Session bests | Median | Best | Mean of laps 5 to 7 | Track limits |
+|---|---|---|---|---|---|
+| L.84 | 106.24, 106.08, 106.22, 106.18, 106.19 | 1:46.19 | 1:46.08 | 1:46.26 | 0 in 35 laps |
+| **L.86** | 106.02, 106.08, 106.19, 105.97, 106.06 | **1:46.06** | **1:45.97** | 1:46.17 | 0 in 35 laps |
+
+- **L.86 is 0.13 s faster by the median** (0.12 by the mean of the bests; one-sided permutation test p = 0.03) and no slower in any of the five pairs. First lap under 1:46.
+- **Where:** on lap 7 0.05 +- 0.02 s of it at 2395 to 2950 m, the stretch whose plan the old path-error rule kept cutting, and 0.02 +- 0.01 s at 2950 to 3640 m; elsewhere nothing over 0.01 s. That is what K42 was built for.
+- **Enough fuel alone gave L.84 0.15 s** (median 1:46.34 to 1:46.19). Results at FuelSetting 26 are not to be compared with these.
+- **Reliability:** L.86 has one track limit in 70 qualifying laps (56.1, power on an unloaded rear axle), L.84 none. K42 is not shown to be the cause, nor cleared.
+- **Adopted for qualifying** as model `optimum-l86`; candidates are compared with it on 28 L. To the pole: 0.47 s from the median, 0.38 s from the best lap.
