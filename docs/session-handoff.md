@@ -5,6 +5,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
+- **2026-12-17 (07:25): L.84 is the qualifying driver** (model `optimum-l84`): median 1:46.34, best 1:46.10, no track limit (plan 12 section 53). Line shifts L.82 and L.83 rejected (section 51). The standard fuel runs out on lap 7 (section 52). Running: 10 laps at 50 L on L.60 and on L.84, then five L.84 sessions at FuelSetting 27.
 - **2026-12-17 (03:25): L.78 is the qualifying driver** (model `optimum-l78`): median 1:46.45, best 1:46.42, no track limit (plan 12 section 50). L.76 failed. Running: L.79 (bolder learner + downshift gate 15), four line-trial sessions (K39), then a practice-and-qualifying event on L.80 (gate 15).
 - **2026-12-17 (01:55), plan 12 section 49:** K33 to K36 work in the game (L.73: no a-b-a-b, no stall, best 1:46.47, no track limit). L.74 rejected; the 100 Hz test was unfair (K38). Running: L.76 (L.69 path + K37), then five sessions of L.78 (L.73 + `--optimum-slide-time 0.2`), the first one also being its screen.
 - **2026-12-17 (00:15): driving again, on a new SSD** (user: in-game runs allowed, "nothing is off limits now until something goes wrong"). Running: L.72 as it is, then the gear arms K33, K34, both (3 laps each), then all with K35. Next: L.73 = L.72 + `--optimum-unwind-grip 0.85` (the exits at 1190, 2110 and 3880 m hold 0.35 to 0.45 throttle with grip to spare).

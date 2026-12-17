@@ -1815,3 +1815,21 @@ The plan itself rises with the learner, so these are distances to a moving targe
 **Early warning (sideslip and its rate).** On the clean laps of L.72, L.73, L.78, L.79 and L.82 it raised nothing, so it does tell a kerb from a slide; L.68, L.74 and L.81 had one warning each. But it comes late: 0.18 s before the slide of L.72, with the throttle already at 0.12, and on L.83 lap 8 only at 10 degrees, half a second after the downshift that started it. **Verdict: useful to classify and to find causes, as it did for K40; no gain shown as a live control input, so it stays out of the driver.**
 
 **The seventh lap has been running out of fuel (found 06:35).** FuelSetting 26 gives 20.4 L after the first flying lap, at 3.4 L a lap; of the 12 full sessions of this night at that setting 11 ended lap 7 with 0.00 to 0.08 L and one with 0.23 L. On the last lap of L.84's first session the car accelerates at 3.4 to 4 m/s2 at full throttle out of the last corner, where the lap before had 6.6, and loses 0.56 s; its other sections equal its best lap. So the standard protocol, L.78's included, has had six usable laps a session, not seven. The running protocol keeps its fuel, for comparison with L.66 and L.78. After it, five sessions of L.84 at FuelSetting 27 (about 0.013 s a lap for the litre, from L.83 at 27 and 50 L), reported as their own result.
+
+## 53. L.84 qualifies in 1:46.34 (2026-12-17, 06:02 to 07:20)
+
+Standard protocol, L.84 = L.79 + K40 (27 L, five sessions of 7 laps):
+
+| Session | Laps 2 to 7 | Best, accepted rule (seam excepted) | Best without any impact |
+|---|---|---|---|
+| Q1 | 106.67, 106.51, 106.34, 106.26, 106.20, 106.72 | 106.20 | 106.20 |
+| Q2 | 106.78, 106.50, 106.34, 106.71, 106.38, 106.36 | 106.34 | 106.34 |
+| Q3 | 106.68, 106.43, 106.28, 106.16, 106.10, 106.44 | **106.10** | 106.10 |
+| Q4 | 106.61, 106.62, 106.34, 106.30, 106.53, 106.63 | 106.34 | 106.34 |
+| Q5 | 106.71, 106.56, 106.47, 106.48, 106.53, 106.66 | 106.47 (seam) | 106.48 |
+
+- **Median 1:46.34, best 1:46.10**, under both rules. L.78: 1:46.45 and 1:46.42 by the accepted rule (-0.11 s in the median), 1:46.60 without any impact (-0.26 s). 35 laps without a track limit.
+- Not counted: Q2 lap 7 and Q4 lap 5 (106.36, 106.30), spikes at x -6.9, z -1.0, outside the seam rule; in Q4 counting it would have given 106.30.
+- Gap to the pole: 0.75 s in the median, 0.51 s for the best lap.
+- Q2 lap 5 slid to 10 degrees in the last corner (4534 to 4556 m), 0.4 s lost. Lap 7 ran out of fuel as described in section 52.
+- L.84 is the new qualifying driver: model `optimum-l84`.
