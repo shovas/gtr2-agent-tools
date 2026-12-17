@@ -1872,4 +1872,23 @@ Median **1:46.15**, best **1:46.05**, no track limit in 35 laps. It is not a sta
 - **Laps 2 to 6, where both had fuel, are equal:** +0.003 s a lap (25 laps each). Best of laps 1 to 6, median of five sessions, all laps counted: L.84 1:46.30, L.85 1:46.31.
 - **The gain is lap 7**, mean 1:46.20 against 1:46.56, 0.33 s of it after 4335 m, where L.84 ran dry.
 - **The last corner is steadier.** From 4335 m on, laps 2 to 6: 0.05 s faster in the mean, standard deviation 0.036 s against 0.108 s. Over 10 degrees of sideslip on laps 2 to 7: none in 30 laps, L.84 two in 30 (10 and 13 degrees). Two against none in 30 laps is weak evidence by itself.
-- **The same time is lost from 2395 to 2950 m:** 0.056 s on laps 2 to 6. The plan speed there falls by 2 to 4 % after lap 4 or 5 in most sessions; session 5 went from 27.2 to 24.9 m/s at 2615 m and lost up to 0.45 s a lap. K41 can only hold a factor, not lower it, and L.84 had the same drop in its first session. In session 5 the rear read under 0.5 for 0.18 to 0.29 s at about 2630 m, at 0.35 to 0.45 throttle, which `SlideTimer` takes as off the power (its limit is 0.5). An incident cut on a car that is in fact on the power is the likely cause there (inference: the event logs of these sessions were overwritten); the other sessions show no such reading in the replay, so their drops are unexplained.
+- **The same time is lost from 2395 to 2950 m:** 0.056 s on laps 2 to 6. The plan speed there falls by 2 to 4 % after lap 4 or 5 in most sessions; session 5 went from 27.2 to 24.9 m/s at 2615 m and lost up to 0.45 s a lap. K41 can only hold a factor, not lower it, and L.84 had the same drop in its first session. In session 5 the rear read under 0.5 for 0.18 to 0.29 s at about 2630 m, at 0.35 to 0.45 throttle, which `SlideTimer` takes as off the power (its limit is 0.5). The cause of the drops is in section 55.
+
+## 55. The 2575 m corner was cut for being off the line, with 6 m of track left: K42 (2026-12-17, 09:22 to 10:40)
+
+**Race fuel, second run (50 L, 10 laps, no track limit in either):**
+
+| Model | Laps 1 to 10 | Mean |
+|---|---|---|
+| L.84 | 108.33, 107.02, 106.76, 106.49, 106.43, 106.54, 106.38, 106.26, 106.61, 106.54 | **1:46.74** |
+| L.85 | 108.40, 106.93, 106.66, 106.52, 106.46, 106.29, 106.32, 106.23, 106.38, 106.52 | **1:46.67** |
+
+L.84 repeats its first run (1:46.76): 1:46.75 over 20 laps, 1.0 s under L.60. Both its impacts in this run were at the seam; the first run had one spike outside it, so that run is not ten clean laps by the rule, and this one had no L.60 beside it. The race base stays L.60 until one queue gives both.
+
+**Why the car slows from 2395 to 2950 m.** The event logs of these two runs were kept. Each drop follows an "incident cut" of 3 % in section 2500, for a path error over 2.0 m (`--optimum-learn-err`): the laps that reached 2.0 m were cut, those that stayed under it were not. The error is at 2565 to 2580 m, towards the **inside**: the car turns in a little early and has about 6 m of track left there. As the learner raises the approach over the laps the error creeps from 1.6 to 2.0 m, the corner is cut, and it starts again.
+
+In the logs of the whole night (30 sessions with an error over 2 m) 57 section-laps passed the threshold. Six had under 1 m of track left and two more, slides in the last corner, 1.6 and 1.8 m. The others had 2.8 m or more, nearly all at 2575 m. Every full session was cut there at least once.
+
+**K42, `--optimum-learn-err-room 2.0`:** a path error counts as an incident only where less than 2 m of track are left on that side. It only removes cuts; slides, real runs wide and the track-limit rule are as before. This is the mission's point that exact line tracking is no objective in itself. The sustained-grip learner does not run away with the freed corner: its front reads 0.71 to 0.75 against a target of 0.72, and K41 blocks raises there because the rear is at its limit under power.
+
+**L.86** = L.85 + K42. Expected gain: about 0.05 s a lap, up to 0.4 s on the laps after repeated cuts. Queued: the standard protocol (27 L, five sessions of 7 laps), then 10 laps at 50 L on L.60 and on L.86.

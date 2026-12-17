@@ -164,6 +164,15 @@ class LearnedGain:
         return new * self.keep
 
 
+def edge_room(e, i, sides):
+    """Plan L K42: metres of track left beside the car, e metres off path point i (the tracker's sign: + towards the right). sides: the path's
+    (room_l, room_r). Without them 0.0: every path error counts, as before. Being off the line is no danger where the track is wide: the
+    car turning in 2 m early at 2575 m has 6 m left on that side."""
+    if sides is None:
+        return 0.0
+    return float(sides[1][i] if e > 0.0 else sides[0][i]) - abs(e)
+
+
 class SlideTimer:
     """Plan L K38: how long one slide has lasted, s: an axle's load-weighted grip under LOW without a break, off the brake, inside one section.
     The rear counts only off the power: wheelspin at an exit is the throttle's matter, not the corner speed's. It replaces a count of control

@@ -378,6 +378,15 @@ def t_unwind_grip():
     check("K37: before the tightest point only while well under the plan ahead", c[0] < 0.35 and 0.5 < c[1] < 0.7 and c[2] < 0.35, str(np.round(c, 2)))
 
 
+def t_edge_room():
+    """K42: an error off the line matters by the track left beside the car."""
+    from gtr2_driving.optimum import longitudinal as LO
+    sides = (np.array([1.0, 9.0]), np.array([8.6, 1.0]))
+    check("K42: 2 m inside the line with 8.6 m beside it leaves 6.6 m", abs(LO.edge_room(2.0, 0, sides) - 6.6) < 1e-9)
+    check("K42: the same 2 m towards the near edge is over it", LO.edge_room(-2.0, 0, sides) < 0.0 and LO.edge_room(2.0, 1, sides) < 0.0)
+    check("K42: a path without its edges counts every error", LO.edge_room(2.1, 0, None) == 0.0)
+
+
 def t_slide_timer():
     """K38: one continuous slide of 0.2 s at any loop rate; broken dips and wheelspin on the power are none."""
     from gtr2_driving.optimum import longitudinal as LO
@@ -719,6 +728,7 @@ def main():
     t_event_runner()
     t_unwind_grip()
     t_slide_timer()
+    t_edge_room()
     t_line_trial()
     t_section_factors()
     t_tail_swing()

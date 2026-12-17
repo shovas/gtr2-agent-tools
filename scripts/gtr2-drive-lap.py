@@ -340,6 +340,7 @@ def main():
     ap.add_argument("--optimum-learn", action="store_true", help="--optimum-pedals: learn a speed factor per 250 m section within this run (+2 %% per settled lap, -3 %% after a governor lift or 1.5 m off the path; 0.90 to 1.12); nothing is kept after the run")
     ap.add_argument("--optimum-lock-grip", type=float, default=0.0, help="plan H H.113: when the front axle's mean grip fraction falls under this, the optimum steering may not add lock beyond where it was (0 = off)")
     ap.add_argument("--optimum-learn-no-slide", action="store_true", help="plan H H.111: --optimum-learn marks a section bad only by its path error, not by the low-grip count (which fired in every corner at the limit, H.110)")
+    ap.add_argument("--optimum-learn-err-room", type=float, default=0.0, metavar="M", help="plan L K42 (with --optimum-learn): a path error over --optimum-learn-err marks a section bad only where less than M metres of track are left on that side (2.0); 0 = always. The 2575 m corner was cut 3 percent on about every third lap for turning in 2 m inside the line with 6 m of track left")
     ap.add_argument("--optimum-learn-err", type=float, default=2.0, help="--optimum-learn: the path error (m) that marks a section bad")
     ap.add_argument("--optimum-learn-up", type=float, default=0.02, help="--optimum-learn: the step up after a settled lap (0 = learn downward only)")
     ap.add_argument("--optimum-learn-laps", type=int, default=0, help="--optimum-learn: learn over this many flying laps, then hold the factors for the rest of the run (the trial); 0 = learn throughout")
@@ -1208,6 +1209,7 @@ def main():
                     opt_["bump"] = olo_.BumpHold(args.optimum_bump_hold, args.optimum_slip_axle + 0.5 * args.optimum_ease)
                 opt_["lon"] = olo_.Longitudinal(d_["s"], (d_["v_lam"] * args.optimum_pedals) if args.optimum_pedals_lam else d_["v"] * math.sqrt(args.optimum_pedals / 0.85), ocb_.CarBook(args.car_key or "gt/maserati_mc12"))
                 opt_["kappa"] = d_["kappa"]
+                opt_["sides"] = (np_.asarray(d_["room_l"], float), np_.asarray(d_["room_r"], float)) if "room_l" in d_ else None      # plan L K42
                 opt_["room"] = np_.minimum(d_["room_l"], d_["room_r"]) if "room_l" in d_ else None      # plan L K9d: the path's smaller room, at exits the outside
                 opt_["v_plain"] = opt_["lon"].v.copy()      # plan H E2: the plan before the braking rebuild (for --optimum-brake-from-lap)
                 if args.optimum_brake_decel > 0.0:      # --optimum-brake-decel: rebuild the braking zones from this deceleration (plan G after 5.20)
@@ -2591,7 +2593,7 @@ def main():
                             gf_ = sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (0, 1)) / max(_w[0]["load"] + _w[1]["load"], 1.0)
                             gl_ = opt_.setdefault("gmin", np_.full(len(opt_["f"]), np_.nan))
                             gl_[sec_] = gf_ if np_.isnan(gl_[sec_]) else min(gl_[sec_], gf_)
-                        if abs(oi_["e"]) > args.optimum_learn_err or (opt_["nlow"][sec_] >= 10 and not args.optimum_learn_no_slide):      # a real excursion: off the path, or a sustained axle slide (10 loops, about 0.2 s) lowers the section (5.1b: the governor at 0.6 fires in ordinary limit cornering)
+                        if (abs(oi_["e"]) > args.optimum_learn_err and (args.optimum_learn_err_room <= 0.0 or olo_.edge_room(oi_["e"], oi_["i"], opt_.get("sides")) < args.optimum_learn_err_room)) or (opt_["nlow"][sec_] >= 10 and not args.optimum_learn_no_slide):      # a real excursion: off the path, or a sustained axle slide (10 loops, about 0.2 s) lowers the section (5.1b: the governor at 0.6 fires in ordinary limit cornering)
                             opt_["bad"][sec_] = True
                         elif opt_.get("cap", 999.0) < speed:      # a governor lift holds the section
                             opt_["hold"][sec_] = True
