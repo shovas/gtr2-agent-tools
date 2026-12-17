@@ -117,7 +117,7 @@
 "pit_lat_accel": 3.0,
 "no_pit_join": false,
 "trace": 0.0,
-"aiw": "<path>/Users<user>\\Documents\\gtr2-agent-tools-game\\GameData\\Locations\\Imola\\4Imol.AIW",
+"aiw": "<path>/4Imol.AIW",
 "fast": true,
 "speed": 150.0,
 "pit_speed": 16.0,
@@ -258,8 +258,8 @@
 "steer_live_max": 1.4,
 "st_learn": false,
 "st_wn": 1.2,
-"plan_file": "<path>/Users<user>\\Documents\\gtr2-agent-tools.git\\scripts\\gtr2_ui\\runs\\optimum\\optimum_plan_lam.json",
-"optimum_path": "<path>/Users<user>\\Documents\\gtr2-agent-tools.git\\scripts\\gtr2_ui\\runs\\optimum\\optimum_path_l66.npz",
+"plan_file": "<path>/optimum_plan_lam.json",
+"optimum_path": "<path>/optimum_path_l66.npz",
 "optimum_slip": 0.4,
 "optimum_ff": 1.9,
 "optimum_pedals": 1.06,
@@ -469,8 +469,8 @@
 "horizon_dt": null,
 "horizon_len": null,
 "predict_every": 1,
-"shadow_model": "<path>/Users<user>\\Documents\\gtr2-agent-tools.git\\scripts\\gtr2_driving\\learned\\4imol_gt_maserati_mc12.horizon_model_sss0all.json",
-"shadow_path": "<path>/Users<user>\\Documents\\gtr2-agent-tools.git\\scripts\\gtr2_driving\\learned\\4imol_gt_maserati_mc12.horizon_path.npz",
+"shadow_model": "<path>/4imol_gt_maserati_mc12.horizon_model_sss0all.json",
+"shadow_path": "<path>/4imol_gt_maserati_mc12.horizon_path.npz",
 "provoke": null,
 "provoke_kind": "power",
 "provoke_ignore_impacts": false,
@@ -588,75 +588,6 @@
 "optimum_learn_err_room": 2.0,
 "loop_hz": 100.0,
 "loop_profile": true
-},
-"removed": []
-},
-"o006": {
-"base": "o001",
-"changed": {
-"aiw": "<path>/4Imol.AIW",
-"plan_file": "<path>/optimum_plan_lam.json",
-"optimum_path": "<path>/optimum_path_l66.npz",
-"shadow_model": "<path>/4imol_gt_maserati_mc12.horizon_model_sss0all.json",
-"shadow_path": "<path>/4imol_gt_maserati_mc12.horizon_path.npz"
-},
-"removed": []
-},
-"o007": {
-"base": "o001",
-"changed": {
-"optimum_sustained_drive": true,
-"aiw": "<path>/4Imol.AIW",
-"plan_file": "<path>/optimum_plan_lam.json",
-"optimum_path": "<path>/optimum_path_l66.npz",
-"optimum_learn_err_room": 2.0,
-"shadow_model": "<path>/4imol_gt_maserati_mc12.horizon_model_sss0all.json",
-"shadow_path": "<path>/4imol_gt_maserati_mc12.horizon_path.npz"
-},
-"removed": []
-},
-"o008": {
-"base": "o001",
-"changed": {
-"optimum_sustained_drive": true,
-"aiw": "<path>/4Imol.AIW",
-"plan_file": "<path>/optimum_plan_lam.json",
-"optimum_path": "<path>/optimum_path_l66.npz",
-"optimum_learn_err_room": 2.0,
-"loop_hz": 0.0,
-"loop_profile": true,
-"shadow_model": "<path>/4imol_gt_maserati_mc12.horizon_model_sss0all.json",
-"shadow_path": "<path>/4imol_gt_maserati_mc12.horizon_path.npz"
-},
-"removed": []
-},
-"o009": {
-"base": "o001",
-"changed": {
-"optimum_sustained_drive": true,
-"aiw": "<path>/4Imol.AIW",
-"plan_file": "<path>/optimum_plan_lam.json",
-"optimum_path": "<path>/optimum_path_l66.npz",
-"optimum_learn_err_room": 2.0,
-"loop_hz": 60.0,
-"loop_profile": true,
-"shadow_model": "<path>/4imol_gt_maserati_mc12.horizon_model_sss0all.json",
-"shadow_path": "<path>/4imol_gt_maserati_mc12.horizon_path.npz"
-},
-"removed": []
-},
-"o010": {
-"base": "o001",
-"changed": {
-"optimum_sustained_drive": true,
-"aiw": "<path>/4Imol.AIW",
-"plan_file": "<path>/optimum_plan_lam.json",
-"optimum_path": "<path>/optimum_path_l66.npz",
-"optimum_learn_err_room": 2.0,
-"loop_hz": 100.0,
-"loop_profile": true,
-"shadow_model": "<path>/4imol_gt_maserati_mc12.horizon_model_sss0all.json",
-"shadow_path": "<path>/4imol_gt_maserati_mc12.horizon_path.npz"
 },
 "removed": []
 }
