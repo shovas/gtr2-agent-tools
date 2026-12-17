@@ -386,6 +386,7 @@ def main():
     ap.add_argument("--optimum-learn-unloaded", action="store_true", help="plan L K30, with --optimum-grip-plan: a section where the car never corners hard counts as full spare grip (factor up), not as no change; else the braking point there jumps by 12 m as the lateral passes 8 m/s^2 or not")
     ap.add_argument("--optimum-gear-top-lat", type=float, default=0.0, metavar="A", help="plan L K28, with --optimum-gear-stay: no lower gear for a corner if the plan still corners harder than A m/s^2 where that gear runs out of revs (0 = off)")
     ap.add_argument("--optimum-wide-ahead", type=float, default=0.0, help="plan L K26: with --optimum-ease, the wide easing acts on where the car will be this many seconds ahead at its present outward drift, not on where it is (0 = off)")
+    ap.add_argument("--optimum-slide-time", type=float, default=0.0, metavar="S", help="plan L K38 (with --optimum-learn): a section counts as an incident when one slide (axle grip under 0.5, the rear only off the power) lasts S seconds (0.2); 0 = the old count of 10 control loops added up over the section, whose length depends on the loop rate")
     ap.add_argument("--optimum-unwind-ahead", type=float, default=0.0, metavar="V", help="plan L K37 (with --optimum-unwind-grip): also before the tightest point, while the plan stays at least V m/s over the car's speed for the next half second: a turn of nearly constant radius otherwise holds the throttle at the K9 cap all the way through (0 = off)")
     ap.add_argument("--optimum-unwind-grip", type=float, default=0.0, help="plan L K25: past the turn's tightest point the K9 unwind gate also allows the throttle the tyres have left: none when the worse axle's load-weighted grip is at 0.6 (the measured peak of the tyre curve), all of it at this level; never under the K9 cap; not on the out-lap (0 = off)")
     ap.add_argument("--optimum-unwind-under", type=float, default=0.0, help="plan L K9e: with --optimum-unwind-ellipse, the extra throttle applies only while the car is at least this far (m/s) under the plan's speed here; the plan is the feasible speed on the line, so the release cannot carry the car over it (0 = off)")
@@ -2548,7 +2549,12 @@ def main():
                             g2_ = min(sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (0, 1)) / max(_w[0]["load"] + _w[1]["load"], 1.0), sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (2, 3)) / max(_w[2]["load"] + _w[3]["load"], 1.0))      # axle means: one wheel on a kerb or in the air is not a slide (5.1d)
                         if opt_.get("widen"):      # a wide lift holds the section
                             opt_["hold"][sec_] = True
-                        if g2_ < 0.5 and shared["brake"] < 0.05:
+                        if args.optimum_slide_time > 0.0 and tel.get("wheels"):      # plan L K38: one slide of this many seconds, not loops added up
+                            _w = tel["wheels"]
+                            ga_ = [sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in p_) / max(sum(max(_w[i_]["load"], 0.0) for i_ in p_), 1.0) for p_ in ((0, 1), (2, 3))]
+                            if opt_.setdefault("slide", olo_.SlideTimer()).step(now, sec_, ga_[0], ga_[1], (shared.get("out") or (0.0, 0.0, 0.0))[1] > 0.5, shared["brake"] >= 0.05) >= args.optimum_slide_time:
+                                opt_["nlow"][sec_] = 10
+                        elif g2_ < 0.5 and shared["brake"] < 0.05:
                             opt_["nlow"][sec_] += 1
                         fl_ = True
                         if args.optimum_learn_light > 0.0 and tel.get("wheels"):      # K23

@@ -378,6 +378,19 @@ def t_unwind_grip():
     check("K37: before the tightest point only while well under the plan ahead", c[0] < 0.35 and 0.5 < c[1] < 0.7 and c[2] < 0.35, str(np.round(c, 2)))
 
 
+def t_slide_timer():
+    """K38: one continuous slide of 0.2 s at any loop rate; broken dips and wheelspin on the power are none."""
+    from gtr2_driving.optimum import longitudinal as LO
+    def longest(dt, front, rear, power=False, braking=False):
+        m = LO.SlideTimer()
+        return max(m.step(j * dt, 3, front(j * dt), rear(j * dt), power, braking) for j in range(int(round(0.6 / dt))))
+    ok_, dip = (lambda t: 0.8), (lambda t: 0.4 if t % 0.15 < 0.1 else 0.8)
+    one = lambda t: 0.4 if 0.1 <= t < 0.35 else 0.8
+    r = [longest(dt, one, ok_) for dt in (0.01, 0.0225)] + [longest(0.01, ok_, one)]
+    n = [longest(0.01, dip, dip), longest(0.01, ok_, one, power=True), longest(0.01, one, one, braking=True)]
+    check("slide: one of 0.25 s found at 100 and 44 Hz; dips, wheelspin and braking are none", min(r) >= 0.2 > max(n), "%s %s" % (np.round(r, 2), np.round(n, 2)))
+
+
 def t_event_memory():
     """Q-min: practice's factors come back exactly for the same track, car, path and plan, and are refused for anything else, damaged or gone."""
     import argparse, tempfile
@@ -669,6 +682,7 @@ def main():
     t_event_memory()
     t_event_runner()
     t_unwind_grip()
+    t_slide_timer()
     t_section_factors()
     t_tail_swing()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))

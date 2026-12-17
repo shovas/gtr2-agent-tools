@@ -164,6 +164,23 @@ class LearnedGain:
         return new * self.keep
 
 
+class SlideTimer:
+    """Plan L K38: how long one slide has lasted, s: an axle's load-weighted grip under LOW without a break, off the brake, inside one section.
+    The rear counts only off the power: wheelspin at an exit is the throttle's matter, not the corner speed's. It replaces a count of control
+    loops added up over the section (10 loops, whatever the loop's rate), which cut the 3140 m corner on every lap with no slide there."""
+    LOW = 0.5
+
+    def __init__(self):
+        self.t = self.sec = None
+        self.held = 0.0
+
+    def step(self, t, sec, front, rear, power, braking):
+        on = not braking and (front < self.LOW or (rear < self.LOW and not power))
+        self.held = self.held + (t - self.t) if on and self.t is not None and sec == self.sec and 0.0 <= t - self.t < 0.1 else 0.0
+        self.t, self.sec = (t if on else None), sec
+        return self.held
+
+
 class SustainedGrip:
     """Plan L K32: the grip each axle keeps for at least SPAN seconds of cornering, per section and lap. One low reading (a wheel off the
     ground over a kerb) says nothing about the corner; the load-weighted mean over SPAN does. The rear counts only off the power: wheelspin
