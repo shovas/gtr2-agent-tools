@@ -161,6 +161,14 @@ class LightWheel:
         return self.out
 
 
+def wide_by_room(out, ahead, room, limit, keep):
+    """Plan L K45: the metres wide the throttle easing should act on when the track has room. out: metres off the path to the outside; ahead: the
+    same a moment from now with the present drift; room: path to the track's edge on that side, the least over the next half second; keep:
+    what must stay between the car's centre and the edge. The easing starts near `limit` metres: where the edge is farther away than limit +
+    keep it starts that much later, elsewhere as before. The path is a reference, the edge is the limit."""
+    return min(out, max(out, ahead) - max(0.0, room - keep - limit))
+
+
 class WideAhead:
     """Plan L K26: how far outside the path the car will be `ahead` seconds from now if it keeps drifting as it does (the drift smoothed over
     TAU s). The wide easing then starts while the car is still inside its limit, with a small cut, not after it, with a full one."""

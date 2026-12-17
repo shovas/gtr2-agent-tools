@@ -531,6 +531,14 @@ def t_traction():
           and LightWheel().step(0.0, 7000.0, 0.0, True, 0.02) == 0.0 and LightWheel().step(0.0, 7000.0, 1.0, False, 0.02) == 1.0, "%.2f %.2f" % (o[19], o[32]))
 
 
+def t_wide_room():
+    """K45: room moves the easing out, drift towards the edge takes it back, no room changes nothing."""
+    from gtr2_driving.optimum.longitudinal import ThrottleEase, wide_by_room as w
+    E = lambda out, ahead, room: ThrottleEase(0.45, 0.2, 1.0).step(1.0, max(0.0, w(out, ahead, room, 1.0, 0.5)), 1.0)
+    check("wide by room: 1.2 m off the path is free with 3 m to the edge, not with 1.5 m, nor when drifting fast", E(1.2, 1.3, 3.0) == 1.0 and E(1.2, 1.3, 1.5) == ThrottleEase(0.45, 0.2, 1.0).step(1.0, 1.2, 1.0) < 0.2
+          and E(1.2, 2.9, 3.0) < 0.2 and w(0.4, 0.4, 0.2, 1.0, 0.5) == 0.4)
+
+
 def t_kerb_cost():
     """gtr2-kerb-cost.py: one row's extra loss is found, steady braking is not; a known cost comes back from grouped data."""
     import importlib.util
@@ -794,6 +802,7 @@ def main():
     t_flaring()
     t_gear_top_lat()
     t_traction()
+    t_wide_room()
     t_kerb_cost()
     t_wide_ahead()
     t_event_memory()

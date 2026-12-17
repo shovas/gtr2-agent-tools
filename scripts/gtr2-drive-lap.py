@@ -394,6 +394,7 @@ def main():
     ap.add_argument("--optimum-line-shift", default=None, metavar="FILE", help="plan L K39: drive every lap on the line moved by the shifts gtr2-line-trial.py --shifts wrote, applied exactly as the trials did (after the braking zones are built)")
     ap.add_argument("--optimum-slide-time", type=float, default=0.0, metavar="S", help="plan L K38 (with --optimum-learn): a section counts as an incident when one slide (axle grip under 0.5, the rear only off the power) lasts S seconds (0.2); 0 = the old count of 10 control loops added up over the section, whose length depends on the loop rate")
     ap.add_argument("--optimum-unwind-ahead", type=float, default=0.0, metavar="V", help="plan L K37 (with --optimum-unwind-grip): also before the tightest point, while the plan stays at least V m/s over the car's speed for the next half second: a turn of nearly constant radius otherwise holds the throttle at the K9 cap all the way through (0 = off)")
+    ap.add_argument("--optimum-wide-room", type=float, default=0.0, metavar="M", help="plan L K45: the throttle easing for running wide starts later where the track's edge is farther away, keeping M metres between the car's centre and the edge (0 = by the path error alone)")
     ap.add_argument("--optimum-traction", type=float, default=0.0, metavar="SHARE", help="plan L K43: past the turn's tightest point allow the throttle both axles can carry now, computed from the wheels' loads and side forces, at this share of the measured peak force (0.96; 0 = off)")
     ap.add_argument("--optimum-light-wheel", action="store_true", help="plan L K44: with a driven wheel off the ground the throttle may only rise slowly, until both carry load again")
     ap.add_argument("--optimum-unwind-grip", type=float, default=0.0, help="plan L K25: past the turn's tightest point the K9 unwind gate also allows the throttle the tyres have left: none when the worse axle's load-weighted grip is at 0.6 (the measured peak of the tyre curve), all of it at this level; never under the K9 cap; not on the out-lap (0 = off)")
@@ -2849,6 +2850,15 @@ def main():
                                 pw_ = opt_["ahead"].step(oi_["e"], oi_["delta_ff"], now - opt_.get("ahead_t", now))
                                 opt_["ahead_t"] = now
                                 outw_ = max(outw_, pw_) if wide_ else 0.0
+                            if args.optimum_wide_room > 0.0 and opt_.get("sides") is not None:      # K45
+                                if opt_.get("ahead45") is None:
+                                    opt_["ahead45"] = olo_.WideAhead(0.3)
+                                pw_ = opt_["ahead45"].step(oi_["e"], oi_["delta_ff"], now - opt_.get("ahead45_t", now))
+                                opt_["ahead45_t"] = now
+                                if outw_ > 0.0:
+                                    sd_ = opt_["sides"][1 if oi_["e"] > 0.0 else 0]
+                                    n45_ = max(1, int(0.5 * speed / float(opt_["s"][1] - opt_["s"][0])))
+                                    outw_ = max(0.0, olo_.wide_by_room(outw_, pw_, float(np_.min(sd_[np_.arange(int(oi_["i"]), int(oi_["i"]) + n45_ + 1) % len(sd_)])), args.optimum_wide, args.optimum_wide_room))
                             sh_ = opt_["ease"].step((opt_["g_held"] if "g_held" in opt_ else opt_["axle_grip"](tel["wheels"])) if opt_.get("brk_own", 0.0) < 0.05 else 1.0, outw_, now - opt_.get("ease_t", now), opt_.get("brk_own", 0.0) < 0.05 and opt_.get("swing") is not None and (now - opt_["swing"].t_side > args.optimum_ease_calm if args.optimum_ease_calm > 0.0 else opt_["swing"].peak < opt_["swing"].limit))      # grip read under braking is the brake, as for the governor; this model's own last brake: shared["brake"] holds the base driver's here (L.44 spun with the easing masked by it)
                             opt_["ease_t"] = now
                             if opd_ > 0.0 and sh_ < 1.0:
