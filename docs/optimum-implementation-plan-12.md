@@ -1722,3 +1722,29 @@ L.74 and L.75 also have K36's threshold at 0.012 instead of 0.005 (3rd at 470 m 
 **K37, why the smooth lines lost.** The exit-traction limit does **not** explain L.69: predicted -0.20 s against L.66, driven +0.40 s. Part of the cause is in the driver. The unwind gate (K9) holds the throttle near 0.3 until the path has opened by a quarter, and K25 lifts it only past the tightest point, to 2 %. L.69's arcs have nearly constant radius, so between 235 and 970 m the gate held it for 0.67 s a lap (L.66: 0.28 s) with 0.9 of grip left and the car 3.5 m/s under its plan. `--optimum-unwind-ahead 1.0` lifts the gate there (0.44 s a lap on L.69, nothing on L.66). It does not explain the loss at 3640 to 4335 m, where L.69 is 2.7 m/s slower at the hairpin.
 
 **Early warning on new laps:** no false alarm on about 16 clean flying laps of L.72 and the gear arms, none on L.73, one on L.68 and one on L.74. It announced L.72's slide 0.18 s before 12 degrees, when the throttle was already at 0.12: it detects, but could not have prevented this one.
+
+## 50. L.78 qualifies in 1:46.45 (2026-12-17, 01:58 to 03:17)
+
+**L.76** (L.69's line with K37, L.73's other options): 1:51.26 with a track limit, 1:48.27, 1:48.26, then off at the end of lap 4. K37 did its work (throttle 0.62 to 0.85 where the gate had held 0.3 to 0.4) and the line is still 1.5 s slower. So the gate was **not** the reason L.69 lost, and section 49's partial explanation is closed. Third whole-lap line that fails in the game (L.69, L.71, L.76): its arcs lie up to 2.8 m from L.66's. No further line is taken from this model.
+
+**Standard protocol, L.78** = L.73 + K36 at 0.012 + K38 at 0.2 (27 L, five sessions of 7 laps):
+
+| Session | Best lap, accepted rule (seam excepted) | Best lap without any impact |
+|---|---|---|
+| Q1 | 106.45 | 106.45 |
+| Q2 | 106.52 | 106.52 |
+| Q3 | 106.43 (seam) | 106.60 |
+| Q4 | 106.47 (seam) | 106.60 |
+| Q5 | **106.42** (seam) | 106.63 |
+
+- **Median 1:46.45, best 1:46.42** (L.66: 1:46.75, 1:46.69): -0.30 s. Every session best is under L.66's best. 35 laps without a track limit, no a-b-a-b, no stall, no slide over 12 degrees in the session checked. Without any impact the median is 1:46.60 (L.66: 1:46.75, its best laps were all free of impacts): -0.15 s.
+- **Spikes outside the seam rule, for the user's review:** x -3.2, z -2.2 on Q1 lap 6 (a 1:46.32 lap), Q2 lap 2 and Q4 lap 2. None is used.
+- The gap to the pole is 0.86 s.
+- L.78 is the new qualifying driver: model `optimum-l78`, short runs only.
+
+**Where L.78 still loses a known 0.3 s: 3rd instead of 2nd at 2615 m,** on 4 of 24 laps checked, always from lap 6 on. The gate that forbids a downshift until the cornering has been under 14 m/s2 for 0.5 s leaves about 0.3 s between the left and the right there, for two changes. `gtr2-gear-replay.py` gives back the recorded gears (2nd on 20 laps, 3rd on 4) and, with the gate at 15, 2nd on all 24 with fewer downshifts above 14 m/s2 (2.5 a lap against 2.8). Next candidate, **L.80** = L.78 + `--optimum-gear-lat 15`.
+- **K36 undervalues this corner** (0.018 s predicted, about 0.3 s measured), for a reason not found; its choice was right. Counting the gain to the next braking point instead of 3 s changes no decision.
+
+**Spare grip per corner** (lowest 0.3 s mean, L.78, front axle; side force peaks near 0.6): 0.57 to 0.60 at 1250 and 2000 m, 0.64 to 0.73 at 250, 500, 3750 m, 0.73 to 0.75 at 1000 and 4000 m, 0.80 to 0.83 at 4500 m. So most corners are at the front tyres' limit and only three have something left. K32 moves 4500 m by 0.3 % a lap. **L.79** = L.80 with gain 0.3 and target 0.72.
+
+**K39, line trials.** 86 laps on L.66's line differ by 0.06 m (median standard deviation), so old laps cannot rank a 0.25 m change. `--optimum-line-trial SEED` shifts entry, apex and exit of all ten corners by a seeded pattern, laps in mirrored pairs; four sessions give 12 pairs and should resolve about 0.01 s a shift. Queued on L.80.

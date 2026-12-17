@@ -1684,6 +1684,11 @@
       "extends": "optimum-l61",
       "options": "--optimum-path scripts/gtr2_ui/runs/optimum/optimum_path_l66.npz",
       "note": "plan L L.66, the qualifying driver for short runs only (2026-12-16): L.61 on a whole-lap optimised line, kept where it measured a gain; standard protocol 27 L, five sessions of 7 laps, median of bests 1:46.75, best 1:46.69, no track limits: under the real MC12's 1:46.975. The path is a local file (plan 12 section 42). Not run over a race distance."
+    },
+    "optimum-l78": {
+      "extends": "optimum-l66",
+      "options": "--optimum-learn-laps 10 --optimum-learn-sustained 0.1 --optimum-factor-blend 100 --flare-guard 1.5 --anti-stall-live 1400 --optimum-gear-predict 0.005 --optimum-gear-corner-predict 0.012 --optimum-slide-time 0.2",
+      "note": "plan L L.78, the qualifying driver for short runs only (2026-12-17): L.66 with sustained-grip learning (K32), section factors joined (K24), the gear and clutch fixes (K33 to K36) and incidents by slide time (K38); standard protocol 27 L, five sessions of 7 laps, median of bests 1:46.45, best 1:46.42 (seam impacts excepted; without any impact 1:46.60 and 1:46.45), no track limits (plan 12 section 50). Not run over a race distance."
     }
   }
 }

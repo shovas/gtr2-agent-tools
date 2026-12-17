@@ -5,6 +5,7 @@ Read this first when resuming the Imola lap-time work. Current work is the third
 
 ## Now (supersedes everything below that conflicts)
 
+- **2026-12-17 (03:25): L.78 is the qualifying driver** (model `optimum-l78`): median 1:46.45, best 1:46.42, no track limit (plan 12 section 50). L.76 failed. Running: L.79 (bolder learner + downshift gate 15), four line-trial sessions (K39), then a practice-and-qualifying event on L.80 (gate 15).
 - **2026-12-17 (01:55), plan 12 section 49:** K33 to K36 work in the game (L.73: no a-b-a-b, no stall, best 1:46.47, no track limit). L.74 rejected; the 100 Hz test was unfair (K38). Running: L.76 (L.69 path + K37), then five sessions of L.78 (L.73 + `--optimum-slide-time 0.2`), the first one also being its screen.
 - **2026-12-17 (00:15): driving again, on a new SSD** (user: in-game runs allowed, "nothing is off limits now until something goes wrong"). Running: L.72 as it is, then the gear arms K33, K34, both (3 laps each), then all with K35. Next: L.73 = L.72 + `--optimum-unwind-grip 0.85` (the exits at 1190, 2110 and 3880 m hold 0.35 to 0.45 throttle with grip to spare).
 - **2026-12-16 (17:05): driving paused again (superseded by the line above).** Disk errors came two minutes into L.72 and a write failed after the game closed (`docs/disk-errors-2026-12.md`). To do when the disk is sound: L.72 as it is, then the arms of plan 12 section 48: `--flare-guard 1.5`, `--anti-stall-live 1400`, both, then `--optimum-gear-predict 0.005` on top.
