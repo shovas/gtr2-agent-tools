@@ -1,0 +1,60 @@
+"""Plan L K39: trying small line changes in practice, lap by lap, and measuring which are faster.
+
+Purpose: whole-lap lines optimised on a model lost every time they were driven (L.69, L.71, L.76), and the driver repeats its own line to
+within 0.06 m, so recorded laps cannot say whether a line 0.2 m away is faster. Here each flying lap shifts the line a little at the entry,
+the apex and the exit of every corner of the plan, towards the inside or the outside by a seeded pattern. Laps come in pairs, the second the
+mirror of the first, so a shift is compared with its opposite inside one session. scripts/gtr2-line-trial.py reads the effects.
+It is an experiment on the reference line, not a driving model: nothing is fed back while driving.
+Usage (from gtr2-drive-lap.py --optimum-line-trial SEED): t = LineTrial(s, X, Y, psi, kappa, v, room_l, room_r, seed); X, Y, scale, signs = t.lap(n)."""
+import numpy as np
+
+WHERE = (-60.0, 0.0, 50.0)      # m from the corner's lowest speed: entry, apex, exit
+SIGMA = 25.0                    # m, length of one shift
+ROOM = 0.3                      # m, the edge margin no shift goes under
+LAT = 8.0                       # m/s2, a minimum of the plan with less cornering than this is not a corner
+
+
+def corners(s, kappa, v):
+    """Indices of the plan's corner minimums."""
+    n, k = len(v), np.abs(kappa)
+    return [i for i in range(n) if v[i] == min(v[(i + j) % n] for j in range(-8, 9)) and v[i] ** 2 * max(k[(i + j) % n] for j in range(-3, 4)) > LAT]
+
+
+def signs(seed, lap, n):
+    """The pattern of flying lap `lap` (2, 3, ...): +1 towards the inside, -1 towards the outside; laps 2 and 3, 4 and 5, ... are mirrored."""
+    pair, second = divmod(lap - 2, 2)
+    return np.random.default_rng((int(seed), int(pair))).choice((-1.0, 1.0), size=n) * (-1.0 if second else 1.0)
+
+
+class LineTrial:
+    def __init__(self, s, X, Y, psi, kappa, v, room_l, room_r, seed, amp=0.25):
+        self.s, self.X, self.Y, self.psi, self.k, self.seed = [np.asarray(a, float) for a in (s, X, Y, psi, kappa)] + [seed]
+        self.rl, self.rr = np.asarray(room_l, float), np.asarray(room_r, float)
+        self.at = corners(self.s, self.k, np.asarray(v, float))
+        self.length = self.s[-1] + (self.s[1] - self.s[0])
+        rows = []
+        for i in self.at:
+            turn = np.sign(self.k[i])
+            for w in WHERE:
+                d = (self.s - self.s[i] - w + 0.5 * self.length) % self.length - 0.5 * self.length
+                rows.append(amp * turn * np.exp(-0.5 * (d / SIGMA) ** 2))
+        self.rows = np.array(rows)
+
+    def lap(self, n):
+        """Flying lap n: the shifted line, the speed factor that keeps its cornering as planned, and the pattern. Lap 1 is the line itself."""
+        if n < 2:
+            return self.X, self.Y, np.ones(len(self.s)), np.zeros(len(self.rows))
+        g = signs(self.seed, n, len(self.rows))
+        m = g @ self.rows      # + = towards the side that adds room on the left
+        m = np.minimum(np.maximum(m, -np.maximum(self.rl - ROOM, 0.0)), np.maximum(self.rr - ROOM, 0.0))
+        X, Y = self.X + m * np.cos(self.psi), self.Y - m * np.sin(self.psi)
+        k0, k1 = self._k(self.X, self.Y), self._k(X, Y)
+        f = np.where(k0 > 0.004, np.clip(np.sqrt(k0 / np.maximum(k1, 1e-4)), 0.98, 1.02), 1.0)
+        return X, Y, f, g
+
+    @staticmethod
+    def _k(X, Y):
+        psi = np.arctan2(np.roll(X, -1) - X, np.roll(Y, -1) - Y)
+        d = np.angle(np.exp(1j * (np.roll(psi, -1) - psi))) / np.hypot(np.roll(X, -1) - X, np.roll(Y, -1) - Y)
+        w = np.exp(-0.5 * (np.arange(-8, 9) / 3.0) ** 2)
+        return np.abs(np.convolve(np.r_[d[-8:], d, d[:8]], w / w.sum(), mode="valid"))

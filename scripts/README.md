@@ -67,6 +67,7 @@ av_paths	our_options_main.txt`.
 - `gtr2-corner-sim.py`: plan L Track B, closed-loop screen of a speed plan through one stretch on the fitted `horizon` car (pure-pursuit steering, speed-error pedals): time, minimum speed, distance beyond the lines and sideslip for the driven plan and envelope plans; offline
 - `gtr2-clutch-sim.py`: offline model of engine, clutch and rear wheels at a slow corner, started from a recorded log: compares the anti-stall and gear logic versions (plan 12 section 47).
 - `gtr2-gear-replay.py`: the driver's own gear block in closed loop on recorded sessions, with other options (plan 12 section 48).
+- `gtr2-line-trial.py`: which small line changes were faster, from sessions driven with `--optimum-line-trial SEED` (Polars).
 - `gtr2-shift-events.py`: every gear change and clutch press in the logs by cause, with plots (Polars, Matplotlib).
 - `test_drivetrain.py`: offline tests of the clutch and gear decisions on a small car model.
 - `gtr2-paired.py`: paired lap sessions of named driving models (`--models pursuit designed`, codenames from `driving_models.json`, rotating order) with a per-session record of bend spins (yaw of 120 deg/s or more in the 2570 m bend) and a per-arm spin rate; reverts the game folder before each session; waits for the game to close; keeps each session's check output and counts refusals as infrastructure failures; `--dry-run` prints the plan.

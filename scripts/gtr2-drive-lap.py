@@ -386,6 +386,7 @@ def main():
     ap.add_argument("--optimum-learn-unloaded", action="store_true", help="plan L K30, with --optimum-grip-plan: a section where the car never corners hard counts as full spare grip (factor up), not as no change; else the braking point there jumps by 12 m as the lateral passes 8 m/s^2 or not")
     ap.add_argument("--optimum-gear-top-lat", type=float, default=0.0, metavar="A", help="plan L K28, with --optimum-gear-stay: no lower gear for a corner if the plan still corners harder than A m/s^2 where that gear runs out of revs (0 = off)")
     ap.add_argument("--optimum-wide-ahead", type=float, default=0.0, help="plan L K26: with --optimum-ease, the wide easing acts on where the car will be this many seconds ahead at its present outward drift, not on where it is (0 = off)")
+    ap.add_argument("--optimum-line-trial", type=int, default=0, metavar="SEED", help="plan L K39, an experiment for practice, not a driving model: each flying lap from the second shifts the line by up to 0.25 m at the entry, apex and exit of every corner by a seeded pattern, laps in mirrored pairs; read with scripts/gtr2-line-trial.py (0 = off)")
     ap.add_argument("--optimum-slide-time", type=float, default=0.0, metavar="S", help="plan L K38 (with --optimum-learn): a section counts as an incident when one slide (axle grip under 0.5, the rear only off the power) lasts S seconds (0.2); 0 = the old count of 10 control loops added up over the section, whose length depends on the loop rate")
     ap.add_argument("--optimum-unwind-ahead", type=float, default=0.0, metavar="V", help="plan L K37 (with --optimum-unwind-grip): also before the tightest point, while the plan stays at least V m/s over the car's speed for the next half second: a turn of nearly constant radius otherwise holds the throttle at the K9 cap all the way through (0 = off)")
     ap.add_argument("--optimum-unwind-grip", type=float, default=0.0, help="plan L K25: past the turn's tightest point the K9 unwind gate also allows the throttle the tyres have left: none when the worse axle's load-weighted grip is at 0.6 (the measured peak of the tyre curve), all of it at this level; never under the K9 cap; not on the out-lap (0 = off)")
@@ -1225,6 +1226,11 @@ def main():
                 opt_["lon"].guard_envelope = args.optimum_brake_envelope
                 opt_["lon"].kappa = d_["kappa"]
                 opt_["vbase"] = opt_["lon"].v.copy()
+                if args.optimum_line_trial:      # plan L K39
+                    from gtr2_driving.optimum import linetrial as olt_
+                    t_ = opt_["trk"].p
+                    opt_["trial"] = olt_.LineTrial(d_["s"], t_.X, t_.Y, t_.psi, d_["kappa"], d_["v"], d_["room_l"], d_["room_r"], args.optimum_line_trial)
+                    opt_["vtrial"] = opt_["vbase"].copy()
                 opt_["f"] = np_.ones(int(d_["s"][-1] // 250.0) + 1)      # --optimum-learn: speed factor per 250 m section, this run only (no stored map, G12)
                 if args.optimum_event_load:      # what practice learned in this event (plan L, Q-min)
                     opt_["f"] = np_.array(oem_.load(runs_ / args.optimum_event_load, oem_.key(Path(args.aiw).stem, args.car_key, args), len(opt_["f"])))
@@ -2622,6 +2628,11 @@ def main():
                                     live_event("OPTIMUM", now - t0, x, z, speed, "envelope plan: lateral " + " ".join("%.0f:%.1f" % q_ for q_ in zip(lv_, la_)) + " braking " + " ".join("%.0f:%.1f" % q_ for q_ in zip(bv_, ba_)))
                                 else:
                                     live_event("OPTIMUM", now - t0, x, z, speed, "envelope plan: too few samples, plan kept")
+                        if opt_.get("trial") is not None and tel["lap"] != opt_["lap"]:      # plan L K39: this lap's line, changed on the straight
+                            X_, Y_, tf_, tg_ = opt_["trial"].lap(tel["lap"] - start_lap)
+                            opt_["trk"].p = otk_.Path(X_, Y_)
+                            opt_["vbase"] = opt_["vtrial"] * tf_
+                            live_event("OPTIMUM", now - t0, x, z, speed, "line trial: seed %d lap %d pattern %s" % (args.optimum_line_trial, tel["lap"] - start_lap, "".join("+" if g_ > 0 else "-" if g_ < 0 else "0" for g_ in tg_)))
                         if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not frozen_:      # a lap ended: +2 % where settled, -3 % where not
                             up_ = ~opt_["hold"] if args.optimum_learn_part <= 0.0 else (~opt_["hold"]) & (opt_["npart"] > args.optimum_learn_part * np_.maximum(opt_["ntot"], 1.0))      # --optimum-learn-part: raise only where the throttle was partial (5.19: the reserve is in part-throttle sections)
                             opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(up_, opt_["f"] * (1.0 + args.optimum_learn_up), opt_["f"])), 0.9, 1.12)

@@ -391,6 +391,26 @@ def t_slide_timer():
     check("slide: one of 0.25 s found at 100 and 44 Hz; dips, wheelspin and braking are none", min(r) >= 0.2 > max(n), "%s %s" % (np.round(r, 2), np.round(n, 2)))
 
 
+def t_line_trial():
+    """K39: mirrored lap pairs, shifts inside the edge margin, and the effects recovered from made-up lap times."""
+    import importlib.util
+    from gtr2_driving.optimum import linetrial as LT
+    spec = importlib.util.spec_from_file_location("lt_read", Path(__file__).resolve().parent / "gtr2-line-trial.py")
+    R = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(R)
+    check("line trial: laps 2 and 3 mirrored, pairs differ, same seed same pattern", np.array_equal(LT.signs(5, 2, 30), -LT.signs(5, 3, 30)) and not np.array_equal(np.abs(LT.signs(5, 2, 30) - LT.signs(5, 4, 30)).sum(), 0.0) and np.array_equal(LT.signs(5, 4, 30), LT.signs(5, 4, 30)))
+    a = np.arange(0.0, 2.0 * np.pi, 0.01)
+    s, X, Y = 500.0 * a, 500.0 * np.sin(a), 500.0 * np.cos(a)      # a circle, turning to the right
+    v = 70.0 - 5.0 * np.cos((s - 1500.0) / 500.0)
+    t = LT.LineTrial(s, X, Y, a + 0.5 * np.pi, np.full(len(a), 0.002), v, np.full(len(a), 9.0), np.full(len(a), 0.4), 5)
+    r = [np.hypot(*t.lap(n)[:2]) for n in range(1, 8)]
+    check("line trial: lap 1 unshifted, shifts within the margin", len(t.at) == 1 and np.allclose(r[0], 500.0) and 0.1 < max(abs(x - 500.0).max() for x in r[1:]) < 0.6 and min(x.min() for x in r) >= 499.89, "%.2f %.2f" % (min(x.min() for x in r), max(x.max() for x in r)))
+    rng, true = np.random.default_rng(1), np.array([0.03, -0.02, 0.0])
+    P = np.array([LT.signs(k, n, 3) for k in range(6) for n in (2, 4, 6)])
+    c, e = R.fit(2.0 * P @ true + 0.05 + rng.normal(0.0, 0.03, len(P)), P)
+    check("line trial: effects recovered within three standard errors", (abs(c - true) < 3.0 * e).all() and e.max() < 0.01, "%s +- %s" % (np.round(c, 3), np.round(e, 3)))
+
+
 def t_event_memory():
     """Q-min: practice's factors come back exactly for the same track, car, path and plan, and are refused for anything else, damaged or gone."""
     import argparse, tempfile
@@ -683,6 +703,7 @@ def main():
     t_event_runner()
     t_unwind_grip()
     t_slide_timer()
+    t_line_trial()
     t_section_factors()
     t_tail_swing()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
