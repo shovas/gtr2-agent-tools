@@ -539,6 +539,20 @@ def t_wide_room():
           and E(1.2, 2.9, 3.0) < 0.2 and w(0.4, 0.4, 0.2, 1.0, 0.5) == 0.4)
 
 
+def t_room_power():
+    """K46: an exit with room takes full power, a narrow one only what the front axle can turn, drift lowers it, no loop-rate effect."""
+    from gtr2_driving.optimum.longitudinal import RoomPower
+    curv = [0.0110 - 0.0005 * j for j in range(10)]
+    def allowed(room, drift=0.0, hz=50, out=0.5):
+        r = RoomPower(0.0)
+        for i in range(hz):
+            a = r.step(6000.0, 38.0, out + drift * (i / hz - 1.0), curv, [room] * 10, 1.0 / hz)
+        return r, a
+    (r, wide), (_, tight), (_, adrift) = allowed(9.0), allowed(1.2), allowed(1.2, 1.5)
+    check("room power: full with room, less when narrow, least when drifting out, same at 44 and 100 Hz", wide == r.TOP and adrift < tight < wide and abs(allowed(1.2, 1.5, 44)[1] - allowed(1.2, 1.5, 100)[1]) < 0.5
+          and r.pedal(0.0, 38.0, 7900.0) < r.pedal(3.0, 38.0, 7900.0) < 1.0, "%.1f %.1f %.1f" % (wide, tight, adrift))
+
+
 def t_kerb_cost():
     """gtr2-kerb-cost.py: one row's extra loss is found, steady braking is not; a known cost comes back from grouped data."""
     import importlib.util
@@ -803,6 +817,7 @@ def main():
     t_gear_top_lat()
     t_traction()
     t_wide_room()
+    t_room_power()
     t_kerb_cost()
     t_wide_ahead()
     t_event_memory()

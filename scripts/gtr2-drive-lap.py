@@ -396,6 +396,7 @@ def main():
     ap.add_argument("--optimum-unwind-ahead", type=float, default=0.0, metavar="V", help="plan L K37 (with --optimum-unwind-grip): also before the tightest point, while the plan stays at least V m/s over the car's speed for the next half second: a turn of nearly constant radius otherwise holds the throttle at the K9 cap all the way through (0 = off)")
     ap.add_argument("--optimum-wide-room", type=float, default=0.0, metavar="M", help="plan L K45: the throttle easing for running wide starts later where the track's edge is farther away, keeping M metres between the car's centre and the edge (0 = by the path error alone)")
     ap.add_argument("--optimum-traction", type=float, default=0.0, metavar="SHARE", help="plan L K43: past the turn's tightest point allow the throttle both axles can carry now, computed from the wheels' loads and side forces, at this share of the measured peak force (0.96; 0 = off)")
+    ap.add_argument("--optimum-room-power", type=float, default=None, metavar="M", help="plan L K46: limit --optimum-traction to the acceleration with which the car still fits on the track over the next second, keeping M metres between its centre and the edge (0 is a valid value; without it, off)")
     ap.add_argument("--optimum-light-wheel", action="store_true", help="plan L K44: with a driven wheel off the ground the throttle may only rise slowly, until both carry load again")
     ap.add_argument("--optimum-unwind-grip", type=float, default=0.0, help="plan L K25: past the turn's tightest point the K9 unwind gate also allows the throttle the tyres have left: none when the worse axle's load-weighted grip is at 0.6 (the measured peak of the tyre curve), all of it at this level; never under the K9 cap; not on the out-lap (0 = off)")
     ap.add_argument("--optimum-unwind-under", type=float, default=0.0, help="plan L K9e: with --optimum-unwind-ellipse, the extra throttle applies only while the car is at least this far (m/s) under the plan's speed here; the plan is the feasible speed on the line, so the release cannot carry the car over it (0 = off)")
@@ -2790,6 +2791,18 @@ def main():
                                 ek_ = max(0.6, min(1.0, kb_ / max(ka_, 1e-4)))
                             fu_ = olo_.Traction.full_force(cargears.torque(gearcar, tel["rpm"]), gearcar["gears"][tel["gear"] - 1])
                             L3_.unwind_drive = opt_["traction"].step(tel["wheels"], -float(tel["accel"][2]), u3_, fu_, ldt_ or 0.0, ek_)
+                            if args.optimum_room_power is not None and L3_.kappa is not None and opt_.get("sides") is not None:      # plan L K46
+                                if opt_.get("rpower") is None:
+                                    opt_["rpower"] = olo_.RoomPower(args.optimum_room_power)
+                                rp_ = opt_["rpower"]
+                                q46_ = (oi_["s"] + u3_ * rp_.HORIZON * (np_.arange(rp_.STEPS) + 0.5) / rp_.STEPS) % L3_.length
+                                c46_ = np_.interp(q46_, L3_.s, L3_.kappa, period=L3_.length)
+                                g46_ = 1.0 if c46_[0] >= 0.0 else -1.0      # kappa and e are positive to the right: a right bend runs out to the left
+                                if opt_.get("rp_side") != g46_:      # another bend: the drift changes its sign with the side
+                                    opt_["rp_side"], rp_.prev, rp_.w = g46_, None, -rp_.w
+                                r46_ = np_.interp(q46_, opt_["s"], opt_["sides"][0 if g46_ > 0.0 else 1], period=L3_.length)
+                                a46_ = rp_.step(tel["wheels"][0]["load"] + tel["wheels"][1]["load"], u3_, -oi_["e"] * g46_, (c46_ * g46_).tolist(), r46_.tolist(), ldt_ or 0.0)
+                                L3_.unwind_drive = min(L3_.unwind_drive, rp_.pedal(a46_, u3_, fu_))
                         else:
                             opt_["lon"].unwind_drive = 0.0
                         opt_["lon"].min_learn = args.optimum_min_learn      # plan L K12

@@ -140,6 +140,49 @@ class Traction:
         return self.cap
 
 
+class RoomPower:
+    """Plan L K46: the hardest acceleration with which the car still fits on the track. Speed gained at an exit needs more side force at once
+    (speed squared times curvature) while the drive takes load off the front axle; what the axle cannot give becomes drift to the outside.
+    Over HORIZON s ahead: offset = now + drift * t + the side acceleration missing, integrated twice, and it must stay `keep` metres short of
+    the edge. Where the exit is wide it limits nothing. Drift prediction checked on logged laps: correlation 0.84 at 0.5 s (plan 12 section 57)."""
+    HORIZON, STEPS, TOP, TAU, STEER, BACK = 1.0, 10, 12.0, 0.05, 3.0, 1.0
+
+    def __init__(self, keep, mass=1259.0, share_f=0.45):
+        self.keep, self.mass, self.share_f, self.load_f, self.w, self.prev = keep, mass, share_f, None, 0.0, None
+
+    def pedal(self, a, u, full):
+        """The throttle that gives acceleration a (full: the engine's force at the wheels at full throttle, N)."""
+        idle = -0.2 * full
+        return max(0.0, min(1.0, (self.mass * a + Traction.DRAG * u * u + Traction.ROLL - idle) / max(1.0, full - idle)))
+
+    def widest(self, a, u, out, curv, room, mu):
+        """Least distance to spare (m) over the horizon with acceleration a; curv, room: at equal times ahead at the present speed."""
+        h, y, w, spare = self.HORIZON / self.STEPS, out, self.w, 99.0
+        cap = mu * max(0.0, self.load_f - 150.0 * a) / (self.mass * self.share_f)
+        for j in range(self.STEPS):
+            v = u + a * h * (j + 0.5)
+            short = v * v * curv[j] - cap
+            w = w + h * short if short > 0.0 else max(min(w, -self.BACK), w - h * min(self.STEER, -short))      # side force left over steers it back
+            y += h * w
+            spare = min(spare, room[j] - self.keep - y)
+        return spare
+
+    def step(self, load_f, u, out, curv, room, dt, mu=0.96 * 1.6):
+        """out: metres off the path to the outside (negative inside). Returns the acceleration allowed, 0 to TOP m/s2."""
+        k = dt / (self.TAU + dt) if dt > 0.0 else 0.0
+        self.load_f = load_f if self.load_f is None else self.load_f + k * (load_f - self.load_f)
+        if self.prev is not None and dt > 0.0:
+            self.w += k * ((out - self.prev) / dt - self.w)
+        self.prev = out
+        if self.widest(self.TOP, u, out, curv, room, mu) >= 0.0:
+            return self.TOP
+        lo, hi = 0.0, self.TOP
+        for _ in range(5):
+            mid = 0.5 * (lo + hi)
+            lo, hi = (mid, hi) if self.widest(mid, u, out, curv, room, mu) >= 0.0 else (lo, mid)
+        return lo
+
+
 class LightWheel:
     """Plan L K44: how fast the throttle may rise. With a driven wheel off the ground (under LIGHT of its axle's load) the other one carries the
     whole axle's side force and most of the drive, and the load comes back with a jolt. From then until both have carried at least FIRM of it
