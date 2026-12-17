@@ -6,8 +6,9 @@ between them. One least-squares fit a corner (two corners closer than 200 m toge
 Needs numpy and polars (scripts/.venv). Usage, from the tools repo:
     scripts\\.venv\\Scripts\\python.exe -I scripts\\gtr2-line-trial.py --path optimum_path.npz 1:full_A.csv 2:full_B.csv     (SEED:LOG)
         [--shifts NEW.json --min-t 2.0]    writes every shift that was faster by at least this many standard errors, for --optimum-line-shift
-The shifts are applied by the driver, not written into a new line file: a new file has its braking zones rebuilt, which changed entry speeds
-and gears and lost 0.4 s (L.82).
+The shifts are applied by the driver, not written into a new line file.
+Limits: a mirrored pair shows only effects that change sign with the shift. The cost of leaving the line either way cancels, so compare the
+trial laps with unshifted laps too, and confirm a chosen set by itself: the first one (L.82, L.83) was slower (plan 12 section 51).
 Output: per corner and place the time a 0.25 m shift to the INSIDE costs (+) or saves (-), its standard error and t."""
 import argparse
 import io
