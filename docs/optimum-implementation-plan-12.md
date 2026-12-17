@@ -1845,3 +1845,12 @@ Standard protocol, L.84 = L.79 + K40 (27 L, five sessions of 7 laps):
 | **4525 m** | 12.071, 12.072, 12.047, 12.089, **12.151** | 24.97 to 25.26 | +0.22 |
 
 At 4525 m the front keeps 0.81 to 0.84 of its grip, so the learner raises the speed every lap; the rear, with 0.95 left off the power, has only 0.49 to 0.66 under it, about the peak of side force. The car steps out by 7 to 10 degrees at 4535 m on laps 5 and 6. `SustainedGrip` says that a reading under 0.70 under power proves nothing about spare grip, but still let the raise through when the rear had been seen off the power. With `--optimum-sustained-drive` such a section is not raised; lowering after a slide is unchanged. On these laps it would have held 4525 and 2615 m (and 3885 m, where the front stops the raise anyway) and left 470, 1175 and 3140 m free on nearly all laps. **L.85** = L.84 + K41, to be driven at FuelSetting 27.
+
+**Race fuel: L.84 against the race base, same queue (07:20 to 08:02), 50 L, 10 laps, no track limit in either:**
+
+| Model | Laps 1 to 10 | Mean |
+|---|---|---|
+| L.60 | 108.98, 107.75, 107.74, 107.71, 107.63, 107.69, 107.58, 107.45, 107.43, 107.57 | 1:47.75 |
+| **L.84** | 108.31, 106.87, 106.70, 106.52, 106.54, 106.47, 106.34, 106.40, 106.75, 106.66 | **1:46.76** |
+
+-1.00 s a lap. L.60 repeats its record (1:47.77), so the day is comparable. On lap 9 L.84 slid to 12 degrees in the last corner, the fault K41 is for. L.60 was adopted on two such runs; the second for L.84 is queued, so this is a race candidate, not yet the race base.
