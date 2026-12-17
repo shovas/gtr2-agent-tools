@@ -33,6 +33,14 @@ class PedalOwner:
             self.name = None
 
 
+LOOP = 0.0225      # s, the loop these shares were tuned at
+
+
+def share(a, dt):
+    """The share of a new reading a filter takes in dt seconds, for one tuned as `a` per LOOP: the same time constant at any loop rate."""
+    return 1.0 - (1.0 - a) ** (max(0.0, min(dt, 0.2)) / LOOP)
+
+
 class LiveClutch:
     """Pedal 0 (out) to 1 (in). In: the revs the driven wheels impose are about to fall under `safe` within LEAD s, or a spin. Out: they are HYST
     above it with the brake off and no spin. Wheels too slow for the gear: a lower gear is asked for; in 1st the car is launched on a slipping

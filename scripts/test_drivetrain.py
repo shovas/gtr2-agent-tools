@@ -145,8 +145,19 @@ def t_gain():
     check("cost of one comparison", ms < 3.0, "%.2f ms" % ms)
 
 
+def t_share():
+    import drivetrain as D
+    def run(hz, a=0.05):
+        y = 0.0
+        for _ in range(int(round(0.9 * hz))):
+            y += D.share(a, 1.0 / hz) * (1.0 - y)
+        return y
+    v = [run(h) for h in (1.0 / D.LOOP, 60.0, 100.0)]
+    check("filters reach the same value in 0.9 s at 44, 60 and 100 Hz", max(v) - min(v) < 0.002 and abs(D.share(0.05, D.LOOP) - 0.05) < 1e-12, "%.4f %.4f %.4f" % tuple(v))
+
+
 if __name__ == "__main__":
-    for f in (t_clutch, t_owner, t_gain):
+    for f in (t_clutch, t_owner, t_gain, t_share):
         f()
     print("%d failed" % len(bad))
     sys.exit(1 if bad else 0)

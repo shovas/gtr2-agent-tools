@@ -2267,7 +2267,7 @@ def main():
                     opt_["plan_s"], opt_["plan_v"], opt_["stays"] = ss_.tolist(), vv_.tolist(), {}
                 if args.optimum_gear_stay > 0.0 and speed > 20.0 and shared.get("out") is not None and shared["out"][2] < 0.02 and shared["out"][1] < 0.5 and now - last_shift > 0.5:      # K17 (this model's own last pedals; shared["brake"] and ["duty"] hold the base driver's here): revs per road speed with the wheels rolling; under braking the rear wheels slip 4 to 10 % and the revs read a lower road speed
                     ro_ = tel["rpm"] / (speed * gearcar["gears"][tel["gear"] - 1])
-                    opt_["roll"] = ro_ if opt_.get("roll") is None else opt_["roll"] + 0.02 * (ro_ - opt_["roll"])
+                    opt_["roll"] = ro_ if opt_.get("roll") is None else opt_["roll"] + drivetrain.share(0.02, dt) * (ro_ - opt_["roll"])
                 dmin_ = None
                 for sm_, vm_ in opt_["mins"]:
                     d_m = (sm_ - opt_["s_now"]) % lo_.length
@@ -2338,9 +2338,9 @@ def main():
                 opt_["acap"] = -tel["accel"][2] + (opt_.get("loss") or 1.5) if spun_ else None      # spinning now: more torque adds nothing
                 if not spun_:
                     rp_ = tel["rpm"] / (speed * gearcar["gears"][tel["gear"] - 1])      # revs per road speed under power: about 3 % above the rolling value (tyre slip); with that one 4th seemed to have 2 m/s more in it than it has
-                    opt_["pull"] = rp_ if opt_.get("pull") is None else opt_["pull"] + 0.05 * (rp_ - opt_["pull"])
+                    opt_["pull"] = rp_ if opt_.get("pull") is None else opt_["pull"] + drivetrain.share(0.05, dt) * (rp_ - opt_["pull"])
                     ls_ = max(0.0, cargears.torque(gearcar, tel["rpm"]) * gearcar["gears"][tel["gear"] - 1] * opt_["pull"] / 9.5493 / 1265.0 + tel["accel"][2])
-                    opt_["loss"] = ls_ if opt_.get("loss") is None else opt_["loss"] + 0.05 * (ls_ - opt_["loss"])
+                    opt_["loss"] = ls_ if opt_.get("loss") is None else opt_["loss"] + drivetrain.share(0.05, dt) * (ls_ - opt_["loss"])
             if rec["phase"] is not None or (args.kerb_mode and now < kerb_until):
                 pass
             elif gearcar is not None and chain is track.main and off4 and speed < args.off_gear_max and rec["phase"] is None and not in_lane:      # off the road below --off-gear-max: first gear, held (the throttle then follows the rpm, see --trap-escape); no up or down shifts on wheelspin
