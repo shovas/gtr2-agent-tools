@@ -370,6 +370,12 @@ def t_unwind_grip():
         return lon.step(s, 34.0)[0]
     a, b = [pedal(s, 0.0) for s in (470.0, 520.0)], [pedal(s, 0.5) for s in (470.0, 520.0)]
     check("unwind share acts past the tightest point only", a[0] == b[0] and a[1] < 0.35 and 0.5 < b[1] < 0.7, "%s -> %s" % (np.round(a, 2), np.round(b, 2)))
+    def early(u, m):
+        lon = LO.Longitudinal(x, np.full(len(x), 36.0), CB.CarBook("gt/maserati_mc12"))
+        lon.accel_law, lon.kappa, lon.unwind_kappa, lon.unwind_lat, lon.unwind_share, lon.unwind_ahead = 0.9, k, 0.006, 8.0, 0.5, m
+        return lon.step(470.0, u)[0]
+    c = [early(32.0, 0.0), early(32.0, 1.0), early(35.5, 1.0)]
+    check("K37: before the tightest point only while well under the plan ahead", c[0] < 0.35 and 0.5 < c[1] < 0.7 and c[2] < 0.35, str(np.round(c, 2)))
 
 
 def t_event_memory():

@@ -305,6 +305,7 @@ class Longitudinal:
         self.pedal_blend = 0.0      # plan L K16: > 0 = the acceleration law blends brake and throttle in and out over this speed band (m/s), no on/off switching
         self.unwind_entry = 0.15      # plan L K15: the gate's throttle over maintenance while the turn still tightens (0.15 = as after its tightest point)
         self.unwind_share = 0.0      # plan L K25: 0..1, the share of the drive throttle over maintenance that the tyres have left (UnwindGrip, set by the caller); after the turn's tightest point only
+        self.unwind_ahead = 0.0      # plan L K37: > 0 = the K25 share also applies before the tightest point while the plan stays this far (m/s) over the car's speed for the next half second
         self.unwind_under = 0.0      # plan L K9e: > 0 = the K9c extra applies only while the car is this far (m/s) under the plan here
         self.unwind_room = 1.0      # plan L K9d: 0..1, the share of the K9c extra throttle the predicted room to the outside edge allows (set by the caller)
         self.accel_law = 0.0      # plan K K6: > 0 = the acceleration-domain pedal law with this braking gain (1/s); 0 = the speed-error law
@@ -443,7 +444,8 @@ class Longitudinal:
                         cap_ = max(cap_, hold_ + (1.0 - hold_) * self.unwind_room * math.sqrt(max(0.0, 1.0 - (self.a_lat / self.unwind_ellipse) ** 2)))
                     if self.unwind_share > 0.0:      # K25: past the tightest point within half a second ahead, what the tyres have left
                         sa_ = s + np.linspace(0.0, 0.5 * u, 6)
-                        if float(np.abs(np.interp(sa_ % self.length, self.s, self.kappa, period=self.length)).max()) <= 1.02 * k0_:
+                        if float(np.abs(np.interp(sa_ % self.length, self.s, self.kappa, period=self.length)).max()) <= 1.02 * k0_ or (
+                                self.unwind_ahead > 0.0 and u + self.unwind_ahead < self.scale * float(np.interp(sa_ % self.length, self.s, self.v, period=self.length).min())):
                             cap_ = max(cap_, hold_ + (1.0 - hold_) * self.unwind_share)
                     pedal = min(pedal, cap_)
             return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": self.kv * (vnow - u)}
