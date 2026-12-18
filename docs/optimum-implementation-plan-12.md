@@ -2070,3 +2070,12 @@ real change of offset 0.84 at 0.5 s and 0.72 at 0.8 s, no bias. Replay at 2130 m
 already off the path. Replayed with the front grip measured at these loads (1.45 instead of 1.54) it allows 4.5 m/s2 at 2115 m, still about what was driven.
 The path's curvature falls through the exit, so the side force it needs falls too; what makes the car run wide is not on the path. **Open:** predict from the
 car's own heading and yaw rate, not from the path, before trying K46 again.
+
+### 57.4 Race base: L.86 replaces L.60; practice before qualifying
+
+**Race (50 L, 10 laps, in turn):** L.86 1:46.65 mean (best 1:46.21), L.60 1:47.77 (best 1:47.55), no track limits, the same gap as the first run. Two
+independent runs pass the 0.1 s rule: **L.86 is the race base.**
+
+**Practice then qualifying (one event):** practice at 50 L, 10 laps, best 1:46.15; then three sessions at 18 L: bests 1:45.97, 1:45.93, 1:45.93 (median
+1:45.93), no track limits in 22 laps. The out laps were about 1 s faster than usual (1:47.06 against 1:48.1 to 1:48.3). Not yet evidence that practice helps:
+18 L is 10 L lighter than the 28 L protocol. **Control queued:** three 18 L sessions without practice.
