@@ -2225,3 +2225,11 @@ falls to 0 for 0.3 s as the rear unloads; the throttle follows to 0. On lap 7 th
 0.1 s gained. **Tried offline:** holding the allowance to its minimum over the last 0.15 or 0.3 s cuts it by 16 to 40 percent at every exit alike,
 not selectively at 2100 m: a blanket cut, not driven. What separates the good from the bad grant is what happens 0.6 to 1 s later (running wide over
 the unloading point), so the decision needs a rollout of the candidate throttle policies, not a filter on the allowance.
+
+### 59.7 Ceiling 1.20 alone: the matched result
+
+Second pair, in turn (14:25 to 17:50), qualifying laps 2 to 4: ceiling alone 1:45.93, 1:45.93; default 1:46.02, 1:46.02; no track limits. With
+section 59.5: **ceiling alone 27 laps, three events, mean 1:45.93, median 1:45.93, best 1:45.82; default 36 laps, four events, mean 1:46.01, median
+1:46.01, best 1:45.87.** Every ceiling event beat every default event, by 0.08 s on the mean: consistent, but under the user's 0.1 s rule for
+"faster", so it is not adopted as the base. Sections 1500 and 3000 m settle at 1.17 and 1.11 to 1.12 with it, by grip, not by the cap; downward
+adaptation is unchanged (the low limit and the step are the same). Kept as `--optimum-learn-high 1.20` for qualifying candidates.
