@@ -2247,3 +2247,10 @@ full throttle. The cap then falls at once and rises at 6 per second: one long-en
 exit, and the extra drive takes load off it, so the car runs wide. **Inference:** the quantity that predicts a lift is not the allowance at an instant
 but the front axle's spare grip over a suspension cycle and its trend while the turn tightens or opens; the allowance's 0.1 s swings are the car's
 heave seen through an 8-fold gain, not a change of usable traction.
+
+**Checked (223 grants, the K9 cap jumping from under 0.6 to 0.9 or more with K43 on, four K47 sessions, laps 2 to 7):** the front's spare grip
+averaged over 0.12 s does not separate grants followed by a lift within 1 s (spare under 500 N: 30 of 55 lift; 500 N or more: 83 of 168), nor does its
+trend over 0.3 s (falling: 50 of 114; rising: 63 of 109). **The inference above is rejected as a predictor.** Where the grant is made separates them:
+2100 m 23 of 25 lift, 3850 m 22 of 25, 1150 m 17 of 24, against 500 m 0 of 24 and 650 m 4 of 24. What follows the grant at those places (the rear
+unloading at 2138 m, the front at its limit) is a property of the track ahead, which the car's state at the grant does not show. Next: whether the
+load relief ahead (crests, kerbs, camber) is visible in practice telemetry and repeatable from lap to lap, as track knowledge learned in the event.
