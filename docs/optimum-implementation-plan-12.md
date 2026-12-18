@@ -2085,3 +2085,32 @@ factors practice learned (1.004 to 1.120 per 250 m section, carried into qualify
 (track state) is not excluded. **Repeat (second event):** practice best 1:46.23; qualifying 1:47.20, 1:45.99, 1:45.96, 1:45.89 / 1:47.20, 1:46.05, 1:45.94, 1:45.95 / 1:47.13, 1:45.94,
 1:45.92, 1:45.98; bests 1:45.89, 1:45.94, 1:45.92, median **1:45.92**, no track limits. Reproduced: **qualifying is run after a practice in the same event
 from now on** (`gtr2-explore.py --event 4 --event-sessions 3 --event-fuel 17`); the pole 1:45.593 is 0.33 s away.
+
+## 58. Evening brief (2026-12-17): one throttle constraint system, L.92's lessons, K43 to K46 singly, practice to qualifying
+
+Brief: coordinate the throttle limits (requested acceleration, each limit's allowance, the limiter, physical need, downstream cost); learn why L.92 failed,
+with predicted trajectories checked at 0.2, 0.5 and 1.0 s; test K43 to K46 singly and combined; practice to qualifying as a workflow; faster controller and
+process; time-loss ledger on L.86; adaptive driving throughout. Saved in `docs/current-mission.md`.
+
+### 58.1 Logging what each throttle stage allows
+
+The full log has six new columns: `thr_law` (the pedal law's request), `thr_unwind` (the K9 family's cap), `thr_traction` (K43's allowance, 0 when
+off), `thr_grade` (after the slip governor and the front grade), `thr_ease` (after the easing for running wide), `thr_final` (after tail swing, wide
+lift, K44 and the rear brake easing; before the overlap and heel-and-toe).
+
+### 58.2 Why L.92 failed: offset to the path predicted against the real one
+
+On 7 L.86 sessions and one L.92 session, laps 2 to 7, on the throttle in turns (1,335 points):
+
+| Horizon | P: offset + drift (K46) | Y: speed, acceleration and yaw rate held | C: yaw rate following the path's curvature |
+|---|---|---|---|
+| 0.2 s | rms 0.10 m, correlation 0.89 | 0.05 m, 0.98 | 0.04 m, 0.98 |
+| 0.5 s | 0.37 m, 0.74 | 0.38 m, 0.81 | 0.30 m, 0.92 |
+| 1.0 s | 0.95 m, 0.52 | 2.30 m, 0.17 | 1.57 m, 0.70 |
+
+At 2100 to 2200 m the same. **Finding:** open-loop predictions hold for half a second and fail at one; the error at 1 s is as large as the running wide
+(about 1 to 1.4 m). At 2115 to 2120 m the throttle is decided 0.6 to 1.0 s before the car runs wide at 2140 to 2160 m. K46 looked 1 s ahead with a
+model that cannot see that far, and added a grip figure that was too generous (57.4). **Of the brief's five causes:** inaccurate prediction (yes, at 1 s),
+steering assumption (yes: none of the models steers), late intervention (yes, a consequence), overconfident grip (yes, 1.54 against 1.45 to 1.50
+measured), throttle-only recovery (not tested). **What would be fundamentally better:** a prediction with the tracker's steering in the loop and the
+front axle's measured capacity, checked to 1 s against these numbers before it drives.
