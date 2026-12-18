@@ -2114,3 +2114,19 @@ model that cannot see that far, and added a grip figure that was too generous (5
 steering assumption (yes: none of the models steers), late intervention (yes, a consequence), overconfident grip (yes, 1.54 against 1.45 to 1.50
 measured), throttle-only recovery (not tested). **What would be fundamentally better:** a prediction with the tracker's steering in the loop and the
 front axle's measured capacity, checked to 1 s against these numbers before it drives.
+
+### 58.3 Where the practice gain comes from
+
+Qualifying at 18 L after practice (6 sessions, 18 laps) against the same without practice (3 sessions, 9 laps), laps 2 to 4: **0.48 s a lap faster**,
+of it 0.28 s at 2950 to 3640 m, 0.10 s at 1335 to 1925 m, 0.08 s at 235 to 630 m; little elsewhere. The plan's mean speed over the lap:
+
+| | Lap 1 | Lap 2 | Lap 3 | Lap 4 |
+|---|---|---|---|---|
+| Without practice | 49.09 m/s | 50.80 | 50.87 | 50.95 |
+| After practice | 51.18 to 51.22 | 51.18 to 51.23 | the same | the same |
+
+**Finding:** the gain is the learned speed factors (per 250 m section, 1.003 to 1.120; largest at 1500 to 1750 m and 3000 to 3250 m, where the gain is),
+carried from practice: persistent track and car knowledge, not tyre state (new tyres each session, the same 18 L in both). Without practice the driver
+learns too slowly to reach the practice level in four laps: after three laps it still plans 0.27 m/s slower on average. Learned at 50 L, the factors
+transfer to 18 L without a track limit. **Next questions:** how quickly the factors can be learned (fewer laps, the user's aim of learning in a few laps),
+and whether factors learned at one fuel or tyre state hurt another (adaptation when conditions change).
