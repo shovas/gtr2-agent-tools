@@ -2260,3 +2260,11 @@ the lightest places repeat to within 0.00 to 0.03 from lap to lap (2250 m 0.81, 
 grant the car crosses one: 2150 m 0.95, 2175 m 0.90, 2225 m 0.87, 2250 m 0.81. After 1150 m (0.98 to 1.04) and 3850 m (0.96 to 1.07) there is none.
 **So a crest explains the 2100 m lifts in part and the 1150 m and 3850 m lifts not at all;** crests are repeatable enough to be learned in practice,
 but they are not the general cause of forced lifts.
+
+### 59.9 New pass rule; the 1.20 ceiling becomes the qualifying base (user, 2026-12-18)
+
+Real qualifying is decided by hundredths (F1 0.002 s, Formula E 0.001 s, Indy 500 0.003 s pole margins); a fixed 0.1 s gate rejects real gains at this
+level. Measured on 63 qualifying laps: 0.065 s scatter per lap in both variants, event medians of one variant agree to about 0.01 s, the standard error of
+a 27 against 36 lap comparison 0.017 s. **New rule** (`docs/current-mission.md`): gain at least 0.03 s and at least 3 standard errors, every candidate
+event under the control's mean, sequential 2 + 2 events. Under it the ceiling (0.079 s, 4.8 standard errors) passes: **qualifying base = L.86 +
+`--optimum-learn-high 1.20`**.

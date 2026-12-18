@@ -13,7 +13,13 @@ the state, one row per card and per game session.
 - **Earlier state: active since 2026-12-10.** The user resumed the work with a goal: work through as many plan H tasks as possible, decide alone,
   review at the end (2026-12-10). Plan H section 3, item 6, lists what always needs the user's yes.
 - **Reading order when resuming:** plan H section 3 (how to work), section 4 (order, critical path), then the first open card below (F0).
-- **Pass rule (the user's, `docs/session-handoff.md`):** 10 flying laps, all clean, mean at least 0.1 s under the same-queue base; nothing stricter.
+- **Pass rule (user, 2026-12-18; replaces the 0.1 s rule):** candidate and control events in turn, same fuel and protocol (practice then qualifying,
+  laps 2 to 4). Adopt when the mean gain is at least 0.03 s **and** at least 3 standard errors (one-sided), and every candidate event beats the
+  control's mean. Sequential: start with 2 + 2 events; add a pair while undecided; stop and reject when the gain is under 1 standard error or
+  negative; cap about 85 laps a side. Guardrails: no fewer clean laps, no new track-limit failures, race pace (50 L) not slower beyond its error.
+  Measured scatter 2026-12-18: 0.065 s per qualifying lap (plan 12 section 59.9). For race-pace candidates the same logic on 10-lap 50 L runs.
+- **Qualifying base (user, 2026-12-18): L.86 + `--optimum-learn-high 1.20`** (step 0.015), 1:45.93 mean over 27 laps against 1:46.01 (plan 12
+  section 59.7, 4.8 standard errors). L.86 stays the race base.
 - Plan G (`docs/optimum-implementation-plan-7.md`) and its ledger (`docs/optimum-plan-g-ledger.md`, sessions 3.x to 5.26, paired runs 1 to 7)
   are records. Its passed gates and models stand. Plans A to F (`docs/optimum-implementation-plan.md`, `-2.md` to `-6.md`) are records only.
 - **Heel-and-toe allowed (user, 2026-12-09):** C1 may blip the throttle while the brake is held on downshifts in braking (plan H
