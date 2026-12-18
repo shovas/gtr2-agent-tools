@@ -2078,4 +2078,8 @@ independent runs pass the 0.1 s rule: **L.86 is the race base.**
 
 **Practice then qualifying (one event):** practice at 50 L, 10 laps, best 1:46.15; then three sessions at 18 L: bests 1:45.97, 1:45.93, 1:45.93 (median
 1:45.93), no track limits in 22 laps. The out laps were about 1 s faster than usual (1:47.06 against 1:48.1 to 1:48.3). Not yet evidence that practice helps:
-18 L is 10 L lighter than the 28 L protocol. **Control queued:** three 18 L sessions without practice.
+18 L is 10 L lighter than the 28 L protocol. **Control (same 18 L, same driver, no practice):** session laps 1:48.03, 1:46.59, 1:46.42, 1:46.22 / 1:48.05, 1:46.70, 1:46.50, 1:46.25 / 1:48.08,
+1:46.58, 1:46.50, 1:46.46; bests 1:46.22, 1:46.25, 1:46.46, median **1:46.25**, no track limits. **Practice gains 0.32 s on the median** and about 0.5 s on
+every flying lap 2 (1:46.02 to 1:46.10 against 1:46.58 to 1:46.70), on new tyres each session (wear 0.998 after the out lap). **Inference:** the speed
+factors practice learned (1.004 to 1.120 per 250 m section, carried into qualifying) do what the control has to learn lap by lap; a still-running game
+(track state) is not excluded. One event: a repeat is queued.
