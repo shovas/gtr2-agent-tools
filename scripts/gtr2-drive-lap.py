@@ -2838,6 +2838,7 @@ def main():
                         opd_, oinfo_ = opt_["lon"].step(oi_["s"], max(-tel["vel"][2], 1.0),
                                                    *((ldt_, args.optimum_pedal_dt) if args.optimum_pedal_dt > 0 and ldt_ is not None else ()))
                         shared["optlog"] = (oi_["s"], oinfo_.get("v_plan", 0.0), oinfo_.get("ff", 0.0), oinfo_.get("fb", 0.0), opd_, opt_["lon"].integral)      # plan H D6: logged in the full log
+                        stg_ = [getattr(opt_["lon"], "law", opd_), min(1.0, getattr(opt_["lon"], "unwind_cap", 1.0)), getattr(opt_["lon"], "unwind_drive", 0.0)]      # plan 12 section 58: what each throttle stage allows
                         why_ = 0      # plan H (H.72): why the throttle the pedal law asked for was cut; 1 slip governor, 2 wide lift (logged as opt_why)
                         ease_ = args.optimum_ease > 0.0 and args.optimum_slip_axle > 0.0 and bool(tel.get("wheels")) and tel["lap"] - start_lap >= 1 and speed > 20.0
                         if not ease_ and opt_.get("cap", 999.0) < speed and opd_ > 0.0:      # the slip governor still lifts
@@ -2853,6 +2854,7 @@ def main():
                                     opd_ = lim_
                                     why_ |= 4
                         wide_ = oi_["e"] * oi_["delta_ff"] < 0.0 and oi_["e"] - opt_.get("pe", oi_["e"]) > 0.0 if oi_["e"] > 0 else oi_["e"] * oi_["delta_ff"] < 0.0 and oi_["e"] - opt_.get("pe", oi_["e"]) < 0.0
+                        stg_.append(opd_)      # after the slip governor and the front grade
                         if ease_:      # K18
                             if opt_.get("ease") is None:
                                 opt_["ease"] = olo_.ThrottleEase(args.optimum_slip_axle, args.optimum_ease, args.optimum_wide, back=args.optimum_ease_back)
@@ -2877,6 +2879,7 @@ def main():
                             if opd_ > 0.0 and sh_ < 1.0:
                                 opd_ *= sh_
                                 why_ |= 16
+                        stg_.append(opd_)      # after the easing for running wide
                         if args.optimum_settle > 0.0 and tel["lap"] - start_lap >= 1:      # K21
                             if opt_.get("swing") is None:
                                 opt_["swing"] = olo_.TailSwing(args.optimum_settle)
@@ -2911,6 +2914,7 @@ def main():
                                 why_ |= 8
                         shared["duty"], shared["brake"] = max(0.0, opd_, getattr(opt_["lon"], "overlap", 0.0) if opd_ < 0.0 else 0.0), max(0.0, -opd_)
                         shared["optwhy"] = why_
+                        shared["thr"] = stg_ + [opd_]      # law, K9 cap, K43 allowance, after governor/grade, after ease, final (before overlap and blip)
                         opt_["brk_own"] = shared["brake"]
                         opt_["s_now"] = oi_["s"]      # plan H C2a: where the car is on the plan
                         if opt_.get("blip_until", 0.0) > now:      # plan H C1: heel-and-toe, the brake held

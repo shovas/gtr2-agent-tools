@@ -14,7 +14,8 @@ COLUMNS = (["t", "game_dt", "lap", "x", "y", "z", "vx", "vy", "vz", "ax", "ay", 
            + ["opt_s", "opt_vplan", "opt_ff", "opt_fb", "opt_pedal", "opt_int"]
            + ["%s_%s" % (k, w) for w in WHEELS for k in ("wear", "press", "btemp")]
            + ["opt_why"]
-           + ["%s_%s" % (k, w) for w in WHEELS for k in ("tread0", "tread1", "tread2")])      # plan H H.72: throttle cut by 1 the slip governor, 2 the wide lift      # plan H revision 8: wear (game value, meaning to verify), pressure, brake temperature      # plan H D6: optimum's pedal law terms (empty without optimum)
+           + ["%s_%s" % (k, w) for w in WHEELS for k in ("tread0", "tread1", "tread2")]
+           + ["thr_law", "thr_unwind", "thr_traction", "thr_grade", "thr_ease", "thr_final"])      # plan 12 section 58: the throttle each stage allows      # plan H H.72: throttle cut by 1 the slip governor, 2 the wide lift      # plan H revision 8: wear (game value, meaning to verify), pressure, brake temperature      # plan H D6: optimum's pedal law terms (empty without optimum)
 
 
 def format_row(t, tel, shared):
@@ -42,6 +43,8 @@ def format_row(t, tel, shared):
     out.append("%d" % shared.get("optwhy", 0))
     for w in tel["wheels"]:      # plan J setup: the three tread temperatures (K) in the game's order, for camber and pressure reading
         out += ["%.2f" % v for v in w["temps"]]
+    th = shared.get("thr")
+    out += ["%.3f" % v for v in th] if th and len(th) == 6 else [""] * 6
     return ",".join(out)
 
 

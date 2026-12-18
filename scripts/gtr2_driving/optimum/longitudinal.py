@@ -569,6 +569,7 @@ class Longitudinal:
             pedal = 1.0 if u < vnow - 0.3 else (float(np.clip(ff + self.kv * (vnow - u), hold_, 1.0)) if a >= 0.0 else hold_)
             if self.pedal_blend > 0.0 and a < 0.0:      # K16: in the plan's braking zones the throttle grows with the speed under the plan, from where the brake has faded out
                 pedal = hold_ + (1.0 - hold_) * min(1.0, max(0.0, (v0 + 0.3 - 0.5 * self.pedal_blend - u) / (2.0 * self.pedal_blend)))
+            self.law, self.unwind_cap = pedal, 1.0      # plan 12 section 58: the pedal law's own request and the K9 family's cap, logged
             if self.unwind_kappa > 0.0 and self.kappa is not None:      # K9: throttle from the steering unwind
                 k0_ = abs(float(np.interp(s % self.length, self.s, self.kappa, period=self.length)))
                 k1_ = abs(float(np.interp((s + 0.5 * u) % self.length, self.s, self.kappa, period=self.length)))
@@ -587,6 +588,7 @@ class Longitudinal:
                         if float(np.abs(np.interp(sa_ % self.length, self.s, self.kappa, period=self.length)).max()) <= 1.02 * k0_ or (
                                 self.unwind_ahead > 0.0 and u + self.unwind_ahead < self.scale * float(np.interp(sa_ % self.length, self.s, self.v, period=self.length).min())):
                             cap_ = max(cap_, hold_ + (1.0 - hold_) * self.unwind_share, self.unwind_drive)
+                    self.unwind_cap = cap_
                     pedal = min(pedal, cap_)
             return pedal, {"v_plan": vnow, "a_plan": a, "ff": ff, "fb": self.kv * (vnow - u)}
         if self.guard_envelope and a < 0.0 and u > v0 + self.guard_margin:
