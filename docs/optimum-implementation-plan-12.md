@@ -2163,3 +2163,17 @@ Practice planned at 20 laps on the event's 50 L: laps 1:48.37, 1:46.93, 1:46.73,
 lasts about 13 laps (memory rule: more laps by sessions, not fuel); my set-up error. Also seen: from lap 10 the laps slow by 0.4 s with rear wear at
 0.96 (front 0.98), so factors learned late in a long practice meet worn tyres. **To do:** practice as several sessions with fuel and tyres renewed,
 carrying the memory between them, before a longer practice is tested again.
+
+## 59. Brief of 2026-12-18: one acceleration decision, closed-loop prediction, faster learning, fuel budget
+
+Brief (saved in `docs/current-mission.md`): a coordinated acceleration decision as a reference governor before the pedal law, keeping every protection;
+closed-loop trajectory prediction with the steering controller, validated offline (recorded inputs) and in new runs (counterfactual), worst case near the
+edge; unloaded-wheel recovery from renewed load, wheel-speed sync and rear traction; faster, confidence-weighted learning; a fuel budget before every
+session; profiling with behaviour-preserving and behaviour-changing changes kept apart; the ledger on the practice-to-qualifying baseline.
+
+### 59.1 Fuel budget (done)
+
+`scripts/gtr2_driving/fuelbudget.py`: 3.3 L besides the laps and 3.42 L a lap, from the run records of 2026-12-17 (50 L, 10 laps, 12.5 L left;
+28 L, 7 laps, 0.8 L; 18 L, 4 laps, 1.0 L), 0.5 L reserve. `gtr2-explore.py` reads FuelSetting from the car's .hdc and refuses a session or event the fuel
+cannot finish (the 20-lap practice: 13 laps at most on 50 L, 72 L needed); the driver ends a session at the line when the tank holds less than one lap
+plus the reserve (`--no-fuel-guard` turns it off). The protocols fit: 10 laps on 50 L, 7 on 28 L, 4 on 18 L.

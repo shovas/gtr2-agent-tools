@@ -553,6 +553,13 @@ def t_room_power():
           and r.pedal(0.0, 38.0, 7900.0) < r.pedal(3.0, 38.0, 7900.0) < 1.0, "%.1f %.1f %.1f" % (wide, tight, adrift))
 
 
+def t_fuel_budget():
+    """Plan 12 section 59: the runs of 2026-12-17 fit, the 20-lap practice on 50 L does not, and the line check ends a lap that cannot finish."""
+    import fuelbudget as f
+    check("fuel budget: 10 laps on 50 L, 7 on 28 L, 4 on 18 L fit; 20 on 50 L does not; 2.4 L at the line ends the session", f.laps_possible(50) == 13
+          and f.laps_possible(28) == 7 and f.laps_possible(18) == 4 and f.needed(20) > 50 and not f.one_more_lap(2.42) and f.one_more_lap(4.18))
+
+
 def t_kerb_cost():
     """gtr2-kerb-cost.py: one row's extra loss is found, steady braking is not; a known cost comes back from grouped data."""
     import importlib.util
@@ -818,6 +825,7 @@ def main():
     t_traction()
     t_wide_room()
     t_room_power()
+    t_fuel_budget()
     t_kerb_cost()
     t_wide_ahead()
     t_event_memory()

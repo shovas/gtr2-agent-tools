@@ -25,6 +25,28 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "gtr2_driving"))
 from horizon import provoke  # noqa: E402
 
+def fuel_check(args):
+    """Plan 12 section 59: refuse a session the fuel cannot finish (2026-12-17: a 20-lap practice on 50 L ran dry on lap 14)."""
+    import re
+    import fuelbudget
+    sys.path.insert(0, str(HERE / "gtr2_ui"))
+    import diag
+    hdc = diag.game_root() / "GameData/Teams/GT/Maserati MC12 Teams/MC12_Pirelli.hdc"
+    try:
+        setting = int(re.search(rb"^FuelSetting=(\d+)", hdc.read_bytes(), re.M).group(1))
+    except (OSError, AttributeError):
+        print("fuel budget: FuelSetting not read from %s; not checked" % hdc.name, flush=True)
+        return
+    plan = [("practice" if args.event else "session", setting, args.laps or (args.learn_trial and 10) or 0)]
+    if args.event:
+        plan += [("qualifying", args.event_fuel if args.event_fuel is not None else setting, args.event)]
+    for name, s, laps in plan:
+        have, can = fuelbudget.litres(s), fuelbudget.laps_possible(fuelbudget.litres(s))
+        print("fuel budget: %s %d laps on %.0f L (FuelSetting %d): %d possible, %.1f L needed" % (name, laps, have, s, can, fuelbudget.needed(laps)), flush=True)
+        if laps > can:
+            raise SystemExit("fuel budget: %s of %d laps does not fit %.0f L (%d laps at most); split it into sessions or raise FuelSetting" % (name, laps, have, can))
+
+
 BASE = "sv2gowo-sss0"      # sv2gowo with speed sensitive steering off (2026-12-06), see driving_models.json
 STRETCH = (2600.0, 2690.0)      # Imola, apex and exit of the slow right-hander at about 2624 m (16 m/s)
 LEVELS = {"power": {"quick": (0.6, 0.8, 1.0), "normal": (0.5, 0.65, 0.8, 0.9, 1.0), "full": (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)},
@@ -83,6 +105,7 @@ def main():
         args.laps = args.laps or 10
         if args.laps < 10 or args.event < 1 or args.event_sessions < 1 or (args.event_fuel is not None and not 1 <= args.event_fuel <= 99):
             raise SystemExit("--event: practice is at least 10 flying laps in a row, at least one qualifying session of one lap, FuelSetting 1 to 99")
+    fuel_check(args)
     if args.laps:
         if args.kind != "none":
             raise SystemExit("--laps goes with --kind none")

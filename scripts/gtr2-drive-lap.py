@@ -40,6 +40,7 @@ import racingline  # noqa: E402
 import follower  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 import horizon  # noqa: E402
+import fuelbudget  # noqa: E402  (plan 12 section 59: one more lap at the line?)
 import runrecord  # noqa: E402  (one record per run: options, code version, events, fuel, laps)
 import wear as gamewear  # noqa: E402  (tyre wear and fuel from the game's memory, read only; plan I S0)
 from horizon import choose, fulllog, provoke, shadow  # noqa: E402
@@ -394,6 +395,7 @@ def main():
     ap.add_argument("--optimum-line-shift", default=None, metavar="FILE", help="plan L K39: drive every lap on the line moved by the shifts gtr2-line-trial.py --shifts wrote, applied exactly as the trials did (after the braking zones are built)")
     ap.add_argument("--optimum-slide-time", type=float, default=0.0, metavar="S", help="plan L K38 (with --optimum-learn): a section counts as an incident when one slide (axle grip under 0.5, the rear only off the power) lasts S seconds (0.2); 0 = the old count of 10 control loops added up over the section, whose length depends on the loop rate")
     ap.add_argument("--optimum-unwind-ahead", type=float, default=0.0, metavar="V", help="plan L K37 (with --optimum-unwind-grip): also before the tightest point, while the plan stays at least V m/s over the car's speed for the next half second: a turn of nearly constant radius otherwise holds the throttle at the K9 cap all the way through (0 = off)")
+    ap.add_argument("--no-fuel-guard", action="store_true", help="do not end the session at the line when the fuel left would not cover another lap (plan 12 section 59)")
     ap.add_argument("--optimum-wide-room", type=float, default=0.0, metavar="M", help="plan L K45: the throttle easing for running wide starts later where the track's edge is farther away, keeping M metres between the car's centre and the edge (0 = by the path error alone)")
     ap.add_argument("--optimum-traction", type=float, default=0.0, metavar="SHARE", help="plan L K43: past the turn's tightest point allow the throttle both axles can carry now, computed from the wheels' loads and side forces, at this share of the measured peak force (0.96; 0 = off)")
     ap.add_argument("--optimum-room-power", type=float, default=None, metavar="M", help="plan L K46: limit --optimum-traction to the acceleration with which the car still fits on the track over the next second, keeping M metres between its centre and the edge (0 is a valid value; without it, off)")
@@ -2943,7 +2945,16 @@ def main():
             args._wd = wd_
             if now - wd_["t"] > 1.0:
                 wd_["t"] = now
-                runrec.fuel(_gw.fuel())
+                fnow_ = _gw.fuel()
+                runrec.fuel(fnow_)
+                if fnow_ is not None and not args.no_fuel_guard:      # plan 12 section 59: at the line, end the session when one more lap would not fit
+                    if wd_.get("flap") != tel["lap"]:
+                        wd_["flap"] = tel["lap"]
+                        if tel["lap"] - start_lap >= 1 and not fuelbudget.one_more_lap(fnow_):
+                            print("fuel: %.1f L at the line does not cover another lap: session ended" % fnow_, flush=True)
+                            live_event("FUEL", now - t0, x, z, speed, "%.1f L left: session ended at the line" % fnow_)
+                            result["outcome"] = "stop: fuel for one more lap missing (%.1f L)" % fnow_
+                            break
                 cpu_row = cpu.sample(cpu_loop)
                 cpu_loop.clear()
                 try:
