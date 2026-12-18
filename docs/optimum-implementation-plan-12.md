@@ -2268,3 +2268,17 @@ level. Measured on 63 qualifying laps: 0.065 s scatter per lap in both variants,
 a 27 against 36 lap comparison 0.017 s. **New rule** (`docs/current-mission.md`): gain at least 0.03 s and at least 3 standard errors, every candidate
 event under the control's mean, sequential 2 + 2 events. Under it the ceiling (0.079 s, 4.8 standard errors) passes: **qualifying base = L.86 +
 `--optimum-learn-high 1.20`**.
+
+### 59.10 A what-if model for exits, and K48 (`--optimum-traction-sup M`)
+
+**Model:** a point mass on the path steered by a path-tracking law (natural frequency 2.5 rad/s, damping 0.8, 0.11 s preview), the front axle's
+side force limited to 1.55 times its load, loads fitted on 3 sessions (front 5,007 + 1.055 u^2 - 117 a N, rear 7,140 + 1.493 u^2 + 95 a N), the rear
+friction circle limiting the drive, full-throttle drive force by speed (8,900 N at 27 m/s to 5,620 N at 65 m/s). **Replaying the logged pedals**
+from each lap's state: at 2080 to 2320 m offsets within 0.19 to 0.30 m rms over 5.5 s on four held-out sessions (open-loop prediction: 0.89 m at 1 s),
+time ranking of six laps 1.00 correlated, exit speed within 0.4 m/s; 600 to 800 m 0.17 to 0.27 m. **Not valid** in braking zones and slow corners
+(1130, 3830, 4450 m: 0.7 to 3.7 m) until braking and trail braking are modelled. Crest loads (section 59.8) change nothing at 2100 m.
+**Policies at 2110 m** (from L.86's lap 3 state): logged 5.26 s, full now 5.02 s (but 1.7 m past the room), delay 0.4 s then full 5.11 s and 0.29 m past.
+**Decision test:** a supervisor allowing the highest level whose 1.5 s rollout keeps 0.5 m inside the room caps K47's lap 3 at 0.5 to 0.75 at 2095 to
+2112 m and allows full on lap 7 from 2104 m, the direction reality rewarded, though not a sharp separation. **K48** puts it in the driver: K43's
+extra power is capped at that level, re-evaluated every 0.1 s, all four levels rolled out together (about 11 ms per evaluation, 1 ms a loop on
+average; the loop has 22.7 ms). Queued: L.86 against L.86 + K43 + K48 (0.5 m), 28 L, two sessions each, in turn.
