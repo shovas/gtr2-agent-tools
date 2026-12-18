@@ -2177,3 +2177,19 @@ session; profiling with behaviour-preserving and behaviour-changing changes kept
 28 L, 7 laps, 0.8 L; 18 L, 4 laps, 1.0 L), 0.5 L reserve. `gtr2-explore.py` reads FuelSetting from the car's .hdc and refuses a session or event the fuel
 cannot finish (the 20-lap practice: 13 laps at most on 50 L, 72 L needed); the driver ends a session at the line when the tank holds less than one lap
 plus the reserve (`--no-fuel-guard` turns it off). The protocols fit: 10 laps on 50 L, 7 on 28 L, 4 on 18 L.
+
+### 59.3 Performance budget, and K47 (extra exit power by the room predicted 0.5 s ahead)
+
+**Budget.** 18 qualifying laps after practice (2026-12-17): each corner sequence varies by 0.01 to 0.03 s; the sum of the best sequences is 1:45.79,
+of the second best 1:45.82. L.86's own spread cannot reach 1:45.593. Against L.86's 72 laps at 28 L, variants already showed per sequence: the last
+corner (4335 to 4850 m) -0.12 to -0.145 s (K43 with K44: L.91, L.92), 630 to 970 m -0.04 to -0.05 s (every K43 variant); and lost 0.13 to 0.16 s at
+1925 to 2395 m (running wide at 2140 m) and 0.10 to 0.13 s at 2950 to 3640 m (variants with K44).
+
+**K47** (`--optimum-traction-room 0.8`): K43's extra power scaled by the room left between the offset predicted 0.5 s ahead (offset plus outward
+drift: rms 0.32 m, 99th percentile 0.83 m on 98 laps) and the narrowest room over that half second. Replayed: it cuts at 1220 and 2130 m, not at 670 m
+or the last corner. **Driven** (28 L, 7 laps, two sessions each, in turn, no track limits): L.86 1:46.33, 1:46.34; K47 1:46.63, 1:46.45 (best lap
+**1:45.87**, the fastest at 28 L); K47 with K44 1:46.48, 1:46.71. K47 against L.86 by sequence: 630 m -0.04 s, but 1925 m +0.14 (lap 2 +0.38, lap 7
++0.00), 2395 m +0.08, 3640 m +0.05. **Why:** the first K47 session had an incident at 2000 m on lap 1 that cut that section's factor; and with the extra
+power the learner raises fewer sections (1000 m 1.01 against 1.03 to 1.04, 4000 m 1.02 against 1.04 to 1.05): K41 counts a rear axle at its limit
+under power as no evidence of spare grip. The extra exit power is paid for with lower learned corner speeds. **Not adopted.** Open: power and corner
+speed share the rear tyre, so one decision must weigh them (where a faster exit is worth a slower corner), not two learners.
