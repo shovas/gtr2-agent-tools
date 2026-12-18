@@ -385,6 +385,8 @@ def main():
     ap.add_argument("--optimum-gear-corner-predict", type=float, default=0.0, metavar="S", help="plan L K36 (with --optimum-gear-ahead): take the lower of two gears for a corner only if driving both out of it along the plan shows a gain of at least S seconds (0.012: above the error of the prediction); 0 = off")
     ap.add_argument("--flare-guard", type=float, default=0.0, metavar="RATIO", help="plan L K33: no limiter upshift and no change by the thrust model while they are above RATIO x the revs the driven wheels imply in this gear (clutch in with the throttle open; every gear, unlike --limiter-sanity; wheelspin does not trip it). 0 = off; 1.5 is the value checked offline")
     ap.add_argument("--optimum-gear-shift-rpm", type=float, default=0.0, metavar="RPM", help="plan L K29, with --optimum-gear-own-power: change up only when the revs are about to reach RPM (just under the limiter), not at the thrust model's 0.95 of it (0 = off)")
+    ap.add_argument("--optimum-learn-high", type=float, default=1.12, help="plan 12 section 59.2: the highest section speed factor learning may reach (1.12 until 2026-12-18; two Imola sections reached it in practice)")
+    ap.add_argument("--optimum-learn-step", type=float, default=0.015, help="plan 12 section 59.2: --optimum-learn-sustained moves a factor by at most this much a lap")
     ap.add_argument("--optimum-learn-sustained", type=float, default=0.0, metavar="GAIN", help="plan L K32, with --optimum-grip-plan: after each learning lap move a section's factor by GAIN x (lowest 0.3 s mean grip of the worse axle while cornering - --optimum-sustained-target), at most 1.5 %% a lap, 0.95 to 1.12, from the plan J factors of the first flying lap; a section without sustained cornering keeps its factor; 0 = plan J's single lowest front reading")
     ap.add_argument("--optimum-sustained-low", type=float, default=0.5, help="--optimum-learn-sustained: a section is slowed only where an axle's sustained grip falls under this; between it and the target the factor stays")
     ap.add_argument("--optimum-sustained-target", type=float, default=0.78, help="--optimum-learn-sustained: the sustained grip it steers to (the tyres' side force peaks at about 0.6)")
@@ -2602,6 +2604,7 @@ def main():
                         if args.optimum_learn_sustained > 0.0 and tel.get("wheels"):      # plan L K32
                             if "sus" not in opt_:
                                 opt_["sus"] = olo_.SustainedGrip(len(opt_["f"]), drive=args.optimum_sustained_drive)
+                                opt_["sus"].HIGH, opt_["sus"].STEP = args.optimum_learn_high, args.optimum_learn_step      # plan 12 section 59.2
                             opt_["sus"].step(now, sec_, tel["wheels"], tel["accel"][0], (shared.get("out") or (0.0, 0.0, 0.0))[1] > 0.5, max((shared.get("out") or (0.0, 0.0, 0.0))[2], shared.get("pos", (0.0, 0.0, 0.0))[2]) > 0.05)      # the pedals this model sent last, and the brake still applied
                         if args.optimum_grip_plan > 0.0 and fl_ and tel.get("wheels") and abs(tel["accel"][0]) > 8.0:      # plan J: lowest loaded-front grip this lap per section
                             _w = tel["wheels"]
@@ -2665,7 +2668,7 @@ def main():
                             live_event("OPTIMUM", now - t0, x, z, speed, "line trial: seed %d lap %d pattern %s" % (args.optimum_line_trial, tel["lap"] - start_lap, "".join("+" if g_ > 0 else "-" if g_ < 0 else "0" for g_ in tg_)))
                         if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not frozen_:      # a lap ended: +2 % where settled, -3 % where not
                             up_ = ~opt_["hold"] if args.optimum_learn_part <= 0.0 else (~opt_["hold"]) & (opt_["npart"] > args.optimum_learn_part * np_.maximum(opt_["ntot"], 1.0))      # --optimum-learn-part: raise only where the throttle was partial (5.19: the reserve is in part-throttle sections)
-                            opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(up_, opt_["f"] * (1.0 + args.optimum_learn_up), opt_["f"])), 0.9, 1.12)
+                            opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(up_, opt_["f"] * (1.0 + args.optimum_learn_up), opt_["f"])), 0.9, args.optimum_learn_high)
                             if args.optimum_grip_plan > 0.0 and tel["lap"] - start_lap >= 2:      # plan J: factors from the mean of the flying laps' spare front grip (the out lap is cold)
                                 gl_ = opt_.get("gmin", np_.full(len(opt_["f"]), np_.nan))
                                 acc_ = opt_.setdefault("gacc", [])
