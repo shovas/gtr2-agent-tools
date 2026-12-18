@@ -2233,3 +2233,17 @@ section 59.5: **ceiling alone 27 laps, three events, mean 1:45.93, median 1:45.9
 1:46.01, best 1:45.87.** Every ceiling event beat every default event, by 0.08 s on the mean: consistent, but under the user's 0.1 s rule for
 "faster", so it is not adopted as the base. Sections 1500 and 3000 m settle at 1.17 and 1.11 to 1.12 with it, by grip, not by the cap; downward
 adaptation is unchanged (the low limit and the step are the same). Kept as `--optimum-learn-high 1.20` for qualifying candidates.
+
+### 59.8 Why K43's allowance flickers (brief 2026-12-18 evening, item 1)
+
+Replayed sample by sample at 2085 to 2145 m (K47, lap 3; telemetry every 23 ms, at most 30 ms: no gaps, no sampling artifact). **Physical part:** the
+wheel loads oscillate with a period of about 0.1 s (outer rear 3,000 to 9,200 N and back within four samples), and the rear ride heights move with them
+(0.041 to 0.126 m): the car pitches and heaves over the surface, and the inner front wheel is off the ground for several samples (load 0). These are
+real load changes, but each lasts less than the time any pedal change takes to act. **Amplifying part (the formula):** the front axle's limit is the
+drive force now plus the front's spare grip divided by SHIFT (0.119): the spare, a difference of two large forces (load minus side force over the
+friction coefficient), hovers between 0 and 1,200 N through this exit, so a 500 N swing of one wheel moves the allowance by about 4,200 N, half the
+full throttle. The cap then falls at once and rises at 6 per second: one long-enough peak (2112 to 2127 m) opens it fully. **Genuine trend:** from
+2128 to 2142 m the front's spare stays under 500 N and the rear loads fall from about 10,000 to 5,000 N: the front axle is at its limit through the
+exit, and the extra drive takes load off it, so the car runs wide. **Inference:** the quantity that predicts a lift is not the allowance at an instant
+but the front axle's spare grip over a suspension cycle and its trend while the turn tightens or opens; the allowance's 0.1 s swings are the car's
+heave seen through an 8-fold gain, not a change of usable traction.
