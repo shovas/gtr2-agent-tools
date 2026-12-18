@@ -2201,3 +2201,15 @@ change sections 1500 and 3000 m stop at the 1.12 cap; with it they settle by the
 medians: higher ceiling 1:45.97 and 1:45.96 (best lap **1:45.74**, the fastest so far, 0.15 s off the pole 1:45.593); default 1:46.05 between them,
 1:46.01 earlier tonight, 1:45.92/1:45.93 on 2026-12-17. Gain about 0.05 s on the median, inside the spread between default events; the best laps move
 more than the median. Kept as an option, not yet the default: one more matched pair decides.
+
+### 59.5 Learning ceiling and step separated (matched, six events in turn, 2026-12-18 09:47 to 14:24)
+
+Qualifying medians (laps 2 to 4 of three 18 L sessions after a 10-lap practice): **ceiling 1.20 alone** (`--optimum-learn-high 1.20`) 1:45.93, best
+1:45.83 (its first event stopped after practice: a track-limit lap at the end of practice voids the event); **default** 1:46.00, 1:46.01; **ceiling with
+step 0.03** 1:46.02, 1:46.11 (one 1:48.25 lap with a slide). All four ceiling-with-step events today: 1:45.97, 1:45.96, 1:46.02, 1:46.11 (mean 1:46.02),
+against default 1:46.05, 1:46.00, 1:46.01: **the larger step gains nothing**; with step 0.015 the sections still reach 1.17 to 1.19 within the 10-lap
+practice. The ceiling alone is 0.07 s ahead on one event: inside the spread, so a second ceiling-alone pair decides. K47 analysis for item 1 of the
+brief: at 2110 m K47 opens 0.6 to 0.7 of throttle where L.86 holds 0.3; by 2150 m the car is 1.4 to 1.6 m wide, both rear wheels unload and the throttle
+falls to 0.0 to 0.5 (exit 58.6 against 60.1 m/s); on the lap it held 0.36 it was 0.1 s faster than L.86. The loss is power that must be taken back, not
+the learned speeds. Offline: a linear predictor with throttle, steering rate and curvature ahead does not improve the 0.5 s prediction near the edge
+(rms 0.38 m either way); measured front grip (1.42) instead of 1.60 lowers K43's allowance by about 0.45 everywhere (a blanket cut, not used).
