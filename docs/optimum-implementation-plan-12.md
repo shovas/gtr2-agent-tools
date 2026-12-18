@@ -2254,3 +2254,9 @@ trend over 0.3 s (falling: 50 of 114; rising: 63 of 109). **The inference above 
 2100 m 23 of 25 lift, 3850 m 22 of 25, 1150 m 17 of 24, against 500 m 0 of 24 and 650 m 4 of 24. What follows the grant at those places (the rear
 unloading at 2138 m, the front at its limit) is a property of the track ahead, which the car's state at the grant does not show. Next: whether the
 load relief ahead (crests, kerbs, camber) is visible in practice telemetry and repeatable from lap to lap, as track knowledge learned in the event.
+
+**Load relief (crests), measured:** the sum of the wheel loads over weight plus a fitted downforce term, per 25 m, laps 2 to 7 of four sessions:
+the lightest places repeat to within 0.00 to 0.03 from lap to lap (2250 m 0.81, 1825 m 0.81, 2725 m 0.82, 1650 m 0.87, 3300 m 0.88). After the 2100 m
+grant the car crosses one: 2150 m 0.95, 2175 m 0.90, 2225 m 0.87, 2250 m 0.81. After 1150 m (0.98 to 1.04) and 3850 m (0.96 to 1.07) there is none.
+**So a crest explains the 2100 m lifts in part and the 1150 m and 3850 m lifts not at all;** crests are repeatable enough to be learned in practice,
+but they are not the general cause of forced lifts.
