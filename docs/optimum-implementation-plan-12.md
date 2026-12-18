@@ -2193,3 +2193,11 @@ or the last corner. **Driven** (28 L, 7 laps, two sessions each, in turn, no tra
 power the learner raises fewer sections (1000 m 1.01 against 1.03 to 1.04, 4000 m 1.02 against 1.04 to 1.05): K41 counts a rear axle at its limit
 under power as no evidence of spare grip. The extra exit power is paid for with lower learned corner speeds. **Not adopted.** Open: power and corner
 speed share the rear tyre, so one decision must weigh them (where a faster exit is worth a slower corner), not two learners.
+
+### 59.4 Higher learning ceiling (`--optimum-learn-high 1.20 --optimum-learn-step 0.03`), driven
+
+Events in turn (practice 10 laps at 50 L, then three qualifying sessions at 18 L, laps 2 to 4, nine laps each), no track limits. Without the ceiling
+change sections 1500 and 3000 m stop at the 1.12 cap; with it they settle by themselves at 1.16 to 1.19 (limited by grip, not by the cap). Qualifying
+medians: higher ceiling 1:45.97 and 1:45.96 (best lap **1:45.74**, the fastest so far, 0.15 s off the pole 1:45.593); default 1:46.05 between them,
+1:46.01 earlier tonight, 1:45.92/1:45.93 on 2026-12-17. Gain about 0.05 s on the median, inside the spread between default events; the best laps move
+more than the median. Kept as an option, not yet the default: one more matched pair decides.
