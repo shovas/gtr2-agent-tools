@@ -2082,4 +2082,6 @@ independent runs pass the 0.1 s rule: **L.86 is the race base.**
 1:46.58, 1:46.50, 1:46.46; bests 1:46.22, 1:46.25, 1:46.46, median **1:46.25**, no track limits. **Practice gains 0.32 s on the median** and about 0.5 s on
 every flying lap 2 (1:46.02 to 1:46.10 against 1:46.58 to 1:46.70), on new tyres each session (wear 0.998 after the out lap). **Inference:** the speed
 factors practice learned (1.004 to 1.120 per 250 m section, carried into qualifying) do what the control has to learn lap by lap; a still-running game
-(track state) is not excluded. One event: a repeat is queued.
+(track state) is not excluded. **Repeat (second event):** practice best 1:46.23; qualifying 1:47.20, 1:45.99, 1:45.96, 1:45.89 / 1:47.20, 1:46.05, 1:45.94, 1:45.95 / 1:47.13, 1:45.94,
+1:45.92, 1:45.98; bests 1:45.89, 1:45.94, 1:45.92, median **1:45.92**, no track limits. Reproduced: **qualifying is run after a practice in the same event
+from now on** (`gtr2-explore.py --event 4 --event-sessions 3 --event-fuel 17`); the pole 1:45.593 is 0.33 s away.
