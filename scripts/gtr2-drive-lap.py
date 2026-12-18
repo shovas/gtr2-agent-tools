@@ -399,6 +399,7 @@ def main():
     ap.add_argument("--optimum-unwind-ahead", type=float, default=0.0, metavar="V", help="plan L K37 (with --optimum-unwind-grip): also before the tightest point, while the plan stays at least V m/s over the car's speed for the next half second: a turn of nearly constant radius otherwise holds the throttle at the K9 cap all the way through (0 = off)")
     ap.add_argument("--no-fuel-guard", action="store_true", help="do not end the session at the line when the fuel left would not cover another lap (plan 12 section 59)")
     ap.add_argument("--optimum-wide-room", type=float, default=0.0, metavar="M", help="plan L K45: the throttle easing for running wide starts later where the track's edge is farther away, keeping M metres between the car's centre and the edge (0 = by the path error alone)")
+    ap.add_argument("--optimum-traction-sup", type=float, default=None, metavar="M", help="plan 12 section 59.10 (K48): --optimum-traction's extra power only up to the highest throttle level whose 1.5 s rollout (path-tracking point mass, measured front limit) keeps M metres inside the room (0.5; without it, off)")
     ap.add_argument("--optimum-traction-room", type=float, default=0.0, metavar="M", help="plan 12 section 59.3 (K47): --optimum-traction's extra power only while the offset predicted 0.5 s ahead leaves M metres to the edge, fading to none at it (0.8; 0 = off)")
     ap.add_argument("--optimum-traction", type=float, default=0.0, metavar="SHARE", help="plan L K43: past the turn's tightest point allow the throttle both axles can carry now, computed from the wheels' loads and side forces, at this share of the measured peak force (0.96; 0 = off)")
     ap.add_argument("--optimum-room-power", type=float, default=None, metavar="M", help="plan L K46: limit --optimum-traction to the acceleration with which the car still fits on the track over the next second, keeping M metres between its centre and the edge (0 is a valid value; without it, off)")
@@ -1221,6 +1222,7 @@ def main():
                     opt_["bump"] = olo_.BumpHold(args.optimum_bump_hold, args.optimum_slip_axle + 0.5 * args.optimum_ease)
                 opt_["lon"] = olo_.Longitudinal(d_["s"], (d_["v_lam"] * args.optimum_pedals) if args.optimum_pedals_lam else d_["v"] * math.sqrt(args.optimum_pedals / 0.85), ocb_.CarBook(args.car_key or "gt/maserati_mc12"))
                 opt_["kappa"] = d_["kappa"]
+                opt_["path_xz"] = (d_["x"], d_["z"])      # plan 12 section 59.10 (K48)
                 opt_["sides"] = (np_.asarray(d_["room_l"], float), np_.asarray(d_["room_r"], float)) if "room_l" in d_ else None      # plan L K42
                 opt_["room"] = np_.minimum(d_["room_l"], d_["room_r"]) if "room_l" in d_ else None      # plan L K9d: the path's smaller room, at exits the outside
                 opt_["v_plain"] = opt_["lon"].v.copy()      # plan H E2: the plan before the braking rebuild (for --optimum-brake-from-lap)
@@ -2807,6 +2809,11 @@ def main():
                                 sd47_ = opt_["sides"][0 if g47_ > 0.0 else 1]      # the narrowest room over the half second the prediction covers
                                 r47_ = float(np_.min(sd47_[np_.arange(int(oi_["i"]), int(oi_["i"]) + max(1, int(0.5 * u3_ / float(opt_["s"][1] - opt_["s"][0]))) + 1) % len(sd47_)]))
                                 L3_.unwind_drive *= olo_.room_share(o47_, d47_, r47_, band=args.optimum_traction_room)
+                            if args.optimum_traction_sup is not None and opt_.get("sides") is not None:      # plan 12 section 59.10 (K48)
+                                if opt_.get("k48") is None:
+                                    from gtr2_driving.optimum import rollout as oro_
+                                    opt_["k48"] = oro_.ExitSupervisor(opt_["s"], opt_["path_xz"][0], opt_["path_xz"][1], opt_["kappa"], opt_["sides"][0], opt_["sides"][1], args.optimum_traction_sup)
+                                L3_.unwind_drive = min(L3_.unwind_drive, opt_["k48"].step(now - t0, x, z, u3_, float(shared.get("duty", 0.0)), int(oi_["i"])))
                             if args.optimum_room_power is not None and L3_.kappa is not None and opt_.get("sides") is not None:      # plan L K46
                                 if opt_.get("rpower") is None:
                                     opt_["rpower"] = olo_.RoomPower(args.optimum_room_power)

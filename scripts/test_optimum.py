@@ -567,6 +567,22 @@ def t_traction_room():
           and r(0.5, 2.0, 2.0) < r(0.5, 0.0, 2.0) and r(0.5, -2.0, 2.0) == r(0.5, 0.0, 2.0))
 
 
+def t_exit_supervisor():
+    """K48: on a straight every level fits; in a tight bend near the edge full throttle predicts less room than holding; step() never limits under the driven throttle."""
+    import numpy as np
+    from gtr2_driving.optimum.rollout import ExitSupervisor as X
+    s = np.arange(0.0, 2000.0, 5.0); r = 200.0; a = s / r
+    x, z = r * np.sin(a), r * (1 - np.cos(a))
+    k = np.full_like(s, -1.0 / r)
+    sup = X(s, x, z, k, np.full_like(s, 2.0), np.full_like(s, 2.0), 0.5)
+    w = sup.margins(x[10], z[10], np.cos(a[10]), np.sin(a[10]), 40.0, 0.25, 10)
+    st = X(s, s, 0 * s, 0 * s, np.full_like(s, 5.0), np.full_like(s, 5.0), 0.5)
+    ws = st.margins(50.0, 0.0, 1.0, 0.0, 40.0, 0.25, 10)
+    st.step(0.0, 50.0, 0.0, 40.0, 0.3, 10); al = st.step(0.12, 54.8, 0.0, 40.0, 0.3, 11)
+    check("exit supervisor: straight fits at every level, bend loses room with more throttle, never under the driven throttle",
+          bool((ws > 4.0).all()) and w[-1] <= w[0] + 1e-6 and al >= 0.3)
+
+
 def t_kerb_cost():
     """gtr2-kerb-cost.py: one row's extra loss is found, steady braking is not; a known cost comes back from grouped data."""
     import importlib.util
@@ -834,6 +850,7 @@ def main():
     t_room_power()
     t_fuel_budget()
     t_traction_room()
+    t_exit_supervisor()
     t_kerb_cost()
     t_wide_ahead()
     t_event_memory()
