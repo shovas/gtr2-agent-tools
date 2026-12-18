@@ -28,6 +28,6 @@ def load(path, k, n=None):
         raise ValueError("no usable event memory in %s (%s)" % (path.name, type(e).__name__)) from None
     if m.get("key") != k:
         raise ValueError("the event memory is of something else: " + ", ".join("%s %r, now %r" % (a, (m.get("key") or {}).get(a), b) for a, b in k.items() if (m.get("key") or {}).get(a) != b))
-    if not f or (n is not None and len(f) != n) or not all(math.isfinite(x) and 0.85 <= x <= 1.25 for x in f)      # 1.25: --optimum-learn-high may reach 1.20 (plan 12 section 59.2):
+    if not f or (n is not None and len(f) != n) or not all(math.isfinite(x) and 0.85 <= x <= 1.25 for x in f):      # 1.25: --optimum-learn-high may reach 1.20 (plan 12 section 59.2)
         raise ValueError("the event memory has %d factors from %s to %s: not plausible for this path" % (len(f), min(f, default=None), max(f, default=None)))
     return f
