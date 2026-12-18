@@ -2213,3 +2213,15 @@ brief: at 2110 m K47 opens 0.6 to 0.7 of throttle where L.86 holds 0.3; by 2150 
 falls to 0.0 to 0.5 (exit 58.6 against 60.1 m/s); on the lap it held 0.36 it was 0.1 s faster than L.86. The loss is power that must be taken back, not
 the learned speeds. Offline: a linear predictor with throttle, steering rate and curvature ahead does not improve the 0.5 s prediction near the edge
 (rms 0.38 m either way); measured front grip (1.42) instead of 1.60 lowers K43's allowance by about 0.45 everywhere (a blanket cut, not used).
+
+### 59.6 Grant-then-lift on exits (brief 2026-12-18 afternoon, item 1)
+
+Counted on laps 2 to 7 of two sessions each of L.86, K47 and K47 with K44: throttle at 0.5 or more, then down by 0.35 or more within 1 s without the
+brake. Where every model lifts (500, 600, 1350, 3650, 3950, 4350 m) it is gear changes. **Lifts only the K47 variants make:** 2100 m (12 of 12 laps;
+speed 150 m later 47.3 against 49.0 m/s), 2200 m (13 of 24; 55.7 against 57.1), 700 m (7; 57.7 against 58.3), 1150 to 1200 m (29; about -0.3 m/s),
+4000 m (19; no speed lost). The 2100 m case in detail: K43's allowance flickers between 0.17 and 1.0 within 0.1 s while the car is still turning;
+one high reading at 2114 m opens the K9 cap to 1.0, full throttle 2117 to 2127 m, the car runs 1.4 to 1.6 m wide, and from 2138 m the allowance
+falls to 0 for 0.3 s as the rear unloads; the throttle follows to 0. On lap 7 the same opening came 0.2 s later and the lift was shallow (0.56 to 0.83):
+0.1 s gained. **Tried offline:** holding the allowance to its minimum over the last 0.15 or 0.3 s cuts it by 16 to 40 percent at every exit alike,
+not selectively at 2100 m: a blanket cut, not driven. What separates the good from the bad grant is what happens 0.6 to 1 s later (running wide over
+the unloading point), so the decision needs a rollout of the candidate throttle policies, not a filter on the allowance.
