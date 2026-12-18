@@ -2130,3 +2130,28 @@ carried from practice: persistent track and car knowledge, not tyre state (new t
 learns too slowly to reach the practice level in four laps: after three laps it still plans 0.27 m/s slower on average. Learned at 50 L, the factors
 transfer to 18 L without a track limit. **Next questions:** how quickly the factors can be learned (fewer laps, the user's aim of learning in a few laps),
 and whether factors learned at one fuel or tyre state hurt another (adaptation when conditions change).
+
+### 58.4 K43 and K44 singly; the throttle ledger of L.86
+
+28 L, 7 laps, in turn (2026-12-17 21:55 to 23:29), laps 2 to 7, no track limits:
+
+| | Session means | Bests |
+|---|---|---|
+| L.86 | 1:46.38, 1:46.35, 1:46.43 | 1:46.18, 1:46.07, 1:46.20 |
+| K43 alone (traction 0.96) | 1:46.49 | 1:46.07 |
+| K44 alone (light wheel) | 1:46.54, 1:46.69 | 1:46.34, 1:46.37 |
+
+Throttle-seconds a lap that each stage takes from the pedal law's request (off the brake; `thr_*` columns):
+
+| | K9 unwind cap | Governor and front grade | Easing (wide, grip) | Swing, wide lift, K44 |
+|---|---|---|---|---|
+| L.86 (3 sessions) | 2.86 to 2.89 (2000 m 0.80, 1250 m 0.60, 3750 m 0.46, 1000 m 0.42, 4000 m 0.37) | 0.00 | 1.10 to 1.27 | 0.00 |
+| K43 | 1.68 (2000 m 0.33) | 0.00 | 2.16 (2000 m 0.66) | 0.00 |
+| K44 | 2.96 to 2.99 | 0.00 | 0.89 to 0.98 | 0.40 to 0.43 (2500, 4500, 250 m) |
+
+**Findings.** (1) The slip governor and the front grade never bind off the brake in these laps: they are redundant now. (2) The limits conflict: K43
+frees 1.2 throttle-seconds from the unwind cap and the easing takes 1.0 back, at the same places (2000 m: 0.80 becomes 0.33 + 0.66), so the car is
+faster into the exit, runs wide, and is slower after it. The net is 0.1 s a lap slower. (3) K44 binds where the rear axle is light (2500, 4500,
+250 m) and costs about 0.2 s a lap; it holds the throttle back after the wheel has landed. **Rejected: K44 as built; K43 alone.** (4) The question is
+not which limit, but how much throttle the exit can take without needing the easing afterwards: one decision with a model good to the moment of the
+running wide (58.2), instead of an allowance followed by a correction.
