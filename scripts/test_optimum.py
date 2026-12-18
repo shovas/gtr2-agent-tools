@@ -560,6 +560,13 @@ def t_fuel_budget():
           and f.laps_possible(28) == 7 and f.laps_possible(18) == 4 and f.needed(20) > 50 and not f.one_more_lap(2.42) and f.one_more_lap(4.18))
 
 
+def t_traction_room():
+    """K47: full extra power with room, none at the edge, drift outward counts half a second ahead."""
+    from gtr2_driving.optimum.longitudinal import room_share as r
+    check("traction room: room gives all, the edge none, outward drift takes it early", r(0.5, 0.0, 3.0) == 1.0 and r(1.5, 0.0, 1.5) == 0.0
+          and r(0.5, 2.0, 2.0) < r(0.5, 0.0, 2.0) and r(0.5, -2.0, 2.0) == r(0.5, 0.0, 2.0))
+
+
 def t_kerb_cost():
     """gtr2-kerb-cost.py: one row's extra loss is found, steady braking is not; a known cost comes back from grouped data."""
     import importlib.util
@@ -826,6 +833,7 @@ def main():
     t_wide_room()
     t_room_power()
     t_fuel_budget()
+    t_traction_room()
     t_kerb_cost()
     t_wide_ahead()
     t_event_memory()

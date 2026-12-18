@@ -183,6 +183,15 @@ class RoomPower:
         return lo
 
 
+def room_share(out, drift, room, horizon=0.5, band=0.8, keep=0.0):
+    """Plan 12 section 59.3 (K47): the share of extra exit power allowed by the room predicted `horizon` s ahead. out: metres off the path to the
+    outside now; drift: m/s outward; room: path to the edge on the outside. Offset plus drift predicts 0.5 s ahead with 0.32 m rms and 0.83 m at the
+    99th percentile (98 laps of L.86, 2026-12-18), 1 s ahead only with 0.9 m: so half a second, and a band of the 99th percentile. 1 with `band` m to
+    spare, 0 at the edge less `keep`."""
+    spare = room - keep - (out + max(0.0, drift) * horizon)
+    return max(0.0, min(1.0, spare / band))
+
+
 class LightWheel:
     """Plan L K44: how fast the throttle may rise. With a driven wheel off the ground (under LIGHT of its axle's load) the other one carries the
     whole axle's side force and most of the drive, and the load comes back with a jolt. From then until both have carried at least FIRM of it

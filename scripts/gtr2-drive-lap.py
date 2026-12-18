@@ -399,6 +399,7 @@ def main():
     ap.add_argument("--optimum-unwind-ahead", type=float, default=0.0, metavar="V", help="plan L K37 (with --optimum-unwind-grip): also before the tightest point, while the plan stays at least V m/s over the car's speed for the next half second: a turn of nearly constant radius otherwise holds the throttle at the K9 cap all the way through (0 = off)")
     ap.add_argument("--no-fuel-guard", action="store_true", help="do not end the session at the line when the fuel left would not cover another lap (plan 12 section 59)")
     ap.add_argument("--optimum-wide-room", type=float, default=0.0, metavar="M", help="plan L K45: the throttle easing for running wide starts later where the track's edge is farther away, keeping M metres between the car's centre and the edge (0 = by the path error alone)")
+    ap.add_argument("--optimum-traction-room", type=float, default=0.0, metavar="M", help="plan 12 section 59.3 (K47): --optimum-traction's extra power only while the offset predicted 0.5 s ahead leaves M metres to the edge, fading to none at it (0.8; 0 = off)")
     ap.add_argument("--optimum-traction", type=float, default=0.0, metavar="SHARE", help="plan L K43: past the turn's tightest point allow the throttle both axles can carry now, computed from the wheels' loads and side forces, at this share of the measured peak force (0.96; 0 = off)")
     ap.add_argument("--optimum-room-power", type=float, default=None, metavar="M", help="plan L K46: limit --optimum-traction to the acceleration with which the car still fits on the track over the next second, keeping M metres between its centre and the edge (0 is a valid value; without it, off)")
     ap.add_argument("--optimum-light-wheel", action="store_true", help="plan L K44: with a driven wheel off the ground the throttle may only rise slowly, until both carry load again")
@@ -2796,6 +2797,16 @@ def main():
                                 ek_ = max(0.6, min(1.0, kb_ / max(ka_, 1e-4)))
                             fu_ = olo_.Traction.full_force(cargears.torque(gearcar, tel["rpm"]), gearcar["gears"][tel["gear"] - 1])
                             L3_.unwind_drive = opt_["traction"].step(tel["wheels"], -float(tel["accel"][2]), u3_, fu_, ldt_ or 0.0, ek_)
+                            if args.optimum_traction_room > 0.0 and opt_.get("sides") is not None and L3_.kappa is not None:      # plan 12 section 59.3 (K47)
+                                k47_ = float(np_.interp(oi_["s"] % L3_.length, L3_.s, L3_.kappa, period=L3_.length))
+                                g47_ = 1.0 if k47_ >= 0.0 else -1.0      # e and kappa positive to the right: a right bend runs out to the left
+                                o47_ = -oi_["e"] * g47_
+                                dr47_ = (o47_ - opt_["k47"][0]) / max(ldt_ or 0.02, 0.005) if opt_.get("k47") and opt_["k47"][1] == g47_ else 0.0
+                                d47_ = dr47_ if not opt_.get("k47") else 0.8 * opt_["k47"][2] + 0.2 * dr47_
+                                opt_["k47"] = (o47_, g47_, d47_)
+                                sd47_ = opt_["sides"][0 if g47_ > 0.0 else 1]      # the narrowest room over the half second the prediction covers
+                                r47_ = float(np_.min(sd47_[np_.arange(int(oi_["i"]), int(oi_["i"]) + max(1, int(0.5 * u3_ / float(opt_["s"][1] - opt_["s"][0]))) + 1) % len(sd47_)]))
+                                L3_.unwind_drive *= olo_.room_share(o47_, d47_, r47_, band=args.optimum_traction_room)
                             if args.optimum_room_power is not None and L3_.kappa is not None and opt_.get("sides") is not None:      # plan L K46
                                 if opt_.get("rpower") is None:
                                     opt_["rpower"] = olo_.RoomPower(args.optimum_room_power)
