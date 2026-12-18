@@ -2155,3 +2155,11 @@ faster into the exit, runs wide, and is slower after it. The net is 0.1 s a lap 
 250 m) and costs about 0.2 s a lap; it holds the throttle back after the wheel has landed. **Rejected: K44 as built; K43 alone.** (4) The question is
 not which limit, but how much throttle the exit can take without needing the easing afterwards: one decision with a model good to the moment of the
 running wide (58.2), instead of an allowance followed by a correction.
+
+### 58.5 Twenty practice laps: void, the fuel ran out
+
+Practice planned at 20 laps on the event's 50 L: laps 1:48.37, 1:46.93, 1:46.73, 1:46.54, 1:46.45, 1:46.60, 1:46.41, 1:46.18, 1:46.23, 1:46.37, 1:46.61,
+1:46.77, 1:46.76, then a spin at 3864 m on lap 14 with 2.4 L left and the engine stalled; qualifying did not run. **Not a driving-model result:** 50 L
+lasts about 13 laps (memory rule: more laps by sessions, not fuel); my set-up error. Also seen: from lap 10 the laps slow by 0.4 s with rear wear at
+0.96 (front 0.98), so factors learned late in a long practice meet worn tyres. **To do:** practice as several sessions with fuel and tyres renewed,
+carrying the memory between them, before a longer practice is tested again.
