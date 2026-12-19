@@ -173,3 +173,21 @@ Lower front grip under braking makes it worse (1.3: 1.1 to 2.0 m), so the 1 to 1
 spread 0.07 to 0.31 m) is the tracker's own line (0.3 s preview, kinematic feedforward), which the second model reproduces. **State:** about 0.5 m
 everywhere; the path-tracking law is better on exits, the real tracker in slow corners. Enough to compare whole entry choices by time, not yet to
 judge a 0.5 m margin to the edge.
+
+### Braking and entry offline (brief item 2): no technique lever in the lap-to-lap evidence
+
+- **Peak force:** the pedal peaks at 0.80 to 0.85 in every zone (the map's top, 12.5 m/s2; the car makes 13.3 to 14.6). Using it was K13 and the
+  later zones of L.33 and L.56: rejected three times (plan 12). Not reopened.
+- **Onset and release, 18 qualifying laps:** brake onset varies 0.4 to 0.8 m (sd) per zone, release 0.3 to 0.4 m, and onset does not predict the
+  time from 150 m before the zone to 400 m after it (|corr| 0.02 to 0.49, slopes under 0.03 s per metre), except at 1350 m (corr 0.87): there **later
+  is slower**. The what-if model gives 0.1 s for braking 0.1 s later at 4350 m, but with the outside margin 0.08 m smaller, the kind of trade that
+  K48 showed costs time later on. Release 0.1 s earlier: -0.08 s, the same margin. Neither is a measured gain.
+- **Where the scatter really is:** on all 54 laps (race and qualifying) the 2950 to 3350 m stretch has sd 0.126 s, five times any other. Its 15
+  slowest laps are all from 50 L race sessions, where the plan's own target is 2 to 3 m/s lower through 3010 to 3130 m. **The plan's learned speed
+  and the fuel load decide this, not the braking.** That is the practice-fuel test now running (M3 section).
+- **Trail braking at 2400 to 2560 m:** the car follows the plan to 0.5 m/s while the outer front tyre is at grip 0.3 to 0.5. It is grip-limited,
+  and the 1 to 1.7 m wide line is the tracker's own (the model reproduces it).
+
+Next: the practice-fuel result. If lighter practice lifts the learned plan, M3's estimator has a measured target (the plan should follow the
+car's mass and grip, not the practice session's). Then the CasADi corner sequence at 2950 to 3350 m and 1350 m, with the model as it is (about
+0.5 m), judged on time to 400 m after the corner.
