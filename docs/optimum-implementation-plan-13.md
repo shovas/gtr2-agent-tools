@@ -333,3 +333,37 @@ dynamics). A yaw model cannot be judged in closed loop before those stages exist
 inputs first (horizon's fit was on 2026-12-06 logs, before plan L's line and setup changes). **Decision:** the point mass stays the
 harness's default for whole-lap comparisons. The yaw options stay in the module, off. Corner-level optimisation (CasADi) needs a refit of
 the horizon car on current logs (open loop, the same windows as its 2026-12-06 fit) before it can rely on yaw dynamics.
+
+### Harness backtest on past experiments with known in-game outcomes (user brief 2026-12-19, item 1)
+
+13 alternating comparisons from the 2026-12-17 and 18 queues (L.84/L.86, the f0/f60/f100 fuel screens with L.87, L.92, L.60, K43, K44,
+K47a/b, K48, K48b, the 1.20 race check), 96 clean laps, none from the session the harness was fitted on. Each harness lap replays that lap's
+own logged plan (opt_vplan, laps 3 and 5) through the point-mass harness. So it sees what a change did to the learned plan, **not the
+controller stages themselves** (none of K43 to K48 is modelled).
+
+| Measure | Result |
+|---|---|
+| per lap, predicted against real | corr 0.41 (28 L: 0.29, n 81; 50 L: 0.92, n 12); harness 0.20 s fast, sd 0.31 |
+| sign of the candidate-minus-control difference | **11 of 13**; **8 of 9 where the real difference exceeded 0.1 s** |
+| magnitude | corr 0.55, slope 0.27: predicted differences are about a quarter of the real ones |
+
+| Comparison | Real | Harness |
+|---|---|---|
+| L.86 - L.84 | +0.064 | +0.136 |
+| L.60 - L.86 | +1.065 | +0.535 |
+| K43 - L.86 | +0.222 | +0.325 |
+| K44 - L.86 | +0.239 | +0.050 |
+| K47a / K47b - L.86 | +0.190 / +0.347 | +0.270 / +0.135 |
+| K48 - L.86 | +0.008 | **+0.233** |
+| K48b - L.86 | -0.008 | +0.048 |
+| f60 - f0 | **+0.645** | -0.030 |
+| L.86 - L.92 | -0.206 | -0.021 |
+| r120 - L.86 (50 L) | +0.050 | +0.022 |
+
+**What the harness can judge:** the direction of a change's effect on the learned plan, when that effect is large (over about 0.1 s).
+**What it cannot:** magnitude (a quarter of the real one), anything under 0.1 s (the pass rule's scale is 0.03 s), and stage or controller
+changes. K48's +0.233 against a real +0.008 shows that a stage change also changes what is learned, in ways the plan replay misreads. It
+also cannot see lap incidents (f60's +0.645). **Consequence:** it can screen out plan or learning changes predicted to lose more than 0.1 s,
+nothing more. It cannot accept or rank candidates at the scale the qualifying gap needs. Per the brief: the modelling refinements did not
+make intervention predictions good enough, so the approach changes. Candidates are judged in the game, the harness only screens, and model
+work goes into short-horizon open-loop prediction from measured states (the brief's item 2), where errors can be isolated.
