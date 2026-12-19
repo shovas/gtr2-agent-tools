@@ -428,3 +428,16 @@ weighted to its last laps, which are lighter and warmer, and against that baseli
 **Stopped after this event** (the queue's stop file, after the event's own cleanup), not judged on lap times, which cannot decide it.
 **Lesson:** the replay compared qualifying with practice's median over laps 2 to 10. The live mechanism, correctly, compares with practice's
 recent state. The gap was mostly practice's early laps. Measure a candidate's mechanism in the form it would run, before a queue.
+
+**The stopped event's laps, recorded (not judged):** practice 50 L clean. Qualifying laps 2 to 4: 1:45.90, 1:45.78, 1:45.99 / 1:45.87,
+1:45.80, **1:45.74** / 1:46.09, 1:46.02, 1:46.07. Mean 1:45.92, best 1:45.74 (the best lap so far; previous 1:45.82). One event against event
+means that spread 0.14 s, with a mechanism worth about 0.01 s: not evidence of a gain. It goes into the combined queue below as the first
+candidate event, without changing the rule.
+
+### Queue 34: control, steering preview 0.20 s, rear-cap, alternated (2026-12-19 from 11:20)
+
+Order C, T, R, C, T, R (C the qualifying base `evc`; T + `--optimum-steer-tau 0.20` (83b69a2); R + `--optimum-rear-cap 0.03`). Each
+candidate is judged against the contemporaneous controls under the pass rule, event-level means and SE beside the lap statistics. T is
+physically motivated: the measured steering lag is about 0.1 to 0.15 s, the preview is 0.30. From measured states the horizon car is 0.4 m
+tighter at 2460 to 2500 m with 0.20 (narrower in the model than the real car's 1.5 m, as expected from its yaw-lag gap), and 0.37 m wider with
+0.40.
