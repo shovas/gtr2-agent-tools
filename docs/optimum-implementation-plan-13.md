@@ -451,3 +451,11 @@ logged pedals or modified ones (release 1.3x faster or 0.75x slower, onset 0.05 
 replay, not chased further). A braking sequence lasts 4 to 6 s. The model is validated to 1 to 1.5 s (0.35 m at 1 s, 0.74 m at 1.5 s, more
 after). Braking-technique alternatives therefore go to the game, as controlled, physically motivated changes. The open-loop model is kept for
 decisions that resolve within about 1.5 s (turn-in, release, M4-adapt continuations).
+
+### Gear and coasting details in the harness (brief item 6): checked, not pursued
+
+- Shift gaps count down in 10 ms steps: 0.074 s becomes 0.08 s, about 6 ms a shift. Negligible.
+- Coasting: none exists. The pedal law never goes under its 0.12 maintenance floor (no samples with throttle under 0.03 and no brake, four
+  qualifying sessions). Part throttle without the brake occurs only in short transitions (77 and 49 samples at 0.30 to 0.60), where pedal lag
+  spoils the force reading. The harness's part-throttle mapping (throttle x full - (1 - throttle) x 0.2 x full) therefore cannot be checked
+  from these logs. It matters only in transitions. Per the brief, not pursued until a prediction needs it.
