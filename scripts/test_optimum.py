@@ -730,6 +730,22 @@ def t_bump_hold():
     check("bump slides held back", 14 <= n <= 16 and abs(bump[-1] - 0.3) < 1e-9 and max(plain) < 0.31, "held %d of 40 steps of 0.01 s" % n)
 
 
+def t_harness():
+    """Plan M M2: the accepted tracker and pedal law in closed loop on the offline plant stay on the line and never over the path's own plan (v_lam x 1.06, the qualifying base's pedals) for 30 s of Imola."""
+    from gtr2_driving.optimum import harness as oh
+    path = Path(__file__).resolve().parent / "gtr2_ui" / "runs" / "optimum" / "optimum_path_l66.npz"
+    if not path.exists():
+        check("harness (path file missing, skipped)", True)
+        return
+    P = np.load(path)
+    H = oh.Harness(path, P["s"], P["v_lam"] * 1.06)
+    r = H.run(s0=600.0, u0=float(np.interp(600.0, P["s"], P["v_lam"])) * 1.06, t_max=30.0, e0=0.5)
+    late = r["t"] > 3.0
+    du = r["u"][late] - np.interp(r["s"][late], P["s"], P["v_lam"] * 1.06)
+    check("harness: closed loop holds the line and the plan", float(np.abs(r["e"][late]).max()) < 2.0 and float(du.max()) < 1.5 and float(np.median(np.abs(du))) < 3.0 and r["s"][-1] > 1800.0,
+          "max |e| %.2f m, over the plan at most %.2f m/s, median |u - plan| %.2f m/s, end s %.0f" % (float(np.abs(r["e"][late]).max()), float(du.max()), float(np.median(np.abs(du))), r["s"][-1]))
+
+
 def t_tail_swing():
     """K21: a growing fishtail is caught at its second reversal and released once calm; one slide, or one left-right change, is not."""
     from gtr2_driving.optimum.longitudinal import TailSwing
@@ -851,6 +867,7 @@ def main():
     t_fuel_budget()
     t_traction_room()
     t_exit_supervisor()
+    t_harness()
     t_kerb_cost()
     t_wide_ahead()
     t_event_memory()

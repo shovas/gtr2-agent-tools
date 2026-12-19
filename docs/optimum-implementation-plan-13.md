@@ -191,3 +191,17 @@ judge a 0.5 m margin to the edge.
 Next: the practice-fuel result. If lighter practice lifts the learned plan, M3's estimator has a measured target (the plan should follow the
 car's mass and grip, not the practice session's). Then the CasADi corner sequence at 2950 to 3350 m and 1350 m, with the model as it is (about
 0.5 m), judged on time to 400 m after the corner.
+
+### M2 harness, first slice (2026-12-18 night, written while the game ran)
+
+`scripts/gtr2_driving/optimum/harness.py`: the accepted `Tracker` and `Longitudinal` (acceleration-law pedals with the qualifying base's settings),
+imported unchanged, in closed loop on the validated point-mass plant (braking map, axle side-force limits, rear friction circle, understeer 1e-4,
+human-rate pedals at 8 per second, the brake 0.1 s late). Optional disturbance hook `disturb(t, s) -> (d_cmd, d_pedal)` for the robustness suite.
+
+**Validation, one whole lap** fed the plan logged on qualifying lap 3 of full_20261218_163905: **1:45.1 against the real 1:45.85** (0.74 s
+fast), speeds within 0.3 to 1.3 m/s at 12 checkpoints, lateral error rms 0.59 m (largest at 2100 m, -1.0 m, and 4500 m, -0.9 m), 6 s of compute
+a lap. The 0.74 s is mostly what is still missing: the feedback stages of gtr2-drive-lap.py (slip governor, ThrottleEase, Traction, the K47
+lifts), gears and the steering rack. Offline test `t_harness` (test_optimum, 93 checks).
+
+**Not yet:** the feedback stages and gear logic extracted (plan 13 1c "harness, the concrete fix"), four-tyre track limits (only the path's
+room to the centre), the disturbance suite and the M2 score. Not usable to accept anything until the 0.74 s gap is explained stage by stage.
