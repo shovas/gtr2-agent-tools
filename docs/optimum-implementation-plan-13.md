@@ -584,3 +584,10 @@ C, alternating G, C, G, C, from 2026-12-19 afternoon. Screen in the first practi
 C1's third session picked 3rd ("gear 3 instead of 4 gains 0.286 s"; 2nd never compared) and ran about 0.2 s a lap slower than its first two.
 The mechanism is confirmed live: the plan-based stay filter drops 2nd in some sessions, and the option keeps it. G1's practice also chose 2nd
 at the 33 m/s corner at x -463 (the base takes 3rd there) with no visible cost or instability. Pending: G2, C2, then the pass rule.
+| G2 | clean | 1:45.95 1:45.96 1:45.93 / 1:45.97 1:45.95 1:45.89 / 1:46.05 1:45.95 1:45.96 | **1:45.96** | 2, 2, 2 |
+| C2 | clean | 1:45.89 1:45.91 1:46.04 / 1:46.12 1:45.85 1:45.86 / 1:46.03 1:45.99 1:45.90 | **1:45.95** | 2, 2, 2 |
+
+**After 2+2:** G 1:45.92 against C 1:45.96, **gain 0.046 s = 1.1 SE** (event level). Both G events beat the control mean. Above
+the 0.03 s size bar, below 3 SE, above the 1 SE rejection line: by the sequential rule the next 2+2 runs (queue 36, order C, G, C, G).
+As expected, the option helps only in sessions where the base would drop 2nd (one control session in six this afternoon, every learn-high
+session), worth about 0.2 s a lap there. All 12 sessions clean.
