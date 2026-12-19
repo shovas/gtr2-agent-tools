@@ -471,3 +471,8 @@ qualifying. The line did tighten where the model said it would (practice laps 2 
 stability. **Lesson:** the 1.2 m wide line at 2450 m is not a fault to remove: the 0.30 s preview is part of what keeps the car stable
 (the reactive short preview excites the yaw dynamics). The open-loop model got the line's direction right and could not see the lap time
 or the instability, as its backtest scope says. The second T event is dropped from the queue (the stop file at an event boundary).
+
+**Rear-cap (R): rejected.** Event 2: practice clean; qualifying 1:45.83, 1:45.85, 1:45.79 / 1:46.17, 1:45.88, 1:46.36 / 1:45.97, 1:45.91,
+1:45.86, mean 1:45.95. With event 1 (1:45.92): R 1:45.93 against the contemporaneous control 1:45.92, **+0.01 s, under 1 SE: reject** (the
+pass rule's early stop). It matches the measured size of its mechanism (raises of x1.0015 to x1.005, about 0.01 s). The option stays, off.
+Queue 34 ended at the event boundary after R2. GTR2 closed, the game folder clean.
