@@ -367,3 +367,27 @@ also cannot see lap incidents (f60's +0.645). **Consequence:** it can screen out
 nothing more. It cannot accept or rank candidates at the scale the qualifying gap needs. Per the brief: the modelling refinements did not
 make intervention predictions good enough, so the approach changes. Candidates are judged in the game, the harness only screens, and model
 work goes into short-horizon open-loop prediction from measured states (the brief's item 2), where errors can be isolated.
+
+### Short-horizon prediction by phase: the horizon car refitted on current logs (user brief 2026-12-19, item 2)
+
+`gtr2-vehicle-id.py --mode quick --train 20261217 --test 20261218 --slides 20261219` (written to a scratch file; the driver's model is
+unchanged). Simulated from measured states with the logged inputs, held-out windows, median and p95 position error, yaw-rate error, and the
+baseline of holding speed, yaw rate and side slip:
+
+| Phase | 0.5 s ahead | 1.0 s ahead | Holding, 1.0 s |
+|---|---|---|---|
+| all (n 1200) | 0.09 / 0.27 m, 1.4 deg/s | 0.35 / 1.10 m, 1.3 deg/s | 2.36 / 6.09 m |
+| cornering, yaw over 12 deg/s (n 549) | 0.13 / 0.34 m | 0.52 / 1.27 m, 3.1 deg/s | 2.99 m |
+| near the limit, side slip over 4 deg (n 357) | 0.14 / 0.33 m | 0.54 / 1.34 m, 3.9 deg/s | 3.17 m |
+| braking (n 174) | 0.10 / 0.26 m | 0.46 / 1.14 m, 4.0 deg/s | 4.50 m |
+
+Gates: position at 1.0 s under 1 m PASS, yaw and side slip twice as good as holding PASS, rear saturation in time on recorded slides FAIL
+(the one slide in the test dates: logged peak side slip 10.4 deg, model 3.4). Fitted: yaw inertia x 2.00, steering delay 0.03 s, rear drive
+coupling kd_r 0.16 (old fit 0.059).
+
+**Reading:** open loop, the yaw dynamics are predictive in every phase, braking and the limit included, to about 0.5 m at 1 s. The
+closed-loop failures of the yaw harness (above) come from the missing controller stages, not the car model. With this quick refit the
+closed-loop harness spins in the first braking zone, so it stays off. The refit is a 3-log quick fit and is not adopted; a normal-mode fit
+(24 logs) is for when it is needed.
+**Use now:** this open-loop model judges short corner decisions from a measured state (1 to 1.5 s): the M4-adapt continuations (item 5)
+and braking-sequence alternatives (item 4), compared by time and end state. That is the K48 lesson: whole alternatives, not one throttle.
