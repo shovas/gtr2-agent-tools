@@ -153,3 +153,23 @@ The four adaptations that write `lon.scale` (learning scale, cold tyres, grip sc
 weakness is latent, not costing time now. What the bases adapt is the per-section speed learning (SustainedGrip, frozen through qualifying) and the
 feedback stages. **First M3 question, being driven:** practice learns at 50 L and qualifying runs at 18 L, about 32 kg lighter. Practice at 38 L (the
 least that carries 10 flying laps), qualifying unchanged, against practice at 50 L: two events each, in turn.
+
+### The what-if model in braking and slow corners (brief item 1)
+
+Added to the exit model of plan 12 section 59.10: the measured brake map (deceleration net of drag against pedal, 0.1 s late: 0.2 6.3, 0.4 9.3,
+0.6 10.9, 0.78 13.3 m/s2; the pedal never goes past about 0.85), combined braking and side force on both axles (60/40 split), and the logged brake
+replayed. Offset to the real line, replaying logged pedals from each lap's state, held-out L.86 session, rms over the window:
+
+| Window | Exit model (59.10) | + braking | + optimum's own tracker, understeer 1e-4 s2/m2 |
+|---|---|---|---|
+| 600 to 800 m | 0.17 | 0.18 | 0.34 |
+| 1130 to 1330 m | 4.21 | 0.31 | 0.71 |
+| 2080 to 2320 m | 0.23 | 0.26 | 0.55 |
+| 2400 to 2600 m (trail braking) | - | 1.08 | 0.77 |
+| 3830 to 4080 m | 23.2 | 0.64 | 0.51 |
+| 4450 to 4700 m | 15.7 | 0.97 | 0.29 |
+
+Lower front grip under braking makes it worse (1.3: 1.1 to 2.0 m), so the 1 to 1.7 m the car runs wide at 2450 to 2575 m (the same on every lap,
+spread 0.07 to 0.31 m) is the tracker's own line (0.3 s preview, kinematic feedforward), which the second model reproduces. **State:** about 0.5 m
+everywhere; the path-tracking law is better on exits, the real tracker in slow corners. Enough to compare whole entry choices by time, not yet to
+judge a 0.5 m margin to the edge.
