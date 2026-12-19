@@ -2290,3 +2290,9 @@ lap 10 at 2716 m (30 degrees sideways at 22 m/s in second gear, one track-limit 
 the error; the spin is in a section the ceiling did not raise (2500 to 2750 m, factor 1.01), so not shown to be the ceiling's, but it is a failure the
 guardrail counts. **The 1.20 ceiling stays the qualifying base only; L.86 stays the race base.** The 2716 m spin goes to the unloaded-rear work
 (the K44 lifts are at 2600 m).
+
+**The 2716 m spin, sample by sample** (`full_20261218_182120.csv`, laps 9 and 10, 2600 to 2725 m): on both laps the inner rear wheel goes light at
+2616 to 2622 m (load 0 to 214 N, the kerb). On lap 9 the throttle falls from 0.57 to 0.19 at once and returns at 2628 m with the wheel back: clean.
+On lap 10 it rises to 0.93 while the wheel is still in the air; when it lands the rear grip is 0.4 and 0.2, the tail swings, and the counter-steer
+grows (+0.33, -0.44, +0.38, -0.52) until the car is 30 degrees sideways. **A concrete unloaded-wheel case:** power applied during the unloading,
+then a growing oscillation, not a lack of grip in the section. The light-wheel brake on the throttle (K44) is off in L.86.
