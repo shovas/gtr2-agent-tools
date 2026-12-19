@@ -476,3 +476,11 @@ or the instability, as its backtest scope says. The second T event is dropped fr
 1:45.86, mean 1:45.95. With event 1 (1:45.92): R 1:45.93 against the contemporaneous control 1:45.92, **+0.01 s, under 1 SE: reject** (the
 pass rule's early stop). It matches the measured size of its mechanism (raises of x1.0015 to x1.005, about 0.01 s). The option stays, off.
 Queue 34 ended at the event boundary after R2. GTR2 closed, the game folder clean.
+
+### Pooled event ledger, 19 complete events (2026-12-18 to 19)
+
+Qualifying means (laps 2 to 4, three sessions) spread **sd 0.090 s** between events. Practice pace correlates only weakly with them (-0.29).
+Learned section factors that differ between events: 1750 m (1.05 to 1.08) and 3000 m (1.10 to 1.19) go with slower events (corr +0.60,
++0.52). Both are high in the learn-high events, so the correlation is confounded with that candidate, not a causal finding. It is a lead:
+a high learned factor at those two sections may cost time, not gain it. Control events (`evc`, 7) average 1:45.95; best event 1:45.92.
+The pole 1:45.593 is 0.33 s, about 3.7 event sd, away. No lever tried on 2026-12-19 (practice fuel, rear-cap, steering preview) moved it.
