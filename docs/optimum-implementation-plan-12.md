@@ -2300,3 +2300,8 @@ Throttle stages at 2610 to 2630 m: on lap 9 the last stage (tail swing, wide lif
 was in the air; on lap 10 the wheel still had 1,342 N at 2616 m, so nothing cut until 2620 m, after the landing, while the pedal law asked 0.96.
 **Candidate (K49, not built):** never raise the throttle while a rear wheel is unloaded (hold, rather than K44's cut, which cost 0.4 throttle-s a
 lap). One spin in 20 race laps, none in qualifying: queued behind K48.
+
+**K48 driven (0.5 m, 28 L, in turn with L.86, 19:25 to 20:27, no track limits):** L.86 1:46.36, 1:46.40; K48 1:46.37, 1:46.44; bests 1:46.02,
+1:46.09 against 1:45.98, 1:45.91. By sequence (12 laps each): 630 m -0.037 s, 2950 m -0.035, 3640 m -0.034, but 1925 m +0.076 and 2395 m +0.052:
+the 2110 m grant is smaller (0.52 against K47's 0.6 to 0.7) and still taken back at 2140 m (0.23). Total +0.023 s: **not adopted** (new rule).
+Offline at 1.0 m the supervisor gives nearly nothing extra at 2090 to 2200 m and still allows it at 3120 to 3260 m: queued as K48b.
