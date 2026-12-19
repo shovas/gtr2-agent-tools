@@ -413,6 +413,7 @@ def main():
     ap.add_argument("--optimum-event-save", default=None, metavar="NAME", help="practice of one event: when --optimum-learn-laps ends, write the learned section factors to gtr2_ui/runs/NAME (gtr2-explore.py --event deletes it when the event is over)")
     ap.add_argument("--optimum-event-load", default=None, metavar="NAME", help="qualifying of the same event: start with the section factors practice wrote to gtr2_ui/runs/NAME (it must exist and be of this track, car, path and plan) and learn nothing more")
     ap.add_argument("--optimum-learn-part", type=float, default=0.0, help="--optimum-learn: raise a section only where the throttle was partial for more than this share of its loops in the lap, with no slide or wide lift (0 = every settled section)")
+    ap.add_argument("--optimum-learn-time", type=float, default=0.0, help="plan M: a practice raise is judged by elapsed time: when the lap after a section was raised took more than SEC longer over that section and the next (exit and straight) than the lap before it, the raise is undone and the section raised no more this session (0 = off)")
     ap.add_argument("--optimum-wn", type=float, default=2.5, help="the tracker's target closed-loop lateral bandwidth, rad/s (tracker.WN 2.5)")
     ap.add_argument("--optimum-steer-tau", type=float, default=0.0, help="plan M: the preview of the tracker's steering feedforward, s (0 = tracker.TAU 0.30, plan C's start value, never varied; the measured steering lag is about 0.1 to 0.15 s)")
     ap.add_argument("--optimum-steer", action="store_true", help="--optimum-path: the tracker steers the flying laps (the driver keeps the pedals, and takes the steering back past --horizon-off metres or --horizon-beta degrees of sideslip)")
@@ -2705,7 +2706,27 @@ def main():
                             opt_["trk"].p = otk_.Path(X_, Y_)
                             opt_["vbase"] = opt_["vtrial"] * tf_
                             live_event("OPTIMUM", now - t0, x, z, speed, "line trial: seed %d lap %d pattern %s" % (args.optimum_line_trial, tel["lap"] - start_lap, "".join("+" if g_ > 0 else "-" if g_ < 0 else "0" for g_ in tg_)))
+                        if args.optimum_learn_time > 0.0 and not frozen_:      # plan M: section entry times of this lap
+                            st_ = opt_.setdefault("st", {})
+                            if opt_.get("st_lap") != tel["lap"]:
+                                opt_["st_lap"] = tel["lap"]
+                                opt_["st_prev"] = st_.copy()
+                                st_.clear()
+                            if sec_ <= 1 or sec_ - 1 in st_:      # in order from the line (the first loops of a lap can still read the last section)
+                                st_.setdefault(sec_, now)
                         if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not frozen_:      # a lap ended: +2 % where settled, -3 % where not
+                            if args.optimum_learn_time > 0.0:      # plan M: the factors the finished lap was driven on
+                                lt_ = opt_.setdefault("lt", {"drv": opt_["f"].copy(), "pdrv": None, "ptimes": None, "blk": np_.zeros(len(opt_["f"]))})
+                                sp_ = opt_.get("st_prev", {})
+                                n_ = len(opt_["f"])
+                                tm_ = np_.array([sp_[j_ + 1] - sp_[j_] if j_ in sp_ and j_ + 1 in sp_ else np_.nan for j_ in range(n_ - 1)])
+                                if lt_["ptimes"] is not None and lt_["pdrv"] is not None and tel["lap"] - start_lap >= 3:
+                                    for j_ in range(n_ - 2):
+                                        dt_ = tm_[j_] + tm_[j_ + 1] - lt_["ptimes"][j_] - lt_["ptimes"][j_ + 1]
+                                        if lt_["drv"][j_] > lt_["pdrv"][j_] + 1e-6 and dt_ > args.optimum_learn_time:
+                                            lt_["blk"][j_] = lt_["pdrv"][j_]
+                                            live_event("OPTIMUM", now - t0, x, z, speed, "elapsed-time check: section %d raised %.3f -> %.3f cost %+.3f s over it and the next: undone, held" % (250 * j_, lt_["pdrv"][j_], lt_["drv"][j_], dt_))
+                                lt_["ptimes"], lt_["pdrv"] = tm_, lt_["drv"].copy()
                             up_ = ~opt_["hold"] if args.optimum_learn_part <= 0.0 else (~opt_["hold"]) & (opt_["npart"] > args.optimum_learn_part * np_.maximum(opt_["ntot"], 1.0))      # --optimum-learn-part: raise only where the throttle was partial (5.19: the reserve is in part-throttle sections)
                             opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(up_, opt_["f"] * (1.0 + args.optimum_learn_up), opt_["f"])), 0.9, args.optimum_learn_high)
                             if args.optimum_grip_plan > 0.0 and tel["lap"] - start_lap >= 2:      # plan J: factors from the mean of the flying laps' spare front grip (the out lap is cold)
@@ -2738,6 +2759,10 @@ def main():
                                 if "sus" in opt_:      # K32: the out lap is cold
                                     opt_["sus"].clear()
                                 opt_["gmin"] = np_.full(len(opt_["f"]), np_.nan)
+                            if args.optimum_learn_time > 0.0 and "lt" in opt_:      # plan M: held sections keep the value before the costly raise
+                                bk_ = opt_["lt"]["blk"]
+                                opt_["f"] = np_.where(bk_ > 0.0, np_.minimum(opt_["f"], bk_), opt_["f"])
+                                opt_["lt"]["drv"] = opt_["f"].copy()
                             opt_["npart"][:] = 0.0
                             opt_["ntot"][:] = 0.0
                             opt_["bad"][:] = False

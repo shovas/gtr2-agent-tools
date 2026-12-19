@@ -484,3 +484,53 @@ Learned section factors that differ between events: 1750 m (1.05 to 1.08) and 30
 +0.52). Both are high in the learn-high events, so the correlation is confounded with that candidate, not a causal finding. It is a lead:
 a high learned factor at those two sections may cost time, not gain it. Control events (`evc`, 7) average 1:45.95; best event 1:45.92.
 The pole 1:45.593 is 0.33 s, about 3.7 event sd, away. No lever tried on 2026-12-19 (practice fuel, rear-cap, steering preview) moved it.
+
+## Brief 2026-12-19 b: how the driver turns capability into elapsed time
+
+Data: qualifying laps 2 to 4 of the 19 complete events (171 laps), timed per 250 m section from the logged path distance (the path is 4887 m;
+lap times from this timing are within about 0.1 s of the game's, so they are used only for comparisons).
+
+### Is the learner overdriving? At 3000 m, yes, beyond a factor of about 1.15; at 1500 m, no
+
+Event means against the learned factor, the seven laps with big losses at 3000 m removed:
+
+| Section | Factor | Own time | Next section | Exit speed |
+|---|---|---|---|---|
+| 3000 to 3250 m | 1.10 to 1.13 (14 events) | 6.71 s | 4.63 s | 43.8 m/s |
+| | 1.15 to 1.19 (5 events) | 6.70 s | 4.70 s | 42.5 m/s |
+| 1500 to 1750 m | 1.12 (6) | 6.39 s | 4.22 s | 53.5 m/s |
+| | 1.17 (9) | 6.30 s | 4.21 s | 53.7 m/s |
+
+At 3000 m a higher target buys about 0.01 s in the corner and costs 1.3 m/s on the exit and **0.07 s on the following straight**. All
+seven large losses there (+0.10 to +1.55 s) happened at high factors, six of them in one learn-high event that had learned 1.19. At 1500 m the
+higher factor is a real 0.09 s gain. So the overdriving is real, but it is local and starts at a threshold. It is a property of the learn-high
+candidate, already rejected: the qualifying base ends at 1.10 to 1.14 at 3000 m, below the point where the cost appears.
+
+**A general mechanism, built and screened, off:** `--optimum-learn-time SEC`. In practice, when the lap after a raise takes more than SEC
+longer over the raised section and the next one than the lap before, the raise is undone and the section is held. **Replay screen** on the 22
+recorded practices (threshold 0.02 s): it would have held 3000 m in 6 practices, but only one of the over-raised learn-high ones. The raises
+come in steps of 1 to 2 %, and each step's cost is inside lap noise; the damage adds up over several steps. For the base, the plausible gain is
+about 0.01 s, below what the game can resolve. **Not queued.** A sharper form would compare exit speeds, which reacts more than time does.
+
+### What makes events differ (sd 0.090 s)
+
+Section shares of the between-event variance: **3000 m 56 %, 3250 m 30 %, 3500 m 7 %**. That is the seven large losses (4 % of laps).
+**Without them the event sd is 0.049 s**, and the rest is the learned factors at 1500 m (39 %) and 250 m (25 %; 1.02 -> 5.05 s,
+1.05 -> 4.96 s). Session and lap order: qualifying sessions 1, 2, 3 average 1:45.89, 1:45.90, 1:45.94; laps 2, 3, 4 1:45.98, 1:45.88, 1:45.88.
+**For the tests:** the spread between events is mostly rare 0.3 s losses at 3000 m and differences in what practice learned. A screen that
+flags laps with a big loss at 3000 m, and reports event means with and without them, roughly halves the noise without changing the pass rule.
+The rule itself stays as it is.
+
+### Opportunity budget, the 1:45.593 gap (about 0.30 s from the base's mean)
+
+Without the overdriven event (162 laps; mean 1:45.89, timed as above):
+- **Consistency** (each section's mean against its 10th percentile, at matched entry speed): 3000 m 0.043, 250 m 0.024, 4500 m 0.024,
+  2500 m 0.022, 1500 m 0.013, 0 and 1000 m 0.010 each, the rest under 0.01; **sum 0.205 s**. That is an upper bound, partly noise and not
+  additive.
+- **Plan** (each section's best event mean): sum 0.239 s, reachable only if one plan does it everywhere at once.
+- **The 1:45.74 lap** (fastest by this timing, the rear-cap event) gained mainly at 3000 to 3250 m (-0.13 s together), 1250 to 1500 m
+  (-0.07) and 250 m (-0.03), all near the variable sections, not one new technique.
+
+**Reading:** no single mechanism holds the 0.30 s. The biggest recoverable items are the 3000 to 3500 m sequence (execution consistency:
+corner exit and the straight after it), then the learned plan at 250 and 1500 m (a higher factor is faster there; the learner does not always
+reach it). Next: what separates good from bad passes at 3000 m, at matched entry state (brake release, rotation, throttle timing).
