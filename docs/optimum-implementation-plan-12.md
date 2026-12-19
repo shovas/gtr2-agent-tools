@@ -2296,3 +2296,7 @@ guardrail counts. **The 1.20 ceiling stays the qualifying base only; L.86 stays 
 On lap 10 it rises to 0.93 while the wheel is still in the air; when it lands the rear grip is 0.4 and 0.2, the tail swings, and the counter-steer
 grows (+0.33, -0.44, +0.38, -0.52) until the car is 30 degrees sideways. **A concrete unloaded-wheel case:** power applied during the unloading,
 then a growing oscillation, not a lack of grip in the section. The light-wheel brake on the throttle (K44) is off in L.86.
+Throttle stages at 2610 to 2630 m: on lap 9 the last stage (tail swing, wide lift, rear brake easing) cut the throttle to 0 at 2616 m while the wheel
+was in the air; on lap 10 the wheel still had 1,342 N at 2616 m, so nothing cut until 2620 m, after the landing, while the pedal law asked 0.96.
+**Candidate (K49, not built):** never raise the throttle while a rear wheel is unloaded (hold, rather than K44's cut, which cost 0.4 throttle-s a
+lap). One spin in 20 race laps, none in qualifying: queued behind K48.
