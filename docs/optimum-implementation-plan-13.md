@@ -238,3 +238,18 @@ Per corner sequence, harness minus real, the same plan (qualifying lap 3 of full
   0.3 throttle until 672 m (the unwind stage). The brake comes from a stage after the unwind in the chain (logged in `thr_grade`, opt_why 0),
   not from the pedal law. The harness does neither, and that is its 630 m gain. The other three gains (970, 1925, 2395 m) are to be traced the
   same way, stage by stage, before any harness result counts.
+
+### M2 harness: the gap is the plant, not missing stages; cornering drag added (2026-12-19)
+
+- **The pedal law matches the car.** Fed the real lap's states (s, u) in open loop, the harness's `Longitudinal` brakes on the same samples as the
+  logged one 99.3 % of the time (1216 real, 1204 harness). The 640 m brake is the law reacting to the real car's state. Its settings in
+  `qualifying_lon` are right, and the per-loop assignments in gtr2-drive-lap.py change nothing that matters on this lap.
+- **The missing physics was cornering drag.** A point mass loses no speed to the side force. Added `SCRUB`, the share of the side force that
+  acts against the motion (slip-angle drag). Fitted to the lap total: 0.035 gives **1:45.85, real 1:45.85**. Held out (qualifying lap 3 of
+  full_20261219_010654, real 1:45.92): **1:45.90**.
+- **Per-segment error stays at about 0.11 s rms** (0.10 without the drag), the same pattern in both sessions: the harness is fast at 970 m and
+  2395 m (-0.12, -0.15 s) and slow at 2950 to 4335 m (+0.14 to +0.20 s). It is systematic, so a paired comparison (two controllers in the same
+  plant) cancels most of it. Absolute segment predictions are not yet trustworthy; per-corner grip (a higher-speed and a lower-speed mu) is the
+  next fit.
+- **Use now:** paired controller comparisons and disturbance tests over a whole lap (6 s of compute a lap), judged on lap totals. Not yet
+  corner-level acceptance.

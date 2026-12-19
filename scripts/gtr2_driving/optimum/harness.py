@@ -29,6 +29,7 @@ FULL = np.array([[20, 9400], [27, 8900], [44, 7470], [56, 6380], [65, 5620], [75
 BRAKE_PEDAL = np.array([0.0, 0.03, 0.2, 0.4, 0.6, 0.78, 1.0])
 BRAKE_DECEL = np.array([0.0, 2.0, 6.3, 9.3, 10.9, 13.3, 14.0])      # m/s2 net of drag, pedal 0.1 s earlier (plan 13)
 K_US = 1.0e-4      # understeer, s2/m2 (plan 13 fit)
+SCRUB = 0.035      # cornering drag: this share of the side force acts against the motion (slip-angle drag); fitted to one lap's time, held-out lap within 0.02 s (plan 13)
 WHEELBASE = 2.70
 SHADOW = Path(__file__).resolve().parent.parent / "learned" / "4imol_gt_maserati_mc12.horizon_model_sss0all.json"
 GAIN_V = (15.0, 25.0, 35.0, 45.0, 55.0, 70.0, 90.0)      # horizon.model.GAIN_V
@@ -110,6 +111,7 @@ class Harness:
             fxm = math.sqrt(max(0.0, (MU_R * fr) ** 2 - ((1 - SH_F) * M * ay) ** 2))
             if fx > fxm and bk <= 0:
                 a = (fxm - 0.572 * u * u - 200.0) / M
+            a -= SCRUB * abs(ay)      # slip-angle drag of the side force
             right = np.array([vdir[1], -vdir[0]])      # right of travel in x, z
             vdir = vdir + right * (ay / max(u, 1.0)) * self.dt
             vdir /= np.linalg.norm(vdir)
