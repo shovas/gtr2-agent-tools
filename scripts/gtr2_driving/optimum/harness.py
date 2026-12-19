@@ -25,7 +25,9 @@ from . import longitudinal as olo
 from . import carbook as ocb
 
 M, MU_F, MU_R, SH_F = 1259.0, 1.55, 1.40, 0.45
-FULL = np.array([[20, 9400], [27, 8900], [44, 7470], [56, 6380], [65, 5620], [75, 4900]], float)      # N at full throttle by m/s (logged)
+FULL = np.array([[20, 9400], [27.5, 8835], [32.5, 8810], [37.5, 8906], [42.5, 7812], [47.5, 7463], [52.5, 6453], [57.5, 6361], [62.5, 5816],
+                 [67.5, 5588], [75, 4900]], float)      # N at full throttle by m/s between shifts (six qualifying sessions, 2026-12-18; plan 13)
+SHIFTS = ((39.3, 0.074), (50.7, 0.083), (61.5, 0.098))      # upshift speed (m/s) and the drive time each costs (s), measured (plan 13)
 BRAKE_PEDAL = np.array([0.0, 0.03, 0.2, 0.4, 0.6, 0.78, 1.0])
 BRAKE_DECEL = np.array([0.0, 2.0, 6.3, 9.3, 10.9, 13.3, 14.0])      # m/s2 net of drag, pedal 0.1 s earlier (plan 13)
 K_US = 1.0e-4      # understeer, s2/m2 (plan 13 fit)
@@ -73,6 +75,8 @@ class Harness:
         trk.i = i
         lon = self._lon()
         t, psi_prev, ped, brk_hist, thr_ = 0.0, None, 0.0, [], 0.0
+        gap_, u_prev = 0.0, float(u0)
+        armed_ = [float(u0) < vs_ for vs_, _ in SHIFTS]      # a shift fires once, re-armed 3 m/s below its speed (a downshift)
         s_prev, lapc, out = None, 0, {k: [] for k in ("t", "s", "e", "u", "pedal", "thr", "cmd", "margin")}
         lap_t = []
         while t < t_max:
@@ -100,6 +104,15 @@ class Harness:
             thr_ += max(-self.throttle_rate * self.dt, min(self.throttle_rate * self.dt, (max(0.0, ped) if ped >= 0.0 else ov) - thr_))
             d = thr_
             full_ = np.interp(u, FULL[:, 0], FULL[:, 1])
+            for k_, (vs_, gt_) in enumerate(SHIFTS):      # an upshift: no drive for its measured time
+                if armed_[k_] and u_prev < vs_ <= u:
+                    gap_, armed_[k_] = gt_, False
+                elif u < vs_ - 3.0:
+                    armed_[k_] = True
+            u_prev = u
+            if gap_ > 0.0:
+                gap_ -= self.dt
+                full_ = 0.0
             fx = (d * full_ - (1.0 - d) * 0.2 * full_) if bk < 0.03 else (-M * np.interp(bk, BRAKE_PEDAL, BRAKE_DECEL) + d * full_)
             a = (fx - 0.572 * u * u - 200.0) / M
             ff, fr = 5007 + 1.055 * u * u - 117 * a, 7140 + 1.493 * u * u + 95 * a

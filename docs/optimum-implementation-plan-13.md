@@ -257,3 +257,20 @@ Per corner sequence, harness minus real, the same plan (qualifying lap 3 of full
   scrub 0.035 and 0.045: segment rms 0.097 to 0.129 s on both sessions, no better than without. The bias is not grip against load; the next
   candidates are the line itself (the real car runs 1 to 1.7 m wide at 2450 to 2575 m, the harness's own line differs) and gear-limited drive
   in the slow corners (2950 to 4335 m).
+
+### M2 harness: drive by gear and shift gaps measured; the segment bias stays (2026-12-19 morning)
+
+- **Corner minimums:** the harness carries more speed at the apex of every slow corner, by 0.3 to 1.5 m/s (most at 1458, 2081 and 2603 m,
+  the same in both sessions).
+- **Exit drive was under-modelled:** on full throttle in 2nd gear the real car accelerates at 6.1 to 7.1 m/s2 at 30 to 40 m/s, against the
+  harness's 5.5 to 5.8. Refitted from six qualifying sessions (full throttle, nearly straight, shift gaps excluded): 8835 to 8906 N at 27 to
+  40 m/s, 5 to 9 % above the old table at 30 to 45 m/s.
+- **Upshifts measured:** each costs this much full-drive time: 2-3 at 39.3 m/s 0.074 s (n 67, quartiles 0.067 to 0.083), 3-4 at 50.7 m/s
+  0.083 s (n 108), 4-5 at 61.5 m/s 0.098 s (n 72). Now in the harness (`SHIFTS`, firing once and re-armed 3 m/s below; without the re-arm the
+  speed hovered at a shift point and the lap took 2:06).
+- **Result at scrub 0.035:** 1:45.79 and 1:45.82 against the real 1:45.85 and 1:45.92. **Segment rms 0.098 and 0.112 s, unchanged.** The
+  harness is still fast at 2395 to 2950 m (-0.15 s) and slow at 2950 to 4335 m (+0.10 to +0.18 s), in both sessions.
+- **Conclusion:** four physical refinements (cornering drag, separate throttle, load sensitivity, drive by gear and shifts) moved the lap total
+  but not the segment shape. The bias is likely what a point mass cannot hold: yaw and transient balance at turn-in, and the real car's
+  higher-than-modelled apex grip loss (it is 0.3 to 1.5 m/s slower at every apex). **The harness stands as a whole-lap, paired-comparison tool
+  only.** Corner-level work goes to the what-if model on logged states (0.5 m) and, for optimisation, CasADi with a yaw model.
