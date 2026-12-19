@@ -307,3 +307,29 @@ following straights, about 0.1 to 0.15 s at most: at the pass rule's scale, not 
 in rear-limited corners, the family closed in plan 12 (K43 to K48), but it rests on evidence plan L never had: a measured, consistent rear-
 capability gap between practice and qualifying. Proposed form, not yet run: in qualifying, raise the frozen plan only in sections whose
 practice evidence is rear-limited, by the square root of the live rear estimate over practice's, capped by the 1.20 ceiling.
+
+### Yaw model in the harness: three variants, all worse than the point mass in closed loop (2026-12-19)
+
+`Harness(yaw=...)` replaces the point mass with a single-track model (yaw rate, side slip, axle forces that saturate at the friction ellipse
+left after the longitudinal force; the measured drive, brake map and shift gaps unchanged). It adds a traction stage in K43's form: drive only
+as far as the rear's ellipse leaves after the side force the turn needs, margin 0.96. Closed-loop lap on the logged plan, both validation
+sessions (real 1:45.85 and 1:45.92):
+
+| Variant | Lap | Segment rms | Time > 2.5 m off the line | Max side slip |
+|---|---|---|---|---|
+| point mass (reference) | 1:45.79, 1:45.82 | 0.098, 0.112 s | - | - |
+| generic (CG 59 % rear, stiffness 19 and 20 per unit load, the point mass's axle capacities) | 1:47.55, 1:47.63 | 0.26, 0.27 s | 10.5 to 10.9 s | 8.4 deg |
+| `yaw="horizon"`: the fitted horizon tyres, loads, combined slip, geometry and inertia (2026-12-06 fit) | 1:46.86, 1:46.92 | 0.17, 0.18 s | 6.1 to 6.5 s | 5.4 deg |
+| horizon + the driver's steering rack (`rack=True`) | 1:47.33, 1:47.34 | 0.23 s | 8.0 to 8.8 s | 10.8 deg |
+
+Found on the way: (1) with no traction stage the model spins on the first power exit (465 m); the real car's stages prevent exactly that.
+(2) The point mass's mu (1.55 front, 1.40 rear) assumes a 45/55 force split. Under the single-track's geometric split (41/59) the same mu
+oversteers on trail-braking entries, and the real car is front-limited more often than rear-limited (plan 13, M3). (3) The rack makes the
+excursions worse, not better.
+
+**Reading:** in closed loop the yaw models drift 1 to 2.5 m wide at corner exits (495, 575, 680, 1095, 1195, 2120 m). The real car does not,
+because of the feedback stages not modelled here (ThrottleEase, slip governor, the learned per-section speeds tuned on the real car's own
+dynamics). A yaw model cannot be judged in closed loop before those stages exist, and it needs its own open-loop validation against logged
+inputs first (horizon's fit was on 2026-12-06 logs, before plan L's line and setup changes). **Decision:** the point mass stays the
+harness's default for whole-lap comparisons. The yaw options stay in the module, off. Corner-level optimisation (CasADi) needs a refit of
+the horizon car on current logs (open loop, the same windows as its 2026-12-06 fit) before it can rely on yaw dynamics.

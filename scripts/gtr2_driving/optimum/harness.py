@@ -23,6 +23,10 @@ from . import _HERE  # noqa: F401
 from . import tracker as otk
 from . import longitudinal as olo
 from . import carbook as ocb
+try:
+    from horizon import model as _hm      # the fitted single-track car (gtr2_driving/horizon)
+except Exception:
+    _hm = None
 
 M, MU_F, MU_R, SH_F = 1259.0, 1.55, 1.40, 0.45
 FULL = np.array([[20, 9400], [27.5, 8835], [32.5, 8810], [37.5, 8906], [42.5, 7812], [47.5, 7463], [52.5, 6453], [57.5, 6361], [62.5, 5816],
@@ -32,6 +36,11 @@ BRAKE_PEDAL = np.array([0.0, 0.03, 0.2, 0.4, 0.6, 0.78, 1.0])
 BRAKE_DECEL = np.array([0.0, 2.0, 6.3, 9.3, 10.9, 13.3, 14.0])      # m/s2 net of drag, pedal 0.1 s earlier (plan 13)
 K_US = 1.0e-4      # understeer, s2/m2 (plan 13 fit)
 LOAD_SENS = 0.0      # mu x (load / load at 40 m/s) ^ -LOAD_SENS per axle (tyre load sensitivity; 0 = off)
+YAW_A, YAW_B = 1.59, 1.11      # CG to front and rear axle, m (static loads 5007 and 7140 N over the 2.70 m wheelbase)
+YAW_IZ = 2220.0      # yaw inertia, kg m2 (m a b)
+YAW_CF, YAW_CR = 19.0, 20.0      # cornering stiffness per unit load, 1/rad: 1/cf - 1/cr = g K_US L gives the fitted understeer
+YAW_MU_F, YAW_MU_R = MU_F * 0.41 / SH_F, MU_R * 0.59 / (1 - SH_F)      # the point mass's axle capacities under the single-track's geometric split (b/L, a/L)
+YAW_TRACTION = 0.96      # the traction stage's margin in the yaw model
 SCRUB = 0.035      # cornering drag: this share of the side force acts against the motion (slip-angle drag); fitted to one lap's time, held-out lap within 0.02 s (plan 13)
 WHEELBASE = 2.70
 SHADOW = Path(__file__).resolve().parent.parent / "learned" / "4imol_gt_maserati_mc12.horizon_model_sss0all.json"
@@ -46,15 +55,18 @@ def qualifying_lon(lon, kappa):
 
 
 class Harness:
-    def __init__(self, path_npz, v_s, v, dt=0.01, brake_rate=8.0, throttle_rate=8.0, overlap=True):
+    def __init__(self, path_npz, v_s, v, dt=0.01, brake_rate=8.0, throttle_rate=8.0, overlap=True, yaw=False, rack=False):
         P = np.load(path_npz)
         self.s, self.x, self.z, self.k = P["s"], P["x"], P["z"], P["kappa"]
         self.room = (P["room_l"], P["room_r"]) if "room_l" in P else None
         self.length = float(self.s[-1] + np.mean(np.diff(self.s)))
         g = json.loads(SHADOW.read_text())
-        self.gv, self.g = np.asarray(GAIN_V, float), np.asarray(g.get("params", g)["gain"], float)
+        self.hp = g.get("params", g)
+        self.gv, self.g = np.asarray(GAIN_V, float), np.asarray(self.hp["gain"], float)
         self.v_s, self.v = np.asarray(v_s, float), np.asarray(v, float)
         self.dt, self.brake_rate, self.throttle_rate, self.overlap = dt, brake_rate, throttle_rate, overlap
+        self.rack = rack      # yaw models: steer through the driver's rack model
+        self.yaw = yaw      # "horizon": the fitted horizon tyres and yaw inertia; True: the generic single-track model; False: the point mass (yaw rate, side slip, saturating axle forces) in place of the point mass
 
     def _lon(self):
         vp = np.interp(self.s, self.v_s, self.v, period=self.length)
@@ -76,12 +88,14 @@ class Harness:
         lon = self._lon()
         t, psi_prev, ped, brk_hist, thr_ = 0.0, None, 0.0, [], 0.0
         gap_, u_prev = 0.0, float(u0)
+        rk_x, rk_v = None, 0.0      # the steering rack's position and speed (yaw models with rack=True)
+        vl, yr = 0.0, 0.0      # yaw model: lateral velocity (right positive) and yaw rate (right positive)
         armed_ = [float(u0) < vs_ for vs_, _ in SHIFTS]      # a shift fires once, re-armed 3 m/s below its speed (a downshift)
         s_prev, lapc, out = None, 0, {k: [] for k in ("t", "s", "e", "u", "pedal", "thr", "cmd", "margin")}
         lap_t = []
         while t < t_max:
-            psi = math.atan2(-vdir[0], -vdir[1])
-            r = 0.0 if psi_prev is None else ((psi - psi_prev + math.pi) % (2 * math.pi) - math.pi) / self.dt
+            psi = math.atan2(-vdir[0], -vdir[1])      # yaw model: vdir is the body's heading
+            r = yr if self.yaw else (0.0 if psi_prev is None else ((psi - psi_prev + math.pi) % (2 * math.pi) - math.pi) / self.dt)
             psi_prev = psi
             cmd, inf = trk.step(-p[0], -p[1], psi, u, r)
             s = float(self.s[inf["i"]])
@@ -116,6 +130,28 @@ class Harness:
             fx = (d * full_ - (1.0 - d) * 0.2 * full_) if bk < 0.03 else (-M * np.interp(bk, BRAKE_PEDAL, BRAKE_DECEL) + d * full_)
             a = (fx - 0.572 * u * u - 200.0) / M
             ff, fr = 5007 + 1.055 * u * u - 117 * a, 7140 + 1.493 * u * u + 95 * a
+            if self.yaw:
+                if self.rack and _hm is not None:      # the driver's steering rack (horizon.model.RACK, the wheel-mode input model)
+                    vmax_, inr_, fr_, st_, wn_, lo_, hi_ = _hm.RACK["steer"]
+                    wn_ = wn_ / math.sqrt(inr_)
+                    rk_x = cmd if rk_x is None else rk_x
+                    drv_ = wn_ * wn_ * (cmd - rk_x) - 1.8 * wn_ * rk_v
+                    if not (abs(rk_v) < 1e-4 and abs(drv_) <= st_):
+                        vn_ = rk_v + drv_ * self.dt
+                        rk_v = max(-vmax_, min(vmax_, math.copysign(max(abs(vn_) - fr_ * self.dt, 0.0), vn_)))
+                    else:
+                        rk_v = 0.0
+                    rk_x = max(lo_, min(hi_, rk_x + rk_v * self.dt))
+                    cmd = rk_x
+                p, vdir, u, vl, yr = self._yaw_step(p, vdir, u, vl, yr, cmd, fx, bk)
+                t += self.dt
+                mg = 9.0
+                if self.room is not None:
+                    k_ = inf["i"]
+                    mg = float((self.room[1][k_] if inf["e"] > 0 else self.room[0][k_]) - abs(inf["e"]))
+                for k_, v_ in (("t", t), ("s", s), ("e", inf["e"]), ("u", u), ("pedal", ped), ("thr", d), ("cmd", cmd), ("margin", mg), ("vl", vl), ("yr", yr)):
+                    out.setdefault(k_, []).append(v_)
+                continue
             kc = cmd * float(np.interp(u, self.gv, self.g)) / (WHEELBASE * (1.0 + K_US * u * u))      # right positive
             ay = u * u * kc
             muf = MU_F * (ff / (5007 + 1.055 * 1600.0)) ** -LOAD_SENS
@@ -143,3 +179,38 @@ class Harness:
         res = {k: np.asarray(v_) for k, v_ in out.items()}
         res["lap_t"] = lap_t
         return res
+
+    def _yaw_step(self, p, h, u, vl, yr, cmd, fx, bk):
+        """One step of the single-track model. Body frame, right positive: u forward, vl lateral, yr yaw rate. Axle side forces saturate at
+        the friction ellipse left after the longitudinal force (brake 60/40, drive on the rear): Fy = Fmax tanh(C alpha / Fmax)."""
+        dt, a_, b_ = self.dt, YAW_A, YAW_B
+        uu = max(u, 3.0)
+        delta = cmd * float(np.interp(uu, self.gv, self.g))      # road-wheel angle, right positive
+        ax_ = (fx - 0.572 * uu * uu - 200.0) / M
+        ff, fr = 5007 + 1.055 * uu * uu - 117 * ax_, 7140 + 1.493 * uu * uu + 95 * ax_
+        muf = YAW_MU_F * (ff / (5007 + 1.055 * 1600.0)) ** -LOAD_SENS
+        mur = YAW_MU_R * (fr / (7140 + 1.493 * 1600.0)) ** -LOAD_SENS
+        fxf, fxr = (0.6 * fx, 0.4 * fx) if fx < 0 else (0.0, fx)
+        if fx >= 0:      # the traction stage (K43 in the driver): drive only as far as the rear's ellipse leaves after the side force the turn needs
+            need_r = M * uu * abs(yr) * a_ / WHEELBASE
+            fxr = min(fxr, YAW_TRACTION * math.sqrt(max(0.0, (mur * fr) ** 2 - need_r * need_r)))
+        fmf = math.sqrt(max(1.0, (muf * ff) ** 2 - fxf * fxf))
+        fmr = math.sqrt(max(1.0, (mur * fr) ** 2 - fxr * fxr))
+        if self.yaw == "horizon":      # the fitted horizon car (2026-12-06 fit): its tyres, loads, combined slip, geometry and yaw inertia
+            a_, b_ = _hm.LF, _hm.LR
+            fyf, fyr, _, _ = _hm.axle_forces(self.hp, uu, vl, yr, cmd, ax_, max(0.0, fxr) / M)
+            fyf, fyr = float(fyf), float(fyr)
+        else:
+            alf = delta - math.atan2(vl + a_ * yr, uu)
+            alr = -math.atan2(vl - b_ * yr, uu)
+            fyf = fmf * math.tanh(YAW_CF * ff * alf / fmf)
+            fyr = fmr * math.tanh(YAW_CR * fr * alr / fmr)
+        du = (fxf * math.cos(delta) + fxr - fyf * math.sin(delta) - 0.572 * uu * uu - 200.0) / M + vl * yr
+        dv = (fyf * math.cos(delta) + fxf * math.sin(delta) + fyr) / M - uu * yr
+        iz_ = _hm.IZ * self.hp["iz_scale"] if self.yaw == "horizon" else YAW_IZ
+        dr = (a_ * (fyf * math.cos(delta) + fxf * math.sin(delta)) - b_ * fyr) / iz_
+        u, vl, yr = max(1.0, u + du * dt), vl + dv * dt, yr + dr * dt
+        right = np.array([h[1], -h[0]])
+        p = p + (h * u + right * vl) * dt
+        h = h + right * yr * dt
+        return p, h / np.linalg.norm(h), u, vl, yr
