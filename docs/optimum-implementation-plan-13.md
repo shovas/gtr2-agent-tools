@@ -131,3 +131,25 @@ Measured on 211 full logs since 2026-12-14 (about 1,800 lap lengths). Event: sid
 - Warnings also rank the lines by how hard they are to drive: L.66 none in 6 laps, L.68 one, L.69 nine in 6 laps. To be reported beside lap time from now on.
 
 Next: log it in the driver (shadow), then a response that eases the pedals, tested offline before any lap.
+
+## Plan M started (user, 2026-12-18 night): plan L is exhausted (plan 12 section 59.12)
+
+Brief: extend the what-if model into braking and slow corners; look for time at braking and entry; compare whole feasible alternatives by elapsed
+time (K48's lesson); M1 and M2 quickly; M3's unified capability estimator as a performance lever; adaptive local continuations; a new opportunity
+budget on the qualifying base; event-level uncertainty beside lap statistics. Saved in `docs/current-mission.md`.
+
+### Where the lap's time goes, qualifying base (18 qualifying laps, laps 2 to 4 of six sessions)
+
+Per corner sequence, seconds per lap in braking (brake over 0.05), partial throttle and full throttle: braking 28.2 s, partial 18.6 s, full 60.0 s.
+The tyres' combined use, as |a| over 1.5 times the total wheel load (downforce included) divided by the mass, has its median at 0.71 to 0.81 while
+braking and 0.59 to 0.95 on partial throttle. **That ratio overstates the room left:** at 2400 to 2560 m, where it says braking uses half the
+capacity, the car is trail-braking through a long left (lateral 12 to 24 m/s2, outer front grip 0.3 to 0.5) and follows the plan to 0.5 m/s. The
+braking zones are combined-grip limited, not under-braked; a fair budget needs the capacity under the actual lateral demand from the what-if model,
+not from a fixed coefficient. Global braking deceleration above 13.0 stays closed (plan 12).
+
+### M3 audit: the four `lon.scale` writers
+
+The four adaptations that write `lon.scale` (learning scale, cold tyres, grip scale, fuel scale) are all **off** in the qualifying and race bases: the
+weakness is latent, not costing time now. What the bases adapt is the per-section speed learning (SustainedGrip, frozen through qualifying) and the
+feedback stages. **First M3 question, being driven:** practice learns at 50 L and qualifying runs at 18 L, about 32 kg lighter. Practice at 38 L (the
+least that carries 10 flying laps), qualifying unchanged, against practice at 50 L: two events each, in turn.

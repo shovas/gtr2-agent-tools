@@ -18,6 +18,7 @@ the state, one row per card and per game session.
   control's mean. Sequential: start with 2 + 2 events; add a pair while undecided; stop and reject when the gain is under 1 standard error or
   negative; cap about 85 laps a side. Guardrails: no fewer clean laps, no new track-limit failures, race pace (50 L) not slower beyond its error.
   Measured scatter 2026-12-18: 0.065 s per qualifying lap (plan 12 section 59.9). For race-pace candidates the same logic on 10-lap 50 L runs.
+- **Mission (user, 2026-12-18 night): plan M** (`docs/optimum-implementation-plan-13.md`) with a performance focus; plan L is exhausted (plan 12 section 59.12, binding: nothing closed there is reopened without new evidence).
 - **Qualifying base (user, 2026-12-18): L.86 + `--optimum-learn-high 1.20`** (step 0.015), 1:45.93 mean over 27 laps against 1:46.01 (plan 12
   section 59.7, 4.8 standard errors). L.86 stays the race base.
 - Plan G (`docs/optimum-implementation-plan-7.md`) and its ledger (`docs/optimum-plan-g-ledger.md`, sessions 3.x to 5.26, paired runs 1 to 7)
