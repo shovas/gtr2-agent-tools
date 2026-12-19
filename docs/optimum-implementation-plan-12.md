@@ -2305,3 +2305,7 @@ lap). One spin in 20 race laps, none in qualifying: queued behind K48.
 1:46.09 against 1:45.98, 1:45.91. By sequence (12 laps each): 630 m -0.037 s, 2950 m -0.035, 3640 m -0.034, but 1925 m +0.076 and 2395 m +0.052:
 the 2110 m grant is smaller (0.52 against K47's 0.6 to 0.7) and still taken back at 2140 m (0.23). Total +0.023 s: **not adopted** (new rule).
 Offline at 1.0 m the supervisor gives nearly nothing extra at 2090 to 2200 m and still allows it at 3120 to 3260 m: queued as K48b.
+**K48b (1.0 m), 20:30 to 21:32:** L.86 1:46.33, 1:46.32; K48b 1:46.33, 1:46.35; no track limits. By sequence: 1925 m -0.005, 2395 m +0.015, 630 m
+-0.015, 2950 and 3640 m +0.00: the loss at 2110 m is gone and so are the gains. Total +0.018 s, **not adopted.** **Closing the exit-power family
+(K43 to K48):** every variant so far either keeps the gains and loses at 2110 m, or loses both. The what-if model cannot separate them sharply enough
+(section 59.10), and the remaining gain these variants showed is about 0.1 s a lap at best. Moving to the learning and practice items.
