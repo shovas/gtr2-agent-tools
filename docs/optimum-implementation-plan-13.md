@@ -253,3 +253,7 @@ Per corner sequence, harness minus real, the same plan (qualifying lap 3 of full
   next fit.
 - **Use now:** paired controller comparisons and disturbance tests over a whole lap (6 s of compute a lap), judged on lap totals. Not yet
   corner-level acceptance.
+- **Tyre load sensitivity does not explain the pattern:** mu x (load / load at 40 m/s)^-n per axle (`LOAD_SENS`, default 0) at n 0.1 and 0.2,
+  scrub 0.035 and 0.045: segment rms 0.097 to 0.129 s on both sessions, no better than without. The bias is not grip against load; the next
+  candidates are the line itself (the real car runs 1 to 1.7 m wide at 2450 to 2575 m, the harness's own line differs) and gear-limited drive
+  in the slow corners (2950 to 4335 m).

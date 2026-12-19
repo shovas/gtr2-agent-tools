@@ -29,6 +29,7 @@ FULL = np.array([[20, 9400], [27, 8900], [44, 7470], [56, 6380], [65, 5620], [75
 BRAKE_PEDAL = np.array([0.0, 0.03, 0.2, 0.4, 0.6, 0.78, 1.0])
 BRAKE_DECEL = np.array([0.0, 2.0, 6.3, 9.3, 10.9, 13.3, 14.0])      # m/s2 net of drag, pedal 0.1 s earlier (plan 13)
 K_US = 1.0e-4      # understeer, s2/m2 (plan 13 fit)
+LOAD_SENS = 0.0      # mu x (load / load at 40 m/s) ^ -LOAD_SENS per axle (tyre load sensitivity; 0 = off)
 SCRUB = 0.035      # cornering drag: this share of the side force acts against the motion (slip-angle drag); fitted to one lap's time, held-out lap within 0.02 s (plan 13)
 WHEELBASE = 2.70
 SHADOW = Path(__file__).resolve().parent.parent / "learned" / "4imol_gt_maserati_mc12.horizon_model_sss0all.json"
@@ -104,11 +105,13 @@ class Harness:
             ff, fr = 5007 + 1.055 * u * u - 117 * a, 7140 + 1.493 * u * u + 95 * a
             kc = cmd * float(np.interp(u, self.gv, self.g)) / (WHEELBASE * (1.0 + K_US * u * u))      # right positive
             ay = u * u * kc
-            cap = MU_F * ff / (M * SH_F)
+            muf = MU_F * (ff / (5007 + 1.055 * 1600.0)) ** -LOAD_SENS
+            mur = MU_R * (fr / (7140 + 1.493 * 1600.0)) ** -LOAD_SENS
+            cap = muf * ff / (M * SH_F)
             if fx < 0:
-                cap = min(cap, math.sqrt(max(0.0, (MU_F * ff) ** 2 - (0.6 * fx) ** 2)) / (M * SH_F), math.sqrt(max(0.0, (MU_R * fr) ** 2 - (0.4 * fx) ** 2)) / (M * (1 - SH_F)))
+                cap = min(cap, math.sqrt(max(0.0, (muf * ff) ** 2 - (0.6 * fx) ** 2)) / (M * SH_F), math.sqrt(max(0.0, (mur * fr) ** 2 - (0.4 * fx) ** 2)) / (M * (1 - SH_F)))
             ay = math.copysign(min(abs(ay), cap), ay)
-            fxm = math.sqrt(max(0.0, (MU_R * fr) ** 2 - ((1 - SH_F) * M * ay) ** 2))
+            fxm = math.sqrt(max(0.0, (mur * fr) ** 2 - ((1 - SH_F) * M * ay) ** 2))
             if fx > fxm and bk <= 0:
                 a = (fxm - 0.572 * u * u - 200.0) / M
             a -= SCRUB * abs(ay)      # slip-angle drag of the side force
