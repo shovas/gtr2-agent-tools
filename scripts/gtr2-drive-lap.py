@@ -161,6 +161,7 @@ def main():
     ap.add_argument("--optimum-ease-calm", type=float, default=0.0, help="plan L K22 (with --optimum-ease-back): the tail counts as calm only this many seconds after its slip angle was last past the --optimum-settle limit (0: when its decaying peak is under the limit)")
     ap.add_argument("--optimum-ease", type=float, default=0.0, help="plan L K18 (with --optimum-slip-axle): the slip governor and the wide lift ease the throttle off in proportion, over this band of axle grip (0.2) centred on the governor threshold and over 0.5 m centred on --optimum-wide, and feed it back at 4 a second; without it both cut it to zero and give it back at once. 0 = off")
     ap.add_argument("--optimum-gear-stay", type=float, default=0.0, help="plan L K17: change down only into a gear the plan keeps for at least this many seconds, counted from the corner's slowest point to the revs at which the next upshift comes; road speed is read from revs corrected for wheel slip, and off the brake at the plan's pace there is no downshift at all. A shorter visit costs two shifts for almost no thrust (2-3-2-3 between neighbouring corners). 0 = off")
+    ap.add_argument("--optimum-gear-stay-drive", action="store_true", help="plan M (with --optimum-gear-stay): a gear's stay out of a corner is driven with its engine force under the plan (drivetrain.drive_stay), not read from the plan's speeds, which rise faster than the car accelerates: 2nd at the 3000 m corner was dropped in whole sessions for 3rd at a cost of 0.1 to 0.17 s a lap")
     ap.add_argument("--optimum-gear-min", type=int, default=2, help="plan H C2a: lowest gear the corner-ahead choice may pick (1st needs the traction work first)")
     ap.add_argument("--optimum-blip", type=float, default=0.0, help="plan H C1: heel-and-toe (allowed by the user, 2026-12-09): seconds of throttle held at --optimum-blip-level with the brake at each C2a downshift while braking; 0 = none")
     ap.add_argument("--optimum-blip-level", type=float, default=0.5, help="plan H C1: blip throttle (the .hdc's DownshiftBlipThrottle is 0.50)")
@@ -2305,7 +2306,10 @@ def main():
                             sk_ = (round(dmin_[0] + opt_["s_now"]) % int(lo_.length), n_)
                             st_c = opt_.setdefault("stays", {})
                             if sk_ not in st_c:
-                                st_c[sk_] = cargears.planned_stay(opt_["plan_s"], opt_["plan_v"], lo_.length, dmin_[0] + opt_["s_now"], 0.97 * gearcar["limit"] / r_(1.0))
+                                if args.optimum_gear_stay_drive and (opt_.get("pull") or opt_.get("roll")):      # plan M: the car's own acceleration in this gear
+                                    st_c[sk_] = drivetrain.drive_stay(gearcar, n_, opt_.get("pull") or opt_["roll"], opt_.get("loss") or 2.0, (opt_["plan_s"], opt_["plan_v"], lo_.length, dmin_[0] + opt_["s_now"]), 0.97 * gearcar["limit"] / r_(1.0))
+                                else:
+                                    st_c[sk_] = cargears.planned_stay(opt_["plan_s"], opt_["plan_v"], lo_.length, dmin_[0] + opt_["s_now"], 0.97 * gearcar["limit"] / r_(1.0))
                                 if args.optimum_gear_top_lat > 0.0 and lo_.kappa is not None:      # K28
                                     if opt_.get("plan_lat") is None or len(opt_["plan_lat"]) != len(opt_["plan_v"]):
                                         opt_["plan_lat"] = (np_.asarray(lo_.v, float) ** 2 * np_.abs(np_.asarray(lo_.kappa, float))).tolist()

@@ -763,6 +763,26 @@ def t_capability():
           "front %.3f rear %.3f" % (c.front, c.rear))
 
 
+def t_drive_stay():
+    """Plan M: a gear's stay out of a slow corner, driven with its engine force, is longer than the plan's speeds alone say, and a braking zone
+    before the gear runs out of revs means it is kept (99)."""
+    import numpy as np
+    import cargears, drivetrain
+    car = cargears.load("gt/maserati_mc12")
+    if car is None:
+        check("drive stay (car files missing, skipped)", True)
+        return
+    roll = 186.0 / car["gears"][1]
+    s = np.arange(0, 600, 5.0)
+    pv = np.minimum(25.4 + 0.35 * s, 80.0)
+    vt = 0.97 * car["limit"] / (roll * car["gears"][1])
+    ps = cargears.planned_stay(list(s), list(pv), 600.0, 0.0, vt)
+    ds = drivetrain.drive_stay(car, 2, roll, 2.0, (s, pv, 600.0, 0.0), vt)
+    check("drive stay longer than the plan's (%.2f against %.2f s)" % (ds, ps), ds > ps + 0.3 and ds < 5.0)
+    pb = np.where(s < 40, 25.4 + 0.2 * s, 20.0)
+    check("drive stay: braking first keeps the gear", drivetrain.drive_stay(car, 2, roll, 2.0, (s, pb, 600.0, 0.0), vt) == 99.0)
+
+
 def t_harness():
     """Plan M M2: the accepted tracker and pedal law in closed loop on the offline plant stay on the line and never over the path's own plan (v_lam x 1.06, the qualifying base's pedals) for 30 s of Imola."""
     from gtr2_driving.optimum import harness as oh
@@ -901,6 +921,7 @@ def main():
     t_traction_room()
     t_exit_supervisor()
     t_harness()
+    t_drive_stay()
     t_capability()
     t_eventmem_rear()
     t_kerb_cost()

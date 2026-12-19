@@ -168,3 +168,24 @@ def corner_gain(car, high, low, roll, loss, plan, neutral=0.09, horizon=3.0, dt=
             s, v, t = s + 0.5 * (v + v1) * dt, v1, t + dt
         out.append((s, v))
     return (out[1][0] - out[0][0]) / max(out[0][1], 5.0)
+
+def drive_stay(car, gear, roll, loss, plan, v_top, dt=0.05, horizon=8.0, mass=1265.0):
+    """Plan M: seconds gear `gear` is kept from a corner's slowest point until the car reaches `v_top` (where it runs out of revs), driving
+    at full throttle with this gear's engine force, never faster than the plan. planned_stay reads the plan's speeds alone, which rise faster
+    than the car can accelerate out of a slow corner, so it calls a gear used up that the car would hold for over twice as long.
+    plan: (distances, speeds, lap length, the slowest point's distance). A braking zone before v_top returns 99 (no upshift follows)."""
+    ps, pv, length, s0 = plan
+    n, step = len(pv), length / len(pv)
+    i0 = int((s0 % length) / step)
+    v, s, t, top = pv[i0 % n], 0.0, 0.0, pv[i0 % n]
+    while t < horizon:
+        if v >= v_top:
+            return t
+        cap = pv[(i0 + int((s + v * dt) / step)) % n]
+        if cap < top - 1.0:
+            return 99.0
+        a = cargears.torque(car, roll * v * car["gears"][gear - 1]) * car["gears"][gear - 1] * roll / RPM / mass - loss
+        v1 = min(v + a * dt, cap)
+        top = max(top, v1)
+        s, v, t = s + 0.5 * (v + v1) * dt, v1, t + dt
+    return 99.0
