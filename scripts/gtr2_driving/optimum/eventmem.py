@@ -15,8 +15,22 @@ def key(aiw_stem, car, args):
             "grip_plan": args.optimum_grip_plan, "grip_target": args.optimum_grip_target, "factor_blend": args.optimum_factor_blend}
 
 
-def save(path, k, factors, laps):
-    path.write_text(json.dumps({"key": k, "laps": int(laps), "factors": [round(float(f), 5) for f in factors]}), encoding="utf-8")
+def save(path, k, factors, laps, rear=None):
+    """rear (plan M M3, optional): {"mu": the rear axle's at-limit grip in practice, "share": per section, the rear-limited share}."""
+    m = {"key": k, "laps": int(laps), "factors": [round(float(f), 5) for f in factors]}
+    if rear:
+        m["rear"] = rear
+    path.write_text(json.dumps(m), encoding="utf-8")
+
+
+def load_rear(path):
+    """The practice rear capability saved with the factors, or None (none saved, or not plausible). The key is checked by load()."""
+    try:
+        r = json.loads(path.read_text(encoding="utf-8")).get("rear")
+        mu, sh = float(r["mu"]), [float(x) for x in r["share"]]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return {"mu": mu, "share": sh} if 0.8 <= mu <= 1.8 and all(0.0 <= x <= 1.0 for x in sh) else None
 
 
 def load(path, k, n=None):

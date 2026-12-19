@@ -730,6 +730,17 @@ def t_bump_hold():
     check("bump slides held back", 14 <= n <= 16 and abs(bump[-1] - 0.3) < 1e-9 and max(plain) < 0.31, "held %d of 40 steps of 0.01 s" % n)
 
 
+def t_eventmem_rear():
+    """Plan M M3: the practice rear capability rides along with the factors; an old memory without it loads as None."""
+    import tempfile
+    from gtr2_driving.optimum import eventmem as oem
+    d = Path(tempfile.mkdtemp())
+    oem.save(d / "a.json", {"k": 1}, [1.0, 1.05], 10, rear={"mu": 1.1, "share": [0.2, 0.7]})
+    oem.save(d / "b.json", {"k": 1}, [1.0, 1.05], 10)
+    a, b_ = oem.load_rear(d / "a.json"), oem.load_rear(d / "b.json")
+    check("event memory: rear capability saved and loaded", a == {"mu": 1.1, "share": [0.2, 0.7]} and b_ is None and oem.load(d / "a.json", {"k": 1}, 2) == [1.0, 1.05])
+
+
 def t_capability():
     """Plan M M3: evidence at an axle's limit moves its estimate; laps without enough evidence leave it alone (no evidence is not low grip)."""
     from gtr2_driving.optimum.capability import AxleCapability
@@ -891,6 +902,7 @@ def main():
     t_exit_supervisor()
     t_harness()
     t_capability()
+    t_eventmem_rear()
     t_kerb_cost()
     t_wide_ahead()
     t_event_memory()

@@ -386,6 +386,7 @@ def main():
     ap.add_argument("--flare-guard", type=float, default=0.0, metavar="RATIO", help="plan L K33: no limiter upshift and no change by the thrust model while they are above RATIO x the revs the driven wheels imply in this gear (clutch in with the throttle open; every gear, unlike --limiter-sanity; wheelspin does not trip it). 0 = off; 1.5 is the value checked offline")
     ap.add_argument("--optimum-gear-shift-rpm", type=float, default=0.0, metavar="RPM", help="plan L K29, with --optimum-gear-own-power: change up only when the revs are about to reach RPM (just under the limiter), not at the thrust model's 0.95 of it (0 = off)")
     ap.add_argument("--optimum-learn-high", type=float, default=1.12, help="plan 12 section 59.2: the highest section speed factor learning may reach (1.12 until 2026-12-18; two Imola sections reached it in practice)")
+    ap.add_argument("--optimum-rear-cap", type=float, default=0.0, metavar="MAX", help="plan M M3: practice saves the rear axle's at-limit grip and which 250 m sections are rear-limited; qualifying measures the rear live and raises the frozen factor of rear-limited sections by sqrt(qualifying rear / practice rear), at most 1 + MAX, within --optimum-learn-high (gtr2_driving/optimum/capability.py; 0 = off)")
     ap.add_argument("--optimum-learn-step", type=float, default=0.015, help="plan 12 section 59.2: --optimum-learn-sustained moves a factor by at most this much a lap")
     ap.add_argument("--optimum-learn-sustained", type=float, default=0.0, metavar="GAIN", help="plan L K32, with --optimum-grip-plan: after each learning lap move a section's factor by GAIN x (lowest 0.3 s mean grip of the worse axle while cornering - --optimum-sustained-target), at most 1.5 %% a lap, 0.95 to 1.12, from the plan J factors of the first flying lap; a section without sustained cornering keeps its factor; 0 = plan J's single lowest front reading")
     ap.add_argument("--optimum-sustained-low", type=float, default=0.5, help="--optimum-learn-sustained: a section is slowed only where an axle's sustained grip falls under this; between it and the target the factor stays")
@@ -1214,7 +1215,7 @@ def main():
             opt_ = {"trk": otk_.Tracker(otk_.Path(-d_["x"], -d_["z"]), ohm_.GAIN_V, P_["gain"], wn=args.optimum_wn, interp=args.optimum_track_interp or args.optimum_track_smooth, ahead=args.optimum_track_smooth), "on": False, "n": 0, "back": 0,
                     "gv": np_.asarray(ohm_.GAIN_V, float), "g": np_.asarray(P_["gain"], float), "log": open(runs_ / ("optimum_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "w", encoding="utf-8", newline="")}
             if args.optimum_pedals > 0.0:
-                from gtr2_driving.optimum import carbook as ocb_, longitudinal as olo_
+                from gtr2_driving.optimum import carbook as ocb_, longitudinal as olo_, capability as ocap_
                 opt_["s"] = d_["s"]
                 opt_["v_plain"] = None
                 opt_["axle_grip"] = olo_.axle_grip      # plan L K14
@@ -1262,6 +1263,9 @@ def main():
                     opt_["f"] = np_.array(oem_.load(runs_ / args.optimum_event_load, oem_.key(Path(args.aiw).stem, args.car_key, args), len(opt_["f"])))
                     opt_["lon"].v = opt_["vbase"] * olo_.section_factors(d_["s"], opt_["f"], args.optimum_factor_blend)
                     print("event memory: factors from practice " + " ".join("%.3f" % f_ for f_ in opt_["f"]), flush=True)
+                    if args.optimum_rear_cap > 0.0:      # plan M M3
+                        opt_["rmem"] = oem_.load_rear(runs_ / args.optimum_event_load)
+                        print("event memory: rear capability " + (("%.3f, rear-limited sections %s" % (opt_["rmem"]["mu"], [i_ for i_, v_ in enumerate(opt_["rmem"]["share"]) if v_ >= 0.5])) if opt_["rmem"] else "none saved"), flush=True)
                 opt_["bad"] = np_.zeros_like(opt_["f"], dtype=bool)
                 opt_["hold"] = np_.zeros_like(opt_["f"], dtype=bool)
                 opt_["nlow"] = np_.zeros(len(opt_["f"]), dtype=int)
@@ -2584,6 +2588,32 @@ def main():
                     shared["steer"] = max(-1.0, min(1.0, ocmd_))
                     if opt_.get("lon") is not None and args.optimum_learn:      # --optimum-learn: mark the section unsettled (a governor lift or over 1.5 m off the path)
                         sec_ = min(int(oi_["s"] // 250.0), len(opt_["f"]) - 1)
+                        if args.optimum_rear_cap > 0.0 and tel.get("wheels"):      # plan M M3: the rear's capability from practice to qualifying
+                            rc_ = opt_.setdefault("rcap", {"cap": ocap_.AxleCapability(), "nr": np_.zeros(len(opt_["f"])), "nf": np_.zeros(len(opt_["f"])), "lap": tel["lap"], "mass": None, "f0": np_.array(opt_["f"], float)})
+                            if rc_["lap"] != tel["lap"]:
+                                rc_["lap"] = tel["lap"]
+                                rc_["cap"].lap()
+                                fu_ = _gw.fuel()
+                                rc_["mass"] = 1229.0 + 0.74 * fu_ if fu_ is not None else None
+                                mm_ = (opt_.get("rmem") or {}).get("mu")
+                                if args.optimum_event_load and mm_ and rc_["cap"].rear is not None:      # qualifying: raise the rear-limited sections
+                                    sh_ = np_.asarray(opt_["rmem"]["share"], float)
+                                    g_ = min(1.0 + args.optimum_rear_cap, max(1.0, math.sqrt(rc_["cap"].rear / mm_)))
+                                    opt_["f"] = np_.where(sh_ >= 0.5, np_.minimum(rc_["f0"] * g_, args.optimum_learn_high), rc_["f0"])
+                                    opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
+                                    live_event("OPTIMUM", now - t0, x, z, speed, "rear capability %.3f (practice %.3f): x%.4f in %d rear-limited sections" % (rc_["cap"].rear, mm_, g_, int((sh_ >= 0.5).sum())))
+                            if rc_["mass"] is not None and tel["lap"] - start_lap >= (1 if args.optimum_event_load else 2):
+                                _w = tel["wheels"]
+                                W_ = sum(max(w_["load"], 0.0) for w_ in _w[:4])
+                                if W_ > 3000.0 and speed > 15.0:
+                                    ga_ = [_w[i_]["grip"] if _w[i_]["load"] >= _w[j_]["load"] else _w[j_]["grip"] for i_, j_ in ((0, 1), (2, 3))]
+                                    mu_ = rc_["mass"] * math.hypot(tel["accel"][0], tel["accel"][2]) / W_
+                                    rc_["cap"].step(mu_, ga_[0], ga_[1])
+                                    if not args.optimum_event_load and (args.optimum_learn_laps <= 0 or tel["lap"] - start_lap <= args.optimum_learn_laps):      # practice's learning laps
+                                        if ga_[1] < 0.85 and ga_[0] >= 0.9:
+                                            rc_["nr"][sec_] += 1
+                                        elif ga_[0] < 0.85 and ga_[1] >= 0.9:
+                                            rc_["nf"][sec_] += 1
                         g2_ = min(0.5 * (tel["wheels"][0]["grip"] + tel["wheels"][1]["grip"]), 0.5 * (tel["wheels"][2]["grip"] + tel["wheels"][3]["grip"])) if tel.get("wheels") else 1.0
                         if args.optimum_learn_load and tel.get("wheels"):      # plan J: the loaded wheel decides
                             _w = tel["wheels"]
@@ -2648,7 +2678,12 @@ def main():
                                 live_event("OPTIMUM", now - t0, x, z, speed, "learned line: |shift| mean %.2f m, max %.2f m" % (float(np_.abs(sh_).mean()), float(np_.abs(sh_).max())))
                             live_event("OPTIMUM", now - t0, x, z, speed, "trial: factors fixed " + " ".join("%.2f" % f_ for f_ in opt_["f"]))
                             if args.optimum_event_save:
-                                oem_.save(runs_ / args.optimum_event_save, oem_.key(Path(args.aiw).stem, args.car_key, args), opt_["f"], args.optimum_learn_laps)
+                                rc_ = opt_.get("rcap")
+                                rx_ = None
+                                if args.optimum_rear_cap > 0.0 and rc_ is not None and rc_["cap"].rear is not None:      # plan M M3
+                                    tot_ = rc_["nr"] + rc_["nf"]
+                                    rx_ = {"mu": round(float(rc_["cap"].rear), 5), "share": [round(float(r_ / t_), 3) if t_ >= 30 else 0.0 for r_, t_ in zip(rc_["nr"], tot_)]}
+                                oem_.save(runs_ / args.optimum_event_save, oem_.key(Path(args.aiw).stem, args.car_key, args), opt_["f"], args.optimum_learn_laps, rear=rx_)
                                 print("event memory: saved to %s" % args.optimum_event_save, flush=True)
                             if args.optimum_env_plan > 0.0 and "env" in opt_:      # plan L: the plan from the measured envelope
                                 ev_ = opt_["env"]
