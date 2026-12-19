@@ -414,6 +414,7 @@ def main():
     ap.add_argument("--optimum-event-load", default=None, metavar="NAME", help="qualifying of the same event: start with the section factors practice wrote to gtr2_ui/runs/NAME (it must exist and be of this track, car, path and plan) and learn nothing more")
     ap.add_argument("--optimum-learn-part", type=float, default=0.0, help="--optimum-learn: raise a section only where the throttle was partial for more than this share of its loops in the lap, with no slide or wide lift (0 = every settled section)")
     ap.add_argument("--optimum-wn", type=float, default=2.5, help="the tracker's target closed-loop lateral bandwidth, rad/s (tracker.WN 2.5)")
+    ap.add_argument("--optimum-steer-tau", type=float, default=0.0, help="plan M: the preview of the tracker's steering feedforward, s (0 = tracker.TAU 0.30, plan C's start value, never varied; the measured steering lag is about 0.1 to 0.15 s)")
     ap.add_argument("--optimum-steer", action="store_true", help="--optimum-path: the tracker steers the flying laps (the driver keeps the pedals, and takes the steering back past --horizon-off metres or --horizon-beta degrees of sideslip)")
     ap.add_argument("--plan-file-flying", action="store_true", help="--plan-file only on flying laps: the out lap (cold tyres and brakes) keeps the driver's own live target (plan G session 3.1: an out-lap off-track at full plan speed); off = the plan on every lap")
     ap.add_argument("--fgrip-steer", type=float, default=0.0, help="--follower designed with the wheel data (--dyn): when the front tyres' measured grip falls below this fraction, the steering command is scaled by grip / this, so the front tyres are not pushed further into saturation at turn-in (0 = off; about 0.9 to test)")
@@ -2890,6 +2891,8 @@ def main():
                                 opt_["lon"].tau = olo_.turn_preview(args.optimum_tau, args.optimum_tau_turn, tel["accel"][0], args.optimum_lat_max or 22.5)
                         if args.optimum_ki > 0.0:      # H.131: the speed integral's gain (alternable)
                             opt_["lon"].ki = args.optimum_ki      # H.107: alternable
+                        if args.optimum_steer_tau > 0.0:      # plan M: the steering preview
+                            opt_["trk"].tau = args.optimum_steer_tau
                         opt_["trk"].wn = args.optimum_wn      # H.102: read each loop so --optimum-alt-arg can alternate the tracker bandwidth
                         opt_["lon"].ff_measured = bool(args.optimum_ff_measured)      # revision 9 (M2): read each loop so --optimum-alt-arg can alternate it
                         opt_["lon"].tau_thr = args.optimum_tau_throttle      # read each loop so --optimum-alt-arg can alternate it
