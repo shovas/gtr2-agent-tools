@@ -573,3 +573,14 @@ gives 1.85 s; the logs show the car holding 2nd for about 2.8 s there. A small r
 (`drivetrain.drive_stay`, the same model K36 uses); 2 offline checks (97 in total). **Queue 35:** G (qualifying base + the option) against
 C, alternating G, C, G, C, from 2026-12-19 afternoon. Screen in the first practice: the "corner ahead wants" choice at 3000 m, and any new
 2nd-gear corners elsewhere (K17 originally kept 2nd out of corners where it spun the car).
+
+**Queue 35 so far (laps 2 to 4 of three qualifying sessions per event):**
+
+| Event | Practice | Sessions | Mean | Gear at 3000 m by session |
+|---|---|---|---|---|
+| G1 | clean | 1:45.87 1:45.83 1:45.89 / 1:45.93 1:45.92 1:45.86 / 1:45.93 1:45.83 1:45.83 | **1:45.88** | 2, 2, 2 |
+| C1 | clean | 1:45.95 1:45.99 1:45.82 / 1:45.92 1:45.86 1:45.89 / 1:46.15 1:46.04 1:46.14 | **1:45.97** | 2, 2, **3** |
+
+C1's third session picked 3rd ("gear 3 instead of 4 gains 0.286 s"; 2nd never compared) and ran about 0.2 s a lap slower than its first two.
+The mechanism is confirmed live: the plan-based stay filter drops 2nd in some sessions, and the option keeps it. G1's practice also chose 2nd
+at the 33 m/s corner at x -463 (the base takes 3rd there) with no visible cost or instability. Pending: G2, C2, then the pass rule.
