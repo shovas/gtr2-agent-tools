@@ -459,3 +459,15 @@ decisions that resolve within about 1.5 s (turn-in, release, M4-adapt continuati
   qualifying sessions). Part throttle without the brake occurs only in short transitions (77 and 49 samples at 0.30 to 0.60), where pedal lag
   spoils the force reading. The harness's part-throttle mapping (throttle x full - (1 - throttle) x 0.2 x full) therefore cannot be checked
   from these logs. It matters only in transitions. Per the brief, not pursued until a prediction needs it.
+
+**Queue 34, results so far.** Control event 1 (C): practice clean; qualifying laps 2 to 4: 1:45.97, 1:45.94, 1:45.94 / 1:45.89, 1:46.03,
+1:45.93 / 1:45.88, 1:45.88, 1:45.86, **mean 1:45.92**.
+
+**Steering preview 0.20 s (T): rejected, grossly.** Its practice (50 L) ran 1:47.03 to 1:47.62 on laps 2 to 8, against the control
+practice's 1:46.18 to 1:46.84, **about 0.9 s a lap slower**. On lap 9, at x -458 z -1 (28 m/s), the tail swung, the tracker took back control
+2.2 m off the line at 11 deg, then came an off-track at x -403 and a side impact at x -397; the car stuck there ("stopped moving"). No
+qualifying. The line did tighten where the model said it would (practice laps 2 to 8, mean lateral error 2450 to 2500 m +1.27 -> +0.75 m;
+2550 to 2600 m +1.60 -> +1.15; 430 to 520 m rms 0.99 -> 0.53), but it got wider at 2100 to 2150 m (+0.45 -> +1.14), and the car lost time and
+stability. **Lesson:** the 1.2 m wide line at 2450 m is not a fault to remove: the 0.30 s preview is part of what keeps the car stable
+(the reactive short preview excites the yaw dynamics). The open-loop model got the line's direction right and could not see the lap time
+or the instability, as its backtest scope says. The second T event is dropped from the queue (the stop file at an event boundary).
