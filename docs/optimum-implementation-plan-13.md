@@ -223,3 +223,18 @@ slower**. Against 50 b alone it is -0.07 s, but 50 b is the slowest control even
 Under the pass rule this is a **reject, under 1 SE**. The learned factors agree to 0.02 everywhere except section 12 (1.15 at 50 L, 1.12 and 1.10 at
 39 L, lower when lighter). **Conclusion:** practice fuel does not limit what is learned, so M3 gets no fuel target from it. The 0.14 s spread of
 event means across the two nights (1:45.93 to 1:46.07) is now the dominant uncertainty. Every comparison must alternate its events, as this one did.
+
+### M2 harness: where its 0.74 s comes from (2026-12-19)
+
+Per corner sequence, harness minus real, the same plan (qualifying lap 3 of full_20261218_163905): 235 m -0.03, 630 m -0.14, 970 m -0.17,
+1335 m 0.00, 1925 m -0.15, 2395 m -0.19, 2950 m 0.00, 3640 m -0.03, 4335 m +0.06 s.
+
+- **Separate brake and throttle with K8's overlap** (the pedal law's `overlap`, added as `Harness(overlap=True)`): braking time per zone closer
+  to the real one (970 m 2.80 against 3.04 s, was 2.72), lap 1:45.03. Not the gap.
+- **Acceleration on full throttle** matches within the noise at equal speed, upshifts included (630 to 970 m), so the drive table is not it.
+- **The logged stage ceiling replayed by distance** (`run(ceiling=...)`): 1:45.47, but it adds out-of-phase losses at 2950 and 4335 m (+0.18,
+  +0.17). A distance replay cannot stand in for the stages; they have to be modelled.
+- **What is missing, first case found:** after the 630 m corner the real car **brakes briefly (pedal -0.18 at 640 to 648 m)** and then holds
+  0.3 throttle until 672 m (the unwind stage). The brake comes from a stage after the unwind in the chain (logged in `thr_grade`, opt_why 0),
+  not from the pedal law. The harness does neither, and that is its 630 m gain. The other three gains (970, 1925, 2395 m) are to be traced the
+  same way, stage by stage, before any harness result counts.

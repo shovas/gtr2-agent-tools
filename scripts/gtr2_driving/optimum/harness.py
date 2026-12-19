@@ -42,7 +42,7 @@ def qualifying_lon(lon, kappa):
 
 
 class Harness:
-    def __init__(self, path_npz, v_s, v, dt=0.01, brake_rate=8.0, throttle_rate=8.0):
+    def __init__(self, path_npz, v_s, v, dt=0.01, brake_rate=8.0, throttle_rate=8.0, overlap=True):
         P = np.load(path_npz)
         self.s, self.x, self.z, self.k = P["s"], P["x"], P["z"], P["kappa"]
         self.room = (P["room_l"], P["room_r"]) if "room_l" in P else None
@@ -50,15 +50,16 @@ class Harness:
         g = json.loads(SHADOW.read_text())
         self.gv, self.g = np.asarray(GAIN_V, float), np.asarray(g.get("params", g)["gain"], float)
         self.v_s, self.v = np.asarray(v_s, float), np.asarray(v, float)
-        self.dt, self.brake_rate, self.throttle_rate = dt, brake_rate, throttle_rate
+        self.dt, self.brake_rate, self.throttle_rate, self.overlap = dt, brake_rate, throttle_rate, overlap
 
     def _lon(self):
         vp = np.interp(self.s, self.v_s, self.v, period=self.length)
         return qualifying_lon(olo.Longitudinal(self.s, vp, ocb.CarBook("gt/maserati_mc12")), self.k)
 
-    def run(self, s0, u0, t_max=120.0, e0=0.0, laps=1, disturb=None):
+    def run(self, s0, u0, t_max=120.0, e0=0.0, laps=1, disturb=None, ceiling=None):
         """From path distance s0 on the line (offset e0, positive right), speed u0, the path's heading; until laps wraps or t_max.
-        disturb(t, s) -> (d_cmd, d_pedal) added to the commands (None: none)."""
+        disturb(t, s) -> (d_cmd, d_pedal) added to the commands (None: none). ceiling(t, s, u) -> the throttle ceiling of the feedback stages
+        not modelled here (None: 1.0); e.g. a logged run's stage ceiling replayed by distance, to measure what those stages cost."""
         i = int(np.searchsorted(self.s, s0 % self.length)) % len(self.s)
         j = (i + 1) % len(self.s)
         h = np.array([self.x[j] - self.x[i], self.z[j] - self.z[i]])
@@ -69,8 +70,8 @@ class Harness:
         trk = otk.Tracker(otk.Path(-self.x, -self.z), self.gv, self.g, wn=2.5, interp=True, ahead=True, use_numba=False)
         trk.i = i
         lon = self._lon()
-        t, psi_prev, ped, brk_hist = 0.0, None, 0.0, []
-        s_prev, lapc, out = None, 0, {k: [] for k in ("t", "s", "e", "u", "pedal", "cmd", "margin")}
+        t, psi_prev, ped, brk_hist, thr_ = 0.0, None, 0.0, [], 0.0
+        s_prev, lapc, out = None, 0, {k: [] for k in ("t", "s", "e", "u", "pedal", "thr", "cmd", "margin")}
         lap_t = []
         while t < t_max:
             psi = math.atan2(-vdir[0], -vdir[1])
@@ -87,12 +88,17 @@ class Harness:
             want, _ = lon.step(s, max(u, 1.0), self.dt)
             dc, dp = disturb(t, s) if disturb else (0.0, 0.0)
             cmd, want = max(-1.0, min(1.0, cmd + dc)), max(-1.0, min(1.0, want + dp))
+            if ceiling is not None and want > 0.0:
+                want = min(want, max(0.0, float(ceiling(t, s, u))))
             rate = (self.brake_rate if want < ped else self.throttle_rate) * self.dt
-            ped += max(-rate, min(rate, want - ped))      # human-rate pedals: one signed pedal (brake < 0)
+            ped += max(-rate, min(rate, want - ped))      # human-rate pedals: the law's signed pedal (brake < 0); the throttle is its own pedal below
             brk_hist.append(max(0.0, -ped))
             bk = brk_hist[-11] if len(brk_hist) > 10 else 0.0      # the brake acts 0.1 s late (the map's fit)
-            d = max(0.0, ped)
-            fx = d * np.interp(u, FULL[:, 0], FULL[:, 1]) - (1.0 - d) * 0.2 * np.interp(u, FULL[:, 0], FULL[:, 1]) if bk < 0.03 else -M * np.interp(bk, BRAKE_PEDAL, BRAKE_DECEL)
+            ov = float(getattr(lon, "overlap", 0.0)) if (self.overlap and ped < 0.0) else 0.0      # K8: throttle held under the brake
+            thr_ += max(-self.throttle_rate * self.dt, min(self.throttle_rate * self.dt, (max(0.0, ped) if ped >= 0.0 else ov) - thr_))
+            d = thr_
+            full_ = np.interp(u, FULL[:, 0], FULL[:, 1])
+            fx = (d * full_ - (1.0 - d) * 0.2 * full_) if bk < 0.03 else (-M * np.interp(bk, BRAKE_PEDAL, BRAKE_DECEL) + d * full_)
             a = (fx - 0.572 * u * u - 200.0) / M
             ff, fr = 5007 + 1.055 * u * u - 117 * a, 7140 + 1.493 * u * u + 95 * a
             kc = cmd * float(np.interp(u, self.gv, self.g)) / (WHEELBASE * (1.0 + K_US * u * u))      # right positive
@@ -114,7 +120,7 @@ class Harness:
             if self.room is not None:
                 k_ = inf["i"]
                 mg = float((self.room[1][k_] if inf["e"] > 0 else self.room[0][k_]) - abs(inf["e"]))
-            for k_, v_ in (("t", t), ("s", s), ("e", inf["e"]), ("u", u), ("pedal", ped), ("cmd", cmd), ("margin", mg)):
+            for k_, v_ in (("t", t), ("s", s), ("e", inf["e"]), ("u", u), ("pedal", ped), ("thr", d), ("cmd", cmd), ("margin", mg)):
                 out[k_].append(v_)
         res = {k: np.asarray(v_) for k, v_ in out.items()}
         res["lap_t"] = lap_t
