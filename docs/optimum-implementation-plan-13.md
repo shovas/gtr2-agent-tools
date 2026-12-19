@@ -205,3 +205,21 @@ lifts), gears and the steering rack. Offline test `t_harness` (test_optimum, 93 
 
 **Not yet:** the feedback stages and gear logic extracted (plan 13 1c "harness, the concrete fix"), four-tyre track limits (only the path's
 room to the centre), the disturbance suite and the M2 score. Not usable to accept anything until the 0.74 s gap is explained stage by stage.
+
+### M3 first question answered: lighter practice learns the same plan (2026-12-19 night)
+
+Practice at FuelSetting 38 (39 L, 10 flying laps) against 49 (50 L), qualifying unchanged (18 L, three 4-lap sessions, laps 2 to 4 timed), events
+alternated 38, 49, 38, 49 on the qualifying base. The game folder's fuel commit was reverted after each 38 event (game repo clean, FuelSetting 49).
+
+| Event | Practice | Qualifying laps 2-4, mean (9 laps) | Event SE |
+|---|---|---|---|
+| 38 a | 39 L, clean | 1:46.02 | 0.007 |
+| 50 a | 50 L, **one track-limit failure on its last lap (1:51.7)**, so no qualifying (the protocol) | - | - |
+| 38 b | 39 L, clean | 1:45.97 | 0.023 |
+| 50 b | 50 L, clean | 1:46.07 | 0.018 |
+
+Against the 50 L control over all its events (27 laps on 2026-12-18 afternoon at 1:45.93 plus 50 b): 1:45.97, so the 38 L practice is **+0.03 s,
+slower**. Against 50 b alone it is -0.07 s, but 50 b is the slowest control event so far, and candidate event 38 a does not beat the control mean.
+Under the pass rule this is a **reject, under 1 SE**. The learned factors agree to 0.02 everywhere except section 12 (1.15 at 50 L, 1.12 and 1.10 at
+39 L, lower when lighter). **Conclusion:** practice fuel does not limit what is learned, so M3 gets no fuel target from it. The 0.14 s spread of
+event means across the two nights (1:45.93 to 1:46.07) is now the dominant uncertainty. Every comparison must alternate its events, as this one did.
