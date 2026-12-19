@@ -2282,3 +2282,11 @@ time ranking of six laps 1.00 correlated, exit speed within 0.4 m/s; 600 to 800 
 2112 m and allows full on lap 7 from 2104 m, the direction reality rewarded, though not a sharp separation. **K48** puts it in the driver: K43's
 extra power is capped at that level, re-evaluated every 0.1 s, all four levels rolled out together (about 11 ms per evaluation, 1 ms a loop on
 average; the loop has 22.7 ms). Queued: L.86 against L.86 + K43 + K48 (0.5 m), 28 L, two sessions each, in turn.
+
+### 59.11 Race check of the 1.20 ceiling (50 L, 10 laps, in turn, 18:00 to 19:24)
+
+L.86 laps 2 to 10: 1:46.39, 1:46.47 (no track limits). With `--optimum-learn-high 1.20`: 1:46.47 over laps 2 to 9 of the first session, then a spin on
+lap 10 at 2716 m (30 degrees sideways at 22 m/s in second gear, one track-limit lap, 1:56.96); the second session 1:46.48, clean. Pace the same within
+the error; the spin is in a section the ceiling did not raise (2500 to 2750 m, factor 1.01), so not shown to be the ceiling's, but it is a failure the
+guardrail counts. **The 1.20 ceiling stays the qualifying base only; L.86 stays the race base.** The 2716 m spin goes to the unloaded-rear work
+(the K44 lifts are at 2600 m).
