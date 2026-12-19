@@ -2309,3 +2309,27 @@ Offline at 1.0 m the supervisor gives nearly nothing extra at 2090 to 2200 m and
 -0.015, 2950 and 3640 m +0.00: the loss at 2110 m is gone and so are the gains. Total +0.018 s, **not adopted.** **Closing the exit-power family
 (K43 to K48):** every variant so far either keeps the gains and loses at 2110 m, or loses both. The what-if model cannot separate them sharply enough
 (section 59.10), and the remaining gain these variants showed is about 0.1 s a lap at best. Moving to the learning and practice items.
+**K49 checked offline, not built:** holding the throttle while a rear wheel carries under 300 N (800 N) holds it on 820 to 1,550 samples a session,
+about 0.66 to 0.78 throttle-s a lap, mostly at 2600, 3100, 4500 and 400 m: the inner rear leaves the ground over kerbs every lap. K44 cost 0.4
+throttle-s and lost time; one spin in 20 race laps does not pay for this. **Rejected.**
+
+### 59.12 Where every open step stands (2026-12-18, 21:40)
+
+| Step | State | Why |
+|---|---|---|
+| Pass rule and qualifying base | done | 59.9: 0.03 s and 3 standard errors; L.86 + `--optimum-learn-high 1.20` (qualifying mean 1:45.93, best 1:45.82) |
+| Race check of the 1.20 ceiling | done | 59.11: pace equal, one spin (kerb, power while a rear wheel was in the air); L.86 stays the race base |
+| Learning step | closed | 59.5: 0.03 gains nothing over 0.015 |
+| Confidence-dependent ceiling | not needed now | with 1.20 no section reaches the cap (they settle at 1.11 to 1.19 by grip); a confidence rule would change nothing measurable |
+| More practice (fuel and tyres renewed) | not needed now | the factors stop moving by practice lap 8 (59.4, 59.7); a second practice has nothing left to learn |
+| Traction allowance flicker | explained | 59.8: real 0.1 s heave through an 8-fold gain; neither spare grip nor its trend predicts a lift |
+| What-if exit model | built, partly valid | 59.10: 0.2 to 0.3 m over 5 s on medium exits, not in braking zones or slow corners |
+| Exit supervisor K48, K48b | driven, not adopted | 59.10: level with L.86 at both margins; the gains and the 2110 m loss go together |
+| Exit-power family K43 to K48 | closed for now | six variants, none faster; about 0.1 s a lap at stake |
+| Unloaded rear K44, K49 | closed | K44 lost time; K49 would hold 0.7 throttle-s a lap (above) |
+| CasADi corner optimizer | deferred | needs the what-if model valid in braking and slow corners first (trail braking, rear-limited drive); the medium exits it covers are the ones K48 already tried |
+| Numba speed-up | deferred | 44, 60 and 100 Hz gave the same lap times (57.1); worth it only if a rollout controller like K48 is adopted (11 ms per evaluation) |
+| Robustness suite, adaptive driving | plan M | `docs/optimum-implementation-plan-13.md`, scheduled after plan L |
+
+**State:** the pole 1:45.593 is 0.34 s from the qualifying base's mean and 0.23 s from its best lap. Plan 12's steps are done, closed or deferred
+with a reason; what is left needs either a model valid in braking and slow corners or plan M.
