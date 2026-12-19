@@ -554,3 +554,22 @@ more down the straight. This is the opposite of "track the reference more closel
 corner target loses the exit). Lead for brief items 4 and 6, within a general rule: at the slowest point, rotation and throttle timing
 against corner speed, decided live from the car's state (for example a short-horizon choice between holding the line and opening the
 exit), not a corner-specific change. Worth about 0.03 to 0.05 s here if the slow passes moved to the fast ones' pattern.
+
+### The 3000 m corner's gear: 3rd costs 0.09 to 0.17 s, and a plan-based filter picks it
+
+Gear at the slowest point (3138 m, 24.6 m/s), the 162 normal passes: **2nd in 120, time over 3000 to 3500 m 11.339 s; 3rd in 42,
+11.427 s (+0.088)**. Within the rear-cap events, which used both, 3rd cost **+0.17 s**. In 3rd the engine turns about 3,550 rpm out of
+the corner against 4,260 in 2nd; the exit speed falls 0.6 m/s. The gear is decided once per session: the "corner ahead wants N" choice is
+the same on every lap. Every learn-high event chose 3rd, as did one rear-cap session and one control event. **This is how the higher
+corner targets lost their time** (the overdriving section above): a little more corner speed tipped the gear rule to 3rd.
+
+**Why:** the corner prediction (K36, `corner_gain`) never got to compare 2nd. In the 2nd-gear session it predicted 2nd over 3rd as
++0.196 s; in the 3rd-gear session it compared only 3rd against 4th. The rev check does not explain it (2nd at corner speed + 6 m/s is
+about 5,850 rpm, limit 7,400). That leaves the K17 stay filter (`--optimum-gear-stay 1.5`): it reads how long a gear lasts from the plan's
+speeds, which rise out of a slow corner faster than the car can accelerate. On a sample plan it says 1.12 s where the car's own engine force
+gives 1.85 s; the logs show the car holding 2nd for about 2.8 s there. A small raise in the plan near the corner tips it under 1.5 s.
+
+**Fix, general:** `--optimum-gear-stay-drive` (16a248c). The stay is driven with the gear's engine force at full throttle under the plan
+(`drivetrain.drive_stay`, the same model K36 uses); 2 offline checks (97 in total). **Queue 35:** G (qualifying base + the option) against
+C, alternating G, C, G, C, from 2026-12-19 afternoon. Screen in the first practice: the "corner ahead wants" choice at 3000 m, and any new
+2nd-gear corners elsewhere (K17 originally kept 2nd out of corners where it spun the car).
