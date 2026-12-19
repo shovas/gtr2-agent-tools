@@ -441,3 +441,13 @@ candidate is judged against the contemporaneous controls under the pass rule, ev
 physically motivated: the measured steering lag is about 0.1 to 0.15 s, the preview is 0.30. From measured states the horizon car is 0.4 m
 tighter at 2460 to 2500 m with 0.20 (narrower in the model than the real car's 1.5 m, as expected from its yaw-lag gap), and 0.37 m wider with
 0.40.
+
+### Braking alternatives from measured states: beyond the model's horizon (2026-12-19, brief item 4)
+
+Tried: from the measured state 30 m before the zones at 1335, 2380 and 4330 m (6 laps), the horizon car with the real tracker in the loop,
+logged pedals or modified ones (release 1.3x faster or 0.75x slower, onset 0.05 or 0.1 s later with a steeper rise), scored by time to
+250 m on, speed there and worst room. **Not usable:** on the logged pedals themselves the model leaves the road (worst room -1.2 and
+-1.5 m), the 1335 m sequence does not arrive within 6 s, and the per-lap results are identical (sd 0.000, a sign of something wrong in the
+replay, not chased further). A braking sequence lasts 4 to 6 s. The model is validated to 1 to 1.5 s (0.35 m at 1 s, 0.74 m at 1.5 s, more
+after). Braking-technique alternatives therefore go to the game, as controlled, physically motivated changes. The open-loop model is kept for
+decisions that resolve within about 1.5 s (turn-in, release, M4-adapt continuations).
