@@ -534,3 +534,23 @@ Without the overdriven event (162 laps; mean 1:45.89, timed as above):
 **Reading:** no single mechanism holds the 0.30 s. The biggest recoverable items are the 3000 to 3500 m sequence (execution consistency:
 corner exit and the straight after it), then the learned plan at 250 and 1500 m (a higher factor is faster there; the learner does not always
 reach it). Next: what separates good from bad passes at 3000 m, at matched entry state (brake release, rotation, throttle timing).
+
+### Good and slow passes at 3000 to 3500 m (162 normal passes, entry speed matched)
+
+Time over the two sections: sd 0.060 s. Entry speed (59.3 m/s, sd 0.09) explains nothing. Fastest quarter against slowest:
+
+| | Fast | Slow | corr with time |
+|---|---|---|---|
+| Exit speed at 3480 m | 61.47 | 60.88 m/s | -0.85 |
+| Largest lateral error, and where | 1.44 m at 3109 m | 1.31 m at 3113 m | -0.59, +0.35 |
+| Slowest point | 3138.5 m, 24.57 m/s | 3139.5 m, 24.71 m/s | +0.35 |
+| Full throttle from | 3144.1 m | 3144.9 m | +0.23 |
+| Brake onset | 2991.1 m | 2991.7 m | +0.24 |
+| Steering travel | 1.21 | 1.14 | -0.24 |
+
+The fast passes deviate further from the line, 4 m earlier, reach their slowest point 1 m earlier and slightly slower, and go to full throttle
+earlier. **The time is in the exit**, not in the corner speed: a slightly earlier, deeper rotation gives an earlier throttle and 0.6 m/s
+more down the straight. This is the opposite of "track the reference more closely", and it agrees with the overdriving finding (a higher
+corner target loses the exit). Lead for brief items 4 and 6, within a general rule: at the slowest point, rotation and throttle timing
+against corner speed, decided live from the car's state (for example a short-horizon choice between holding the line and opening the
+exit), not a corner-specific change. Worth about 0.03 to 0.05 s here if the slow passes moved to the fast ones' pattern.
