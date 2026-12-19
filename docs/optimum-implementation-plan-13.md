@@ -274,3 +274,36 @@ Per corner sequence, harness minus real, the same plan (qualifying lap 3 of full
   but not the segment shape. The bias is likely what a point mass cannot hold: yaw and transient balance at turn-in, and the real car's
   higher-than-modelled apex grip loss (it is 0.3 to 1.5 m/s slower at every apex). **The harness stands as a whole-lap, paired-comparison tool
   only.** Corner-level work goes to the what-if model on logged states (0.5 m) and, for optimisation, CasADi with a yaw model.
+
+### M3 grip replay: one axle-capability estimate, tested on nine stints (2026-12-19)
+
+**Estimator** (`scripts/gtr2_driving/optimum/capability.py`, offline, not wired in). The grip in use is mu = m |a| / W, with m from each lap's
+fuel (0.74 kg/L) and W the four wheel loads. An axle is at its limit when its more loaded tyre's grip fraction is under 0.85 while the other
+axle's is at least 0.9: that sample is evidence. Each lap's median folds in at weight 0.4. A lap with under 40 samples leaves the estimate
+alone, and so does no evidence at all: **no evidence is never read as low grip.** Both axles at 0.95 or more under mu > 1.2 gives a lower bound
+only. Replay: that almost never happens (0 to 3 samples a lap), because when demand is high the car is at a limit. Evidence is plentiful: 150
+to 240 samples per axle per lap.
+
+**Within a stint** (5 race stints of 7 laps, 4 practice stints of 10, laps 2 on, 57 predictions per axle), predicting the next lap's at-limit
+mu, rms:
+
+| | frozen after lap 2 | last lap | running (0.6 / 0.4) |
+|---|---|---|---|
+| front | 0.0098 (bias +0.004) | 0.0088 | **0.0077** |
+| rear | 0.0208 | 0.0234 | 0.0206 |
+
+The front rises slowly through a stint (about +0.4 % after lap 2) and a running estimate tracks it, cutting the error by a fifth. The rear's
+lap-to-lap noise hides any trend. **Without the mass correction the front appeared to rise 1.4 %; most of that was the fuel burning off.**
+
+**Qualifying against its own practice** (three events: practice laps 2 to 10, qualifying laps 2 to 4, mass corrected): front -0.3 to +0.7 %
+(the uncorrected +0.8 to +1.8 % was the lighter car); **rear +1.5 to +3.7 %, in all nine qualifying sessions.** The learned plan is fixed from
+practice, so in qualifying the rear-limited parts of the lap run on a capability about 2.4 % below the car's.
+
+**Where:** rear-limited 3.7 s a lap (front-limited 4.4 to 5.2 s), at 2500 to 3250 m and 3750 to 4750 m, the slow-corner exits. These are also
+where the harness is slow, consistent with the point mass missing the rear's limit there.
+
+**What it could be worth:** +2.4 % rear mu is about +1.2 % speed over 3.7 s, about 0.045 s directly. With the exit speed carried down the
+following straights, about 0.1 to 0.15 s at most: at the pass rule's scale, not beyond it. **A candidate, not a result.** It is exit power
+in rear-limited corners, the family closed in plan 12 (K43 to K48), but it rests on evidence plan L never had: a measured, consistent rear-
+capability gap between practice and qualifying. Proposed form, not yet run: in qualifying, raise the frozen plan only in sections whose
+practice evidence is rear-limited, by the square root of the live rear estimate over practice's, capped by the 1.20 ceiling.

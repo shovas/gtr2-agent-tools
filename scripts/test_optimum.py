@@ -730,6 +730,28 @@ def t_bump_hold():
     check("bump slides held back", 14 <= n <= 16 and abs(bump[-1] - 0.3) < 1e-9 and max(plain) < 0.31, "held %d of 40 steps of 0.01 s" % n)
 
 
+def t_capability():
+    """Plan M M3: evidence at an axle's limit moves its estimate; laps without enough evidence leave it alone (no evidence is not low grip)."""
+    from gtr2_driving.optimum.capability import AxleCapability
+    c = AxleCapability()
+    c.lap()
+    none_ok = c.front is None and c.rear is None
+    for _ in range(100):
+        c.step(1.25, 0.7, 0.95)      # front at its limit
+        c.step(1.10, 0.95, 0.7)      # rear at its limit
+    c.lap()
+    first = (c.front, c.rear)
+    for _ in range(10):
+        c.step(0.5, 0.7, 0.95)      # too few samples: not evidence
+    c.lap()
+    held = c.front == first[0]
+    for _ in range(100):
+        c.step(1.35, 0.7, 0.95)
+    c.lap()
+    check("capability: evidence moves it, no evidence does not", none_ok and abs(first[0] - 1.25) < 1e-9 and abs(first[1] - 1.10) < 1e-9 and held and abs(c.front - (0.6 * 1.25 + 0.4 * 1.35)) < 1e-9,
+          "front %.3f rear %.3f" % (c.front, c.rear))
+
+
 def t_harness():
     """Plan M M2: the accepted tracker and pedal law in closed loop on the offline plant stay on the line and never over the path's own plan (v_lam x 1.06, the qualifying base's pedals) for 30 s of Imola."""
     from gtr2_driving.optimum import harness as oh
@@ -868,6 +890,7 @@ def main():
     t_traction_room()
     t_exit_supervisor()
     t_harness()
+    t_capability()
     t_kerb_cost()
     t_wide_ahead()
     t_event_memory()
