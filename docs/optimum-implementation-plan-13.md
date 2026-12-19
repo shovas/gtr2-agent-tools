@@ -413,3 +413,18 @@ It holds the lap and the line, but it cannot judge steering changes. Harness opt
 preview). The car runs 1.2 m wide through the decelerating left at 2450 to 2575 m, the same on every lap. A preview tied to speed and
 curvature is a candidate for the game, since neither harness can judge it. The option waits until the rear-capability queue ends: the
 driver must not change while a queue runs.
+
+### M3 in the game: `--optimum-rear-cap 0.03`, stopped after one event (2026-12-19)
+
+Built (7b70043): practice feeds `AxleCapability` from lap 2 and counts rear- and front-limited samples per 250 m section over its learning
+laps. At its freeze it saves the rear estimate and each section's rear-limited share with the factors. Qualifying measures the rear live
+from its timed lap 1, and at each lap line raises the sections whose share is 0.5 or more by sqrt(qualifying rear / practice rear), at most
+x1.03, within the 1.20 ceiling. Queue: candidate and control alternating, 2+2.
+
+**First event, read from the log:** practice saved rear 1.142 with 7 rear-limited sections. Qualifying measured 1.145, 1.151, 1.154 over its
+laps and raised them by **x1.0015, x1.0038, x1.0052**. The replay's 2.4 % does not survive the live estimate. Practice's running estimate is
+weighted to its last laps, which are lighter and warmer, and against that baseline qualifying's rear is only 0.3 to 1 % higher. A 0.15 to
+0.5 % speed raise in 7 sections is worth about 0.01 s, under what the pass rule can resolve within its cap (about 85 laps a side for 0.03 s).
+**Stopped after this event** (the queue's stop file, after the event's own cleanup), not judged on lap times, which cannot decide it.
+**Lesson:** the replay compared qualifying with practice's median over laps 2 to 10. The live mechanism, correctly, compares with practice's
+recent state. The gap was mostly practice's early laps. Measure a candidate's mechanism in the form it would run, before a queue.
