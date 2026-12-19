@@ -55,7 +55,7 @@ def qualifying_lon(lon, kappa):
 
 
 class Harness:
-    def __init__(self, path_npz, v_s, v, dt=0.01, brake_rate=8.0, throttle_rate=8.0, overlap=True, yaw=False, rack=False):
+    def __init__(self, path_npz, v_s, v, dt=0.01, brake_rate=8.0, throttle_rate=8.0, overlap=True, yaw=False, rack=False, ff=1.0):
         P = np.load(path_npz)
         self.s, self.x, self.z, self.k = P["s"], P["x"], P["z"], P["kappa"]
         self.room = (P["room_l"], P["room_r"]) if "room_l" in P else None
@@ -65,6 +65,7 @@ class Harness:
         self.gv, self.g = np.asarray(GAIN_V, float), np.asarray(self.hp["gain"], float)
         self.v_s, self.v = np.asarray(v_s, float), np.asarray(v, float)
         self.dt, self.brake_rate, self.throttle_rate, self.overlap = dt, brake_rate, throttle_rate, overlap
+        self.ff = ff      # the driver's --optimum-ff: the tracker's feedforward scaled. Default 1.0, not the base's 1.9: the point mass has no yaw lag, and with 1.9 it tracks 2 to 3 times worse than the real car (plan 13)
         self.rack = rack      # yaw models: steer through the driver's rack model
         self.yaw = yaw      # "horizon": the fitted horizon tyres and yaw inertia; True: the generic single-track model; False: the point mass (yaw rate, side slip, saturating axle forces) in place of the point mass
 
@@ -98,6 +99,8 @@ class Harness:
             r = yr if self.yaw else (0.0 if psi_prev is None else ((psi - psi_prev + math.pi) % (2 * math.pi) - math.pi) / self.dt)
             psi_prev = psi
             cmd, inf = trk.step(-p[0], -p[1], psi, u, r)
+            if self.ff != 1.0:      # as gtr2-drive-lap.py applies --optimum-ff
+                cmd = max(-1.0, min(1.0, cmd + (self.ff - 1.0) * inf["delta_ff"] / float(np.interp(max(u, 1.0), self.gv, self.g))))
             s = float(self.s[inf["i"]])
             if s_prev is not None and s < s_prev - 0.5 * self.length:
                 lapc += 1

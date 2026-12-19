@@ -391,3 +391,25 @@ closed-loop harness spins in the first braking zone, so it stays off. The refit 
 (24 logs) is for when it is needed.
 **Use now:** this open-loop model judges short corner decisions from a measured state (1 to 1.5 s): the M4-adapt continuations (item 5)
 and braking-sequence alternatives (item 4), compared by time and end state. That is the K48 lesson: whole alternatives, not one throttle.
+
+### A compensating pair in the harness, and the steering preview (user brief 2026-12-19, items 1 and 3)
+
+The driver scales the tracker's steering feedforward by 1.9 (`--optimum-ff 1.9`; plan H 4.1h: the tracker steered 25 % less than designed on
+turn-in). The harness ran the tracker at 1.0, with its understeer constant fitted to make that track. Lateral error profile along the lap
+against the real car's (qualifying lap 3, 5 m grid):
+
+| Harness | Lap | e rms (real 0.54) | sim - real rms, corr | Mean e at 2450 to 2575 m (real +1.18) | Segment rms |
+|---|---|---|---|---|---|
+| ff 1.0, understeer 1e-4 (as fitted) | 1:45.79 | 0.50 | 0.48, 0.56 | +0.52 | 0.101 |
+| ff 1.9, 1e-4 | 1:44.98 | 1.43 | 1.15, 0.66 | +2.36 | 0.126 |
+| ff 1.9, 3e-4 | 1:45.16 | 1.14 | 0.88, 0.66 | +1.56 | 0.113 |
+| ff 1.9, 5e-4 | 1:45.32 | 1.03 | 0.87, 0.54 | +0.76 | 0.102 |
+
+With the real feedforward the point mass tracks 2 to 3 times worse than the car at any understeer. The real car needs 1.9 because its yaw
+response lags, and a point mass has no lag. The fitted pair (1.0, 1e-4) therefore compensates one error with another, as the brief suspected.
+It holds the lap and the line, but it cannot judge steering changes. Harness option `ff` added, default 1.0, documented as such.
+
+**Steering preview:** the feedforward's preview (`tracker.TAU` 0.30 s) is plan C's start value and was never varied (K31 was the pedal law's
+preview). The car runs 1.2 m wide through the decelerating left at 2450 to 2575 m, the same on every lap. A preview tied to speed and
+curvature is a candidate for the game, since neither harness can judge it. The option waits until the rear-capability queue ends: the
+driver must not change while a queue runs.
