@@ -640,3 +640,20 @@ Candidate `--optimum-learn-ease R` (off by default): from practice lap 5 a secti
 - Qualifying event means (laps 2-4 of 3 sessions): E 1:45.951, 1:45.909; C 1:45.988, 1:46.046. Gear at 3000 m: 2nd in all 47 passes.
 - Verdict: not attributable. E and C drove the same factors, so the 0.087 s gap (about 2.4 SE) is event-to-event noise between identical drivers. This is a useful calibration: at 2+2 events two equal drivers can differ by almost 0.09 s, which supports keeping the 3 SE rule and the "every event beats the control" check.
 - learn-ease stays off by default; it only matters in an event where the rear goes off late in practice (4 of 22 earlier events). Testing it needs either those events or a practice long enough to bring them on (12 laps). Not re-queued now: the weave frequency is too low to test efficiently, and the brief's next item (a sample-efficient learner) comes first.
+
+### Design: time-judged per-complex trial learner (2026-12-20, offline first, not implemented)
+
+Sources: SafeOpt (Berkenkamp et al., arXiv 1602.04450): read at abstract level only. Its ideas are to start from a known-safe set, test only candidates that are safe with high probability, keep the safety constraints apart from the objective, and grow the safe set step by step. Wischnewski et al. ICCVE 2019: **not read** (the IEEE page returned no content); no claim here rests on it.
+
+Why: the base learner converges to a grip target and never measures elapsed time (queue 41: near converged by lap 10). Queue 42 showed identical drivers 0.087 s apart over 2+2 events, so any gain from the learner must come from many small, locally judged trials, not from whole-event comparisons.
+
+Design (SafeOpt reduced to simple bracketing; no GP until the data supports one):
+1. Complexes: the 20 plan sections grouped into independent corner complexes. A complex is judged by its own segment time, from braking point to the next straight's speed trap, so that complexes do not interact within a lap.
+2. Safe set: the factor the base learner reaches by lap 4 is the known-safe point, with one bracket [lo, hi] per complex, where hi starts at that factor + 0.02 and lo at that factor.
+3. Trials: each lap, up to 3 non-adjacent complexes take a pre-assigned trial step (the others hold), on a fixed schedule, so the trials are frequency-weighted and never stacked.
+4. Judgment per trial: the segment time against that complex's running mean on held laps, with exit speed as a covariate for the next segment. A trial is a gain only if it beats the mean by 2 SE of the segment noise (measured on laps 2-4).
+5. Safety constraint, kept apart from time: path error, sideslip and the K18 ease cut share against the early-lap level. A breach means step back and shrink hi; this tells "no grip" (breach) apart from "no evidence" (no time gain, no breach), where the step is repeated once before the bracket closes.
+6. Steps halve near a breach (bracketing); the bracket closes at width 0.01.
+7. Event-scoped: everything is thrown away at the end of the event; qualifying takes the bracket midpoint, as fixed factors.
+
+Offline check before any game run: replay queues 35-42 practice logs to measure the segment-time noise per complex. If 2 SE exceeds the expected gain of a 0.02 factor step (from the factor-against-time table above: about 0.02-0.05 s a lap over the whole lap), the learner cannot resolve it in 10 laps and the design stops here.
