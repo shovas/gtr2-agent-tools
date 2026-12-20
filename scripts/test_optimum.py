@@ -763,6 +763,20 @@ def t_capability():
           "front %.3f rear %.3f" % (c.front, c.rear))
 
 
+def t_ease_hold():
+    """Plan M: with hold, an ease cut brings the throttle share back fast only to the share that broke the axle loose less the margin, then slowly;
+    with hold 0 it is back at full as before."""
+    from gtr2_driving.optimum import longitudinal as L
+    def run(h):
+        e, out = L.ThrottleEase(0.45, 0.2, back=12.0, hold=h), []
+        for g in [0.9] * 5 + [0.3] * 3 + [0.9] * 6:
+            out.append(e.step(g, 0.0, 0.05, calm=True))
+        return out
+    a, b = run(0.0), run(0.3)
+    check("ease hold off: back at full 0.1 s after the grip returns", a[9] == 1.0)
+    check("ease hold: share capped near 0.8 after the cut, rising slowly", 0.75 < b[9] < 0.9 and b[13] > b[9] and b[13] < 1.0)
+
+
 def t_drive_stay():
     """Plan M: a gear's stay out of a slow corner, driven with its engine force, is longer than the plan's speeds alone say, and a braking zone
     before the gear runs out of revs means it is kept (99)."""
@@ -922,6 +936,7 @@ def main():
     t_exit_supervisor()
     t_harness()
     t_drive_stay()
+    t_ease_hold()
     t_capability()
     t_eventmem_rear()
     t_kerb_cost()

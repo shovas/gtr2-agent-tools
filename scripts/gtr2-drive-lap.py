@@ -155,6 +155,7 @@ def main():
     ap.add_argument("--optimum-track-smooth", action="store_true", help="plan L K19: --optimum-track-interp with the heading read half a path sample (2.5 m) ahead, as the stepped tracker does on average, so the average steering stays the same and only the 5 m zigzag goes")
     ap.add_argument("--optimum-settle", type=float, default=0.0, help="plan L K21: when the rear axle's slip angle swings past this many degrees on alternate sides twice, each within 1 s, hold the throttle to 0.3 at most until the swings have died away (0 = off; 5 fired only in the two runaway fishtails of 8 logs)")
     ap.add_argument("--optimum-bump-hold", type=float, default=0.0, help="plan L K20 (with --optimum-slip-axle): a slide that starts while that axle is light over a bump or kerb (under 0.7 of its own recent load) reaches the slip governor, or --optimum-ease, only if it lasts longer than this many seconds (0.15); 0 = off")
+    ap.add_argument("--optimum-ease-hold", type=float, default=0.0, metavar="RATE", help="plan M (with --optimum-ease): after an ease cut the throttle share comes back fast only to the share that broke the rear loose less 0.25, and above that at RATE a second (the 2625-2685 m weave: cut to 0.1 and back at full in 0.2 s, three times in 2 s; 0: off)")
     ap.add_argument("--optimum-ease-back", type=float, default=0.0, help="plan L K22 (with --optimum-ease and --optimum-settle): with the tail calm, the eased throttle comes back at up to this share a second as the axle's grip returns (off: 4)")
     ap.add_argument("--optimum-learn-light", type=float, default=0.0, help="plan L K23 (with --optimum-grip-plan): while learning, a front grip reading counts only while the front axle carries at least this share of its own recent load (3 s); a light axle over a kerb says nothing about the corner's spare grip (0: every reading counts)")
     ap.add_argument("--optimum-factor-blend", type=float, default=0.0, help="plan L K24: the learned section factors change evenly over this many metres at each section boundary instead of in one step (0: step)")
@@ -2947,7 +2948,7 @@ def main():
                         stg_.append(opd_)      # after the slip governor and the front grade
                         if ease_:      # K18
                             if opt_.get("ease") is None:
-                                opt_["ease"] = olo_.ThrottleEase(args.optimum_slip_axle, args.optimum_ease, args.optimum_wide, back=args.optimum_ease_back)
+                                opt_["ease"] = olo_.ThrottleEase(args.optimum_slip_axle, args.optimum_ease, args.optimum_wide, back=args.optimum_ease_back, hold=args.optimum_ease_hold)
                             outw_ = abs(oi_["e"]) if wide_ else 0.0
                             if args.optimum_wide_ahead > 0.0:      # K26
                                 if opt_.get("ahead") is None:
