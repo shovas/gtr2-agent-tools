@@ -735,3 +735,12 @@ Reading:
 - The segments that matter (2500-3000 m) are dominated by rare large events (the weave), which no entry-state covariate predicts. This agrees with the precursor result.
 
 Verdict: entry-state adjustment does not materially improve sensitivity. The variance-reduction branch is closed; practice learning stays information-limited at the level of elapsed time. Brief b's next step is the control-authority audit (item 3).
+
+### Item 3 (brief b): control-authority audit, part 1 — steering (2026-12-20, offline)
+
+Nine queue-42/43 qualifying sessions, laps 2-4. The normal acceleration is a_n = (ax·vz − az·vx)/|v| on the local frame; the steering is the measured position (pos_steer); 5-sample smoothing (scratch script an2/authority.py and inline fits).
+- Raw a_n against steer looks saturated in slow corners (25-40 m/s: 14.0 m/s² at 0.15, 0.19 and 0.24 steer). That is a speed and curvature mix: the high-lock samples are at lower speed and tighter curvature. Normalised, steer = 14.25·κ − 0.0004·a_n (fit on a_n < 9 m/s²); the excess over this kinematic need stays within ±0.01 (median) up to a_n = 16 m/s², and over 30 % excess occurs in 9 % of the samples with a_n > 12 m/s² (mostly 500, 1000 and 2000 m).
+- So the car steers with no understeer build-up right to its peak lateral levels. Front steering authority is not exhausted in the ordinary corners, and "more steering, no more force" is not a common state. Brief b item 3C (trading steering for longitudinal demand when the front is used up) has no common case to act on.
+- The peak combined acceleration is 19-21 m/s² (p99) in every speed band, against the plan's lat_max of 22.5. The car is driven at its speed plan, or below it on the fast stretches (power-limited); the spare front grip at the combined-acceleration peaks reads about 0.45, the learner's grip target, and the rear has more.
+
+Reading: the binding limit in the corners is the learner's grip target, not the controller's ability to turn steering into force. Whether the spare grip at the target is genuinely usable is the learner's open question (the 3 % "bad" cuts on path error decide it now). The audit does not separate (1) the tyre's physical capability from (2) the part already used well enough to claim unused grip: the grip column is the game's spare-grip reading, not a measured force. Part 2, longitudinal authority (does more throttle on exits give useful acceleration or cost rear lateral capability), is next.
