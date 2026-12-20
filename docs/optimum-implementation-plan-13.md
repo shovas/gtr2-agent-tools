@@ -657,3 +657,14 @@ Design (SafeOpt reduced to simple bracketing; no GP until the data supports one)
 7. Event-scoped: everything is thrown away at the end of the event; qualifying takes the bracket midpoint, as fixed factors.
 
 Offline check before any game run: replay queues 35-42 practice logs to measure the segment-time noise per complex. If 2 SE exceeds the expected gain of a 0.02 factor step (from the factor-against-time table above: about 0.02-0.05 s a lap over the whole lap), the learner cannot resolve it in 10 laps and the design stops here.
+
+#### Offline noise check (2026-12-20): the time-judged learner cannot resolve its own trials in 10 laps — design stopped
+
+Segment times in 500 m bins of opt_s, practice laps 5-10 (warm tyres), 18 practices from queues 36-42 (scratch script an2/segnoise.py). Per-bin lap-to-lap SD, median across practices:
+- Quiet bins (0-500, 500-1000, 1000-1500, 2000-2500, 3500-4000, 4000-4500 m): 0.005-0.016 s.
+- 1500-2000 m: a steady 0.06-0.07 s in every practice (part of it is the factor still rising there, about 0.015 a lap).
+- 2500-3000 and 3000-3500 m (the weave and the 3000 m gear choice): 0.03-0.38 s, 1.0 s once.
+
+The expected gain of a 0.02 factor step is 0.02-0.05 s over the whole lap (factor-against-time table above), so about 0.005-0.01 s per complex. Judging one trial at 2 SE with a segment SD of 0.01 s takes about (2 · 0.01 / 0.007)² ≈ 8 laps per trial, on the quietest bins only. A 10-lap practice gives at most one judged step per complex, and none at the complexes that matter (2500-3500 m).
+
+Verdict: practice learning is **information-limited** (brief item 9's question), not duration- or dynamics-limited. Elapsed time is too noisy to steer a small step within one event. The base learner's grip-target route stays. A time-judged learner would need more laps than one event's practice, which conflicts with event-scoped learning, so the design is stopped and not built. The remaining practice-learning lever is better information per lap (a sharper grip or capability signal), not more trials.
