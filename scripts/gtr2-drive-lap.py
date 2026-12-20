@@ -155,6 +155,7 @@ def main():
     ap.add_argument("--optimum-track-smooth", action="store_true", help="plan L K19: --optimum-track-interp with the heading read half a path sample (2.5 m) ahead, as the stepped tracker does on average, so the average steering stays the same and only the 5 m zigzag goes")
     ap.add_argument("--optimum-settle", type=float, default=0.0, help="plan L K21: when the rear axle's slip angle swings past this many degrees on alternate sides twice, each within 1 s, hold the throttle to 0.3 at most until the swings have died away (0 = off; 5 fired only in the two runaway fishtails of 8 logs)")
     ap.add_argument("--optimum-bump-hold", type=float, default=0.0, help="plan L K20 (with --optimum-slip-axle): a slide that starts while that axle is light over a bump or kerb (under 0.7 of its own recent load) reaches the slip governor, or --optimum-ease, only if it lasts longer than this many seconds (0.15); 0 = off")
+    ap.add_argument("--optimum-gear-cache-refresh", action="store_true", help="plan M: refill the gear-ahead plan minima, plan copy and gear-stay cache after each practice factor update (they were filled once from the lap-1 plan; practice only, qualifying starts with fixed factors)")
     ap.add_argument("--optimum-learn-ease", type=float, default=0.0, metavar="R", help="plan M: from practice lap 5, a section where the K18 throttle ease cut in more than R times its share of laps 2-4 (and over 0.25 of the loops) counts as unsettled for the learner (lowered, as after an incident); the learner otherwise never sees the rear going off late in practice (2625 m weave, laps 10-11; 0: off)")
     ap.add_argument("--optimum-ease-repeat", type=float, default=0.0, metavar="SEC", help="plan M (with --optimum-ease-hold): only a second ease cut within SEC seconds of the last lowers the throttle ceiling (queue 39: lowering it after every cut cost about 1 s a lap; 0: every cut)")
     ap.add_argument("--optimum-ease-hold", type=float, default=0.0, metavar="RATE", help="plan M (with --optimum-ease): after an ease cut the throttle share comes back fast only to the share that broke the rear loose less 0.25, and above that at RATE a second (the 2625-2685 m weave: cut to 0.1 and back at full in 0.2 s, three times in 2 s; 0: off)")
@@ -2789,6 +2790,8 @@ def main():
                             opt_["hold"][:] = False
                             opt_["nlow"][:] = 0
                             opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
+                            if args.optimum_gear_cache_refresh:      # plan M item 7: the gear-ahead minima, plan copy and gear-stay cache were filled once from the lap-1 plan; refill them from the plan just learned
+                                opt_["mins"] = None
                             if args.optimum_grip_feasible and args.optimum_grip_plan > 0.0:      # plan K K2: per-corner factors, braking-feasible plan
                                 G_ = opt_["lon"]
                                 G_.v = olo_.feasible(G_.s, opt_["vbase"] * olo_.corner_factors(G_.s, opt_["vbase"], opt_["f"]), args.optimum_brake_decel or 10.5, None, opt_["kappa"], args.optimum_lat_max or 24.0, forward=False)
