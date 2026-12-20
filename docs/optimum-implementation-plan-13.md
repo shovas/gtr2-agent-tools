@@ -682,3 +682,16 @@ The planned lateral jerk d(ay)/dt = 2·v·ax·κ + v³·dκ/ds along optimum_pat
 - The largest excess is at 2100 m (plan 5.5, car 67), 2500 m (7, 69: the run-in to the 2625 m weave), 3700-4000 m (10-15, 50-56) and 4500 m (29, 87).
 
 Reading: no section of the planned line asks for a curvature transition the car cannot make; the line is dynamically achievable in the lateral-jerk sense. The car's extra jerk is made by the controller's corrections and kerbs, not asked for by the plan, so smoothing the line would not help (as the brief warned). This points the 2500-2700 m problem at the closed loop (steering and throttle corrections), which is item 5, not at the trajectory. No CasADi corner optimisation is needed on this evidence.
+
+### Item 5, first step: sideslip phase-plane detector, offline shadow test (2026-12-20)
+
+A detector that fires when |β| > β0 and β is still growing (β·dβ/dt > 0, |dβ/dt| > r0), judged against excursions past |β| = 8° within the next 2 s. Data: the 11 sessions since 12-18 with a hand-back, plus 4 clean control sessions; sideslip from the driver's own formula atan2(−vx, −vz) on the local velocity, 5-sample smoothing (scratch script an2/phase.py).
+
+| β0, r0 | hits | false alarms | missed | median lead |
+|---|---|---|---|---|
+| 3°, 10°/s | 36 | 1179 | 0 | 0.37 s |
+| 4°, 15°/s | 30 | 394 | 7 | 0.12 s |
+| 5°, 20°/s | 21 | 63 | 18 | 0.07 s |
+| 6°, 30°/s | 12 | 1 | 31 | 0.06 s |
+
+Verdict: a sideslip phase-plane boundary gives no usable warning. At a false-alarm rate a driver could live with, the lead time (0.06-0.07 s) is shorter than the steering actuator lag (τ = 0.11 s); a 0.37 s lead costs over a thousand false alarms. The weave grows too fast in β to be caught in β. This agrees with the mechanism found earlier (the throttle ease cuts to 0.1 and returns in 0.2 s, and the yaw rate swings ±0.9 rad/s): the precursor sits in the throttle-yaw coupling, before sideslip builds. The next detector to test in shadow mode is the throttle-rise episode itself (a K18 cut followed by a full return inside 0.3 s while |yaw rate| > 0.5 rad/s), whose frequency per lap is already known (2-16 % of passes on laps 1-9, 66 % on lap 10). Not wired into the driver.
