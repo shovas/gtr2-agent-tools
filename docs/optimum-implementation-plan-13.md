@@ -744,3 +744,30 @@ Nine queue-42/43 qualifying sessions, laps 2-4. The normal acceleration is a_n =
 - The peak combined acceleration is 19-21 m/s² (p99) in every speed band, against the plan's lat_max of 22.5. The car is driven at its speed plan, or below it on the fast stretches (power-limited); the spare front grip at the combined-acceleration peaks reads about 0.45, the learner's grip target, and the rear has more.
 
 Reading: the binding limit in the corners is the learner's grip target, not the controller's ability to turn steering into force. Whether the spare grip at the target is genuinely usable is the learner's open question (the 3 % "bad" cuts on path error decide it now). The audit does not separate (1) the tyre's physical capability from (2) the part already used well enough to claim unused grip: the grip column is the game's spare-grip reading, not a measured force. Part 2, longitudinal authority (does more throttle on exits give useful acceleration or cost rear lateral capability), is next.
+
+### Item 3 part 2 and item 7: throttle authority and a systematic loss shared by all laps (2026-12-20, offline)
+
+Same nine sessions. On exits (no brake, 20-45 m/s, gear 3 or lower), the throttle buys useful longitudinal acceleration at every lateral level: at a_n 12-16 m/s², duty 0.8-0.95 gives +4.2 m/s² and full throttle +5.7 m/s², and the rear's spare grip stays about 0.90. Throttle authority is not exhausted on average either.
+
+**Systematic loss.** For 11.3 s a lap the car corners (a_n > 8 m/s²) off the brake at partial throttle (pos_duty < 0.8), and for 8.4 s of that it is more than 0.5 m/s below its own speed plan. So in those samples the plan is not what holds the car back. Which throttle stage takes the pedal down (columns thr_law → thr_unwind (K9 cap) → thr_grade (governor and grade) → thr_ease (K18); thr_traction is K43's allowance, 0 when off, not a ceiling):
+
+| stage that cuts | s a lap | where (250 m bins) |
+|---|---|---|
+| K9 unwind cap | 4.55 | 2000, 1250, 3750, 1000 |
+| K18 ease | 1.80 | 2500, 4500, 3750, 2000 |
+| pedal law itself partial | 1.36 | 3750, 500, 2500, 1250 |
+| governor / grade | 0.25 | 500, 4500 |
+
+This is the frequency-times-gain kind of mechanism the brief asked for: it acts in at least four corner complexes on every lap, the fastest included. Upper-bound size, by dt ≈ Σ dt·Δv/v: 4.55 s × (2.2 m/s / 33 m/s) ≈ 0.3 s a lap if the whole speed shortfall were recovered. That is an opportunity estimate, not an achievable gain.
+
+**State when K9 binds** (2169 samples at a_n 8-16, 25-45 m/s), against comparable full-throttle cornering (6991 samples):
+- Loaded-rear spare grip 0.70 against 0.66; a_n 14.5 against 11.2 m/s²; speed 2.2 against 1.9 m/s under the plan.
+- Sideslip 2.6° and still growing (+0.31° over the next 0.5 s at the median, +2.8° at p95), against shrinking (−0.77°) at full throttle.
+- Steering +0.048 above the kinematic need (14.25·κ), about 28 % more lock (|steer| 0.22), and the body rotates faster than the velocity turns (+0.041 rad/s). At full throttle the steering is −0.039 under the need and the rotation is −0.018 rad/s.
+
+Reading (inference, not yet a fact): K9 binds where the car is carrying more lock than the path needs and the body is over-rotating, so the cap is reacting to a real growing sideslip, not to a shortage of rear grip. Earlier K9 releases (K25 in the base; K37, K43 and K47 rejected in plan 12) all raised the throttle into that state, which is why they failed. This is the first measurement that puts the cause upstream, in the steering: the extra lock creates the rotation that the cap then has to hold. A steering-side change (less lock where the car already over-rotates, so the cap can lift) is a coordination change, not another throttle ceiling.
+
+Open, before any implementation:
+1. Is the extra lock feedforward (the path's curvature at the tracker's preview) or feedback (path-error correction)? The logged opt_ff and opt_fb are in tracker units with their own sign, not decoded here.
+2. Falsification test: if the extra lock is feedback correcting an outward error, the lateral error at those moments is outward and grows before the lock rises. If it is feedforward, the path's own curvature ahead is higher than the car's present path rate. If neither holds, the hypothesis is dropped.
+3. Activation estimate: K9 binds in at least four complexes on every lap (4.55 s), so a steering-side candidate would activate often enough for the standard 2+2 protocol. Abandon if the state cannot be reproduced in a controlled test, or if less lock raises the path error beyond the hand-back limit.
