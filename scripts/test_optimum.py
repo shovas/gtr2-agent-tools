@@ -775,6 +775,10 @@ def t_ease_hold():
     a, b = run(0.0), run(0.3)
     check("ease hold off: back at full 0.1 s after the grip returns", a[9] == 1.0)
     check("ease hold: share capped near 0.8 after the cut, rising slowly", 0.75 < b[9] < 0.9 and b[13] > b[9] and b[13] < 1.0)
+    e, out = L.ThrottleEase(0.45, 0.2, back=12.0, hold=0.3, repeat=1.0), []
+    for g in [0.9] * 5 + [0.3] * 3 + [0.9] * 6 + [0.3] * 2 + [0.9] * 6:
+        out.append(e.step(g, 0.0, 0.05, calm=True))
+    check("ease repeat: a single cut comes back at full, a second within 1 s is held", out[9] == 1.0 and 0.75 < out[17] < 0.9)
 
 
 def t_drive_stay():

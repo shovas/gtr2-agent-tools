@@ -72,13 +72,16 @@ class ThrottleEase:
     grip takes it from 1 to 0 over `band` centred on the governor's threshold, the distance wide over `wide_band` m centred on the wide
     lift's. It falls at once and comes back at `rate` a second, or, with the tail calm, at up to `back` a second as the axle's grip rises
     from the top of the band to 0.2 above it (K22: after a wheel goes light over a bump the grip is back long before the throttle was)."""
-    def __init__(self, grip_at, band, wide_at=0.0, wide_band=0.5, rate=4.0, back=0.0, hold=0.0, margin=0.25):
+    def __init__(self, grip_at, band, wide_at=0.0, wide_band=0.5, rate=4.0, back=0.0, hold=0.0, margin=0.25, repeat=0.0):
         self.grip_at, self.band, self.wide_at, self.wide_band, self.rate = grip_at, band, wide_at, wide_band, rate
         self.back = max(back, rate)
         self.share = 1.0
         # plan M (hold > 0): a cut remembers the share that broke the axle loose; the share comes back fast only to that level less `margin`,
         # and above it at `hold` a second. At 2625-2685 m the ease cut to 0.1 and was back at full in 0.2 s, three times in 2 s (C4).
         self.hold, self.margin, self.ceil = hold, margin, 1.0
+        # queue 39: holding back after every cut cost about 1 s a lap (cuts are routine at most exits); only a second cut within
+        # `repeat` s, the pendulum, lowers the ceiling
+        self.repeat, self.clock, self.last_cut = repeat, 0.0, -99.0
 
     def step(self, grip, wide, dt, calm=False):
         """grip: axle_grip(); wide: metres wide while still drifting out, else 0; calm: the tail is not swinging."""
@@ -91,8 +94,11 @@ class ThrottleEase:
         dt = max(0.0, min(dt, 0.1))
         s = max(0.0, min(1.0, s))
         if self.hold > 0.0:
+            self.clock += dt
             if s < self.share - 0.3:      # a cut: the level held until now was too much for the axle
-                self.ceil = min(self.ceil, max(0.2, self.share - self.margin))
+                if self.repeat <= 0.0 or self.clock - self.last_cut < self.repeat:
+                    self.ceil = min(self.ceil, max(0.2, self.share - self.margin))
+                self.last_cut = self.clock
             self.ceil = min(1.0, self.ceil + self.hold * dt)
             self.share = min(s, self.share + rate * dt, max(self.ceil, min(self.share, s)))
         else:
