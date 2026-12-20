@@ -591,3 +591,5 @@ at the 33 m/s corner at x -463 (the base takes 3rd there) with no visible cost o
 the 0.03 s size bar, below 3 SE, above the 1 SE rejection line: by the sequential rule the next 2+2 runs (queue 36, order C, G, C, G).
 As expected, the option helps only in sessions where the base would drop 2nd (one control session in six this afternoon, every learn-high
 session), worth about 0.2 s a lap there. All 12 sessions clean.
+
+Queue 36 (C, G, C, G), the second 2+2. Both control events produced no qualifying result: C3's practice ended with a track-limits lap on lap 10 (1:49.03), so ev2 skipped its qualifying; C4's practice stopped moving at x -346 z 8 after 9 laps with 14.2 L left (not fuel). G3 1:45.934 and G4 1:45.907, all six sessions clean and in 2nd gear at 3000 m. Over all events: G 1:45.877, 1:45.957, 1:45.934, 1:45.907 (mean 1:45.919); C 1:45.973, 1:45.954 (mean 1:45.964). Gain 0.045 s, about 2.3 SE with two controls; every G event beats the control mean. Still between 1 and 3 SE: queue 37 adds controls (order C, G, C, C). The two lost control practices are noted as a reliability signal of the base, not of the candidate.
