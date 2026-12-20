@@ -668,3 +668,9 @@ Segment times in 500 m bins of opt_s, practice laps 5-10 (warm tyres), 18 practi
 The expected gain of a 0.02 factor step is 0.02-0.05 s over the whole lap (factor-against-time table above), so about 0.005-0.01 s per complex. Judging one trial at 2 SE with a segment SD of 0.01 s takes about (2 · 0.01 / 0.007)² ≈ 8 laps per trial, on the quietest bins only. A 10-lap practice gives at most one judged step per complex, and none at the complexes that matter (2500-3500 m).
 
 Verdict: practice learning is **information-limited** (brief item 9's question), not duration- or dynamics-limited. Elapsed time is too noisy to steer a small step within one event. The base learner's grip-target route stays. A time-judged learner would need more laps than one event's practice, which conflicts with event-scoped learning, so the design is stopped and not built. The remaining practice-learning lever is better information per lap (a sharper grip or capability signal), not more trials.
+
+### Item 7: practice gear cache staleness (2026-12-20)
+
+Confirmed in the code: `opt_["mins"]` (the plan's speed minima for gear-ahead), `opt_["plan_s"/"plan_v"]` (the plan copy that `planned_stay`, `drive_stay`, `corner_gain` and `change_gain` read) and the `stays` cache are filled once, from the plan on lap 1, and never refilled when the practice learner rewrites `lon.v` at each lap end. In practice, gear decisions on laps 2-10 therefore see a plan with factors near 1.0 rather than the learned 1.01-1.17 (1500 m: 17 % faster). Qualifying sessions start with fixed factors, so they were never affected; the error is confined to practice, and only matters through what practice learns.
+
+Fix: `--optimum-gear-cache-refresh` (off by default) clears `mins` after each factor update, so all of them are refilled from the new plan. Queue 43: R (base + refresh) against C, 2+2; outcome practice failures, learned factors and qualifying time, reported apart.
