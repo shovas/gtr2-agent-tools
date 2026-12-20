@@ -771,3 +771,17 @@ Open, before any implementation:
 1. Is the extra lock feedforward (the path's curvature at the tracker's preview) or feedback (path-error correction)? The logged opt_ff and opt_fb are in tracker units with their own sign, not decoded here.
 2. Falsification test: if the extra lock is feedback correcting an outward error, the lateral error at those moments is outward and grows before the lock rises. If it is feedforward, the path's own curvature ahead is higher than the car's present path rate. If neither holds, the hypothesis is dropped.
 3. Activation estimate: K9 binds in at least four complexes on every lap (4.55 s), so a steering-side candidate would activate often enough for the standard 2+2 protocol. Abandon if the state cannot be reproduced in a controlled test, or if less lock raises the path error beyond the hand-back limit.
+
+**Falsification test 2 (same day).** Joined with the tracker's own log (optimum_*.csv: cmd, e, dpsi, ff, fb), signs taken along the tracker's command direction:
+
+| state | \|cmd\| | ff | fb (p25 … p75) | e | e change over 0.3 s |
+|---|---|---|---|---|---|
+| K9 binds | 0.373 | +0.030 | +0.004 (−0.001 … +0.012) | +0.29 m | −0.29 m |
+| full throttle | 0.120 | +0.016 | −0.004 (−0.017 … +0.003) | +0.29 m | −0.13 m |
+
+The feedback is small in both states and the lateral error is shrinking, not growing, so "feedback correcting an outward error" is **falsified**. The extra lock is feedforward: where K9 binds, the path's own curvature at the tracker's preview is about twice that of the full-throttle states, while the car's velocity turns less than that (the kinematic excess of +0.048). The car is in the tight parts of the corners (1000, 1250, 2000 and 3750 m), steering for the path's curvature, rotating its body towards it, and its velocity lagging, which is sideslip growth at a_n of only about 14.5 m/s², well under the 19-21 m/s² it reaches elsewhere.
+
+Reading, still an inference: in these tight sections the tracker's feedforward (path curvature × `--optimum-ff 1.9`) asks for more yaw than the car can turn into path curvature at that speed. The body rotates, K9 holds the throttle, and the car runs 2 m/s under its plan. Two candidate explanations remain, each with its own check:
+1. The ff gain of 1.9 (set in plan H against a tracker that steered 25 % short on turn-in) overdrives the tight, slow sections, where the needed lock is large. Check: the kinematic excess against ff gain would be section-dependent, largest where κ is largest; a replay of cmd with ff scaled to 1.6 in the tight sections only would show it. A live change would be a curvature-dependent ff, measured from the car's own steer-per-curvature (14.25), not a corner list.
+2. The path is tighter than the car's line in those sections (the car follows a wider arc and the feedforward keeps asking for the tighter one). Check: the car's driven radius against the path's radius through the same samples.
+Whichever holds, the change sits in steering-throttle coordination, which brief b ranks first. Not implemented yet: the two checks come first (next session), and the activation is known (4.55 s a lap).
