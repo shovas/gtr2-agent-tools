@@ -674,3 +674,11 @@ Verdict: practice learning is **information-limited** (brief item 9's question),
 Confirmed in the code: `opt_["mins"]` (the plan's speed minima for gear-ahead), `opt_["plan_s"/"plan_v"]` (the plan copy that `planned_stay`, `drive_stay`, `corner_gain` and `change_gain` read) and the `stays` cache are filled once, from the plan on lap 1, and never refilled when the practice learner rewrites `lon.v` at each lap end. In practice, gear decisions on laps 2-10 therefore see a plan with factors near 1.0 rather than the learned 1.01-1.17 (1500 m: 17 % faster). Qualifying sessions start with fixed factors, so they were never affected; the error is confined to practice, and only matters through what practice learns.
 
 Fix: `--optimum-gear-cache-refresh` (off by default) clears `mins` after each factor update, so all of them are refilled from the new plan. Queue 43: R (base + refresh) against C, 2+2; outcome practice failures, learned factors and qualifying time, reported apart.
+
+### Item 4: curvature-transition audit (2026-12-20, offline)
+
+The planned lateral jerk d(ay)/dt = 2·v·ax·κ + v³·dκ/ds along optimum_path_l66 with v_lam, against the measured jerk (d(v·yaw rate)/dt, 0.2 s smoothing, 95th percentile), from a queue-42 qualifying session, laps 2-4, in 100 m bins (scratch script an2/jerk.py):
+- The plan's peak is 30 m/s³ or less everywhere (highest 29-30 at 500, 1100 and 4500 m). The measured 95th percentile is higher in every bin, typically 2-5 times the plan's peak.
+- The largest excess is at 2100 m (plan 5.5, car 67), 2500 m (7, 69: the run-in to the 2625 m weave), 3700-4000 m (10-15, 50-56) and 4500 m (29, 87).
+
+Reading: no section of the planned line asks for a curvature transition the car cannot make; the line is dynamically achievable in the lateral-jerk sense. The car's extra jerk is made by the controller's corrections and kerbs, not asked for by the plan, so smoothing the line would not help (as the brief warned). This points the 2500-2700 m problem at the closed loop (steering and throttle corrections), which is item 5, not at the trajectory. No CasADi corner optimisation is needed on this evidence.
