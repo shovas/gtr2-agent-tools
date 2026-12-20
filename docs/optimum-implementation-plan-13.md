@@ -710,3 +710,28 @@ The earlier audit used d(v·yaw rate)/dt, which is not the acceleration normal t
 - The peak jerk the car makes is still above the plan's in most bins, but it is now 1.0-2.5 times the plan's rather than 2-5 times; the largest excesses remain at 2500 m (7 against 46), 3700 m (10 against 39) and 4500 m (29 against 68), where the controller corrects and kerbs are struck.
 
 Verdict, unchanged but now on a sound measure: there is no specific unmet dynamic requirement in the planned line. Curvature smoothing and CasADi stay closed. The 2500 m excess belongs to the closed loop (the weave run-in), which is where the hand-back work (item 5 of brief b) applies.
+
+### Item 2 (brief b): variance reduction screen, CUPED-style (2026-12-20, offline) — closed
+
+Per 500 m segment, a linear expected-time model fitted on the even-numbered sessions (12-18 to 12-20) and tested on the odd ones, held out. It uses covariates taken at the segment's entry only, before any trial input could act: entry speed, entry gear, rear tyre temperature, |yaw rate|, |sideslip| and lap number (fuel and tyre state). The worst 2 % of times are trimmed from both halves. The measure is the within-session SD, which is what a trial inside one event would see (scratch script an2/cuped.py).
+
+Warm laps only (lap 4 on, 77 sessions):
+
+| segment | raw SD | adjusted SD | ratio |
+|---|---|---|---|
+| 0-500 | 0.027 | 0.018 | 0.68 |
+| 500-1000 | 0.008 | 0.011 | 1.38 |
+| 1000-1500 | 0.020 | 0.013 | 0.67 |
+| 1500-2000 | 0.075 | 0.013 | 0.17 |
+| 2000-2500 | 0.012 | 0.014 | 1.09 |
+| 2500-3000 | 0.096 | 0.092 | 0.95 |
+| 3000-3500 | 0.111 | 0.050 | 0.45 |
+| 3500-4000 | 0.010 | (one outlier dominates) | – |
+| 4000-4500 | 0.015 | 0.017 | 1.18 |
+
+Reading:
+- The two large reductions remove structure already known: 1500-2000 m is the learning trend (lap number), and 3000-3500 m is the entry gear. Neither is noise a trial could exploit; at 3000 m the gear is itself a decision the trials would change.
+- In the quiet segments the adjustment gains nothing on held-out data (ratios 0.67-1.38). The residual is execution noise of about 0.011-0.018 s, which by the earlier arithmetic needs about (2·0.013/0.007)² ≈ 14 laps per judged 0.02 factor step: worse, not better, than the favourable 8-lap figure.
+- The segments that matter (2500-3000 m) are dominated by rare large events (the weave), which no entry-state covariate predicts. This agrees with the precursor result.
+
+Verdict: entry-state adjustment does not materially improve sensitivity. The variance-reduction branch is closed; practice learning stays information-limited at the level of elapsed time. Brief b's next step is the control-authority audit (item 3).
