@@ -155,6 +155,7 @@ def main():
     ap.add_argument("--optimum-track-smooth", action="store_true", help="plan L K19: --optimum-track-interp with the heading read half a path sample (2.5 m) ahead, as the stepped tracker does on average, so the average steering stays the same and only the 5 m zigzag goes")
     ap.add_argument("--optimum-settle", type=float, default=0.0, help="plan L K21: when the rear axle's slip angle swings past this many degrees on alternate sides twice, each within 1 s, hold the throttle to 0.3 at most until the swings have died away (0 = off; 5 fired only in the two runaway fishtails of 8 logs)")
     ap.add_argument("--optimum-bump-hold", type=float, default=0.0, help="plan L K20 (with --optimum-slip-axle): a slide that starts while that axle is light over a bump or kerb (under 0.7 of its own recent load) reaches the slip governor, or --optimum-ease, only if it lasts longer than this many seconds (0.15); 0 = off")
+    ap.add_argument("--optimum-learn-ease", type=float, default=0.0, metavar="R", help="plan M: from practice lap 5, a section where the K18 throttle ease cut in more than R times its share of laps 2-4 (and over 0.25 of the loops) counts as unsettled for the learner (lowered, as after an incident); the learner otherwise never sees the rear going off late in practice (2625 m weave, laps 10-11; 0: off)")
     ap.add_argument("--optimum-ease-repeat", type=float, default=0.0, metavar="SEC", help="plan M (with --optimum-ease-hold): only a second ease cut within SEC seconds of the last lowers the throttle ceiling (queue 39: lowering it after every cut cost about 1 s a lap; 0: every cut)")
     ap.add_argument("--optimum-ease-hold", type=float, default=0.0, metavar="RATE", help="plan M (with --optimum-ease): after an ease cut the throttle share comes back fast only to the share that broke the rear loose less 0.25, and above that at RATE a second (the 2625-2685 m weave: cut to 0.1 and back at full in 0.2 s, three times in 2 s; 0: off)")
     ap.add_argument("--optimum-ease-back", type=float, default=0.0, help="plan L K22 (with --optimum-ease and --optimum-settle): with the tail calm, the eased throttle comes back at up to this share a second as the axle's grip returns (off: 4)")
@@ -1276,6 +1277,7 @@ def main():
                 opt_["nlow"] = np_.zeros(len(opt_["f"]), dtype=int)
                 opt_["npart"] = np_.zeros(len(opt_["f"]))      # --optimum-learn-part: loops on part throttle, and all loops, per section this lap
                 opt_["ntot"] = np_.zeros(len(opt_["f"]))
+                opt_["nease"], opt_["ease_hist"] = np_.zeros(len(opt_["f"])), []      # --optimum-learn-ease: loops with the K18 ease cutting, per section this lap
                 opt_["lap"] = None
             opt_["log"].write("t,lap,x,z,speed,cmd,steer,e,dpsi,ff,fb,on\n")
             print("optimum tracker: path %s, %s" % (Path(args.optimum_path).name, "steers the flying laps" if args.optimum_steer else "shadow only"), flush=True)
@@ -2733,6 +2735,18 @@ def main():
                                             lt_["blk"][j_] = lt_["pdrv"][j_]
                                             live_event("OPTIMUM", now - t0, x, z, speed, "elapsed-time check: section %d raised %.3f -> %.3f cost %+.3f s over it and the next: undone, held" % (250 * j_, lt_["pdrv"][j_], lt_["drv"][j_], dt_))
                                 lt_["ptimes"], lt_["pdrv"] = tm_, lt_["drv"].copy()
+                            if args.optimum_learn_ease > 0.0:      # plan M: a section whose ease cuts rise above its own early-lap level is unsettled (the 2625 m weave on laps 10-11: 0.22-0.44 of the loops against 0.14-0.17)
+                                esh_ = opt_["nease"] / np_.maximum(opt_["ntot"], 1.0)
+                                lk_ = tel["lap"] - start_lap - 1      # the lap that just ended
+                                if 2 <= lk_ <= 4:
+                                    opt_["ease_hist"].append(esh_.copy())
+                                elif lk_ >= 5 and opt_["ease_hist"]:
+                                    eb_ = np_.mean(np_.array(opt_["ease_hist"]), axis=0)
+                                    hi_ = (esh_ > np_.maximum(0.25, args.optimum_learn_ease * eb_)) & (opt_["ntot"] > 50)
+                                    if hi_.any():
+                                        opt_["bad"] |= hi_
+                                        live_event("OPTIMUM", now - t0, x, z, speed, "ease cuts above the early laps in sections " + " ".join("%d (%.2f vs %.2f)" % (250 * i_, esh_[i_], eb_[i_]) for i_ in np_.flatnonzero(hi_)))
+                                opt_["nease"][:] = 0.0
                             up_ = ~opt_["hold"] if args.optimum_learn_part <= 0.0 else (~opt_["hold"]) & (opt_["npart"] > args.optimum_learn_part * np_.maximum(opt_["ntot"], 1.0))      # --optimum-learn-part: raise only where the throttle was partial (5.19: the reserve is in part-throttle sections)
                             opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(up_, opt_["f"] * (1.0 + args.optimum_learn_up), opt_["f"])), 0.9, args.optimum_learn_high)
                             if args.optimum_grip_plan > 0.0 and tel["lap"] - start_lap >= 2:      # plan J: factors from the mean of the flying laps' spare front grip (the out lap is cold)
@@ -3014,6 +3028,8 @@ def main():
                         if args.optimum_learn:      # --optimum-learn-part: count this loop after the pedal law has set the throttle (5.22: counted before, it read designed's command)
                             secp_ = min(int(oi_["s"] // 250.0), len(opt_["f"]) - 1)
                             opt_["ntot"][secp_] += 1
+                            if shared.get("optwhy", 0) & 16:
+                                opt_["nease"][secp_] += 1
                             if 0.05 < opd_ < 0.95:
                                 opt_["npart"][secp_] += 1
                     opt_["n"] += 1
