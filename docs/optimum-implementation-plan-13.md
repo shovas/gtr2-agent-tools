@@ -1121,7 +1121,7 @@ The user's direct version adds nothing new in substance. These are the gaps betw
 ### Item 3, the causes beyond position (2026-12-21, offline)
 
 On the same laps, per 250 m bin, compared with the L.66 median: time, mean speed, and the steering-rate activity (mean |d steer/dt|, which shows how much the controller corrects). Scratch script an4/statediff.py.
-- **L.69** (+0.30 s in the game) loses in 18 of 20 bins, most at 750 m (+0.10 s), 1250 m (+0.15 s), 3750 m (+0.18 s) and 4250 m (+0.07 s). Its steering activity rises in most bins, by +105 %, +28 %, +34 % and +166 % in those four, and +76 to +106 % at 1750, 2250 and 2750 m. Across bins, time lost and the steering-activity change correlate only weakly (r = 0.3). Some bins lose with no extra steering (500 m), and some steer much more at almost no cost (2250 m).
+- **L.69** (+0.30 s in the game) loses in 18 of 20 bins, most at 750 m (+0.10 s), 1250 m (+0.15 s), 3750 m (+0.18 s) and 4250 m (+0.07 s). Its steering activity rises in most bins, by +105 %, +28 %, +34 % and +166 % in those four, and +76 to +106 % at 1750, 2250 and 2750 m. Across bins, time lost and the steering-activity change correlate only weakly (r = 0.18). Some bins lose with no extra steering (500 m), and some steer much more at almost no cost (2250 m).
 - **L.64** (a gain in the game) loses where its own speed drops: 3000 m (+0.155 s, −0.56 m/s, no change in steering) and 750 m (+0.085 s, steering +52 %). It wins on the rest.
 
 Reading: a line failure has two separable causes, with different signatures.
