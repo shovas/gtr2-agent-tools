@@ -1217,3 +1217,24 @@ What the day adds: the base is a sharp local optimum, and the changes near it ad
 ## Rotation timing at brake release (offline, 2026-12-21)
 
 Observational check of the last open lever: the fraction of each corner's heading change completed when the brake is released, against corner time (partial on entry speed), over 1471 full laps from 18-21 Dec (`rot.py`, scratch). Results at the corners where the heading window is clean (fraction between 0 and 1): 1480 m +0.113 s, 2095 m +0.233 s, 2615 m +0.250 s, 3885 m +0.030 s per extra 0.1 of rotation at release; apex speed falls with it (r -0.42 to -0.58). Laps that rotate more before releasing are slower, not faster: the data give no support for earlier rotation. Caveats: the laps pool several model variants (confounded), and at 470, 1175, 3140 and 4005 m the fixed heading window spans a neighbouring turn (fractions outside 0-1), so those rows are void. No live trial is justified on this evidence; a trial would need a model-matched sample first.
+
+## Review 2026-12-21 evening (user, after ccd5ff0): control architecture, not parameters
+
+The user's review asks whether the plateau is the car's limit or the limit of how the driver commands it. Folded in:
+
+**Corrections to the record.**
+- Factorial at 2095 m (e91c58e): the line and speed changes did not change the velocity heading before the apex (28.5° in every cell). It is a **failed manipulation** of early rotation, not a falsification of it. It does falsify those two specific changes.
+- Controller residual (7ed3e5c): `ffres.py` fitted the inverse map (driven response to steer). Su et al. (DIGPR, section IV-D, eq. 17-19) learn the error of the forward state transition (state + applied input to next state). The inverse map is ill-conditioned near saturation, so that result does not close the forward-model direction. Reopened.
+- Laurense and Gerdes, recorded honestly: plan 12 read it (Kapania/Laurense line), brief c item 1 read it in full and tested its speed half as C1 (`--optimum-path-drive`, speed-up only above K9; rejected, queue 44), and plan H tested a steering-side lock limit (H.113/H.114, rejected). The **coupled** allocation (steering holds front slip while bounded speed corrections act on the centre-of-percussion error in both directions, handing back when authority returns) has not been tested.
+
+**Order of work.**
+1. Steering authority per phase (braking, release, initial rotation, coast, maintenance, exit): does more applied steer give more velocity-heading change, yaw rate or a_n over 100-500 ms; where does the gain collapse.
+2. Forward short-horizon model: nominal response plus a ridge residual; held out by whole session; judged by whether it ranks alternative actions, not only by rms. Closed-loop identification (Forssell and Ljung 1999; Gilson and Van den Hof 2005): use an external, independently randomised steering perturbation as the instrument, measured after rate limits.
+3. Coupled steering-speed controller prototype (shadow first, then in game), only where (1) shows the steering gain collapsing.
+4. Direct steering-phase intervention at 2095 m with a manipulation check: velocity heading at fixed gates and aligned to brake release. Decision tree: cancelled by another stage → controller interaction; reaches the car but no heading change → lost authority; heading changes but exit worse → reject; exit better → general state-based implementation.
+5. Trace why +1.5 % apex request lowered vmin by 0.7 m/s (cell C), through the control chain.
+6. Opportunity budget from qualifying laps with compatible adjoining states.
+7. CasADi local manoeuvre optimisation only on a validated forward model.
+8. Qualifying-specific (18 L) screens for promising mechanisms; formal acceptance unchanged.
+
+Rules kept: no corner-specific accepted commands, event-scoped learning, human-like inputs, pass rule unchanged.
