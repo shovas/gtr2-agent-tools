@@ -1275,3 +1275,39 @@ So the driver fights itself in three stages: the speed plan asks for apex speed 
 - Caveats: phases differ in speed (braking is faster, which raises its kinematic gain), lock bins mix corner types, and 17 laps is a small sample; the release-phase collapse (about tenfold) is larger than speed explains.
 
 Consequence: moving useful lock into the braking phase is physically plausible on this car, and the steering added after the release is mostly wasted (it is where the tracker's feedback grows during the drift in item 5). Next: `--optimum-brake-lead` (2615871), a feedforward lead active only while the driver's own brake is on, tested on alternate laps after 4 learning laps with a manipulation check first (heading at fixed gates before the release).
+
+### Correction to the causal authority pass (2026-12-21, after the strategic perspective)
+
+The table above and its consequence are **withdrawn**. Two faults in `dith.py`: each 100 Hz sample was counted as independent (standard errors several times too small), and the lock bins used the applied steering, which contains the random offset (selection by the treatment). Redone (`dithb.py`, scratch): bins on the steering minus the offset, errors from resampling 21 whole laps. Heading change 0.25 s later per unit steer:
+
+| phase | lock < 0.10 | 0.10-0.18 | > 0.18 |
+|---|---|---|---|
+| braking | 0.218 ± 0.050 | 0.063 ± 0.087 | 0.004 ± 0.084 |
+| after release | 0.437 ± 0.226 | 0.054 ± 0.156 | 0.050 ± 0.128 |
+| maintenance | 0.396 ± 0.390 | 0.288 ± 0.133 | 0.126 ± 0.082 |
+| exit | 0.124 ± 0.014 | 0.063 ± 0.058 | -0.031 ± 0.061 |
+
+- Resolved: extra steering turns the car at low lock while braking and on the exit.
+- Not resolved: any difference between phases at higher lock (release minus braking, lock > 0.18: +0.046 ± 0.144). "Braking keeps 75 %, release near none" does not hold. The result is sensitive to the binning (braking high lock 0.118 before, 0.004 now; the offset reaches the wheel with a lag, so neither binning is exact).
+- Cost of resolving it this way: a difference of 0.1 at 3 SE needs about nine times the data, with off-tracks. A cheaper design would offset only when lock is above 0.10, with a larger amplitude there.
+- `--optimum-brake-lead` (queued) loses this premise. It stays as a direct intervention on early rotation, judged only by its own manipulation check and corner times.
+
+## Strategic perspective (user, 2026-12-21 evening): how broad are the closures?
+
+Not a plan; read as a check on method. First use, the recent closures by what the evidence supports:
+
+| direction | what the evidence supports |
+|---|---|
+| Factorial line x speed shape, 2095 m | those two changes cost time and add; early rotation **not manipulated** |
+| Inverse steering residual (`ffres.py`) | **wrong formulation**; forward model untested |
+| Laurense-Gerdes speed-up only (C1) | that half rejected as built; coupled allocation **untested** |
+| Lock limit H.113/H.114 | rejected as built (steering half only, fixed grip levels) |
+| K26 earlier wide lift | rejected at 0.3 s as tested |
+| Passive front-authority replay; passive rotation timing | **measurement insufficient** (phase and variant confounding) |
+| Hand-back blend HB1/HB2 | **not manipulated** (provocations unmatched) |
+| Scrub energy | **measurement insufficient** |
+| Perturbation authority by phase | **measurement insufficient** (above) |
+| Gear-cache refresh (queue 43) | no effect at the screen used |
+| Curved-ribbon geometry | exhausted for lap time (0.001 s) |
+
+Of these, the untested ones with a mechanism are the coupled steering-speed allocation and a forward response model. Both need causal data on what steering and pedals do near the limit, so the perturbation design is the step they share.
