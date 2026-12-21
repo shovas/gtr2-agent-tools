@@ -935,3 +935,34 @@ The chain, per zone (P vs C):
 - So extra drive while the path error converges spends the rear tyres' lateral reserve, and the rear lets go a moment later, when the slip governor and K18 cut far more than the extra throttle gained.
 
 The passive evidence (full throttle in converging states looked harmless) was a selection effect: the base controller chose full throttle only in the converging states where it was harmless. This supports the rear-limited (yaw-moment) reading. At the K9 exits the car is short of rear lateral capacity under drive, not of willingness to accelerate. Any further candidate must change the state the car arrives in (less rear demand when the drive starts), not the pedal at the exit.
+
+### Axle utilisation at the K9 exits (item 2, first part)
+
+Base qualifying and practice, laps 2-10. Lateral force / load per axle and the game's spare-grip channel:
+
+| Zone | State | Duty | Util front | Util rear | Spare front | Spare rear |
+|---|---|---|---|---|---|---|
+| 1170 exit | K9 binds | 0.37 | 1.41 | 1.27 | 0.56 | 0.77 |
+| 1170 exit | free | 0.80 | 1.01 | 0.86 | 0.76 | 0.81 |
+| 2110 exit | K9 binds | 0.46 | 1.40 | 1.19 | 0.65 | 0.81 |
+| 2110 exit | free | 0.91 | 0.85 | 0.67 | 0.84 | 0.83 |
+| 1450 | K9 binds | 0.26 | 1.58 | 1.40 | 0.50 | 0.73 |
+
+Where K9 binds, the front axle is nearer its limit (front spare 0.50-0.65 against rear 0.73-0.81), consistent with the 28 % extra lock found earlier. Together with the C1 audit this is a push-then-snap pattern. The steady state is front-limited. Added drive takes load off the front and uses the rear's combined budget, and the rear then lets go (K18, sideslip). An arrival state that helps must lower the front's lateral demand at the point where drive starts. Lock limits on their own were already rejected (H.113/H.114).
+
+### State-compatible opportunity graph (brief item 6): no hidden opportunity
+
+The data are 156 clean qualifying laps (laps 2-4, 18 L) from 53 base-like sessions on 2026-12-20, cut into 200 m sections from 50 to 4850 m. Transitions are allowed when the entry speed and yaw rate match within a tolerance (edge-speed SD across laps is 0.06 m/s):
+
+| Over the 50-4850 m span | Time |
+|---|---|
+| Best actual lap | 104.280 s |
+| Mean lap | 104.494 s |
+| Sum of independent best sections | 103.993 s |
+| Compatible chain, \|dv\| < 0.1 m/s and \|dr\| < 0.02 rad/s | 104.035 s |
+| Compatible chain, 0.2 / 0.03 | 104.016 s |
+| Compatible chain, 0.4 / 0.05 | 103.996 s |
+
+Noise test: with the measured per-section SD (median 0.006 s), pure noise would give a sum-of-bests gain of 0.613 ± 0.024 s over the mean lap. The observed gain is 0.501 s. Section times hardly repeat within a session (lap 3 against lap 4, median r 0.19; 6 of 24 sections above 0.5). The SD of session means (0.060 s) is about the within-session lap SD (0.051 s).
+
+Conclusion: the apparent 0.25-0.46 s is selection noise. The base driver has not reached the states of a 1:45.5 lap even piecewise, so the gap is not coordination or consistency of states already found. Reaching the pole needs genuinely different trajectories or states, which points to brief items 3-5 (reachable envelope, line, arrival state), not to better use of the existing states.
