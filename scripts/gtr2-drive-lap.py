@@ -402,6 +402,7 @@ def main():
     ap.add_argument("--optimum-gear-top-lat", type=float, default=0.0, metavar="A", help="plan L K28, with --optimum-gear-stay: no lower gear for a corner if the plan still corners harder than A m/s^2 where that gear runs out of revs (0 = off)")
     ap.add_argument("--optimum-wide-ahead", type=float, default=0.0, help="plan L K26: with --optimum-ease, the wide easing acts on where the car will be this many seconds ahead at its present outward drift, not on where it is (0 = off)")
     ap.add_argument("--optimum-line-trial", type=int, default=0, metavar="SEED", help="plan L K39, an experiment for practice, not a driving model: each flying lap from the second shifts the line by up to 0.25 m at the entry, apex and exit of every corner by a seeded pattern, laps in mirrored pairs; read with scripts/gtr2-line-trial.py (0 = off)")
+    ap.add_argument("--optimum-factorial", type=float, nargs=3, default=None, metavar=("S", "AMP", "DV"), help="plan M (brief 2026-12-21 day), an experiment for practice, not a driving model: after --optimum-learn-laps the flying laps cycle ABCDDCBA at the corner nearest S m: A the base, B the line (entry AMP m to the inside, apex AMP m to the outside), C the speed shape (entry x(1-DV), apex and exit x(1+DV)), D both; the learned factors stay fixed")
     ap.add_argument("--optimum-release-trial", type=float, default=0.0, metavar="HOLD", help="plan M (brief 2026-12-21), an experiment for practice, not a driving model: on flying laps 1, 4, 5, 8, 9 (ABBA pairs) the last 0.25 of brake comes off over HOLD seconds while the throttle is low and the car is turning (|steer| > 0.08), more front load in the coast before the minimum; other laps unchanged (0 = off)")
     ap.add_argument("--optimum-line-shift", default=None, metavar="FILE", help="plan L K39: drive every lap on the line moved by the shifts gtr2-line-trial.py --shifts wrote, applied exactly as the trials did (after the braking zones are built)")
     ap.add_argument("--optimum-slide-time", type=float, default=0.0, metavar="S", help="plan L K38 (with --optimum-learn): a section counts as an incident when one slide (axle grip under 0.5, the rear only off the power) lasts S seconds (0.2); 0 = the old count of 10 control loops added up over the section, whose length depends on the loop rate")
@@ -1269,6 +1270,13 @@ def main():
                     opt_["trk"].p = otk_.Path(X_, Y_)
                     opt_["lon"].v = opt_["vbase"] = opt_["vbase"] * tf_
                     print("optimum: line shifted by up to %.2f m (%s)" % (float(np_.abs(tm_).max()), args.optimum_line_shift), flush=True)
+                if args.optimum_factorial:      # plan M factorial (brief 2026-12-21 day)
+                    from gtr2_driving.optimum import linetrial as olt_
+                    t_ = opt_["trk"].p
+                    ft_ = olt_.LineTrial(d_["s"], t_.X, t_.Y, t_.psi, d_["kappa"], d_["v"], d_["room_l"], d_["room_r"], 0)
+                    fX_, fY_, fm_, fsh_, fs0_ = olt_.factorial(ft_, d_["s"], d_["v"], *args.optimum_factorial)
+                    opt_["fac"] = {"P0": t_, "P1": otk_.Path(fX_, fY_), "v0": opt_["vbase"].copy(), "sh": fsh_, "cell": None, "cellf": olt_.factorial_cell}
+                    print("optimum factorial: corner minimum at %.0f m, line moved by up to %.2f m, speed shape %.3f..%.3f" % (fs0_, float(np_.abs(fm_).max()), float(fsh_.min()), float(fsh_.max())), flush=True)
                 opt_["f"] = np_.ones(int(d_["s"][-1] // 250.0) + 1)      # --optimum-learn: speed factor per 250 m section, this run only (no stored map, G12)
                 if args.optimum_event_load:      # what practice learned in this event (plan L, Q-min)
                     opt_["f"] = np_.array(oem_.load(runs_ / args.optimum_event_load, oem_.key(Path(args.aiw).stem, args.car_key, args), len(opt_["f"])))
@@ -2720,6 +2728,14 @@ def main():
                             opt_["trk"].p = otk_.Path(X_, Y_)
                             opt_["vbase"] = opt_["vtrial"] * tf_
                             live_event("OPTIMUM", now - t0, x, z, speed, "line trial: seed %d lap %d pattern %s" % (args.optimum_line_trial, tel["lap"] - start_lap, "".join("+" if g_ > 0 else "-" if g_ < 0 else "0" for g_ in tg_)))
+                        if opt_.get("fac") is not None and tel["lap"] != opt_["lap"]:      # plan M factorial: this lap's cell, set on the straight
+                            fc_ = opt_["fac"]["cellf"](tel["lap"] - start_lap, args.optimum_learn_laps)
+                            fa_ = opt_["fac"]
+                            fa_["cell"] = fc_
+                            opt_["trk"].p = fa_["P1"] if fc_ in ("B", "D") else fa_["P0"]
+                            opt_["vbase"] = fa_["v0"] * (fa_["sh"] if fc_ in ("C", "D") else 1.0)
+                            opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
+                            live_event("OPTIMUM", now - t0, x, z, speed, "factorial: lap %d cell %s" % (tel["lap"] - start_lap, fc_ or "learning"))
                         if args.optimum_learn_time > 0.0 and not frozen_:      # plan M: section entry times of this lap
                             st_ = opt_.setdefault("st", {})
                             if opt_.get("st_lap") != tel["lap"]:

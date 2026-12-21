@@ -80,3 +80,25 @@ class LineTrial:
         d = np.angle(np.exp(1j * (np.roll(psi, -1) - psi))) / np.hypot(np.roll(X, -1) - X, np.roll(Y, -1) - Y)
         w = np.exp(-0.5 * (np.arange(-8, 9) / 3.0) ** 2)
         return np.abs(np.convolve(np.r_[d[-8:], d, d[:8]], w / w.sum(), mode="valid"))
+
+ORDER = "ABCDDCBA"      # plan M factorial (brief 2026-12-21 day): counterbalanced cells, from the first lap after the factors are frozen
+
+
+def factorial_cell(lap, learn_laps):
+    """The cell of flying lap `lap`: '' while the learner runs, else A (base), B (line), C (speed), D (both)."""
+    k = lap - learn_laps - 1
+    return "" if k < 0 else ORDER[k % len(ORDER)]
+
+
+def factorial(trial, s, v, near, amp, dv):
+    """The B and D line and the C speed shape at the corner minimum nearest s=near: entry (-60 m) to the inside, apex to the outside,
+    by amp m (no curvature speed factor: the speeds stay the plan's); the speed shape is 1-dv on the entry (-110..-20 m), 1+dv from -20 to +60 m.
+    Returns (X, Y, m, shape, s_min)."""
+    i = min(range(len(trial.at)), key=lambda j: abs(trial.s[trial.at[j]] - near))
+    g = np.zeros(len(trial.rows))
+    g[3 * i], g[3 * i + 1] = amp / 0.25, -amp / 0.25
+    X, Y, _, m = trial.shifted(g)
+    s0 = trial.s[trial.at[i]]
+    d = (np.asarray(s, float) - s0 + 0.5 * trial.length) % trial.length - 0.5 * trial.length
+    shape = np.where((d >= -110.0) & (d < -20.0), 1.0 - dv, np.where((d >= -20.0) & (d < 60.0), 1.0 + dv, 1.0))
+    return X, Y, m, shape, s0
