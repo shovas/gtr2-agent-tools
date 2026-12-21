@@ -402,6 +402,8 @@ def main():
     ap.add_argument("--optimum-gear-top-lat", type=float, default=0.0, metavar="A", help="plan L K28, with --optimum-gear-stay: no lower gear for a corner if the plan still corners harder than A m/s^2 where that gear runs out of revs (0 = off)")
     ap.add_argument("--optimum-wide-ahead", type=float, default=0.0, help="plan L K26: with --optimum-ease, the wide easing acts on where the car will be this many seconds ahead at its present outward drift, not on where it is (0 = off)")
     ap.add_argument("--optimum-line-trial", type=int, default=0, metavar="SEED", help="plan L K39, an experiment for practice, not a driving model: each flying lap from the second shifts the line by up to 0.25 m at the entry, apex and exit of every corner by a seeded pattern, laps in mirrored pairs; read with scripts/gtr2-line-trial.py (0 = off)")
+    ap.add_argument("--optimum-brake-lead", type=float, default=0.0, help="plan M (review 2026-12-21 evening, item 4): while the driver's own brake is on, the steering feedforward reads the path curvature this many seconds further ahead (only where that adds lock toward the coming turn), fading out over 0.3 s after the release: lock moves into the phase where the loaded front still turns the car (perturbation identification: about 75 %% of its effect at high lock under braking, near none just after the release). 0 = off")
+    ap.add_argument("--optimum-brake-lead-alt", action="store_true", help="with --optimum-brake-lead: on only on even flying laps after --optimum-learn-laps (a paired diagnostic within one session); logged per lap")
     ap.add_argument("--optimum-steer-dither", type=float, default=0.0, help="plan M (review 2026-12-21 evening), an identification instrument, not a driving model: from flying lap 1 a random piecewise-constant steering offset of -AMP, 0 or +AMP (each held 0.15-0.40 s, seeded per session) is added to the tracker's command, so the response to steering can be measured free of the feedback loop (logged as the full-log column dither). 0 = off")
     ap.add_argument("--optimum-factorial", type=float, nargs=3, default=None, metavar=("S", "AMP", "DV"), help="plan M (brief 2026-12-21 day), an experiment for practice, not a driving model: after --optimum-learn-laps the flying laps cycle ABCDDCBA at the corner nearest S m: A the base, B the line (entry AMP m to the inside, apex AMP m to the outside), C the speed shape (entry x(1-DV), apex and exit x(1+DV)), D both; the learned factors stay fixed")
     ap.add_argument("--optimum-release-trial", type=float, default=0.0, metavar="HOLD", help="plan M (brief 2026-12-21), an experiment for practice, not a driving model: on flying laps 1, 4, 5, 8, 9 (ABBA pairs) the last 0.25 of brake comes off over HOLD seconds while the throttle is low and the car is turning (|steer| > 0.08), more front load in the coast before the minimum; other laps unchanged (0 = off)")
@@ -2595,6 +2597,24 @@ def main():
                     oi_["s"] = s0_ + f_ * float(np_.hypot(sx_, sy_))
                 if args.optimum_ff != 1.0:      # the feedforward is wheelbase x curvature (no understeer): scale it (4.1h: the tracker steered 25 % less than designed on turn-in; replay slope 0.77)
                     ocmd_ = max(-1.0, min(1.0, ocmd_ + (args.optimum_ff - 1.0) * oi_["delta_ff"] / float(np_.interp(max(-tel["vel"][2], 1.0), opt_["gv"], opt_["g"]))))
+                if args.optimum_brake_lead > 0.0 and tel["lap"] - start_lap >= 1:      # plan M review item 4: lead the lock into the braking phase
+                    bl_on_ = not args.optimum_brake_lead_alt or (args.optimum_learn_laps > 0 and tel["lap"] - start_lap > args.optimum_learn_laps and (tel["lap"] - start_lap - args.optimum_learn_laps) % 2 == 0)
+                    if opt_.get("bl_lap") != tel["lap"]:
+                        opt_["bl_lap"] = tel["lap"]
+                        live_event("OPTIMUM", now - t0, x, z, speed, "brake lead: lap %d %s" % (tel["lap"] - start_lap, "on" if bl_on_ else "off"))
+                    if opt_.get("brk_own", 0.0) >= 0.05:
+                        opt_["bl_t"] = now
+                    fade_ = 1.0 - (now - opt_.get("bl_t", -99.0)) / 0.3
+                    if bl_on_ and fade_ > 0.0:
+                        P_, u_ = opt_["trk"].p, max(-tel["vel"][2], 1.0)
+                        n_ = len(P_.kappa)
+                        i0_ = (int(oi_["i"]) + int(u_ * opt_["trk"].tau / P_.ds)) % n_
+                        i1_ = (i0_ + int(u_ * args.optimum_brake_lead / P_.ds)) % n_
+                        k0_, k1_ = float(P_.kappa[i0_]), float(P_.kappa[i1_])
+                        if k1_ * k0_ >= 0.0 and abs(k1_) > abs(k0_):      # more lock toward the same coming turn only
+                            add_ = min(1.0, fade_) * args.optimum_ff * 2.70 * (k1_ - k0_) / float(np_.interp(u_, opt_["gv"], opt_["g"]))
+                            ocmd_ = max(-1.0, min(1.0, ocmd_ + math.copysign(abs(add_), oi_["delta_ff"] if oi_["delta_ff"] != 0.0 else add_)))
+                            opt_["bl_n"] = opt_.get("bl_n", 0) + 1
                 obeta_ = abs(math.degrees(math.atan2(-tel["vel"][0], -tel["vel"][2])))
                 ouse_ = (args.optimum_steer and rec["phase"] is None and tel["lap"] - start_lap >= 1 and speed > 12.0 and abs(oi_["e"]) < args.horizon_off
                          and obeta_ < args.horizon_beta)
