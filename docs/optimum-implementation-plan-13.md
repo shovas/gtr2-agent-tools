@@ -1189,3 +1189,27 @@ Reading: at 2095 m the base driver sits at a sharp local optimum in the line and
 
 `--optimum-factorial` stays in the code, off by default, for a later interaction test.
 
+### Item 8, tyre-scrub energy: the logs cannot separate it (2026-12-21)
+
+Attempt: model the extra deceleration in pedal-free coasts beyond aero and rolling drag (scratch script an4/scrub.py). It fails on the data:
+- The driver never coasts on a straight, so there are no straight-line coast samples to fit the drag with (n = 0).
+- Cornering coasts are rare. At 2000-2130 m there are 4 and 9 samples in today's sessions. The session means (3.9-7.4 m/s²) swing with the mix of residual brake and grade.
+- The log has no wheel slip velocities, and the lat_* columns are not verified as forces.
+
+A scrub metric would need a drag model from the car file, or a coast-down run, plus slip velocities from the game's wheel data, which the reader does not decode. Neither is justified while every slow-corner lever measured so far has been additive and costly. Closed for lack of data, not falsified.
+
+### Status after the day brief (2026-12-21)
+
+| Item | Result | State |
+|---|---|---|
+| 1 factorial (line × speed shape, 2095 m) | additive, I = +0.007 ± 0.034 s; each change lowers the apex speed | falsified at this corner |
+| 2 driven-path response | the driven path follows the line 1:1 (gain 0.97-0.99) | closed: errors are in speed and state, not position |
+| 3 causes of line failures | L.69: slides in the coasts (steering residual rms 0.35); L.64: speed-plan mismatch at 3000 m | recorded |
+| 4/5 model corrections | the planner side is already the learner; the controller side has no smooth residual (0-5 %) | closed in that form |
+| 6 3D geometry | the curved-ribbon paper: 0.001 s at 10° camber | closed by the literature |
+| 7 MPCC | needs a predictive model the residual test did not give | waits |
+| 8 scrub energy | not measurable from the logs | closed for lack of data |
+| margin adaptation (from the CICA paper) | the car already runs to or past the raw edge in 7 of 10 corners | closed |
+
+What the day adds: the base is a sharp local optimum, and the changes near it add rather than couple. The one physical lever still open is when the controller rotates the car relative to the brake release. The line can't move it (the heading change stays at 28.5° whatever the line), and the brake-hold tests did not move it either.
+
