@@ -1117,3 +1117,14 @@ The user's direct version adds nothing new in substance. These are the gaps betw
 - **No corner-specific command.** The 2095 m setting is a diagnostic. A candidate built from it must be a rule for every front-limited coast, decided from the car's state, never a fixed shape at one corner.
 - **The sensitivity is not available grip.** The −0.86 s figure says where grip would pay off, not that the grip is there. It ranks the corner and justifies nothing more.
 - **Not read yet:** arXiv 2608.14448 (control-informed constraint adaptation), 2305.07740 (DIGPR), the papers on modifier adaptation, curved-ribbon tracks and MPCC. No claim here rests on them.
+
+### Item 3, the causes beyond position (2026-12-21, offline)
+
+On the same laps, per 250 m bin, compared with the L.66 median: time, mean speed, and the steering-rate activity (mean |d steer/dt|, which shows how much the controller corrects). Scratch script an4/statediff.py.
+- **L.69** (+0.30 s in the game) loses in 18 of 20 bins, most at 750 m (+0.10 s), 1250 m (+0.15 s), 3750 m (+0.18 s) and 4250 m (+0.07 s). Its steering activity rises in most bins, by +105 %, +28 %, +34 % and +166 % in those four, and +76 to +106 % at 1750, 2250 and 2750 m. Across bins, time lost and the steering-activity change correlate only weakly (r = 0.3). Some bins lose with no extra steering (500 m), and some steer much more at almost no cost (2250 m).
+- **L.64** (a gain in the game) loses where its own speed drops: 3000 m (+0.155 s, −0.56 m/s, no change in steering) and 750 m (+0.085 s, steering +52 %). It wins on the rest.
+
+Reading: a line failure has two separable causes, with different signatures.
+1. The controller compensates for the new curvature: steering activity doubles, and in the worst bins speed falls with it. This is L.69's main failure: it raises the correction rate across the whole lap, so its predicted gain goes into corrections.
+2. The planned speed doesn't suit the new line in one corner, with no compensation signature (L.64 at 3000 m, the gear and plan stretch).
+Implication for the factorial test and any joint candidate: report the steering activity of every cell beside its time. A line change is only worth more learning if the controller does not compensate for it, meaning its steering activity stays within about 20 % of the base. A predictor of line cost that ignores the steering activity cannot rank lines. This is the measurable form of the co-adaptation in the brief.
