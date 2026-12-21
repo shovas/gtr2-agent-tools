@@ -1057,3 +1057,18 @@ Point-mass profile (book g-g-v, scale 0.888) with lateral grip capped at c in ea
 - **In sample, L.69 against L.66.** With c = 1.00 the model predicts -1.08 s in total and gets 0 of 3 real losses right. With c = 0.95 it predicts +0.31 s against +0.30 measured, and 2 of 3 real losses (+0.26 / +0.14, +0.25 / +0.22). With c = 0.88 it gets 3 of 3 but much too large. c was chosen from four values on this one comparison.
 - **Out of sample, lines that gained in the game against the old line** (section medians from plan 12): L.64 rms error 0.065 s at c = 1.00 against 0.092 at c = 0.95; L.66 0.022 against 0.075. The cap makes both predictions worse, mostly at 1335-1925 m (-0.28 predicted against -0.17 measured).
 - **Falsified:** a fixed coast cap does not generalise. The front-limited coast describes how L.69 lost, but not as a uniform capability reduction. The plain point-mass model ranks the lines that gained well (L.66 rms 0.02 s) and fails on lines that swing far from the driven one. That agrees with plan 12's conclusion that the model "picks swings that only the model can drive". Line design stays closed. A model that can predict line changes needs measured responses to line changes (K39-style trials at larger amplitude) rather than a new capability parameter.
+
+### Brief 2026-12-21: status after the first night block (02:00)
+
+| Item | Result | State |
+|---|---|---|
+| 2.1-2.3 speed plan, two roles | Drive excess harmless (pedal full), braking feasible and tracked, lateral excess is the known K9 exit loss | closed |
+| 3 yaw moment / rotation | Apex-rotation lead was a window artifact; K9 exits are front-limited (spare grip F 0.50-0.65 against R 0.73-0.81) | finding kept |
+| 4 envelopes and sensitivity | Slow-corner lateral grip -0.86 s per 3 %, the rest at most 0.36 s; apexes at 92 % of the smoothed envelope, the peak reached on the braking entry | finding kept |
+| 5 trajectories | A coast cap explains L.69's losses but fails out of sample (L.64, L.66). Larger line trials not run: K39 showed that leaving L.66's line costs 0.3-0.5 s in itself, which mirrored pairs hide | closed for now |
+| 6 state-compatible graph | Best compatible chain is selection noise (0.50 s against 0.61 s for pure noise) | closed |
+| 7 C1 causal audit | Extra drive → rear slip → 2-6 times more K18 cuts; the passive evidence was a selection effect | closed |
+| Brake release (new) | Coast understeer confirmed; holding the brake into the coast lowers the lock but costs 0.23 m/s, no gain (two sessions) | closed |
+| 8 hand-back | paused (shadow only) | paused |
+
+Overall reading: within the present controller every local lever examined since plan L is at its optimum or falsified. The car on L.66 is front-limited in the slow corners' coasts, and the controller, the learned factors and the line are co-adapted. A line change alone costs 0.3-0.5 s until the controller re-adapts. The remaining 0.3-0.4 s to the pole most likely needs a joint change of line, entry speed and controller adaptation, tested as one candidate with its own practice learning. That is a bigger design than the brief's "no large rewrite without a mechanism" allows on present evidence. It needs a mechanism-level prediction first, and the backtests above show the planner cannot yet supply one for line changes.
