@@ -1107,3 +1107,13 @@ The seven points:
 7. Falsification: I ≥ 0, or |I| under 2 SE of the window-time noise.
 
 Protocol: `--optimum-factorial 2095 0.25 0.015` with `--optimum-learn-laps 4`. Learning runs on laps 1-4, and the factors are then fixed. Laps 5-12 run ABCDDCBA, so a linear fuel trend cancels. Two 12-lap practices at 50 L. The measure is the time over a fixed window, 1900-2600 m of opt_s. This is a diagnostic test of the interaction, not a lap-time trial. A candidate built from it would get its own practice learning and the formal pass rule.
+
+### The direct version of the brief, checked against this plan (2026-12-21)
+
+The user's direct version adds nothing new in substance. These are the gaps between it and the work so far:
+- **Item 3 is only half done.** The positional response is measured (gain about 1). The brief's other causes of the line failures are still open: controller compensation (the steering-correction rate), a speed profile that doesn't suit the new line, tyre load and transient balance, and errors that compound. Next, on the same L.64, L.66 and L.69 laps: speed, steering-correction rate and axle grip, compared bin by bin with where the line moved.
+- **Carry-over bias in the factorial test.** Laps 1-4 learn their factors on the base line, so cells B and D drive with factors tuned for A. That biases the test against the line change, the same common cost K39 hid. The interaction I is still informative, because every cell carries the same bias in the factors, but B and D read slower than they would after their own learning. A promising D gets its own practice event before any formal comparison.
+- **The measures must include the velocity heading.** The factorial analysis reads the window times, the minimum speed and the speed at 2300 m. Still to add: heading change of the velocity vector before and after the slowest point, steering corrections and the K9 and ease activity per cell.
+- **No corner-specific command.** The 2095 m setting is a diagnostic. A candidate built from it must be a rule for every front-limited coast, decided from the car's state, never a fixed shape at one corner.
+- **The sensitivity is not available grip.** The −0.86 s figure says where grip would pay off, not that the grip is there. It ranks the corner and justifies nothing more.
+- **Not read yet:** arXiv 2608.14448 (control-informed constraint adaptation), 2305.07740 (DIGPR), the papers on modifier adaptation, curved-ribbon tracks and MPCC. No claim here rests on them.
