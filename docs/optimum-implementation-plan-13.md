@@ -1311,3 +1311,15 @@ Not a plan; read as a check on method. First use, the recent closures by what th
 | Curved-ribbon geometry | exhausted for lap time (0.001 s) |
 
 Of these, the untested ones with a mechanism are the coupled steering-speed allocation and a forward response model. Both need causal data on what steering and pedals do near the limit, so the perturbation design is the step they share.
+
+### Brake lead result: rejected, cancelled by the path feedback (2026-12-21)
+
+`--optimum-brake-lead 0.15` (2615871), alternate laps after 4 learning laps, 2 practices at 50 L (20261221_174234, _180909; 9 off-laps, 7 on-laps). Every corner time was slower on the lead laps (+0.01 to +0.36 s where resolved, one corner void), laps 106.9-109.3 s against 106.4-106.9 s (one incident lap apart). Manipulation check (`path.py`, scratch; the optimum log's path error): 10-50 m before the apex the car ran 0.3-0.9 m further **inside** the line at 470, 1175, 2095 and 3885 m, the path feedback steered back out (command -0.04 to -0.10), and heading change before the apex did not increase. The lead reached the car and was undone by the tracker.
+
+Reading: while the tracker holds a line closely, velocity heading against distance is the line's heading. Lock that turns the velocity earlier moves the car off the line, and the feedback removes it. So "earlier useful rotation" in velocity heading is a property of the reference line (or of a phase where the feedback is deliberately relaxed), not of steering timing on a fixed line. What steering timing can still change on a fixed line is the body's yaw against the velocity (sideslip).
+
+### Two corrections to the evening entries (2026-12-21)
+
+- `opt_ff`/`opt_fb` in the full log are the **pedal** controller's feedforward and feedback (from `optlog`), not the steering's.
+- Item 5 (apex paradox): "feedback steer grows to 1.14 against 0.86" was the speed controller seeing the car under plan. Checked with the path error from the optimum log: cell C ran 0.44 and 0.36 m wider than A at 25 and 55 m past the corner point (A 0.81 m outside at 55 m, C 1.17 m, past the 1.0 m wide lift). The chain (drift wide, wide-lift cut) holds; the steering numbers did not.
+- Item 6 (budget): "steering feedback |fb| about 1.0" at 2400-3500 m is the pedal feedback, a speed deficit, not steering effort. The segment budget itself does not use it.
