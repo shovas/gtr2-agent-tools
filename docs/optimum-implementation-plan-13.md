@@ -815,3 +815,17 @@ The passive comparison is confounded by corner phase: high lock is the apex and 
 **Front-authority candidate closed by prior evidence (same evening).** Plan H already ran the action this candidate proposes. H.113 (`--optimum-lock-grip 0.55`, no more lock once the front grip falls under 0.55) was +0.25 s with an off-track in a slow corner. H.114 (0.43, deep saturation only) was +0.11 s, and the lock limit was closed: "holding the lock below the needed steering costs line" (docs/current-mission.md, H.113-H.114). The signal here would differ (a measured response peak instead of the grip reading), but the action is the same, and the brief excludes reviving a rejected steering approach under another name without a different mechanism. The perturbation experiment is not built.
 
 What stays from the audit is a diagnosis, not a lever. In the slow, tight sections the car is at a genuine combined limit at about 14-16 m/s² (low speed, little downforce): the front is past its response peak, the rear rotates, and K9 holds it. So the 2 m/s shortfall to the plan there is the plan asking for more than the car has (brief b 7C: "the planner requests an incompatible state"), not unused grip. The opportunity of up to 0.3 s a lap estimated above is therefore mostly **not available** to the controller. One planner-side consequence is checkable offline at no risk: the plan's constant lat_max of 22.5 m/s² overstates the low-speed capability (measured p99 18.7 m/s² at 20-35 m/s, 20.7 at 35-50). A plan that asks for less speed there would change only what the pedal law requests in states where K9 already caps it, which predicts little lap-time change. That makes it low priority and is recorded as such.
+
+### Item 5 (brief b): bumpless hand-back (2026-12-20)
+
+Measured at the 23 hand-backs since 12-18 (events against the full log): 18 came while the tracker was countersteering. The steering command jumped by a median of 0.34 (p75 0.51, max 0.58) within two samples, and in 10 of the 18 the incoming driver's command reversed the countersteer's sign. 12 of the 23 were followed by an off-track within 4 s. This is a controller-transition defect: the incoming driver takes the correction away in mid-slide.
+
+`--optimum-handback-blend SEC` (off by default): for SEC seconds after a hand-back, the steering moves linearly from the command the tracker last applied to the incoming driver's. While the sideslip is over 6°, an opposite-sign incoming command may fade the countersteer to zero but may not reverse it. The independent fallback (the base driver and its recovery stages) keeps control otherwise.
+
+- Hypothesis: the off-tracks after a hand-back are partly caused by the steering discontinuity.
+- Intermediate effect: no sign reversal and no jump over about 0.1 at the transition; sideslip falling within 1 s.
+- Activation: natural hand-backs are rare (23 in three days), so the test provokes them. `gtr2-explore.py --kind power --stretch 2590 2700` forces power at levels 0.5-1.0 over 5 flying laps in the weave's stretch; this is a reliability experiment, not a lap-time trial.
+- Report: off-tracks per provoked pass, hand-backs, recovery time, and the speed 2 s later.
+- Abandon: if off-tracks per provoked pass are not lower, or if the held correction makes the car spin the other way (a slide reversing within 1 s).
+
+Queue HB1: B (base + blend 0.5 s) against C, two pairs, alternating.
