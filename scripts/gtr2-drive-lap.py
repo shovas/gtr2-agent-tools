@@ -155,6 +155,7 @@ def main():
     ap.add_argument("--optimum-track-smooth", action="store_true", help="plan L K19: --optimum-track-interp with the heading read half a path sample (2.5 m) ahead, as the stepped tracker does on average, so the average steering stays the same and only the 5 m zigzag goes")
     ap.add_argument("--optimum-settle", type=float, default=0.0, help="plan L K21: when the rear axle's slip angle swings past this many degrees on alternate sides twice, each within 1 s, hold the throttle to 0.3 at most until the swings have died away (0 = off; 5 fired only in the two runaway fishtails of 8 logs)")
     ap.add_argument("--optimum-bump-hold", type=float, default=0.0, help="plan L K20 (with --optimum-slip-axle): a slide that starts while that axle is light over a bump or kerb (under 0.7 of its own recent load) reaches the slip governor, or --optimum-ease, only if it lasts longer than this many seconds (0.15); 0 = off")
+    ap.add_argument("--optimum-handback-blend", type=float, default=0.0, metavar="SEC", help="plan M brief b item 5: bumpless hand-back: for SEC seconds after the tracker hands back, the steering moves from the command the tracker last applied to the incoming driver's, and while the sideslip is over 6 deg a countersteer may fade to zero but not reverse (0: off; 18 of 23 hand-backs came mid-countersteer with a 0.34 jump)")
     ap.add_argument("--optimum-gear-cache-refresh", action="store_true", help="plan M: refill the gear-ahead plan minima, plan copy and gear-stay cache after each practice factor update (they were filled once from the lap-1 plan; practice only, qualifying starts with fixed factors)")
     ap.add_argument("--optimum-learn-ease", type=float, default=0.0, metavar="R", help="plan M: from practice lap 5, a section where the K18 throttle ease cut in more than R times its share of laps 2-4 (and over 0.25 of the loops) counts as unsettled for the learner (lowered, as after an incident); the learner otherwise never sees the rear going off late in practice (2625 m weave, laps 10-11; 0: off)")
     ap.add_argument("--optimum-ease-repeat", type=float, default=0.0, metavar="SEC", help="plan M (with --optimum-ease-hold): only a second ease cut within SEC seconds of the last lowers the throttle ceiling (queue 39: lowering it after every cut cost about 1 s a lap; 0: every cut)")
@@ -2597,6 +2598,7 @@ def main():
                         opt_["lock"] = None
                 if ouse_:
                     shared["steer"] = max(-1.0, min(1.0, ocmd_))
+                    opt_["last_cmd"] = shared["steer"]      # --optimum-handback-blend: the command last applied by the tracker
                     if opt_.get("lon") is not None and args.optimum_learn:      # --optimum-learn: mark the section unsettled (a governor lift or over 1.5 m off the path)
                         sec_ = min(int(oi_["s"] // 250.0), len(opt_["f"]) - 1)
                         if args.optimum_rear_cap > 0.0 and tel.get("wheels"):      # plan M M3: the rear's capability from practice to qualifying
@@ -3038,6 +3040,16 @@ def main():
                     opt_["n"] += 1
                 else:
                     opt_["back"] += 1 if args.optimum_steer else 0
+                    if args.optimum_handback_blend > 0.0 and args.optimum_steer and opt_.get("last_cmd") is not None:      # plan M brief b item 5: bumpless hand-back
+                        if opt_["on"]:      # the tracker had the wheel until this loop: start from what it applied (18 of 23 hand-backs came mid-countersteer, the command jumping 0.34)
+                            opt_["hb_t"], opt_["hb_s"] = now, opt_["last_cmd"]
+                        w_hb = (now - opt_.get("hb_t", -99.0)) / args.optimum_handback_blend
+                        if 0.0 <= w_hb < 1.0:
+                            s_hb = opt_["hb_s"] + w_hb * (shared["steer"] - opt_["hb_s"])      # toward the incoming driver's command
+                            if obeta_ > 6.0 and s_hb * opt_["hb_s"] < 0.0:      # still sliding: the correction may fade out but not reverse
+                                s_hb = 0.0
+                            shared["steer"] = max(-1.0, min(1.0, s_hb))
+                            opt_["nhb"] = opt_.get("nhb", 0) + 1
                 if ouse_ != opt_["on"] and args.optimum_steer:
                     opt_["on"] = ouse_
                     live_event("OPTIMUM", now - t0, x, z, speed, "tracker steers" if ouse_ else "handed back (%.1f m, %.0f deg)" % (oi_["e"], obeta_))
