@@ -829,3 +829,10 @@ Measured at the 23 hand-backs since 12-18 (events against the full log): 18 came
 - Abandon: if off-tracks per provoked pass are not lower, or if the held correction makes the car spin the other way (a slide reversing within 1 s).
 
 Queue HB1: B (base + blend 0.5 s) against C, two pairs, alternating.
+
+**Queue HB1 result (2026-12-20 19:44-20:16): uninformative, the blend is not adopted.** Each session ended after 2 provoked passes:
+- Lap 1, level 0.50: all four sessions recovered (peak sideslip 15.6-16.3°).
+- Lap 2, level 0.65: in B1, B2 and C2 the sideslip reached 18° and the pedals were handed back. The car spun (sideslip 20-22° within 0.6 s) and left the track at 4-7 m/s, two off-track records each, at almost the same point. C1 stopped provoking after an impact on lap 1.
+- At the hand-back on lap 2, the blend did act in B: the steering moved smoothly (+0.14 → +0.03 → +0.09 → 0). In C2 the command jumped from +0.08 to +0.44. The outcome was the same: the forced power drives the slide past recovery whatever the steering does in the first 0.5 s.
+
+So the power provocation tests a different failure from the natural one. In natural hand-backs the tracker held a large countersteer (−0.45 to −0.52) that the incoming driver reversed. Here the countersteer at hand-back is small (+0.12 to +0.18) and the throttle keeps the slide going. The test cannot separate the arms: it shows neither a benefit nor a harm. To test the blend, the experiment must produce the natural state: a slide that the tracker is already catching with a large countersteer at the 10° hand-back, with the pedals back under the driver's control. A pulse of power (for example 0.3 s at 0.65, then the driver's own pedals) rather than holding power across the whole stretch would come closer. That needs a pulse option in provoke.py; noted as the next step, not built tonight. `--optimum-handback-blend` stays in the code, off.
