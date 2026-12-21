@@ -1010,3 +1010,13 @@ This is understeer in the coast. It agrees with plan 12 (2026-12-15): "the speed
 - measured by front load share, steering, coast speed loss and fixed-window time.
 
 It runs only if the perturbation shows a positive sign in fixed-window time (falsification: no gain or a loss at ±10 m in mirrored pairs over a 10-lap practice).
+
+### Release trial, session 1 (2026-12-21 01:03, `--optimum-release-trial 0.5`, 10 laps at 50 L)
+
+The session was clean: 0 off-tracks, lap check 0. The slow release was active in 1208 loops. Hold laps 4, 5, 8, 9 against normal laps 2, 3, 6, 7, 10 (lap 1 excluded):
+
+- **Intermediate effect not reached.** In the 2110 m coast (2085-2112 m) the mean brake was 0.013 against 0.007, the front load share 0.443 against 0.442, and steering 0.135 against 0.140. The coast speed loss was 1.96 against 1.89 m/s (± 0.10).
+- Fixed windows, hold minus normal: every one within its error (1000-1350 m -0.010 ± 0.017 s, 1950-2300 m -0.002 ± 0.008, 3600-4000 m +0.014 ± 0.005, the rest ± 0.02).
+- Why it was so weak: the hold acts only while the throttle is under 0.2. In these coasts the base's maintenance and overlap throttle (K8, K.10 hold) rises to 0.17-0.40 as the brake comes off. So the trail logic hands over to the throttle, and the residual brake is gone in a few loops whatever HOLD is.
+
+Decision: this form cannot move the coast state, so it gives no information. Raising HOLD would not change that. A version that holds front load against the rising maintenance throttle would conflict with K8 and K.10, which exist to stop lift-off oversteer at the apex (the 1940 m offs). That is a coordinated-braking design question (plan 12 item 2), not a constant. The release trial is paused; the flag stays in for later system identification.
