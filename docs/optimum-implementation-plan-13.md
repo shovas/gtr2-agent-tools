@@ -847,3 +847,35 @@ The question is no longer whether more grip exists, but whether a different sequ
 5. HB2 redesigned around the natural hand-back state.
 
 Every candidate records its hypothesis, its difference from rejected work, its intermediate effect, its activation, its aggregate estimate, its falsification test and its result.
+
+### Brief c item 1: Laurense and Gerdes speed control, read and run in shadow mode (2026-12-20)
+
+**Read** (full PDF, AVEC 2018; extracted with gtr2-pdf-text.py, kept out of the repo):
+- With the front axle saturated, steering loses control of the path-tracking states, and the error dynamics become "ballistic".
+- Speed is used as the input instead. The error is taken at the centre of percussion, e_cop = e + x_cop·sin Δψ, and path dynamics with ωn = 1 rad/s and ζ = 0.4 are imposed through a speed correction ΔUx, added to the precomputed speed profile. The commands are filtered with kf = 1.5 rad/s and ku = 2.5 rad/s, and the force command is Fx = m·ku·(Ux_P + ΔUx_f − Ux) + m·(dUx_P/dt + dΔUx_f/dt) + Fd.
+- The car speeds up when it is inside the line and slows down when it is outside.
+- Steering is a slip-angle feedforward from the profile's lateral force. The steering feedback is ramped out in the turns above 70 % of the maximum lateral acceleration, at no more than 45°/s at the hand wheel.
+- The authors' assumption: a limit-understeering car, front saturating before the rear.
+
+**Shadow mode on the logs** (nine queue 42/43 qualifying sessions; x_cop 1.3 m assumed). The linearised law is ΔUx ≈ −(ωn²·e_cop + 2ζωn·de_cop/dt)/(2·U·κ), clipped to ±5 m/s, with the sign set so that positive e_cop means the car is outside the line:
+
+| state | n | e_cop | de_cop/dt | ΔUx asked (p25 / p50 / p75) | actual v − plan | share asking to speed up |
+|---|---|---|---|---|---|---|
+| K9 binds | 2169 | +0.26 m | −1.05 m/s | +0.16 / +1.06 / +1.65 | −2.16 | 0.71 |
+| full-throttle cornering | 6657 | +0.30 | −0.46 | −1.01 / +0.16 / +1.39 | −1.97 | 0.47 |
+
+Where K9 binds, the car is slightly outside the line but converging fast. The speed law would ask for about +1 m/s (71 % of samples ask for more speed), while the present controller holds it 2.2 m/s under the plan. The two are **materially different, in opposite directions**: K9 reacts to the body's rotation, the speed law to the path's error dynamics, which say the car is already coming back to its line.
+
+Risk check, from passive data with phase confounding acknowledged (40 sessions; converging states where the law asks for more than 0.6 throttle and the speed law for more than +0.5 m/s, n = 49,933). Sorted by the throttle the car actually had:
+- duty 0.4-0.7: sideslip change over 0.5 s p90 +0.86°, e_cop 0.5 s later p90 +0.86 m, speed gain over 1 s +2.9 m/s.
+- duty 0.95-1.0: sideslip change p90 +0.26°, e_cop 0.5 s later p90 +0.74 m, speed gain +5.1 m/s.
+
+Full throttle in these states does not show more sideslip growth than partial throttle. It does let the car cross back outside the line by about 0.15-0.24 m (median).
+
+**Candidate C1, path-dynamics drive allowance (design; not built while HB2 runs).**
+- Mechanism: while the tracker steers, the error at the centre of percussion is converging and the speed law asks for more speed, the throttle may rise toward the law's request by the speed law's ΔUx (through the same ku force law), above the K9 cap. It stops as soon as e_cop stops converging or turns outward. Outside that state, K9 is unchanged.
+- Difference from rejected work: K25, K37, K43 and K47 raised the throttle from grip or traction readings. C1 is gated by the path-tracking error dynamics, the quantity that decides whether the car will hold its line. It is not a global K9 relaxation, a steering limit, a gain change or a preview change.
+- Predicted intermediate effect: less time under K9 (from 4.55 s a lap), higher speed on the K9-bound exits, e_cop overshoot under 1 m, and no rise in hand-backs.
+- Activation: about 71 % of the 4.55 s a lap, in at least four complexes.
+- Aggregate: at most about 0.3 s a lap (upper bound). The share of the 2.2 m/s shortfall the car can take without the rotation growing is unknown.
+- Falsification and abandon: in the game, abandon if hand-backs or off-tracks rise in the K9 sections, or if K9 time does not fall. Judge lap time only by the standard 2+2 protocol.
