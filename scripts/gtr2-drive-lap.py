@@ -3131,9 +3131,10 @@ def main():
             if lps: lps.mark("checks")
             if args.optimum_trail_rate > 0.0:      # plan H H.54: the brake comes off at most this many pedal units a second while the throttle is low (a driver's trail release); H.53 showed the passing models relied on designed's leaked trailing brake
                 pb_ = trail_prev_[0]; dt_ = min(0.1, max(0.0, now - trail_prev_[1]))
-                if pb_ is not None and shared["brake"] < pb_ and shared["duty"] < 0.2:
+                hl_ = args.optimum_release_trial > 0.0 and (tel["lap"] - start_lap) % 4 in (0, 1) and tel["lap"] - start_lap >= 1      # plan M release trial: a hold lap
+                if pb_ is not None and shared["brake"] < pb_ and shared["duty"] < (0.45 if hl_ else 0.2):      # hold laps: also against the maintenance throttle
                     rr_ = args.optimum_trail_rate
-                    if args.optimum_release_trial > 0.0 and (tel["lap"] - start_lap) % 4 in (0, 1) and tel["lap"] - start_lap >= 1 and pb_ <= 0.25 and abs(shared["steer"]) > 0.08:      # plan M release trial: hold laps
+                    if hl_ and pb_ <= 0.25 and abs(shared["steer"]) > 0.08:      # plan M release trial: hold laps
                         rr_ = min(rr_, 0.25 / args.optimum_release_trial)
                         release_n_[0] += 1
                     tb_ = pb_ - rr_ * dt_
