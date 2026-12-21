@@ -402,6 +402,7 @@ def main():
     ap.add_argument("--optimum-gear-top-lat", type=float, default=0.0, metavar="A", help="plan L K28, with --optimum-gear-stay: no lower gear for a corner if the plan still corners harder than A m/s^2 where that gear runs out of revs (0 = off)")
     ap.add_argument("--optimum-wide-ahead", type=float, default=0.0, help="plan L K26: with --optimum-ease, the wide easing acts on where the car will be this many seconds ahead at its present outward drift, not on where it is (0 = off)")
     ap.add_argument("--optimum-line-trial", type=int, default=0, metavar="SEED", help="plan L K39, an experiment for practice, not a driving model: each flying lap from the second shifts the line by up to 0.25 m at the entry, apex and exit of every corner by a seeded pattern, laps in mirrored pairs; read with scripts/gtr2-line-trial.py (0 = off)")
+    ap.add_argument("--optimum-release-trial", type=float, default=0.0, metavar="HOLD", help="plan M (brief 2026-12-21), an experiment for practice, not a driving model: on flying laps 1, 4, 5, 8, 9 (ABBA pairs) the last 0.25 of brake comes off over HOLD seconds while the throttle is low and the car is turning (|steer| > 0.08), more front load in the coast before the minimum; other laps unchanged (0 = off)")
     ap.add_argument("--optimum-line-shift", default=None, metavar="FILE", help="plan L K39: drive every lap on the line moved by the shifts gtr2-line-trial.py --shifts wrote, applied exactly as the trials did (after the braking zones are built)")
     ap.add_argument("--optimum-slide-time", type=float, default=0.0, metavar="S", help="plan L K38 (with --optimum-learn): a section counts as an incident when one slide (axle grip under 0.5, the rear only off the power) lasts S seconds (0.2); 0 = the old count of 10 control loops added up over the section, whose length depends on the loop rate")
     ap.add_argument("--optimum-unwind-ahead", type=float, default=0.0, metavar="V", help="plan L K37 (with --optimum-unwind-grip): also before the tightest point, while the plan stays at least V m/s over the car's speed for the next half second: a turn of nearly constant radius otherwise holds the throttle at the K9 cap all the way through (0 = off)")
@@ -1106,6 +1107,7 @@ def main():
         t0 = time.time()
         chain, k = chain0, None
         prev_yaw, prev_t, last_move, n, last_shift = None, time.time(), time.time(), 0, 0.0
+        release_n_ = [0]      # --optimum-release-trial: loops with the slow release
         trail_prev_ = [None, time.time()]      # --optimum-trail-rate: last published brake and its time
         yaw_hist = []      # --yaw-window: (time, yaw) samples, so the rate spans a minimum time
         wall_hits = []      # --wall-clear: (lap distance, lateral position) of every impact on the main line
@@ -3130,7 +3132,11 @@ def main():
             if args.optimum_trail_rate > 0.0:      # plan H H.54: the brake comes off at most this many pedal units a second while the throttle is low (a driver's trail release); H.53 showed the passing models relied on designed's leaked trailing brake
                 pb_ = trail_prev_[0]; dt_ = min(0.1, max(0.0, now - trail_prev_[1]))
                 if pb_ is not None and shared["brake"] < pb_ and shared["duty"] < 0.2:
-                    tb_ = pb_ - args.optimum_trail_rate * dt_
+                    rr_ = args.optimum_trail_rate
+                    if args.optimum_release_trial > 0.0 and (tel["lap"] - start_lap) % 4 in (0, 1) and tel["lap"] - start_lap >= 1 and pb_ <= 0.25 and abs(shared["steer"]) > 0.08:      # plan M release trial: hold laps
+                        rr_ = min(rr_, 0.25 / args.optimum_release_trial)
+                        release_n_[0] += 1
+                    tb_ = pb_ - rr_ * dt_
                     if args.optimum_trail_ellipse > 0.0:      # H.59: the trailed brake may use only what cornering leaves of the grip budget (friction ellipse on the measured lateral acceleration)
                         tb_ = min(tb_, pb_ * math.sqrt(max(0.0, 1.0 - (abs(tel["accel"][0]) / args.optimum_trail_ellipse) ** 2)))
                     shared["brake"] = max(shared["brake"], tb_)
@@ -3181,6 +3187,8 @@ def main():
         if opt_ is not None:
             opt_["log"].close()
             print("optimum tracker: %d loops steered, %d handed back" % (opt_["n"], opt_["back"]), flush=True)
+            if args.optimum_release_trial > 0.0:
+                print("release trial: slow release in %d loops" % release_n_[0], flush=True)
             if args.optimum_path_drive > 0.0:
                 print("path-drive allowance active in %d loops" % opt_.get("npd", 0), flush=True)
         if shd is not None:
