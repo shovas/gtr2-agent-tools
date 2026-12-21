@@ -155,6 +155,7 @@ def main():
     ap.add_argument("--optimum-track-smooth", action="store_true", help="plan L K19: --optimum-track-interp with the heading read half a path sample (2.5 m) ahead, as the stepped tracker does on average, so the average steering stays the same and only the 5 m zigzag goes")
     ap.add_argument("--optimum-settle", type=float, default=0.0, help="plan L K21: when the rear axle's slip angle swings past this many degrees on alternate sides twice, each within 1 s, hold the throttle to 0.3 at most until the swings have died away (0 = off; 5 fired only in the two runaway fishtails of 8 logs)")
     ap.add_argument("--optimum-bump-hold", type=float, default=0.0, help="plan L K20 (with --optimum-slip-axle): a slide that starts while that axle is light over a bump or kerb (under 0.7 of its own recent load) reaches the slip governor, or --optimum-ease, only if it lasts longer than this many seconds (0.15); 0 = off")
+    ap.add_argument("--optimum-path-drive", type=float, default=0.0, metavar="G", help="plan M brief c C1: where the K9 unwind cap holds the throttle under the pedal law, the throttle may rise by G x the speed-up that Laurense & Gerdes' speed feedback asks for (error at the centre of percussion, wn 1 rad/s, zeta 0.4, kf 1.5, ku 2.5), only while that error converges and the car is under 1 m outside the line; the later stages (slip governor, grade, K18 ease) still cut (0: off)")
     ap.add_argument("--optimum-handback-blend", type=float, default=0.0, metavar="SEC", help="plan M brief b item 5: bumpless hand-back: for SEC seconds after the tracker hands back, the steering moves from the command the tracker last applied to the incoming driver's, and while the sideslip is over 6 deg a countersteer may fade to zero but not reverse (0: off; 18 of 23 hand-backs came mid-countersteer with a 0.34 jump)")
     ap.add_argument("--optimum-gear-cache-refresh", action="store_true", help="plan M: refill the gear-ahead plan minima, plan copy and gear-stay cache after each practice factor update (they were filled once from the lap-1 plan; practice only, qualifying starts with fixed factors)")
     ap.add_argument("--optimum-learn-ease", type=float, default=0.0, metavar="R", help="plan M: from practice lap 5, a section where the K18 throttle ease cut in more than R times its share of laps 2-4 (and over 0.25 of the loops) counts as unsettled for the learner (lowered, as after an incident); the learner otherwise never sees the rear going off late in practice (2625 m weave, laps 10-11; 0: off)")
@@ -2950,6 +2951,23 @@ def main():
                                                    *((ldt_, args.optimum_pedal_dt) if args.optimum_pedal_dt > 0 and ldt_ is not None else ()))
                         shared["optlog"] = (oi_["s"], oinfo_.get("v_plan", 0.0), oinfo_.get("ff", 0.0), oinfo_.get("fb", 0.0), opd_, opt_["lon"].integral)      # plan H D6: logged in the full log
                         stg_ = [getattr(opt_["lon"], "law", opd_), min(1.0, getattr(opt_["lon"], "unwind_cap", 1.0)), getattr(opt_["lon"], "unwind_drive", 0.0)]      # plan 12 section 58: what each throttle stage allows
+                        if args.optimum_path_drive > 0.0 and stg_[1] < stg_[0] - 0.02 and opd_ < stg_[0] and opt_.get("kappa") is not None and tel["lap"] - start_lap >= 1:      # plan M brief c C1: path-dynamics drive allowance (Laurense & Gerdes 2018)
+                            sg_ = 1.0 if ocmd_ >= 0.0 else -1.0
+                            ec_ = (oi_["e"] + 1.3 * math.sin(oi_["dpsi"])) * sg_      # error at the centre of percussion, positive outside the line (the side the feedback steers back into the turn)
+                            pec_ = opt_.get("pec"); opt_["pec"] = (now, ec_)
+                            if pec_ is not None and 0.0 < now - pec_[0] < 0.2:
+                                dec_ = (ec_ - pec_[1]) / (now - pec_[0])
+                                opt_["decf"] = dec_ if opt_.get("decf") is None else opt_["decf"] + drivetrain.share(0.1, now - pec_[0]) * (dec_ - opt_["decf"])
+                                ka_ = abs(float(np_.interp(oi_["s"] % opt_["lon"].length, opt_["s"], opt_["kappa"], period=opt_["lon"].length)))
+                                du_ = -(ec_ + 0.8 * opt_["decf"]) / max(2.0 * speed * ka_, 0.05)      # the speed change that imposes wn 1 rad/s, zeta 0.4 on the path error (the paper's gains)
+                                opt_["duf"] = opt_.get("duf", 0.0) + (1.0 - math.exp(-1.5 * (now - pec_[0]))) * (max(0.0, min(3.0, du_)) - opt_.get("duf", 0.0))      # speed-command filter, kf 1.5 rad/s; only the speed-up side
+                                if opt_["decf"] < 0.0 and ec_ < 1.0 and opt_["duf"] > 0.0:      # converging on the line, not far outside it
+                                    add_ = min(stg_[0] - opd_, args.optimum_path_drive * 2.5 * opt_["duf"] / 6.0)      # ku 2.5 rad/s on the speed error, about 6 m/s2 at full throttle in these states
+                                    if add_ > 0.0:
+                                        opd_ += add_
+                                        opt_["npd"] = opt_.get("npd", 0) + 1
+                            else:
+                                opt_["decf"] = None
                         why_ = 0      # plan H (H.72): why the throttle the pedal law asked for was cut; 1 slip governor, 2 wide lift (logged as opt_why)
                         ease_ = args.optimum_ease > 0.0 and args.optimum_slip_axle > 0.0 and bool(tel.get("wheels")) and tel["lap"] - start_lap >= 1 and speed > 20.0
                         if not ease_ and opt_.get("cap", 999.0) < speed and opd_ > 0.0:      # the slip governor still lifts
@@ -3163,6 +3181,8 @@ def main():
         if opt_ is not None:
             opt_["log"].close()
             print("optimum tracker: %d loops steered, %d handed back" % (opt_["n"], opt_["back"]), flush=True)
+            if args.optimum_path_drive > 0.0:
+                print("path-drive allowance active in %d loops" % opt_.get("npd", 0), flush=True)
         if shd is not None:
             shd.close()
             if args.horizon_steer:
