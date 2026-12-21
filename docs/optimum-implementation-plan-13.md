@@ -800,3 +800,7 @@ Candidate (design only, not implemented; no game run while queue 43 runs):
 - **Aggregate estimate.** At most about 0.3 s a lap (upper bound, above). A realistic share is unknown.
 - **Falsification and abandon.** A replay first: in the logs, look for moments where the lock happened to be lower in the same speed band and section, and check whether sideslip grew less and K9 lifted. Abandon if not. In the game: abandon if the path error grows beyond the hand-back limit, or if new track-limit failures appear in the tight sections.
 - **History.** Plans 10-13 have no front-slip steering limit for optimum. The follower-era `--fgrip-steer` scaled steering by a grip reading, not by a measured response peak, and is not the same mechanism.
+
+### Queue 43 result (2026-12-20): gear-cache refresh rejected
+
+Qualifying event means (laps 2-4, 3 sessions): R 1:46.079, 1:45.898 (mean 1:45.989); C 1:46.042, 1:45.937 (mean 1:45.990). The gain is 0.001 s, under 1 SE, so R is rejected under the sequential rule. All four practices were clean (0 limits laps, no stall, no weave ending), and the learned factors matched C to 0.01-0.02. The refresh is a correctness fix with no measurable effect: the gear decisions it corrects in practice do not change what practice learns. The option stays in the code, off by default.
