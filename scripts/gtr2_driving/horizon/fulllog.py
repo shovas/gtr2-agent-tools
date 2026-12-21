@@ -15,7 +15,8 @@ COLUMNS = (["t", "game_dt", "lap", "x", "y", "z", "vx", "vy", "vz", "ax", "ay", 
            + ["%s_%s" % (k, w) for w in WHEELS for k in ("wear", "press", "btemp")]
            + ["opt_why"]
            + ["%s_%s" % (k, w) for w in WHEELS for k in ("tread0", "tread1", "tread2")]
-           + ["thr_law", "thr_unwind", "thr_traction", "thr_grade", "thr_ease", "thr_final"])      # plan 12 section 58: the throttle each stage allows      # plan H H.72: throttle cut by 1 the slip governor, 2 the wide lift      # plan H revision 8: wear (game value, meaning to verify), pressure, brake temperature      # plan H D6: optimum's pedal law terms (empty without optimum)
+           + ["thr_law", "thr_unwind", "thr_traction", "thr_grade", "thr_ease", "thr_final"]
+           + ["dither"])      # plan 12 section 58: the throttle each stage allows      # plan H H.72: throttle cut by 1 the slip governor, 2 the wide lift      # plan H revision 8: wear (game value, meaning to verify), pressure, brake temperature      # plan H D6: optimum's pedal law terms (empty without optimum)
 
 
 def format_row(t, tel, shared):
@@ -45,6 +46,7 @@ def format_row(t, tel, shared):
         out += ["%.2f" % v for v in w["temps"]]
     th = shared.get("thr")
     out += ["%.3f" % v for v in th] if th and len(th) == 6 else [""] * 6
+    out.append("%.4f" % shared.get("dither", 0.0))      # plan M review 2026-12-21 evening: --optimum-steer-dither offset in effect
     return ",".join(out)
 
 

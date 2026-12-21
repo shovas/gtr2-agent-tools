@@ -402,6 +402,7 @@ def main():
     ap.add_argument("--optimum-gear-top-lat", type=float, default=0.0, metavar="A", help="plan L K28, with --optimum-gear-stay: no lower gear for a corner if the plan still corners harder than A m/s^2 where that gear runs out of revs (0 = off)")
     ap.add_argument("--optimum-wide-ahead", type=float, default=0.0, help="plan L K26: with --optimum-ease, the wide easing acts on where the car will be this many seconds ahead at its present outward drift, not on where it is (0 = off)")
     ap.add_argument("--optimum-line-trial", type=int, default=0, metavar="SEED", help="plan L K39, an experiment for practice, not a driving model: each flying lap from the second shifts the line by up to 0.25 m at the entry, apex and exit of every corner by a seeded pattern, laps in mirrored pairs; read with scripts/gtr2-line-trial.py (0 = off)")
+    ap.add_argument("--optimum-steer-dither", type=float, default=0.0, help="plan M (review 2026-12-21 evening), an identification instrument, not a driving model: from flying lap 1 a random piecewise-constant steering offset of -AMP, 0 or +AMP (each held 0.15-0.40 s, seeded per session) is added to the tracker's command, so the response to steering can be measured free of the feedback loop (logged as the full-log column dither). 0 = off")
     ap.add_argument("--optimum-factorial", type=float, nargs=3, default=None, metavar=("S", "AMP", "DV"), help="plan M (brief 2026-12-21 day), an experiment for practice, not a driving model: after --optimum-learn-laps the flying laps cycle ABCDDCBA at the corner nearest S m: A the base, B the line (entry AMP m to the inside, apex AMP m to the outside), C the speed shape (entry x(1-DV), apex and exit x(1+DV)), D both; the learned factors stay fixed")
     ap.add_argument("--optimum-release-trial", type=float, default=0.0, metavar="HOLD", help="plan M (brief 2026-12-21), an experiment for practice, not a driving model: on flying laps 1, 4, 5, 8, 9 (ABBA pairs) the last 0.25 of brake comes off over HOLD seconds while the throttle is low and the car is turning (|steer| > 0.08), more front load in the coast before the minimum; other laps unchanged (0 = off)")
     ap.add_argument("--optimum-line-shift", default=None, metavar="FILE", help="plan L K39: drive every lap on the line moved by the shifts gtr2-line-trial.py --shifts wrote, applied exactly as the trials did (after the braking zones are built)")
@@ -2607,6 +2608,18 @@ def main():
                             ocmd_ = math.copysign(opt_["lock"], ocmd_)
                     else:
                         opt_["lock"] = None
+                if args.optimum_steer_dither > 0.0 and ouse_:      # plan M review 2026-12-21 evening: the closed-loop identification instrument
+                    dz_ = opt_.get("dz")
+                    if dz_ is None:
+                        import random as _rnd
+                        dz_ = opt_["dz"] = {"t": 0.0, "v": 0.0, "rng": _rnd.Random(int(t0 * 1000) & 0xFFFFFFFF)}
+                    if now >= dz_["t"]:
+                        dz_["v"] = dz_["rng"].choice((-1.0, 0.0, 1.0)) * args.optimum_steer_dither
+                        dz_["t"] = now + dz_["rng"].uniform(0.15, 0.40)
+                    ocmd_ += dz_["v"]
+                    shared["dither"] = dz_["v"]
+                elif args.optimum_steer_dither > 0.0:
+                    shared["dither"] = 0.0
                 if ouse_:
                     shared["steer"] = max(-1.0, min(1.0, ocmd_))
                     opt_["last_cmd"] = shared["steer"]      # --optimum-handback-blend: the command last applied by the tracker
