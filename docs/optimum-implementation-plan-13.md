@@ -991,3 +991,22 @@ The apexes of the K9 corners run at a_n 15.5-15.8 m/s², about 92 % of the smoot
 - (a) a check of what the current release does in these corners (K8 overlap, trail rate 2);
 - (b) passive evidence on fixed windows, with the earlier artifacts avoided, that a slower release goes with a higher apex a_n at equal entry;
 - (c) its difference from rejected braking work (K16, the brake-release items of 2026-12-19 b).
+
+### Brake-release candidate: checks a-c (2026-12-21)
+
+**(a) What the release does (2110 m corner, base qualifying lap 3).** The brake falls from 0.85 at 2040 m to 0.13 at 2080 m and is off at 2088 m. That is about 0.6 s, slower than the trail-rate cap of 2 units/s, so the cap does not bind. The car's minimum (36.6 m/s) is at 2112 m. In the 25 m between them, with the brake off and throttle 0.17-0.40:
+- speed falls 38.1 → 36.6 m/s;
+- the front axle's share of the load falls 0.49 → 0.38-0.41;
+- steering rises 0.134 → 0.218 while the smoothed lateral acceleration falls.
+
+This is understeer in the coast. It agrees with plan 12 (2026-12-15): "the speed the front tyres allow is decided in the coast between brake release and the minimum".
+
+**(b) Passive test, fixed windows.** All base practice laps of 2026-12-20 (223 laps, laps 3-10, 50 L). Speed at the fixed release point 2085 m: SD 0.08 m/s. The base driver does almost the same thing every lap, so passive data cannot test a different release. Wherever entry speed does vary (1160, 2480 and 3730 m), every slope says faster in is faster through the window: no passive support for a slower, braked arrival. Inconclusive.
+
+**(c) Difference from rejected work.** Trail rates 1.5, 2 and 3 (L.21, L.22, K.23) change how fast the brake can come off. Here it does not bind, so they did not test front load in the coast. K16 (pedal blend) acts on the throttle in braking zones. Less peak curvature in the coast was rejected by point-mass time in 7 of 8 units (plan 12). Holding the brake into the coast (more front load, the speed lost under braking instead of by scrub) has not been tried.
+
+**Decision.** The hypothesis stands, but has no positive evidence yet. The next informative step is system identification, not a lap-time trial:
+- a seeded, per-lap, human-rate perturbation of the brake release in practice (for example the release point moved ±10 m, or the last 0.15 of pedal held 0.2 s longer), built like K39's line trials, mirrored in pairs;
+- measured by front load share, steering, coast speed loss and fixed-window time.
+
+It runs only if the perturbation shows a positive sign in fixed-window time (falsification: no gain or a loss at ±10 m in mirrored pairs over a 10-lap practice).
