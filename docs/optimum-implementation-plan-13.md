@@ -1238,3 +1238,16 @@ The user's review asks whether the plateau is the car's limit or the limit of ho
 8. Qualifying-specific (18 L) screens for promising mechanisms; formal acceptance unchanged.
 
 Rules kept: no corner-specific accepted commands, event-scoped learning, human-like inputs, pass rule unchanged.
+
+### Evening item 1 (steering authority), passive pass: closed-loop confounded (2026-12-21)
+
+A forward ridge model of velocity-heading change over 0.1/0.25/0.5 s per phase (105 sessions from 20-21 Dec, last 3 held out; `fwd.py`, scratch) beats persistence by 26-63 % at 0.25-0.5 s, but its steering gain is 0.002-0.008 against a kinematic value near 0.1, and turns negative in the release and coast phases. The steer-heading correlation is only -0.19. Passive logs cannot say what extra lock does: the steering is mostly a reaction to the turn already under way (Forssell and Ljung's closed-loop bias). The instrument has to be an external randomised steering perturbation (`--optimum-steer-dither`, next).
+
+### Evening item 5: why +1.5 % apex request gave a lower minimum speed (2026-12-21)
+
+Control chain, cell C against A (factorial logs, mean over cells, gates in metres):
+- 2070 m: brake 0.11 against 0.29 (earlier release); 2095 m: speed 38.42 against 37.66 m/s. The request **was** met at the apex.
+- 2120-2150 m: the tracker's feedback steer grows to 1.14 against 0.86 (the car drifting outward); the ease stage (K18 wide lift) cuts its share to 0.22/0.17/0.58 against 0.36/0.55/0.99, while the unwind stage would allow 0.46-0.64. Duty 0.09-0.38 against 0.42-0.94.
+- 2150 m: 35.66 against 36.95 m/s, the minimum moved later and lower; the grip readings are alike in the two cells (front 0.45-0.86, rear 0.58-0.95).
+
+So the driver fights itself in three stages: the speed plan asks for apex speed the front cannot hold on this line, steering authority runs out and the car drifts wide, and the wide lift pays for the drift with a late, hard throttle cut that comes back at 4 a second. The cut is a crude, late form of Laurense's "slow down when outside the line". This is the concrete target for the coupled controller (item 3): trim speed **before** the apex from the predicted centre-of-percussion error and the measured front authority, instead of lifting after the drift. It is distinct from C1 (speed-up only, rejected) and from the H.113 lock limit.
