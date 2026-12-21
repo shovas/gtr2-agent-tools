@@ -896,3 +896,17 @@ Order P, C, P, C (`--optimum-path-drive 1.0` vs base), 10 practice laps at 50 L,
 - C practices: 1:46.1-1:46.9 (about 0.6 s a lap faster); first event 0 off-tracks and 0 hand-backs, qualifying laps 2-4 at 1:45.84-1:46.06. The second C practice stopped at 3 off-tracks on lap 10 (the late-practice warm-tyre failure seen before), so this is not a C1-only effect, but P was slower on every comparable lap.
 - Falsification test (plan above: abandon if hand-backs or off-tracks rise, or K9 time does not buy lap time): failed on lap time and on hand-backs. Extra throttle in the K9 states, even while path error is converging, costs time. The car runs 2.2 m/s under plan there because the speed it can carry is limited, not because K9 is too cautious. The Laurense speed law assumes a limit-understeering car; this car over-rotates in those states (see the systematic-loss findings).
 - Decision: C1 rejected, flag stays off. Brief c item 1 is closed: the longitudinal-feedback idea gives no gain over K9 on this car.
+
+## Brief 2026-12-21: overnight research program (baseline 4d8c6c6)
+
+The user's brief, folded in. Order of work:
+
+1. **Dual role of the speed plan.** The plan is `v = f(s)·v0(s)`, so its implied acceleration is `f²·a0 + f·v0²·df/ds` and its lateral demand scales with `f²`. Audit this on the current qualifying base: impossible drive, braking or lateral demand, and demand created at factor transitions, relative to K9/K18 and to what the pedals actually did. Then run a shadow comparison of a feasible reference plus a separate acceleration feedforward, judged by the pedal commands the law would give. This is not `--optimum-grip-feasible` again (K.1 cost 0.50 s). Reference: FBGA (Piazza et al. 2025). Exit if the audit finds no actionable problem.
+2. **Yaw-moment capability.** An empirical diagram of lateral acceleration against yaw acceleration, split by phase. The rotational budget is `ṙ_ref ≈ a_t·κ + v²·dκ/ds`: can drive, lateral and yaw demand be met at the same time? Look at combinations of incoming state, not at lock or throttle on their own.
+3. **Three envelopes** (observed, physical, reachable), not a repeat of L's env-plan, then lap-time sensitivity per constraint.
+4. **Multi-model robust trajectories** (Aggarwal & Gerdes 2025), only if 1-3 justify a change of line.
+5. **State-compatible opportunity graph** (LMPC sampled set): a shortest chain over compatible segment transitions, compared with the best whole laps and with independently selected best segments.
+6. **C1 causal audit** from the queue 44 intervention data.
+7. HB: paused; shadow logging only.
+
+Each candidate records: the loss, the mechanism, how it differs from earlier work, the intermediate effect, its frequency, its expected size, and the falsification test.
