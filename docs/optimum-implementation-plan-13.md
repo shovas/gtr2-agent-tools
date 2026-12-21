@@ -910,3 +910,28 @@ The user's brief, folded in. Order of work:
 7. HB: paused; shadow logging only.
 
 Each candidate records: the loss, the mechanism, how it differs from earlier work, the intermediate effect, its frequency, its expected size, and the falsification test.
+
+### Brief 2026-12-21 item 1: speed-plan feasibility audit (closed, no actionable defect)
+
+Data: the 3 base qualifying sessions of queue 44 (laps 2-4). The plan's implied acceleration `v·dv/ds` was compared with p97 envelopes binned by speed (drive with duty > 0.95, braking with brake > 0.5, |a_n| overall), on a 5 m grid.
+
+- **Drive excess** (plan asks for more acceleration than the car has made): 10.6 % of the distance. The pedal was already full in 95 % of it, so the excess changes nothing.
+- **Braking excess**: 0.1 % of the distance (one spot at 1960 m). The car tracks the braking plan to within about 0.5 m/s (1030-1160 m trace).
+- **Lateral excess** (`v_p²·κ` above the |a_n| envelope): 3.9 % of the distance, at 470-710, 1045-1225, 2075-2115 and 2505-2535 m, with the plan 2.4 m/s over the actual speed there. In the 1030-1240 m trace this sits after the apex. The apex plan of 37.0 m/s is met (36.2-36.7), then the plan rises while K9 (0.27-0.58) and later K18 hold the car at about 36 m/s, a gap of 3.9 m/s by 1201 m. This is the known K9-section exit loss, not a separate defect of the reference.
+- Conclusion (exit criterion): an infeasible reference does not by itself make the controller worse. A feasible reference would only lower the law's request where K9 already caps it, and it would not change the braking, which is already feasible. So the separate feasible-reference-plus-feedforward design is not pursued. FBGA is not needed for this problem.
+
+### Apex-rotation lead (closed: measurement artifact)
+
+The exit time over 100 m from the minimum-speed point correlated -0.85 with the apex rotation excess `r - a_n/v` at 1170, 2050 and 3750 m. An apparent "fast-entry regime" at 1100 m was 0.35 s faster over 550 m. Both were artifacts: the minimum-speed point sits on a flat plateau and jumps between 1182 and 1205 m (2113 and 2147 m), which moves the window. On a fixed window the laps with either apex point are ordinary (12.64-12.72 s, trending with practice). Part of the correlation was also shared arithmetic, because K9c uses the measured a_lat. Lesson: never anchor corner windows to a minimum-speed point; use fixed distance windows.
+
+### C1 causal audit (queue 44 intervention data)
+
+On fixed 250 m sections, P - C in practice laps 2-10 (15 P laps, 17 C laps) is +0.25 s at 2000-2500 m, +0.18 s at 3750-4000 m and +0.05 s at 4000-4250 m. The rest is within ±0.03 s.
+
+The chain, per zone (P vs C):
+- The mean K9 cap is unchanged (0.76-0.88 in both). The front-grade stage cut below the cap 57-80 % of the time in both, so most of the allowance was swallowed.
+- Where it got through, K18 ease interventions went up 2-6 times: 1950 m 0.08 → 0.16, 2150 m 0.03 → 0.11, 3900 m 0.06 → 0.24-0.37.
+- The 90th-percentile sideslip after 3900 m rose from 4.4° to 7-22°, and the speed fell: 2150-2500 m 50.6 → 48.6 m/s, 3900-4250 m 39.4 → 30.6-36.4 m/s.
+- So extra drive while the path error converges spends the rear tyres' lateral reserve, and the rear lets go a moment later, when the slip governor and K18 cut far more than the extra throttle gained.
+
+The passive evidence (full throttle in converging states looked harmless) was a selection effect: the base controller chose full throttle only in the converging states where it was harmless. This supports the rear-limited (yaw-moment) reading. At the K9 exits the car is short of rear lateral capacity under drive, not of willingness to accelerate. Any further candidate must change the state the car arrives in (less rear demand when the drive starts), not the pedal at the exit.
