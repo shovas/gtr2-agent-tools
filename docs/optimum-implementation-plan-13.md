@@ -886,3 +886,13 @@ Full throttle in these states does not show more sideslip growth than partial th
 - One B pass at level 1.0 reached 35° of sideslip without leaving the track.
 
 Matched provocations: 0 of 10. Releasing the throttle at 7° lets the tracker catch the slide early with little lock, which is again not the natural state. The natural hand-backs come late in practice on warm, worn rear tyres, the 2625 m weave. Reproducing them would need that tyre state (laps 10-12), not a stronger disturbance. HB testing is paused; the blend stays off, and brief c ranks pace candidate C1 above it.
+
+### Queue 44: C1 path-drive allowance (2026-12-20): rejected
+
+Order P, C, P, C (`--optimum-path-drive 1.0` vs base), 10 practice laps at 50 L, then qualifying only after 10 clean practice laps.
+
+- Activation: confirmed, 1646 and 1684 loops in the two P practices.
+- P practices: laps 2-10 at about 1:47.1 (107.04-107.43 s on the clean laps), with 1 and 2 off-tracks and 6 and 7 hand-backs. Both sequences were void, so neither P event reached qualifying.
+- C practices: 1:46.1-1:46.9 (about 0.6 s a lap faster); first event 0 off-tracks and 0 hand-backs, qualifying laps 2-4 at 1:45.84-1:46.06. The second C practice stopped at 3 off-tracks on lap 10 (the late-practice warm-tyre failure seen before), so this is not a C1-only effect, but P was slower on every comparable lap.
+- Falsification test (plan above: abandon if hand-backs or off-tracks rise, or K9 time does not buy lap time): failed on lap time and on hand-backs. Extra throttle in the K9 states, even while path error is converging, costs time. The car runs 2.2 m/s under plan there because the speed it can carry is limited, not because K9 is too cautious. The Laurense speed law assumes a limit-understeering car; this car over-rotates in those states (see the systematic-loss findings).
+- Decision: C1 rejected, flag stays off. Brief c item 1 is closed: the longitudinal-feedback idea gives no gain over K9 on this car.
