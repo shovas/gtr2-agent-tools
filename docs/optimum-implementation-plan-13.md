@@ -966,3 +966,28 @@ The data are 156 clean qualifying laps (laps 2-4, 18 L) from 53 base-like sessio
 Noise test: with the measured per-section SD (median 0.006 s), pure noise would give a sum-of-bests gain of 0.613 ± 0.024 s over the mean lap. The observed gain is 0.501 s. Section times hardly repeat within a session (lap 3 against lap 4, median r 0.19; 6 of 24 sections above 0.5). The SD of session means (0.060 s) is about the within-session lap SD (0.051 s).
 
 Conclusion: the apparent 0.25-0.46 s is selection noise. The base driver has not reached the states of a 1:45.5 lap even piecewise, so the gap is not coordination or consistency of states already found. Reaching the pole needs genuinely different trajectories or states, which points to brief items 3-5 (reachable envelope, line, arrival state), not to better use of the existing states.
+
+### Lap-time sensitivity per constraint (brief item 4)
+
+Point-mass planner (`BookPhysics` algorithm, the same result: 107.353 s), on the base line `optimum_path_l66.npz`, grip scale 0.888, each limit +3 % with the line fixed:
+
+| Change | Lap time |
+|---|---|
+| Lateral grip below 40 m/s | **-0.86 s** |
+| Lateral grip at 40 m/s and above | -0.12 s |
+| Drive force | -0.36 s |
+| Combined drive and cornering (ellipse exponent 2 → 2.2) | -0.36 s |
+| Combined braking and cornering (2 → 2.2) | -0.32 s |
+| Braking | -0.23 s |
+| Line curvature -3 % (indicative only, not a feasible line) | -1.01 s |
+
+This repeats plan 12's finding ("cornering speed is worth four times as much as anything else"), and narrows it: the slow corners carry the value. The line itself was optimised in plan L (L.64 at 0.5 m margin, L.66 the base, L.69 lost +0.40 s against a predicted -0.20 s through K9). No new line work is warranted from this alone.
+
+### Observed lateral envelope against the slow apexes
+
+Base qualifying, |a_n| smoothed over 0.3 s, p97 by speed: 17.0 (20-25 m/s), 16.4 (25-30), 17.0 (30-35), 17.1 (35-40), 16.5 (40-45), 17.5 m/s² (45-50). The book's g-g-v at scale 0.888 gives 15.3-17.7 m/s² at 20-40 m/s, so the car exceeds the plan's scale in slow corners. The learned factors carry it there.
+
+The apexes of the K9 corners run at a_n 15.5-15.8 m/s², about 92 % of the smoothed envelope at their speed. The 35-40 m/s peak is reached in the 2110 m corner itself, at 2081-2107 m, under braking before the apex. So the car corners about 8 % harder on a braking entry (front loaded) than at the apex with the brake off. This fits the front-limited K9 state in the axle table. Hypothesis for the next candidate (not yet tested): the slow-corner apex is limited by front load after the brake release, so how the brake is released to the apex (the trail-brake taper), not the throttle at the exit, decides the apex speed and the front demand at the start of the drive. Before any game run it needs:
+- (a) a check of what the current release does in these corners (K8 overlap, trail rate 2);
+- (b) passive evidence on fixed windows, with the earlier artifacts avoided, that a slower release goes with a higher apex a_n at equal entry;
+- (c) its difference from rejected braking work (K16, the brake-release items of 2026-12-19 b).
