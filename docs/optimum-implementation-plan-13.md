@@ -1144,3 +1144,22 @@ Reading depth: control-informed constraint adaptation, the body read in full; DI
 
 Decision. The factorial test continues as designed. The one new mechanism from the papers is the controller-side correction (DIGPR's MPC residual), and it goes next, offline, validated on whole held-out sessions. Margin adaptation and 3D geometry close. MPCC waits for a predictive model.
 
+### Controller-side residual (DIGPR's MPC side), first test: no smooth correction to find (2026-12-21, offline)
+
+The tracker's feedforward is kinematic: wheel angle = wheelbase × path curvature, with one global scale (`--optimum-ff 1.9`) and the gain table. Method: model the steering the car needed (pos_steer, 0.11 s ahead of the response) from the curvature actually driven (a_n/v²), for |a_n| > 3 m/s² and v > 12 m/s, laps 2 onward (scratch script an4/ffres.py). Two models:
+- kinematic + speed: [κ, κv, κv²];
+- phase model: the same, plus a_n, longitudinal acceleration, brake, throttle and front load share.
+
+Trained on three base sessions of 19 Dec. Tested on whole held-out sessions: L.66 (16 Dec), L.69 (16 Dec, the failed line) and today's factorial session 1.
+
+| Held-out session | rms, kinematic | rms, phase model | Coast rms | Coast mean (turn direction) |
+|---|---|---|---|---|
+| L.66, 16 Dec | 0.0377 | 0.0358 (−5 %) | 0.056 | −0.013 |
+| L.69, 16 Dec | 0.1259 | 0.1255 (0 %) | **0.345** | **−0.104** |
+| factorial 1, 21 Dec | 0.0523 | 0.0510 (−2 %) | 0.120 | −0.018 |
+
+- The phase model only removes a small braking bias: −0.017 to −0.024 of lock, the car turning a little more on the brakes than the kinematic law expects. Under power and in smooth coasts the kinematic law is right to within the noise.
+- On L.69 the coast residual is six times L.66's and fixed in sign: less steering than the curvature needs, meaning countersteer, the car rotating faster than its steering, i.e. slides. No smooth function of the state removes it (0 %).
+
+Reading: the controller's model of the car is adequate wherever the car is not sliding. L.69's failure is not a feedforward that misjudges the car but repeated slide-and-catch in the coasts: the front-limited coast tipping into rotation. A DIGPR-style smooth correction has nothing to learn here, so the controller side closes in that form. What would help is not predicting the steering better but not entering the slide. That points to the arrival state again: the factorial test's question, and the shared limit of the line and the speed shape.
+
