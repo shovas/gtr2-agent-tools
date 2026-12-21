@@ -836,3 +836,14 @@ Queue HB1: B (base + blend 0.5 s) against C, two pairs, alternating.
 - At the hand-back on lap 2, the blend did act in B: the steering moved smoothly (+0.14 → +0.03 → +0.09 → 0). In C2 the command jumped from +0.08 to +0.44. The outcome was the same: the forced power drives the slide past recovery whatever the steering does in the first 0.5 s.
 
 So the power provocation tests a different failure from the natural one. In natural hand-backs the tracker held a large countersteer (−0.45 to −0.52) that the incoming driver reversed. Here the countersteer at hand-back is small (+0.12 to +0.18) and the throttle keeps the slide going. The test cannot separate the arms: it shows neither a benefit nor a harm. To test the blend, the experiment must produce the natural state: a slide that the tracker is already catching with a large countersteer at the 10° hand-back, with the pedals back under the driver's control. A pulse of power (for example 0.3 s at 0.65, then the driver's own pedals) rather than holding power across the whole stretch would come closer. That needs a pulse option in provoke.py; noted as the next step, not built tonight. `--optimum-handback-blend` stays in the code, off.
+
+## Brief 2026-12-20 c (user, after 437a67e): beyond the controller tuning plateau
+
+The question is no longer whether more grip exists, but whether a different sequence of vehicle states lets the existing grip make more forward progress. Order of work:
+1. Longitudinal control of lateral path tracking (Laurense and Gerdes 2018), as a shadow-mode speed correction compared against the present longitudinal controller. Stop if the two are equivalent.
+2. An empirical g-g-v envelope (braking and drive kept separate), and a finite-difference lap-time sensitivity per constraint from the planner.
+3. A downstream terminal-state value.
+4. A learner signal that predicts what a factor change will do.
+5. HB2 redesigned around the natural hand-back state.
+
+Every candidate records its hypothesis, its difference from rejected work, its intermediate effect, its activation, its aggregate estimate, its falsification test and its result.
