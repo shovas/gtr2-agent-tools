@@ -1029,3 +1029,23 @@ The session was clean: laps 1:46.31-1:46.80 after lap 1, 0 off-tracks, the slow 
 - **No time gained.** Hold minus normal: 1950-2300 m +0.004 ± 0.006 s, 3600-4000 m **+0.015 ± 0.004** (the same in session 1: +0.014 ± 0.005), 1000-1350 m -0.012 ± 0.017 (-0.010 in session 1, within error), 400-800 m +0.016 ± 0.011.
 - **Falsification met:** holding front load into the coast lowers the steering slightly. It does not raise the minimum or improve the exit, and the speed lost under the brake is not won back. Brake-release shaping is closed in this form. The flag stays in, off by default.
 - What this leaves: the slow-corner loss is not a release-timing problem either. Across this brief (speed plan, C1, apex state, opportunity graph, release), the remaining lever is the line and the arrival state chosen together, which is the multi-model trajectory item. That is a larger design and is next only with a concrete mechanism.
+
+### Backtest: coast curvature against L.69's measured section losses (offline)
+
+L.69 (single-track optimum) against L.66, plan 12 section 48. Measured lap-2 losses by section against curvature smoothed over 35 m, in the 50 m before each L.66 plan minimum:
+
+| Section | Measured | Coast \|κ\| L.69/L.66 | Peak ratio | Swing ratio |
+|---|---|---|---|---|
+| 235-630 | -0.03 | 0.971 | 0.92 | 1.03 |
+| 630-970 | **+0.09** | **1.059** | 0.87 | 0.68 |
+| 970-1335 | **+0.14** | **1.059** | 0.91 | 1.18 |
+| 1335-1925 | +0.04 | 0.990 | 1.02 | 0.91 |
+| 1925-2395 | -0.05 | 1.019 | 0.94 | 1.24 |
+| 2395-2950 | -0.06 | 1.000 | 1.00 | 1.05 |
+| 2950-3640 | -0.05 | 1.000 | 1.00 | 1.00 |
+| 3640-4335 | **+0.22** | 1.015 | 1.01 | 1.09 |
+
+- Noise floor: at 2395-3640 m the two lines are identical, yet the measured gap is -0.05 to -0.06 s. Single-lap section gaps carry about ±0.05 s, so only the three bold losses are clearly real.
+- Two of those three are the only sections where L.69 raised coast curvature by about 6 %, while its peak curvature there was lower (0.87-0.91). The point-mass model scores a lower peak as faster, but the car loses in the coast, where the front limits it. The third (3640-4335 m) has +1.5 % coast curvature and is not explained, as plan 12 also found at the hairpin.
+- Swing rate does not separate them: 0.68 at a loss, 1.24 at a gain.
+- Reading: weak support (2 of 3 real losses, one comparison) for the front-limited coast as the reason model-optimal lines lose. It is consistent with the axle table and the release trials (more front load lowers the lock). Rule for any future line: do not trade coast curvature for peak curvature. A planner change would cap lateral demand in the coast (brake off, before the minimum) at the measured coast capacity, about 92 % of the envelope. That is a model change to backtest on L.69, L.71 and L.76 before it drives anything (falsification: it must rank all three below L.66 by section where they lost).
