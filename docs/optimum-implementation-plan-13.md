@@ -1251,3 +1251,10 @@ Control chain, cell C against A (factorial logs, mean over cells, gates in metre
 - 2150 m: 35.66 against 36.95 m/s, the minimum moved later and lower; the grip readings are alike in the two cells (front 0.45-0.86, rear 0.58-0.95).
 
 So the driver fights itself in three stages: the speed plan asks for apex speed the front cannot hold on this line, steering authority runs out and the car drifts wide, and the wide lift pays for the drift with a late, hard throttle cut that comes back at 4 a second. The cut is a crude, late form of Laurense's "slow down when outside the line". This is the concrete target for the coupled controller (item 3): trim speed **before** the apex from the predicted centre-of-percussion error and the measured front authority, instead of lifting after the drift. It is distinct from C1 (speed-up only, rejected) and from the H.113 lock limit.
+
+### Evening item 6: qualifying opportunity budget from repeatable executions (2026-12-21)
+
+552 flying laps of 18 L sessions on the qualifying base (learn-high 1.20, 18-21 Dec; `budget.py`, scratch), 11 fixed segments (0-4700 m).
+- Pooled, segment times correlate +0.5 to +0.9 with each other: a lap-level factor (event, tyre state, variant) dominates, so pooled "best sectors" would be fiction.
+- With session means removed, the median-to-p10 gap per segment sums to **0.213 s** (largest: 2900-3500 m 0.052, 2400-2900 m 0.032, 900-1330 m 0.029, 0-560 m 0.030). Adjacent residuals are positively correlated or uncorrelated (no segment buys its time from the next), so the p10 executions are compatible, but the early segments move together (+0.84 to +0.95, the tyres warming along the lap).
+- Reading: driving every segment at its own repeatable p10 would take the median lap to about 1:45.8, not to 1:45.593. Consistency alone does not reach the pole; at least 0.2 s must come from a mechanism that moves the distribution, most usefully at 2400-3500 m (the 2625 m weave and the 3140 m chicane), which also hold the largest ease withholding (0.51-0.54 throttle-s a lap) and steering feedback (|fb| about 1.0).
