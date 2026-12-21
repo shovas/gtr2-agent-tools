@@ -1072,3 +1072,38 @@ Point-mass profile (book g-g-v, scale 0.888) with lateral grip capped at c in ea
 | 8 hand-back | paused (shadow only) | paused |
 
 Overall reading: within the present controller every local lever examined since plan L is at its optimum or falsified. The car on L.66 is front-limited in the slow corners' coasts, and the controller, the learned factors and the line are co-adapted. A line change alone costs 0.3-0.5 s until the controller re-adapts. The remaining 0.3-0.4 s to the pole most likely needs a joint change of line, entry speed and controller adaptation, tested as one candidate with its own practice learning. That is a bigger design than the brief's "no large rewrite without a mechanism" allows on present evidence. It needs a mechanism-level prediction first, and the backtests above show the planner cannot yet supply one for line changes.
+
+## Brief 2026-12-21 day: the co-adapted local optimum
+
+User brief, on b712f28. Its working hypothesis: the line, steering, entry speed, brake-to-throttle transition, axle loads, learned factors and controller stages are adapted to one another. Changing one of them alone loses time, while a change made jointly may gain. Items, in the brief's order:
+1. A 2x2 factorial test of the line and a related strategy at a slow corner. The interaction is I = T_D - T_B - T_C + T_A.
+2. A model of how the driven path responds to the reference path.
+3. Load-aware cornering.
+4. Modifier adaptation of the offline model.
+5. Separate error corrections for the planner and the dynamics.
+6. 3D track geometry.
+7. Corridor continuations, in shadow mode.
+8. Tyre-scrub energy.
+
+### Item 2: the driven path follows the reference line almost one to one (2026-12-21, offline)
+
+Method: laps 2 onward were projected onto L.66's line, with the lateral offset taken every 5 m. The data: 27 laps on L.66 (16 Dec, the same afternoon), 14 on L.69 and 11 on L.64 (scratch script an4/drvresp.py). Only bins where the reference moved more than 0.15 m from L.66 count.
+- On L.66 the car drives 0.37 m from its own reference on average, repeatably: the lap-to-lap SD is 0.07 m.
+- L.64: the reference moved 0.72 m rms and the driven path 0.73 m. Gain 0.99, correlation 0.98.
+- L.69: 1.00 m and 1.00 m. Gain 0.97, correlation 0.98. By 500 m section the gain is 0.92-0.99 everywhere except 1000-1500 m (0.79) and 1500-2000 m (0.87).
+- Held out, the gain fitted on one line predicts the other's driven change with an rms error of 0.20 m (L.69) and 0.14 m (L.64). The plain assumption that the car follows the line exactly (gain 1) does just as well.
+
+Reading: the closed loop carries a change in the reference line almost unchanged into the driven path. The difference between driven and reference path is a nearly constant offset, not a response to the change. So the optimiser does not misjudge the lines through the path it predicts; it misjudges them through the speed and state each path allows. A response model of the driven path adds nothing, and item 2 closes in its positional form. What remains of it belongs to the speed and state side: items 1, 3 and 4.
+
+### Item 1: factorial test at the 2095 m corner (designed 2026-12-21)
+
+The seven points:
+1. Why time is lost there: the slow-corner coast is front-limited (axle table), and slow-corner grip carries most of the value (−0.86 s for +3 %).
+2. Mechanism: more of the heading change while braking, when the front is loaded, and a wider radius through the slowest point. Cell B moves the line's entry 0.25 m to the inside and its apex 0.25 m to the outside. Cell C is the related speed shape: 1.5 % less speed from 110 to 20 m before the slowest point, 1.5 % more from there to 60 m after it. The wider minimum radius is what should make room for the extra speed, and the earlier turn-in is what needs the lower entry speed.
+3. Difference from earlier work: K39 mirrored its shifts, so the common cost of leaving the line cancelled, and it never changed speed jointly with the line. The coast cap was a uniform capability cut. Brake holding changed time, not geometry.
+4. Intermediate effect: speed at the slowest point, the K9 cap and the ease cut on the exit, and the speed at 2300 m.
+5. Frequency: one corner a lap.
+6. Size: worth testing only if I ≤ −0.03 s.
+7. Falsification: I ≥ 0, or |I| under 2 SE of the window-time noise.
+
+Protocol: `--optimum-factorial 2095 0.25 0.015` with `--optimum-learn-laps 4`. Learning runs on laps 1-4, and the factors are then fixed. Laps 5-12 run ABCDDCBA, so a linear fuel trend cancels. Two 12-lap practices at 50 L. The measure is the time over a fixed window, 1900-2600 m of opt_s. This is a diagnostic test of the interaction, not a lap-time trial. A candidate built from it would get its own practice learning and the formal pass rule.
