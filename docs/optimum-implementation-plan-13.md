@@ -879,3 +879,10 @@ Full throttle in these states does not show more sideslip growth than partial th
 - Activation: about 71 % of the 4.55 s a lap, in at least four complexes.
 - Aggregate: at most about 0.3 s a lap (upper bound). The share of the 2.2 m/s shortfall the car can take without the rotation growing is unknown.
 - Falsification and abandon: in the game, abandon if hand-backs or off-tracks rise in the K9 sections, or if K9 time does not fall. Judge lap time only by the standard 2+2 protocol.
+
+**Queue HB2 result (2026-12-20 20:17-21:05, pedals released at 7° sideslip).** 4 sessions and 10 hand-backs after provocation (B 6, C 4). Provoking stopped early in three sessions after a single impact at x −3 / x 15, the known geometry seam. 0 off-tracks in either arm.
+- Intermediate effect confirmed: across the transition, the largest steering-command step was 0.01-0.04 with the blend, against 0.35-0.38 without.
+- State not matched: the command at hand-back was +0.01 to +0.21, a small countersteer, against −0.45 to −0.52 in the natural events. So, as the brief warns, these hand-backs are **unmatched provocations**. They are not evidence for or against the blend's effect on recovery; recovery (sideslip at +1.5 s, speed at +2 s) was alike in both arms.
+- One B pass at level 1.0 reached 35° of sideslip without leaving the track.
+
+Matched provocations: 0 of 10. Releasing the throttle at 7° lets the tracker catch the slide early with little lock, which is again not the natural state. The natural hand-backs come late in practice on warm, worn rear tyres, the 2625 m weave. Reproducing them would need that tyre state (laps 10-12), not a stronger disturbance. HB testing is paused; the blend stays off, and brief c ranks pace candidate C1 above it.
