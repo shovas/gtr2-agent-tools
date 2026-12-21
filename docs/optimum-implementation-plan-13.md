@@ -1020,3 +1020,12 @@ The session was clean: 0 off-tracks, lap check 0. The slow release was active in
 - Why it was so weak: the hold acts only while the throttle is under 0.2. In these coasts the base's maintenance and overlap throttle (K8, K.10 hold) rises to 0.17-0.40 as the brake comes off. So the trail logic hands over to the throttle, and the residual brake is gone in a few loops whatever HOLD is.
 
 Decision: this form cannot move the coast state, so it gives no information. Raising HOLD would not change that. A version that holds front load against the rising maintenance throttle would conflict with K8 and K.10, which exist to stop lift-off oversteer at the apex (the 1940 m offs). That is a coordinated-braking design question (plan 12 item 2), not a constant. The release trial is paused; the flag stays in for later system identification.
+
+### Release trial, session 2 (01:25, hold also against throttle under 0.45): falsified, closed
+
+The session was clean: laps 1:46.31-1:46.80 after lap 1, 0 off-tracks, the slow release active in 1326 loops. Hold laps 4, 5, 8, 9 against 2, 3, 6, 7, 10:
+
+- **The intermediate effect now appears, and is small.** In the 2110 m coast: brake 0.015 against 0.007, front load share +0.007 ± 0.003, steering -0.014 ± 0.005 (less lock, as the hypothesis predicted). But the coast speed loss is +0.23 ± 0.04 m/s: the held brake costs speed.
+- **No time gained.** Hold minus normal: 1950-2300 m +0.004 ± 0.006 s, 3600-4000 m **+0.015 ± 0.004** (the same in session 1: +0.014 ± 0.005), 1000-1350 m -0.012 ± 0.017 (-0.010 in session 1, within error), 400-800 m +0.016 ± 0.011.
+- **Falsification met:** holding front load into the coast lowers the steering slightly. It does not raise the minimum or improve the exit, and the speed lost under the brake is not won back. Brake-release shaping is closed in this form. The flag stays in, off by default.
+- What this leaves: the slow-corner loss is not a release-timing problem either. Across this brief (speed plan, C1, apex state, opportunity graph, release), the remaining lever is the line and the arrival state chosen together, which is the multi-model trajectory item. That is a larger design and is next only with a concrete mechanism.
