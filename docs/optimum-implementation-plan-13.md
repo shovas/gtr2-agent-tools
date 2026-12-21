@@ -1258,3 +1258,20 @@ So the driver fights itself in three stages: the speed plan asks for apex speed 
 - Pooled, segment times correlate +0.5 to +0.9 with each other: a lap-level factor (event, tyre state, variant) dominates, so pooled "best sectors" would be fiction.
 - With session means removed, the median-to-p10 gap per segment sums to **0.213 s** (largest: 2900-3500 m 0.052, 2400-2900 m 0.032, 900-1330 m 0.029, 0-560 m 0.030). Adjacent residuals are positively correlated or uncorrelated (no segment buys its time from the next), so the p10 executions are compatible, but the early segments move together (+0.84 to +0.95, the tyres warming along the lap).
 - Reading: driving every segment at its own repeatable p10 would take the median lap to about 1:45.8, not to 1:45.593. Consistency alone does not reach the pole; at least 0.2 s must come from a mechanism that moves the distribution, most usefully at 2400-3500 m (the 2625 m weave and the 3140 m chicane), which also hold the largest ease withholding (0.51-0.54 throttle-s a lap) and steering feedback (|fb| about 1.0).
+
+### Evening item 1, causal pass: steering authority by phase from a random perturbation (2026-12-21)
+
+`--optimum-steer-dither 0.015` (2e7984a): a random -0.015/0/+0.015 offset held 0.15-0.40 s on the tracker's command, two 13-lap practices at 50 L (20261221_170154, _172232; both stopped at 3 off-tracks after 9 and 8 laps, 5 of the 6 at x -510, and laps 4-7 0.1-0.4 s slower than the base: the perturbation costs safety and is for identification only). Since the offset is independent of the car's state, its regression coefficient is the closed-loop causal effect of that steering change (`dith.py`, scratch). Velocity-heading change 0.25 s later, per unit steer (magnitudes, rad):
+
+| phase | lock < 0.10 | 0.10-0.18 | > 0.18 |
+|---|---|---|---|
+| braking | 0.157 ± 0.013 | 0.147 ± 0.028 | 0.118 ± 0.032 |
+| first 0.4 s after brake release | 0.405 ± 0.088 | 0.027 ± 0.067 | 0.044 ± 0.049 |
+| maintenance throttle (0.1-0.6) | 0.443 ± 0.076 | 0.175 ± 0.072 | 0.148 ± 0.027 |
+| exit (throttle > 0.6) | 0.120 ± 0.004 | 0.034 ± 0.022 | 0.081 ± 0.027 |
+
+- Under braking the loaded front keeps about 75 % of its turning effect at high lock.
+- Just after the release, with lock on, extra steering produces almost no heading change: the front-authority collapse the review predicted. At part throttle with lock it keeps a third.
+- Caveats: phases differ in speed (braking is faster, which raises its kinematic gain), lock bins mix corner types, and 17 laps is a small sample; the release-phase collapse (about tenfold) is larger than speed explains.
+
+Consequence: moving useful lock into the braking phase is physically plausible on this car, and the steering added after the release is mostly wasted (it is where the tracker's feedback grows during the drift in item 5). Next: `--optimum-brake-lead` (2615871), a feedforward lead active only while the driver's own brake is on, tested on alternate laps after 4 learning laps with a manipulation check first (heading at fixed gates before the release).
