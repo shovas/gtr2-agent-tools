@@ -1213,3 +1213,7 @@ A scrub metric would need a drag model from the car file, or a coast-down run, p
 
 What the day adds: the base is a sharp local optimum, and the changes near it add rather than couple. The one physical lever still open is when the controller rotates the car relative to the brake release. The line can't move it (the heading change stays at 28.5° whatever the line), and the brake-hold tests did not move it either.
 
+
+## Rotation timing at brake release (offline, 2026-12-21)
+
+Observational check of the last open lever: the fraction of each corner's heading change completed when the brake is released, against corner time (partial on entry speed), over 1471 full laps from 18-21 Dec (`rot.py`, scratch). Results at the corners where the heading window is clean (fraction between 0 and 1): 1480 m +0.113 s, 2095 m +0.233 s, 2615 m +0.250 s, 3885 m +0.030 s per extra 0.1 of rotation at release; apex speed falls with it (r -0.42 to -0.58). Laps that rotate more before releasing are slower, not faster: the data give no support for earlier rotation. Caveats: the laps pool several model variants (confounded), and at 470, 1175, 3140 and 4005 m the fixed heading window spans a neighbouring turn (fractions outside 0-1), so those rows are void. No live trial is justified on this evidence; a trial would need a model-matched sample first.
