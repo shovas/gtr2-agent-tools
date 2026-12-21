@@ -1163,3 +1163,29 @@ Trained on three base sessions of 19 Dec. Tested on whole held-out sessions: L.6
 
 Reading: the controller's model of the car is adequate wherever the car is not sliding. L.69's failure is not a feedforward that misjudges the car but repeated slide-and-catch in the coasts: the front-limited coast tipping into rotation. A DIGPR-style smooth correction has nothing to learn here, so the controller side closes in that form. What would help is not predicting the steering better but not entering the slide. That points to the arrival state again: the factorial test's question, and the shared limit of the line and the speed shape.
 
+### Factorial result at 2095 m: additive, no interaction; falsified (2026-12-21)
+
+Two 12-lap practices at 50 L (20261221_111234 and _113657), the learner on laps 1-4, then ABCDDCBA. All laps were clean except session 1's lap 12 (an A cell), which left the track at the last-corner exit (x −396: hand-back, then the known weave) and stopped. That gives 3 A, 4 B, 4 C and 4 D laps. Lap times: 1:46.50-1:47.21.
+
+| Measure (means; B, C and D against A) | A | B line | C speed shape | D both | Interaction I ± SE |
+|---|---|---|---|---|---|
+| 1900-2600 m, s | 14.735 | +0.065 | +0.093 | +0.165 | **+0.007 ± 0.034** |
+| 1900-2095 m (entry), s | 3.671 | −0.003 | −0.004 | −0.003 | +0.004 ± 0.007 |
+| 2095-2300 m (apex to exit), s | 4.832 | +0.064 | +0.082 | +0.140 | −0.006 ± 0.032 |
+| 2300-2600 m (drive), s | 6.232 | +0.004 | +0.014 | +0.027 | +0.008 ± 0.012 |
+| minimum speed, m/s | 36.25 | −0.73 | −0.67 | −1.27 | +0.13 ± 0.66 |
+| speed at 2300 m, m/s | 53.18 | −0.29 | −0.63 | −1.03 | −0.11 ± 0.17 |
+| velocity heading change to the minimum, deg | 28.5 | −0.1 | −0.3 | −0.8 | −0.4 ± 0.5 |
+| steering activity | 0.091 | −0.010 | −0.010 | −0.007 | +0.014 ± 0.005 |
+
+Every B, C and D lap was slower over the window than the mean of the A laps. The effects add: D is B plus C. The falsification condition (I ≥ 0, or |I| under 2 SE) holds, so the coordinated-change hypothesis is **rejected at this corner**.
+
+What the test shows:
+1. **The loss is from the apex to the exit, not at the entry.** Each change lowered the minimum speed by about 0.7 m/s, and the losses add. That includes the speed shape, which planned 1.5 % more speed at the apex. Asking this corner for more apex speed makes the car slower through it, as the speed-plan audit found.
+2. **A 0.25 m shift does not move the turning into the braking.** The heading change before the minimum stayed at 28.5° ± 0.3° in every cell. So the earlier turn-in that load-aware cornering needs did not happen. A geometric shift of this size cannot produce it, because the controller and the car's state, not the line, decide when the car rotates.
+3. **No compensation signature.** Steering activity fell slightly in B, C and D (−0.01), unlike L.69. The loss is a lower apex speed, not corrections.
+
+Reading: at 2095 m the base driver sits at a sharp local optimum in the line and in the speed shape. The two directions tested cost time, alone and together. The co-adaptation here behaves additively, not as a coupled optimum, at least for changes of this size and direction. The mirrored directions (entry outward, apex inward; entry faster, apex slower) are what K39's mirrored pairs already sampled, without a gain. Not continued with larger amplitudes or other corners: two adding costs give no reason to expect an interaction elsewhere. Item 3's real question, getting the turn done earlier under braking, needs a change in when the controller rotates the car, not in the line. That is the open lever, and earlier work (trail-brake hold, front-lock limits) tested parts of it without a gain.
+
+`--optimum-factorial` stays in the code, off by default, for a later interaction test.
+
