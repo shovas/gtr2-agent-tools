@@ -126,6 +126,13 @@ def speed_signs(seed, k, n):
     return np.random.default_rng((int(seed), pair, 7)).choice((-1.0, 1.0), size=n) * (-1.0 if second else 1.0)
 
 
+def pattern_signs(text, n):
+    """A fixed pattern for the confirmation run: one letter per corner, u (+1, faster), d (-1, slower) or 0 (as planned)."""
+    if len(text) != n or set(text) - set("ud0"):
+        raise ValueError("speed pattern needs %d letters of u, d or 0, got %r" % (n, text))
+    return np.array([{"u": 1.0, "d": -1.0, "0": 0.0}[c] for c in text])
+
+
 def speed_shape(rid, signs, amp, ds, width=50.0):
     """The factor on the planned speed at each point: 1 + amp * sign of its region, the steps spread over `width` m."""
     f = 1.0 + float(amp) * np.asarray(signs, float)[rid]

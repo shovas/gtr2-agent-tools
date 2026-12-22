@@ -347,6 +347,21 @@ def t_throttle_ease():
     check("eased throttle back fast only with grip and a calm tail", np.allclose(c, [0.6, 0.5, 0.2, 0.2, 0.2, 0.2]), str(np.round(c, 2)))
 
 
+def t_speed_pattern():
+    """The fixed pattern of the confirmation run: letters to signs, and a flat plan for all zeros."""
+    from gtr2_driving.optimum import linetrial as LT
+    g = LT.pattern_signs("ud0", 3)
+    check("speed pattern letters", list(g) == [1.0, -1.0, 0.0], str(g))
+    check("speed pattern zeros leave the plan flat", np.allclose(LT.speed_shape(np.arange(300) * 3 // 300, 0.0 * g, 0.02, 1.0), 1.0))
+    bad = 0
+    for text in ("ud", "udx"):
+        try:
+            LT.pattern_signs(text, 3)
+        except ValueError:
+            bad += 1
+    check("speed pattern refuses a wrong length or letter", bad == 2, str(bad))
+
+
 def t_speed_trial():
     """Plan M speed trial: regions between the plan's fastest points, mirrored lap pairs, a factor of 1 +- AMP inside each region."""
     from gtr2_driving.optimum import linetrial as LT
@@ -966,6 +981,7 @@ def main():
     t_edge_room()
     t_run_record()
     t_line_trial()
+    t_speed_pattern()
     t_speed_trial()
     t_section_factors()
     t_tail_swing()

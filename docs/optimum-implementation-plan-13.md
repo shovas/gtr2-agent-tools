@@ -1362,3 +1362,27 @@ Reading: the throttle the limiters keep back at lock is not free. The K9 cap is 
 Question: is the learned speed level right, corner by corner? The learner raises a section's factor on grip and error signals, not on time. `--optimum-speed-trial SEED 0.02` (c1046ba): after 5 learning laps the factors are frozen and each of the ten corners of the plan (470, 660, 1175, 1480, 2095, 2615, 3140, 3885, 4005, 4525 m; regions from the fastest point before to the fastest point after) is driven at its planned speed times 1.02 or 0.98, drawn at random, with the next lap mirrored. Four sessions of 13 laps at 50 L, seeds 1 to 4: up to 16 pairs. Judged within pairs (`spana.py`, scratch): own region time, the next region's time (downstream cost), and the minimum speed as the manipulation check. Instrumented laps are not lap-time evidence.
 
 Decision rule, set before the data: a corner is a candidate for a change only if own + next region moves by more than 3 SE; an online time-based learner is worth building only if at least one corner does. A screen that resolves none says the level is within about ±2 % of flat for time, to the precision stated.
+
+### Per-corner speed trial: result (four 13-lap sessions, 2026-12-21)
+
+Sessions 20261221_215644, 222314, 224711, 231250 (50 L, factors fixed after lap 5, amplitude 0.02), 15 mirrored lap pairs. Effect of +2 % planned speed in one corner region, regression on own, previous and next region signs, seconds, ± 1 SE:
+
+| Corner (m) | pairs | minimum speed (m/s) | own region | own + next region |
+|---|---|---|---|---|
+| 470 | 15 | +0.56 | −0.119 ± 0.004 | −0.081 ± 0.018 |
+| 660 | 13 | +1.35 | −0.078 ± 0.016 | −0.065 ± 0.016 |
+| 1175 | 13 | −0.02 | +0.027 ± 0.007 | +0.034 ± 0.009 |
+| 1480 | 14 | +0.07 | −0.131 ± 0.002 | −0.144 ± 0.006 |
+| 2095 | 14 | −0.30 | +0.023 ± 0.006 | +0.006 ± 0.018 |
+| 2615 | 9 | +0.22 | −0.094 ± 0.018 | −0.095 ± 0.023 |
+| 3140 | 13 | +0.52 | −0.104 ± 0.007 | −0.104 ± 0.008 |
+| 3885 | 13 | −0.03 | −0.062 ± 0.003 | −0.058 ± 0.006 |
+| 4005 | 13 | +0.48 | −0.001 ± 0.004 | −0.037 ± 0.073 |
+| 4525 | 10 | −0.01 | +0.126 ± 0.067 | +0.180 ± 0.075 |
+
+- **Decision rule met:** six corners gain and one loses by more than 3 SE, so the level of the planned speed is not within ±2 % of flat. The unchanged learner (front grip and sustained grip per 250 m) leaves this on the table.
+- **Where (10 m bins):** the gain is in braking and up to the minimum (about +1 m/s in the braking zones). At 1175, 2095 and 4525 the faster entry is paid back on the exit (−0.4 to −1.3 m/s after the minimum, less duty), which is why the sign differs by corner.
+- **Limits.** Lap pairs with a region time more than 0.8 s from the median were left out, so the numbers are for laps without an incident. Most section factors had stopped moving at lap 5; the sections at 1500 and 3000 m were still rising. The sum of the separate effects (about 0.57 s) assumes they add, which is not shown.
+- **Risk.** Every off-track in the trial laps (six events at 2520–2545 m, two at 727–845 m) came on a lap with its own region 2 % *slower*; three sessions stopped on three off-tracks, against none in the first five laps of each. Slower is not safer at these two places; the mechanism is not identified.
+
+**Next (stated before the run): do the effects add?** `--optimum-speed-pattern uudu0uuu00 0.02 FIRST`: after lap 5, alternate between the measured pattern (470, 660, 1480, 2615, 3140, 3885 faster; 1175 slower; 2095, 4005, 4525 unchanged) and the flat plan, four sessions with the starting lap alternated. This is a diagnostic: the pattern is not a stored setting of the driver. An online per-corner time learner is built if the paired lap-time gain is at least 0.2 s with at least 3 SE and the pattern laps are not off the track more often than the flat ones.
