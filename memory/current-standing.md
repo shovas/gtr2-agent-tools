@@ -13,9 +13,10 @@ Updated 2026-12-22, afternoon.
   under braking at 2547 m on a slower probe, 20261222_154116). Control events 1:45.93 and 1:45.91. Not adopted: reliability.
 - **[T]** 1 % probe, seed 4 (20261222_160000): practice voided again (exit weave near 2660 m, faster probe). The control event of that queue was clean
   (164201 to 170205, about 1:45.95).
-- **[T]** Capped learner `c8f63f0`, seed 4 (20261222_171316): practice clean; qualifying of that event running at 18:00, then the queue ends.
-- **Next, when the game is free:** the reliability screen of "Plan now" in `docs/current-mission.md` (practices only, seeds 5 to 12, options:
-  [running-events.md](running-events.md) with a 1 % probe). Output: `scripts/gtr2_ui/runs/run_<id>.json`.
+- **[T]** **User rule, 2026-12-22:** practice off-tracks no longer void an event; qualifying must be clean (`docs/current-mission.md`, "Plan now").
+- **[T]** Capped learner `c8f63f0`, seed 4: practice clean; qualifying 173407 ran 1:45.624, **1:45.417**, 1:45.562 (game time, no track limit, full
+  lap distance): the first laps under the pole 1:45.593. Sessions 2 and 3 running (18:00).
+- **Next:** matched events under the new rule with the current learner; then race pace at 50 L.
 - Not measured: race pace at 50 L with the learner.
 - After that: race pace at 50 L with whatever learner passes; the 2547 m braking slide (same place as the speed trial's six off-tracks on
   slower laps) is being traced.

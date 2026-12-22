@@ -5,16 +5,17 @@
 
 ## Plan now (2026-12-22, after the plan review)
 
-Target 1:45.593, clean and repeatable, race pace kept. The per-corner time learner is worth 0.19 to 0.25 s when its practice survives (best
-lap 1:45.617), but learner practices failed 5 of 12 against 0 of 9 control practices. **Reliability is the blocker, not speed.**
+Target 1:45.593, clean and repeatable, with race pace kept.
 
-1. **Reliability screen** of the current learner: practices only (`gtr2-event-queue.py --practice-only`), each ending at its first off-track,
-   seeds 5 to 12. Passes with 8 practices and at most 1 failure; stops at the 2nd. (A true failure rate of 30 % passes 1 time in 4, of
-   10 % 4 times in 5: a screen, not a proof. Its failures and passes are added up with the event practices.)
-2. **If it passes:** matched events under the pass rule below, then race pace at 50 L. Report the error also with the historic event spread
-   (0.09 s) while a side has fewer than four events.
-3. **If it fails:** place each failure. On the plain plan's own weak spots (braking slide near 2547 m, 1.5 % of laps; exit weave near 2660 m),
-   fix the base driver, which helps both arms; otherwise cut the learner's exploration before adding rules.
+**Practice rule (user, 2026-12-22):** an off-track in an event's practice no longer voids it; only qualifying must be clean. A practice must still
+drive all its laps (a stuck car or six off-tracks end it, and then nothing was learned to carry over). This replaces the 2026-12-22 morning's
+practice-only reliability screen as the gate: failures under the old rule were mostly practice off-tracks.
+
+1. **Matched events** of the current learner against the base (gear stay 1.3 in both), under the pass rule below. Count beside the lap times:
+   practices that did not complete, practice off-tracks (reported, not judged) and qualifying track limits (judged).
+2. **If it passes:** race pace at 50 L, then adopt.
+3. **If practices fail to complete:** place each one (stuck after a spin is the recovery's weakness; the braking slide near 2547 m and the exit
+   weave near 2660 m are the base driver's) and fix that before adding learner rules.
 
 **Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):
 1. Write what will decide it and what stops it (runs, failures).

@@ -16,8 +16,8 @@ One event = practice and qualifying in one run of the game (start it only with t
 python -I scripts/gtr2-explore.py --kind none --laps 10 --offtracks 3 --event 4 --event-sessions 3 --event-fuel 17 --extra="<options>" --run
 ```
 
-10 practice laps on 50 L, then three qualifying sessions of 4 laps on 18 L (FuelSetting 17). A practice with a track limit or three
-off-tracks voids the event; count it against the candidate. After each event: `git -C <game folder> checkout -- UserData ReplayData`, and
+10 practice laps on 50 L, then three qualifying sessions of 4 laps on 18 L (FuelSetting 17). Practice may leave the track (user,
+2026-12-22) but must drive all its laps (it stops at 6 off-tracks); only qualifying must be clean. After each event: `git -C <game folder> checkout -- UserData ReplayData`, and
 check no `GTR2.exe` is left. Candidate and control events alternate. Lap 1 of each session is left out of the mean.
 
 ## Options (as of 2026-12-22)

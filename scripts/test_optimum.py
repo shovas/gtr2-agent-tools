@@ -701,6 +701,7 @@ def t_event_runner():
           and not J(failing(f_ + [{"kind": "front"}])) and not J([{"kind": "unknown"}]) and not J([{"a": 70.0}]))
     check("event runner: fuel line and practice rule", new == data.replace(b"=49", b"=11") and twice and E(ok, "clean") and not E(hit, "clean") and E(hit, "limits")
           and not E(off, "limits") and not E(wall, "limits") and not E(ok[:9], "limits"))
+    check("event practice judged by completion: off-tracks and hits pass, a missing lap does not", E(off, "completed") and E(wall, "completed") and not E(ok[:9], "completed"))
 
 
 def t_traction():

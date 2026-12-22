@@ -1,13 +1,13 @@
 """Drive matched practice-and-qualifying events one after another and summarise each (plan M comparisons).
 
 Each option file holds one line of extra driver arguments (one arm of a comparison); the files are driven in the order given, so put
-control and candidate in turn. One event = gtr2-explore.py --event: practice (no off-track allowed) then qualifying in one run of the
-game. After each event a summary of its flying laps (lap 1 of each session left out, the game's own lap times) is printed. Without --run
+control and candidate in turn. One event = gtr2-explore.py --event: practice (off-tracks allowed, user 2026-12-22; it must drive all its
+laps) then qualifying, which must be clean, in one run of the game. After each event a summary of its flying laps (lap 1 of each session left out, the game's own lap times) is printed. Without --run
 nothing is started: the commands are printed. It never starts while the game runs, and stops the queue if the game is left open or the
 stop file exists (create it to end the queue after the running event, without killing the game).
 
---practice-only drives the practice alone and ends a session at its first off-track: the cheap way to measure how often a candidate's
-practice fails before any qualifying is spent on it. --max-voids N stops the queue at the N-th failed practice (the gate has failed).
+--practice-only drives the practice alone: the cheap way to measure how often a candidate's practice fails (does not drive all its laps)
+before any qualifying is spent on it. --max-voids N stops the queue at the N-th failed practice (the gate has failed).
 
 usage: python -I scripts/gtr2-event-queue.py control.txt learner.txt control.txt learner.txt [--mode normal] [--stop-file stop] --run
        python -I scripts/gtr2-event-queue.py --practice-only --max-voids 2 seed5.txt seed6.txt seed7.txt --run
@@ -37,21 +37,21 @@ def paired():
 def command(options, a):
     if a.practice_only:
         return [str(HERE / ".venv" / "Scripts" / "python.exe"), "-I", str(HERE / "gtr2-explore.py"), "--kind", "none", "--laps", str(a.laps),
-                "--offtracks", "1", "--extra=" + options, "--run"]
+                "--offtracks", "6", "--extra=" + options, "--run"]
     return [sys.executable if "venv" in sys.executable.lower() else str(HERE / ".venv" / "Scripts" / "python.exe"), "-I", str(HERE / "gtr2-explore.py"),
             "--kind", "none", "--laps", str(a.laps), "--offtracks", str(a.offtracks), "--event", str(a.quali_laps),
             "--event-sessions", str(SESSIONS[a.mode]), "--event-fuel", str(a.fuel), "--extra=" + options, "--run"]
 
 
 def failed(new):
-    """A practice fails on any off-track, track limit or stop, and when it left no record."""
+    """A practice fails when it stopped before its laps were driven (stuck, too many off-tracks) or left no record."""
     for p in new:
         try:
             r = json.loads(p.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return True
         o = str(r.get("outcome", ""))
-        if "off-track" in o or "stopped" in o or any(l.get("track_limits", 0) for l in r.get("laps", [])):
+        if "off-track" in o or "stopped" in o:
             return True
     return not new
 
@@ -83,7 +83,7 @@ def main():
     ap.add_argument("--quali-laps", type=int, default=4, help="flying laps per qualifying session")
     ap.add_argument("--fuel", type=int, default=17, help="FuelSetting of qualifying (litres - 1)")
     ap.add_argument("--offtracks", type=int, default=3, help="a session stops after this many off-tracks")
-    ap.add_argument("--practice-only", action="store_true", help="drive practices only, each ending at its first off-track")
+    ap.add_argument("--practice-only", action="store_true", help="drive practices only; a failure is one that did not drive all its laps")
     ap.add_argument("--max-voids", type=int, default=0, help="--practice-only: stop the queue at this many failed practices (0 = no limit)")
     ap.add_argument("--stop-file", type=Path, default=None, help="when this file exists, no further event is started")
     ap.add_argument("--run", action="store_true", help="start the game (only with the user's agreement)")
@@ -95,7 +95,7 @@ def main():
     if not all("--optimum-learn-laps" in t for t in texts):
         raise SystemExit("every option file needs --optimum-learn-laps (an event learns in practice)")
     if a.practice_only:
-        print("practice screen: %d practices of %d laps, each ending at its first off-track%s" % (len(texts), a.laps, "; queue ends at %d failures" % a.max_voids if a.max_voids else ""), flush=True)
+        print("practice screen: %d practices of %d laps, each ending early only when stuck or at 6 off-tracks%s" % (len(texts), a.laps, "; queue ends at %d failures" % a.max_voids if a.max_voids else ""), flush=True)
     else:
         print("event queue (mode %s): %d events, practice %d laps, %d qualifying sessions of %d laps" % (a.mode, len(texts), a.laps, SESSIONS[a.mode], a.quali_laps), flush=True)
     if not a.run:

@@ -189,9 +189,14 @@ def run_path(lines, *flags, timeout=300):
 
 def learned_enough(result, laps, by="clean"):
     """the last `laps` flying laps of a learning session, all clean and in a row; by "limits": all without a track limit and without
-    any impact but the floor on a kerb (telecheck.hit_kind): a barrier, or an impact of unknown kind, voids the practice."""
+    any impact but the floor on a kerb (telecheck.hit_kind): a barrier, or an impact of unknown kind, voids the practice; by "completed"
+    (events, user 2026-12-22: practice may leave the track, only qualifying must be clean): the laps were driven, whatever happened in them."""
     last = result.get("session_laps", [])[-laps:]
-    return len(last) == laps and all(x["clean"] if by == "clean" else x["track_limits"] == 0 and x["impacts"] <= x.get("floor_hits", 0) for x in last)
+    if len(last) != laps:
+        return False
+    if by == "completed":
+        return True
+    return all(x["clean"] if by == "clean" else x["track_limits"] == 0 and x["impacts"] <= x.get("floor_hits", 0) for x in last)
 
 
 def with_fuel(data, setting):
@@ -252,7 +257,7 @@ def one_run(venue, trk, aiw, car_key, car_path, fast, input_mode="keyboard", dri
             runs = SCRIPTS / "gtr2_ui" / "runs"
             (runs / "lap_drive_learning.log").write_bytes((runs / "lap_drive.log").read_bytes())
             enough = learned_enough(result, learn_laps, learn_judge)
-            print("learning session: %s, laps %s: %s" % (result.get("outcome"), [(x["time"], x["clean"]) for x in result.get("session_laps", [])], "enough" if enough else "NOT %d clean laps in a row, the sequence is void" % learn_laps), flush=True)
+            print("learning session: %s, laps %s: %s" % (result.get("outcome"), [(x["time"], x["clean"]) for x in result.get("session_laps", [])], "enough" if enough else ("NOT %d laps driven, the sequence is void" if learn_judge == "completed" else "NOT %d clean laps in a row, the sequence is void") % learn_laps), flush=True)
             if not enough:
                 result = dict(result, outcome="sequence void: the learning session ended with: %s" % result.get("outcome"))
             elif not suite.game_running():
@@ -340,7 +345,7 @@ def main():
     ap.add_argument("--drive-args", default="", help="extra options for gtr2-drive-lap.py, e.g. \"--analog-steer 0.3\"")
     ap.add_argument("--trial-args", default="", help="make this a learning session (--drive-args) followed by a trial session with these driver options, in a new practice session of the same run of the game; the trial starts only after --learn-laps clean laps in a row")
     ap.add_argument("--learn-laps", type=int, default=10)
-    ap.add_argument("--learn-judge", choices=("clean", "limits"), default="clean", help="what the learning laps must be: clean, or without a track limit and any impact but the floor on a kerb")
+    ap.add_argument("--learn-judge", choices=("clean", "limits", "completed"), default="clean", help="what the learning laps must be: clean, without a track limit and any impact but the floor on a kerb, or just driven (events)")
     ap.add_argument("--trials", type=int, default=1, help="with --trial-args: this many trial sessions after the one learning session")
     ap.add_argument("--trial-fuel", type=int, default=None, metavar="SETTING", help="with --trial-args: the car file's FuelSetting (litres - 1) for the trial sessions; put back afterwards")
     ap.add_argument("--no-fast", action="store_true", help="drive at the slow default settings instead of --fast")
