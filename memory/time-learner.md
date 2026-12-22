@@ -22,10 +22,10 @@ Code `scripts/gtr2_driving/optimum/timelearn.py`; record: plan 13 from "Per-corn
 ## Checked and not worth building (2026-12-22, about 590 laps of logs)
 
 - **[V]** Credit to neighbouring regions: same signs as own-region credit where resolved, 2 to 4 times noisier. 470 m is overstated by about 40 %.
-- **[V]** Exit speed as a value of the exit state: explains little of the next region's time.
+- **[O]** Exit speed as a value of the exit state: explains little of the next region's time (pooled laps, held out by session).
 - **[V]** A velocity-squared feasibility pass: with the 150 m blend a 3 % step adds at most 1 m/s2 of braking demand.
-- **[V]** No approach signal separates spun from passed laps at the last corner until about 15 m before the slide; the existing `SlipWarning`
-  also fires on passed laps.
+- **[O]** Only 4 spun laps against 16 that got through: at the last corner no approach signal separated them until about 15 m before the slide,
+  and the existing `SlipWarning` also fired on 11 of the 16.
 - **[I]** (synthetic track) A pooled estimate of each corner's slope beats the fixed step by about 0.04 s with fewer wrong steps: bundle it with
   the next change that needs a game test.
 - **[H]** Probe designs matter little while each corner is judged on its own region; approach and exit multipliers would double the unknowns for
