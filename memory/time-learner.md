@@ -11,7 +11,7 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
 ## Lessons from its failures
 
 - **[T]** Freezing the section (grip) factors early gave back the gain: learn factors to lap 10, run the pairs beside them.
-- **[T]** A spin at the last corner voids practice. Faster laps there ran at 8 to 10 degrees of sideslip before any spin, normal laps about 6.5:
+- **[T]** A spin at the last corner can end a practice (stuck car) and costs laps. Faster laps there ran at 8 to 10 degrees of sideslip before any spin, normal laps about 6.5:
   the faster side now closes at the corner's own normal peak + 1.5 degrees.
 - **[T]** A slide on a *slower* probe came from the step down after a faster previous corner, not from the corner (660 m: 12 of 13 such laps,
   0 of 51 others). Corner changes now blend over 150 m, and such a slide closes nothing.
@@ -19,7 +19,7 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
 - **[O]** Its probes make the grip learner end 2 to 3 % lower at 1500 and 3000 m; factors are now held within a pair.
 - **[T]** All first-version events used seed 1: one exploration history only. Vary `--optimum-time-seed`.
 
-- **[O]** A smaller probe (1 %) did not stop practices voiding: the learned multipliers still climb in corners with little sideslip room
+- **[O]** (old practice rule, before 2026-12-22 evening) A smaller probe (1 %) did not stop practices voiding: the learned multipliers still climb in corners with little sideslip room
   (20261222_160000). Next: cap each corner's requested speed from its own normal sideslip.
 
 ## Checked and not worth building (2026-12-22, about 590 laps of logs)

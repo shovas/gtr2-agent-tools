@@ -11,7 +11,8 @@ lo and hi limit the learned multiplier; a probe may reach delta beyond them. The
 more than `margin` degrees over the median of its peaks on laps that were not faster there, kept between `warn` and `slide`. At the last corner
 of Imola every learner session had a faster lap of 8 to 10 degrees before any spin, against about 6.5 on other laps.
 Nor is every corner allowed the same rise: the speed asked for there is capped at 1 % above nominal for each `room` degrees between its normal peak
-and `slide` (2026-12-22: practices voided where the multiplier climbed in corners with little margin). Nothing is kept beyond the event (eventmem carries it from practice to qualifying).
+and `slide` (2026-12-22: practices voided where the multiplier climbed in corners with little margin). What follows a spin in the same lap, or a
+large time loss in a pair, is its consequence: the corners after it are neither closed, stepped nor timed. Nothing is kept beyond the event (eventmem carries it from practice to qualifying).
 Usage (from gtr2-drive-lap.py): tick(s, t, sideslip) every loop; lap_end(k) when trial lap k (0, 1, ...) ends; factor(rid, k, ds) for lap k's plan."""
 import numpy as np
 
@@ -40,11 +41,17 @@ class CornerTimeLearner:
     def reset_lap(self):
         """A lap that is not a trial lap has ended: keep only its peaks, as this corner's normal sideslip (not those of the out lap, which is slow)."""
         if len(self.cross) > self.n:
+            after = self._after_spin(self.peak)
             for j in range(self.n):
-                if self.peak[j] <= self.slide:      # a slide is not this corner's normal
+                if self.peak[j] <= self.slide and not after[j]:      # a slide is not this corner's normal
                     self.normal[j].append(float(self.peak[j]))
         self.before = None
         self._reset()
+
+    def _after_spin(self, peak):
+        """The regions that follow a spin (sideslip over twice the slide limit) in the same lap."""
+        spin = np.flatnonzero(peak > 2.0 * self.slide)
+        return np.arange(self.n) > (spin[0] if len(spin) else self.n)
 
     def tick(self, s, t, slip=0.0):
         """Record the time the lap distance passes each boundary, in order. A boundary is taken only if s is just beyond it: at the start of a lap
@@ -108,8 +115,10 @@ class CornerTimeLearner:
         self._reset()
         if k % 2 == 0:
             self.slid[:] = False
-        over = np.where(g_k > 0, peak > self.limits(), peak > self.slide)
-        for j in np.flatnonzero((g_k <= 0) & (peak <= self.slide)):
+        after = self._after_spin(peak)
+        over = np.where(g_k > 0, peak > self.limits(), peak > self.slide) & ~after
+        self.slid |= after
+        for j in np.flatnonzero((g_k <= 0) & (peak <= self.slide) & ~after):
             self.normal[j].append(float(peak[j]))
         for j in np.flatnonzero(over & (g_k != 0)):      # this side made the car slide: step away from it and close it
             self.slid[j] = True
@@ -128,6 +137,9 @@ class CornerTimeLearner:
         use = np.abs(span) > 0.4
         e = np.where(use, d / np.where(use, span, 1.0), np.nan)      # positive: a delta faster planned speed cost time
         e[self.slid] = np.nan      # already answered by the slide
+        big = np.flatnonzero(np.abs(np.nan_to_num(d)) > self.max_diff)
+        if len(big):      # an incident: what follows it in the lap is its consequence
+            e[big[0] + 1:] = np.nan
         for j in range(self.n):
             if not np.isfinite(e[j]):
                 continue

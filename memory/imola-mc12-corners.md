@@ -11,7 +11,7 @@ Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[O]*
 | 1175 | +0.010 +- 0.003 | 5.2 / 5.8 | best near the unchanged plan (both directions cost) |
 | 1480 | -0.060 +- 0.003 | 3.4 / 3.6 | gains; section factor keeps rising after lap 5 |
 | 2095 | +0.009 +- 0.003 | 7.3 / 7.5 | faster entry costs the exit |
-| 2615 | -0.041 +- 0.012 | 7.1 / 8.1 | slides on the step down after 2095; exit weave near 2660 m voided 13-lap practices |
+| 2615 | -0.041 +- 0.012 | 7.1 / 8.1 | slides on the step down after 2095; exit weave near 2660 m (off-tracks late in practice) |
 | 3140 | -0.051 +- 0.002 | 3.1 / 3.8 | gear decides it, see below |
 | 3885 | -0.027 +- 0.002 | 5.5 / 5.9 | gains |
 | 4005 | +0.001 +- 0.005 | 6.3 / 7.9 | may gain into the next corner (not resolved) |

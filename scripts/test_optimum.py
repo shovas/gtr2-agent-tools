@@ -503,6 +503,30 @@ def t_time_learner():
     drive2(0)
     e = drive2(1)
     check("time learner: a capped pair gives the same cost per delta", np.allclose(e[:2], slope2[:2] * 0.02, atol=3e-3), str(np.round(e, 4)))
+    # what follows a spin or a large time loss in a lap is its consequence, not those corners' own
+    def lap3(L_, peaks, times=(5.0, 5.0, 5.0)):
+        s, t = 0.0, 0.0
+        while s < 999.0:
+            j = min(int(max(s - 100.0, 0.0) // 300), 2)
+            t += times[j] / 300.0 if s >= 100.0 else 0.02
+            s += 1.0
+            L_.tick(s, t, peaks[j] if s >= 100.0 else 0.0)
+
+    seed = next(x for x in range(1, 500) if all(TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], seed=x).signs(0) > 0))
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], seed=seed)
+    lap3(L, (40.0, 15.0, 12.0))
+    L.lap_end(0)
+    check("time learner: after a spin only the spinning corner is closed", not L.up[0] and bool(L.up[1] and L.up[2]) and L.m[1] == 1.0 and L.m[2] == 1.0, str(L.m))
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], seed=seed, delta=0.02)
+    lap3(L, (2.0, 2.0, 2.0), (9.0, 5.2, 5.2))
+    L.lap_end(0)
+    lap3(L, (2.0, 2.0, 2.0))
+    e = L.lap_end(1)
+    check("time learner: after a large time loss the later corners are not judged", np.isnan(e[1]) and np.isnan(e[2]) and L.m[1] == 1.0 and L.m[2] == 1.0, str(L.m))
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0])
+    lap3(L, (5.0, 30.0, 7.0))
+    L.reset_lap()
+    check("time learner: a spin adds no normal sideslip after it", len(L.normal[0]) == 1 and L.normal[1] == [] and L.normal[2] == [])
     import json
     import tempfile
     from pathlib import Path

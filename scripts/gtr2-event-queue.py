@@ -56,6 +56,12 @@ def failed(new):
     return not new
 
 
+def game_changed(game):
+    """Files of the game's own data left modified (the qualifying fuel setting, after a killed run)."""
+    r = subprocess.run(["git", "-C", str(game.GAME), "status", "--porcelain", "--", "GameData"], capture_output=True, text=True, check=False)
+    return r.stdout.strip()
+
+
 def summary(new):
     """The event's runs: the practice (most fuel) and the flying laps of its qualifying sessions, on the game's own clock."""
     runs = []
@@ -109,6 +115,10 @@ def main():
         if a.stop_file and a.stop_file.exists():
             print("stop file found: queue ended before event %d" % n, flush=True)
             break
+        dirty = game_changed(game)
+        if dirty:
+            print("the game's data files are modified (%s): queue stopped before event %d; restore them first" % (dirty.splitlines()[0].strip(), n), flush=True)
+            return 1
         if game.game_running():
             print("GTR2 is running: queue stopped before event %d" % n, flush=True)
             return 1

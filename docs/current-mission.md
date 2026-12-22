@@ -11,11 +11,30 @@ Target 1:45.593, clean and repeatable, with race pace kept.
 drive all its laps (a stuck car or six off-tracks end it, and then nothing was learned to carry over). This replaces the 2026-12-22 morning's
 practice-only reliability screen as the gate: failures under the old rule were mostly practice off-tracks.
 
-1. **Matched events** of the current learner against the base (gear stay 1.3 in both), under the pass rule below. Count beside the lap times:
-   practices that did not complete, practice off-tracks (reported, not judged) and qualifying track limits (judged).
-2. **If it passes:** race pace at 50 L, then adopt.
-3. **If practices fail to complete:** place each one (stuck after a spin is the recovery's weakness; the braking slide near 2547 m and the exit
-   weave near 2660 m are the base driver's) and fix that before adding learner rules.
+1. **Matched events** of the current learner against the base (gear stay 1.3 in both), under the pass rule below, a new learner seed each
+   event. The gear stay 1.3 is part of the candidate package: adopted with the learner, not on its own. Candidate event 1 is in
+   (20261222_171316 to 175410: nine flying laps, mean 1:45.528). Next: control, candidate (seed 5); more pairs only if the table says so.
+2. **Then race pace**, 10 laps on 50 L after practice (`--quali-laps 10 --fuel 49 --mode quick`), candidate and control.
+3. **Then adopt:** add the option set to `scripts/driving_models.json` as a named model (extends `optimum-l86`), so it does not live only in notes.
+4. **Later:** test loosening the learner's caps and step rule. They were made to keep practice on the track, which the rule no longer asks for;
+   they may cost speed.
+
+**Outcomes, decided before the run** (a learner practice that does not drive all its laps, and any qualifying track limit, count against it):
+
+| Candidate event 2 | Action |
+|---|---|
+| Mean under 1:45.593, qualifying clean | Pole pace shown. Pass rule checked, then race pace |
+| Mean above the pole but the pass rule met | Race pace; keep working on lap time |
+| Practice incomplete | One more event; at the second incomplete practice among the first six, stop and fix (stuck car, or the base's 2547 m slide and 2660 m weave) |
+| A qualifying track limit | Not adopted; replay that lap, fix, test again |
+| Gain under 1 standard error | Reject; find why event 1 differed before any change |
+| Race pace slower than the base beyond its error, or unclean | Adopt for qualifying only; the race keeps L.86 |
+
+**Milestones, kept apart** (claim only what is shown):
+- *Pole lap:* one clean qualifying lap under 1:45.593 on the game's timer. Reached 2026-12-22 (1:45.417, 20261222_173407).
+- *Pole pace:* in each of two matched events, the mean flying lap (laps 2 to 4, all sessions) under 1:45.593, qualifying clean. One of two
+  (20261222_171316: 1:45.528).
+- *Accepted driver:* pole pace plus the pass rule and race pace. Not yet.
 
 **Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):
 1. Write what will decide it and what stops it (runs, failures).
@@ -42,7 +61,7 @@ the state, one row per card and per game session.
 - **Pass rule (user, 2026-12-18; replaces the 0.1 s rule):** candidate and control events in turn, same fuel and protocol (practice then qualifying,
   laps 2 to 4). Adopt when the mean gain is at least 0.03 s **and** at least 3 standard errors (one-sided), and every candidate event beats the
   control's mean. Sequential: start with 2 + 2 events; add a pair while undecided; stop and reject when the gain is under 1 standard error or
-  negative; cap about 85 laps a side. Guardrails: no fewer clean laps, no new track-limit failures, race pace (50 L) not slower beyond its error.
+  negative; cap about 85 laps a side. Guardrails, judged on qualifying and race (practice off-tracks are reported, not judged: user 2026-12-22): no fewer clean laps, no new track-limit failures, race pace (50 L) not slower beyond its error.
   Measured scatter 2026-12-18: 0.065 s per qualifying lap (plan 12 section 59.9). For race-pace candidates the same logic on 10-lap 50 L runs.
 - **Mission (user, 2026-12-18 night): plan M** (`docs/optimum-implementation-plan-13.md`) with a performance focus; plan L is exhausted (plan 12 section 59.12, binding: nothing closed there is reopened without new evidence).
 - **Qualifying base (user, 2026-12-18): L.86 + `--optimum-learn-high 1.20`** (step 0.015), 1:45.93 mean over 27 laps against 1:46.01 (plan 12

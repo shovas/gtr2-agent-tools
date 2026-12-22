@@ -31,7 +31,7 @@ Control of the 2026-12-22 comparisons: the accepted qualifying base plus `--opti
 
 Time learner (candidate): the base plus `--optimum-time-learn 0.015 0.01 --optimum-time-learn-from 4 --optimum-time-seed N` (a new N each event).
 
-**[T]** The path and plan files under `scripts/gtr2_ui/runs/` are not tracked: a fresh clone does not have them.
+**[T]** The path and plan files the options name are tracked (committed 2026-12-17, `a74e6d9`), although the rest of `scripts/gtr2_ui/runs/` is not.
 
 ## Screening reliability and replaying failures
 
