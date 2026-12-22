@@ -408,6 +408,7 @@ def main():
     ap.add_argument("--optimum-steer-dither", type=float, default=0.0, help="plan M (review 2026-12-21 evening), an identification instrument, not a driving model: from flying lap 1 a random piecewise-constant steering offset of -AMP, 0 or +AMP (each held 0.15-0.40 s, seeded per session) is added to the tracker's command, so the response to steering can be measured free of the feedback loop (logged as the full-log column dither). 0 = off")
     ap.add_argument("--optimum-speed-pattern", nargs=3, default=None, metavar=("PATTERN", "AMP", "FIRST"), help="plan M, confirmation of a speed trial, not a driving model: after --optimum-learn-laps laps alternate between the planned speed with the per-corner PATTERN (one letter a corner: u = 1+AMP, d = 1-AMP, 0 = unchanged) and the flat plan; FIRST 0 starts with the pattern, 1 with the flat lap")
     ap.add_argument("--optimum-time-learn", type=float, nargs=2, default=None, metavar=("DELTA", "STEP"), help="plan M: learn each corner's planned speed from its time: after --optimum-learn-laps laps come in mirrored pairs at multiplier x (1 +- DELTA), and each corner steps STEP towards the faster side (0.96..1.04); the multipliers go into the event memory and qualifying starts with them")
+    ap.add_argument("--optimum-time-seed", type=int, default=1, metavar="N", help="plan M: the seed of the time learner's probe signs (reproducible; vary it between events)")
     ap.add_argument("--optimum-time-learn-from", type=int, default=0, metavar="LAPS", help="plan M: the time learner's pairs start after this many flying laps (default: after --optimum-learn-laps); earlier than that, the section factors keep learning beside it")
     ap.add_argument("--optimum-speed-trial", type=float, nargs=2, default=None, metavar=("SEED", "AMP"), help="plan M, an experiment for practice, not a driving model: after --optimum-learn-laps every corner of the plan is driven with its planned speed times 1+AMP or 1-AMP, drawn from SEED, in laps mirrored in pairs; the learned factors stay fixed, so the time each corner gains or loses is measured causally")
     ap.add_argument("--optimum-factorial", type=float, nargs=3, default=None, metavar=("S", "AMP", "DV"), help="plan M (brief 2026-12-21 day), an experiment for practice, not a driving model: after --optimum-learn-laps the flying laps cycle ABCDDCBA at the corner nearest S m: A the base, B the line (entry AMP m to the inside, apex AMP m to the outside), C the speed shape (entry x(1-DV), apex and exit x(1+DV)), D both; the learned factors stay fixed")
@@ -1294,7 +1295,7 @@ def main():
                     from gtr2_driving.optimum import linetrial as olt_, timelearn as otl_
                     at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
                     rid_, starts_ = olt_.regions(at_, d_["v"])
-                    tl_ = otl_.CornerTimeLearner([d_["s"][i_] for i_ in starts_] + [d_["s"][-1] - 5.0], *args.optimum_time_learn)
+                    tl_ = otl_.CornerTimeLearner([d_["s"][i_] for i_ in starts_] + [d_["s"][-1] - 5.0], *args.optimum_time_learn, seed=args.optimum_time_seed)
                     opt_["tlearn"] = {"l": tl_, "v0": opt_["vbase"].copy(), "rid": rid_, "pairs": 0}
                     print("optimum time learner: delta %g step %g, corners at " % tuple(args.optimum_time_learn) + " ".join("%.0f" % d_["s"][i_] for i_ in at_) + " m", flush=True)
                     if args.optimum_event_load:
@@ -2830,7 +2831,9 @@ def main():
                                     if args.optimum_event_save:
                                         oem_.add_time(runs_ / args.optimum_event_save, tl_.m, st3_["pairs"])
                                 opt_["vbase"] = st3_["v0"] * tl_.factor(st3_["rid"], k_, float(opt_["s"][1] - opt_["s"][0]))
-                                opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
+                                if k_ % 2 == 0 or "f" not in st3_:      # the section factors hold for both laps of a pair: their rise would not cancel with a fixed pattern
+                                    st3_["f"] = np_.array(opt_["f"], float)
+                                opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], st3_["f"], args.optimum_factor_blend)
                                 live_event("OPTIMUM", now - t0, x, z, speed, "time learner: lap %d k %d speeds %s" % (tel["lap"] - start_lap, k_, "".join("+" if q_ > 0 else "-" if q_ < 0 else "0" for q_ in tl_.probe(k_))))
                             elif opt_["lap"] is not None and tel["lap"] != opt_["lap"]:
                                 tl_.reset_lap()

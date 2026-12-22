@@ -396,6 +396,51 @@ def t_time_learner():
     check("time learner: the slid corner's time is not used in that pair", np.isnan(e[1]) and abs(L.m[1] - (1.0 - 0.01 * g[1])) < 1e-9, str(e))
     closed = [k for k in range(2, 40) if L.signs(k)[1] == g[1]][0]
     check("time learner: a closed side is not probed again", L.probe(closed)[1] == 0.0 and L.multipliers(closed)[1] == L.m[1])
+    # one side closed: the pair compares one probe with none, and the cost per delta is the same
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], delta=0.02)
+    L.up[0] = False
+
+    def lapt(L_, k):
+        L_.reset_lap()
+        m = L_.multipliers(k)
+        T = 5.0 + slope * (m - 1.0)
+        s, t = 0.0, 0.0
+        while s < 999.0:
+            j = min(int(max(s - 100.0, 0.0) // 300), 2)
+            t += T[j] / 300.0 if s >= 100.0 else 0.02
+            s += 1.0
+            L_.tick(s, t)
+        return L_.lap_end(k)
+
+    lapt(L, 0)
+    e = lapt(L, 1)
+    check("time learner: a one-sided pair gives the same cost per delta", abs(e[0] - slope[0] * 0.02) < 2e-3, str(np.round(e, 4)))
+
+    def side(seed, signs):
+        return TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], seed=seed).signs(0)[:2].tolist() == signs
+
+    def slide1(L_, slip1):
+        L_.reset_lap()
+        for s in range(0, 1000):
+            L_.tick(float(s), s / 100.0, slip1 if 400 <= s < 700 else 2.0)
+        L_.lap_end(0)
+
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], seed=next(i for i in range(1, 500) if side(i, [1.0, -1.0])))
+    slide1(L, 12.0)
+    check("time learner: a slide on a slower probe after a faster corner closes nothing", bool(L.down[1] and L.up[1]) and L.m[1] == 1.0 and bool(L.slid[1]))
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], seed=next(i for i in range(1, 500) if side(i, [-1.0, -1.0])))
+    slide1(L, 12.0)
+    check("time learner: after a slower corner it still closes", not L.down[1] and L.m[1] > 1.0, str(L.m))
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], seed=next(i for i in range(1, 500) if side(i, [1.0, 1.0])))
+    for _ in range(3):
+        for s in range(0, 1000):
+            L.tick(float(s), s / 100.0, 6.4 if 100 <= s < 400 else 3.0 if 400 <= s < 700 else 8.0)
+        L.reset_lap()
+    check("time learner: each corner's normal laps set its faster-side limit", np.allclose(L.limits(), [7.9, 7.5, 9.0]), str(L.limits()))
+    for s in range(0, 1000):
+        L.tick(float(s), s / 100.0, 8.3 if 100 <= s < 400 else 7.0 if 400 <= s < 700 else 2.0)
+    L.lap_end(0)
+    check("time learner: a faster lap over the corner's limit closes the faster side", not L.up[0] and bool(L.up[1] and L.down[0]))
     import json
     import tempfile
     from pathlib import Path
