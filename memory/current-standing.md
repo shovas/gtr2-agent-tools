@@ -9,11 +9,13 @@ Updated 2026-12-22, afternoon.
 - **[T]** First version of the learner: 0.19 s faster than control over matched events (4.6 standard errors from event means, 3.7 matched
   pairs) but **not adopted**: one practice in four voided on a spin.
 - **[T]** Accepted qualifying base before this work: model L.86 with `--optimum-learn-high 1.20`, median about 1:45.9.
-- **Running since about 13:00:** four events in turn: base, learner seed 2, base, learner seed 3 (options: [running-events.md](running-events.md),
-  revised learner `a5c974e`). Judged by the pass rule of `docs/current-mission.md` on flying laps 2 to 4, `game_time`; a voided practice counts
-  against its arm. Results land in `scripts/gtr2_ui/runs/run_<id>.json`.
+- **[T]** Revised learner (1.5 % probe, `a5c974e`), 13:00 to 15:55: seed 2 event 1:45.68 (clean); seed 3 practice **voided** on lap 7 (rear slide
+  under braking at 2547 m on a slower probe, 20261222_154116). Control events 1:45.93 and 1:45.91. Not adopted: reliability.
+- **Running since about 16:00:** learner with a 1 % probe (seed 4), control, learner (seed 5), control, revised learner `edeed5a` (options:
+  [running-events.md](running-events.md), probe `0.01`). Decides: whether practices stay clean and the gain over control survives the smaller
+  probe (pass rule of `docs/current-mission.md`, laps 2 to 4, `game_time`). Output: `scripts/gtr2_ui/runs/run_<id>.json`.
 - Not measured: race pace at 50 L with the learner.
-- After that: apply three audit fixes (first corner reads the previous lap's last corner, slides kept out of the normal sideslip, applied
-  multipliers logged; not yet in the repository), then race pace.
+- After that: race pace at 50 L with whatever learner passes; the 2547 m braking slide (same place as the speed trial's six off-tracks on
+  slower laps) is being traced.
 - To do when driving stops: `scripts/gtr2-records.py` (not run since 2026-12-17, `docs/lap-session-monitoring.md`); move the event queue runner
   from the temporary folder into `scripts/`.

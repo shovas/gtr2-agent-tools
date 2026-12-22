@@ -1480,3 +1480,14 @@ Order accepted: finish the revised learner against the gear-stay 1.3 base; confi
 - **Probe design:** the own-region estimate hardly depends on the other corners, so balanced or sparse designs add little for it; their one use (keeping coupled corners from opposite signs) is covered by the blend. Revisit if pairs increase.
 - **Exit-state value:** exit speed at a region boundary explains little of the next region's time (residual sd −12 % at best, −0.045 s per m/s; about 590 laps, held out by session). Not worth building.
 - **50 L to 18 L transfer:** in qualifying the first learner gained where its multipliers raised the plan (470, 1480, 2615, 3885 m); the exceptions were the gear. No separate practice-fuel test.
+
+**Revised learner against the gear-stay 1.3 base (2026-12-22, 13:00 to 15:55).**
+
+| Event | Mean (flying laps 2–4, game time) | Best | Practice |
+|---|---|---|---|
+| Control 132811–134814 | 1:45.93 | 1:45.85 | clean |
+| Learner seed 2, 141923–143927 | **1:45.68** | **1:45.617** | clean |
+| Control 151037–153046 | 1:45.91 | 1:45.80 | clean |
+| Learner seed 3, 154116 | — | — | voided, lap 7 |
+
+The seed-3 practice voided on a rear slide under braking at about 2547 m (sideslip 3° growing to 19°, 3rd gear) on a slower probe (2615 m and 2095 m both slower, so no step down); the other off-track was in the recovery. This is where the speed trial's six off-tracks on slower laps were, so it is that corner's own slower side, not only the step. **Not adopted:** one practice of two voided. The audit fixes are applied (`edeed5a`). Next: two learner events with a 1 % probe (seeds 4 and 5) in turn with controls.
