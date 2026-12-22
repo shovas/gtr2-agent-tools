@@ -59,3 +59,7 @@ The second command prints the current status (or "no status file yet"). Do not r
 - **`vJoy device 1 not available (status 2)`** was seen once, when a leftover recovery process still held the device. A direct acquire test (`VJoy(1).__enter__`) passed after the processes exited. Check the device this way before blaming the driver.
 - **`gtr2-recover.py --force --revert` once hung for more than 10 minutes** (its game-menu exit waited). Stop it by process id, then close the game by process name, and revert the game folder with git (`checkout -- UserData ReplayData`, then `clean -fd`). The lap-check refuses to start while the game folder has uncommitted changes.
 - **Rule:** after any hung run, do this order: stop the runner and recovery processes, close the game, revert the game folder, confirm the vJoy device, then the control run, then the test run. A control run with the committed settings must pass before a test result is read.
+
+## Driving records (user, 2026-12-17)
+
+At the end of a driving day run `scripts/gtr2-records.py` and commit `records/` (limit 0.5 MB a day). Never delete anything in `scripts/gtr2_ui/runs/`.

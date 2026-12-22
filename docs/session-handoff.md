@@ -1,5 +1,9 @@
 # Session handoff (2026-12-07)
 
+> **Replaced 2026-12-22. Do not resume from this file.** Current standing: `memory/current-standing.md`; mission: `docs/current-mission.md`.
+> What follows is the record up to 2026-12-17 (its section 0a still describes the `horizon` learning and trial sequence). Its driving-records routine
+> still holds and is now in `docs/lap-session-monitoring.md`.
+
 Read this first when resuming the Imola lap-time work. Current work is the third model, `horizon`: `docs/horizon-human-model-program.md`
 (sections 11 to 16) and `docs/third-model-plan.md`. The `designed` logbook is `docs/designed-follower-640m-stall.md`.
 

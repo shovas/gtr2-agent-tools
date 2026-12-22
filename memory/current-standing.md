@@ -15,3 +15,5 @@ Updated 2026-12-22, afternoon.
 - Not measured: race pace at 50 L with the learner.
 - After that: apply three audit fixes (first corner reads the previous lap's last corner, slides kept out of the normal sideslip, applied
   multipliers logged; not yet in the repository), then race pace.
+- To do when driving stops: `scripts/gtr2-records.py` (not run since 2026-12-17, `docs/lap-session-monitoring.md`); move the event queue runner
+  from the temporary folder into `scripts/`.

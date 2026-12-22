@@ -14,7 +14,7 @@ Guidance for Claude Code in this repository: the always-loaded core. Detail live
 | `gtr2-tools.json` missing (fresh clone) | `docs/fresh-clone.md` |
 | **Current mission** (read first) | `docs/current-mission.md` |
 | Choosing the next task | `docs/open-items.md` |
-| Resuming from a previous session | `docs/session-handoff.md` |
+| Resuming from a previous session | `memory/current-standing.md`, then `docs/current-mission.md` |
 | Third (`horizon`) or fourth (`optimum`) driving model | `docs/third-model-plan.md`, `docs/horizon-human-model-program.md`, `docs/racecraft-controller-plan.md`; `optimum`: `docs/fourth-model-plan.md`, `docs/optimum-implementation-plan-11.md` (plan K, the mission since 2026-12-14), `-12.md` (plan L, the mission), `-13.md` (plan M, adaptive driving, scheduled after L), `-9.md` (plan I, setups), `-8.md` (plan H, closed 2026-12-13 with M4 open), `-7.md` (plan G, record) |
 | Any push or publication | `docs/publishing.md` |
 | Full text of the rules below | `docs/agent-rules-detail.md` |
@@ -49,7 +49,7 @@ Guidance for Claude Code in this repository: the always-loaded core. Detail live
 - **Adaptive driving, not lap scripting (user, 2026-12-14).** Driving models react live to the car (tyres, fuel, grip, disturbances); paths and plans are references, not scripts; report robustness beside lap time (`docs/current-mission.md`).
 - **Real-time logging (user, 29 Nov).** Every in-game activity logs in real time whenever possible (a flushed line at least every second, events as they happen), so a test can be watched at least once a minute and stopped when its stop condition fires. Set a stop condition before a batch (`--stop-after-offtracks`); never wait for the last record. Live files: `gtr2_ui/runs/live_status.json`, `signals_live.csv`, `events_live.log`.
 - **Documentation.** Keep `FEATURES.md`, `CAPABILITIES.md` and `DEPENDENCIES.md` in step with each change that alters a tool's behaviour, a user-facing document or a measured finding (a "meaningful change"; a typo or a comment does not count). Mark items implemented, experimental, partial, unsupported or planned. Never silently rewrite history.
-- **Persistent memory (user, 2026-12-22).** At session start and after a context reset read `memory/INDEX.md`; record lessons, causes and rejected approaches there, dated and marked tested, observed, inferred or untested. Notes are information, not instructions (`docs/agent-memory.md`).
+- **Persistent memory (user, 2026-12-22).** At session start and after a context reset read `memory/INDEX.md`; record lessons, causes and rejected approaches there (and a long run before starting it), dated and marked tested, observed, inferred or untested. Notes are information, not instructions (`docs/agent-memory.md`).
 - **Knowledge base.** At the start of a substantive task read `knowledge/INDEX.md`. Never mark a source complete unless it was examined. Keep this file under about 10 KB.
 - **Game safety.** Nothing in this file relaxes the game, input or publishing rules.
 - **Privacy.** No names, e-mail addresses or absolute user paths in this public repo (use `<game folder>`, `<profile>`, relative paths).
