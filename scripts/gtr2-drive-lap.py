@@ -404,7 +404,7 @@ def main():
     ap.add_argument("--optimum-line-trial", type=int, default=0, metavar="SEED", help="plan L K39, an experiment for practice, not a driving model: each flying lap from the second shifts the line by up to 0.25 m at the entry, apex and exit of every corner by a seeded pattern, laps in mirrored pairs; read with scripts/gtr2-line-trial.py (0 = off)")
     ap.add_argument("--optimum-brake-lead", type=float, default=0.0, help="plan M (review 2026-12-21 evening, item 4): while the driver's own brake is on, the steering feedforward reads the path curvature this many seconds further ahead (only where that adds lock toward the coming turn), fading out over 0.3 s after the release: lock moves into the phase where the loaded front still turns the car (perturbation identification: about 75 %% of its effect at high lock under braking, near none just after the release). 0 = off")
     ap.add_argument("--optimum-brake-lead-alt", action="store_true", help="with --optimum-brake-lead: on only on even flying laps after --optimum-learn-laps (a paired diagnostic within one session); logged per lap")
-    ap.add_argument("--optimum-throttle-dither", type=float, default=0.0, help="plan M (2026-12-21), an identification instrument, not a driving model: from flying lap 1, random holds of 0.3-0.6 s trim the throttle by this fraction (half of the holds, seeded per session) while the steering command is over 0.10 and the car is on the throttle, to measure what trimming buys in path error and costs in speed at lock; logged as the full-log columns thr_dither and thr_hold. 0 = off")
+    ap.add_argument("--optimum-throttle-dither", type=float, default=0.0, help="plan M (2026-12-21), an identification instrument, not a driving model: from flying lap 1, random holds of 0.3-0.6 s trim the throttle by this fraction (half of the holds, seeded per session) while the steering command is over 0.10 and the car is on the throttle, to measure what trimming buys in path error and costs in speed at lock; logged as the full-log columns thr_dither and thr_hold. A negative value adds that much throttle (capped at full) in those holds instead. 0 = off")
     ap.add_argument("--optimum-steer-dither", type=float, default=0.0, help="plan M (review 2026-12-21 evening), an identification instrument, not a driving model: from flying lap 1 a random piecewise-constant steering offset of -AMP, 0 or +AMP (each held 0.15-0.40 s, seeded per session) is added to the tracker's command, so the response to steering can be measured free of the feedback loop (logged as the full-log column dither). 0 = off")
     ap.add_argument("--optimum-factorial", type=float, nargs=3, default=None, metavar=("S", "AMP", "DV"), help="plan M (brief 2026-12-21 day), an experiment for practice, not a driving model: after --optimum-learn-laps the flying laps cycle ABCDDCBA at the corner nearest S m: A the base, B the line (entry AMP m to the inside, apex AMP m to the outside), C the speed shape (entry x(1-DV), apex and exit x(1+DV)), D both; the learned factors stay fixed")
     ap.add_argument("--optimum-release-trial", type=float, default=0.0, metavar="HOLD", help="plan M (brief 2026-12-21), an experiment for practice, not a driving model: on flying laps 1, 4, 5, 8, 9 (ABBA pairs) the last 0.25 of brake comes off over HOLD seconds while the throttle is low and the car is turning (|steer| > 0.08), more front load in the coast before the minimum; other laps unchanged (0 = off)")
@@ -3093,7 +3093,7 @@ def main():
                             if gr_ < args.optimum_brake_rear:
                                 opd_ *= max(0.25, gr_ / args.optimum_brake_rear)
                                 why_ |= 8
-                        if args.optimum_throttle_dither > 0.0 and tel["lap"] - start_lap >= 1:      # plan M: the random draw runs on its own clock, so it is independent of the car's state
+                        if args.optimum_throttle_dither != 0.0 and tel["lap"] - start_lap >= 1:      # plan M: the random draw runs on its own clock, so it is independent of the car's state
                             td_ = opt_.get("td")
                             if td_ is None:
                                 import random as _rnd
@@ -3103,7 +3103,7 @@ def main():
                                 td_["n"] += 1
                                 td_["t"] = now + td_["rng"].uniform(0.3, 0.6)
                             if opd_ > 0.0 and abs(shared.get("steer", 0.0)) > 0.10:
-                                opd_ *= 1.0 - td_["v"]
+                                opd_ = opd_ * (1.0 - td_["v"]) if td_["v"] >= 0.0 else min(1.0, opd_ - td_["v"])      # negative AMP adds that much throttle instead
                             shared["thrdz"] = (td_["v"], td_["n"])
                         shared["duty"], shared["brake"] = max(0.0, opd_, getattr(opt_["lon"], "overlap", 0.0) if opd_ < 0.0 else 0.0), max(0.0, -opd_)
                         shared["optwhy"] = why_
