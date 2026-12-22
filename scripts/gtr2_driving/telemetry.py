@@ -72,7 +72,8 @@ class Telemetry:
         for w in range(4):
             f = struct.unpack_from("<12f", raw, 319 + 67 * w)
             wheels.append({"rot": f[0], "defl": f[1], "ride": f[2], "load": f[3], "lat": f[4], "grip": f[5], "btemp": f[6], "press": f[7], "temps": f[8:11], "wear": f[11]})
-        return {"lap": lap, "pos": pos, "vel": vel, "speed": speed, "yaw": yaw, "surfaces": surfaces, "wheels": wheels, "dump": raw[250:700], "gear": gear, "rpm": rpm, "accel": accel,
+        lap_start, = struct.unpack_from("<f", raw, 8)      # the game's own session time at which this lap started: differences are its lap times
+        return {"lap": lap, "lap_start": lap_start, "pos": pos, "vel": vel, "speed": speed, "yaw": yaw, "surfaces": surfaces, "wheels": wheels, "dump": raw[250:700], "gear": gear, "rpm": rpm, "accel": accel,
                 "game_dt": game_dt, "rot": rot, "rotacc": rotacc, "speed_field": speed_field, "inputs": inputs, "arm": arm,
                 "vehicle": raw[12:76].split(b"\0")[0].decode("latin1"), "track": raw[76:140].split(b"\0")[0].decode("latin1")}
 

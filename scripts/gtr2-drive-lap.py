@@ -408,6 +408,7 @@ def main():
     ap.add_argument("--optimum-steer-dither", type=float, default=0.0, help="plan M (review 2026-12-21 evening), an identification instrument, not a driving model: from flying lap 1 a random piecewise-constant steering offset of -AMP, 0 or +AMP (each held 0.15-0.40 s, seeded per session) is added to the tracker's command, so the response to steering can be measured free of the feedback loop (logged as the full-log column dither). 0 = off")
     ap.add_argument("--optimum-speed-pattern", nargs=3, default=None, metavar=("PATTERN", "AMP", "FIRST"), help="plan M, confirmation of a speed trial, not a driving model: after --optimum-learn-laps laps alternate between the planned speed with the per-corner PATTERN (one letter a corner: u = 1+AMP, d = 1-AMP, 0 = unchanged) and the flat plan; FIRST 0 starts with the pattern, 1 with the flat lap")
     ap.add_argument("--optimum-time-learn", type=float, nargs=2, default=None, metavar=("DELTA", "STEP"), help="plan M: learn each corner's planned speed from its time: after --optimum-learn-laps laps come in mirrored pairs at multiplier x (1 +- DELTA), and each corner steps STEP towards the faster side (0.96..1.04); the multipliers go into the event memory and qualifying starts with them")
+    ap.add_argument("--optimum-time-learn-from", type=int, default=0, metavar="LAPS", help="plan M: the time learner's pairs start after this many flying laps (default: after --optimum-learn-laps); earlier than that, the section factors keep learning beside it")
     ap.add_argument("--optimum-speed-trial", type=float, nargs=2, default=None, metavar=("SEED", "AMP"), help="plan M, an experiment for practice, not a driving model: after --optimum-learn-laps every corner of the plan is driven with its planned speed times 1+AMP or 1-AMP, drawn from SEED, in laps mirrored in pairs; the learned factors stay fixed, so the time each corner gains or loses is measured causally")
     ap.add_argument("--optimum-factorial", type=float, nargs=3, default=None, metavar=("S", "AMP", "DV"), help="plan M (brief 2026-12-21 day), an experiment for practice, not a driving model: after --optimum-learn-laps the flying laps cycle ABCDDCBA at the corner nearest S m: A the base, B the line (entry AMP m to the inside, apex AMP m to the outside), C the speed shape (entry x(1-DV), apex and exit x(1+DV)), D both; the learned factors stay fixed")
     ap.add_argument("--optimum-release-trial", type=float, default=0.0, metavar="HOLD", help="plan M (brief 2026-12-21), an experiment for practice, not a driving model: on flying laps 1, 4, 5, 8, 9 (ABBA pairs) the last 0.25 of brake comes off over HOLD seconds while the throttle is low and the car is turning (|steer| > 0.08), more front load in the coast before the minimum; other laps unchanged (0 = off)")
@@ -1459,6 +1460,8 @@ def main():
                     clean_ = False
                     if meta["t"] is not None:      # the first change only ends the out lap
                         lt_ = now - meta["t"]
+                        gt_ = round(tel["lap_start"] - meta["ls"], 3) if meta.get("ls") is not None and tel.get("lap_start", 0.0) > meta["ls"] else None      # the game's own lap time
+                        print("SESSION game lap time %s s (clock %.3f)" % (gt_, lt_), flush=True)
                         d_imp, d_lim, d_kerb = n_imp - meta["imp"], n_lim - meta["lim"], len(kerbs) - meta["kerb"]
                         d_bad = len(failing(impacts)) - meta["bad_imp"]      # without the underbody on a kerb (user, 2026-12-17)
                         clean_ = d_bad == 0 and d_lim == 0      # kerb strikes no longer count (user, 2026-11-19): only an impact or all four wheels beyond the white line makes a lap unclean
@@ -1509,12 +1512,13 @@ def main():
                         if meta["still"] >= 3 and meta["step"] < args.meta_step:      # no gain for three laps: the step has shrunk too far to explore, widen it again
                             meta["step"] = min(args.meta_step, meta["step"] * 2.0)
                             meta["still"] = 0
-                        meta["laps"].append({"lap": tel["lap"] - 1, "time": round(lt_, 2), "clean": clean_, **diag_, "impacts": d_imp, "floor_hits": d_imp - d_bad, "track_limits": d_lim, "kerbs": d_kerb, "push": round(used_, 3), "next_push": round(meta["push"], 3)})
+                        meta["laps"].append({"lap": tel["lap"] - 1, "time": round(lt_, 2), "game_time": gt_, "clean": clean_, **diag_, "impacts": d_imp, "floor_hits": d_imp - d_bad, "track_limits": d_lim, "kerbs": d_kerb, "push": round(used_, 3), "next_push": round(meta["push"], 3)})
                         runrec.fuel(diag_["fuel"])
                         runrec.lap(meta["laps"][-1])
                         print("SESSION lap %d: %.2f s, %s (impacts %d, track limits %d, kerb strikes %d, underbody on kerb %d) push %.3f -> %.3f, best %s" % (tel["lap"] - 1, lt_, "clean" if clean_ else "NOT clean", d_bad, d_lim, d_kerb, d_imp - d_bad, used_, meta["push"], ("%.2f" % meta["best"]) if meta["best"] else "none"), flush=True)
                     meta["map0"] = (dict(gm), dict(padec))
                     meta["t"], meta["imp"], meta["bad_imp"], meta["lim"], meta["kerb"] = now, n_imp, len(failing(impacts)), n_lim, len(kerbs)
+                    meta["ls"] = tel.get("lap_start")
                     if clean_ and bmar:
                         for b_ in list(bmar):
                             bmar[b_] -= args.bm_heal
@@ -2807,8 +2811,9 @@ def main():
                         if opt_.get("tlearn") is not None:      # plan M time learner: region times every loop, the next lap's speeds at the line
                             st3_ = opt_["tlearn"]
                             tl_ = st3_["l"]
-                            if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not args.optimum_event_load and args.optimum_learn_laps > 0 and tel["lap"] - start_lap > args.optimum_learn_laps:
-                                k_ = tel["lap"] - start_lap - args.optimum_learn_laps - 1
+                            from_ = args.optimum_time_learn_from or args.optimum_learn_laps
+                            if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not args.optimum_event_load and from_ > 0 and tel["lap"] - start_lap > from_:
+                                k_ = tel["lap"] - start_lap - from_ - 1
                                 open_ = (tl_.up.copy(), tl_.down.copy())
                                 if k_ > 0:
                                     e_ = tl_.lap_end(k_ - 1)
