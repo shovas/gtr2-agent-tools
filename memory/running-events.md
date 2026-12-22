@@ -1,5 +1,7 @@
 # Driving matched events
 
+Claims dated 2026-12-22.
+
 ## Command
 
 One event = practice and qualifying in one run of the game (start it only with the user's agreement, as for any driving):
@@ -22,11 +24,11 @@ Qualifying base (control):
 
 Time learner (candidate): the base plus `--optimum-time-learn 0.015 0.01 --optimum-time-learn-from 4 --optimum-time-seed N` (a new N each event).
 
-**[V]** The path and plan files under `scripts/gtr2_ui/runs/` are not tracked: a fresh clone does not have them.
+**[T]** The path and plan files under `scripts/gtr2_ui/runs/` are not tracked: a fresh clone does not have them.
 
 ## Queue discipline
 
-- **[V]** While a queue runs, do not edit `scripts/gtr2-drive-lap.py` or `scripts/gtr2_driving/**`: each new session imports them.
+- **[T]** While a queue runs, do not edit `scripts/gtr2-drive-lap.py` or `scripts/gtr2_driving/**`: each new session imports them.
   Prepare changes on a copy, apply when no session runs. Docs and `memory/` are safe.
 - Run offline analysis at low CPU priority (`nice -n 19`) beside a timed session.
 - To end a queue after the running event, have the queue script test for a stop file before each event; do not kill a running game.

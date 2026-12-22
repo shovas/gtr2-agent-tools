@@ -1,8 +1,8 @@
 # Imola, Maserati MC12: what each corner does
 
 Knowledge about behaviour, not driving instructions: the driver must not get corner-specific fixes (project rule).
-Distances are along the `optimum_path_l66` path. Slope: region time per +1 % planned speed, **[V]** 31 randomised pairs, +- 1 SE.
-Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[V]**.
+Claims dated 2026-12-22. Distances are along the `optimum_path_l66` path. Slope: region time per +1 % planned speed, **[T]** 31 randomised pairs, +- 1 SE.
+Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[O]**.
 
 | Corner (m) | Slope (s) | Sideslip | Notes |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[V]*
 
 ## Gear at 3140 m
 
-- **[V]** 2nd is about 0.17 s faster than 3rd through 2950 to 3560 m (same driver: 13.01 to 13.14 s against 13.22 to 13.39 s).
-- **[V]** The driver takes the lower gear only if the plan stays in it at least `--optimum-gear-stay` seconds; here the planned stay is 1.53 to
+- **[T]** 2nd is about 0.17 s faster than 3rd through 2950 to 3560 m (same driver: 13.01 to 13.14 s against 13.22 to 13.39 s).
+- **[T]** The driver takes the lower gear only if the plan stays in it at least `--optimum-gear-stay` seconds; here the planned stay is 1.53 to
   1.58 s, so with 1.5 the choice flipped between sessions with tiny plan differences. 1.3 gives 2nd every time; no other corner is near (next 2.16 s).
-- **[H]** Better: let the driver's own estimate of the lower gear's time gain (0.196 s here) decide near the threshold.
+- **[U]** Better: let the driver's own estimate of the lower gear's time gain (0.196 s here) decide near the threshold.

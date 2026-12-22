@@ -2,8 +2,9 @@
 
 Read this first; open only the notes the task needs. Rules: `docs/agent-memory.md`. Public repository: no personal details.
 
-Marks used in notes: **[V]** verified (a controlled or randomised test, or a setting read back from the game), **[O]** observed (seen in data, not controlled),
-**[I]** inferred, **[H]** untested hypothesis. Evidence is a session id (`scripts/gtr2_ui/runs/run_<id>.json`, per machine) or a file.
+Status marks: **[T]** tested (controlled or randomised comparison, or read back), **[O]** observed (seen in data, not controlled),
+**[I]** inferred, **[U]** untested. A claim without its own date has the date in its note's header. Evidence is a session id
+(`scripts/gtr2_ui/runs/run_<id>.json`, per machine) or a file.
 
 | Note | Read it when |
 |---|---|
