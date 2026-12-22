@@ -2809,19 +2809,27 @@ def main():
                             tl_ = st3_["l"]
                             if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not args.optimum_event_load and args.optimum_learn_laps > 0 and tel["lap"] - start_lap > args.optimum_learn_laps:
                                 k_ = tel["lap"] - start_lap - args.optimum_learn_laps - 1
-                                e_ = tl_.lap_end(k_ - 1) if k_ > 0 else None
+                                open_ = (tl_.up.copy(), tl_.down.copy())
+                                if k_ > 0:
+                                    e_ = tl_.lap_end(k_ - 1)
+                                else:
+                                    e_ = None
+                                    tl_.reset_lap()
+                                for j_ in np_.flatnonzero((open_[0] & ~tl_.up) | (open_[1] & ~tl_.down)):
+                                    live_event("OPTIMUM", now - t0, x, z, speed, "time learner: corner %d of %d slid on the %s side, stepped back and closed; multiplier %.2f" % (j_ + 1, tl_.n, "faster" if open_[0][j_] and not tl_.up[j_] else "slower", tl_.m[j_]))
+                                if e_ is None and args.optimum_event_save and k_ > 0:
+                                    oem_.add_time(runs_ / args.optimum_event_save, tl_.m, st3_["pairs"])
                                 if e_ is not None:
                                     st3_["pairs"] += 1
                                     live_event("OPTIMUM", now - t0, x, z, speed, "time learner: pair %d, cost of the faster speed " % st3_["pairs"] + " ".join("-" if np_.isnan(q_) else "%+.3f" % q_ for q_ in e_) + "; multipliers " + " ".join("%.2f" % q_ for q_ in tl_.m))
                                     if args.optimum_event_save:
                                         oem_.add_time(runs_ / args.optimum_event_save, tl_.m, st3_["pairs"])
-                                tl_.cross, tl_.prev = [], None
                                 opt_["vbase"] = st3_["v0"] * tl_.factor(st3_["rid"], k_, float(opt_["s"][1] - opt_["s"][0]))
                                 opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
-                                live_event("OPTIMUM", now - t0, x, z, speed, "time learner: lap %d k %d speeds %s" % (tel["lap"] - start_lap, k_, "".join("+" if q_ > 0 else "-" for q_ in tl_.signs(k_))))
+                                live_event("OPTIMUM", now - t0, x, z, speed, "time learner: lap %d k %d speeds %s" % (tel["lap"] - start_lap, k_, "".join("+" if q_ > 0 else "-" if q_ < 0 else "0" for q_ in tl_.probe(k_))))
                             elif opt_["lap"] is not None and tel["lap"] != opt_["lap"]:
-                                tl_.cross, tl_.prev = [], None
-                            tl_.tick(float(oi_["s"]), now)
+                                tl_.reset_lap()
+                            tl_.tick(float(oi_["s"]), now, math.degrees(math.atan2(tel["vel"][0], -tel["vel"][2])) if speed > 10.0 else 0.0)
                         if opt_.get("fac") is not None and tel["lap"] != opt_["lap"]:      # plan M factorial: this lap's cell, set on the straight
                             fc_ = opt_["fac"]["cellf"](tel["lap"] - start_lap, args.optimum_learn_laps)
                             fa_ = opt_["fac"]

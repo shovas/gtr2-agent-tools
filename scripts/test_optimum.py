@@ -379,6 +379,23 @@ def t_time_learner():
     drive(18)
     drive(19, slip=np.array([3.0 if g[0] < 0 else -3.0, 0.0, 0.0]))      # corner 0: the faster-planned lap was the one that lost 3 s
     check("time learner: an incident on the faster lap backs off", abs(L.m[0] - 1.03) < 1e-9, str(L.m))
+    # a slide on a probe lap closes that side, whatever the clock says
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], delta=0.02, step=0.01)
+    g = L.signs(0)
+
+    def lap(k, slide_at=None):
+        L.reset_lap()
+        for s in range(0, 1000):
+            L.tick(float(s), s / 100.0, 12.0 if slide_at is not None and 100 + 300 * slide_at <= s < 200 + 300 * slide_at else 2.0)
+        return L.lap_end(k)
+
+    lap(0, slide_at=1)
+    side = L.up if g[1] > 0 else L.down
+    check("time learner: a slide steps the corner away from that side and closes it", not side[1] and abs(L.m[1] - (1.0 - 0.01 * g[1])) < 1e-9 and L.m[0] == 1.0, str(L.m))
+    e = lap(1)
+    check("time learner: the slid corner's time is not used in that pair", np.isnan(e[1]) and abs(L.m[1] - (1.0 - 0.01 * g[1])) < 1e-9, str(e))
+    closed = [k for k in range(2, 40) if L.signs(k)[1] == g[1]][0]
+    check("time learner: a closed side is not probed again", L.probe(closed)[1] == 0.0 and L.multipliers(closed)[1] == L.m[1])
     import json
     import tempfile
     from pathlib import Path
