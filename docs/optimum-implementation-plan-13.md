@@ -1451,3 +1451,17 @@ Also from the same traces: over two learner events against two controls, 470 m �
 **Third matched pair (2026-12-22): the learner's practice voided.** 20261222_110215: the last corner spun again on lap 10, with a faster probe there (lap 11 line in the log), and the lap took 134 s with a track limit; no qualifying. The improved learner now has two usable practices in three, the 10-lap control practices all. This counts against the candidate under the guardrail, so **the candidate as run is not adopted**, whatever the lap times.
 
 The warning was in the data: at the last corner sideslip peaks at about 6–7.5° on laps that are not faster there, and every learner session had a faster lap at 8.2–9.7° before any spin, below the 9° limit. **Next version (tested on a scratch copy, applied when no session runs):** the faster side closes at the corner's own normal peak + 1.5° (between 7.5° and 9°); a slide on a slower probe after a faster corner closes nothing; the pair effect is divided by the probes actually driven; corner multipliers blend over 150 m; the section factors are held within a pair; `--optimum-time-seed`. The base for both arms gets `--optimum-gear-stay 1.3`.
+
+**Verdict on the learner as first built (version 2, 2026-12-22).** Game time, flying laps after the first:
+
+| Event | Mean | Best | Gear at 3140 m |
+|---|---|---|---|
+| L1 070622–072627 | 1:45.76 | 1:45.66 | 3rd |
+| C2 075737–081740 | 1:46.01 | 1:45.84 | 2nd, 2nd, 3rd |
+| L2 084847–090854 | 1:45.86 | 1:45.76 | 3rd |
+| C3 094002–100006 | 1:45.97 | 1:45.76 | 2nd, 3rd, 2nd |
+| C4 103152–105157 | 1:46.07 | 1:46.00 | 3rd |
+| C5 114437–120441 | 1:45.94 | 1:45.86 | 2nd |
+| L3 123550–125556 | 1:45.81 | **1:45.645** | 3rd |
+
+Learner 1:45.81, control 1:46.00: **0.19 s**, 4.6 standard errors from event means unpaired, 3.7 over the three matched pairs; every learner event beats the control mean, with no track-limit breach in qualifying. **Not adopted:** one of the four learner practices voided on a spin at the last corner (110215), so the reliability guardrail fails. The learner always had 3rd gear at 3140 m, so its gain at equal gear is larger than the table shows. No lap is under 1:45.593; the closest is 0.05 s off.
