@@ -347,6 +347,20 @@ def t_throttle_ease():
     check("eased throttle back fast only with grip and a calm tail", np.allclose(c, [0.6, 0.5, 0.2, 0.2, 0.2, 0.2]), str(np.round(c, 2)))
 
 
+def t_speed_trial():
+    """Plan M speed trial: regions between the plan's fastest points, mirrored lap pairs, a factor of 1 +- AMP inside each region."""
+    from gtr2_driving.optimum import linetrial as LT
+    s = np.arange(0.0, 3000.0, 2.0)
+    v = 50.0 - 20.0 * np.cos(2.0 * np.pi * s / 1000.0)      # three corners, slowest at 0, 1000, 2000 m, fastest halfway between
+    at = [0, 500, 1000]
+    rid, starts = LT.regions(at, v)
+    check("speed trial: each corner's region runs from the fastest point before it to the one after", starts == [1250, 250, 750] and rid[0] == 0 and rid[500] == 1 and rid[1000] == 2 and rid[249] == 0 and rid[251] == 1, str(starts))
+    g = LT.speed_signs(3, 0, 3)
+    check("speed trial: laps 0 and 1 mirrored, the same seed the same pattern", np.array_equal(g, -LT.speed_signs(3, 1, 3)) and np.array_equal(g, LT.speed_signs(3, 0, 3)) and set(np.abs(g)) == {1.0})
+    f = LT.speed_shape(rid, np.array([1.0, -1.0, 1.0]), 0.02, 2.0)
+    check("speed trial: 1 +- AMP inside a region, no step at its edge", abs(f[0] - 1.02) < 1e-9 and abs(f[500] - 0.98) < 1e-9 and np.abs(np.diff(f)).max() < 0.004 and len(f) == len(s), "%.4f" % np.abs(np.diff(f)).max())
+
+
 def t_section_factors():
     """K24: off it is the old step; on, it keeps the sections' own values away from the boundaries and has no step."""
     from gtr2_driving.optimum.longitudinal import section_factors
@@ -952,6 +966,7 @@ def main():
     t_edge_room()
     t_run_record()
     t_line_trial()
+    t_speed_trial()
     t_section_factors()
     t_tail_swing()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))

@@ -102,3 +102,33 @@ def factorial(trial, s, v, near, amp, dv):
     d = (np.asarray(s, float) - s0 + 0.5 * trial.length) % trial.length - 0.5 * trial.length
     shape = np.where((d >= -110.0) & (d < -20.0), 1.0 - dv, np.where((d >= -20.0) & (d < 60.0), 1.0 + dv, 1.0))
     return X, Y, m, shape, s0
+
+
+def regions(at, v):
+    """The corner regions of the plan: the region of each plan point, from the fastest point before a corner minimum in `at` to the fastest
+    point after it (plan M speed trial). Returns (region of each point, the first point of each region)."""
+    v, n = np.asarray(v, float), len(v)
+    starts = []
+    for j, i in enumerate(at):
+        p = at[j - 1]
+        span = np.arange(p, i + 1 if i > p else i + n + 1) % n
+        starts.append(int(span[np.argmax(v[span])]))
+    rid = np.zeros(n, int)
+    for j, a in enumerate(starts):
+        z = starts[(j + 1) % len(starts)]
+        rid[np.arange(a, z if z > a else z + n) % n] = j
+    return rid, starts
+
+
+def speed_signs(seed, k, n):
+    """The pattern of trial lap `k` (0, 1, ...): +1 faster, -1 slower for each corner; laps 0 and 1, 2 and 3, ... are mirrored."""
+    pair, second = divmod(int(k), 2)
+    return np.random.default_rng((int(seed), pair, 7)).choice((-1.0, 1.0), size=n) * (-1.0 if second else 1.0)
+
+
+def speed_shape(rid, signs, amp, ds, width=50.0):
+    """The factor on the planned speed at each point: 1 + amp * sign of its region, the steps spread over `width` m."""
+    f = 1.0 + float(amp) * np.asarray(signs, float)[rid]
+    m = max(1, int(round(width / ds)) | 1)
+    h = m // 2
+    return np.convolve(np.r_[f[-h:], f, f[:h]] if h else f, np.ones(m) / m, mode="valid")
