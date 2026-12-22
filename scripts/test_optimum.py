@@ -347,6 +347,49 @@ def t_throttle_ease():
     check("eased throttle back fast only with grip and a calm tail", np.allclose(c, [0.6, 0.5, 0.2, 0.2, 0.2, 0.2]), str(np.round(c, 2)))
 
 
+def t_time_learner():
+    """The per-corner time learner on a made-up track: corner 0 gains from speed, corner 1 loses, corner 2 does not care."""
+    from gtr2_driving.optimum import eventmem as EM, timelearn as TL
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], delta=0.02, step=0.01)
+    slope = np.array([-3.0, 3.0, 0.0])      # seconds per unit multiplier
+
+    def drive(k, slip=None):
+        m = L.multipliers(k)
+        T = 5.0 + slope * (m - 1.0)
+        if slip is not None:
+            T = T + slip
+        s, t = 0.0, 0.0
+        while s < 999.0:
+            j = min(int(max(s - 100.0, 0.0) // 300), 2)
+            t += 1.0 * (T[j] / 300.0 if s >= 100.0 else 0.02)
+            s += 1.0
+            L.tick(s, t)
+        return L.lap_end(k)
+
+    L.tick(985.0, -1.0)      # the first loop of a lap still reads the end of the one before
+    e0 = drive(0)
+    e1 = drive(1)
+    check("time learner: a result only after the second lap of a pair", e0 is None and e1 is not None)
+    check("time learner: the cost of the faster speed per corner", np.allclose(e1, slope * 0.02, atol=2e-3), str(np.round(e1, 4)))
+    check("time learner: steps towards the faster side, an indifferent corner stays", np.allclose(L.m, [1.01, 0.99, 1.0]), str(L.m))
+    for p in range(1, 9):
+        drive(2 * p), drive(2 * p + 1)
+    check("time learner: bounded at 0.96 and 1.04", np.allclose(L.m, [1.04, 0.96, 1.0]), str(L.m))
+    g = L.signs(18)
+    drive(18)
+    drive(19, slip=np.array([3.0 if g[0] < 0 else -3.0, 0.0, 0.0]))      # corner 0: the faster-planned lap was the one that lost 3 s
+    check("time learner: an incident on the faster lap backs off", abs(L.m[0] - 1.03) < 1e-9, str(L.m))
+    import json
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "e.json"
+        check("time learner: no memory, nothing written", EM.add_time(p, L.m, 3) is False and not p.exists())
+        p.write_text(json.dumps({"factors": [1.0]}), encoding="utf-8")
+        EM.add_time(p, L.m, 3)
+        check("time learner: multipliers through the event memory", np.allclose(EM.load_time(p, 3), L.m) and EM.load_time(p, 4) is None)
+
+
 def t_speed_pattern():
     """The fixed pattern of the confirmation run: letters to signs, and a flat plan for all zeros."""
     from gtr2_driving.optimum import linetrial as LT
@@ -982,6 +1025,7 @@ def main():
     t_run_record()
     t_line_trial()
     t_speed_pattern()
+    t_time_learner()
     t_speed_trial()
     t_section_factors()
     t_tail_swing()

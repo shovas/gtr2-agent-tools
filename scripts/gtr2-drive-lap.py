@@ -407,6 +407,7 @@ def main():
     ap.add_argument("--optimum-throttle-dither", type=float, default=0.0, help="plan M (2026-12-21), an identification instrument, not a driving model: from flying lap 1, random holds of 0.3-0.6 s trim the throttle by this fraction (half of the holds, seeded per session) while the steering command is over 0.10 and the car is on the throttle, to measure what trimming buys in path error and costs in speed at lock; logged as the full-log columns thr_dither and thr_hold. A negative value adds that much throttle (capped at full) in those holds instead. 0 = off")
     ap.add_argument("--optimum-steer-dither", type=float, default=0.0, help="plan M (review 2026-12-21 evening), an identification instrument, not a driving model: from flying lap 1 a random piecewise-constant steering offset of -AMP, 0 or +AMP (each held 0.15-0.40 s, seeded per session) is added to the tracker's command, so the response to steering can be measured free of the feedback loop (logged as the full-log column dither). 0 = off")
     ap.add_argument("--optimum-speed-pattern", nargs=3, default=None, metavar=("PATTERN", "AMP", "FIRST"), help="plan M, confirmation of a speed trial, not a driving model: after --optimum-learn-laps laps alternate between the planned speed with the per-corner PATTERN (one letter a corner: u = 1+AMP, d = 1-AMP, 0 = unchanged) and the flat plan; FIRST 0 starts with the pattern, 1 with the flat lap")
+    ap.add_argument("--optimum-time-learn", type=float, nargs=2, default=None, metavar=("DELTA", "STEP"), help="plan M: learn each corner's planned speed from its time: after --optimum-learn-laps laps come in mirrored pairs at multiplier x (1 +- DELTA), and each corner steps STEP towards the faster side (0.96..1.04); the multipliers go into the event memory and qualifying starts with them")
     ap.add_argument("--optimum-speed-trial", type=float, nargs=2, default=None, metavar=("SEED", "AMP"), help="plan M, an experiment for practice, not a driving model: after --optimum-learn-laps every corner of the plan is driven with its planned speed times 1+AMP or 1-AMP, drawn from SEED, in laps mirrored in pairs; the learned factors stay fixed, so the time each corner gains or loses is measured causally")
     ap.add_argument("--optimum-factorial", type=float, nargs=3, default=None, metavar=("S", "AMP", "DV"), help="plan M (brief 2026-12-21 day), an experiment for practice, not a driving model: after --optimum-learn-laps the flying laps cycle ABCDDCBA at the corner nearest S m: A the base, B the line (entry AMP m to the inside, apex AMP m to the outside), C the speed shape (entry x(1-DV), apex and exit x(1+DV)), D both; the learned factors stay fixed")
     ap.add_argument("--optimum-release-trial", type=float, default=0.0, metavar="HOLD", help="plan M (brief 2026-12-21), an experiment for practice, not a driving model: on flying laps 1, 4, 5, 8, 9 (ABBA pairs) the last 0.25 of brake comes off over HOLD seconds while the throttle is low and the car is turning (|steer| > 0.08), more front load in the coast before the minimum; other laps unchanged (0 = off)")
@@ -1288,6 +1289,22 @@ def main():
                     rid_, starts_ = olt_.regions(at_, d_["v"])
                     opt_["strial"] = {"v0": opt_["vbase"].copy(), "rid": rid_, "n": len(at_), "k": None, "fix": olt_.pattern_signs(args.optimum_speed_pattern[0], len(at_))}
                     print("optimum speed pattern: %s amplitude %s, corners at " % (args.optimum_speed_pattern[0], args.optimum_speed_pattern[1]) + " ".join("%.0f" % d_["s"][i_] for i_ in at_) + " m", flush=True)
+                if args.optimum_time_learn:      # plan M: each corner's planned speed learned from its time
+                    from gtr2_driving.optimum import linetrial as olt_, timelearn as otl_
+                    at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
+                    rid_, starts_ = olt_.regions(at_, d_["v"])
+                    tl_ = otl_.CornerTimeLearner([d_["s"][i_] for i_ in starts_] + [d_["s"][-1] - 5.0], *args.optimum_time_learn)
+                    opt_["tlearn"] = {"l": tl_, "v0": opt_["vbase"].copy(), "rid": rid_, "pairs": 0}
+                    print("optimum time learner: delta %g step %g, corners at " % tuple(args.optimum_time_learn) + " ".join("%.0f" % d_["s"][i_] for i_ in at_) + " m", flush=True)
+                    if args.optimum_event_load:
+                        m_ = oem_.load_time(runs_ / args.optimum_event_load, tl_.n)
+                        if m_ is None:
+                            print("event memory: no time multipliers from practice", flush=True)
+                        else:
+                            tl_.m = np_.array(m_)
+                            opt_["vbase"] = opt_["tlearn"]["v0"] * tl_.factor(rid_, None, float(d_["s"][1] - d_["s"][0]))
+                            opt_["lon"].v = opt_["vbase"] * olo_.section_factors(d_["s"], opt_["f"], args.optimum_factor_blend)
+                            print("event memory: time multipliers from practice " + " ".join("%.2f" % x_ for x_ in m_), flush=True)
                 if args.optimum_factorial:      # plan M factorial (brief 2026-12-21 day)
                     from gtr2_driving.optimum import linetrial as olt_
                     t_ = opt_["trk"].p
@@ -2787,6 +2804,24 @@ def main():
                             opt_["vbase"] = st2_["v0"] * olt_.speed_shape(st2_["rid"], g_, amp_, float(opt_["s"][1] - opt_["s"][0]))
                             opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
                             live_event("OPTIMUM", now - t0, x, z, speed, "speed trial: lap %d k %d pattern %s" % (tel["lap"] - start_lap, k_, "".join("+" if q_ > 0 else "-" if q_ < 0 else "0" for q_ in g_)))
+                        if opt_.get("tlearn") is not None:      # plan M time learner: region times every loop, the next lap's speeds at the line
+                            st3_ = opt_["tlearn"]
+                            tl_ = st3_["l"]
+                            if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not args.optimum_event_load and args.optimum_learn_laps > 0 and tel["lap"] - start_lap > args.optimum_learn_laps:
+                                k_ = tel["lap"] - start_lap - args.optimum_learn_laps - 1
+                                e_ = tl_.lap_end(k_ - 1) if k_ > 0 else None
+                                if e_ is not None:
+                                    st3_["pairs"] += 1
+                                    live_event("OPTIMUM", now - t0, x, z, speed, "time learner: pair %d, cost of the faster speed " % st3_["pairs"] + " ".join("-" if np_.isnan(q_) else "%+.3f" % q_ for q_ in e_) + "; multipliers " + " ".join("%.2f" % q_ for q_ in tl_.m))
+                                    if args.optimum_event_save:
+                                        oem_.add_time(runs_ / args.optimum_event_save, tl_.m, st3_["pairs"])
+                                tl_.cross, tl_.prev = [], None
+                                opt_["vbase"] = st3_["v0"] * tl_.factor(st3_["rid"], k_, float(opt_["s"][1] - opt_["s"][0]))
+                                opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
+                                live_event("OPTIMUM", now - t0, x, z, speed, "time learner: lap %d k %d speeds %s" % (tel["lap"] - start_lap, k_, "".join("+" if q_ > 0 else "-" for q_ in tl_.signs(k_))))
+                            elif opt_["lap"] is not None and tel["lap"] != opt_["lap"]:
+                                tl_.cross, tl_.prev = [], None
+                            tl_.tick(float(oi_["s"]), now)
                         if opt_.get("fac") is not None and tel["lap"] != opt_["lap"]:      # plan M factorial: this lap's cell, set on the straight
                             fc_ = opt_["fac"]["cellf"](tel["lap"] - start_lap, args.optimum_learn_laps)
                             fa_ = opt_["fac"]

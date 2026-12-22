@@ -33,6 +33,26 @@ def load_rear(path):
     return {"mu": mu, "share": sh} if 0.8 <= mu <= 1.8 and all(0.0 <= x <= 1.0 for x in sh) else None
 
 
+def add_time(path, mult, pairs):
+    """Plan M: add the per-corner time learner's multipliers to a saved memory, after each practice lap pair. No memory there: nothing is written."""
+    try:
+        m = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    m["time"] = {"mult": [round(float(x), 5) for x in mult], "pairs": int(pairs)}
+    path.write_text(json.dumps(m), encoding="utf-8")
+    return True
+
+
+def load_time(path, n):
+    """The practice multipliers, or None (none saved, or not plausible). The key is checked by load()."""
+    try:
+        f = [float(x) for x in json.loads(path.read_text(encoding="utf-8"))["time"]["mult"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return f if len(f) == n and all(0.9 <= x <= 1.1 for x in f) else None
+
+
 def load(path, k, n=None):
     """The factors as a list; ValueError when the memory is missing, of something else, or not plausible. n: the number of sections (None = not checked)."""
     try:
