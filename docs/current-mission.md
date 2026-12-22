@@ -3,6 +3,28 @@
 > **Now (2026-12-22):** qualifying first, plan M (`docs/optimum-implementation-plan-13.md`); the current standing is in
 > `memory/current-standing.md`. Below, a later dated paragraph overrides an earlier one (the plan H mission is closed).
 
+## Plan now (2026-12-22, after the plan review)
+
+Target 1:45.593, clean and repeatable, race pace kept. The per-corner time learner is worth 0.19 to 0.25 s when its practice survives (best
+lap 1:45.617), but learner practices failed 5 of 12 against 0 of 9 control practices. **Reliability is the blocker, not speed.**
+
+1. **Reliability screen** of the current learner: practices only (`gtr2-event-queue.py --practice-only`), each ending at its first off-track,
+   seeds 5 to 12. Passes with 8 practices and at most 1 failure; stops at the 2nd. (A true failure rate of 30 % passes 1 time in 4, of
+   10 % 4 times in 5: a screen, not a proof. Its failures and passes are added up with the event practices.)
+2. **If it passes:** matched events under the pass rule below, then race pace at 50 L. Report the error also with the historic event spread
+   (0.09 s) while a side has fewer than four events.
+3. **If it fails:** place each failure. On the plain plan's own weak spots (braking slide near 2547 m, 1.5 % of laps; exit weave near 2660 m),
+   fix the base driver, which helps both arms; otherwise cut the learner's exploration before adding rules.
+
+**Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):
+1. Write what will decide it and what stops it (runs, failures).
+2. Look in the logs already on file for the assumption (gear, factor curve, earlier failures).
+3. Replay a learner change against the failures on file (`scripts/gtr2-learner-replay.py`): what it would still ask for will happen again.
+4. A code path that has never run in the game gets a short session before a queue depends on it.
+5. Change one thing at a time; keep the standing protocol (10-lap practice, section factors to lap 10, gear stay 1.3 in both arms) unless data
+   says why.
+6. Use the cheapest run that can answer the question.
+
 **Since 2026-12-16 (user): qualifying first.** Beat the real MC12 qualifying time (1:46.975), then work toward the pole (1:45.593), inside plans L and M: `docs/optimum-implementation-plan-12.md` section 37. The race targets are reached (L.60). **The MC12 qualifying time is beaten since 2026-12-16 14:00 (L.66, median 1:46.75, section 42); the pole is the open target.** Since 2026-12-17: L.86, median 1:46.06, best 1:45.97 on 28 L (section 56.9). **Race base since 2026-12-17 evening: L.86** (two independent 10-lap 50 L runs, both 1:46.65 mean against L.60 1:47.77, no track limits; section 57.4). **Qualifying after a practice in the same event: median 1:45.92 (two events, 18 L), best 1:45.89; 0.32 s better than without practice.** **Current brief (2026-12-18): a coordinated acceleration decision (reference governor), closed-loop trajectory prediction, faster unloaded-wheel recovery, faster confidence-weighted learning, a fuel budget before every session, careful controller speed-up, the ledger on the practice-to-qualifying baseline (plan 12 section 59).** Previous brief (2026-12-17 evening): coordinate the throttle limits as one constraint system, learn from L.92 (trajectory prediction checked at 0.2, 0.5 and 1.0 s), test K43 to K46 singly, make practice-to-qualifying a first-class workflow, speed up controller and process, rebuild the time-loss ledger on L.86 (plan 12 section 58).** Earlier brief (11:45): section 56. What follows is the history.
 
 **Mission (user, 2026-12-09):** take the fourth driving model `optimum` from its 1:52.4 plateau to M3 (1:50.8) and on towards M4 (1:48.5)

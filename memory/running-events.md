@@ -33,6 +33,13 @@ Time learner (candidate): the base plus `--optimum-time-learn 0.015 0.01 --optim
 
 **[T]** The path and plan files under `scripts/gtr2_ui/runs/` are not tracked: a fresh clone does not have them.
 
+## Screening reliability and replaying failures
+
+- **[I]** `scripts/gtr2-event-queue.py --practice-only --max-voids 2 ...`: practices only, each ending at its first off-track. Dry-run checked; not
+  yet run in the game.
+- **[T]** `scripts/gtr2-learner-replay.py <id> ... --delta 0.01`: what the present learner would ask at each past failure (a screen, not a
+  prediction: the laps were driven under older rules).
+
 ## Traps when queueing
 
 - **[T]** Each new session imports `scripts/gtr2-drive-lap.py` and `scripts/gtr2_driving/**`, so an edit made while a queue runs changes the runs still

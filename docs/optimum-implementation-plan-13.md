@@ -1497,3 +1497,20 @@ The seed-3 practice voided on a rear slide under braking at about 2547 m (sidesl
 **Braking slide near 2547 m (708 laps).** Over 12° after 2450 m: 1.5 % of laps with the plain plan, 9 % with 2095 and 2615 m both slower, 44 % (4 of 9) with 2095 faster and 2615 slower, 0 of 44 with the other combinations. A base weakness that a step down between two corners makes much worse.
 
 **Next version (tested on a copy):** no probed lap steps down more than 1.5 probes between neighbouring corners; each corner's requested speed is capped, probe included, at 1 % above nominal for each 1.5° between its normal sideslip peak and 9° (about +1.3 % at 2615 m, +1.9 % at 4525 m, +3.7 % at 1480 m); the pair effect is divided by the speeds actually asked for.
+
+## Plan review (2026-12-22, user request)
+
+**What was lost.** About 3.5 of 17 driving hours went on voided or confounded runs. Learner practices failed 5 of 12 (10-lap); control practices 0 of 9.
+
+| Mistake | Cost | Check that would have caught it |
+|---|---|---|
+| Practice lengthened to 13 laps, against the standing 10 | 2 events voided | keep the protocol unless data says why |
+| Learner's qualifying path never run before a queue | 3 qualifying sessions crashed | short session first |
+| Section factors frozen at lap 4 | 1 event confounded | the factor curve was in the logs |
+| Gear choice at 3140 m not looked at | 8 events partly confounded | the gear column was in the logs |
+| Learner built although the speed trial had stopped 3 of 4 sessions on off-tracks | reliability became the blocker late | count failures of the experiment behind a design |
+| Each new safety rule judged by one or two events | 5 versions, none decided | with about 4 failures in 10, one clean event says almost nothing |
+| New rules started without replaying past failures | a queue started that would still allow 2 of 6 | `gtr2-learner-replay.py` |
+| Full events while the question was practice reliability | qualifying and control time spent on a learner not yet viable | practice-only screen |
+
+**Replay of the six voided practices with the current rules at a 1 % probe:** four would now be asked at or below the plain plan, two at about 1 % above it. 154116 (braking slide at 2547 m) happened at essentially the plain speed: the base driver's own weakness. The replay feeds laps driven under older rules, so it screens rather than predicts.

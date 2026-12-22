@@ -6,7 +6,11 @@ game. After each event a summary of its flying laps (lap 1 of each session left 
 nothing is started: the commands are printed. It never starts while the game runs, and stops the queue if the game is left open or the
 stop file exists (create it to end the queue after the running event, without killing the game).
 
+--practice-only drives the practice alone and ends a session at its first off-track: the cheap way to measure how often a candidate's
+practice fails before any qualifying is spent on it. --max-voids N stops the queue at the N-th failed practice (the gate has failed).
+
 usage: python -I scripts/gtr2-event-queue.py control.txt learner.txt control.txt learner.txt [--mode normal] [--stop-file stop] --run
+       python -I scripts/gtr2-event-queue.py --practice-only --max-voids 2 seed5.txt seed6.txt seed7.txt --run
 --mode sets the qualifying sessions per event: quick 1, normal 3 (default), full 5 (only when the user asks for it).
 Standard library only."""
 import argparse
@@ -31,9 +35,25 @@ def paired():
 
 
 def command(options, a):
+    if a.practice_only:
+        return [str(HERE / ".venv" / "Scripts" / "python.exe"), "-I", str(HERE / "gtr2-explore.py"), "--kind", "none", "--laps", str(a.laps),
+                "--offtracks", "1", "--extra=" + options, "--run"]
     return [sys.executable if "venv" in sys.executable.lower() else str(HERE / ".venv" / "Scripts" / "python.exe"), "-I", str(HERE / "gtr2-explore.py"),
             "--kind", "none", "--laps", str(a.laps), "--offtracks", str(a.offtracks), "--event", str(a.quali_laps),
             "--event-sessions", str(SESSIONS[a.mode]), "--event-fuel", str(a.fuel), "--extra=" + options, "--run"]
+
+
+def failed(new):
+    """A practice fails on any off-track, track limit or stop, and when it left no record."""
+    for p in new:
+        try:
+            r = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return True
+        o = str(r.get("outcome", ""))
+        if "off-track" in o or "stopped" in o or any(l.get("track_limits", 0) for l in r.get("laps", [])):
+            return True
+    return not new
 
 
 def summary(new):
@@ -63,6 +83,8 @@ def main():
     ap.add_argument("--quali-laps", type=int, default=4, help="flying laps per qualifying session")
     ap.add_argument("--fuel", type=int, default=17, help="FuelSetting of qualifying (litres - 1)")
     ap.add_argument("--offtracks", type=int, default=3, help="a session stops after this many off-tracks")
+    ap.add_argument("--practice-only", action="store_true", help="drive practices only, each ending at its first off-track")
+    ap.add_argument("--max-voids", type=int, default=0, help="--practice-only: stop the queue at this many failed practices (0 = no limit)")
     ap.add_argument("--stop-file", type=Path, default=None, help="when this file exists, no further event is started")
     ap.add_argument("--run", action="store_true", help="start the game (only with the user's agreement)")
     a = ap.parse_args()
@@ -72,13 +94,17 @@ def main():
         raise SystemExit("option file not read: %s" % e)
     if not all("--optimum-learn-laps" in t for t in texts):
         raise SystemExit("every option file needs --optimum-learn-laps (an event learns in practice)")
-    print("event queue (mode %s): %d events, practice %d laps, %d qualifying sessions of %d laps" % (a.mode, len(texts), a.laps, SESSIONS[a.mode], a.quali_laps), flush=True)
+    if a.practice_only:
+        print("practice screen: %d practices of %d laps, each ending at its first off-track%s" % (len(texts), a.laps, "; queue ends at %d failures" % a.max_voids if a.max_voids else ""), flush=True)
+    else:
+        print("event queue (mode %s): %d events, practice %d laps, %d qualifying sessions of %d laps" % (a.mode, len(texts), a.laps, SESSIONS[a.mode], a.quali_laps), flush=True)
     if not a.run:
         for p, t in zip(a.options, texts):
             print("%s: %s" % (p.name, subprocess.list2cmdline(command(t, a))), flush=True)
         print("nothing started (give --run, after the user's agreement)")
         return 0
     game = paired()
+    voids = done = 0
     for n, (p, t) in enumerate(zip(a.options, texts), 1):
         if a.stop_file and a.stop_file.exists():
             print("stop file found: queue ended before event %d" % n, flush=True)
@@ -90,7 +116,16 @@ def main():
         print("event %d %s: started %s" % (n, p.name, time.strftime("%H:%M:%S")), flush=True)
         code = subprocess.run(command(t, a), cwd=str(HERE.parent), capture_output=True, text=True, errors="replace", check=False)
         print("event %d %s: ended %s, exit %d" % (n, p.name, time.strftime("%H:%M:%S"), code.returncode), flush=True)
-        print("  " + summary(set(RUNS.glob("run_2*.json")) - before), flush=True)
+        new = set(RUNS.glob("run_2*.json")) - before
+        if a.practice_only:
+            bad = failed(new)
+            voids, done = voids + bad, done + 1
+            print("  %s | practices so far: %d, failed %d" % (summary(new).split(" | ")[0], done, voids), flush=True)
+            if a.max_voids and voids >= a.max_voids:
+                print("gate failed: %d failed practices; queue ended" % voids, flush=True)
+                break
+        else:
+            print("  " + summary(new), flush=True)
     return 0
 
 

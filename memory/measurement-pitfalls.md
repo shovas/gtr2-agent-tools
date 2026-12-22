@@ -12,4 +12,5 @@ Claims dated 2026-12-22 or earlier.
 - **[O]** Discrete decisions near a threshold (gear choice) look like random event-to-event spread; look for them when two equal drivers differ.
 - **[T]** A run's full log can be a second off its run id: take the file name from `run_<id>.json` (`files.full`).
 - **[T]** Add the lap times with a tool, never by hand (one event mean was reported 0.09 s wrong).
+- **[I]** A failure rate near 4 in 10 cannot be judged from one or two runs: screen practices alone, many of them, before full events.
 - **[O]** Event means differ by about 0.09 s between equal drivers: two events a side give a weak error estimate (pass rule: `docs/current-mission.md`).
