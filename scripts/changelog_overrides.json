@@ -3954,5 +3954,6 @@
       "fix",
       "Driving model: the experimental throttle easing no longer switches itself off in some corners, and a new experimental option calms a tail that swings from side to side"
     ]
-  ]
+  ],
+ "455766a": [["docs", "first event of the improved time learner, mean 1:45.76 on the game's timer (plan 13; the commit subject's 1:45.67 was an adding error)"]]
 }
