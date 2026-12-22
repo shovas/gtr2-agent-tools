@@ -1,0 +1,32 @@
+# The per-corner time learner
+
+Code `scripts/gtr2_driving/optimum/timelearn.py`; record: plan 13 from "Per-corner speed trial" on. Event-scoped, no stored map.
+
+## Why it worked
+
+- **[V]** The grip learner optimised how much of the tyres was used, not lap time. A randomised trial found six of ten corners faster with
+  +2 % planned speed; the pattern lap beat the flat lap in 16 of 16 pairs (median 0.38 s; 20261221_234033 to 20261222_010001).
+- **[V]** The gain is in braking and up to the minimum, often with no higher minimum speed; 1175, 2095 and 4525 m lose on the exit.
+
+## Lessons from its failures
+
+- **[V]** Freezing the section (grip) factors early gave back the gain: learn factors to lap 10, run the pairs beside them.
+- **[V]** A spin at the last corner voids practice. Faster laps there ran at 8 to 10 degrees of sideslip before any spin, normal laps about 6.5:
+  the faster side now closes at the corner's own normal peak + 1.5 degrees.
+- **[V]** A slide on a *slower* probe came from the step down after a faster previous corner, not from the corner (660 m: 12 of 13 such laps,
+  0 of 51 others). Corner changes now blend over 150 m, and such a slide closes nothing.
+- **[V]** A one-sided pair (one side closed) must be divided by the probes actually driven.
+- **[O]** Its probes make the grip learner end 2 to 3 % lower at 1500 and 3000 m; factors are now held within a pair.
+- **[V]** All first-version events used seed 1: one exploration history only. Vary `--optimum-time-seed`.
+
+## Checked and not worth building (2026-12-22, about 590 laps of logs)
+
+- **[V]** Credit to neighbouring regions: same signs as own-region credit where resolved, 2 to 4 times noisier. 470 m is overstated by about 40 %.
+- **[V]** Exit speed as a value of the exit state: explains little of the next region's time.
+- **[V]** A velocity-squared feasibility pass: with the 150 m blend a 3 % step adds at most 1 m/s2 of braking demand.
+- **[V]** No approach signal separates spun from passed laps at the last corner until about 15 m before the slide; the existing `SlipWarning`
+  also fires on passed laps.
+- **[I]** (synthetic track) A pooled estimate of each corner's slope beats the fixed step by about 0.04 s with fewer wrong steps: bundle it with
+  the next change that needs a game test.
+- **[H]** Probe designs matter little while each corner is judged on its own region; approach and exit multipliers would double the unknowns for
+  three pairs.

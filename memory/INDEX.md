@@ -1,0 +1,17 @@
+# Persistent memory: index
+
+Read this first; open only the notes the task needs. Rules: `docs/agent-memory.md`. Public repository: no personal details.
+
+Marks used in notes: **[V]** verified (read back from the game or a tool's output), **[O]** observed (seen in data, not controlled),
+**[I]** inferred, **[H]** untested hypothesis. Evidence is a session id (`scripts/gtr2_ui/runs/run_<id>.json`, per machine) or a file.
+
+| Note | Read it when |
+|---|---|
+| [current-standing.md](current-standing.md) | starting any performance work: target, best results, what is running or undecided |
+| [running-events.md](running-events.md) | driving matched events: commands, option sets, queue discipline, traps |
+| [time-learner.md](time-learner.md) | touching `--optimum-time-learn` or speed learning |
+| [imola-mc12-corners.md](imola-mc12-corners.md) | a corner misbehaves, or a speed, gear or safety change is planned |
+| [measurement-pitfalls.md](measurement-pitfalls.md) | analysing logs or judging a comparison |
+| [what-did-not-work.md](what-did-not-work.md) | before proposing a lever: tried ones and why they failed |
+
+Elsewhere: mission and pass rule `docs/current-mission.md`; full record `docs/optimum-implementation-plan-13.md`; external sources `knowledge/INDEX.md`.

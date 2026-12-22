@@ -1,0 +1,25 @@
+# Imola, Maserati MC12: what each corner does
+
+Knowledge about behaviour, not driving instructions: the driver must not get corner-specific fixes (project rule).
+Distances are along the `optimum_path_l66` path. Slope: region time per +1 % planned speed, **[V]** 31 randomised pairs, +- 1 SE.
+Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[V]**.
+
+| Corner (m) | Slope (s) | Sideslip | Notes |
+|---|---|---|---|
+| 470 | -0.056 +- 0.004 | 5.3 / 6.5 | gains; part of it is paid back next (total -0.034) |
+| 660 | -0.031 +- 0.007 | 6.6 / 7.6 | slides when 470 is faster and this one slower |
+| 1175 | +0.010 +- 0.003 | 5.2 / 5.8 | best near the unchanged plan (both directions cost) |
+| 1480 | -0.060 +- 0.003 | 3.4 / 3.6 | gains; section factor keeps rising after lap 5 |
+| 2095 | +0.009 +- 0.003 | 7.3 / 7.5 | faster entry costs the exit |
+| 2615 | -0.041 +- 0.012 | 7.1 / 8.1 | slides on the step down after 2095; exit weave near 2660 m voided 13-lap practices |
+| 3140 | -0.051 +- 0.002 | 3.1 / 3.8 | gear decides it, see below |
+| 3885 | -0.027 +- 0.002 | 5.5 / 5.9 | gains |
+| 4005 | +0.001 +- 0.005 | 6.3 / 7.9 | may gain into the next corner (not resolved) |
+| 4525 | +0.005 +- 0.016 | 6.2 / 7.5 | **most dangerous**: faster entry snaps the exit (spins); exit kerbs; car may not recover |
+
+## Gear at 3140 m
+
+- **[V]** 2nd is about 0.17 s faster than 3rd through 2950 to 3560 m (same driver: 13.01 to 13.14 s against 13.22 to 13.39 s).
+- **[V]** The driver takes the lower gear only if the plan stays in it at least `--optimum-gear-stay` seconds; here the planned stay is 1.53 to
+  1.58 s, so with 1.5 the choice flipped between sessions with tiny plan differences. 1.3 gives 2nd every time; no other corner is near (next 2.16 s).
+- **[H]** Better: let the driver's own estimate of the lower gear's time gain (0.196 s here) decide near the threshold.

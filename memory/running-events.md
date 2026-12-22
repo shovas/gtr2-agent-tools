@@ -1,0 +1,33 @@
+# Driving matched events
+
+## Command
+
+One event = practice and qualifying in one run of the game (start it only with the user's agreement, as for any driving):
+
+```
+python -I scripts/gtr2-explore.py --kind none --laps 10 --offtracks 3 --event 4 --event-sessions 3 --event-fuel 17 --extra="<options>" --run
+```
+
+10 practice laps on 50 L, then three qualifying sessions of 4 laps on 18 L (FuelSetting 17). A practice with a track limit or three
+off-tracks voids the event; count it against the candidate. After each event: `git -C <game folder> checkout -- UserData ReplayData`, and
+check no `GTR2.exe` is left. Candidate and control events alternate. Lap 1 of each session is left out of the mean.
+
+## Options (as of 2026-12-22)
+
+Qualifying base (control):
+
+```
+--optimum-path scripts/gtr2_ui/runs/optimum/optimum_path_l66.npz --optimum-steer --optimum-ff 1.9 --optimum-slip 0.6 --optimum-pedals 1.025 --optimum-pedals-lam --optimum-wide 1.0 --plan-file scripts/gtr2_ui/runs/optimum/optimum_plan_lam.json --plan-file-flying --optimum-pedals 1.06 --optimum-slip 0.40 --optimum-gear-ahead --optimum-blip 0.2 --optimum-gear-rpm 0.92 --optimum-gear-lat 15 --optimum-gear-lat-win 0.5 --optimum-gear-brake-only --optimum-gear-own-brake --optimum-s-cont --optimum-slip-load 0.2 --optimum-brake-decel 13.0 --optimum-lat-max 22.5 --optimum-learn --optimum-learn-laps 10 --optimum-learn-load --optimum-grip-plan 0.1 --optimum-grip-target 0.45 --publish-once --optimum-accel-law 0.9 --optimum-overlap-kappa 0.004 --optimum-unwind-kappa 0.006 --optimum-unwind-lat 12 --optimum-trail-rate 2 --optimum-slip-axle 0.45 --optimum-ease 0.2 --optimum-gear-stay 1.3 --optimum-pedal-blend 1.0 --optimum-track-smooth --optimum-settle 5 --optimum-ease-back 12 --optimum-learn-light 0.5 --optimum-unwind-grip 1.0 --optimum-gear-own-power --optimum-gear-shift-rpm 7300 --optimum-learn-unloaded --optimum-tau 0.11 --optimum-learn-sustained 0.3 --optimum-sustained-target 0.72 --optimum-factor-blend 100 --flare-guard 1.5 --anti-stall-live 1400 --optimum-gear-predict 0.005 --optimum-gear-corner-predict 0.012 --optimum-slide-time 0.2 --optimum-gear-calm-down --optimum-sustained-drive --optimum-learn-err-room 2.0 --optimum-learn-high 1.20
+```
+
+Time learner (candidate): the base plus `--optimum-time-learn 0.015 0.01 --optimum-time-learn-from 4 --optimum-time-seed N` (a new N each event).
+
+**[V]** The path and plan files under `scripts/gtr2_ui/runs/` are not tracked: a fresh clone does not have them.
+
+## Queue discipline
+
+- **[V]** While a queue runs, do not edit `scripts/gtr2-drive-lap.py` or `scripts/gtr2_driving/**`: each new session imports them.
+  Prepare changes on a copy, apply when no session runs. Docs and `memory/` are safe.
+- Run offline analysis at low CPU priority (`nice -n 19`) beside a timed session.
+- To end a queue after the running event, have the queue script test for a stop file before each event; do not kill a running game.
+- A finished queue is not a finished job: queue the next one before writing up.
