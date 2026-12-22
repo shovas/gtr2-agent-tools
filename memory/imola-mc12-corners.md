@@ -1,7 +1,7 @@
 # Imola, Maserati MC12: what each corner does
 
 Knowledge about behaviour, not driving instructions: the driver must not get corner-specific fixes (project rule).
-Claims dated 2026-12-22. Distances are along the `optimum_path_l66` path. Slope: region time per +1 % planned speed, **[T]** 31 randomised pairs, +- 1 SE.
+Claims dated 2026-12-22; session ids and tables in plan 13 (`docs/optimum-implementation-plan-13.md`). Distances are along the `optimum_path_l66` path. Slope: region time per +1 % planned speed, **[T]** 31 randomised pairs, +- 1 SE.
 Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[O]**.
 
 | Corner (m) | Slope (s) | Sideslip | Notes |

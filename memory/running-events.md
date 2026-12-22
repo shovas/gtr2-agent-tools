@@ -16,7 +16,8 @@ check no `GTR2.exe` is left. Candidate and control events alternate. Lap 1 of ea
 
 ## Options (as of 2026-12-22)
 
-Qualifying base (control):
+Control of the 2026-12-22 comparisons: the accepted qualifying base plus `--optimum-gear-stay 1.3`, which is not yet adopted
+(`docs/current-mission.md` names the accepted base):
 
 ```
 --optimum-path scripts/gtr2_ui/runs/optimum/optimum_path_l66.npz --optimum-steer --optimum-ff 1.9 --optimum-slip 0.6 --optimum-pedals 1.025 --optimum-pedals-lam --optimum-wide 1.0 --plan-file scripts/gtr2_ui/runs/optimum/optimum_plan_lam.json --plan-file-flying --optimum-pedals 1.06 --optimum-slip 0.40 --optimum-gear-ahead --optimum-blip 0.2 --optimum-gear-rpm 0.92 --optimum-gear-lat 15 --optimum-gear-lat-win 0.5 --optimum-gear-brake-only --optimum-gear-own-brake --optimum-s-cont --optimum-slip-load 0.2 --optimum-brake-decel 13.0 --optimum-lat-max 22.5 --optimum-learn --optimum-learn-laps 10 --optimum-learn-load --optimum-grip-plan 0.1 --optimum-grip-target 0.45 --publish-once --optimum-accel-law 0.9 --optimum-overlap-kappa 0.004 --optimum-unwind-kappa 0.006 --optimum-unwind-lat 12 --optimum-trail-rate 2 --optimum-slip-axle 0.45 --optimum-ease 0.2 --optimum-gear-stay 1.3 --optimum-pedal-blend 1.0 --optimum-track-smooth --optimum-settle 5 --optimum-ease-back 12 --optimum-learn-light 0.5 --optimum-unwind-grip 1.0 --optimum-gear-own-power --optimum-gear-shift-rpm 7300 --optimum-learn-unloaded --optimum-tau 0.11 --optimum-learn-sustained 0.3 --optimum-sustained-target 0.72 --optimum-factor-blend 100 --flare-guard 1.5 --anti-stall-live 1400 --optimum-gear-predict 0.005 --optimum-gear-corner-predict 0.012 --optimum-slide-time 0.2 --optimum-gear-calm-down --optimum-sustained-drive --optimum-learn-err-room 2.0 --optimum-learn-high 1.20

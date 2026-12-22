@@ -9,7 +9,7 @@ Status marks: **[T]** tested (controlled or randomised comparison, or read back)
 | Note | Read it when |
 |---|---|
 | [current-standing.md](current-standing.md) | starting any performance work: target, best results, what is running or undecided |
-| [running-events.md](running-events.md) | driving matched events: commands, option sets, queue discipline, traps |
+| [running-events.md](running-events.md) | driving matched events: commands, option sets, queueing traps |
 | [time-learner.md](time-learner.md) | touching `--optimum-time-learn` or speed learning |
 | [imola-mc12-corners.md](imola-mc12-corners.md) | a corner misbehaves, or a speed, gear or safety change is planned |
 | [measurement-pitfalls.md](measurement-pitfalls.md) | analysing logs or judging a comparison |
