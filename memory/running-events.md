@@ -4,6 +4,12 @@ Claims dated 2026-12-22.
 
 ## Command
 
+Several events in turn (one line of options per file; `--run` only with the user's agreement; not yet used for a real event):
+
+```
+python -I scripts/gtr2-event-queue.py control.txt learner.txt control.txt learner.txt --run
+```
+
 One event = practice and qualifying in one run of the game (start it only with the user's agreement, as for any driving):
 
 ```

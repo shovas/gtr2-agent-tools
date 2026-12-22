@@ -17,5 +17,5 @@ Updated 2026-12-22, afternoon.
 - Not measured: race pace at 50 L with the learner.
 - After that: race pace at 50 L with whatever learner passes; the 2547 m braking slide (same place as the speed trial's six off-tracks on
   slower laps) is being traced.
-- To do when driving stops: `scripts/gtr2-records.py` (not run since 2026-12-17, `docs/lap-session-monitoring.md`); move the event queue runner
-  from the temporary folder into `scripts/`.
+- To do when driving stops: `scripts/gtr2-records.py` (not run since 2026-12-17, `docs/lap-session-monitoring.md`); use `scripts/gtr2-event-queue.py` for the next queue
+  (the queue started 16:00 still runs from the temporary script).
