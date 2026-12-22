@@ -26,10 +26,10 @@ Time learner (candidate): the base plus `--optimum-time-learn 0.015 0.01 --optim
 
 **[T]** The path and plan files under `scripts/gtr2_ui/runs/` are not tracked: a fresh clone does not have them.
 
-## Queue discipline
+## Traps when queueing
 
-- **[T]** While a queue runs, do not edit `scripts/gtr2-drive-lap.py` or `scripts/gtr2_driving/**`: each new session imports them.
-  Prepare changes on a copy, apply when no session runs. Docs and `memory/` are safe.
-- Run offline analysis at low CPU priority (`nice -n 19`) beside a timed session.
-- To end a queue after the running event, have the queue script test for a stop file before each event; do not kill a running game.
-- A finished queue is not a finished job: queue the next one before writing up.
+- **[T]** Each new session imports `scripts/gtr2-drive-lap.py` and `scripts/gtr2_driving/**`, so an edit made while a queue runs changes the runs still
+  queued. Changes were prepared on a copy and applied with no session running; docs and `memory/` are not imported.
+- **[I]** Offline analysis beside a timed session can disturb the driver's loop; it was run at low CPU priority (`nice -n 19`).
+- **[T]** A queue can be ended after the running event, without killing the game, if its script tests for a stop file before each event.
+- **[O]** Writing up a finished queue before starting the next one left the game idle for long stretches.

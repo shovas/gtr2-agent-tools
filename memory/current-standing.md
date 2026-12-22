@@ -9,6 +9,9 @@ Updated 2026-12-22, afternoon.
 - **[T]** First version of the learner: 0.19 s faster than control over matched events (4.6 standard errors from event means, 3.7 matched
   pairs) but **not adopted**: one practice in four voided on a spin.
 - **[T]** Accepted qualifying base before this work: model L.86 with `--optimum-learn-high 1.20`, median about 1:45.9.
-- Not measured: race pace at 50 L with the learner; the learner with other seeds (running).
-- Next in line: finish the 2+2 of base against revised learner; apply three audit fixes (previous lap's last corner, slides kept out of the
-  normal sideslip, applied multipliers logged); then race pace.
+- **Running since about 13:00:** four events in turn: base, learner seed 2, base, learner seed 3 (options: [running-events.md](running-events.md),
+  revised learner `a5c974e`). Judged by the pass rule of `docs/current-mission.md` on flying laps 2 to 4, `game_time`; a voided practice counts
+  against its arm. Results land in `scripts/gtr2_ui/runs/run_<id>.json`.
+- Not measured: race pace at 50 L with the learner.
+- After that: apply three audit fixes (first corner reads the previous lap's last corner, slides kept out of the normal sideslip, applied
+  multipliers logged; not yet in the repository), then race pace.
