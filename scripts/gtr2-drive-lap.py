@@ -1303,7 +1303,7 @@ def main():
                         else:
                             tl_.m = np_.array(m_)
                             opt_["vbase"] = opt_["tlearn"]["v0"] * tl_.factor(rid_, None, float(d_["s"][1] - d_["s"][0]))
-                            opt_["lon"].v = opt_["vbase"] * olo_.section_factors(d_["s"], opt_["f"], args.optimum_factor_blend)
+                            # lon.v follows with the section factors below, from vbase
                             print("event memory: time multipliers from practice " + " ".join("%.2f" % x_ for x_ in m_), flush=True)
                 if args.optimum_factorial:      # plan M factorial (brief 2026-12-21 day)
                     from gtr2_driving.optimum import linetrial as olt_
