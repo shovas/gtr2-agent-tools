@@ -1386,3 +1386,20 @@ Sessions 20261221_215644, 222314, 224711, 231250 (50 L, factors fixed after lap 
 - **Risk.** Every off-track in the trial laps (six events at 2520–2545 m, two at 727–845 m) came on a lap with its own region 2 % *slower*; three sessions stopped on three off-tracks, against none in the first five laps of each. Slower is not safer at these two places; the mechanism is not identified.
 
 **Next (stated before the run): do the effects add?** `--optimum-speed-pattern uudu0uuu00 0.02 FIRST`: after lap 5, alternate between the measured pattern (470, 660, 1480, 2615, 3140, 3885 faster; 1175 slower; 2095, 4005, 4525 unchanged) and the flat plan, four sessions with the starting lap alternated. This is a diagnostic: the pattern is not a stored setting of the driver. An online per-corner time learner is built if the paired lap-time gain is at least 0.2 s with at least 3 SE and the pattern laps are not off the track more often than the flat ones.
+
+### Speed pattern check: the effects add (four 13-lap sessions, 2026-12-21/22)
+
+Sessions 20261221_234033, 20261222_000652, 003327, 010001, pattern `uudu0uuu00` 0.02 against the flat plan on alternate laps after lap 5.
+
+- **Lap time:** the pattern lap was faster than the neighbouring flat lap in 16 of 16 pairs, median 0.38 s. The 14 pairs without an incident: 0.51 ± 0.08 s. The two other pairs had an incident on the flat lap (−9.4 and −15.8 s).
+- **Off-tracks:** none in 16 pattern laps, 2 in 16 flat laps.
+- **By region (s, pattern minus flat):** 470 −0.110, 660 −0.034, 1175 **+0.066**, 1480 −0.129, 2095 −0.010, 2615 −0.178, 3140 −0.092, 3885 −0.024, 4005 −0.004, 4525 +0.006; sum −0.51, against 0.57 predicted.
+- **Curvature at 1175:** +2 % cost time in the trial and −2 % costs time here, so the response there has its best near the unchanged plan. A fixed up/down setting is the wrong shape; a learner has to step and measure again.
+
+Both stated conditions are met, so the learner is built.
+
+### Per-corner time learner (design)
+
+`--optimum-time-learn DELTA STEP`, event-scoped, no stored map. After `--optimum-learn-laps` the learned section factors are fixed and the laps come in mirrored pairs: every corner region is driven at its multiplier × (1 ± DELTA). After a pair, a corner whose own region was faster with the higher speed by more than 0.01 s steps its multiplier up by STEP, slower steps it down; bounds 0.96–1.04. A difference over 0.5 s is an incident: the corner steps down if the faster-planned lap was the slow one, and is left alone otherwise. The multipliers go into the event memory and qualifying starts with them, without the perturbation.
+
+Replayed on the trial data, six pairs settle the sign of about 6.5 of the 7 corners that matter; 13 practice laps on 50 L hold 5 factor laps and 4 pairs.
