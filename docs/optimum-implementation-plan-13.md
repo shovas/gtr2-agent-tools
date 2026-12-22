@@ -1418,4 +1418,15 @@ Replayed on the trial data, six pairs settle the sign of about 6.5 of the 7 corn
 
 **Next design (stated before the run):** section factors learn for 10 laps as in the control; the time learner's pairs start after lap 4 (`--optimum-time-learn-from 4`, three pairs, 1.5 % probe). Two matched events a side, then the pass rule.
 
-**Improved design, first event (20261222_064530, 2026-12-22).** Practice clean over 10 laps; three pairs; the slide rule closed the faster side at the 4525 m corner and the slower side at 660 m. Multipliers 1.03 1.01 1.00 1.03 0.99 1.03 1.03 1.03 1.00 1.00. Qualifying, game time, flying laps after the first: 1:45.82 1:45.71 **1:45.66** / 1:45.83 1:45.75 1:45.74 / 1:45.85 1:45.70 1:45.75. Event mean **1:45.67**, against about 1:45.9 for the control events; no track-limit breaches. One event; the pass rule needs matched events.
+**Improved design, first event (20261222_064530, 2026-12-22).** Practice clean over 10 laps; three pairs; the slide rule closed the faster side at the 4525 m corner and the slower side at 660 m. Multipliers 1.03 1.01 1.00 1.03 0.99 1.03 1.03 1.03 1.00 1.00. Qualifying, game time, flying laps after the first: 1:45.82 1:45.71 **1:45.66** / 1:45.83 1:45.75 1:45.74 / 1:45.85 1:45.70 1:45.75. Event mean **1:45.76** (first written here as 1:45.67, an adding error), against about 1:45.9 for the control events; no track-limit breaches. One event; the pass rule needs matched events.
+
+**Matched events, first 2+2 (2026-12-22).** Learner (L) and control (C) in turn, 10-lap practice, three qualifying sessions of four laps on 18 L; game time, flying laps after the first (nine an event).
+
+| Event | Sessions | Mean | Best |
+|---|---|---|---|
+| L1 | 070622, 071625, 072627 | 1:45.76 | 1:45.66 |
+| C2 | 075737, 080738, 081740 | 1:46.01 | 1:45.84 |
+| L2 | 084847, 085850, 090854 | 1:45.86 | 1:45.76 |
+| C3 | 094002, 095003, 100006 | 1:45.97 | 1:45.76 |
+
+No track-limit breaches, no unclean lap; both learner practices ran 10 laps without an off-track. Gain 0.18 s (L mean 1:45.81, C mean 1:45.99); both learner events beat the control mean. Standard errors from event means: **3.3** with the two controls (the method used for earlier queues), **2.6** taking the events as matched pairs, **2.8** against all five control events of the day, 2.1 with the historic event spread of 0.09 s. Two events a side give a weak error estimate, so this is **not yet adopted**: two more matched pairs run, with the candidate unchanged. Race pace at 50 L is not yet measured.
