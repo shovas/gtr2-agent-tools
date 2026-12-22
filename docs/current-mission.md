@@ -12,10 +12,15 @@ drive all its laps (a stuck car or six off-tracks end it, and then nothing was l
 practice-only reliability screen as the gate: failures under the old rule were mostly practice off-tracks.
 
 1. **Matched events** of the current learner against the base (gear stay 1.3 in both), under the pass rule below, a new learner seed each
-   event. The gear stay 1.3 is part of the candidate package: adopted with the learner, not on its own. Candidate event 1 is in
+   event. The gear stay 1.3 is part of the candidate package: adopted with the learner, not on its own. **Events that count, none dropped:**
+   every control with gear stay 1.3 from 20261222_130723 on, and every event of this learner from 171316 on (its spin handling `3fd09bb` changes
+   nothing without a spin: same learned state on event 1). Candidate event 1 is in
    (20261222_171316 to 175410: nine flying laps, mean 1:45.528). Next: control, candidate (seed 5); more pairs only if the table says so.
-2. **Then race pace**, 10 laps on 50 L after practice (`--quali-laps 10 --fuel 49 --mode quick`), candidate and control.
+2. **Then race pace**, 10 laps on 50 L after practice (`--quali-laps 10 --fuel 49 --mode quick`), candidate and control. The race control is the
+   race base L.86 (the running control without `--optimum-learn-high 1.20`, gear stay 1.5), not the qualifying base.
 3. **Then adopt:** add the option set to `scripts/driving_models.json` as a named model (extends `optimum-l86`), so it does not live only in notes.
+   The model must not carry a fixed learner seed, and the driver's default (seed 1, every run the same exploration) becomes a seed drawn per run
+   and recorded.
 4. **Later:** test loosening the learner's caps and step rule. They were made to keep practice on the track, which the rule no longer asks for;
    they may cost speed.
 
@@ -27,7 +32,9 @@ practice-only reliability screen as the gate: failures under the old rule were m
 | Mean above the pole but the pass rule met | Race pace; keep working on lap time |
 | Practice incomplete | One more event; at the second incomplete practice among the first six, stop and fix (stuck car, or the base's 2547 m slide and 2660 m weave) |
 | A qualifying track limit | Not adopted; replay that lap, fix, test again |
+| Gain at least 0.03 s but under 3 standard errors, or one candidate event not under the control mean | Undecided: add one pair (new seed) |
 | Gain under 1 standard error | Reject; find why event 1 differed before any change |
+| The control event also far faster than its usual 1:45.91 to 1:45.95 (under 1:45.85) | Conditions shifted: judge the gain only, claim no pole pace from this pair |
 | Race pace slower than the base beyond its error, or unclean | Adopt for qualifying only; the race keeps L.86 |
 
 **Milestones, kept apart** (claim only what is shown):
