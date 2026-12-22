@@ -1346,3 +1346,13 @@ The full log's `vx`, `vz` are **car-local** velocities (the driver uses their an
 - Not affected: the throttle-trim result (path error, speed, duty), the segment budget, the apex chain, the rotation-timing pass (it used `x`, `z`).
 
 Added after the correction above (world heading, plus rear measures): the trim does act, on the rear. Over 0.5 s the lower rear grip reading rose 0.068 ± 0.006 (control change -0.026), and over 1 s the largest sideslip fell 0.37 ± 0.06 deg and the share of holds passing 6 deg fell 2.6 ± 0.9 points (from 7.3 %). Path heading turned did not change (-0.002 ± 0.002 rad of 0.18). So at lock the throttle trades speed against rear slide, not against the path. For the addition sessions the measure to watch is therefore sideslip and incidents.
+
+### Throttle added at lock: speed, at the price of path and rear (2026-12-21, randomised)
+
+Four sessions (202833, 205503, 210000, 212628; 40 flying laps), `--optimum-throttle-dither -0.20` (0.20 added, capped at full). Session 205503 spun on its first flying lap (3885 m exit, 2nd gear, high lock: a boost hold with the duty going 0.42 to 1.00 in under a second, then 35 deg of sideslip).
+
+- Where a limiter held the throttle more than 0.1 under the pedal law: +0.45 ± 0.12 m/s at 0.5 s, 0.14 ± 0.09 m farther out at 1 s, share of holds passing 6 deg of sideslip +6.0 ± 2.8 points (from 14 %). Where none did, the addition changed nothing (there was little to add).
+- Held by the **K9 unwind cap**: +0.53 ± 0.12 m/s, but 0.23 ± 0.07 m farther out (gear 3+: 0.35 ± 0.10 m, on top of a 0.85 m drift already running) and the slide share +8 ± 3 points (gear 2: max sideslip +0.4 ± 0.2 deg).
+- Held by the K18 ease: +0.26 ± 0.17 m/s, nothing else resolved (105 holds).
+
+Reading: the throttle the limiters keep back at lock is not free. The K9 cap is doing work: more throttle there pushes the car out in the higher gears and slides it in 2nd. With the trim result this is a trade of speed against margin on both sides, and no sign that the present level is far from a good one. No limiter change is made. Instrumented laps (106.5-108 s on 50 L) are not lap-time evidence.
