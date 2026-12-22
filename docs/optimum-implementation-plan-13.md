@@ -1356,3 +1356,9 @@ Four sessions (202833, 205503, 210000, 212628; 40 flying laps), `--optimum-throt
 - Held by the K18 ease: +0.26 ± 0.17 m/s, nothing else resolved (105 holds).
 
 Reading: the throttle the limiters keep back at lock is not free. The K9 cap is doing work: more throttle there pushes the car out in the higher gears and slides it in 2nd. With the trim result this is a trade of speed against margin on both sides, and no sign that the present level is far from a good one. No limiter change is made. Instrumented laps (106.5-108 s on 50 L) are not lap-time evidence.
+
+### Per-corner speed trial: design (2026-12-21, night)
+
+Question: is the learned speed level right, corner by corner? The learner raises a section's factor on grip and error signals, not on time. `--optimum-speed-trial SEED 0.02` (c1046ba): after 5 learning laps the factors are frozen and each of the ten corners of the plan (470, 660, 1175, 1480, 2095, 2615, 3140, 3885, 4005, 4525 m; regions from the fastest point before to the fastest point after) is driven at its planned speed times 1.02 or 0.98, drawn at random, with the next lap mirrored. Four sessions of 13 laps at 50 L, seeds 1 to 4: up to 16 pairs. Judged within pairs (`spana.py`, scratch): own region time, the next region's time (downstream cost), and the minimum speed as the manipulation check. Instrumented laps are not lap-time evidence.
+
+Decision rule, set before the data: a corner is a candidate for a change only if own + next region moves by more than 3 SE; an online time-based learner is worth building only if at least one corner does. A screen that resolves none says the level is within about ±2 % of flat for time, to the precision stated.
