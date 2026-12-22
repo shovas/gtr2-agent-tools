@@ -1323,3 +1323,14 @@ Reading: while the tracker holds a line closely, velocity heading against distan
 - `opt_ff`/`opt_fb` in the full log are the **pedal** controller's feedforward and feedback (from `optlog`), not the steering's.
 - Item 5 (apex paradox): "feedback steer grows to 1.14 against 0.86" was the speed controller seeing the car under plan. Checked with the path error from the optimum log: cell C ran 0.44 and 0.36 m wider than A at 25 and 55 m past the corner point (A 0.81 m outside at 55 m, C 1.17 m, past the 1.0 m wide lift). The chain (drift wide, wide-lift cut) holds; the steering numbers did not.
 - Item 6 (budget): "steering feedback |fb| about 1.0" at 2400-3500 m is the pedal feedback, a speed deficit, not steering effort. The segment budget itself does not use it.
+
+### Throttle trims at lock: no path gain, a clear speed cost (2026-12-21, randomised)
+
+Four sessions (183638, 190308, 192942, 195541; 52 flying laps), `--optimum-throttle-dither 0.25`: while the steering command was over 0.10 and the car was on the throttle, half of the random 0.3-0.6 s holds took 25 % off the throttle. 1097 control and 1139 trimmed holds, state read at the hold's start; errors by whole-lap resampling.
+
+- Manipulation check: the throttle moved as asked (duty -0.134 ± 0.009 against control).
+- Speed: -0.48 ± 0.05 m/s after 0.5 s, -0.39 ± 0.09 after 1.0 s.
+- Distance outward from the line: -0.01 ± 0.02 m after 0.5 s, +0.02 ± 0.04 m after 1.0 s. No gain at high lock (0.00 ± 0.02), while drifting outward (+0.015 ± 0.02), or both (0.00 ± 0.02).
+- Outside the line by more than 0.3 m at the start: -0.05 ± 0.07 m (330 holds, not resolved).
+
+Reading: within this closed loop a 25 % trim at lock is not a way to bring the car back to the line; it only costs speed. Not tested: a full lift, trail braking, and states well outside the line (too few). So a coupled controller whose action is a moderate throttle trim is not built. The reverse question is open and is where lap time could be: if this much throttle does not change the path, more throttle at lock may be free. Next instrument: the same random holds adding 0.20 of throttle (`--optimum-throttle-dither -0.20`), judged on path, rear grip, yaw and speed. At lock the pedal law asks 0.92 of full throttle on average and the car gets 0.69 (the K9 cap, the slip governor and the K18 ease take the rest).
