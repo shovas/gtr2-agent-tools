@@ -426,8 +426,9 @@ def t_time_learner():
         L_.lap_end(0)
 
     L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], seed=next(i for i in range(1, 500) if side(i, [1.0, -1.0])))
+    probed = L.probe(0)
     slide1(L, 12.0)
-    check("time learner: a slide on a slower probe after a faster corner closes nothing", bool(L.down[1] and L.up[1]) and L.m[1] == 1.0 and bool(L.slid[1]))
+    check("time learner: a slower probe is not driven straight after a faster corner, so a slide there closes nothing", probed[1] == 0.0 and bool(L.down[1] and L.up[1]) and L.m[1] == 1.0, str(probed))
     L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], seed=next(i for i in range(1, 500) if side(i, [-1.0, -1.0])))
     slide1(L, 12.0)
     check("time learner: after a slower corner it still closes", not L.down[1] and L.m[1] > 1.0, str(L.m))
@@ -462,6 +463,46 @@ def t_time_learner():
             L.tick(float(x), x / 100.0, 12.0 if 400 <= x < 700 else 5.0)
         L.reset_lap()
     check("time learner: slides do not raise a corner's normal sideslip", L.normal[1] == [] and len(L.normal[0]) == 3)
+    # no probed lap steps down far from one corner to the next
+    worst = 0.0
+    for seed in range(1, 40):
+        L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], delta=0.02, seed=seed)
+        for k in range(8):
+            a = L.multipliers(k)
+            worst = max(worst, float(np.max(a[:-1] - a[1:])))
+    check("time learner: no probed lap steps down more than 1.5 probes between neighbouring corners", worst <= 1.5 * 0.02 + 1e-9, "%.4f" % worst)
+
+    # corners with little sideslip room may not be asked for much more speed
+    def plain(L_, slips):
+        for _ in range(3):
+            for x in range(1000):
+                L_.tick(float(x), x / 100.0, slips[min(max(x - 100, 0) // 300, 2)] if x >= 100 else 0.0)
+            L_.reset_lap()
+
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], delta=0.01)
+    plain(L, (3.0, 7.2, 8.9))
+    check("time learner: caps follow each corner's sideslip room", np.allclose(L.caps(), [1.04, 1.012, 1.0006667], atol=1e-6), str(L.caps()))
+    L.m[:] = 1.03
+    check("time learner: no lap asks for more than the cap", all(np.all(L.multipliers(k) <= L.caps() + 1e-12) for k in range(8)) and np.all(L.multipliers() <= L.caps() + 1e-12))
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], delta=0.02)
+    plain(L, (3.0, 7.5, 3.0))
+    slope2 = np.array([-3.0, -3.0, 0.0])
+
+    def drive2(k):
+        L.reset_lap()
+        m = L.multipliers(k)
+        T = 5.0 + slope2 * (m - 1.0)
+        s, t = 0.0, 0.0
+        while s < 999.0:
+            j = min(int(max(s - 100.0, 0.0) // 300), 2)
+            t += T[j] / 300.0 if s >= 100.0 else 0.02
+            s += 1.0
+            L.tick(s, t, 3.0)
+        return L.lap_end(k)
+
+    drive2(0)
+    e = drive2(1)
+    check("time learner: a capped pair gives the same cost per delta", np.allclose(e[:2], slope2[:2] * 0.02, atol=3e-3), str(np.round(e, 4)))
     import json
     import tempfile
     from pathlib import Path

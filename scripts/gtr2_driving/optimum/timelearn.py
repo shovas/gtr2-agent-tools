@@ -9,7 +9,9 @@ speed steps down from the corner before (for the first corner: the last corner o
 not from the corner, so nothing is closed and only that pair's time is not used. The bounds
 lo and hi limit the learned multiplier; a probe may reach delta beyond them. The faster side has an earlier limit, set from the corner itself:
 more than `margin` degrees over the median of its peaks on laps that were not faster there, kept between `warn` and `slide`. At the last corner
-of Imola every learner session had a faster lap of 8 to 10 degrees before any spin, against about 6.5 on other laps. Nothing is kept beyond the event (eventmem carries it from practice to qualifying).
+of Imola every learner session had a faster lap of 8 to 10 degrees before any spin, against about 6.5 on other laps.
+Nor is every corner allowed the same rise: the speed asked for there is capped at 1 % above nominal for each `room` degrees between its normal peak
+and `slide` (2026-12-22: practices voided where the multiplier climbed in corners with little margin). Nothing is kept beyond the event (eventmem carries it from practice to qualifying).
 Usage (from gtr2-drive-lap.py): tick(s, t, sideslip) every loop; lap_end(k) when trial lap k (0, 1, ...) ends; factor(rid, k, ds) for lap k's plan."""
 import numpy as np
 
@@ -17,12 +19,12 @@ from . import linetrial as LT
 
 
 class CornerTimeLearner:
-    def __init__(self, bounds, delta=0.02, step=0.01, lo=0.96, hi=1.04, thresh=0.01, max_diff=0.5, seed=1, slide=9.0, width=150.0, warn=7.5, margin=1.5):
+    def __init__(self, bounds, delta=0.02, step=0.01, lo=0.96, hi=1.04, thresh=0.01, max_diff=0.5, seed=1, slide=9.0, width=150.0, warn=7.5, margin=1.5, room=1.5):
         """bounds: the n region starts and the end of the last region, lap distance in metres, rising."""
         self.bounds = [float(b) for b in bounds]
         self.n = len(self.bounds) - 1
         self.delta, self.step, self.lo, self.hi, self.thresh, self.max_diff, self.seed = float(delta), float(step), float(lo), float(hi), float(thresh), float(max_diff), int(seed)
-        self.slide, self.width, self.warn, self.margin = float(slide), float(width), float(warn), float(margin)
+        self.slide, self.width, self.warn, self.margin, self.room = float(slide), float(width), float(warn), float(margin), float(room)
         self.m = np.ones(self.n)
         self.up, self.down = np.ones(self.n, bool), np.ones(self.n, bool)      # which sides may still be probed and stepped to
         self.slid = np.zeros(self.n, bool)      # a slide in this pair: its time says nothing
@@ -72,15 +74,24 @@ class CornerTimeLearner:
         """Per corner: the sideslip above which a faster probe counts as a slide."""
         return np.array([min(self.slide, max(self.warn, float(np.median(x)) + self.margin)) if x else self.slide for x in self.normal])
 
+    def caps(self):
+        """Per corner: the most the planned speed may be multiplied by, probe included, from the sideslip room of its normal laps."""
+        return np.array([min(self.hi, max(1.0, 1.0 + 0.01 * (self.slide - float(np.median(x))) / self.room)) if x else self.hi for x in self.normal])
+
     def probe(self, k):
         """The signs lap k is driven with: those of signs(k), without the sides a slide has closed."""
         g = self.signs(k)
         g[((g > 0) & ~self.up) | ((g < 0) & ~self.down)] = 0.0
+        for j in range(1, self.n):      # never ask for a step down of more than 1.5 probes from the corner before: it made the car slide (2026-12-22: 4 of 9 such laps at one place, 1.5 % otherwise)
+            if g[j] < 0 and self.m[j - 1] * (1.0 + self.delta * g[j - 1]) - self.m[j] * (1.0 - self.delta) > 1.5 * self.delta:
+                g[j] = 0.0
         return g
 
     def multipliers(self, k=None):
         """Per corner: lap k of the trial (perturbed), or with k None what has been learned (unperturbed)."""
-        return self.m.copy() if k is None else self.m * (1.0 + self.delta * self.probe(k))
+        if k is None:
+            return np.minimum(self.m, self.caps())
+        return np.minimum(self.m * (1.0 + self.delta * self.probe(k)), self.caps())
 
     def factor(self, rid, k, ds):
         """The factor on the planned speed at each point of the path for multipliers(k). The change between two corners is spread over `width`
@@ -107,14 +118,15 @@ class CornerTimeLearner:
             (self.up if g_k[j] > 0 else self.down)[j] = False
             self.m[j] = float(np.clip(self.m[j] - self.step * g_k[j], self.lo, self.hi))
         if k % 2 == 0:
-            self.first = (k, T, g_k)
+            self.first = (k, T, g_k, applied)
             return None
         if self.first is None or self.first[0] != k - 1:
             return None
         d = self.first[1] - T      # lap a minus lap b
-        span = self.first[2] - g_k      # the probes actually driven, a minus b: 2 where both sides are open, 1 where one is closed
+        span = (self.first[3] - applied) / self.delta      # the speeds actually asked for, a minus b, in probes: 2 with both sides open, less where one is closed or capped
         self.first = None
-        e = np.where(span != 0, d / np.where(span != 0, span, 1.0), np.nan)      # positive: a delta faster planned speed cost time
+        use = np.abs(span) > 0.4
+        e = np.where(use, d / np.where(use, span, 1.0), np.nan)      # positive: a delta faster planned speed cost time
         e[self.slid] = np.nan      # already answered by the slide
         for j in range(self.n):
             if not np.isfinite(e[j]):
@@ -127,5 +139,5 @@ class CornerTimeLearner:
                 self.m[j] += self.step
             elif e[j] > self.thresh and self.down[j]:
                 self.m[j] -= self.step
-        self.m = np.clip(self.m, self.lo, self.hi)
+        self.m = np.clip(self.m, self.lo, np.minimum(self.hi, self.caps()))
         return e
