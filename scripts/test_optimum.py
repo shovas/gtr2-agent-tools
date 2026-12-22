@@ -441,6 +441,27 @@ def t_time_learner():
         L.tick(float(s), s / 100.0, 8.3 if 100 <= s < 400 else 7.0 if 400 <= s < 700 else 2.0)
     L.lap_end(0)
     check("time learner: a faster lap over the corner's limit closes the faster side", not L.up[0] and bool(L.up[1] and L.down[0]))
+    # the step into the first corner comes from the lap before, and slides do not count as a corner's normal sideslip
+    def seedwith(a1, c0):
+        for s_ in range(1, 3000):
+            L_ = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], seed=s_)
+            if L_.signs(0)[2] == c0 and L_.signs(1)[0] == a1:
+                return s_
+
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], seed=seedwith(-1.0, 1.0))
+    for k, slip in ((0, 2.0), (1, 12.0)):
+        if k == 0:
+            L.reset_lap()
+        for x in range(1000):
+            L.tick(float(x), x / 100.0, slip if 100 <= x < 400 else 2.0)
+        L.lap_end(k)
+    check("time learner: a faster last corner on the lap before exempts a slower slide in the first corner", bool(L.down[0]) and L.m[0] == 1.0, str(L.m))
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], seed=3)
+    for _ in range(3):
+        for x in range(1000):
+            L.tick(float(x), x / 100.0, 12.0 if 400 <= x < 700 else 5.0)
+        L.reset_lap()
+    check("time learner: slides do not raise a corner's normal sideslip", L.normal[1] == [] and len(L.normal[0]) == 3)
     import json
     import tempfile
     from pathlib import Path

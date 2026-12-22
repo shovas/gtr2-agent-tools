@@ -4,8 +4,9 @@ Purpose: a real driver tries a corner a little faster and a little slower and ke
 region is driven at its multiplier x (1 + delta) on one lap and x (1 - delta) on the other, the sign drawn at random per corner. After a pair
 the multiplier of each corner steps towards the faster side. The clock is not the only teacher: a probe that makes the car slide in a corner
 (sideslip over `slide` degrees there) steps that corner away from that side, and it is not probed on that side again. One exception (measured
-2026-12-22: 660 m slid on 12 of 13 laps with 470 m faster and 660 m slower, on 0 of 51 others): a slide on a slower probe just after a faster
-corner comes from the step down in requested speed, not from the corner, so nothing is closed and only that pair's time is not used. The bounds
+2026-12-22: 660 m slid on 12 of 13 laps with 470 m faster and 660 m slower, on 0 of 51 others): a slide on a slower probe where the requested
+speed steps down from the corner before (for the first corner: the last corner of the lap before) by more than 1.5 probes comes from that step,
+not from the corner, so nothing is closed and only that pair's time is not used. The bounds
 lo and hi limit the learned multiplier; a probe may reach delta beyond them. The faster side has an earlier limit, set from the corner itself:
 more than `margin` degrees over the median of its peaks on laps that were not faster there, kept between `warn` and `slide`. At the last corner
 of Imola every learner session had a faster lap of 8 to 10 degrees before any spin, against about 6.5 on other laps. Nothing is kept beyond the event (eventmem carries it from practice to qualifying).
@@ -26,6 +27,7 @@ class CornerTimeLearner:
         self.up, self.down = np.ones(self.n, bool), np.ones(self.n, bool)      # which sides may still be probed and stepped to
         self.slid = np.zeros(self.n, bool)      # a slide in this pair: its time says nothing
         self.first = None      # (k, times) of a pair's first lap
+        self.before = None      # the multipliers of the lap before this one, for the step into the first corner
         self.normal = [[] for _ in range(self.n)]      # per corner: the peak sideslip of complete laps that were not faster there
         self._reset()
 
@@ -37,7 +39,9 @@ class CornerTimeLearner:
         """A lap that is not a trial lap has ended: keep only its peaks, as this corner's normal sideslip (not those of the out lap, which is slow)."""
         if len(self.cross) > self.n:
             for j in range(self.n):
-                self.normal[j].append(float(self.peak[j]))
+                if self.peak[j] <= self.slide:      # a slide is not this corner's normal
+                    self.normal[j].append(float(self.peak[j]))
+        self.before = None
         self._reset()
 
     def tick(self, s, t, slip=0.0):
@@ -86,15 +90,19 @@ class CornerTimeLearner:
     def lap_end(self, k):
         """Trial lap k has ended. After the second lap of a pair: update; returns the per-corner time effect of +delta (s, NaN = not used), else None."""
         T, g_k, peak = self.times(), self.probe(k), self.peak
+        applied = self.multipliers(k)
+        prev = np.roll(applied, 1)      # the speed requested just before each corner
+        prev[0] = self.before[-1] if self.before is not None else applied[0]
+        self.before = applied
         self._reset()
         if k % 2 == 0:
             self.slid[:] = False
         over = np.where(g_k > 0, peak > self.limits(), peak > self.slide)
-        for j in np.flatnonzero(g_k <= 0):
+        for j in np.flatnonzero((g_k <= 0) & (peak <= self.slide)):
             self.normal[j].append(float(peak[j]))
         for j in np.flatnonzero(over & (g_k != 0)):      # this side made the car slide: step away from it and close it
             self.slid[j] = True
-            if g_k[j] < 0 and g_k[j - 1] > 0:      # the step down from the corner before did it, not this corner
+            if g_k[j] < 0 and prev[j] - applied[j] > 1.5 * self.delta:      # the step down from the corner before did it, not this corner
                 continue
             (self.up if g_k[j] > 0 else self.down)[j] = False
             self.m[j] = float(np.clip(self.m[j] - self.step * g_k[j], self.lo, self.hi))

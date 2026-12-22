@@ -2834,7 +2834,7 @@ def main():
                                 if k_ % 2 == 0 or "f" not in st3_:      # the section factors hold for both laps of a pair: their rise would not cancel with a fixed pattern
                                     st3_["f"] = np_.array(opt_["f"], float)
                                 opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], st3_["f"], args.optimum_factor_blend)
-                                live_event("OPTIMUM", now - t0, x, z, speed, "time learner: lap %d k %d speeds %s" % (tel["lap"] - start_lap, k_, "".join("+" if q_ > 0 else "-" if q_ < 0 else "0" for q_ in tl_.probe(k_))))
+                                live_event("OPTIMUM", now - t0, x, z, speed, "time learner: lap %d k %d speeds %s x %s" % (tel["lap"] - start_lap, k_, "".join("+" if q_ > 0 else "-" if q_ < 0 else "0" for q_ in tl_.probe(k_)), " ".join("%.3f" % q_ for q_ in tl_.multipliers(k_))))
                             elif opt_["lap"] is not None and tel["lap"] != opt_["lap"]:
                                 tl_.reset_lap()
                             tl_.tick(float(oi_["s"]), now, math.degrees(math.atan2(tel["vel"][0], -tel["vel"][2])) if speed > 10.0 else 0.0)
