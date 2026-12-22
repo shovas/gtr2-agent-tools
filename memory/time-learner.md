@@ -19,6 +19,9 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
 - **[O]** Its probes make the grip learner end 2 to 3 % lower at 1500 and 3000 m; factors are now held within a pair.
 - **[T]** All first-version events used seed 1: one exploration history only. Vary `--optimum-time-seed`.
 
+- **[O]** A smaller probe (1 %) did not stop practices voiding: the learned multipliers still climb in corners with little sideslip room
+  (20261222_160000). Next: cap each corner's requested speed from its own normal sideslip.
+
 ## Checked and not worth building (2026-12-22, about 590 laps of logs)
 
 - **[T]** Credit to neighbouring regions: same signs as own-region credit where resolved, 2 to 4 times noisier. 470 m is overstated by about 40 %.

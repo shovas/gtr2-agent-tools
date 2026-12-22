@@ -11,9 +11,8 @@ Updated 2026-12-22, afternoon.
 - **[T]** Accepted qualifying base before this work: model L.86 with `--optimum-learn-high 1.20`, median about 1:45.9.
 - **[T]** Revised learner (1.5 % probe, `a5c974e`), 13:00 to 15:55: seed 2 event 1:45.68 (clean); seed 3 practice **voided** on lap 7 (rear slide
   under braking at 2547 m on a slower probe, 20261222_154116). Control events 1:45.93 and 1:45.91. Not adopted: reliability.
-- **Running since about 16:00:** learner with a 1 % probe (seed 4), control, learner (seed 5), control, revised learner `edeed5a` (options:
-  [running-events.md](running-events.md), probe `0.01`). Decides: whether practices stay clean and the gain over control survives the smaller
-  probe (pass rule of `docs/current-mission.md`, laps 2 to 4, `game_time`). Output: `scripts/gtr2_ui/runs/run_<id>.json`.
+- **[T]** 1 % probe, seed 4 (20261222_160000): practice voided again (exit weave near 2660 m, faster probe). Queue ends after the control event
+  now running (16:21); then the next learner version (cap per corner from its sideslip room, no step down between neighbours, plan 13) with seed 4.
 - Not measured: race pace at 50 L with the learner.
 - After that: race pace at 50 L with whatever learner passes; the 2547 m braking slide (same place as the speed trial's six off-tracks on
   slower laps) is being traced.

@@ -1491,3 +1491,9 @@ Order accepted: finish the revised learner against the gear-stay 1.3 base; confi
 | Learner seed 3, 154116 | — | — | voided, lap 7 |
 
 The seed-3 practice voided on a rear slide under braking at about 2547 m (sideslip 3° growing to 19°, 3rd gear) on a slower probe (2615 m and 2095 m both slower, so no step down); the other off-track was in the recovery. This is where the speed trial's six off-tracks on slower laps were, so it is that corner's own slower side, not only the step. **Not adopted:** one practice of two voided. The audit fixes are applied (`edeed5a`). Next: two learner events with a 1 % probe (seeds 4 and 5) in turn with controls.
+
+**Smaller probe (1 %, seed 4, 20261222_160000): voided too.** The exit weave near 2660 m on lap 10, on a faster probe with the 2615 m multiplier at 1.03. Two of the last three learner practices have voided, against none of the 10-lap controls. The smaller probe does not remove the risk: the multipliers keep climbing in corners with little sideslip room. The queue was ended after the running control event.
+
+**Braking slide near 2547 m (708 laps).** Over 12° after 2450 m: 1.5 % of laps with the plain plan, 9 % with 2095 and 2615 m both slower, 44 % (4 of 9) with 2095 faster and 2615 slower, 0 of 44 with the other combinations. A base weakness that a step down between two corners makes much worse.
+
+**Next version (tested on a copy):** no probed lap steps down more than 1.5 probes between neighbouring corners; each corner's requested speed is capped, probe included, at 1 % above nominal for each 1.5° between its normal sideslip peak and 9° (about +1.3 % at 2615 m, +1.9 % at 4525 m, +3.7 % at 1480 m); the pair effect is divided by the speeds actually asked for.
