@@ -1645,3 +1645,8 @@ limit. Unmatched plain `optimum-m1` (seed 4413682). The first laps slid as expec
 lap 1 slid 6.0, 6.1, 6.3 degrees (8.7 to 10.3 in the `optimum-m1` events), planned 41.1 to 41.2 m/s at 431 m as calculated beforehand; the logged
 warmth was 0.22 at the chicane on lap 1, 0.86 during lap 2 and 1.00 from early lap 3. Laps 1 to 4 averaged 106.92, 105.66, 105.43, 105.49 s; nine flying
 laps 1:45.529, best 1:45.334. One unmatched event: the race run decides adoption, and nothing is claimed for pole pace.
+
+**Race run with the warmth scale (2026-12-23, 02:50 to 04:14): passed.** Same queue, L.86 then `optimum-m1` with `--optimum-cold-scale`, 10-lap
+practice and 10 laps on 50 L each (practices 20261223_025103 and 033258: no track limit, spin or void). Races 031155 and 035351: laps 2 to 10 averaged
+106.344 and 105.934 s, best 106.202 and 105.822; flying lap 1 107.63 and 107.45, sliding 7.8 and 6.2 degrees; no track limit. By the race rule the
+candidate becomes the named race model `optimum-m1-race`; qualifying stays `optimum-m1`. One run a side: the rule's margin, not a measured rate.

@@ -7,10 +7,11 @@ Updated 2026-12-23, night. Plan and rules: "Plan now" of `docs/current-mission.m
   1:45.767, 1:45.666 (mean 1:45.653) against 1:45.957 for five controls (4.2 standard errors), all clean.
 - **[T]** Best lap on the game's timer: **1:45.334** (20261223_024001). Pole pace (two matched events in a row and the mean of all under
   the pole): not reached.
-- **[T]** Race driver: `optimum-l86`. `optimum-m1` was 0.31 s faster on a 10-lap race run (1:46.001 against 1:46.313) with one track limit on lap 1.
+- **[T]** Race driver: `optimum-m1-race` since 2026-12-23 (`optimum-m1` + `--optimum-cold-scale`): 10 laps on 50 L, laps 2 to 10 mean 1:45.934 against
+  L.86's 1:46.344 in the same queue, best 1:45.822, no track limit (one run each). Before it, plain `optimum-m1` was 0.31 s faster on a 10-lap race run (1:46.001 against 1:46.313) with one track limit on lap 1.
 - **[T]** That breach is a cold-tyre first-lap slide ([time-learner.md](time-learner.md)); L.86 slides as much at 50 L without leaving the track.
-- **[T]** (2026-12-23) Remedy `--optimum-cold-scale` passed its event (lap 1 slip 6 degrees, clean, mean 1:45.529, best 1:45.334, unmatched). The race
-  run against L.86 decides race adoption (rule in "Plan now").
+- **[T]** (2026-12-23) `--optimum-cold-scale` passed its qualifying event (lap 1 slip 6 degrees, clean, mean 1:45.529, best 1:45.334, unmatched)
+  and the race run.
 - **Next offline:** reconstruct the learning histories of the seeds; then learner changes one at a time, largest measured loss first (step size
   from the event's own evidence, graded evidence; the larger third step and the recent-laps normal are worth about 0.04 s together).
 - Driving records exported through 2026-12-22 (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.

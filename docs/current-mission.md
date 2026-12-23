@@ -9,7 +9,7 @@
 state. Removing poor learning outcomes counts at least as much as making good ones faster (seeds 4 and 5 differ by 0.24 s, four times the 0.06 s
 the mean is short).
 
-**What stands.** `optimum-m1` qualifies and is the control for any new qualifying change; `optimum-l86` races. The pass rule under "Standing rules"
+**What stands.** `optimum-m1` qualifies and is the control for any new qualifying change; `optimum-m1-race` (`optimum-m1` with `--optimum-cold-scale`) races. The pass rule under "Standing rules"
 applies, and qualifying must be clean. **Race rule:** a candidate drives all 10 laps on 50 L after practice with no track limit, its mean of laps 2 to 10 is at most
 0.1 s slower than L.86's, and on lap 1 its peak sideslip through the chicane is no more than 1.0 degree above L.86's in the same queue (one run
 cannot show that a rare breach is gone; identical sessions differ by about 0.5 degrees here). Practice may leave the track (user 2026-12-22) but must drive all its laps; each event's record states its
@@ -54,7 +54,7 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
    c. One step more after three agreeing pairs, within caps (not in the code yet; replay asks nothing new at seven failed practices; the 1.04 screen
       measured its 1480 m step). The simple form of a: dropped if a works.
    d. Sideslip normal from recent laps: helped one of six practices (0.02 s); only together with another change.
-4. **Race transfer (qualifying test passed 2026-12-23 02:50; race run next).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
+4. **Race transfer (done 2026-12-23: passed, `optimum-m1-race` races).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
    and the coolest learning lap; no constants, no lap-number rule. (Plan H's `--optimum-cold`, a fixed margin by front-tyre temperature, only cost
    time and was switched off, H.16.) The run of 2026-12-23 00:48 could not test it: the cold temperature was never recorded (the tracker takes over
    on the start line, so lap 1 has no "lap changed" moment). It drove plain `optimum-m1` and counts as that, unmatched. Fix (take the cold
@@ -74,6 +74,9 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
    - *Result (20261223_015901 practice, 021958 to 024001):* passed. Lap 1 slid 6.0, 6.1 and 6.3 degrees at 41.1 to 41.2 m/s planned; warmth 0.22 at
      the chicane on lap 1, 0.86 on lap 2, 1.00 on lap 3; no track limit; nine flying laps 1:45.529, best **1:45.334**. Unmatched, so no milestone.
    - *Passes:* the race run (`--quali-laps 10 --fuel 49 --mode quick`), L.86 and then `optimum-m1` with the option, under the race rule. A race pass makes the latter a named race model; qualifying stays `optimum-m1`.
+   - *Result (20261223_025103 to 035351):* **passed**, one run each. `optimum-m1` with the option against L.86: 10 laps each, no track limit; laps 2 to
+     10 averaged 1:45.934 against 1:46.344, best 1:45.822 against 1:46.202; lap 1 slid 6.2 against 7.8 degrees (planned 40.8 against 41.3 m/s).
+     Practices: no track limit, spin or void. L.86 stayed inside the limits too, so one run says nothing about how rare the breach now is.
    - *Fails:* read the logged warmth at the chicane against the slide before changing anything.
    - It scales only the learner. If lap 1 still slides, scale the section factors' increases by the same warmth next (they are the other half of the
      planned speed and also learned warm), then braking on cold tyres, then observed response and the coming maneuver, not temperature alone. Not yet examined for this breach: brake release, gear, the path correction, kerb variation, and

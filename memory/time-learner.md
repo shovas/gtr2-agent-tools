@@ -50,6 +50,8 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
 - **[T]** (2026-12-23) Learned speeds are learned on warm tyres. Applied from the start of qualifying, the chicane at 470 m slides on the cold first
   lap (25 of 28 sessions, 0 of 36 without the learner). This was the race breach. **[O]** What separates them completely is the planned speed at 431 m,
   section factor times multiplier: 41.7 m/s and up slid, 41.4 and down did not.
+- **[T]** (2026-12-23) `--optimum-cold-scale` (increases in proportion to rear tyre warmth) passed: lap 1 slid 6 degrees in three qualifying sessions
+  and in one 10-lap race run on 50 L, where laps 2 to 10 were 0.41 s faster than L.86's. Race model `optimum-m1-race`.
 - **[O]** (2026-12-23) With one seed, three events ended within 0.01 on every multiplier and scattered by 0.05 s; different seeds by 0.12 s.
 - **[T]** (2026-12-23, alternate-lap screen) 1.04 instead of 1.03 at 1480 m is 0.03 s faster: three pairs stop short where all agree. 3140 m not
   resolved.
