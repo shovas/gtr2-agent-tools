@@ -13,10 +13,11 @@ The base driver's options come from one option file, as for gtr2-event-queue.py;
 There is no --mode: every session is added by hand, one at a time. Starts the game only with "start ... --run".
 
 usage: python -I scripts/gtr2-block.py start base.txt --run
-       python -I scripts/gtr2-block.py add attempt --name m1-1
-       python -I scripts/gtr2-block.py add touch --name wide15 --alt optimum-wide=1.5 [--pattern BABAB]
+       python -I scripts/gtr2-block.py add attempt --name m1-1 --driver m1
+       python -I scripts/gtr2-block.py add touch --name wide15 --alt optimum-wide=1.5 --places 2050-2400 3800-4300 [--pattern BABAB]
        python -I scripts/gtr2-block.py status | stop
-Standard library only. Files: scripts/gtr2_ui/runs/block_<time>.jsonl (the sessions), .done (what was driven)."""
+Standard library only. Files: scripts/gtr2_ui/runs/block_<time>.jsonl (the sessions), .done (what was driven).
+Read the sessions with gtr2-block-report.py."""
 import argparse
 import importlib.util
 import json
@@ -76,6 +77,8 @@ def main():
     p.add_argument("--name", required=True, help="a short name, for the report and the ledger")
     p.add_argument("--options", default="", help="driver options added to the base for this session")
     p.add_argument("--alt", action="append", default=[], metavar="NAME=VALUE", help="touch: a driver option that changes on the B laps (repeatable)")
+    p.add_argument("--places", nargs="+", default=[], metavar="FROM-TO", help="touch: where the lever acts, in metres of the path, each with the stretch after it (past the lap's end when it runs over the line); named before the session, since the best-looking place afterwards proves nothing")
+    p.add_argument("--driver", default="", help="attempt: whose attempt it is (m1, challenger), for the report; default: --name")
     p.add_argument("--pattern", default="ABABA", help="touch: the arms of the counted laps, the last ones of the session")
     p.add_argument("--laps", type=int, default=0, help="flying laps, the warm-up lap included")
     p.add_argument("--fuel", type=int, default=0, help="FuelSetting, litres - 1")
@@ -121,7 +124,11 @@ def main():
             raise SystemExit("--pattern: letters A and B, at most one for each lap after the warm-up lap")
         if a.kind != "touch" and a.alt:
             raise SystemExit("--alt goes with touch")
-        row = {"name": a.name, "kind": a.kind, "options": a.options, "alt": a.alt, "pattern": a.pattern if a.kind == "touch" else "", "laps": laps, "fuel": fuel,
+        if a.kind == "touch" and (not a.places or not a.alt):
+            raise SystemExit("touch needs --alt and --places")
+        if not all(re.fullmatch(r"\d+(\.\d+)?-\d+(\.\d+)?", q) for q in a.places):
+            raise SystemExit("--places: FROM-TO in metres")
+        row = {"name": a.name, "driver": a.driver or a.name, "places": a.places, "kind": a.kind, "options": a.options, "alt": a.alt, "pattern": a.pattern if a.kind == "touch" else "", "laps": laps, "fuel": fuel,
                "args": session_args(c["base"], a.kind, laps, a.options, a.alt, a.pattern)}
     with feed.open("a", encoding="utf-8") as f:
         f.write(json.dumps(row) + "\n")
