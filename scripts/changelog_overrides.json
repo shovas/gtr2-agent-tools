@@ -3955,7 +3955,12 @@
       "Driving model: the experimental throttle easing no longer switches itself off in some corners, and a new experimental option calms a tail that swings from side to side"
     ]
   ],
- "455766a": [["docs", "first event of the improved time learner, mean 1:45.76 on the game's timer (plan 13; the commit subject's 1:45.67 was an adding error)"]],
+  "455766a": [
+    [
+      "docs",
+      "first event of the improved time learner, mean 1:45.76 on the game's timer (plan 13; the commit subject's 1:45.67 was an adding error)"
+    ]
+  ],
   "2352877": [
     [
       "highlight",
@@ -4227,6 +4232,114 @@
     ]
   ],
   "7f56035": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7889cca": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "9842d39": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a0bb023": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "72d5c59": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3147a87": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "024d9d9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8aa5b26": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ce24112": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8d48962": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a01ab0d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "963e5ce": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "cf7558c": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "cc7e9ec": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6b3ce63": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "134fd4d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "38c26e6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "2539cc5": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "ddb14af": [
     [
       "skip",
       ""
