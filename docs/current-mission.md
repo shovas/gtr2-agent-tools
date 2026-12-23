@@ -51,7 +51,7 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
       one noisy pair or one fast pass does not establish it.
    c. One step more after three agreeing pairs, within caps (prepared, not applied; replay asks nothing new at seven failed practices; the 1.04 screen
       measured its 1480 m step). The simple form of a: dropped if a works.
-   d. Sideslip normal from recent laps: helped one of six practices (0.03 s); only together with another change.
+   d. Sideslip normal from recent laps: helped one of six practices (0.02 s); only together with another change.
 4. **Race transfer (to be run again).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
    and the coolest learning lap; no constants, no lap-number rule. (Plan H's `--optimum-cold`, a fixed margin by front-tyre temperature, only cost
    time and was switched off, H.16.) The run of 2026-12-23 00:48 could not test it: the cold temperature was never recorded (the tracker takes over
