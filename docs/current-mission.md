@@ -36,8 +36,8 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
    cause's share of the seed spread (exploration drawn, car capability, slide penalties, timing noise, early closure, too little reach, the two
    learners interacting). It picks the first change of step 3. No seed selection.
    *First result (47 practice pairs, a rough estimate):* what the learner ends with is about 0.14 s short of its own caps where the evidence is
-   consistent, the last corner left out: 3140 m 0.06, 1480 m 0.04, 2615 m 0.02, 3885 m 0.01. The last corner would add 0.08 but closes after a slide in
-   every practice and is where practices spin. Changes c and d below are worth 0.04 s together, too little for the pole or for the bar in step 6.
+   consistent, the last corner left out: 3140 m 0.06, 1480 m 0.04, 2615 m 0.02, 3885 m 0.01. The last corner offers nothing to count on: the
+   randomised speed trial found no gain there (+0.005 s per 1 %, error 0.016), and it is where practices spin. Changes c and d below are worth 0.04 s together, too little for the pole or for the bar in step 6.
 3. **Learner changes, built and screened one at a time, largest measured loss first** (proof and adoption: step 6). Each is replayed against the
    failed practices and compared with the current learner on the logged events; replay cannot predict what changed commands do, so it screens and does
    not prove. a, b and d act during practice: replay, and practice-only runs (`gtr2-event-queue.py --practice-only`) for whether a practice still

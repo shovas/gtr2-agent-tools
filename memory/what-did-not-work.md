@@ -9,5 +9,6 @@ Claims dated 2026-12-22 or earlier. A rejected implementation does not close the
 | Throttle additions at lock | **[T]** faster, wider and more slides, one spin | speed traded for margin; the limiter is right |
 | 13-lap practice for the learner | **[O]** both arms voided (one event each) | late-lap off-tracks at the 2660 m exit weave |
 | Learner with factors frozen at lap 4 | **[O]** no gain (one event) | section factors were still rising |
-| Time learner, first version | **[T]** 0.19 s faster, not adopted | spins at the last corner voided practice |
+| Time learner, first version | **[T]** 0.19 s faster, not adopted | spins at the last corner voided practice; the capped version is adopted for qualifying (`optimum-m1`) |
+| Fixed speed margin on cold front tyres (`--optimum-cold`, plan H H.16) | **[O]** off: lap 1 0.6 s slower | that driver already ran lap 1 clean |
 | Uniform faster plan | **[I]** not the way | two corners and several exits lose with more speed |

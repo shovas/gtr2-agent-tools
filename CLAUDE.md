@@ -15,7 +15,7 @@ Guidance for Claude Code in this repository: the always-loaded core. Detail live
 | **Current mission** (read first) | `docs/current-mission.md` |
 | Choosing the next task | `docs/open-items.md` |
 | Resuming from a previous session | `memory/current-standing.md`, then `docs/current-mission.md` |
-| Third (`horizon`) or fourth (`optimum`) driving model | `docs/third-model-plan.md`, `docs/horizon-human-model-program.md`, `docs/racecraft-controller-plan.md`; `optimum`: `docs/fourth-model-plan.md`, `docs/optimum-implementation-plan-11.md` (plan K, the mission since 2026-12-14), `-12.md` (plan L, the mission), `-13.md` (plan M, adaptive driving, scheduled after L), `-9.md` (plan I, setups), `-8.md` (plan H, closed 2026-12-13 with M4 open), `-7.md` (plan G, record) |
+| Third (`horizon`) or fourth (`optimum`) driving model | `docs/third-model-plan.md`, `docs/horizon-human-model-program.md`, `docs/racecraft-controller-plan.md`; `optimum`: `docs/fourth-model-plan.md`, `docs/optimum-implementation-plan-11.md` (plan K, record), `-12.md` (plan L, record), `-13.md` (plan M, adaptive driving, the mission since 2026-12-18), `-9.md` (plan I, setups), `-8.md` (plan H, closed 2026-12-13 with M4 open), `-7.md` (plan G, record) |
 | Any push or publication | `docs/publishing.md` |
 | Full text of the rules below | `docs/agent-rules-detail.md` |
 | Game launch, window, resolution, crashes | `docs/launcher-and-config.md`, `docs/crash-and-compat-layer.md` |

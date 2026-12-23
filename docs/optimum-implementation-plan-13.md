@@ -1,6 +1,7 @@
 # Plan M: adaptive driving, not lap scripting (scheduled after plan L)
 
-**Status: scheduled (user, 2026-12-14); amended by the review in section 1b (M1 and a small M2 baseline may run alongside plan L).** The rest of plan M starts when plan L (`docs/optimum-implementation-plan-12.md`) and any plan running then are exhausted. Until then the principle below already applies to plan L work (plan L section 2c, `docs/current-mission.md`), and plan L's small cards L11 (learning ablation), L12 (robustness baseline) and L13 (continuous adaptation) are its first steps. Whatever they finish is not repeated here.
+**Status: the mission since 2026-12-18, with a performance focus (user); current order in `docs/current-mission.md`, "Plan now". What follows is the
+plan as scheduled on 2026-12-14,** amended by the review in section 1b (M1 and a small M2 baseline may run alongside plan L). The rest of plan M starts when plan L (`docs/optimum-implementation-plan-12.md`) and any plan running then are exhausted. Until then the principle below already applies to plan L work (plan L section 2c, `docs/current-mission.md`), and plan L's small cards L11 (learning ablation), L12 (robustness baseline) and L13 (continuous adaptation) are its first steps. Whatever they finish is not repeated here.
 
 ## 1. My review: what I changed and why
 
@@ -1595,8 +1596,9 @@ to 0.007): 470 m -0.052, 660 -0.015, 1175 +0.016, 1480 -0.057, 2095 +0.008, 2615
 the final multipliers of the six practices with the current rules this predicts gains of 0.52, 0.41 and 0.38 s for seeds 4, 5 and 6 against 0.43, 0.19
 and 0.29 measured (ratio 0.7), so the amounts below are multiplied by 0.7. Short of the caps where the slope is clear: 0.22 s, of which the last corner
 0.08. Replayed final multipliers: recent-laps normal 0.003 s on average (one practice of six), one step more after three agreeing pairs 0.04 s, both
-0.04 s. Limits: linear, practice at 50 L, pairs from several learner versions, the last corner judged in only 25 of 47 pairs (the others slid), caps
-taken as safe. An estimate for choosing work, not a gain to claim.
+0.04 s. Limits: linear, practice at 50 L, pairs from several learner versions, caps taken as safe. The last
+corner's slope is biased (judged only in the 25 of 47 pairs that did not slide): the randomised trial gives +0.005 s per 1 % (error 0.016) there, so its
+0.08 s is not counted. The other corners agree with that trial (`memory/imola-mc12-corners.md`). An estimate for choosing work, not a gain to claim.
 
 **Scatter with the seed held** (events 064530, 082758 and 121457, first learner, all seed 1, all in 3rd gear at 3140 m): means 1:45.757, 1:45.861,
 1:45.813, standard deviation 0.05 s, final multipliers within 0.01 of each other. Different seeds scatter by 0.12 s (another learner version), so the

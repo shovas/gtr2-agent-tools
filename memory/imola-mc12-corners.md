@@ -6,7 +6,7 @@ Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[O]*
 
 | Corner (m) | Slope (s) | Sideslip | Notes |
 |---|---|---|---|
-| 470 | -0.056 +- 0.004 | 5.3 / 6.5 | gains; part of it is paid back next (total -0.034) |
+| 470 | -0.056 +- 0.004 | 5.3 / 6.5 | gains; part of it is paid back next (total -0.034); slides on the cold first lap when planned too fast ([time-learner.md](time-learner.md)) |
 | 660 | -0.031 +- 0.007 | 6.6 / 7.6 | slides when 470 is faster and this one slower |
 | 1175 | +0.010 +- 0.003 | 5.2 / 5.8 | best near the unchanged plan (both directions cost) |
 | 1480 | -0.060 +- 0.003 | 3.4 / 3.6 | gains; section factor keeps rising after lap 5 |
