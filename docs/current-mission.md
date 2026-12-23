@@ -20,8 +20,8 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 - **Race breach:** on flying lap 1 the rear tyres are 61 to 63 C (80 on lap 2) and the chicane exit slides. What decides it on short fuel is the
   planned approach speed, section factor times learner multiplier: every first lap planned at 41.7 m/s or more at 431 m slid over 8 degrees (25), none
   at 41.4 or less did (39). The learner puts it over that edge (25 of 28 with it, 0 of 36 without); the three learner laps that did not slide had the
-  full multiplier but a lower section factor. The planned exit speed does not separate them. At 50 L, L.86 slid at 41.5 planned (9.6 degrees, one run)
-  and stayed on the track, the candidate at 42.1 (9.9) and did not. Both arrived 1.6 to 1.9 m/s over plan.
+  full multiplier but a lower section factor. The planned exit speed does not separate them. At 50 L both race cars slid (one run each): L.86 at
+  41.5 planned (9.6 degrees) stayed on the track, the candidate at 42.1 (9.9 degrees) left it. Both arrived 1.6 to 1.9 m/s over plan.
 - **Longer reach:** 1.04 against 1.03 asked 1 % more; the car drove 0.1 to 0.2 % faster, minimum speed unchanged. 1480 m 0.029 s faster, 3140 m not
   resolved: undecided. B went 0.2 % past the practice's sideslip caps (unintended), so it does not show what more pairs would give under them.
 - **Seeds** agree at 470 and 1480 m. A poor run lost where a noisy first pair sent a corner the wrong way or a slide pushed it below nominal.
