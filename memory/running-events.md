@@ -57,3 +57,5 @@ Time learner (candidate): the base plus `--optimum-time-learn 0.015 0.01 --optim
   `--quali-laps 5 --fuel 22`.
 - **[T]** (2026-12-22) Stuck-car voids were engine stalls the restart handled badly (ignition toggled off, watchdog too short); fixed and tested with
   `--debug-stall`. A spin in practice should now more often end in a completed practice.
+- **[T]** (2026-12-23) Heavy disk work while a session drives stalls the control loop: copying the runs folder caused gaps up to 0.66 s, a spin and a
+  void practice (20261223_003629). Never copy, archive or scan `scripts/gtr2_ui/runs` during a session; copy only source files for scratch tests.

@@ -1579,3 +1579,7 @@ cold ones; the candidate's limit breach and L.86's equal slide without one are t
 **Research read** (`knowledge/SOURCES.md`): modifier adaptation (filtered steps, a trust region that grows only when the measured gain supports the
 predicted one, no data carried across conditions); contextual controller tuning (abstract only: treat the condition as context); NIST drift-cancelling
 orders (ABBA).
+
+**Tyre-warmth test, first run (2026-12-23, 00:36): void, infrastructure.** I copied the `scripts` folder, telemetry included, while it drove; the
+control loop stalled up to 0.66 s (none in the neighbouring runs), one stall at turn-in for the last corner, and the practice ended on off-tracks. Not
+a driver or model failure. Run again.
