@@ -70,7 +70,7 @@ clear. (Another place in the same screen had an error of 0.032: noisy places nee
 
 **Setting.** One run of the game, one practice (21 minutes), then as many short sessions as wanted on that practice's memory. This keeps the event-scoped memory rule.
 **Every block has two attempts of `optimum-m1` on its practice**, one at the start and one at the end. Events differ by 0.10 s, so a challenger's attempt says nothing unless the present driver has driven on the same practice.
-**Practice is always driven by plain `optimum-m1`;** the levers act in the sessions after it. If they also changed practice, they would change what is learned, and the comparison with it.
+**Practice is always driven by plain `optimum-m1`;** the levers act in the sessions after it. If they also changed practice, they would change what is learned, and the comparison with it. Recording something for a lever without driving differently is allowed (the warmth scale needs the tyre temperatures of practice).
 **The challenger starts as `optimum-m1`.** Its first candidate is the warmth scale, which was on for the 1:45.334 lap; the running test decides, read by best laps.
 
 | Step | What is driven | Time | Question |
@@ -81,23 +81,23 @@ clear. (Another place in the same screen had an error of 0.032: noisy places nee
 | 3 Attack | the best amount goes into the challenger; two qualifying attempts a block with it | 8 min each | Clean? A new record? Is the challenger ahead of `optimum-m1` over all blocks so far? |
 | 4 Prove | the challenger against `optimum-m1`, see below | about 3 h | Is it the new qualifying driver? |
 
-*Why lap 2 is not counted:* it is on average 0.13 s slower than laps 3 and 4, which are alike. Counted, it would make whichever arm drives it look slow. In A B A B A an even drift cancels. Five laps are few: the error at a place is about
+*Why lap 2 is not counted:* it is on average 0.14 s slower than laps 3 and 4, which are alike. Counted, it would make whichever arm drives it look slow. In A B A B A an even drift cancels. Five laps are few: the error at a place is about
 1.6 times that of the 12-lap screen above, so 0.01 s at a quiet place and 0.05 s at a noisy one.
 
-*The lever's places are named before the session:* everywhere it acts, each with the stretch after it, added up. Choosing the best-looking corner afterwards would find a "gain" in pure noise, and since a lever is a general rule it usually acts in
+*The lever's places are named before the session:* everywhere it acts, each with the stretch after it, added up. Behind the last corner that stretch runs over the line into the next lap and is counted with the corner. Choosing the best-looking corner afterwards would find a "gain" in pure noise, and since a lever is a general rule it usually acts in
 several corners. A lever that acts only at a noisy place needs 0.10 s there to show in one session, or about four sessions for 0.05 s: take it later or in a larger dose.
 
 In step 1, A is always the challenger as it stands and B the same with the new lever, so a lever is judged on top of those already in.
 
 **Step 1, after each session:**
-- **Follow** if the car changed as intended **and** its places together are at least 0.03 s faster and by more than twice the error; **or** a clean record lap was set and its places are not slower.
+- **Follow** if the car changed as intended **and** its places together are at least 0.03 s faster and by more than twice the error; **or** a B lap was a clean record and its places are not slower.
 - **Repeat once** if in between. Then follow or drop.
 - **Drop** if the car did not change (mend it once, or leave it), if its places are not faster, or if the rest of the lap loses more than twice its own error (about 0.16 s). A smaller loss there proves nothing: a harmless lever looks as if it gave 0.05 s back in one session of four. What happens right after a place is already counted with it.
 - A slide or a lost lap does not drop a lever by itself: it marks the limit of the dose for one lap.
 
 **Step 2, until its gains run out:** go on while each step adds at least 0.02 s at its places (where they are noisy: while the total still grows after a repeat); stop at the first that adds nothing or spoils more laps than it improves, and keep the amount before it. At most four sessions before the next lever gets its turn. A lever that is only on or off goes straight to step 3.
 
-**Step 3, how the whole lap is judged:** one attempt against one has an error of 0.09 s, so it can show a record or a spoiled lap, not whether the challenger is faster. The attempts are therefore pooled: each block gives the challenger's average best lap minus `optimum-m1`'s on that practice (two against two; error 0.065 s after one block, 0.046 s after two, 0.038 s after three). If the challenger is not ahead after two blocks, the levers are taken out one by one, the least certain first.
+**Step 3, how the whole lap is judged:** one attempt against one has an error of 0.09 s, so it can show a record or a spoiled lap, not whether the challenger is faster. The attempts are therefore pooled: each block gives the challenger's average best lap minus `optimum-m1`'s on that practice (two against two; error 0.065 s after one block, 0.046 s after two, 0.038 s after three). While the challenger grows, the pooled figure lags behind it, on the safe side. If the challenger is not ahead after two blocks, it goes back to `optimum-m1` and the levers return one a block, the clearest gain first (a challenger that is really 0.05 s faster is sent back by bad luck one time in seven).
 
 **Step 4, a proof that fits qualifying:** the next three practices, none left out unless the game or the recording failed; on each, two attempts of either driver, in the orders A B B A, B A A B, A B B A (six against six, about 2 hours 40 minutes). Compare the **best clean lap of each attempt**. The challenger becomes the qualifying
 driver if its six best laps average **at least 0.08 s faster** and it beats the pole in at least as many attempts. An attempt without a clean lap is a miss and is driven again for the average; more than two of the challenger's six
@@ -147,7 +147,21 @@ About one working block with tests. Each part gets a short check in the game fir
 2. Build the four parts. One practice; on it one 7-lap session with A and B **identical**, to check that the switch does nothing by itself, and four attempts of `optimum-m1` in turn: 18 L with three fast laps, 15 L with two, 15 L with two, 18 L with three. That is its new starting point and shows what the shorter attempt costs.
 3. The first real block: one practice, one attempt of `optimum-m1`, the three highest-ranked levers with one session each, the best one pushed, two attempts with the challenger for a record under 1:45.334, one more attempt of `optimum-m1`.
 
-**When to give up on the approach:** ten levers tried and the challenger is still not ahead of `optimum-m1` in the pooled attempts. Then the larger designs (local optimal control, progress-based trajectories) get the time.
+## What to expect
+
+A rough model of the loop (levers worth 0.03 to 0.10 s at their first amount, each further step half as much, gains adding up to 70 %; ten levers, about 5 to 6 hours of driving):
+
+| Levers that work | Average gain after ten | Range (1 in 10 below, 1 in 10 above) | Chance of 0.08 s or more |
+|---|---|---|---|
+| 1 in 10 | 0.05 s | 0.00 to 0.14 s | 31 % |
+| 1 in 5 | 0.11 s | 0.00 to 0.23 s | 58 % |
+
+So far in plan M about 3 of 17 driving changes have held, between the two rows. A new record is therefore likely, *on demand* is not promised by ten levers.
+
+**After ten levers:**
+- *Ahead by 0.1 s or more:* the proof.
+- *Ahead by less:* the challenger stays the working copy, unproven, and the larger designs (local optimal control, progress-based trajectories) are built on it.
+- *Not ahead:* back to `optimum-m1`, and the larger designs get the time.
 
 ## What would change in "Plan now"
 
