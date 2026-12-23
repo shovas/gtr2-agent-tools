@@ -18,7 +18,10 @@ Updated 2026-12-22, afternoon.
   track limit: the first event with its mean under the pole 1:45.593. Gain where the learner raised the plan (470, 3140, 1480, 3885 m).
 - **[T]** Capped learner, seed 5 (20261222_185622, 191714 to 193719): mean **1:45.767**, clean; its control (182602 to 184605) 1:45.968. Two learner
   events against four controls: 0.29 s at 2.4 standard errors, **undecided**.
-- **Running now** (started 2026-12-22 about 20:00): control, then learner seed 6; then race pace if decided. Decisions fixed beforehand in "Plan now" of `docs/current-mission.md`.
+- **[T]** Third pair (seed 6): 1:45.666 against 1:46.022. **The learner passes the pass rule for qualifying:** 0.30 s at 4.2 standard errors over three
+  learner and five control events. Pole pace not shown (one of three events under the pole).
+- **Running now** (started 2026-12-22 about 21:40): race pace, L.86 then the candidate (seed 7), 10 laps on 50 L; the rule is in "Plan now" of
+  `docs/current-mission.md`.
 - Not measured: race pace at 50 L with the learner.
 - After that: race pace at 50 L with whatever learner passes; the 2547 m braking slide (same place as the speed trial's six off-tracks on
   slower laps) is being traced.

@@ -1533,3 +1533,7 @@ slide was marginal (8.8 degrees at about nominal speed, a lap with raised sidesl
 25 % of 88 laps, over 8.5 on none). Left unchanged until the comparison is decided. Replayed on a scratch copy: a normal taken from the last three
 normal laps (or a limit raised by the lap's other corners) asks the same at all six failed practices and keeps seed 5's 2095 and 2615 m one step
 higher; for the next learner version.
+
+**Third pair and verdict (2026-12-22, 19:48 to 21:30).** Control 200923–202928 1:46.022; seed 6, 210035–212039, 1:45.666 (best 1:45.538, a second
+clean lap under the pole). Three learner events against five controls: 0.30 s at 4.2 standard errors, every learner event under the control mean: the
+pass rule is met. Race pace next.

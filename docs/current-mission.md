@@ -44,10 +44,19 @@ Gain 0.29 s, every candidate event under the control mean. Standard error, separ
 with its seed (0.17 s). By the table: one more pair (control, then seed 6), started 2026-12-22 evening. Stop: a storage or recording fault; the
 table's rows otherwise, unchanged.
 
+**Candidate event 3, result (2026-12-22, 21:30): the pass rule is met.** Seed 6 mean 1:45.666 (best 1:45.538), its control 1:46.022, both qualifying
+clean, both practices complete. Three candidate events 1:45.528, 1:45.767, 1:45.666 (mean 1:45.653) against five controls (mean 1:45.957):
+**0.30 s, 4.2 standard errors** (separate variances; 4.9 over the three matched pairs), every candidate event under the control mean, no
+qualifying track limit, no incomplete practice. Pole pace is not shown (one event of three under 1:45.593).
+
+**Race pace run, decided before it** (one event each, 10 laps on 50 L after practice; control L.86, candidate with seed 7): the candidate passes when
+it drives all 10 laps with no track limit and its mean of laps 2 to 10 is not more than 0.1 s slower than the control's. Otherwise it is adopted for
+qualifying only.
+
 **Milestones, kept apart** (claim only what is shown):
 - *Pole lap:* one clean qualifying lap under 1:45.593 on the game's timer. Reached 2026-12-22 (1:45.417, 20261222_173407).
 - *Pole pace:* in each of two matched events, the mean flying lap (laps 2 to 4, all sessions) under 1:45.593, qualifying clean. One of two
-  (20261222_171316: 1:45.528; 20261222_185622: 1:45.767, not under it).
+  (20261222_171316: 1:45.528; not under it: 185622 1:45.767, 203944 1:45.666).
 - *Accepted driver:* pole pace plus the pass rule and race pace. Not yet.
 
 **Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):
