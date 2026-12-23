@@ -4075,5 +4075,35 @@
       "improve",
       "Driver test option --optimum-time-alt: alternate qualifying laps between the learned speeds and slightly faster ones, to measure the difference inside one session"
     ]
+  ],
+  "4b58afa": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7ca97f1": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c57715f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "27fe91e": [
+    [
+      "improve",
+      "Experimental driver option --optimum-cold-scale: speeds learned in practice are applied only as far as the tyres have warmed up (not yet measured)"
+    ]
+  ],
+  "8c13c2f": [
+    [
+      "improve",
+      "New script gtr2-first-lap.py: shows how the car behaved through the Imola chicane on the first flying lap (cold tyres) and the second"
+    ]
   ]
 }
