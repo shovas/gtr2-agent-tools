@@ -166,7 +166,7 @@ the state, one row per card and per game session.
 - **Earlier state: active since 2026-12-10.** The user resumed the work with a goal: work through as many plan H tasks as possible, decide alone,
   review at the end (2026-12-10). Plan H section 3, item 6, lists what always needs the user's yes.
 - **Reading order when resuming:** plan H section 3 (how to work), section 4 (order, critical path), then the first open card below (F0).
-- **Pass rule (user, 2026-12-18; replaces the 0.1 s rule):** candidate and control events in turn, same fuel and protocol (practice then qualifying,
+- **Pass rule (user, 2026-12-18; replaces the 0.1 s rule; kept unchanged 2026-12-23, no alternate-lap adoption route):** candidate and control events in turn, same fuel and protocol (practice then qualifying,
   laps 2 to 4). Adopt when the mean gain is at least 0.03 s **and** at least 3 standard errors (one-sided), and every candidate event beats the
   control's mean. Sequential: start with 2 + 2 events; add a pair while undecided; stop and reject when the gain is under 1 standard error or
   negative; cap about 85 laps a side. Guardrails, judged on qualifying and race (practice off-tracks are reported, not judged: user 2026-12-22): no fewer clean laps, no new track-limit failures, race pace (50 L) not slower beyond its error.
