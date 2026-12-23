@@ -47,8 +47,11 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
    d. Spend pairs where the expected gain is high; step size from sensitivity, agreement, margin to the slide envelope and predicted against measured
       gain, shrinking after a poor outcome; stop
       probing settled corners and keep one confirmation against unchanged. Pooled slopes stay closed without a better formulation.
-4. **Race transfer (running).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap and
-   the coolest learning lap; no constants, no lap-number rule.
+4. **Race transfer (to be run again).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
+   and the coolest learning lap; no constants, no lap-number rule. (Plan H's `--optimum-cold`, a fixed margin by front-tyre temperature, only cost
+   time and was switched off, H.16.) The run of 2026-12-23 00:48 could not test it: the cold temperature was never recorded (the tracker takes over
+   on the start line, so lap 1 has no "lap changed" moment). It drove plain `optimum-m1` and counts as that, unmatched. Fix, check in a short
+   session that the memory holds both temperatures, then run the event again.
    - *Rule for one `optimum-m1` event with it:* in all three qualifying sessions lap 1's peak sideslip between 420 and 640 m is at most 8 degrees
      (`scripts/gtr2-first-lap.py`), the logged warmth reaches 1.00 before lap 2 ends, no track limit, and laps 2 to 4 average under 1:45.80. One
      rerun for a void (the 00:36 void was infrastructure and does not count); a second void stops.

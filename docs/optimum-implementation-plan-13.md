@@ -1597,3 +1597,7 @@ three events a side and 0.17 s at nine. Hence the package and common-seed design
 first), a lap-1 condition added to the race rule before any run under it, and the outcome of a failed warmth test stated. The warmth test's lap
 measure (peak sideslip, 420 to 640 m, flying lap 1) was fixed before any of its results were read.
 
+**Warmth test, second run (2026-12-23, 00:48): not a test of the scaling.** The practice saved the multipliers but no tyre temperatures: the cold
+reading waited for the lap change into flying lap 1, and the tracker starts on that line, so no change is seen. The option was inert, so the event is
+a plain `optimum-m1` event (unmatched: for the seed spread and the learning histories, not the pole-pace milestone; stated before its results). My
+earlier check of this path was a reading of the code, not a run: the pre-test checklist's short session would have caught it.
