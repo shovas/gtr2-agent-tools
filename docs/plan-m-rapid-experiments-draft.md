@@ -1,6 +1,6 @@
 # Draft: rapid experiments and one-lap qualifying for plan M
 
-**Status: a proposal under the user's review (2026-12-23, third version, reviewed); four points are decided (last section). Not in force until it is moved into "Plan now".** The plan in force is "Plan now" in `docs/current-mission.md`;
+**Status: a proposal under the user's review (2026-12-23, third version, reviewed three times); five points are decided (last section). Not in force until it is moved into "Plan now".** The plan in force is "Plan now" in `docs/current-mission.md`;
 nothing there has been changed for this. Two ideas of the user: (1) find what makes the car faster with the fewest laps, push it until its gain runs out,
 then take the next lever; (2) a qualifying time is one lap, not an average.
 
@@ -36,17 +36,17 @@ that the results were averaged instead of taking the best.
 
 **New qualifying goals:**
 1. *Record:* a clean lap under 1:45.334, then 1:45.2, then 1:45.0.
-2. *On demand:* an event of three attempts beats the pole nearly every time (nine events in ten), where it now does in four of seven. Calculated from the same events, that takes about **0.10 s** more speed on every attempt (0.05 s gives about 7 in 10). This is what "dependable" should mean in qualifying.
+2. *On demand:* an event of three attempts beats the pole nearly every time (nine events in ten), where it now does in four of seven. Calculated from the same events, that takes about **0.10 s** more speed with three fast laps per attempt; with two, **up to 0.25 s**, if the lighter car gives nothing back (0.10 s then gives about 7 in 10). The first block shows where between the two we are. This is what "dependable" should mean in qualifying.
 
 ## The qualifying attempt
 
 - **Now:** out lap, warm-up lap, three fast laps, 18 L, 10 minutes. **Agreed for the new plan:** out lap, warm-up lap, two fast laps, 15 L (FuelSetting 14; 14.1 L needed with the reserve), about 8 minutes, then restart.
 - **Do not expect much from the fuel alone:** laps 3 and 4 differ by 0.02 s on average although the 4th is 3.4 L lighter. The gain is more attempts an hour.
 - **What it costs, to be measured:** the 4th flying lap was the best one in 11 of 21 attempts. Counting only laps 2 and 3 of the same attempts, 5 instead of 7 were under the pole, in 2 events instead of 4. The lighter car should
-  give some of that back. So the present driver is measured anew on 15 L first, and old and new attempts are never mixed in one comparison.
+  give some of that back. So the first block drives both kinds in turn on one practice, and old and new attempts are never mixed in one comparison. If two fast laps turn out clearly worse, the user hears it before the plan goes on with them.
 - **An attempt may be risked** (agreed). Only the best lap counts, so a spoiled attempt costs 8 minutes, not the event. The driver may then use a faster setting for those two laps than for a race: closer to its slide limits, more speed
   where it still pays. Levers were turned down so far for costing steadiness; for one lap some may be worth another look. The counted lap itself must be clean, as now, and so must the
-  last corner before it (a wide exit there would carry extra speed over the line). An attempt ends when the car is stuck or after two off-tracks;
+  **last corner before it**: a track limit anywhere from braking for that corner to the line voids the lap that starts there, because a wide exit carries extra speed over the line. Any other fault on the warm-up lap does not matter. An attempt ends when the car is stuck or after two off-tracks;
   an attack setting that spoils more than one attempt in three is too much (the proof allows two in six).
 - **Levers only a one-lap run has:** how hard the warm-up lap works the tyres; how its last corner is driven (inside the limits), since it sets the speed over the line; the two-lap attack setting; tyre pressures for two laps instead of ten
   (+10 kPa was slower before, on an older driver; any setup change is the user's decision).
@@ -77,7 +77,7 @@ clear. (Another place in the same screen had an error of 0.032: noisy places nee
 |---|---|---|---|
 | 0 Look | nothing | up to an hour | Is there time to win here, and has this form failed before? (ranked list, "Plan now" item E) |
 | 1 Touch | one 7-lap session on 28 L; laps 1 and 2 are not counted, laps 3 to 7 are A B A B A (next time B A B A B) | 15 min | Does it change what it should, and is its place faster? |
-| 2 Push | the next session with twice the amount; then half as much again, or the next place | 15 min each | Where does the gain stop? |
+| 2 Push | A is the amount found so far, B the next one up (twice, then half as much again) | 15 min each | Does the extra step still add time? |
 | 3 Attack | the best amount goes into the challenger; one or two qualifying attempts with it | 8 min each | Is the whole lap clean and faster than `optimum-m1`'s attempt on this practice? A new record? |
 | 4 Prove | the challenger against `optimum-m1`, see below | about 3 h | Is it the new qualifying driver? |
 
@@ -86,6 +86,8 @@ clear. (Another place in the same screen had an error of 0.032: noisy places nee
 
 *The lever's places are named before the session:* everywhere it acts, each with the stretch after it, added up. Choosing the best-looking corner afterwards would find a "gain" in pure noise, and since a lever is a general rule it usually acts in
 several corners. A lever that acts only at a noisy place needs 0.10 s there to show in one session, or about four sessions for 0.05 s: take it later or in a larger dose.
+
+In step 1, A is always the challenger as it stands and B the same with the new lever, so a lever is judged on top of those already in.
 
 **Step 1, after each session:**
 - **Follow** if the car changed as intended **and** its places together are at least 0.03 s faster and by more than twice the error; **or** a clean record lap was set and its places are not slower.
@@ -132,7 +134,7 @@ Unchanged: Simulation mode, no aids, human-like inputs, event-scoped learning, n
 
 1. **Lap switch:** changes named driver options at the start line, lap by lap, and logs which arm each lap was (exists for one learner lever only). It works for options the driver reads while driving; one that is fixed when the session starts is compared by whole attempts instead (A B B A, about half an hour), still at its places.
 2. **Several arms in one event:** a list of sessions, each with its own options, laps and fuel, where the next is chosen after reading the last, without a new practice (the queue now knows A and B, fixed beforehand, and gives B's options to the practice too, which has to be separable).
-3. **Fast report** right after a session: physical change, local gain with its error, rest of the lap, best clean lap against the record and the pole, verdict.
+3. **Fast report** right after a session: physical change, local gain with its error, rest of the lap, best clean lap against the record and the pole, verdict. It has to know where on the lap a track limit fell, for the last-corner rule (the lap records only count them; the events log has the place).
 4. **Ledger** of tries.
 
 About one working block with tests. Each part gets a short check in the game first.
@@ -140,7 +142,7 @@ About one working block with tests. Each part gets a short check in the game fir
 ## First block, if accepted
 
 1. Finish the running warmth test, read it by best laps as well (that a cold first lap stays clean no longer matters in qualifying, only in the race); make the ranked list of lost time, and look for what makes events differ (both offline).
-2. Build the four parts; one 7-lap session with A and B **identical**, to see the real noise and that the switch does nothing by itself; three attempts of `optimum-m1` on 15 L, its new starting point.
+2. Build the four parts; one 7-lap session with A and B **identical**, to see the real noise and that the switch does nothing by itself; then one practice and four attempts of `optimum-m1` in turn: 18 L with three fast laps, 15 L with two, 15 L with two, 18 L with three. That is its new starting point and shows what the shorter attempt costs.
 3. One practice, one attempt of `optimum-m1`, then the three highest-ranked levers, one session each. Push the best.
 4. Two or three attempts with the challenger for a record under 1:45.334.
 
@@ -156,7 +158,7 @@ About one working block with tests. Each part gets a short check in the game fir
 
 ## Decisions
 
-Decided (user, 2026-12-23): qualifying is the best lap or two of a fresh attempt, not an average; **only the counted lap must be clean**; **15 L per attempt**, with a warm-up lap and two fast laps; **the qualifying proof of step 4** (six best laps against six, 0.08 s) for changes that act in qualifying. The present
+Decided (user, 2026-12-23): qualifying is the best lap or two of a fresh attempt, not an average; **only the counted lap must be clean**; **15 L per attempt**, with a warm-up lap and two fast laps; **the qualifying proof of step 4** (six best laps against six, 0.08 s) for changes that act in qualifying; **the last corner before the counted lap must be clean too**. The present
 pass rule stays for changes to how practice learns, and the race rule stays.
 
-Open: the last-corner rule (the last corner before the counted lap must be clean too; added in review, not by the user), the rest of the draft (the loop, the challenger with provisional changes, the goals *record* and *on demand*), and with it the move of all this into "Plan now".
+Open: the rest of the draft (the loop, the challenger with provisional changes, the goals *record* and *on demand*), and with it the move of all this into "Plan now".
