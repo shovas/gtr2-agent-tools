@@ -22,6 +22,6 @@ Updated 2026-12-23, night. Plan and rules: "Plan now" of `docs/current-mission.m
   3885 m the unwind throttle gate holds the apex 2 m/s under plan: the multiplier there already moves only the approach (plan 13).
 - **Undecided:** four learner pairs instead of three (`--optimum-time-learn-from 2`) against `optimum-m1`, matched events from 2026-12-23 09:18 (design in
   plan 13).
-- **Next:** the learner package (factors really held within a pair, 1.5 % probe with a 1 % step, step by the mean of all pairs), then warmth in
+- **Next:** the learner package (factors really held within a pair, 1.5 % probe with a 1 % step, two steps where pairs agree), then warmth in
   qualifying with practices shared by both arms ("Plan now", "Next, in order").
 - Driving records exported through 2026-12-22 (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.

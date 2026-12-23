@@ -24,6 +24,14 @@ HADAMARD = np.array([[1, 1, 1, 1], [1, -1, 1, -1], [1, 1, -1, -1], [1, -1, -1, 1
 CLEAR = np.abs(SLOPE) >= 0.013
 
 
+def asked(m, g, up, delta):
+    """The speeds one lap asks for (%), with the learner's own limits: closed sides, no step down of over 1.5 probes from the corner before, caps."""
+    g = np.where((g > 0) & ~up, 0.0, g)
+    for j in range(1, g.shape[1]):
+        g[:, j] = np.where((g[:, j] < 0) & (m[:, j - 1] + delta * g[:, j - 1] - m[:, j] + delta > 1.5 * delta), 0.0, g[:, j])
+    return np.minimum(m + delta * g, CAP)
+
+
 def practice(rng, n, pairs, design, rule, delta, scale, bend, pull, noise, slide):
     """n practices at once; returns the learned multipliers (%) and the seconds gained."""
     c = len(SLOPE)
@@ -36,7 +44,7 @@ def practice(rng, n, pairs, design, rule, delta, scale, bend, pull, noise, slide
         else:      # neighbours get different patterns, the pattern order and signs drawn per practice
             row, turn = rng.permuted(np.tile(np.arange(4), (n, 1)), axis=1) if p == 0 else row, rng.choice((-1.0, 1.0), size=(n, c)) if p == 0 else turn
             g = HADAMARD[row[:, [p % 4]], np.arange(c) % 4] * turn
-        a, b = (np.minimum(m + delta * np.where((k > 0) & ~up, 0.0, k), CAP) for k in (g, -g))
+        a, b = asked(m, g, up, delta), asked(m, -g, up, delta)
         worth = lambda x: s * x + 0.5 * bend * x * x
         d = worth(a) - worth(b) + pull * BEFORE * (np.roll(a, 1, 1) - np.roll(b, 1, 1)) + rng.standard_normal((n, c)) * 2.0 * NOISE * noise
         span = a - b
@@ -58,6 +66,9 @@ def practice(rng, n, pairs, design, rule, delta, scale, bend, pull, noise, slide
         elif rule in ("mean2", "later2", "ideal2"):      # the same, two steps where the mean is over two errors: with one noise for all corners, or each corner's own (the driver may not store that); later2: never on a corner's first judged pair
             err = 2.0 * (NOISE * noise if rule == "ideal2" else COMMON) / np.sqrt(np.maximum(count, 1e-9))
             step = np.where(use & (np.abs(mean) * delta > 0.01), -np.sign(mean), 0.0) * np.where((np.abs(mean) > 2.0 * err) & ((seen > 1) | (rule != "later2")), 2.0, 1.0)
+        elif rule == "both2":      # one step by the last pair; two where the mean of at least two pairs agrees and is over two errors
+            err = 2.0 * COMMON / np.sqrt(np.maximum(count, 1e-9))
+            step = now * np.where((np.sign(mean) == -now) & (np.abs(mean) > 2.0 * err) & (seen > 1), 2.0, 1.0)
         last = now
         step = np.where(slid, 0.0, step)
         m = np.clip(m + step, -4.0, CAP)
@@ -79,7 +90,7 @@ def main():
     scenarios = {"as measured": (1.0, 0.0, 1.0, 1.0, 0.04), "worth halves": (0.5, 0.0, 1.0, 1.0, 0.04), "worth fades with speed": (1.0, 0.010, 1.0, 1.0, 0.04),
                  "pull x3": (1.0, 0.0, 3.0, 1.0, 0.04), "noise x1.5": (1.0, 0.0, 1.0, 1.5, 0.04), "slides x3": (1.0, 0.0, 1.0, 1.0, 0.12)}
     designs = [("random", "now", 1.0), ("hadamard", "now", 1.0), ("random", "agree", 1.0), ("random", "mean", 1.0), ("random", "mean2", 1.0), ("random", "ideal2", 1.0), ("hadamard", "mean2", 1.0),
-               ("random", "now", 1.5), ("random", "mean2", 1.5), ("random", "later2", 1.5)]
+               ("random", "now", 1.5), ("random", "mean2", 1.5), ("random", "later2", 1.5), ("random", "both2", 1.5)]
     for name, sc in scenarios.items():
         print("\n%s, %d pairs" % (name, a.pairs))
         for design, rule, delta in designs:

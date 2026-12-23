@@ -1765,21 +1765,22 @@ table above already shows the exit speed hardly moving except at 470 and 1175 m.
 signs, and at most 0.01 s with the pull three times as strong. The reason: every corner is judged on its own time, and the pull is small beside the
 noise. Reopen only if a learner pools corners or the pull is found much larger.
 
-**Probe size and step size apart (5), and the mean of all pairs (7): the promising change.** Seconds a lap in linear units (measured gains were about 0.7
-of them), mean / tenth percentile; the driver would use one noise value for all corners, 0.030 s, nothing stored per corner:
+**Probe size and step size apart (5), and agreement between pairs (7): the promising change.** Seconds a lap in linear units (measured gains were about
+0.7 of them), mean / tenth percentile. The simulated learner has the real one's limits, among them no slower probe right after a faster corner. One
+noise value serves all corners (0.060 s on a pair's time difference, 0.030 s per 1 % with both sides of a 1 % probe driven); nothing is stored per corner.
 
 | Design (step 1 %) | 3 pairs | 4 pairs | 4 pairs, worth halved | 4 pairs, worth fading with speed |
 |---|---|---|---|---|
-| Now: 1 % probe, step by the last pair | 0.465 / 0.324 | 0.550 / 0.399 | 0.187 / 0.092 | 0.329 / 0.218 |
-| Two steps from the second agreeing pair | 0.560 / 0.393 | 0.599 / 0.439 | 0.213 / 0.100 | 0.330 / 0.195 |
-| Mean of all pairs, two steps where it is over two errors | 0.595 / 0.411 | 0.642 / 0.469 | 0.232 / 0.105 | 0.352 / 0.181 |
-| 1.5 % probe, step by the last pair | 0.529 / 0.407 | 0.625 / 0.496 | 0.236 / 0.151 | 0.379 / 0.295 |
-| **1.5 % probe and mean of all pairs** | **0.676 / 0.531** | **0.714 / 0.581** | **0.286 / 0.181** | **0.404 / 0.315** |
+| Now: 1 % probe, step by the last pair | 0.410 / 0.249 | 0.485 / 0.310 | 0.160 / 0.056 | 0.275 / 0.138 |
+| 1 %, two steps from the second agreeing pair | 0.488 / 0.291 | 0.526 / 0.332 | 0.180 / 0.056 | 0.265 / 0.094 |
+| 1 %, step by the mean of all pairs, two where it is over two errors | 0.516 / 0.298 | 0.560 / 0.345 | 0.192 / 0.050 | 0.263 / 0.058 |
+| 1.5 % probe, step by the last pair | 0.480 / 0.338 | 0.568 / 0.416 | 0.209 / 0.114 | 0.336 / 0.226 |
+| 1.5 %, step by the mean, two from the second pair where over two errors | 0.602 / 0.422 | 0.645 / 0.474 | 0.248 / 0.128 | 0.339 / 0.164 |
+| **1.5 %, step by the last pair, two where the mean of at least two pairs agrees and is over two errors** | **0.569 / 0.406** | **0.607 / 0.457** | **0.225 / 0.124** | **0.350 / 0.229** |
 
-The table's last row lets a first pair take two steps; waiting for a second judged pair, as the package does, gives the same (0.715 / 0.584 at four pairs, 0.669 / 0.524 at three).
-
-The larger probe alone lifts mean and tenth percentile in all scenarios and gives fewer wrong signs (5.2 against 8.5 %); the mean of all pairs alone
-does not lift the tenth percentile where the worth fades. The logs agree on the noise (**observed**, other learner versions and mostly one seed): a
+The larger probe alone lifts mean and tenth percentile in all six scenarios and gives fewer wrong signs (9.4 against 14.7 % at four pairs). Stepping by the mean gains
+most where a corner's worth is constant, but overshoots where it fades (old pairs, taken at lower speed, outvote the last one), and fading was measured at several corners. The last
+row is better than the larger probe alone in every scenario, mean and tenth percentile, for about one more wrong sign in a hundred, so it is the one to build. The logs agree on the noise (**observed**, other learner versions and mostly one seed): a
 pair's scatter in seconds per probe is no larger with 1.5 % (19 pairs, median 0.024 s) than with 1 % (62 pairs, 0.034), so the signal against it is 1.3 to 4.8 times as large at the
 corners that pay most (470, 1480, 2615, 3140, 3885 m), and slides per practice are equal (1.6). At least two practices of the 1.5 % and 2 % versions stopped on off-tracks and one on a
 stuck car, under the old practice rule and without the sideslip caps; the 1 % probe alone did not cure that. Since the caps and the new practice
@@ -1795,7 +1796,7 @@ diagnostic, because the speeds asked upstream have already changed it), held out
 Qualifying is always judged on raw lap times.
 
 **Stopping settled corners (7).** With the pull this small, stopping a corner's probe frees nothing for the others. The last pair as a
-confirmation is what the mean of all pairs already makes of it. Not built separately. Designs are compared by the final multipliers' expected lap time and its
+confirmation is what the agreement rule already makes of it. Not built separately. Designs are compared by the final multipliers' expected lap time and its
 tenth percentile, not by the number of steps taken.
 
 **Feasibility and performance apart (8)** is step 3b of "Plan now", now with the cause kept beside each slide; the last corner's withdrawn gain stays withdrawn, and any new claim there has to

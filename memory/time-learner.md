@@ -21,8 +21,8 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
   the same loop (logged plan of six pairs). `optimum-m1` was adopted that way. Effect small: 0.4 % rms against 1.7 % asked.
   A repair must let the cut after an incident through at once (8 of 31 practices had one).
 - **[T]** (2026-12-23, 57 pairs) The corner before pulls a corner's time by at most 0.013 s per 1 %, the corner after by nothing that shows.
-- **[I]** (2026-12-23, simulation) Orthogonal pair patterns gain nothing over random signs; a 1.5 % probe with the 1 % step, and stepping by the mean of
-  all pairs, do. **[O]** 1.5 % practices slid as often as 1 % ones, pair noise in seconds no larger.
+- **[I]** (2026-12-23, simulation) Orthogonal pair patterns gain nothing over random signs; a 1.5 % probe with the 1 % step does, and so
+  do two steps where the last pair and the mean of all pairs agree. Stepping by the mean alone overshoots where the worth of speed fades. **[O]** 1.5 % practices slid as often as 1 % ones, pair noise in seconds no larger.
 - **[T]** All first-version events used seed 1: one exploration history only. Vary `--optimum-time-seed`.
 
 - **[O]** (old practice rule, before 2026-12-22 evening) A smaller probe (1 %) did not stop practices voiding: the learned multipliers still climb in corners with little sideslip room

@@ -77,14 +77,14 @@ Offline meanwhile, when no session drives: the pair check in plan 13 (state befo
       steering, braking, grip protection and tyre warmth are not touched. Check it from the logged plan (`opt_vplan`), not from the code. Small effect
       expected (the sign turns at 1 % of the judged corners).
    f. *Probe 1.5 %, step still 1 %.* How far to look and how far to move are separate settings.
-   g. *Step by the mean of all pairs so far*, two steps where it is more than two errors from zero but never on a
-      corner's first judged pair (one noisy pair took the bold step to 0.96; the wait costs nothing in the simulation), one noise value (0.030 s) for all corners. It replaces c and the
+   g. *Two steps on agreement:* one step by the last pair as now; two where the mean of all judged pairs of that corner (at least two, each weighted by the square of
+      the difference asked) points the same way and is more than two errors from zero, the error from one noise value for all corners: 0.060 s on a pair's time difference. It replaces c and the
       step size of a; a's stopping of settled corners is not built (it frees nothing, plan 13).
    *Screens:* e in one short session; f, then f with g, each two practice-only runs: all laps driven, at most 6 off-tracks each, and
    at most 6 slides in the two together (now 1.6 a practice); report peak sideslip and track clearance on the faster laps.
-   A part that fails its screen leaves the package. *Expected* for all of it with four pairs against `optimum-m1`: 0.07 to 0.17 s (**inferred**: simulation times
-   0.7, worst and measured case), so it meets the 0.07 s bar of step 6, but may not close the 0.13 s to the pole by itself. With three pairs
-   (A rejected) the worst case is 0.065 s, under the bar: then estimate again with the pair noise and slides the screens show before driving events. *Test:* seed-matched events under the pass rule, as step 6 says. Report the spread of
+   A part that fails its screen leaves the package. *Expected* against `optimum-m1` (**inferred**: simulation times
+   0.7): with four pairs 0.14 s as measured and 0.06 to 0.07 s in the two poorest scenarios, with three 0.11 and 0.05 to 0.06 s. So the 0.07 s bar of step 6 is not safe yet, and the
+   package alone may not close the 0.13 s to the pole. Before matched events, run the simulation again with the worth, fading, noise and slides of the screens' own pairs. *Test:* seed-matched events under the pass rule, as step 6 says. Report the spread of
    events beside the mean, and lap 1's slide: higher learned speeds load the cold first lap more.
 4. **Race transfer (done 2026-12-23: passed, `optimum-m1-race` races).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
    and the coolest learning lap; no constants, no lap-number rule. (Plan H's `--optimum-cold`, a fixed margin by front-tyre temperature, only cost
@@ -132,7 +132,7 @@ Offline meanwhile, when no session drives: the pair check in plan 13 (state befo
      differences, both fixed before the run; the pass rule's other conditions stand. Three events of the first learner with one seed
      scattered by 0.05 s, so a paired difference by about 0.07 s (a rough figure): nine pairs resolve about 0.07 s, and 0.05 s would need about 20.
      So a package goes to matched events only when its expected gain is 0.07 s or more: from the screen for c, for a, b and d
-     from step 2's measured time lost to the fault each removes, and for e to g from the worst simulated scenario. One that does not pass leaves `optimum-m1` in place.
+     from step 2's measured time lost to the fault each removes, and for e to g from the simulation run on the screens' own pairs. One that does not pass leaves `optimum-m1` in place.
 7. **Robustness and disturbance sensitivity** (last corner first): compare clean and failed passes at like approach speeds (wheel load, deflection,
    rear sideslip growth, stability before and after, path spread, kerb hits); try small line, braking or speed changes that keep the gain; no new
    generic slide predictor, and no prediction claim without held-out data. Then plan M's robustness suite.
