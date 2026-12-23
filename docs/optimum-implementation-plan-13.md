@@ -1723,3 +1723,10 @@ additions at lock were tried (faster, wider, more slides, one spin) and are not 
 the section factors learning beside them as before. Offline simulation (the rule simulation above): current rule 0.518 / tenth percentile 0.407 at three
 pairs, 0.612 / 0.495 at four (about 0.066 s at 0.7 of linear, fewer poor outcomes, no rule change); with half the slopes 0.179 to 0.217. Decided before
 the run: two practice-only sessions must complete (at most 6 off-tracks each); then seed-matched event pairs against `optimum-m1`.
+
+*Practice screen (20261223_083636, 085739):* both completed their 10 laps with four pairs and no track limit; 1480 m reached 1.04 in both.
+
+*Matched events (fixed before the run, 2026-12-23 09:20):* `optimum-m1` against it with `--optimum-time-learn-from 2`, no warmth scale in either; shared
+seed per pair (9998929 and 14902311); order control, candidate, candidate, control; three qualifying sessions of 4 laps, mean of laps 2 to 4; pass rule with the paired
+standard error; more pairs while undecided, stop below one standard error. The simulated 0.066 s is just under the 0.07 s a matched test resolves
+well; it is run because it needs no new rule, not as a package.
