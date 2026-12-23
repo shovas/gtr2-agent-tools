@@ -27,9 +27,9 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 **A qualifying attempt:** out lap, warm-up lap, two fast laps on 15 L (FuelSetting 14), then restart. Only the counted lap must be clean, and the last corner before it.
 
 **Next, in order**
-1. The warmth test (two events, practices 20261223_143228 and the next): judged by best laps; it joins the challenger if it is faster by more than its error (about 0.06 s).
-2. Offline, without a lap: the ranked list of lost time (what to measure: "Third review of 2026-12-23" in plan 13); the noise at every place, from the 63 laps on file; what makes events differ.
-3. Build the lap switch, the list of sessions, the fast report and the ledger.
+1. **Done:** the warmth scale stays out of the challenger; lost time ranked, noise measured, the reason events differ found (plan 13, "First steps of the rapid plan"); the lap switch, session list, report and ledger built.
+2. The lesson of a practice incident: laps with an off-track teach nothing beyond the corner where they began (a change to practice; build, replay, then decide how to prove it).
+3. The first levers (`docs/plan-m-lever-ledger.md`): brake preview, turn-in braking.
 4. One practice; a session with A and B identical; `optimum-m1` four times in turn, 18 L with three fast laps against 15 L with two.
 5. The first block.
 

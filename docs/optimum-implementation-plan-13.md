@@ -1694,7 +1694,8 @@ left the track too). Multipliers after three pairs: 1.02 1.02 1.00 1.04 0.98 1.0
 1.00; 1480 m reaches 1.04.
 
 *Matched events (fixed before the run, 2026-12-23 05:15):* `optimum-m1` against `optimum-m1` with `--optimum-time-bold 0.03`, no warmth scale in either.
-Each pair shares a seed drawn at random (12601431 and 1853366); order control, candidate, candidate, control. Three qualifying sessions of 4 flying laps, the event's value
+Each pair shares a seed drawn at random (12601431 and 1853366
+); order control, candidate, candidate, control. Three qualifying sessions of 4 flying laps, the event's value
 the mean of laps 2 to 4. Pass rule of 2026-12-18 with the standard error of the paired differences; two pairs first, more while undecided, stop below one
 standard error. A voided event is rerun once with its seed; qualifying track limits count against the arm.
 
@@ -1730,7 +1731,8 @@ the run: two practice-only sessions must complete (at most 6 off-tracks each); t
 *Practice screen (20261223_083636, 085739):* both completed their 10 laps with four pairs and no track limit; 1480 m reached 1.04 in both.
 
 *Matched events (fixed before the run, 2026-12-23 09:20):* `optimum-m1` against it with `--optimum-time-learn-from 2`, no warmth scale in either; shared
-seed per pair (9998929 and 14902311); order control, candidate, candidate, control; three qualifying sessions of 4 laps, mean of laps 2 to 4; pass rule with the paired
+seed per pair (9998929 and 14902311
+); order control, candidate, candidate, control; three qualifying sessions of 4 laps, mean of laps 2 to 4; pass rule with the paired
 standard error; more pairs while undecided, stop below one standard error. The simulated 0.066 s is just under the 0.07 s a matched test resolves
 well; it is run because it needs no new rule, not as a package.
 
@@ -1862,3 +1864,32 @@ quantity it is meant to change, then a shared-practice screen. Adoption is uncha
 
 **Sources named by the review.** Read before: MPCC (Liniger et al., in part) and Laurense and Gerdes 2018 (in full); Laurense, Goh and Gerdes 2017, the paper named here, only in plan 12's scan of earlier work, depth not recorded. Not read: the others,
 listed in `knowledge/SOURCES.md`; each is read when the item it serves passes its gate.
+
+## First steps of the rapid plan (2026-12-23, evening)
+
+**Warmth scale in qualifying (practices 143228 and 152339, sessions A B A and B A B): not into the challenger.** Best laps without 1:45.711, 1:45.742 and 1:46.409; with 1:45.729, 1:46.385 and 1:46.380: on average 0.012 s
+faster with an error of 0.056. It did what it is for: the first lap slid 5 to 6 degrees with it and up to 9.3 without. That matters in the race, not in qualifying.
+
+**Why events differ: what practice hands over, incidents included (offline).** The second event was 0.65 s slower in all three sessions. Its practice spun at the last corner on lap 8, needed 90 s to get going and left the track again on lap 9; after
+that lap the section learner cut **five** sections (500, 1000, 1250, 2000, 2500 m) by 3 to 4 % at once, lap 10 gave little back, and qualifying loaded the cuts. The car was upset for one lap (dirt, hot tyres); the corners were not too fast.
+- For every `optimum-m1` practice the lap time of the plan it hands over (section factors times corner multipliers) was computed. Over the eleven other events it goes with the event's **best** lap at 0.92 (95 %: 0.70 to 0.98; the seven matched ones alone 0.90), with
+  the average of the three sessions' best laps at 0.81 and with the mean lap at 0.65. Earlier today the multipliers alone gave 0.2 and the cause was called unknown: the section factors were missing. Several summaries were tried, so read it as a strong lead, not a law.
+- *Consequence:* a practice lap with an off-track or a recovery should teach nothing about the corners except the one where it began. That is a change to practice learning; it changes nothing in a clean practice.
+
+**Noise by place (66 laps, flying laps 3 and 4 of 33 sessions; `gtr2-block-report.py --noise`).** One lap's scatter per 250 m is 2 to 6 ms at most places, 11 to 16 ms at 500, 1250, 4000 and 4500 m, and 14 to 25 ms from 2500 to 3500 m; the whole lap 88 ms. All eight braking zones
+together: 36 ms a lap, 33 ms on an A B A B A session. The report tool gives the known answer on the alternate-lap screen (1335 to 2395 m -0.028 s, error 0.006; before: -0.029, 0.006). Its lap times agree with the game's to 3 ms.
+
+**Where the lap time goes (90 laps of `optimum-m1`, laps 2 to 4).** Paper values are ceilings, most of them not reachable, and they overlap.
+
+| Item (row of the third review) | Measured | Verdict |
+|---|---|---|
+| Distance (2) | driven 4869 m, sd 0.9 m; explains 6 % of lap-to-lap time inside a session; sideways movement against the line 0.9 m, 0.03 s a lap | **closed** (both under the limits set before) |
+| Straying from the usual path (4) | over 0.3 m 1.8 times a lap, 0.02 s a lap; never over 1 m | **closed** for qualifying; no M4 step |
+| Under its own plan while braking (new) | 0.3 to 0.9 m/s in nine of ten zones, 0.27 s a lap net; worst at 4365 to 4525 m (0.07 s), where the plan has a step and the car brakes twice | **first levers** |
+| Part throttle against what the car has shown at the same speed, side load and gear (5) | 1.1 s on paper, almost all at 2600, 4500, 2100, 4000, 500 and 1400 m | the known corner exits; every direct release failed. Only by arriving differently |
+| Full throttle against the same (5) | 0.04 s | closed |
+| Upshifts (5) | 16.8 a lap at 10 ms, 0.16 s; the one at 3200 m 31 ms | under 0.03 s to win; the gear program stays shut |
+| Throttle given and taken back (6) | 2.7 times a lap, 0.04 s; no integrator acts (it is always 0) | small; at 700 m the lift is justified, the edge is near |
+| Steering corrected and reversed (6) | 7.9 times a lap, 0.01 s | closed |
+
+**What a little more speed is worth (3):** +1 m/s is worth most just after 1500 (74 ms), 2600 (72), 4600 (74) and 3200 m (70), and nothing where a braking zone follows at once.

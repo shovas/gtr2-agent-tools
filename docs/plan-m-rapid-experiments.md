@@ -29,8 +29,8 @@ that the results were averaged instead of taking the best.
 
 **What the 21 fresh attempts of `optimum-m1` show** (seven events, all counted laps clean):
 - 7 attempts (33 %) had a lap under the pole. Four events of seven had at least one in their three attempts.
-- They come in groups: one event gave three of three, three events gave none in nine attempts. **Events differ more (0.10 s) than attempts inside one (0.065 s), and we do not know why.** What practice learned was the suspect, but the learned
-  corner speeds do not explain it: over these seven events they hardly go with the lap times (correlation 0.2; the 0.95 found on five earlier events did not hold). Finding the cause is worth more to *on demand* than any single lever.
+- They come in groups: one event gave three of three, three events gave none in nine attempts. **Events differ more (0.10 s) than attempts inside one (0.065 s), mostly by what practice hands over** (found the same evening, plan 13 "First steps of the rapid plan"): the plan it
+  leaves, section factors included, goes with the event's best lap at 0.92 over eleven events, and one practice with a late spin made its whole qualifying 0.65 s slower.
 - The best lap was the 2nd, 3rd or 4th flying lap in 1, 9 and 11 attempts. The first flying lap, on tyres still cold, is over a second slower: it is the warm-up lap.
 - With the warmth scale 3 of 4 attempts so far were under the pole (two practices: promising, too few to say).
 

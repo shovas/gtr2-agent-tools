@@ -49,7 +49,8 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
   worth only about 0.04 s, so no matched events. **[I]** Any learner of these multipliers can add about 0.10 s at most: look elsewhere for the pole.
 
 - **[T]** (2026-12-23) "Events differ by how much planned time their multipliers take off" (r 0.95, five events) did **not** hold on the seven matched
-  `optimum-m1` events (r 0.2 with the mean lap, 0.4 with the best). Why events differ (0.10 s, attempts inside one 0.065 s) is **unknown [U]**.
+  `optimum-m1` events (r 0.2 with the mean lap, 0.4 with the best). **[O]** (same evening) With the section factors included, the plan a practice hands over goes with the event's best lap at 0.92 (eleven events). A practice
+  incident can cut five sections at once and slow all of qualifying by 0.65 s (20261223_152339): laps with an off-track should not teach.
 
 ## Where the events differ (2026-12-22, seeds 4 and 5 against four controls)
 

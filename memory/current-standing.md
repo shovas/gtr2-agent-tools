@@ -15,7 +15,8 @@ Updated 2026-12-23, evening. Plan and rules: "Plan now" of `docs/current-mission
 - **[T]** (2026-12-23) `--optimum-cold-scale` passed its qualifying event (lap 1 slip 6 degrees, clean, mean 1:45.529, best 1:45.334, unmatched)
   and the race run.
 - **[T]** (2026-12-23) Learning histories done (plan 13). Their link between the seed spread and the planned time the multipliers take off (r 0.95, 5 events)
-  did not hold on the seven matched events (r 0.2): why events differ is open.
+  did not hold on the seven matched events (r 0.2). With the section factors included it is 0.92 with the best lap over eleven events: events differ by what practice
+  hands over, and a late practice incident costs up to 0.65 s (plan 13, "First steps of the rapid plan").
 - **[T]** (2026-12-23) The bold step (change a, first form) is not adopted (plan 13). Plain `optimum-m1` had one more lap-1 track limit in qualifying
   (20261223_082027): the cold slide the warmth scale removes.
 - **[T]** (2026-12-23) Asked speed: the car's apex speed follows at 470, 660, 3140, 4525 m and not at 1175, 1480, 2095, 3885 m, where time still
