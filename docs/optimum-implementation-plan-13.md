@@ -1579,6 +1579,11 @@ learner, +0.9 without, -0.6 on lap 2): cold braking is part of it.
 250 to 500 m (median 1.04, 1.02 to 1.05) and 500 to 750 m (1.02) are the same. The learner's multipliers are the difference on lap 1, which is what
 the option scales.
 
+**The warmth rule corrected before a valid run** (rear tyre temperatures on four events): learning laps run at 87 to 92 C all round, qualifying
+passes the chicane at 62, 82 and 87 C on laps 1 to 3. With the reference at the coolest learning lap start (87 C) the factor cannot reach 1.00 on
+lap 2, so the first wording would have failed a working option. The sideslip, track-limit and lap-time conditions are unchanged. The explore tool
+deletes `optimum_event.json` around every session, so the 4-lap check saves under another name.
+
 **Seed spread** (region time against five controls; controls repeat to 0.001 to 0.026 s): seeds 4, 5, 6 gained alike at 470 m (-0.12 to -0.14) and
 1480 m (-0.08). 3140 m: -0.13, -0.09, -0.07 as the multiplier ended 1.03, 1.02, 1.00 (seed 6's first pair read +0.023 s and sent it down). 2095 and
 2615 m lost 0.02 to 0.05 s in seeds 5 and 6. 4525 m: -0.03, -0.015, +0.04 (seed 6 ended 0.99 after a slide). Seed 5 against seed 4 (0.24 s): 3885 m +0.05, 2095 +0.05, 3140 +0.04, 2615

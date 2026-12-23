@@ -60,5 +60,5 @@ Time learner (candidate): the base plus `--optimum-time-learn 0.015 0.01 --optim
 - **[T]** (2026-12-23) Heavy disk work while a session drives stalls the control loop: copying the runs folder caused gaps up to 0.66 s, a spin and a
   void practice (20261223_003629). Never copy, archive or scan `scripts/gtr2_ui/runs` during a session; copy only source files for scratch tests.
 - **[T]** (2026-12-23) The optimum tracker takes over on the start line, so code waiting for the lap change into flying lap 1 never runs
-  (`--optimum-cold-scale` lost its cold temperature that way). Check what a practice saved (`scripts/gtr2_ui/runs/optimum_event.json`) in a short
-  session before a queue depends on it.
+  (`--optimum-cold-scale` lost its cold temperature that way). Check in a short session what a practice saves before a queue depends on it: save
+  under another name, since `gtr2-explore.py` deletes `optimum_event.json` before and after every session.
