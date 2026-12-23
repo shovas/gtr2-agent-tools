@@ -640,6 +640,23 @@ def t_time_alt():
     check("time alt: the shape of the learned multipliers is factor()", np.allclose(L.shape(rid, L.multipliers(None), 10.0), L.factor(rid, None, 10.0)), "")
 
 
+def t_cold_scale():
+    import tempfile
+    from pathlib import Path
+    from gtr2_driving.optimum import timelearn as TL, eventmem as EM
+    check("cold scale: none at practice's first lap, all at the coolest learning lap, between in between", TL.warmth(334.0, 334.0, 350.0) == 0.0 and TL.warmth(360.0, 334.0, 350.0) == 1.0 and abs(TL.warmth(342.0, 334.0, 350.0) - 0.5) < 1e-9, "")
+    check("cold scale: only increases are scaled; a slower corner stays as learned", np.allclose(TL.warm_scaled([1.04, 0.98, 1.0], 0.25), [1.01, 0.98, 1.0]), str(TL.warm_scaled([1.04, 0.98, 1.0], 0.25)))
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "m.json"
+        check("cold scale: no memory, nothing written", not EM.add_tyre(p, 334.0, 350.0) and not p.exists(), "")
+        EM.save(p, {"car": "x"}, [1.0, 1.0], 10)
+        EM.add_time(p, [1.01], 3)
+        EM.add_tyre(p, 334.0, 350.0)
+        check("cold scale: the temperatures are kept beside the multipliers", EM.load_tyre(p) == (334.0, 350.0) and EM.load_time(p, 1) == [1.01], str(EM.load_tyre(p)))
+        EM.add_tyre(p, 349.0, 350.0)
+        check("cold scale: less than 3 K apart is not used", EM.load_tyre(p) is None, "")
+
+
 def t_slide_timer():
     """K38: one continuous slide of 0.2 s at any loop rate; broken dips and wheelspin on the power are none."""
     from gtr2_driving.optimum import longitudinal as LO
@@ -1187,6 +1204,7 @@ def main():
     t_speed_pattern()
     t_time_learner()
     t_time_alt()
+    t_cold_scale()
     t_speed_trial()
     t_section_factors()
     t_tail_swing()

@@ -61,6 +61,27 @@ def load_time_pairs(path):
         return 0
 
 
+def add_tyre(path, cold, ref):
+    """Plan M: the rear tyre temperature (K) at practice's first flying lap and the lowest at its learning laps. No memory there: nothing is written."""
+    try:
+        m = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    m["tyre"] = {"cold": round(float(cold), 1), "ref": round(float(ref), 1)}
+    path.write_text(json.dumps(m), encoding="utf-8")
+    return True
+
+
+def load_tyre(path):
+    """(cold, ref) in K, or None (none saved, not plausible, or less than 3 K apart)."""
+    try:
+        t = json.loads(path.read_text(encoding="utf-8"))["tyre"]
+        cold, ref = float(t["cold"]), float(t["ref"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return (cold, ref) if 250.0 <= cold <= 450.0 and 250.0 <= ref <= 450.0 and ref - cold >= 3.0 else None
+
+
 def load(path, k, n=None):
     """The factors as a list; ValueError when the memory is missing, of something else, or not plausible. n: the number of sections (None = not checked)."""
     try:

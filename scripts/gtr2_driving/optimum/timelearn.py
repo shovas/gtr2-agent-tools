@@ -19,6 +19,17 @@ import numpy as np
 from . import linetrial as LT
 
 
+def warmth(t, cold, ref):
+    """How far the tyres at temperature `t` are from the state at practice's start (`cold`, 0) to the coolest state learning was done in (`ref`, 1)."""
+    return float(np.clip((t - cold) / (ref - cold), 0.0, 1.0)) if ref > cold else 1.0
+
+
+def warm_scaled(mult, w):
+    """Multipliers with their increases above 1 applied only as far as the warmth `w`; slower corners stay as learned."""
+    m = np.asarray(mult, float)
+    return np.where(m > 1.0, 1.0 + w * (m - 1.0), m)
+
+
 class CornerTimeLearner:
     def __init__(self, bounds, delta=0.02, step=0.01, lo=0.96, hi=1.04, thresh=0.01, max_diff=0.5, seed=1, slide=9.0, width=150.0, warn=7.5, margin=1.5, room=1.5):
         """bounds: the n region starts and the end of the last region, lap distance in metres, rising."""

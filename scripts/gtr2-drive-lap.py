@@ -408,7 +408,8 @@ def main():
     ap.add_argument("--optimum-steer-dither", type=float, default=0.0, help="plan M (review 2026-12-21 evening), an identification instrument, not a driving model: from flying lap 1 a random piecewise-constant steering offset of -AMP, 0 or +AMP (each held 0.15-0.40 s, seeded per session) is added to the tracker's command, so the response to steering can be measured free of the feedback loop (logged as the full-log column dither). 0 = off")
     ap.add_argument("--optimum-speed-pattern", nargs=3, default=None, metavar=("PATTERN", "AMP", "FIRST"), help="plan M, confirmation of a speed trial, not a driving model: after --optimum-learn-laps laps alternate between the planned speed with the per-corner PATTERN (one letter a corner: u = 1+AMP, d = 1-AMP, 0 = unchanged) and the flat plan; FIRST 0 starts with the pattern, 1 with the flat lap")
     ap.add_argument("--optimum-time-learn", type=float, nargs=2, default=None, metavar=("DELTA", "STEP"), help="plan M: learn each corner's planned speed from its time: after --optimum-learn-laps laps come in mirrored pairs at multiplier x (1 +- DELTA), and each corner steps STEP towards the faster side (0.96..1.04); the multipliers go into the event memory and qualifying starts with them")
-    ap.add_argument("--optimum-time-alt", type=float, default=0.0, metavar="ADD", help="plan M diagnostic, qualifying only (with --optimum-event-load): on every second flying lap, plan ADD faster (0.01 = 1 %%) in the corners whose practice multiplier reached the most the lap pairs allow; which lap starts is drawn with the seed; off by default")
+    ap.add_argument("--optimum-time-alt", type=float, default=0.0, metavar="ADD", help="plan M diagnostic, qualifying only (with --optimum-event-load): on half of the flying laps (order ABBA from lap 2), plan ADD faster (0.01 = 1 %%) in the corners whose practice multiplier reached the most the lap pairs allow; which lap starts is drawn with the seed; off by default")
+    ap.add_argument("--optimum-cold-scale", action="store_true", help="plan M, with --optimum-time-learn in an event: in qualifying or race apply the learned speed increases only as far as the rear tyres have warmed, from their temperature at practice's first flying lap (0) to the lowest at its learning laps (1); off by default")
     ap.add_argument("--optimum-time-seed", type=int, default=None, metavar="N", help="plan M: the seed of the time learner's probe signs; default: drawn per run and recorded in the run file (give it to repeat a run)")
     ap.add_argument("--optimum-time-learn-from", type=int, default=0, metavar="LAPS", help="plan M: the time learner's pairs start after this many flying laps (default: after --optimum-learn-laps); earlier than that, the section factors keep learning beside it")
     ap.add_argument("--optimum-speed-trial", type=float, nargs=2, default=None, metavar=("SEED", "AMP"), help="plan M, an experiment for practice, not a driving model: after --optimum-learn-laps every corner of the plan is driven with its planned speed times 1+AMP or 1-AMP, drawn from SEED, in laps mirrored in pairs; the learned factors stay fixed, so the time each corner gains or loses is measured causally")
@@ -1311,6 +1312,13 @@ def main():
                             opt_["vbase"] = opt_["tlearn"]["v0"] * tl_.factor(rid_, None, float(d_["s"][1] - d_["s"][0]))
                             # lon.v follows with the section factors below, from vbase
                             print("event memory: time multipliers from practice " + " ".join("%.2f" % x_ for x_ in m_), flush=True)
+                            if args.optimum_cold_scale:      # the increases only as far as the tyres are warm
+                                t_ = oem_.load_tyre(runs_ / args.optimum_event_load)
+                                if t_ is None:
+                                    print("cold scale: no tyre temperatures from practice, not applied", flush=True)
+                                else:
+                                    opt_["warm"] = {"cold": t_[0], "ref": t_[1], "w": None, "t": -9.0, "ds": float(d_["s"][1] - d_["s"][0])}
+                                    print("cold scale: learned increases from %.0f C (none) to %.0f C (all)" % (t_[0] - 273.15, t_[1] - 273.15), flush=True)
                             if args.optimum_time_alt:      # A: as learned; B: further where the pairs ran out
                                 ds_ = float(d_["s"][1] - d_["s"][0])
                                 mb_ = tl_.extended(oem_.load_time_pairs(runs_ / args.optimum_event_load), args.optimum_time_alt)
@@ -2830,6 +2838,25 @@ def main():
                             st3_ = opt_["tlearn"]
                             tl_ = st3_["l"]
                             from_ = args.optimum_time_learn_from or args.optimum_learn_laps
+                            if args.optimum_cold_scale and tel.get("wheels"):
+                                rear_ = sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][2:4]) / 2.0
+                                if args.optimum_event_save and opt_["lap"] is not None and tel["lap"] != opt_["lap"]:      # practice: what the learned speeds were learned on
+                                    n_ = tel["lap"] - start_lap
+                                    if n_ == 1:
+                                        st3_["cold"] = rear_
+                                    elif n_ > from_:
+                                        st3_["ref"] = min(st3_.get("ref", rear_), rear_)
+                                    if "cold" in st3_ and "ref" in st3_:
+                                        oem_.add_tyre(runs_ / args.optimum_event_save, st3_["cold"], st3_["ref"])
+                                wm_ = opt_.get("warm")
+                                if wm_ is not None and now - wm_["t"] >= 0.5:
+                                    wm_["t"] = now
+                                    w_now = otl_.warmth(rear_, wm_["cold"], wm_["ref"])
+                                    if wm_["w"] is None or abs(w_now - wm_["w"]) >= 0.1 or (w_now in (0.0, 1.0) and w_now != wm_["w"]):
+                                        wm_["w"] = w_now
+                                        opt_["vbase"] = st3_["v0"] * tl_.shape(st3_["rid"], otl_.warm_scaled(tl_.m, w_now), wm_["ds"])
+                                        opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
+                                        live_event("OPTIMUM", now - t0, x, z, speed, "cold scale: %.2f of the learned increases (rear tyres %.0f C)" % (w_now, rear_ - 273.15))
                             if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not args.optimum_event_load and from_ > 0 and tel["lap"] - start_lap > from_:
                                 k_ = tel["lap"] - start_lap - from_ - 1
                                 open_ = (tl_.up.copy(), tl_.down.copy())
@@ -2855,7 +2882,7 @@ def main():
                             elif opt_["lap"] is not None and tel["lap"] != opt_["lap"]:
                                 tl_.reset_lap()
                                 if opt_.get("talt") is not None:      # --optimum-time-alt: this lap's plan, set at the line
-                                    arm_ = (tel["lap"] - start_lap + args.optimum_time_seed) % 2
+                                    arm_ = (0, 1, 1, 0)[(tel["lap"] - start_lap - 2) % 4] ^ (args.optimum_time_seed % 2)      # ABBA over laps 2 to 5: a steady drift cancels
                                     opt_["vbase"] = opt_["talt"]["v"][arm_]
                                     opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
                                     live_event("OPTIMUM", now - t0, x, z, speed, "time alt: lap %d arm %s x %s" % (tel["lap"] - start_lap, "AB"[arm_], " ".join("%.3f" % q_ for q_ in (opt_["talt"]["m"] if arm_ else tl_.m))))
