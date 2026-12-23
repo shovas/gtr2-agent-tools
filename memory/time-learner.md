@@ -33,3 +33,15 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
   the next change that needs a game test.
 - **[U]** Probe designs matter little while each corner is judged on its own region; approach and exit multipliers would double the unknowns for
   three pairs.
+
+## Where the events differ (2026-12-22, seeds 4 and 5 against four controls)
+
+- **[T]** Control time per corner region repeats to 0.002 to 0.02 s between events, so a region comparison shows a learner's effect far more sharply
+  than the lap time does (boundary crossings of `opt_s` in the full log).
+- **[O]** Both seeds gained alike at 470 m (-0.12 to -0.14 s) and 1480 m (-0.08 s), and at 3140 m (-0.12, -0.08 s). Seed 5 lost mainly where a slide
+  had stepped a corner *below* nominal (2095 m +0.05 s at 0.98, 2615 m +0.03 s at 0.99).
+- **[O]** The 2095 m trigger was marginal: 8.8 degrees at about nominal speed, late in practice, on a lap with more sideslip in several corners. The
+  base driver exceeds 7.5 degrees there on 25 % of 88 laps and 8.5 on none. **[I]** Peaks drift up through a practice, while the corner's limit comes
+  from the whole session's median, so late laps trip it.
+- **[U]** Candidate fix, after the current comparison only (a change now would stop the earlier events counting): judge a slide against the same
+  lap's other corners or the last few normal laps. Replay it on the failures first.

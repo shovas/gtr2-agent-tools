@@ -1526,3 +1526,8 @@ The seed-3 practice voided on a rear slide under braking at about 2547 m (sidesl
 Against four counted controls (mean 1:45.941): gain 0.29 s at 2.4 standard errors (separate variances), undecided; a third pair runs. All learner
 practices here drove their laps. The event-to-event spread of the learner (0.24 s between seeds 4 and 5) is large beside the control's (0.06 s
 range): what one practice learns depends on its exploration.
+
+**Where seeds 4 and 5 differ (offline, the same evening).** Per corner region, controls repeat to 0.002 to 0.02 s. Both seeds gained at 470, 1480 and
+3140 m; seed 5 lost its margin mainly at 2095 m (+0.05 s) and 2615 m (+0.03 s), where a slide had stepped the multiplier below nominal. The 2095 m
+slide was marginal (8.8 degrees at about nominal speed, a lap with raised sideslip in several corners; the base driver is over 7.5 degrees there on
+25 % of 88 laps, over 8.5 on none). Left unchanged until the comparison is decided.
