@@ -26,5 +26,6 @@ Updated 2026-12-23, afternoon. Plan and rules: "Plan now" of `docs/current-missi
   only about 0.04 s: options off by default, no matched events.
 - **Next:** warmth in qualifying with practices shared by both arms (running since 2026-12-23 14:32), then a measured search for time outside the
   corner-speed multiplier ("Plan now", item E; user's third review of 2026-12-23, method and gates in plan 13): measure first, build the largest item.
-- **Draft, not in force:** `docs/plan-m-rapid-experiments-draft.md` (2026-12-23, the user's idea: find speed fast with few laps, prove only the sum); waits for the user's review.
+- **Draft, not in force:** `docs/plan-m-rapid-experiments-draft.md` (2026-12-23, the user's ideas: find speed fast with few laps, prove only the sum; judge qualifying by the best clean lap
+  of fresh attempts, not by an average, so the pole counts as beaten); waits for the user's review.
 - Driving records exported through 2026-12-22 (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.
