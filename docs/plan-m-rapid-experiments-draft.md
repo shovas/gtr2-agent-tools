@@ -103,6 +103,8 @@ In step 1, A is always the challenger as it stands and B the same with the new l
 **Step 4, a proof that fits qualifying:** the next three practices, none left out unless the game or the recording failed; on each, two attempts of either driver, in the orders A B B A, B A A B, A B B A (six against six, about 2 hours 40 minutes). Compare the **best clean lap of each attempt**. The challenger becomes the qualifying
 driver if its six best laps average **at least 0.08 s faster** and it beats the pole in at least as many attempts. An attempt without a clean lap is a miss and is driven again for the average; more than two of the challenger's six
 missed, and it fails. Behind after two practices, it stops there. Taken up when the pooled attempts of step 3 put the challenger 0.1 to 0.15 s ahead after at least two blocks. Those attempts chose the challenger, so they do not count in the proof.
+*Passed:* it becomes the qualifying driver and takes `optimum-m1`'s place as the reference in later blocks and proofs; practice stays `optimum-m1`'s, because the levers do not act there. *Failed:* the same challenger is not proved again, since repeating the test until
+it passes would let luck in; it goes on as the working copy and may try again once new levers have put it further ahead.
 
 *Why 0.08 s:* on one practice an attempt's best lap scatters by 0.065 s (seven events of `optimum-m1`), the same when only laps 2 and 3 count, so six against six has an error of 0.038 s; 0.08 s is about twice that. How often it passes:
 
