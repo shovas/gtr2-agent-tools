@@ -1576,8 +1576,17 @@ had `learn-high 1.20` and practice's section factors, 15 of them gear stay 1.3 t
 learner, +0.9 without, -0.6 on lap 2): cold braking is part of it.
 
 **Grip factors at the chicane** (checked before the warmth test is repeated): after 14 learner and 13 plain practices with `learn-high 1.20` the factors of
-250 to 500 m (median 1.04, 1.02 to 1.05) and 500 to 750 m (1.02) are the same. The learner's multipliers are the difference on lap 1, which is what
-the option scales.
+250 to 500 m (median 1.04, 1.02 to 1.05) and 500 to 750 m (1.02) are alike, so on average the learner's multipliers are the difference on lap 1.
+
+**What decides the slide: the planned approach speed** (64 short-fuel first laps with a practice memory, 2026-12-22 and 23). One learner event did not
+slide on any first lap (123550 to 125556, 5.2 to 5.7 degrees) with the chicane multiplier at its full 1.03: its section factor was 1.02, not 1.04 to
+1.05. Over all of them the planned speed at 431 m separates completely: 41.7 to 42.5 m/s slid (25), 40.2 to 41.4 did not (39); the planned speed at
+551 m does not (40.5 to 40.9 against 39.5 to 40.8). So it is the approach, factor times multiplier, on tyres at about 61 C. The gap is found after the
+fact on one car, fuel load and track: an observation to test, not a setting.
+
+**Scatter with the seed held** (events 064530, 082758 and 121457, first learner, all seed 1, all in 3rd gear at 3140 m): means 1:45.757, 1:45.861,
+1:45.813, standard deviation 0.05 s, final multipliers within 0.01 of each other. Different seeds scatter by 0.12 s (another learner version), so the
+exploration drawn looks like a large part of the seed spread; three events a side cannot prove it. A paired difference would scatter by about 0.07 s.
 
 **The warmth rule corrected before a valid run** (rear tyre temperatures on four events): learning laps run at 87 to 92 C all round, qualifying
 passes the chicane at 62, 82 and 87 C on laps 1 to 3. With the reference at the coolest learning lap start (87 C) the factor cannot reach 1.00 on
@@ -1588,8 +1597,8 @@ deletes `optimum_event.json` around every session, so the 4-lap check saves unde
 1480 m (-0.08). 3140 m: -0.13, -0.09, -0.07 as the multiplier ended 1.03, 1.02, 1.00 (seed 6's first pair read +0.023 s and sent it down). 2095 and
 2615 m lost 0.02 to 0.05 s in seeds 5 and 6. 4525 m: -0.03, -0.015, +0.04 (seed 6 ended 0.99 after a slide). Seed 5 against seed 4 (0.24 s): 3885 m +0.05, 2095 +0.05, 3140 +0.04, 2615
 +0.03, 660 +0.02, 4525 +0.02, 470 +0.02; the two slides explain about a third. Of the seven causes, slide penalties (2095, 2615, 4525 m), noisy
-first pairs (3140 m seed 6) and too little reach (1480, 3140 m) are seen; exploration drawn, car capability and the learners' interaction are not
-yet examined.
+first pairs (3140 m seed 6) and too little reach (1480, 3140 m) are seen; the exploration drawn is suggested by the same-seed events above; car
+capability and the learners' interaction are not yet examined.
 
 **Research read** (`knowledge/SOURCES.md`): modifier adaptation (filtered steps, a trust region that grows only when the measured gain supports the
 predicted one, no data carried across conditions); contextual controller tuning (abstract only: treat the condition as context); NIST drift-cancelling

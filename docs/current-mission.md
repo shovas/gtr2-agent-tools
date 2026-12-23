@@ -17,10 +17,11 @@ practice off-tracks, spins, recoveries and voids, and a recovered spin does not 
 feasibility, in-game learning for where it is wrong, live feedback for the car as it is: keep all three.
 
 **Established** (details in plan 13, "Review of 2026-12-23"):
-- **Race breach:** on flying lap 1 the rear tyres are 61 to 63 C (80 on lap 2) and the chicane exit slides. In qualifying, learned speeds cause it:
-  over 8 degrees on 22 of 25 first laps with them and 0 of 36 without (all 36 with `learn-high 1.20` and practice's section factors, 15 with gear
-  stay 1.3). Learner and plain practices left the same grip factors there (14 and 13 practices), so the multipliers are what differs. At 50 L, L.86 without the learner slid about as much (9.6 against 9.9 degrees, one run each) and stayed on the track; its section
-  factors, learned on warm tyres, are the likely cause there. Both cars arrived 1.7 to 1.9 m/s over plan.
+- **Race breach:** on flying lap 1 the rear tyres are 61 to 63 C (80 on lap 2) and the chicane exit slides. What decides it on short fuel is the
+  planned approach speed, section factor times learner multiplier: every first lap planned at 41.7 m/s or more at 431 m slid over 8 degrees (25), none
+  at 41.4 or less did (39). The learner puts it over that edge (25 of 28 with it, 0 of 36 without); the three learner laps that did not slide had the
+  full multiplier but a lower section factor. The planned exit speed does not separate them. At 50 L, L.86 slid at 41.5 planned (9.6 degrees, one run)
+  and stayed on the track, the candidate at 42.1 (9.9) and did not. Both arrived 1.6 to 1.9 m/s over plan.
 - **Longer reach:** 1.04 against 1.03 asked 1 % more; the car drove 0.1 to 0.2 % faster, minimum speed unchanged. 1480 m 0.029 s faster, 3140 m not
   resolved: undecided. B went 0.2 % past the practice's sideslip caps (unintended), so it does not show what more pairs would give under them.
 - **Seeds** agree at 470 and 1480 m. A poor run lost where a noisy first pair sent a corner the wrong way or a slide pushed it below nominal.
@@ -62,10 +63,12 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
      rerun for a void (the 00:36 void was infrastructure and does not count); a second void stops.
    - *Expected, from past events:* cold 58 C and reference 87 C, so about 0.15 at the chicane on lap 1 and 0.83 on lap 2 (82 C there against 87 to 92
      on learning laps). Lap 2 is a counted lap and no second lap has slid, so report its time against `optimum-m1`'s lap 2: what is withheld costs.
+   - *Margin:* taking most of the 2.5 % off should plan about 41.0 to 41.5 m/s at 431 m, at or just under the edge above. Report that speed with the
+     slide (the tool prints it).
    - *Passes:* the race run (`--quali-laps 10 --fuel 49 --mode quick`), L.86 and then `optimum-m1` with the option, under the race rule. A race pass makes the latter a named race model; qualifying stays `optimum-m1`.
    - *Fails:* read the logged warmth at the chicane against the slide before changing anything.
-   - It scales only the learner. If lap 1 still slides like L.86, next are section factors and braking on cold tyres, then observed response and the
-     coming maneuver, not temperature alone. Not yet examined for this breach: brake release, gear, the path correction, kerb variation, and
+   - It scales only the learner. If lap 1 still slides, scale the section factors' increases by the same warmth next (they are the other half of the
+     planned speed and also learned warm), then braking on cold tyres, then observed response and the coming maneuver, not temperature alone. Not yet examined for this breach: brake release, gear, the path correction, kerb variation, and
      `learn-high` and gear stay at 50 L.
 5. **A second degree of freedom** (approach and braking, apex and exit) only where the multiplier is saturated, the region shows opposing effects and
    the gain is worth laps; smooth, from geometry, no commands for particular places. The screen suggests extra speed acts on the approach.
@@ -77,8 +80,9 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
      about 0.17 s. Changes worth 0.03 to 0.06 s cannot be proved singly this way:
      each is screened alone and the survivors go into one package (the one exception to checklist item 5). For its comparison with `optimum-m1`,
      each pair of events gets one seed drawn at random and given to both arms (`--optimum-time-seed`), and the standard error is that of the paired
-     differences, both fixed before the run; the pass rule's other conditions stand. If the paired scatter is near 0.05 s, nine pairs resolve about 0.05 s; it is not yet measured. A package that does not pass
-     leaves `optimum-m1` in place.
+     differences, both fixed before the run; the pass rule's other conditions stand. Three events of the first learner with one seed
+     scattered by 0.05 s, so a paired difference by about 0.07 s (a rough figure): nine pairs resolve about 0.07 s, and 0.05 s would need about 20.
+     So a package goes to matched events only when its screens add up to 0.07 s or more. One that does not pass leaves `optimum-m1` in place.
 7. **Robustness and disturbance sensitivity** (last corner first): compare clean and failed passes at like approach speeds (wheel load, deflection,
    rear sideslip growth, stability before and after, path spread, kerb hits); try small line, braking or speed changes that keep the gain; no new
    generic slide predictor, and no prediction claim without held-out data. Then plan M's robustness suite.

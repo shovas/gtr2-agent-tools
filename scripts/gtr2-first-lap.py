@@ -1,7 +1,8 @@
 """Report a run's first flying lap through the Imola chicane (470 m) beside its second: the cold-tyre check of plan M.
 
 Purpose: learned speeds applied to cold rear tyres made the car slide out of the chicane on flying lap 1 (2026-12-23). This prints, per lap, the
-peak sideslip between 420 and 640 m of the path, the speed against the planned speed at 431 m (entry) and 551 m (exit), the rear tyre temperature
+peak sideslip between 420 and 640 m of the path, the planned speed at 431 m (it separated slides from clean laps on short fuel: over 41.5 m/s),
+the speed against the planned speed at 431 m (entry) and 551 m (exit), the rear tyre temperature
 at 431 m and the lap's track limits. The pass rule of a cold-start change reads lap 1's peak sideslip (8 degrees).
 
 usage: python -I scripts/gtr2-first-lap.py 20261222_223416 20261222_215222
@@ -38,8 +39,8 @@ def report(sid):
         slip = max(abs(math.degrees(math.atan2(float(r[c["vx"]]), -float(r[c["vz"]])))) for r in seg)
         r0, entry = at(ENTRY)
         limits = run["laps"][n - 1].get("track_limits", 0) if n <= len(run.get("laps", [])) else 0
-        print("%s lap %d: peak sideslip %4.1f deg, speed against plan %+.1f entry %+.1f exit m/s, rear tyres %.0f C, track limits %d" % (
-            sid, n, slip, entry, at(EXIT)[1], (float(r0[c["temp_k_lr"]]) + float(r0[c["temp_k_rr"]])) / 2.0 - 273.15, limits))
+        print("%s lap %d: peak sideslip %4.1f deg, planned %.1f m/s at entry, speed against plan %+.1f entry %+.1f exit m/s, rear tyres %.0f C, track limits %d" % (
+            sid, n, slip, float(r0[c["opt_vplan"]]), entry, at(EXIT)[1], (float(r0[c["temp_k_lr"]]) + float(r0[c["temp_k_rr"]])) / 2.0 - 273.15, limits))
 
 
 if __name__ == "__main__":

@@ -47,7 +47,9 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
   over theirs, asks the same as now on all six failed practices, and leaves 2095 and 2615 m one step higher on seed 5 (seed 4 unchanged).
 - **[U]** Put the simpler one (last three) into the next learner version, not into the running comparison; about 0.04 s expected where it applies.
 - **[T]** (2026-12-23) Learned speeds are learned on warm tyres. Applied from the start of qualifying, the chicane at 470 m slides on the cold first
-  lap (22 of 25 sessions, 0 of 36 without the learner). This was the race breach.
+  lap (25 of 28 sessions, 0 of 36 without the learner). This was the race breach. **[O]** What separates them completely is the planned speed at 431 m,
+  section factor times multiplier: 41.7 m/s and up slid, 41.4 and down did not.
+- **[O]** (2026-12-23) With one seed, three events ended within 0.01 on every multiplier and scattered by 0.05 s; different seeds by 0.12 s.
 - **[T]** (2026-12-23, alternate-lap screen) 1.04 instead of 1.03 at 1480 m is 0.03 s faster: three pairs stop short where all agree. 3140 m not
   resolved.
 - **[T]** (2026-12-23) The car drives only 0.1 to 0.2 % faster when 1 % more is asked, with the minimum speed unchanged: judge a change by what was
