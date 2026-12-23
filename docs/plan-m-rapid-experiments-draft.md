@@ -36,7 +36,7 @@ that the results were averaged instead of taking the best.
 
 **New qualifying goals:**
 1. *Record:* a clean lap under 1:45.334, then 1:45.2, then 1:45.0.
-2. *On demand:* an event of three attempts beats the pole nearly every time (nine events in ten), where it now does in four of seven. Calculated from the same events, that takes about **0.10 s** more speed with three fast laps per attempt; with two, **up to 0.25 s**, if the lighter car gives nothing back (0.10 s then gives about 7 in 10). The first steps (below) show where between the two we are. This is what "dependable" should mean in qualifying.
+2. *On demand:* an event of three attempts beats the pole nearly every time (nine events in ten), where it now does in four of seven. Calculated from the same events, that takes about **0.10 s** more speed with three fast laps per attempt; with two, **up to 0.25 s**, if the lighter car gives nothing back (0.10 s then gives about 7 in 10). The first steps (below) show where between the two we are. This is what "dependable" should mean in qualifying. It is estimated from the attempts driven anyway (how practices and attempts scatter), never driven for its own sake, and reported as an estimate.
 
 ## The qualifying attempt
 
