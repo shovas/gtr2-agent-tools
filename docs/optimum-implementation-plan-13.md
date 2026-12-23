@@ -1676,3 +1676,12 @@ pooled slopes miss part of it (corners with no clear slope, 2095 and 4005 m, wei
 point the same way. It does not change the order of step 3: the losses are too few pairs, steps against the slope and undecided pairs, which change a
 (step size from the event's own evidence) addresses; a must size by agreement, or a larger step on one noisy pair would add wrong steps. The last corner
 is left out: its pair slope is biased.
+
+**Change a, first form: the bold step (2026-12-23; `--optimum-time-bold 0.03`, off by default).** A lap pair that puts a corner's faster or slower speed
+ahead by more than 0.03 s per probe moves it two steps, still under its cap. Chosen offline by simulating three pairs with each corner's pooled slope
+and pair noise (design-time use only; the driver reads nothing of it). Gain in linear units, mean / tenth percentile: current rule 0.518 / 0.407; one
+step more after three agreeing pairs (change c) 0.587 / 0.452; doubled from the second agreeing pair 0.607 / 0.465; **bold 0.627 / 0.484**; running mean
+of all pairs 0.653 / 0.481 (not built: it replaces the step rule). With half the slopes: 0.179, 0.196, 0.212, 0.226, 0.238. Against the current rule that
+is about 0.07 s of measured gain at 0.7 of linear (**inferred**). Replayed on the ten logged practices it asks the same at the two failed places within
+0.004, ends 1480 and 3140 m higher (to their caps) and pushes 1175 and 2095 m further down. Screen: two practice-only runs for completion, then, with
+the package rule of step 6, matched events.
