@@ -92,7 +92,7 @@ In step 1, A is always the challenger as it stands and B the same with the new l
 **Step 1, after each session:**
 - **Follow** if the car changed as intended **and** its places together are at least 0.03 s faster and by more than twice the error; **or** a B lap was a clean record and its places are not slower.
 - **Repeat once** if in between. Then follow or drop.
-- **Drop** if the car did not change (mend it once, or leave it), if its places are not faster, or if the rest of the lap loses more than twice its own error (about 0.16 s). A smaller loss there proves nothing: a harmless lever looks as if it gave 0.05 s back in one session of four. What happens right after a place is already counted with it.
+- **Drop** if the car did not change (mend it once, or leave it), if its places are not faster, or if the rest of the lap loses more than twice its own error (about 0.17 s). A smaller loss there proves nothing: a harmless lever looks as if it gave 0.05 s back in one session of four. What happens right after a place is already counted with it.
 - A slide or a lost lap does not drop a lever by itself: it marks the limit of the dose for one lap.
 
 **Step 2, until its gains run out:** go on while each step adds at least 0.02 s at its places (where they are noisy: while the total still grows after a repeat); stop at the first that adds nothing or spoils more laps than it improves, and keep the amount before it. At most four sessions before the next lever gets its turn. A lever that is only on or off goes straight to step 3.
@@ -131,6 +131,7 @@ Unchanged: Simulation mode, no aids, human-like inputs, event-scoped learning, n
 - **Changes to how practice learns do not fit the loop.** They cannot be switched from lap to lap, need a practice of their own each time, and keep the slow pass rule. They wait, unless the search for why events differ points there.
 - **A lap can affect the next** (tyre temperature, speed at the line). A lever that heats the tyres is tested by whole attempts in turn instead of by laps.
 - **A small gain spread evenly over the lap** (0.03 s) cannot be seen in 15 minutes. It waits, or joins on physical grounds, marked as such.
+- **A block has about 13 sessions in one run of the game; the event runner has never driven more than four.** If the game closes, the practice memory is void (standing rule) and the block ends. The lever tests already driven count; its attempts count in the pool only if both drivers have the same number.
 
 ## What has to be built
 
@@ -139,7 +140,7 @@ Unchanged: Simulation mode, no aids, human-like inputs, event-scoped learning, n
 3. **Fast report** right after a session: physical change, local gain with its error, rest of the lap, best clean lap against the record and the pole, verdict. It has to know where on the lap a track limit fell, for the last-corner rule (the lap records only count them; the events log has the place).
 4. **Ledger** of tries.
 
-About one working block with tests. Each part gets a short check in the game first.
+About an hour to build and test offline, then a short check of each part in the game.
 
 ## First block, if accepted
 
