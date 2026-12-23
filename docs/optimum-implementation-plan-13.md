@@ -1893,3 +1893,17 @@ together: 36 ms a lap, 33 ms on an A B A B A session. The report tool gives the 
 | Steering corrected and reversed (6) | 7.9 times a lap, 0.01 s | closed |
 
 **What a little more speed is worth (3):** +1 m/s is worth most just after 1500 (74 ms), 2600 (72), 4600 (74) and 3200 m (70), and nothing where a braking zone follows at once.
+
+## First block (20261223_162240, evening): two gear rules punish good practices
+
+One practice (10 clean laps, best 1:45.81), then sessions added while the game ran (`docs/plan-m-lever-ledger.md`). This practice handed over the fastest plan so far, and `optimum-m1` could not use it:
+
+- **3140 m corner.** With 26.1 m/s planned there (33 earlier sessions: 24.7 to 25.7) the rule "2nd only if the plan stays in it 1.3 s" tips over. `optimum-m1` took 3rd in all four of its attempts and in two of three test sessions. Best laps 1:45.83 to 1:46.03.
+  With `--optimum-gear-stay-drive` (the stay driven with the engine's force instead of read from the plan) it took 2nd every time: 1:45.459, 1:45.574 on 15 L, 1:45.639 on 18 L. **0.41 s faster on the same practice** (two attempts against two, error 0.065 s). The option was
+  rejected on 2026-12-20 for a gain of 0.02 s, because then the rule tipped in one session of six; with the time learner it tips just when practice was good.
+- **3885 m corner.** 2nd is taken if the driver predicts a gain of 0.012 s. It predicts 0.010 to 0.018; measured, 2nd is **0.166 s** faster from 3650 to 4350 m (two sessions with both gears, error 0.003; 0.12 s again in the check session below). In 99 earlier laps it
+  was in 3rd on 7, in this block's first nine sessions on most. The predicted gain falls as the planned speed rises. Why the prediction is ten times too small is not known yet.
+- **The check of the lap switch** (A and B the same) came out 0.24 s apart. The cause is the second rule: 2nd gear on two of the three A laps. The report now shows gears that differ between laps.
+- **15 L with two fast laps against 18 L with three:** best laps 1:45.931 and 1:45.954 on average (two each, error 0.065): no cost to be seen.
+
+*Consequence for "why events differ":* part of what a faster plan should bring was lost at these two thresholds. A choice of gear must not hang on a prediction closer to its threshold than its own error.

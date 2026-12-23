@@ -25,7 +25,7 @@ from gtr2_driving.optimum import lapgrid, linetrial  # noqa: E402
 RUNS = HERE / "gtr2_ui" / "runs"
 NOISE = RUNS / "optimum" / "lap_noise.npz"
 POLE, RECORD = 105.593, 105.334
-CARS = ("g_throttle", "g_brake", "g_steer", "opt_vplan")
+CARS = ("g_throttle", "g_brake", "g_steer", "opt_vplan", "gear")
 
 
 def load(sid):
@@ -68,7 +68,20 @@ def attempt(sid):
             good.append(t)
         text.append("%.3f%s" % (t, " limit" if bad else " void: last corner before it" if carried else " warm-up" if l["lap"] == 1 else ""))
     best = min(good) if good else None
+    g = lapgrid.laps(RUNS / run["files"]["full"], path, ("gear",))
+    held = {l: corner_gears(g[l], path) for l in g if l >= 2}
+    text.append("gears " + " ".join("".join(map(str, x.values())) for x in held.values()))
     return best, "%s: %s | %s" % (sid, "MISS, no clean lap" if best is None else "best %.3f%s" % (best, " NEW RECORD" if best < RECORD else " under the pole" if best < POLE else ""), ", ".join(text))
+
+
+def corner_gears(lap, path):
+    """{corner's path distance: gear held from 5 to 25 m after its slowest point}."""
+    out = {}
+    for i in linetrial.corners(path["s"], path["kappa"], path["v"]):
+        i = int(i)
+        k = i + int(np.argmin(lap["v"][max(i - 8, 0):i + 9])) - min(i, 8)
+        out[int(path["s"][i])] = int(round(float(np.median(lap["gear"][k + 1:k + 6]))))
+    return out
 
 
 def ranges(texts):
@@ -108,7 +121,7 @@ def scatter(places, ds):
 
 
 def touch(sids, places, arms, first):
-    rows, lost, what = [], [], {}
+    rows, lost, what, gears = [], [], {}, []
     for sid, pattern in zip(sids, arms):
         run, path = load(sid)
         ds = float(path["s"][1] - path["s"][0])
@@ -124,6 +137,7 @@ def touch(sids, places, arms, first):
                 continue
             t = [lapgrid.between(g, l, a, b, ds) for a, b in places]
             rows.append((sid, l, arm, sum(t), g[l]["T"][-1] - g[l]["T"][0], t))
+            gears.append(corner_gears(g[l], path))
             for j, (a, b) in enumerate(places):
                 q = slice(int(a // ds), min(int(b // ds), len(g[l]["v"]) - 1) + 1)
                 dt = np.diff(g[l]["T"][q])
@@ -137,6 +151,9 @@ def touch(sids, places, arms, first):
     sd, sdr = scatter(places, ds)
     for r in rows:
         print("%s lap %d %s  places %.3f  lap %.3f" % r[:5])
+    for s, q in {c: [x[c] for x in gears] for c in (gears[0] if gears else {})}.items():      # a gear that flips from lap to lap costs or gains more than most levers
+        if len(set(q)) > 1:
+            print("  GEAR differs at %d m: %s" % (s, " ".join("%s%d:%d" % (r[2], r[1], x) for r, x in zip(rows, q))))
     for sid, l, arm in lost:
         print("%s lap %d %s  LOST" % (sid, l, arm))
     names = ("entry m/s", "lowest m/s", "exit m/s", "full throttle s", "braking s", "sideslip deg", "off path m", "metres", "lowest plan")
