@@ -2,7 +2,8 @@
 
 Purpose: a real driver tries a corner a little faster and a little slower and keeps what is quicker. Laps come in mirrored pairs: every corner
 region is driven at its multiplier x (1 + delta) on one lap and x (1 - delta) on the other, the sign drawn at random per corner. After a pair
-the multiplier of each corner steps towards the faster side (with `bold`, two steps when the pair's cost is beyond that many seconds). The clock is not the only teacher: a probe that makes the car slide in a corner
+the multiplier of each corner steps towards the faster side (with `bold`, two steps when the pair's cost is beyond that many seconds; with `agree`, the
+noise of a pair's time difference in seconds, two steps when the mean of at least two pairs says the same and is over two errors). The clock is not the only teacher: a probe that makes the car slide in a corner
 (sideslip over `slide` degrees there) steps that corner away from that side, and it is not probed on that side again. One exception (measured
 2026-12-22: 660 m slid on 12 of 13 laps with 470 m faster and 660 m slower, on 0 of 51 others): a slide on a slower probe where the requested
 speed steps down from the corner before (for the first corner: the last corner of the lap before) by more than 1.5 probes comes from that step,
@@ -43,14 +44,22 @@ def note_tyre(state, lap, first, rear, changed):
     return "cold" in state and "ref" in state
 
 
+def held_factors(held, learned, cut):
+    """--optimum-time-hold: the section factors for the second lap of a pair: those of its first lap, so that the two laps differ only in what is asked
+    of the corners, but a cut after an incident applies at once. held: the first lap's; learned: after its lesson; cut: the sections with an incident."""
+    return np.where(np.asarray(cut, bool), np.minimum(held, learned), np.asarray(held, float))
+
+
 class CornerTimeLearner:
-    def __init__(self, bounds, delta=0.02, step=0.01, lo=0.96, hi=1.04, thresh=0.01, max_diff=0.5, seed=1, slide=9.0, width=150.0, warn=7.5, margin=1.5, room=1.5, bold=0.0):
+    def __init__(self, bounds, delta=0.02, step=0.01, lo=0.96, hi=1.04, thresh=0.01, max_diff=0.5, seed=1, slide=9.0, width=150.0, warn=7.5, margin=1.5, room=1.5, bold=0.0, agree=0.0):
         """bounds: the n region starts and the end of the last region, lap distance in metres, rising."""
         self.bounds = [float(b) for b in bounds]
         self.n = len(self.bounds) - 1
         self.delta, self.step, self.lo, self.hi, self.thresh, self.max_diff, self.seed = float(delta), float(step), float(lo), float(hi), float(thresh), float(max_diff), int(seed)
         self.slide, self.width, self.warn, self.margin, self.room = float(slide), float(width), float(warn), float(margin), float(room)
         self.bold = float(bold)      # a pair whose cost is beyond this moves two steps; 0 = never
+        self.agree = float(agree)      # the noise of a pair's time difference, s, for two steps on agreement; 0 = never
+        self.sum, self.weight, self.judged = np.zeros(self.n), np.zeros(self.n), np.zeros(self.n, int)      # per corner, over its judged pairs: cost x span^2, span^2, how many
         self.m = np.ones(self.n)
         self.up, self.down = np.ones(self.n, bool), np.ones(self.n, bool)      # which sides may still be probed and stepped to
         self.slid = np.zeros(self.n, bool)      # a slide in this pair: its time says nothing
@@ -139,6 +148,23 @@ class CornerTimeLearner:
         metres: a step over 50 m made the driver brake hard where a slower corner followed a faster one."""
         return LT.speed_shape(rid, self.multipliers(k) - 1.0, 1.0, ds, self.width)
 
+    def void(self, rid, before, after):
+        """The plan changed between the two laps of this pair for a reason of its own (a cut after an incident): the corners it touches are not timed.
+        before, after: the section factors at each point of the path. Returns the corners."""
+        hit = np.unique(np.asarray(rid)[np.abs(np.asarray(after, float) / np.asarray(before, float) - 1.0) > 1e-3])
+        self.slid[hit] = True
+        return hit
+
+    def steps(self, j, e, span):
+        """How many steps this judged pair moves corner j (e: cost of one probe faster, s; span: the difference asked, in probes)."""
+        self.sum[j] += e * span ** 2
+        self.weight[j] += span ** 2
+        self.judged[j] += 1
+        if self.bold and abs(e) > self.bold:
+            return 2.0
+        mean = self.sum[j] / self.weight[j]
+        return 2.0 if self.agree and self.judged[j] > 1 and mean * e > 0.0 and abs(mean) > 2.0 * self.agree / np.sqrt(self.weight[j]) else 1.0
+
     def lap_end(self, k):
         """Trial lap k has ended. After the second lap of a pair: update; returns the per-corner time effect of +delta (s, NaN = not used), else None."""
         T, g_k, peak = self.times(), self.probe(k), self.peak
@@ -181,9 +207,11 @@ class CornerTimeLearner:
                 if e[j] > 0 and self.down[j]:
                     self.m[j] -= self.step
                 e[j] = np.nan
-            elif e[j] < -self.thresh and self.up[j]:
-                self.m[j] += self.step * (2.0 if self.bold and e[j] < -self.bold else 1.0)
+                continue
+            size = self.step * self.steps(j, e[j], span[j])
+            if e[j] < -self.thresh and self.up[j]:
+                self.m[j] += size
             elif e[j] > self.thresh and self.down[j]:
-                self.m[j] -= self.step * (2.0 if self.bold and e[j] > self.bold else 1.0)
+                self.m[j] -= size
         self.m = np.clip(self.m, self.lo, np.minimum(self.hi, self.caps()))
         return e

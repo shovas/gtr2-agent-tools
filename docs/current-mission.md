@@ -80,6 +80,9 @@ Offline meanwhile, when no session drives: the pair check in plan 13 (state befo
    g. *Two steps on agreement:* one step by the last pair as now; two where the mean of all judged pairs of that corner (at least two, each weighted by the square of
       the difference asked) points the same way and is more than two errors from zero, the error from one noise value for all corners: 0.060 s on a pair's time difference. It replaces c and the
       step size of a; a's stopping of settled corners is not built (it frees nothing, plan 13).
+   *Built 2026-12-23:* `--optimum-time-hold` (e), `--optimum-time-learn 0.015 0.01` (f), `--optimum-time-agree 0.06` (g). Without them the learner reproduces the logged
+   practices as before. Replayed on eight failed practices, f and f with g ask at most 0.2 % more than now where they failed (the last corner, one practice). A limit of e: the
+   sustained-grip learner takes two lessons from one state of the plan before either is driven, at most 3 % together (1.5 % a lap).
    *Screens:* e in one short session; f, then f with g, each two practice-only runs: all laps driven, at most 6 off-tracks each, and
    at most 6 slides in the two together (now 1.6 a practice); report peak sideslip and track clearance on the faster laps.
    A part that fails its screen leaves the package. *Expected* against `optimum-m1` (**inferred**: simulation times

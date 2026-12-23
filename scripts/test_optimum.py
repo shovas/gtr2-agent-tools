@@ -463,6 +463,41 @@ def t_time_learner():
             L.tick(float(x), x / 100.0, 12.0 if 400 <= x < 700 else 5.0)
         L.reset_lap()
     check("time learner: slides do not raise a corner's normal sideslip", L.normal[1] == [] and len(L.normal[0]) == 3)
+    # two steps on agreement (--optimum-time-agree): from the second judged pair, where the mean of all of them is clear and says the same
+    def paired(L_, cost):
+        """One pair in which corner 0 costs `cost` seconds per probe faster; returns the multiplier's change in steps."""
+        m0, k = L_.m[0], paired.k
+        for q in (k, k + 1):
+            L_.reset_lap()
+            T = 3.0 + cost * (L_.multipliers(q)[0] / m0 - 1.0) / L_.delta
+            t = 0.0
+            for x in range(1000):
+                t += T / 300.0 if 100 <= x < 400 else 0.01
+                L_.tick(float(x), t, 2.0)
+            L_.lap_end(q)
+        paired.k += 2
+        return round((L_.m[0] - m0) / L_.step, 3)
+
+    def moves(costs, **kw):
+        L_ = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], delta=0.015, step=0.01, seed=7, **kw)
+        paired.k = 0
+        return [paired(L_, c) for c in costs]
+
+    check("time learner: without the option one step a pair", moves([-0.07, -0.07]) == [1.0, 1.0])
+    check("time learner: two steps from the second clear pair that agrees", moves([-0.07, -0.07], agree=0.06) == [1.0, 2.0], str(moves([-0.07, -0.07], agree=0.06)))
+    check("time learner: agreement inside the noise moves one step", moves([-0.02, -0.02], agree=0.06) == [1.0, 1.0])
+    check("time learner: a pair against the mean moves one step its own way", moves([-0.07, 0.02], agree=0.06) == [1.0, -1.0])
+    # the section factors held within a pair (--optimum-time-hold)
+    held = TL.held_factors([1.0, 1.1, 1.05], [1.02, 1.05, 1.0], [False, False, True])
+    check("time learner: a pair keeps its first lap's factors, a cut after an incident applies at once", np.allclose(held, [1.0, 1.1, 1.0]), str(held))
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], delta=0.02, seed=3)
+    rid = np.array([0, 0, 1, 1, 2, 2])
+    lapt(L, 0)
+    hit = L.void(rid, np.ones(6), np.array([1.0, 1.0, 1.0, 0.97, 1.0, 1.0]))
+    e = lapt(L, 1)
+    check("time learner: a corner whose factors were cut within the pair is not timed", hit.tolist() == [1] and np.isnan(e[1]) and np.isfinite(e[0]) and L.m[1] == 1.0, str(e))
+    lapt(L, 2)
+    check("time learner: and is timed again in the next pair", np.isfinite(lapt(L, 3)[1]))
     # no probed lap steps down far from one corner to the next
     worst = 0.0
     for seed in range(1, 40):

@@ -411,6 +411,8 @@ def main():
     ap.add_argument("--optimum-time-alt", type=float, default=0.0, metavar="ADD", help="plan M diagnostic, qualifying only (with --optimum-event-load): on half of the flying laps (order ABBA from lap 2), plan ADD faster (0.01 = 1 %%) in the corners whose practice multiplier reached the most the lap pairs allow; which lap starts is drawn with the seed; off by default")
     ap.add_argument("--optimum-cold-scale", action="store_true", help="plan M, with --optimum-time-learn in an event: in qualifying or race apply the learned speed increases only as far as the rear tyres have warmed, from their temperature at practice's first flying lap (0) to the lowest at its learning laps (1); off by default")
     ap.add_argument("--optimum-time-bold", type=float, default=0.0, metavar="SECONDS", help="plan M time learner: a lap pair that says a corner's faster or slower speed by more than this many seconds (per probe) moves it two steps, still under its cap; 0 = one step always (default)")
+    ap.add_argument("--optimum-time-agree", type=float, default=0.0, metavar="NOISE", help="plan M time learner: a corner moves two steps where the mean of all its judged lap pairs (at least two) points the same way as the last pair and is over two errors from zero, NOISE being the scatter of a pair's time difference in seconds (0.060 measured, one value for all corners); still under its cap; 0 = one step always (default)")
+    ap.add_argument("--optimum-time-hold", action="store_true", help="plan M time learner: both laps of a pair drive the section factors of its start, while the learner goes on updating them; a cut after an incident applies at once and the corners it touches are not timed in that pair; off by default (without it the factors change within a pair)")
     ap.add_argument("--optimum-time-seed", type=int, default=None, metavar="N", help="plan M: the seed of the time learner's probe signs; default: drawn per run and recorded in the run file (give it to repeat a run)")
     ap.add_argument("--optimum-time-learn-from", type=int, default=0, metavar="LAPS", help="plan M: the time learner's pairs start after this many flying laps (default: after --optimum-learn-laps); earlier than that, the section factors keep learning beside it")
     ap.add_argument("--optimum-speed-trial", type=float, nargs=2, default=None, metavar=("SEED", "AMP"), help="plan M, an experiment for practice, not a driving model: after --optimum-learn-laps every corner of the plan is driven with its planned speed times 1+AMP or 1-AMP, drawn from SEED, in laps mirrored in pairs; the learned factors stay fixed, so the time each corner gains or loses is measured causally")
@@ -1301,7 +1303,7 @@ def main():
                     from gtr2_driving.optimum import linetrial as olt_, timelearn as otl_
                     at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
                     rid_, starts_ = olt_.regions(at_, d_["v"])
-                    tl_ = otl_.CornerTimeLearner([d_["s"][i_] for i_ in starts_] + [d_["s"][-1] - 5.0], *args.optimum_time_learn, seed=args.optimum_time_seed, bold=args.optimum_time_bold)
+                    tl_ = otl_.CornerTimeLearner([d_["s"][i_] for i_ in starts_] + [d_["s"][-1] - 5.0], *args.optimum_time_learn, seed=args.optimum_time_seed, bold=args.optimum_time_bold, agree=args.optimum_time_agree)
                     opt_["tlearn"] = {"l": tl_, "v0": opt_["vbase"].copy(), "rid": rid_, "pairs": 0}
                     print("optimum time learner: delta %g step %g, corners at " % tuple(args.optimum_time_learn) + " ".join("%.0f" % d_["s"][i_] for i_ in at_) + " m", flush=True)
                     if args.optimum_event_load:
@@ -2854,6 +2856,7 @@ def main():
                                         live_event("OPTIMUM", now - t0, x, z, speed, "cold scale: %.2f of the learned increases (rear tyres %.0f C)" % (w_now, rear_ - 273.15))
                             if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not args.optimum_event_load and from_ > 0 and tel["lap"] - start_lap > from_:
                                 k_ = tel["lap"] - start_lap - from_ - 1
+                                st3_["k"] = k_
                                 open_ = (tl_.up.copy(), tl_.down.copy())
                                 if k_ > 0:
                                     e_ = tl_.lap_end(k_ - 1)
@@ -2959,12 +2962,25 @@ def main():
                                 bk_ = opt_["lt"]["blk"]
                                 opt_["f"] = np_.where(bk_ > 0.0, np_.minimum(opt_["f"], bk_), opt_["f"])
                                 opt_["lt"]["drv"] = opt_["f"].copy()
+                            drive_ = opt_["f"]
+                            if args.optimum_time_hold and opt_.get("tlearn") is not None and "k" in opt_["tlearn"]:      # plan M: the pair keeps the factors of its start
+                                st4_ = opt_["tlearn"]
+                                if st4_["k"] % 2 == 0 or "held" not in st4_:
+                                    st4_["held"] = np_.array(opt_["f"], float)
+                                else:
+                                    new_ = otl_.held_factors(st4_["held"], opt_["f"], opt_["bad"])
+                                    hit_ = st4_["l"].void(st4_["rid"], *(olo_.section_factors(opt_["s"], q_, args.optimum_factor_blend) for q_ in (st4_["held"], new_)))
+                                    st4_["held"] = new_
+                                    if len(hit_):
+                                        live_event("OPTIMUM", now - t0, x, z, speed, "time learner: incident cut within a pair, not timed: corners " + " ".join("%d" % (q_ + 1) for q_ in hit_))
+                                drive_ = st4_["held"]
+                                live_event("OPTIMUM", now - t0, x, z, speed, "held factors k %d " % st4_["k"] + " ".join("%.4f" % q_ for q_ in drive_))
                             opt_["npart"][:] = 0.0
                             opt_["ntot"][:] = 0.0
                             opt_["bad"][:] = False
                             opt_["hold"][:] = False
                             opt_["nlow"][:] = 0
-                            opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
+                            opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], drive_, args.optimum_factor_blend)
                             if args.optimum_gear_cache_refresh:      # plan M item 7: the gear-ahead minima, plan copy and gear-stay cache were filled once from the lap-1 plan; refill them from the plan just learned
                                 opt_["mins"] = None
                             if args.optimum_grip_feasible and args.optimum_grip_plan > 0.0:      # plan K K2: per-corner factors, braking-feasible plan
