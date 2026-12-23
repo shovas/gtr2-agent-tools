@@ -50,16 +50,19 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 4. **Race transfer (to be run again).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
    and the coolest learning lap; no constants, no lap-number rule. (Plan H's `--optimum-cold`, a fixed margin by front-tyre temperature, only cost
    time and was switched off, H.16.) The run of 2026-12-23 00:48 could not test it: the cold temperature was never recorded (the tracker takes over
-   on the start line, so lap 1 has no "lap changed" moment). It drove plain `optimum-m1` and counts as that, unmatched. Fix, then check in a 4-lap
-   session (`--optimum-learn-laps 2 --optimum-time-learn-from 1 --optimum-event-save cold_check.json`, so the memory is saved early and under a name
-   the explore tool does not delete) that `scripts/gtr2_ui/runs/cold_check.json` holds both temperatures, remove it, and run the event again.
+   on the start line, so lap 1 has no "lap changed" moment). It drove plain `optimum-m1` and counts as that, unmatched. Fix (take the cold
+   temperature at the tracker's first pass on lap 1), then check both halves in two short sessions before the event:
+   - *save:* 4 laps with `--optimum-learn-laps 2 --optimum-time-learn-from 1 --optimum-event-save cold_check.json` (saved early, under a name the
+     explore tool does not delete); `scripts/gtr2_ui/runs/cold_check.json` holds both temperatures;
+   - *load:* 2 laps with `--optimum-event-load cold_check.json`; the events log shows `cold scale:` lines (applying the factor has never run in the
+     game). Remove the file, then run the event again.
    - *Rule for one `optimum-m1` event with it:* in all three qualifying sessions lap 1's peak sideslip between 420 and 640 m is at most 8 degrees
      (`scripts/gtr2-first-lap.py`); the logged warmth is at most 0.3 at the chicane on lap 1, reaches 0.8 or more on lap 2 and 1.00 on lap 3; no track
      limit; and laps 2 to 4 average under 1:45.80. One
      rerun for a void (the 00:36 void was infrastructure and does not count); a second void stops.
    - *Expected, from past events:* cold 58 C and reference 87 C, so about 0.15 at the chicane on lap 1 and 0.83 on lap 2 (82 C there against 87 to 92
      on learning laps). Lap 2 is a counted lap and no second lap has slid, so report its time against `optimum-m1`'s lap 2: what is withheld costs.
-   - *Passes:* the race run, L.86 and then `optimum-m1` with the option, under the race rule. A race pass makes the latter a named race model; qualifying stays `optimum-m1`.
+   - *Passes:* the race run (`--quali-laps 10 --fuel 49 --mode quick`), L.86 and then `optimum-m1` with the option, under the race rule. A race pass makes the latter a named race model; qualifying stays `optimum-m1`.
    - *Fails:* read the logged warmth at the chicane against the slide before changing anything.
    - It scales only the learner. If lap 1 still slides like L.86, next are section factors and braking on cold tyres, then observed response and the
      coming maneuver, not temperature alone. Not yet examined for this breach: brake release, gear, the path correction, kerb variation, and
