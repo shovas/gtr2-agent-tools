@@ -207,6 +207,35 @@ def with_fuel(data, setting):
     return new
 
 
+def fed_sessions(path, drive, running, result, wait=3600.0, sleep=1.0):
+    """The sessions of a block (gtr2-block.py): line n of `path` is the n-th, {"name", "args", "fuel"}; {"stop": true} ends the block, and so does an hour without a
+    new line. Lines may be added while a session drives. One line per finished session goes to <path>.done. Returns (last result, message)."""
+    done, n, t0 = path.with_name(path.name + ".done"), 0, time.time()
+    runs = SCRIPTS / "gtr2_ui" / "runs"
+    while True:
+        lines = [l for l in path.read_text(encoding="utf-8").splitlines() if l.strip()] if path.exists() else []
+        if len(lines) <= n:
+            if time.time() - t0 > wait:
+                return result, ""
+            if not running():
+                return None, "the game closed between the sessions, the block has ended"
+            time.sleep(sleep)
+            continue
+        item, n = json.loads(lines[n]), n + 1
+        if item.get("stop"):
+            return result, ""
+        before = set(runs.glob("run_2*.json"))
+        result, message = drive(item["args"], item["fuel"])
+        new = sorted(set(runs.glob("run_2*.json")) - before)
+        row = {"n": n, "name": item.get("name"), "run": new[-1].stem[4:] if new else None, "outcome": (result or {}).get("outcome"), "laps": [(x["time"], x["clean"]) for x in (result or {}).get("session_laps", [])], "message": message}
+        with done.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+        print("block session %d %s: %s" % (n, item.get("name"), json.dumps(row)), flush=True)
+        if result is None or message:
+            return result, message
+        t0 = time.time()
+
+
 def _session(aiw, car_key, fast, input_mode, drive_args):
     """from the main menu: open practice, drive, back to the main menu. Returns (result or None, message); a message means the game is not at the main menu or never got into the car."""
     result, message = None, ""
@@ -239,10 +268,11 @@ def _session(aiw, car_key, fast, input_mode, drive_args):
     return result, message
 
 
-def one_run(venue, trk, aiw, car_key, car_path, fast, input_mode="keyboard", drive_args=(), trial_args=(), learn_laps=10, trials=1, trial_fuel=None, learn_judge="clean", alt_args=(), alt_order=""):
+def one_run(venue, trk, aiw, car_key, car_path, fast, input_mode="keyboard", drive_args=(), trial_args=(), learn_laps=10, trials=1, trial_fuel=None, learn_judge="clean", alt_args=(), alt_order="", trial_feed=None):
     """One lap (or session). Returns (result dict or None, message). With `trial_args`: a learning session, then, only when its last `learn_laps` laps were all
     clean (`learn_judge`), `trials` trial sessions with those arguments, each in a new practice session of the same run of the game; the result is the last
-    trial's. `alt_args`: added to the trial sessions marked B in `alt_order` ("ABA"). `trial_fuel`: the car file's FuelSetting for the trials; the file is put back whatever happens."""
+    trial's. `alt_args`: added to the trial sessions marked B in `alt_order` ("ABA"). `trial_feed`: a file whose lines name the
+    trial sessions, read while the block runs (fed_sessions). `trial_fuel`: the car file's FuelSetting for the trials; the file is put back whatever happens."""
     hdc, hdc_bytes = None, None
     before = suite.untracked()
     PLR.write_bytes(set_values(PLR.read_bytes(), profile_values(venue, trk, aiw, car_path, input_mode in ("analog", "wheel"), input_mode == "wheel")))
@@ -269,6 +299,13 @@ def one_run(venue, trk, aiw, car_key, car_path, fast, input_mode="keyboard", dri
                     hdc = Path(cargears.find_hdc(car_key))
                     hdc_bytes = hdc.read_bytes()
                     hdc.write_bytes(with_fuel(hdc_bytes, trial_fuel))
+                if trial_feed is not None:      # a block: the sessions come from the feed file, one after the other, as they are added
+                    sys.path.insert(0, str(SCRIPTS))
+                    from gtr2_driving import cargears
+                    hdc = Path(cargears.find_hdc(car_key))
+                    hdc_bytes = hdc.read_bytes()
+                    result, message = fed_sessions(Path(trial_feed), lambda a_, f_: (hdc.write_bytes(with_fuel(hdc_bytes, f_)), _session(aiw, car_key, fast, input_mode, a_))[1], suite.game_running, result)
+                    trials = 0
                 for k in range(1, trials + 1):
                     if k > 1 and not suite.game_running():
                         result, message = None, "the game closed between the sessions, the sequence is void"
@@ -349,6 +386,7 @@ def main():
     ap.add_argument("--trials", type=int, default=1, help="with --trial-args: this many trial sessions after the one learning session")
     ap.add_argument("--trial-alt", default="", help="with --trial-args: driver options added to the trial sessions marked B in --trial-order")
     ap.add_argument("--trial-order", default="", metavar="ABA", help="with --trial-alt: one letter for each trial session, A plain, B with --trial-alt")
+    ap.add_argument("--trial-feed", default=None, metavar="FILE", help="with --trial-args: a block; the trial sessions are the lines of this file, read as they are added (written by gtr2-block.py)")
     ap.add_argument("--trial-fuel", type=int, default=None, metavar="SETTING", help="with --trial-args: the car file's FuelSetting (litres - 1) for the trial sessions; put back afterwards")
     ap.add_argument("--no-fast", action="store_true", help="drive at the slow default settings instead of --fast")
     ap.add_argument("--all-layouts", action="store_true", help="every layout with --car (about 3 to 7 minutes each)")
@@ -416,7 +454,7 @@ def main():
             if a.garage_exit and a.skip_done and garage_done(venue, trk, car, a.input):
                 print("skip %s/%s %s (already ok)" % (venue, trk, car), flush=True)
                 continue
-            result, message = one_run(venue, trk, aiw, car, car_files[car], not a.no_fast, a.input, (["--total", "40", "--stop-at-merge", "2"] if a.garage_exit else ["--laps-crossed", "1", "--total", "420"] if a.quick else []) + a.drive_args.split(), a.trial_args.split(), a.learn_laps, a.trials, a.trial_fuel, a.learn_judge, a.trial_alt.split(), a.trial_order)
+            result, message = one_run(venue, trk, aiw, car, car_files[car], not a.no_fast, a.input, (["--total", "40", "--stop-at-merge", "2"] if a.garage_exit else ["--laps-crossed", "1", "--total", "420"] if a.quick else []) + a.drive_args.split(), a.trial_args.split(), a.learn_laps, a.trials, a.trial_fuel, a.learn_judge, a.trial_alt.split(), a.trial_order, a.trial_feed)
             if a.garage_exit:
                 ok, why = garage_verdict(LAST_OUT[0], result, message)
                 start = record_box_start(Path(trk).stem, car, LAST_OUT[0])

@@ -90,6 +90,7 @@ def main():
     ap.add_argument("--event-practice-offtracks", type=int, default=6, help="--event: the practice stops after this many off-tracks; fewer never void it (user 2026-12-22: only qualifying must be clean)")
     ap.add_argument("--event-sessions", type=int, default=5, help="--event: the number of qualifying sessions")
     ap.add_argument("--event-fuel", type=int, default=None, metavar="SETTING", help="--event: FuelSetting (litres - 1) of the qualifying sessions; default: as in practice")
+    ap.add_argument("--event-feed", default="", metavar="FILE", help="--event: a block; after practice the sessions are the lines of this file, read as they are added (written by gtr2-block.py) instead of --event-sessions equal ones")
     ap.add_argument("--event-alt", default="", metavar="OPTIONS", help="--event: driver options the practice also gets and, of the qualifying sessions, only those marked B in --event-order: both arms load one practice's memory")
     ap.add_argument("--event-order", default="", metavar="ABA", help="--event-alt: one letter for each qualifying session, A without the options, B with them")
     ap.add_argument("--extra", default="", help="more driver arguments, appended last so they win (the rate options of docs/horizon-human-model-program.md, e.g. \"--loop-hz 0 --axis-hz 0 --horizon-hz 25\" for the old 43 Hz loop; every session with --follower horizon now defaults to 100 Hz)")
@@ -167,7 +168,7 @@ def main():
         print("starting; live output in %s" % out.name, flush=True)
         with out.open("w", encoding="utf-8") as f:
             code = subprocess.run([str(paired.PY), "-I", str(HERE / "gtr2-lap-check.py"), paired.LAYOUT, "--car", "gt/maserati_mc12", "--input", "wheel",
-                                   "--timeout", str(130 * laps + 500), "--drive-args=" + drive] + (["--trial-args=" + trial, "--learn-laps", str(laps)] if trial else []) + (["--learn-judge", "completed", "--trials", str(args.event_sessions)] + (["--trial-fuel", str(args.event_fuel)] if args.event_fuel is not None else []) + (["--trial-alt=" + args.event_alt, "--trial-order", args.event_order] if args.event_alt else []) if args.event else []), cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
+                                   "--timeout", str(130 * laps + 500), "--drive-args=" + drive] + (["--trial-args=" + trial, "--learn-laps", str(laps)] if trial else []) + (["--learn-judge", "completed", "--trials", str(args.event_sessions)] + (["--trial-fuel", str(args.event_fuel)] if args.event_fuel is not None else []) + (["--trial-alt=" + args.event_alt, "--trial-order", args.event_order] if args.event_alt else []) + (["--trial-feed", args.event_feed] if args.event_feed else []) if args.event else []), cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
     finally:
         for name in (SEQUENCE, SEQUENCE + ".choose.json", EVENT):
             (runs / name).unlink(missing_ok=True)      # the sequence is over or void: its memory ends with it

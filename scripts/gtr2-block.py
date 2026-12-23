@@ -1,0 +1,133 @@
+r"""Drive a block of plan M's rapid experiments: one practice, then short sessions added one at a time while the game runs.
+
+Purpose: docs/plan-m-rapid-experiments.md, "The loop". A block is one run of the game: a 10-lap practice by the plain base driver, then qualifying attempts
+and test sessions that all load what that practice learned. The next session can be chosen after reading the last one, without a new practice.
+  start  drives the practice, then waits for sessions (run it in the background; it ends at "stop", after an hour without a new session, or when the game closes)
+  add    adds one session to the running block
+           attempt    out lap, warm-up lap, two fast laps on 15 L (--laps 4 --fuel 17: the older form)
+           touch      7 laps on 28 L; from lap 3 the options of --alt change lap by lap (--pattern ABABA: B = with them)
+  stop   ends the block after the sessions already added
+  status what has been added and what has been driven
+The base driver's options come from one option file, as for gtr2-event-queue.py; --options adds to them for one session (the challenger, a lever). Practice gets
+--practice-options only for what records without driving differently (--optimum-cold-scale saves the tyre temperatures).
+There is no --mode: every session is added by hand, one at a time. Starts the game only with "start ... --run".
+
+usage: python -I scripts/gtr2-block.py start base.txt --run
+       python -I scripts/gtr2-block.py add attempt --name m1-1
+       python -I scripts/gtr2-block.py add touch --name wide15 --alt optimum-wide=1.5 [--pattern BABAB]
+       python -I scripts/gtr2-block.py status | stop
+Standard library only. Files: scripts/gtr2_ui/runs/block_<time>.jsonl (the sessions), .done (what was driven)."""
+import argparse
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+RUNS = HERE / "gtr2_ui" / "runs"
+CURRENT = RUNS / "block_current.json"
+KINDS = {"attempt": (3, 14), "touch": (7, 27)}      # flying laps, FuelSetting (litres - 1)
+sys.path.insert(0, str(HERE / "gtr2_driving"))
+import fuelbudget  # noqa: E402
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), HERE / ("%s.py" % name))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def session_args(base, kind, laps, options="", alt=(), pattern="ABABA", offtracks=2):
+    """The driver's arguments of one session after practice, as gtr2-explore.py --event makes them, with the lap switch for a touch session."""
+    explore = load("gtr2-explore")
+    paired = explore.load_paired()
+    args = explore.drive_args(paired.resolve(explore.BASE, paired.load_models())["options"], explore.STRETCH, "none", (0.0,) * laps, offtracks)
+    args += " " + base + (" " + options if options else "") + " --optimum-event-load " + explore.EVENT
+    if kind == "touch":
+        args += " --optimum-lap-alt %d:%s" % (laps - len(pattern) + 1, pattern) + "".join(" --optimum-alt-arg " + a for a in alt)
+    return args.split()
+
+
+def current():
+    try:
+        return json.loads(CURRENT.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        raise SystemExit("no block on file: start one first")
+
+
+def lines(path):
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()] if path.exists() else []
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("start")
+    p.add_argument("base", type=Path, help="option file of the base driver")
+    p.add_argument("--laps", type=int, default=10, help="practice flying laps")
+    p.add_argument("--practice-options", default="", help="for the practice only; must not change the driving")
+    p.add_argument("--run", action="store_true", help="start the game")
+    p = sub.add_parser("add")
+    p.add_argument("kind", choices=tuple(KINDS))
+    p.add_argument("--name", required=True, help="a short name, for the report and the ledger")
+    p.add_argument("--options", default="", help="driver options added to the base for this session")
+    p.add_argument("--alt", action="append", default=[], metavar="NAME=VALUE", help="touch: a driver option that changes on the B laps (repeatable)")
+    p.add_argument("--pattern", default="ABABA", help="touch: the arms of the counted laps, the last ones of the session")
+    p.add_argument("--laps", type=int, default=0, help="flying laps, the warm-up lap included")
+    p.add_argument("--fuel", type=int, default=0, help="FuelSetting, litres - 1")
+    sub.add_parser("stop")
+    sub.add_parser("status")
+    a = ap.parse_args()
+    if a.cmd == "start":
+        base = " ".join(a.base.read_text(encoding="utf-8").split())
+        if "--optimum-learn-laps" not in base:
+            raise SystemExit("the option file needs --optimum-learn-laps (a block learns in practice)")
+        stamp = time.strftime("%Y%m%d_%H%M%S")
+        feed = RUNS / ("block_%s.jsonl" % stamp)
+        cmd = [str(HERE / ".venv" / "Scripts" / "python.exe"), "-I", str(HERE / "gtr2-explore.py"), "--kind", "none", "--laps", str(a.laps), "--event", "3", "--event-sessions", "1",
+               "--event-feed", str(feed), "--extra=" + (base + " " + a.practice_options).strip(), "--run"]
+        if not a.run:
+            print(subprocess.list2cmdline(cmd))
+            print("nothing started (give --run)")
+            return 0
+        feed.write_text("", encoding="utf-8")
+        CURRENT.write_text(json.dumps({"stamp": stamp, "feed": feed.name, "base": base}), encoding="utf-8")
+        print("block %s: practice of %d laps, then the sessions added with \"add\"" % (stamp, a.laps), flush=True)
+        r = subprocess.run(cmd, cwd=str(HERE.parent), check=False)
+        CURRENT.unlink(missing_ok=True)
+        print("block %s ended, exit %d: %d sessions driven" % (stamp, r.returncode, len(lines(feed.with_name(feed.name + ".done")))), flush=True)
+        return r.returncode
+    c = current()
+    feed = RUNS / c["feed"]
+    if a.cmd == "status":
+        done = {r["n"]: r for r in lines(feed.with_name(feed.name + ".done"))}
+        for n, item in enumerate(lines(feed), 1):
+            r = done.get(n)
+            print("%2d %-24s %s" % (n, item.get("name", "stop"), "waiting" if r is None else "%s %s %s" % (r["run"], r["outcome"], " ".join("%.2f%s" % (t, "" if ok else "!") for t, ok in r["laps"]))))
+        return 0
+    if any(x.get("stop") for x in lines(feed)):
+        raise SystemExit("this block has been told to stop: nothing added")
+    if a.cmd == "stop":
+        row = {"stop": True}
+    else:
+        laps, fuel = a.laps or KINDS[a.kind][0], a.fuel or KINDS[a.kind][1]
+        if laps > fuelbudget.laps_possible(fuelbudget.litres(fuel)):
+            raise SystemExit("%d laps do not fit %.0f L" % (laps, fuelbudget.litres(fuel)))
+        if a.kind == "touch" and (not re.fullmatch("[AB]+", a.pattern) or len(a.pattern) > laps - 1):
+            raise SystemExit("--pattern: letters A and B, at most one for each lap after the warm-up lap")
+        if a.kind != "touch" and a.alt:
+            raise SystemExit("--alt goes with touch")
+        row = {"name": a.name, "kind": a.kind, "options": a.options, "alt": a.alt, "pattern": a.pattern if a.kind == "touch" else "", "laps": laps, "fuel": fuel,
+               "args": session_args(c["base"], a.kind, laps, a.options, a.alt, a.pattern)}
+    with feed.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(row) + "\n")
+    print("added to block %s as session %d: %s" % (c["stamp"], len(lines(feed)), row.get("name", "stop")))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

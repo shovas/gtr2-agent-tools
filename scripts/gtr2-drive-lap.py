@@ -52,6 +52,7 @@ from telecheck import failing, hit_kind  # noqa: E402
 
 user32 = ctypes.windll.user32
 KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x1, 0x2, 0x8
+LAP_ALT = {}      # --optimum-lap-alt: the switch of a touch session (gtr2_driving/optimum/lapalt.py)
 SCANCODES = {"ignition": 0x14, "starter": 0x15, "a": 0x1E, "z": 0x2C, "q": 0x10, "comma": 0x33, "period": 0x34, "alt": 0x38, "ralt": (0x38, True), "space": 0x39}
 OFF_ROAD = ("GRAS", "GRV", "SAND", "DIRT", "MUD", "GRAV")
 
@@ -359,6 +360,7 @@ def main():
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
     ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
     ap.add_argument("--optimum-brake-min-gain", type=float, default=0.0, help="plan H E2: rebuilt braking zones whose planned gain is under this many seconds keep the old plan (0 = all zones rebuilt)")
+    ap.add_argument("--optimum-lap-alt", default="", metavar="FIRST:PATTERN", help="plan M touch session: from flying lap FIRST the options of --optimum-alt-arg change lap by lap, B = with them, A = without (3:ABABA); nothing else changes at the switch, and it does not go with --optimum-brake-from-lap or --optimum-time-alt; off by default")
     ap.add_argument("--optimum-alt-arg", action="append", default=[], help="plan H within-session A/B: NAME=VALUE, the argument (e.g. optimum-ff=1.8) takes VALUE on the \"on\" laps only (with --optimum-brake-from-lap and --optimum-brake-alternate); repeatable")
     ap.add_argument("--optimum-alt-slip", type=float, default=0.0, help="plan H D14 by within-session A/B: --optimum-slip takes this value on the \"on\" laps only (0 = off)")
     ap.add_argument("--optimum-alt-scale", type=float, default=0.0, help="plan H L1 by within-session A/B: with --optimum-brake-from-lap (and --optimum-brake-alternate) the plan's speed is multiplied by this on the \"on\" laps only (0 = off)")
@@ -657,6 +659,15 @@ def main():
     args = ap.parse_args()
     if args.optimum_time_learn and args.optimum_time_seed is None:      # recorded with the other options
         args.optimum_time_seed = 1 + int.from_bytes(os.urandom(3), "little")
+    if args.optimum_lap_alt:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from gtr2_driving.optimum import lapalt as ola_
+        if args.optimum_brake_from_lap or args.optimum_time_alt:
+            ap.error("--optimum-lap-alt does not go with --optimum-brake-from-lap or --optimum-time-alt")
+        try:
+            LAP_ALT["alt"] = ola_.LapAlt(args.optimum_lap_alt, args.optimum_alt_arg, args)
+        except ValueError as e_:
+            ap.error(str(e_))
     if args.optimum_event_save or args.optimum_event_load:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from gtr2_driving.optimum import eventmem as oem_
@@ -3018,6 +3029,10 @@ def main():
                         live_event("OPTIMUM", now - t0, x, z, speed, "pedal integral %.2f%s" % (opt_["lon"].integral, ", reset" if args.optimum_int_reset else ""))
                         if args.optimum_int_reset:
                             opt_["lon"].integral = 0.0
+                    if args.optimum_lap_alt:      # plan M touch session: named options by lap
+                        arm_ = LAP_ALT["alt"].apply(tel["lap"] - start_lap, args)
+                        if arm_ is not None:
+                            live_event("OPTIMUM", now - t0, x, z, speed, "lap alt: lap %d arm %s %s" % (tel["lap"] - start_lap, arm_, " ".join("%s=%s" % (k_, getattr(args, k_)) for k_ in LAP_ALT["alt"].b)))
                     if opt_.get("lon") is not None and args.optimum_brake_from_lap > 0:      # plan H E2: the braking work only from this flying lap (lap 1 on the base law)
                         on_ = tel["lap"] - start_lap >= args.optimum_brake_from_lap and (not args.optimum_brake_alternate or (args.optimum_ab_pattern[(tel["lap"] - start_lap - args.optimum_brake_from_lap) % len(args.optimum_ab_pattern)] == "B" if args.optimum_ab_pattern else (tel["lap"] - start_lap - args.optimum_brake_from_lap) % 2 == 0))      # --optimum-brake-alternate: within-session A/B
                         if on_ != opt_.get("brk_on", None):

@@ -347,6 +347,30 @@ def t_throttle_ease():
     check("eased throttle back fast only with grip and a calm tail", np.allclose(c, [0.6, 0.5, 0.2, 0.2, 0.2, 0.2]), str(np.round(c, 2)))
 
 
+def t_lap_alt():
+    """--optimum-lap-alt: named options change lap by lap and come back (docs/plan-m-rapid-experiments.md)."""
+    import argparse
+    from gtr2_driving.optimum import lapalt as LA
+    ns = argparse.Namespace(optimum_wide=1.0, optimum_ff_measured=False, optimum_gear_min=2, optimum_path="x.npz", optimum_ease=0.2)
+    alt = LA.LapAlt("3:ABABA", ["optimum-wide=1.5", "--optimum-ff-measured=on", "optimum-gear-min=1"], ns)
+    seen = []
+    for lap in (0, 0, 1, 2, 3, 3, 4, 5, 6, 7, 8):
+        arm = alt.apply(lap, ns)
+        seen.append((lap, arm, ns.optimum_wide, ns.optimum_ff_measured, ns.optimum_gear_min))
+    on, off = (1.5, True, 1), (1.0, False, 2)
+    want = [(0, None) + off, (0, None) + off, (1, None) + off, (2, None) + off, (3, "A") + off, (3, None) + off, (4, "B") + on, (5, "A") + off, (6, "B") + on, (7, "A") + off, (8, None) + off]
+    check("lap switch: B laps have the options, A laps and all others the session's own", seen == want, str(seen))
+    check("lap switch: nothing else changes", ns.optimum_ease == 0.2 and ns.optimum_path == "x.npz")
+    bad = []
+    for spec, pairs in (("3:ABC", ["optimum-wide=1"]), ("ABABA", ["optimum-wide=1"]), ("3:AB", []), ("3:AB", ["optimum-nothing=1"]), ("3:AB", ["optimum-path=y"]), ("3:AB", ["optimum-ff-measured=maybe"])):
+        try:
+            LA.LapAlt(spec, pairs, ns)
+            bad.append((spec, pairs))
+        except ValueError:
+            pass
+    check("lap switch: a wrong pattern, an unknown option and one read only at the start are refused", not bad, str(bad))
+
+
 def t_time_learner():
     """The per-corner time learner on a made-up track: corner 0 gains from speed, corner 1 loses, corner 2 does not care."""
     from gtr2_driving.optimum import eventmem as EM, timelearn as TL
@@ -1266,6 +1290,7 @@ def main():
     t_run_record()
     t_line_trial()
     t_speed_pattern()
+    t_lap_alt()
     t_time_learner()
     t_time_alt()
     t_cold_scale()
