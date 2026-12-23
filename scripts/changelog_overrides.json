@@ -4129,5 +4129,107 @@
       "fix",
       "The event summary now reports practice and qualifying track limits separately, and the learner replay shows what each corner ends at"
     ]
+  ],
+  "f72a94a": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c2fa407": [
+    [
+      "improve",
+      "Two new analysis scripts: gtr2-learner-budget.py shows how much time the practice learner still leaves at each corner, and gtr2-screen-report.py judges a comparison of alternating laps inside one session"
+    ]
+  ],
+  "a47be4b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3ce8497": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "c26937d": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a043b75": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "edf2cf8": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "982698f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a2a5e39": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f8afd21": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6cd4d58": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "df9a457": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fdb67a9": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "bb25ee6": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4e161ba": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "a634674": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7f56035": [
+    [
+      "skip",
+      ""
+    ]
   ]
 }
