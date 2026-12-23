@@ -1,10 +1,10 @@
 # Driving matched events
 
-Claims dated 2026-12-22.
+Claims dated 2026-12-22; options checked against the named models 2026-12-23.
 
 ## Command
 
-Several events in turn (one line of options per file; `--run` only with the user's agreement; not yet used for a real event):
+Several events in turn (one line of options per file; `--run` only with the user's agreement):
 
 ```
 python -I scripts/gtr2-event-queue.py control.txt learner.txt control.txt learner.txt --run
@@ -17,13 +17,13 @@ python -I scripts/gtr2-explore.py --kind none --laps 10 --offtracks 3 --event 4 
 ```
 
 10 practice laps on 50 L, then three qualifying sessions of 4 laps on 18 L (FuelSetting 17). Practice may leave the track (user,
-2026-12-22) but must drive all its laps (it stops at 6 off-tracks); only qualifying must be clean. After each event: `git -C <game folder> checkout -- UserData ReplayData`, and
-check no `GTR2.exe` is left. Candidate and control events alternate. Lap 1 of each session is left out of the mean.
+2026-12-22) but must drive all its laps (it stops at 6 off-tracks); only qualifying must be clean. The tool restores the game folder when the game has closed;
+if it prints "NOT reverted": close the game, then `git -C <game folder> checkout -- UserData ReplayData`. Candidate and control events alternate. Lap 1 of each session is left out of the mean.
 
-## Options (as of 2026-12-22)
+## Options (2026-12-23)
 
-Control of the 2026-12-22 comparisons: the accepted qualifying base plus `--optimum-gear-stay 1.3`, which is not yet adopted
-(`docs/current-mission.md` names the accepted base):
+**[T]** The control for a new qualifying change is `optimum-m1`: the line below plus `--optimum-time-learn 0.01 0.01 --optimum-time-learn-from 4`. The tools
+take an option line, not a model name. The line alone (no learner) was the control of the 2026-12-22 comparisons.
 
 ```
 --optimum-path scripts/gtr2_ui/runs/optimum/optimum_path_l66.npz --optimum-steer --optimum-ff 1.9 --optimum-slip 0.6 --optimum-pedals 1.025 --optimum-pedals-lam --optimum-wide 1.0 --plan-file scripts/gtr2_ui/runs/optimum/optimum_plan_lam.json --plan-file-flying --optimum-pedals 1.06 --optimum-slip 0.40 --optimum-gear-ahead --optimum-blip 0.2 --optimum-gear-rpm 0.92 --optimum-gear-lat 15 --optimum-gear-lat-win 0.5 --optimum-gear-brake-only --optimum-gear-own-brake --optimum-s-cont --optimum-slip-load 0.2 --optimum-brake-decel 13.0 --optimum-lat-max 22.5 --optimum-learn --optimum-learn-laps 10 --optimum-learn-load --optimum-grip-plan 0.1 --optimum-grip-target 0.45 --publish-once --optimum-accel-law 0.9 --optimum-overlap-kappa 0.004 --optimum-unwind-kappa 0.006 --optimum-unwind-lat 12 --optimum-trail-rate 2 --optimum-slip-axle 0.45 --optimum-ease 0.2 --optimum-gear-stay 1.3 --optimum-pedal-blend 1.0 --optimum-track-smooth --optimum-settle 5 --optimum-ease-back 12 --optimum-learn-light 0.5 --optimum-unwind-grip 1.0 --optimum-gear-own-power --optimum-gear-shift-rpm 7300 --optimum-learn-unloaded --optimum-tau 0.11 --optimum-learn-sustained 0.3 --optimum-sustained-target 0.72 --optimum-factor-blend 100 --flare-guard 1.5 --anti-stall-live 1400 --optimum-gear-predict 0.005 --optimum-gear-corner-predict 0.012 --optimum-slide-time 0.2 --optimum-gear-calm-down --optimum-sustained-drive --optimum-learn-err-room 2.0 --optimum-learn-high 1.20
@@ -31,14 +31,15 @@ Control of the 2026-12-22 comparisons: the accepted qualifying base plus `--opti
 
 **[T]** Race control: the base without `--optimum-learn-high 1.20` and with `--optimum-gear-stay 1.5`: that is the race model L.86.
 
-Time learner (candidate): the base plus `--optimum-time-learn 0.015 0.01 --optimum-time-learn-from 4 --optimum-time-seed N` (a new N each event).
+The seed is drawn per run and recorded. For a package against `optimum-m1` give both events of a pair the same `--optimum-time-seed N`, N drawn at
+random ("Plan now", step 6).
 
 **[T]** The path and plan files the options name are tracked (committed 2026-12-17, `a74e6d9`), although the rest of `scripts/gtr2_ui/runs/` is not.
 
 ## Screening reliability and replaying failures
 
-- **[I]** `scripts/gtr2-event-queue.py --practice-only --max-voids 2 ...`: practices only, each ending at its first off-track. Dry-run checked; not
-  yet run in the game.
+- **[I]** `scripts/gtr2-event-queue.py --practice-only --max-voids 2 ...`: practices only; one fails when it does not drive all its laps
+  (stuck, or 6 off-tracks). Dry-run checked; not yet run in the game.
 - **[T]** `scripts/gtr2-learner-replay.py <id> ... --delta 0.01`: what the present learner would ask at each past failure (a screen, not a
   prediction: the laps were driven under older rules).
 

@@ -170,7 +170,25 @@ qualifying only.
 more speed. By the rule written before the run the race keeps L.86. **The qualifying driver is now the named model `optimum-m1`**
 (`scripts/driving_models.json`), and the driver draws the learner's seed per run and records it.
 
-## Standing rules and mission history (current rules: apply to the plan above)
+## Standing rules (they apply to the plan above)
+
+- **Qualifying first (user, 2026-12-16):** the pole (1:45.593) is the open target; race pace is kept.
+- **Ask the user before** any change to the game's controller or graphics settings, the car setup, the fuel load of the standard protocols or the
+  out-lap routine, anything that changes `designed` or `horizon` by default, and tests on another car or track (plan H section 3, item 6).
+- **Standing principle for every driving model (user, 2026-12-14): adaptive driving, not lap scripting.** The aim is a fast, reliable driver that generalises and drives like a human: always reacting to live feedback, and adapting to tyre wear, tyre temperature, fuel, grip changes on the road surface and small disturbances. Precomputed lines and plans are a preferred reference, never a script. Gains should be general physical relationships, not location-specific exceptions. Exploratory learning may end; adaptation to the car's state does not. Robustness is reported beside lap time. Full text, first audit and cards: `docs/optimum-implementation-plan-12.md` section 2c.
+- **Mission (user, 2026-12-18 night): plan M** (`docs/optimum-implementation-plan-13.md`) with a performance focus; plan L is exhausted (plan 12 section 59.12, binding: nothing closed there is reopened without new evidence).
+- **Pass rule (user, 2026-12-18; replaces the 0.1 s rule; kept unchanged 2026-12-23, no alternate-lap adoption route):** candidate and control events in turn, same fuel and protocol (practice then qualifying,
+  laps 2 to 4). Adopt when the mean gain is at least 0.03 s **and** at least 3 standard errors (one-sided), and every candidate event beats the
+  control's mean. Sequential: start with 2 + 2 events; add a pair while undecided; stop and reject when the gain is under 1 standard error or
+  negative; cap about 85 laps a side. Guardrails, judged on qualifying and race (practice off-tracks are reported, not judged: user 2026-12-22): no fewer clean laps, no new track-limit failures, race pace (50 L) not slower beyond its error.
+  Measured scatter 2026-12-18: 0.065 s per qualifying lap (plan 12 section 59.9). For race-pace candidates the same logic on 10-lap 50 L runs.
+- **Qualifying base (2026-12-22): `optimum-m1`** = L.86 + `--optimum-learn-high 1.20`, gear stay 1.3 and the per-corner time learner, 1:45.653 mean
+  over three events (above). Before it: L.86 + learn-high 1.20 (user, 2026-12-18; 1:45.93 over 27 laps). L.86 stays the race base.
+- **Heel-and-toe allowed (user, 2026-12-09):** C1 may blip the throttle while the brake is held on downshifts in braking (plan H
+  section 3.6).
+- Never push without a new push request from the user.
+
+## Mission history (record; the sections above replace it)
 
 **Since 2026-12-16 (user): qualifying first.** Beat the real MC12 qualifying time (1:46.975), then work toward the pole (1:45.593), inside plans L and M: `docs/optimum-implementation-plan-12.md` section 37. The race targets are reached (L.60). **The MC12 qualifying time is beaten since 2026-12-16 14:00 (L.66, median 1:46.75, section 42); the pole is the open target.** Since 2026-12-17: L.86, median 1:46.06, best 1:45.97 on 28 L (section 56.9). **Race base since 2026-12-17 evening: L.86** (two independent 10-lap 50 L runs, both 1:46.65 mean against L.60 1:47.77, no track limits; section 57.4). **Qualifying after a practice in the same event: median 1:45.92 (two events, 18 L), best 1:45.89; 0.32 s better than without practice.** **Current brief (2026-12-18): a coordinated acceleration decision (reference governor), closed-loop trajectory prediction, faster unloaded-wheel recovery, faster confidence-weighted learning, a fuel budget before every session, careful controller speed-up, the ledger on the practice-to-qualifying baseline (plan 12 section 59).** Previous brief (2026-12-17 evening): coordinate the throttle limits as one constraint system, learn from L.92 (trajectory prediction checked at 0.2, 0.5 and 1.0 s), test K43 to K46 singly, make practice-to-qualifying a first-class workflow, speed up controller and process, rebuild the time-loss ledger on L.86 (plan 12 section 58).** Earlier brief (11:45): section 56. What follows is the history.
 
@@ -178,28 +196,16 @@ more speed. By the rule written before the run the race keeps L.86. **The qualif
 by carrying out **plan H**, `docs/optimum-implementation-plan-8.md` (revision 4, 2026-12-10: a final review; revision 3 merged a second outside review after checks). Plan H is the mission document; this file points to it and records
 the state, one row per card and per game session.
 
-- **Standing principle for every driving model (user, 2026-12-14): adaptive driving, not lap scripting.** The aim is a fast, reliable driver that generalises and drives like a human: always reacting to live feedback, and adapting to tyre wear, tyre temperature, fuel, grip changes on the road surface and small disturbances. Precomputed lines and plans are a preferred reference, never a script. Gains should be general physical relationships, not location-specific exceptions. Exploratory learning may end; adaptation to the car's state does not. Robustness is reported beside lap time. Full text, first audit and cards: `docs/optimum-implementation-plan-12.md` section 2c.
 - **Scheduled after plan L (user, 2026-12-14): plan M, `docs/optimum-implementation-plan-13.md`**: the adaptive-driving principle as a plan (audit and ablation, robustness suite, continuous adaptation, local replanning; Imola and the MC12 only, no other track or car yet).
 - **Next (user, 2026-12-14): plan L, `docs/optimum-implementation-plan-12.md`**, scheduled to start when plan K's K.24 qualifying run is recorded: exploit K.24 (1:49.83) toward M4 1:48.5 and the real times (1:48.202 race lap, 1:46.975 qualifying) through a K.24 time-loss ledger, a validated closed-loop corner model and minimum-time path optimisation. Plan K is in `docs/optimum-implementation-plan-11.md`.
 - **State: **Closed 2026-12-13 (user): plan H ends without reaching M4.** M3 reached (B_ff19, 1:50.27 mean, H.98); M4 1:48.5 not reached (1.77 s short). H.99 to H.134 tried every remaining controller lever without a pass; about 1.4 s of the gap is full-throttle drive (gearing and power), outside plan H's no-setup rule. The work continues in plan I (`docs/optimum-implementation-plan-9.md`), from B_ff19 as the frozen driver.** The next mission is plan I; its state is kept in that plan's own file.
 - **Earlier state: active since 2026-12-10.** The user resumed the work with a goal: work through as many plan H tasks as possible, decide alone,
   review at the end (2026-12-10). Plan H section 3, item 6, lists what always needs the user's yes.
 - **Reading order when resuming:** plan H section 3 (how to work), section 4 (order, critical path), then the first open card below (F0).
-- **Pass rule (user, 2026-12-18; replaces the 0.1 s rule; kept unchanged 2026-12-23, no alternate-lap adoption route):** candidate and control events in turn, same fuel and protocol (practice then qualifying,
-  laps 2 to 4). Adopt when the mean gain is at least 0.03 s **and** at least 3 standard errors (one-sided), and every candidate event beats the
-  control's mean. Sequential: start with 2 + 2 events; add a pair while undecided; stop and reject when the gain is under 1 standard error or
-  negative; cap about 85 laps a side. Guardrails, judged on qualifying and race (practice off-tracks are reported, not judged: user 2026-12-22): no fewer clean laps, no new track-limit failures, race pace (50 L) not slower beyond its error.
-  Measured scatter 2026-12-18: 0.065 s per qualifying lap (plan 12 section 59.9). For race-pace candidates the same logic on 10-lap 50 L runs.
-- **Mission (user, 2026-12-18 night): plan M** (`docs/optimum-implementation-plan-13.md`) with a performance focus; plan L is exhausted (plan 12 section 59.12, binding: nothing closed there is reopened without new evidence).
-- **Qualifying base (2026-12-22): `optimum-m1`** = L.86 + `--optimum-learn-high 1.20`, gear stay 1.3 and the per-corner time learner, 1:45.653 mean
-  over three events (above). Before it: L.86 + learn-high 1.20 (user, 2026-12-18; 1:45.93 over 27 laps). L.86 stays the race base.
 - Plan G (`docs/optimum-implementation-plan-7.md`) and its ledger (`docs/optimum-plan-g-ledger.md`, sessions 3.x to 5.26, paired runs 1 to 7)
   are records. Its passed gates and models stand. Plans A to F (`docs/optimum-implementation-plan.md`, `-2.md` to `-6.md`) are records only.
-- **Heel-and-toe allowed (user, 2026-12-09):** C1 may blip the throttle while the brake is held on downshifts in braking (plan H
-  section 3.6).
-- Never push without a new push request from the user.
 
-## Base
+## Base of plan H (record)
 
 | Item | Value |
 |---|---|
@@ -208,7 +214,7 @@ the state, one row per card and per game session.
 | Milestones | M1 1:55.0 lap time met; M2 1:52.6 met; M3 1:50.8 open; M4 1:48.5 open |
 | Reference logs | 5.19 `full_20261209_185921.csv`; the AI lap `ai_imola_mc12.csv` (aggregates only) |
 
-## State
+## State of plan H (record)
 
 | Card | State |
 |---|---|
