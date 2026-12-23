@@ -1827,3 +1827,33 @@ no learner scatter between them. Design in "Plan now", step 4. The unmatched 1:4
 
 **Sources named by the review:** the two NIST pages, Bhatnagar et al., More and Wild, Shi et al., the CUPED page and Karnin et al. are **not read**: the
 measurements above answered the schedule question without them, and the probe size goes to a practice screen. Read More and Wild before tuning the probe size further.
+
+## Third review of 2026-12-23 (user, through `af09167`): beyond the corner-speed multiplier, integration
+
+The review accepts that the multiplier is close to used up and asks where else time can come from. Agreed, with its figures: `optimum-m1` stands at
+1:45.731, 0.138 s short; the learner package is worth about 0.04 s, any learner of these multipliers about 0.10 s. No more multiplier work unless new evidence moves
+that budget. Wanted: 0.2 to 0.3 s of plausible opportunity, since not all of it will survive testing. Much of what it lists has a history here, so each
+item was first held against the record:
+
+| Review item | What the record already says | What is new, and what decides it |
+|---|---|---|
+| 2 Distance | Never split off. The racing line was optimised for time, which includes its length (plan L). The driven path follows a changed line almost one to one, sits 0.37 m from its own line on average and repeats to 0.07 m from lap to lap, so lap-to-lap distance can hardly explain lap-to-lap time | Driven length against the line's; time split into distance and speed at fixed gates. **Close it** if distance explains under 0.02 s of the spread and the constant offset costs under 0.03 s |
+| 3 Sensitivity map | Per physical limit (+3 % of each, 2026-12-21) and exit speed carried down the straight (`gtr2-ledger.py`); nothing by place | The value of a small speed or acceleration gain at every place, carried on until braking absorbs it. It ranks the rest; it says nothing on whether the gain can be had |
+| 4 Progress instead of tracking (MPCC, small M4 step) | MPCC read 2026-12-21; it waits for a predictive model good past 1 to 1.5 s. Tighter tracking (steering preview 0.20 s) cost 0.9 s a lap | First the size: seconds a qualifying lap spends away from its usual path, and what they cost. With 0.07 m of repeatability this may be small in qualifying and matter only for robustness (M2). Built only if it is worth 0.05 s |
+| 5 Acceleration between corners, gears | Full pedal already in 95 % of the places the plan asks for more. Corner exits at part throttle: 11.3 s a lap, up to 0.3 s on paper, but every release of that throttle was slower (K25, K37, K43, K47, C1, additions at lock) | Acceleration against what the *same car* reached at the same speed, gear, side load and slope; seconds lost per gear change. A gear program (offline, state-dependent) only if gears show 0.03 s |
+| 6 Controllers undoing each other | One chain traced: the plan asks for apex speed the front cannot hold, the car drifts, the wide lift cuts the throttle late and hard. The coupled steering and speed law was never tested | Count what is given and taken back in `optimum-m1`'s own laps, in net seconds, and check whether any integrator or delay goes on acting after a veto (assumed neither way) |
+| 7 Adapting to the car's state (M3) | Learning laps are not driven at 50 L: laps 5 to 10 carry 33 to 13 L, qualifying laps 2 to 4 11 to 1 L. The car is about 1 % lighter, not 2.5 %. A 39 L practice learned the same plan (no gain); scaling by live rear grip was worth 0.01 s (rejected) | What a 1 % lighter car on fresher tyres could carry in corners by physics: **inferred**, about 0.3 % more speed where grip comes partly from downforce, about 0.06 s. A candidate only as part of a package |
+| 8 Road in three dimensions | Closed: 10 degrees of camber moves a line, not a lap (0.001 s). Crests repeat but did not explain exit power | Reopen only if the acceleration check (5) leaves an error that slope does not remove |
+| 9 Optimal control (CasADi) | Point-mass and scipy versions exist and were too optimistic; the car model is good for 1 to 1.5 s, and fails under braking and in slow corners | For discovery, on one maneuver chosen by the ranking, and only with a model checked on held-out interventions there |
+| 10 One practice for both arms | Built today (`--alt`, `--order`), first used by the warmth test | The standard screen for anything that acts only in qualifying: several practices, balanced order, the event as the unit. What it resolves comes out of the running test |
+
+**Two cautions kept from the record.** A place where more grip would pay is not a place where grip is left. And comparing good with bad passes has misled this plan three times (a moving corner window, the
+base controller's own selection, pooled "best sections" that were noise): fixed gates, compatible entry states, errors by lap and session, held-out sessions.
+
+**Method, fixed before looking.** `optimum-m1` qualifying sessions only (18 L, laps 2 to 4). Gates by the car's own projection on the path, checked against the game's lap time. Output: one
+table, seconds a lap, with evidence, whether the driver can influence it, uncertainty and overlap with the other rows; nothing that uses the same grip twice is added up. **Gate for game time:** the largest
+item that is worth at least 0.05 s after its overlap, has a mechanism, and is not one of the rejected forms above. Its first run is a check that it changes the physical
+quantity it is meant to change, then a shared-practice screen. If no item reaches 0.05 s, say so, and group complementary ones into a package screened part by part.
+
+**Sources named by the review.** Read before: MPCC (Liniger et al., in part) and the Gerdes group's work on speed control at the limit (Laurense and Gerdes 2018 in full; Laurense, Goh and Gerdes 2017 for plan L). Not read: the others,
+listed in `knowledge/SOURCES.md`; each is read when the item it serves passes its gate.

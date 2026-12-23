@@ -3,7 +3,7 @@
 > **Now (2026-12-23):** qualifying first, plan M (`docs/optimum-implementation-plan-13.md`); the current standing is in
 > `memory/current-standing.md`. Below, a later dated paragraph overrides an earlier one (the plan H mission is closed).
 
-## Plan now (2026-12-23, after the user's reviews through `24cf2da` and `959404a`)
+## Plan now (2026-12-23, after the user's reviews through `24cf2da`, `959404a` and `af09167`)
 
 **Aim:** make the demonstrated 1:45.417 dependable: a mean flying lap under 1:45.593 (*pole pace* below), with the car adapting to its own
 state. Removing poor learning outcomes counts at least as much as making good ones faster (seeds 4 and 5 differ by 0.24 s; the mean of all
@@ -36,11 +36,14 @@ B. **Done 2026-12-23: the learner package (step 3, e to g) is built and passed i
    pairs it is worth about 0.04 s, under the 0.07 s bar. It stays an option, off by default.
 C. The warmth option's qualifying test with shared practices (step 4, end). *Running since 2026-12-23 14:32.*
 D. No matched events for the package (B).
-E. **Next after C.** Pole pace is still missing and no learner of the multiplier can close it (step 3): stop adding to the learner and look outside the multiplier (steps 5 and 7, then the live capability estimate M3 and
-   adaptive trajectories M4 of plan 13). Measure the opportunity first, in seconds a lap: time spent stabilising after direction changes; acceleration lost while
-   recovering from path error; braking and steering competing for the same tyre; differences in the state the car enters connected corners with; grip unused although
-   more speed is asked. One lever that saves 0.1 s dependably goes before several of 0.02 s.
-Offline meanwhile, when no session drives: the pair check in plan 13 (state before each lap, noise it can explain), then step 3b by replay.
+E. **Next after C.** Pole pace is still missing and no learner of the multiplier can close it (step 3): stop adding to the learner and look outside the multiplier (user's third review; record, method and gates in plan 13, "Third review of 2026-12-23").
+   *Measure first*, offline on `optimum-m1` qualifying laps, once no session drives: (1) distance against speed at fixed gates; (2) time away from the usual path; (3) what a small speed gain is worth at each place, carried on
+   until braking absorbs it; (4) acceleration under what the same car has shown in the same state, and what gear changes cost; (5) throttle or steering given and taken back. The result is one ranked table in seconds a lap with evidence,
+   influence, uncertainty and overlap; the aim is 0.2 to 0.3 s of plausible items.
+   *Then build* the largest item worth at least 0.05 s that has a mechanism and is not a rejected form: smallest version, off by default, first run checks that it moves the physical quantity it is meant to move, then a shared-practice screen (`--alt`,
+   `--order`; several practices, the event as the unit). If it fails, find out why, then take the next. Small complementary ones: each screened, then one package.
+   *Waiting for its gate:* the gear program, 3D road, optimal control and MPCC-style continuations.
+Parked with the learner, since no multiplier learner can close the gap: the pair check (state before each lap, noise it can explain) and step 3a to 3d.
 
 **Order of work** (the first review's order; offline work runs beside a game test, at low priority)
 1. **Longer reach: screened.** What stops each corner (five learner practices): out of updates at 1480 m (4 of 5) and 3140 m (3 of 5); its cap at
