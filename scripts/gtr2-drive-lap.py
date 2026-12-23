@@ -2840,14 +2840,8 @@ def main():
                             from_ = args.optimum_time_learn_from or args.optimum_learn_laps
                             if args.optimum_cold_scale and tel.get("wheels"):
                                 rear_ = sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][2:4]) / 2.0
-                                if args.optimum_event_save and opt_["lap"] is not None and tel["lap"] != opt_["lap"]:      # practice: what the learned speeds were learned on
-                                    n_ = tel["lap"] - start_lap
-                                    if n_ == 1:
-                                        st3_["cold"] = rear_
-                                    elif n_ > from_:
-                                        st3_["ref"] = min(st3_.get("ref", rear_), rear_)
-                                    if "cold" in st3_ and "ref" in st3_:
-                                        oem_.add_tyre(runs_ / args.optimum_event_save, st3_["cold"], st3_["ref"])
+                                if args.optimum_event_save and otl_.note_tyre(st3_, tel["lap"] - start_lap, from_, rear_, opt_["lap"] is not None and tel["lap"] != opt_["lap"]):
+                                    oem_.add_tyre(runs_ / args.optimum_event_save, st3_["cold"], st3_["ref"])      # practice: what the learned speeds were learned on
                                 wm_ = opt_.get("warm")
                                 if wm_ is not None and now - wm_["t"] >= 0.5:
                                     wm_["t"] = now

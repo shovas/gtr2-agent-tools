@@ -657,6 +657,18 @@ def t_cold_scale():
         check("cold scale: less than 3 K apart is not used", EM.load_tyre(p) is None, "")
 
 
+def t_note_tyre():
+    from gtr2_driving.optimum import timelearn as TL
+    S = {}
+    TL.note_tyre(S, 0, 4, 330.0, False)
+    check("tyre note: nothing taken before flying lap 1", S == {}, str(S))
+    TL.note_tyre(S, 1, 4, 331.0, False)      # the tracker takes over on the line: no lap change is seen
+    TL.note_tyre(S, 1, 4, 340.0, False)
+    check("tyre note: cold is the first pass on lap 1, without a lap change", S == {"cold": 331.0}, str(S))
+    saves = [TL.note_tyre(S, n, 4, t, True) for n, t in ((2, 352.0), (3, 358.0), (5, 360.0), (6, 359.0))]
+    check("tyre note: the reference is the coolest learning lap start, saved from then on", saves == [False, False, True, True] and S["ref"] == 359.0, str((saves, S)))
+
+
 def t_slide_timer():
     """K38: one continuous slide of 0.2 s at any loop rate; broken dips and wheelspin on the power are none."""
     from gtr2_driving.optimum import longitudinal as LO
@@ -1205,6 +1217,7 @@ def main():
     t_time_learner()
     t_time_alt()
     t_cold_scale()
+    t_note_tyre()
     t_speed_trial()
     t_section_factors()
     t_tail_swing()

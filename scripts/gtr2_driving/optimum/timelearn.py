@@ -30,6 +30,19 @@ def warm_scaled(mult, w):
     return np.where(m > 1.0, 1.0 + w * (m - 1.0), m)
 
 
+def note_tyre(state, lap, first, rear, changed):
+    """Practice's rear tyre temperatures for warmth(): state["cold"] at the first pass seen on flying lap 1 (the tracker takes over on the start
+    line, so no lap change is seen there), state["ref"] the lowest at the start of a learning lap (lap > first). True when a lap has just
+    changed and both are known (time to save)."""
+    if lap == 1 and "cold" not in state:
+        state["cold"] = rear
+    if not changed:
+        return False
+    if lap > first:
+        state["ref"] = min(state.get("ref", rear), rear)
+    return "cold" in state and "ref" in state
+
+
 class CornerTimeLearner:
     def __init__(self, bounds, delta=0.02, step=0.01, lo=0.96, hi=1.04, thresh=0.01, max_diff=0.5, seed=1, slide=9.0, width=150.0, warn=7.5, margin=1.5, room=1.5):
         """bounds: the n region starts and the end of the last region, lap distance in metres, rising."""
