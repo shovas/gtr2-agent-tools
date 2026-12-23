@@ -5,8 +5,8 @@ Prints what each corner ends at, and for every lap with an off-track the corner,
 the logged lap distance, time and sideslip in order; the laps were driven under the older rules, so this is a screen, not a prediction:
 a failure it would still allow will probably happen again, one it would not allow is only possibly prevented.
 
-usage: scripts/.venv/Scripts/python.exe -I scripts/gtr2-learner-replay.py 20261222_154116 20261222_160000 [--delta 0.01]
---delta: the probe size the candidate would use (default: the size the run used).
+usage: scripts/.venv/Scripts/python.exe -I scripts/gtr2-learner-replay.py 20261222_154116 20261222_160000 [--delta 0.01] [--bold 0.03]
+--delta: the probe size the candidate would use (default: the size the run used). --bold: the double-step threshold (--optimum-time-bold).
 Uses numpy. Reads scripts/gtr2_ui/runs/run_<id>.json and the files it names; writes nothing."""
 import csv
 import json
@@ -24,7 +24,7 @@ from gtr2_driving.optimum import linetrial, timelearn  # noqa: E402
 RUNS = HERE / "gtr2_ui" / "runs"
 
 
-def replay(sid, delta=None):
+def replay(sid, delta=None, bold=None):
     run = json.loads((RUNS / ("run_%s.json" % sid)).read_text(encoding="utf-8"))
     o = run["options"]
     if not o.get("optimum_time_learn"):
@@ -33,7 +33,8 @@ def replay(sid, delta=None):
     at = linetrial.corners(path["s"], path["kappa"], path["v"])
     _, starts = linetrial.regions(at, path["v"])
     bounds = [float(path["s"][i]) for i in starts] + [float(path["s"][-1]) - 5.0]
-    learner = timelearn.CornerTimeLearner(bounds, delta or o["optimum_time_learn"][0], o["optimum_time_learn"][1], seed=o.get("optimum_time_seed") or 1)
+    learner = timelearn.CornerTimeLearner(bounds, delta or o["optimum_time_learn"][0], o["optimum_time_learn"][1], seed=o.get("optimum_time_seed") or 1,
+                                          bold=o.get("optimum_time_bold", 0.0) if bold is None else bold)
     first = o.get("optimum_time_learn_from") or o["optimum_learn_laps"]
     events = (RUNS / run["files"]["events"]).read_text(encoding="utf-8", errors="replace").splitlines()
     # what was driven then: the logged multipliers, or (older logs) the last learned ones times the probe
@@ -102,7 +103,11 @@ if __name__ == "__main__":
     if "--delta" in args:
         i = args.index("--delta")
         d, args = float(args[i + 1]), args[:i] + args[i + 2:]
+    b = None
+    if "--bold" in args:
+        i = args.index("--bold")
+        b, args = float(args[i + 1]), args[:i] + args[i + 2:]
     if not args:
         raise SystemExit(__doc__)
     for run_id in args:
-        replay(run_id, d)
+        replay(run_id, d, b)

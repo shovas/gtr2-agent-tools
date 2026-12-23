@@ -669,6 +669,23 @@ def t_note_tyre():
     check("tyre note: the reference is the coolest learning lap start, saved from then on", saves == [False, False, True, True] and S["ref"] == 359.0, str((saves, S)))
 
 
+def t_time_bold():
+    from gtr2_driving.optimum import timelearn as TL
+
+    def pairs(n, gain, **kw):
+        L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], delta=0.01, step=0.01, **kw)
+        for k in range(2 * n):      # a car whose region times fall by `gain` seconds per probe of asked speed
+            L.cross = [0.0] + list(np.cumsum(10.0 - np.asarray(gain) * (L.multipliers(k) - 1.0) / 0.01))
+            L.lap_end(k)
+        return L.m
+    gain = [0.05, 0.02, -0.05]
+    check("bold: off, every clear pair moves one step", np.allclose(pairs(1, gain), [1.01, 1.01, 0.99]), str(pairs(1, gain)))
+    m = pairs(1, gain, bold=0.03)
+    check("bold: a pair beyond the threshold moves two, either way; a smaller one still one", np.allclose(m, [1.02, 1.01, 0.98]), str(m))
+    m = pairs(3, gain, bold=0.03)
+    check("bold: still bounded at 0.96 and 1.04", np.allclose(m, [1.04, 1.03, 0.96]), str(m))
+
+
 def t_slide_timer():
     """K38: one continuous slide of 0.2 s at any loop rate; broken dips and wheelspin on the power are none."""
     from gtr2_driving.optimum import longitudinal as LO
@@ -1217,6 +1234,7 @@ def main():
     t_time_learner()
     t_time_alt()
     t_cold_scale()
+    t_time_bold()
     t_note_tyre()
     t_speed_trial()
     t_section_factors()

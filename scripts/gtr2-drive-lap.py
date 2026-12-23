@@ -410,6 +410,7 @@ def main():
     ap.add_argument("--optimum-time-learn", type=float, nargs=2, default=None, metavar=("DELTA", "STEP"), help="plan M: learn each corner's planned speed from its time: after --optimum-learn-laps laps come in mirrored pairs at multiplier x (1 +- DELTA), and each corner steps STEP towards the faster side (0.96..1.04); the multipliers go into the event memory and qualifying starts with them")
     ap.add_argument("--optimum-time-alt", type=float, default=0.0, metavar="ADD", help="plan M diagnostic, qualifying only (with --optimum-event-load): on half of the flying laps (order ABBA from lap 2), plan ADD faster (0.01 = 1 %%) in the corners whose practice multiplier reached the most the lap pairs allow; which lap starts is drawn with the seed; off by default")
     ap.add_argument("--optimum-cold-scale", action="store_true", help="plan M, with --optimum-time-learn in an event: in qualifying or race apply the learned speed increases only as far as the rear tyres have warmed, from their temperature at practice's first flying lap (0) to the lowest at its learning laps (1); off by default")
+    ap.add_argument("--optimum-time-bold", type=float, default=0.0, metavar="SECONDS", help="plan M time learner: a lap pair that says a corner's faster or slower speed by more than this many seconds (per probe) moves it two steps, still under its cap; 0 = one step always (default)")
     ap.add_argument("--optimum-time-seed", type=int, default=None, metavar="N", help="plan M: the seed of the time learner's probe signs; default: drawn per run and recorded in the run file (give it to repeat a run)")
     ap.add_argument("--optimum-time-learn-from", type=int, default=0, metavar="LAPS", help="plan M: the time learner's pairs start after this many flying laps (default: after --optimum-learn-laps); earlier than that, the section factors keep learning beside it")
     ap.add_argument("--optimum-speed-trial", type=float, nargs=2, default=None, metavar=("SEED", "AMP"), help="plan M, an experiment for practice, not a driving model: after --optimum-learn-laps every corner of the plan is driven with its planned speed times 1+AMP or 1-AMP, drawn from SEED, in laps mirrored in pairs; the learned factors stay fixed, so the time each corner gains or loses is measured causally")
@@ -1300,7 +1301,7 @@ def main():
                     from gtr2_driving.optimum import linetrial as olt_, timelearn as otl_
                     at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
                     rid_, starts_ = olt_.regions(at_, d_["v"])
-                    tl_ = otl_.CornerTimeLearner([d_["s"][i_] for i_ in starts_] + [d_["s"][-1] - 5.0], *args.optimum_time_learn, seed=args.optimum_time_seed)
+                    tl_ = otl_.CornerTimeLearner([d_["s"][i_] for i_ in starts_] + [d_["s"][-1] - 5.0], *args.optimum_time_learn, seed=args.optimum_time_seed, bold=args.optimum_time_bold)
                     opt_["tlearn"] = {"l": tl_, "v0": opt_["vbase"].copy(), "rid": rid_, "pairs": 0}
                     print("optimum time learner: delta %g step %g, corners at " % tuple(args.optimum_time_learn) + " ".join("%.0f" % d_["s"][i_] for i_ in at_) + " m", flush=True)
                     if args.optimum_event_load:

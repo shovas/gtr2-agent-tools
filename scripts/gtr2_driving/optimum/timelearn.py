@@ -2,7 +2,7 @@
 
 Purpose: a real driver tries a corner a little faster and a little slower and keeps what is quicker. Laps come in mirrored pairs: every corner
 region is driven at its multiplier x (1 + delta) on one lap and x (1 - delta) on the other, the sign drawn at random per corner. After a pair
-the multiplier of each corner steps towards the faster side. The clock is not the only teacher: a probe that makes the car slide in a corner
+the multiplier of each corner steps towards the faster side (with `bold`, two steps when the pair's cost is beyond that many seconds). The clock is not the only teacher: a probe that makes the car slide in a corner
 (sideslip over `slide` degrees there) steps that corner away from that side, and it is not probed on that side again. One exception (measured
 2026-12-22: 660 m slid on 12 of 13 laps with 470 m faster and 660 m slower, on 0 of 51 others): a slide on a slower probe where the requested
 speed steps down from the corner before (for the first corner: the last corner of the lap before) by more than 1.5 probes comes from that step,
@@ -44,12 +44,13 @@ def note_tyre(state, lap, first, rear, changed):
 
 
 class CornerTimeLearner:
-    def __init__(self, bounds, delta=0.02, step=0.01, lo=0.96, hi=1.04, thresh=0.01, max_diff=0.5, seed=1, slide=9.0, width=150.0, warn=7.5, margin=1.5, room=1.5):
+    def __init__(self, bounds, delta=0.02, step=0.01, lo=0.96, hi=1.04, thresh=0.01, max_diff=0.5, seed=1, slide=9.0, width=150.0, warn=7.5, margin=1.5, room=1.5, bold=0.0):
         """bounds: the n region starts and the end of the last region, lap distance in metres, rising."""
         self.bounds = [float(b) for b in bounds]
         self.n = len(self.bounds) - 1
         self.delta, self.step, self.lo, self.hi, self.thresh, self.max_diff, self.seed = float(delta), float(step), float(lo), float(hi), float(thresh), float(max_diff), int(seed)
         self.slide, self.width, self.warn, self.margin, self.room = float(slide), float(width), float(warn), float(margin), float(room)
+        self.bold = float(bold)      # a pair whose cost is beyond this moves two steps; 0 = never
         self.m = np.ones(self.n)
         self.up, self.down = np.ones(self.n, bool), np.ones(self.n, bool)      # which sides may still be probed and stepped to
         self.slid = np.zeros(self.n, bool)      # a slide in this pair: its time says nothing
@@ -181,8 +182,8 @@ class CornerTimeLearner:
                     self.m[j] -= self.step
                 e[j] = np.nan
             elif e[j] < -self.thresh and self.up[j]:
-                self.m[j] += self.step
+                self.m[j] += self.step * (2.0 if self.bold and e[j] < -self.bold else 1.0)
             elif e[j] > self.thresh and self.down[j]:
-                self.m[j] -= self.step
+                self.m[j] -= self.step * (2.0 if self.bold and e[j] > self.bold else 1.0)
         self.m = np.clip(self.m, self.lo, np.minimum(self.hi, self.caps()))
         return e
