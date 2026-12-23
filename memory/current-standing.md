@@ -5,6 +5,7 @@ Updated 2026-12-23, night. Plan and rules: "Plan now" of `docs/current-mission.m
 - Target: qualifying pole **1:45.593**, clean and repeatable, with race pace kept (mission, plan M).
 - **[T]** Qualifying driver: `optimum-m1` (L.86 + learn-high 1.20, gear stay 1.3, per-corner time learner). Three events: mean flying lap 1:45.528,
   1:45.767, 1:45.666 (mean 1:45.653) against 1:45.957 for five controls (4.2 standard errors), all clean.
+  Over all six matched events so far (2026-12-23, one with a lap-1 track limit) the mean is **1:45.726**, standard deviation 0.14 s: 0.13 s short of the pole.
 - **[T]** Best lap on the game's timer: **1:45.334** (20261223_024001). Pole pace (two matched events in a row and the mean of all under
   the pole): not reached.
 - **[T]** Race driver: `optimum-m1-race` since 2026-12-23 (`optimum-m1` + `--optimum-cold-scale`): 10 laps on 50 L, laps 2 to 10 mean 1:45.934 against

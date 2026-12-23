@@ -29,7 +29,7 @@ def practice(rng, n, pairs, design, rule, delta, scale, bend, pull, noise, slide
     c = len(SLOPE)
     s = SLOPE * scale      # at the plan
     m, total, count, last = np.zeros((n, c)), np.zeros((n, c)), np.zeros((n, c)), np.zeros((n, c))
-    up = np.ones((n, c), bool)
+    up, seen = np.ones((n, c), bool), np.zeros((n, c))
     for p in range(pairs):
         if design == "random":
             g = rng.choice((-1.0, 1.0), size=(n, c))
@@ -46,6 +46,7 @@ def practice(rng, n, pairs, design, rule, delta, scale, bend, pull, noise, slide
         w = np.where(use & ~slid, span ** 2, 0.0)
         total += e * w
         count += w
+        seen += w > 0
         mean = total / np.maximum(count, 1e-9)
         now = np.where(use & (np.abs(e) * delta > 0.01), -np.sign(e), 0.0)
         if rule == "now":
@@ -54,9 +55,9 @@ def practice(rng, n, pairs, design, rule, delta, scale, bend, pull, noise, slide
             step = now * np.where((now == last) & (now != 0), 2.0, 1.0)
         elif rule == "mean":      # one step by the mean of all pairs so far
             step = np.where(use & (np.abs(mean) * delta > 0.01), -np.sign(mean), 0.0)
-        elif rule in ("mean2", "ideal2"):      # the same, two steps where the mean is over two errors: with one noise for all corners, or each corner's own (the driver may not store that)
+        elif rule in ("mean2", "later2", "ideal2"):      # the same, two steps where the mean is over two errors: with one noise for all corners, or each corner's own (the driver may not store that); later2: never on a corner's first judged pair
             err = 2.0 * (NOISE * noise if rule == "ideal2" else COMMON) / np.sqrt(np.maximum(count, 1e-9))
-            step = np.where(use & (np.abs(mean) * delta > 0.01), -np.sign(mean), 0.0) * np.where(np.abs(mean) > 2.0 * err, 2.0, 1.0)
+            step = np.where(use & (np.abs(mean) * delta > 0.01), -np.sign(mean), 0.0) * np.where((np.abs(mean) > 2.0 * err) & ((seen > 1) | (rule != "later2")), 2.0, 1.0)
         last = now
         step = np.where(slid, 0.0, step)
         m = np.clip(m + step, -4.0, CAP)
@@ -78,7 +79,7 @@ def main():
     scenarios = {"as measured": (1.0, 0.0, 1.0, 1.0, 0.04), "worth halves": (0.5, 0.0, 1.0, 1.0, 0.04), "worth fades with speed": (1.0, 0.010, 1.0, 1.0, 0.04),
                  "pull x3": (1.0, 0.0, 3.0, 1.0, 0.04), "noise x1.5": (1.0, 0.0, 1.0, 1.5, 0.04), "slides x3": (1.0, 0.0, 1.0, 1.0, 0.12)}
     designs = [("random", "now", 1.0), ("hadamard", "now", 1.0), ("random", "agree", 1.0), ("random", "mean", 1.0), ("random", "mean2", 1.0), ("random", "ideal2", 1.0), ("hadamard", "mean2", 1.0),
-               ("random", "now", 1.5), ("random", "mean2", 1.5)]
+               ("random", "now", 1.5), ("random", "mean2", 1.5), ("random", "later2", 1.5)]
     for name, sc in scenarios.items():
         print("\n%s, %d pairs" % (name, a.pairs))
         for design, rule, delta in designs:

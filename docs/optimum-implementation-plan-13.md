@@ -1735,7 +1735,8 @@ well; it is run because it needs no new rule, not as a package.
 
 The review's point: the limit may now be what each practice lap teaches, not the planner or the controller. Capability (can the car do it),
 learning (does practice find it) and execution (does qualifying keep it) are kept apart; the first is shown, the other two are not. Both a faster mean
-and a narrower spread are wanted (0.066 s off 1:45.653 would leave 0.006 s of margin, against events that differ by about 0.12 s; about
+and a narrower spread are wanted (the review reckons from 1:45.653, the first three events; over all six matched
+events `optimum-m1` stands at 1:45.726, so 0.13 s is missing, against events that differ by 0.14 s; about
 1:45.54 with a spread of 0.05 s would be real headroom: a direction, not a criterion). Checked the same day from the events logs, before any design.
 
 **A defect found: the section factors were never held within a pair (tested, `scripts/gtr2-drive-lap.py`).** Since `a5c974e` (2026-12-22) the code
@@ -1774,6 +1775,8 @@ of them), mean / tenth percentile; the driver would use one noise value for all 
 | Mean of all pairs, two steps where it is over two errors | 0.595 / 0.411 | 0.642 / 0.469 | 0.232 / 0.105 | 0.352 / 0.181 |
 | 1.5 % probe, step by the last pair | 0.529 / 0.407 | 0.625 / 0.496 | 0.236 / 0.151 | 0.379 / 0.295 |
 | **1.5 % probe and mean of all pairs** | **0.676 / 0.531** | **0.714 / 0.581** | **0.286 / 0.181** | **0.404 / 0.315** |
+
+The table's last row lets a first pair take two steps; waiting for a second judged pair, as the package does, gives the same (0.715 / 0.584 at four pairs, 0.669 / 0.524 at three).
 
 The larger probe alone lifts mean and tenth percentile in all scenarios and gives fewer wrong signs (5.2 against 8.5 %); the mean of all pairs alone
 does not lift the tenth percentile where the worth fades. The logs agree on the noise (**observed**, other learner versions and mostly one seed): a
