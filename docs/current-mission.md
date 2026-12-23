@@ -71,7 +71,7 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
    the gain is worth laps; smooth, from geometry, no commands for particular places. The screen suggests extra speed acts on the approach.
 6. **Proof and adoption.**
    - *Screens* (inside one event, `--optimum-time-alt`): ABBA lap order; before the next one make the starting arm alternate between sessions (now
-     drawn at random) and bound B by the practice caps; check carry-over into the next lap, fuel and tyre temperature at lap starts, errors by
+     drawn at random) and bound B by the practice caps; check from the log that the arms planned and drove the intended difference, carry-over into the next lap, fuel and tyre temperature at lap starts, errors by
      session. A screen never adopts anything.
    - *Matched events:* learner means vary by about 0.12 s with the seed, so with separate variances nine events a side (the 85-lap cap) resolve only
      about 0.17 s. Changes worth 0.03 to 0.06 s cannot be proved singly this way:
