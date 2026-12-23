@@ -19,7 +19,7 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 **Established** (details in plan 13, "Review of 2026-12-23"):
 - **Race breach:** on flying lap 1 the rear tyres are 61 to 63 C (80 on lap 2) and the chicane exit slides. In qualifying, learned speeds cause it:
   over 8 degrees on 22 of 25 first laps with them and 0 of 36 without (all 36 with `learn-high 1.20` and practice's section factors, 15 with gear
-  stay 1.3). At 50 L, L.86 without the learner slid about as much (9.6 against 9.9 degrees, one run each) and stayed on the track; its section
+  stay 1.3). Learner and plain practices left the same grip factors there (14 and 13 practices), so the multipliers are what differs. At 50 L, L.86 without the learner slid about as much (9.6 against 9.9 degrees, one run each) and stayed on the track; its section
   factors, learned on warm tyres, are the likely cause there. Both cars arrived 1.7 to 1.9 m/s over plan.
 - **Longer reach:** 1.04 against 1.03 asked 1 % more; the car drove 0.1 to 0.2 % faster, minimum speed unchanged. 1480 m 0.029 s faster, 3140 m not
   resolved: undecided. B went 0.2 % past the practice's sideslip caps (unintended), so it does not show what more pairs would give under them.
@@ -50,8 +50,9 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 4. **Race transfer (to be run again).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
    and the coolest learning lap; no constants, no lap-number rule. (Plan H's `--optimum-cold`, a fixed margin by front-tyre temperature, only cost
    time and was switched off, H.16.) The run of 2026-12-23 00:48 could not test it: the cold temperature was never recorded (the tracker takes over
-   on the start line, so lap 1 has no "lap changed" moment). It drove plain `optimum-m1` and counts as that, unmatched. Fix, check in a short
-   session that the memory holds both temperatures, then run the event again.
+   on the start line, so lap 1 has no "lap changed" moment). It drove plain `optimum-m1` and counts as that, unmatched. Fix, then check in a 4-lap
+   session (`--optimum-learn-laps 2 --optimum-time-learn-from 1 --optimum-event-save optimum_event.json`, so the memory is saved early) that it holds
+   both temperatures, remove that file, and run the event again.
    - *Rule for one `optimum-m1` event with it:* in all three qualifying sessions lap 1's peak sideslip between 420 and 640 m is at most 8 degrees
      (`scripts/gtr2-first-lap.py`), the logged warmth reaches 1.00 before lap 2 ends, no track limit, and laps 2 to 4 average under 1:45.80. One
      rerun for a void (the 00:36 void was infrastructure and does not count); a second void stops.

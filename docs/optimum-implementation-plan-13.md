@@ -1575,6 +1575,10 @@ cold ones: the learner's multipliers in qualifying, and at 50 L already the sect
 had `learn-high 1.20` and practice's section factors, 15 of them gear stay 1.3 too, and none slid: none of those causes it alone at 18 L. Lap 1 also arrives fast (+1.3 m/s over plan at 431 m with the
 learner, +0.9 without, -0.6 on lap 2): cold braking is part of it.
 
+**Grip factors at the chicane** (checked before the warmth test is repeated): after 14 learner and 13 plain practices with `learn-high 1.20` the factors of
+250 to 500 m (median 1.04, 1.02 to 1.05) and 500 to 750 m (1.02) are the same. The learner's multipliers are the difference on lap 1, which is what
+the option scales.
+
 **Seed spread** (region time against five controls; controls repeat to 0.001 to 0.026 s): seeds 4, 5, 6 gained alike at 470 m (-0.12 to -0.14) and
 1480 m (-0.08). 3140 m: -0.13, -0.09, -0.07 as the multiplier ended 1.03, 1.02, 1.00 (seed 6's first pair read +0.023 s and sent it down). 2095 and
 2615 m lost 0.02 to 0.05 s in seeds 5 and 6. 4525 m: -0.03, -0.015, +0.04 (seed 6 ended 0.99 after a slide). Seed 5 against seed 4 (0.24 s): 3885 m +0.05, 2095 +0.05, 3140 +0.04, 2615
