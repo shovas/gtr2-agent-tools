@@ -1,11 +1,11 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-Updated 2026-12-23, night. Plan and rules: "Plan now" of `docs/current-mission.md`.
+Updated 2026-12-23, afternoon. Plan and rules: "Plan now" of `docs/current-mission.md`.
 
 - Target: qualifying pole **1:45.593**, clean and repeatable, with race pace kept (mission, plan M).
 - **[T]** Qualifying driver: `optimum-m1` (L.86 + learn-high 1.20, gear stay 1.3, per-corner time learner). Three events: mean flying lap 1:45.528,
   1:45.767, 1:45.666 (mean 1:45.653) against 1:45.957 for five controls (4.2 standard errors), all clean.
-  Over all six matched events so far (2026-12-23, one with a lap-1 track limit) the mean is **1:45.726**, standard deviation 0.14 s: 0.13 s short of the pole.
+  Over all seven matched events so far (2026-12-23, one with a lap-1 track limit) the mean is **1:45.731**, standard deviation 0.12 s: 0.14 s short of the pole.
 - **[T]** Best lap on the game's timer: **1:45.334** (20261223_024001). Pole pace (two matched events in a row and the mean of all under
   the pole): not reached.
 - **[T]** Race driver: `optimum-m1-race` since 2026-12-23 (`optimum-m1` + `--optimum-cold-scale`): 10 laps on 50 L, laps 2 to 10 mean 1:45.934 against
@@ -20,8 +20,8 @@ Updated 2026-12-23, night. Plan and rules: "Plan now" of `docs/current-mission.m
 - **[T]** (2026-12-23) Asked speed: the car's apex speed follows at 470, 660, 3140, 4525 m and not at 1175, 1480, 2095, 3885 m, where time still
   moves (`scripts/gtr2-asked-speed.py`). **[T]** At 1480 and
   3885 m the unwind throttle gate holds the apex 2 m/s under plan: the multiplier there already moves only the approach (plan 13).
-- **Undecided:** four learner pairs instead of three (`--optimum-time-learn-from 2`) against `optimum-m1`, matched events from 2026-12-23 09:18 (design in
-  plan 13).
+- **[T]** (2026-12-23) Four learner pairs instead of three (`--optimum-time-learn-from 2`): not adopted, 0.077 s paired gain at 0.7 standard errors
+  (two event pairs: 0.036 s slower, 0.189 s faster), so the test stopped by its rule (plan 13).
 - **Next:** the learner package (factors really held within a pair, 1.5 % probe with a 1 % step, two steps where pairs agree), then warmth in
   qualifying with practices shared by both arms ("Plan now", "Next, in order").
 - Driving records exported through 2026-12-22 (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.

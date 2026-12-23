@@ -40,6 +40,9 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
 - **[U]** Probe designs matter little while each corner is judged on its own region; approach and exit multipliers would double the unknowns for
   three pairs.
 
+- **[T]** (2026-12-23) Four pairs instead of three (`--optimum-time-learn-from 2`): 0.077 s paired gain at 0.7 SE after two event pairs, stopped by
+  its rule. Not shown to be worthless: the events are too noisy for a change this size.
+
 ## Where the events differ (2026-12-22, seeds 4 and 5 against four controls)
 
 - **[T]** Control time per corner region repeats to 0.002 to 0.02 s between events, so a region comparison shows a learner's effect far more sharply

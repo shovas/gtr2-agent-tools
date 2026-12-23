@@ -7,7 +7,7 @@
 
 **Aim:** make the demonstrated 1:45.417 dependable: a mean flying lap under 1:45.593 (*pole pace* below), with the car adapting to its own
 state. Removing poor learning outcomes counts at least as much as making good ones faster (seeds 4 and 5 differ by 0.24 s; the mean of all
-six matched `optimum-m1` events is 0.13 s short).
+seven matched `optimum-m1` events is 0.14 s short).
 
 **What stands.** `optimum-m1` qualifies and is the control for any new qualifying change; `optimum-m1-race` (`optimum-m1` with `--optimum-cold-scale`) races. The pass rule under "Standing rules"
 applies, and qualifying must be clean. **Race rule:** a candidate drives all 10 laps on 50 L after practice with no track limit, its mean of laps 2 to 10 is at most
@@ -30,9 +30,8 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
   logs a 1.5 % probe read the paying corners more surely than 1 % and slid no more often (earlier learner versions, mostly one seed).
 
 **Next, in order** (A to E; "step" means the numbered steps below, which hold the details)
-A. Finish the four-pair test (`--optimum-time-learn-from 2`) under its fixed rules. Passed: it becomes the qualifying driver and
-   the control for C and D (the package is then worth about 0.09 s against it, 0.05 s in the two poorest scenarios). Better but short of the rule: it joins the
-   package. Under one standard error: the package keeps three pairs.
+A. **Done 2026-12-23: the four-pair test (`--optimum-time-learn-from 2`) is not adopted** (gain 0.077 s, paired standard error 0.112 s: under one, where the
+   rule stops; plan 13). The package keeps three pairs and `optimum-m1` stays the control for C and D.
 B. Build the learner package, each part an option that is off by default (step 3, e to g), with offline tests and the replay of the failed practices; then
    practice-only screens.
 C. The warmth option's qualifying test with shared practices (step 4, end).
@@ -85,7 +84,7 @@ Offline meanwhile, when no session drives: the pair check in plan 13 (state befo
    at most 6 slides in the two together (now 1.6 a practice); report peak sideslip and track clearance on the faster laps.
    A part that fails its screen leaves the package. *Expected* against `optimum-m1` (**inferred**: simulation times
    0.7): with four pairs 0.14 s as measured and 0.06 to 0.07 s in the two poorest scenarios, with three 0.11 and 0.05 to 0.06 s. So the 0.07 s bar of step 6 is not safe yet, and the
-   package alone may not close the 0.13 s to the pole. Before matched events, run the simulation again with the worth, fading, noise and slides of the screens' own pairs. *Test:* seed-matched events under the pass rule, as step 6 says. Report the spread of
+   package alone may not close the 0.14 s to the pole. Before matched events, run the simulation again with the worth, fading, noise and slides of the screens' own pairs. *Test:* seed-matched events under the pass rule, as step 6 says. Report the spread of
    events beside the mean, and lap 1's slide: higher learned speeds load the cold first lap more.
 4. **Race transfer (done 2026-12-23: passed, `optimum-m1-race` races).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
    and the coolest learning lap; no constants, no lap-number rule. (Plan H's `--optimum-cold`, a fixed margin by front-tyre temperature, only cost
@@ -132,6 +131,8 @@ Offline meanwhile, when no session drives: the pair check in plan 13 (state befo
      each pair of events gets one seed drawn at random and given to both arms (`--optimum-time-seed`), and the standard error is that of the paired
      differences, both fixed before the run; the pass rule's other conditions stand. Three events of the first learner with one seed
      scattered by 0.05 s, so a paired difference by about 0.07 s (a rough figure): nine pairs resolve about 0.07 s, and 0.05 s would need about 20.
+     Measured since: the paired differences scattered by 0.04 s in the bold-step test and by 0.16 s in the four-pair test (two pairs each); pooled 0.12 s, so nine pairs
+     resolve about 0.12 s, not 0.07. Count the scatter of every new pair.
      So a package goes to matched events only when its expected gain is 0.07 s or more: from the screen for c, for a, b and d
      from step 2's measured time lost to the fault each removes, and for e to g from the simulation run on the screens' own pairs. One that does not pass leaves `optimum-m1` in place.
 7. **Robustness and disturbance sensitivity** (last corner first): compare clean and failed passes at like approach speeds (wheel load, deflection,
@@ -140,14 +141,14 @@ Offline meanwhile, when no session drives: the pair check in plan 13 (state befo
 
 **Opportunity budget** (with step 2's table, from `optimum-m1`, not L.86): gained by learning; lost to poor histories; held by caps; unused
 acceleration or braking; trajectory sensitivity; controller execution (the car drives a fraction of what is asked). Compatible states only, no
-summed best sectors. Aim for clearly more than the 0.13 s still missing, so that pole pace does not depend on a lucky event.
+summed best sectors. Aim for clearly more than the 0.14 s still missing, so that pole pace does not depend on a lucky event.
 
 **Milestones, kept apart** (claim only what is shown):
 - *Pole lap:* one clean qualifying lap under 1:45.593 on the game's timer. Reached 2026-12-22; best 1:45.334 (20261223_024001, with `--optimum-cold-scale`).
 - *Pole pace:* the mean flying lap (laps 2 to 4, all sessions) under 1:45.593 in two matched events in a row, **and** over all matched events of that
   driver together, qualifying clean. No event is left out: an unchanged driver near the pole collects two single
-  events under it within nine by luck (about 45 % at the present mean and scatter). Not reached: 1:45.528, 1:45.767, 1:45.666, 1:45.938, 1:45.688 (a track limit on lap 1), 1:45.768 (practices
-  20261222_171316, 185622, 203944, the two controls of the bold-step test, 20261223_091854): mean **1:45.726**, standard deviation 0.14 s; the first three alone gave 1:45.653.
+  events under it within nine by luck (about 45 % at the present mean and scatter). Not reached: 1:45.528, 1:45.767, 1:45.666, 1:45.938, 1:45.688 (a track limit on lap 1), 1:45.768, 1:45.759 (practices
+  20261222_171316, 185622, 203944, the two controls of the bold-step test, 20261223_091854, 115237): mean **1:45.731**, standard deviation 0.12 s; the first three alone gave 1:45.653.
 - *Accepted driver:* pole pace plus the pass rule and race pace. Not yet: the pass rule is met (`optimum-m1`) and the race run passed (`optimum-m1-race`), pole pace is missing.
 
 **Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):

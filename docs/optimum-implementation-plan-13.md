@@ -1731,6 +1731,18 @@ seed per pair (9998929 and 14902311); order control, candidate, candidate, cont
 standard error; more pairs while undecided, stop below one standard error. The simulated 0.066 s is just under the 0.07 s a matched test resolves
 well; it is run because it needs no new rule, not as a package.
 
+*Result (2026-12-23, events 091854, 101010, 110126, 115237; all practices complete, all 36 qualifying laps clean): not adopted.*
+
+| Seed | `optimum-m1` (three pairs) | Four pairs | Four pairs slower by |
+|---|---|---|---|
+| 9998929 | 1:45.768 (best 1:45.660) | 1:45.804 (best 1:45.563) | +0.036 s |
+| 14902311 | 1:45.759 (best 1:45.657) | 1:45.570 (best 1:45.464) | -0.189 s |
+
+Mean gain 0.077 s with a paired standard error of 0.112 s: 0.7 standard errors, under the one at which the rule stops. One candidate event was also slower than
+the control mean. This does not show that a fourth pair is worthless: two pairs of events cannot tell the simulated 0.066 s from nothing, and by the rule fixed
+before the run no more laps go into it. The fourth pair did what it was meant to at 1480 m (1.04 in both, 1.03 in both controls). The shared
+seed did not make the pairs alike: the paired differences scattered by 0.16 s (0.04 s in the bold-step test), not the 0.07 s guessed in "Plan now", step 6.
+
 ## Second review of 2026-12-23 (user, through `959404a`): integration
 
 The review's point: the limit may now be what each practice lap teaches, not the planner or the controller. Capability (can the car do it),
