@@ -1565,20 +1565,27 @@ The order is in `docs/current-mission.md`, "Plan now". What was checked first:
 asked 1.04 at 1480 and 3140 m against A's 1.03; this practice's caps there were 1.038, so B went 0.2 % past them (`extended()` is bounded by 1.04,
 not by the sideslip caps: a qualifying session has no normal peaks). Session starts were A, B, B by chance. With session effects and a per-lap drift
 (-0.06 s a lap): 1335 to 2395 m -0.029 s (se 0.006), 2950 to 3955 m -0.018 (0.032), both -0.047 (0.029), lap -0.042 (0.066). Undecided by the rule;
-the 1480 m part is solid.
+the 1480 m part is solid. Asked against driven, B minus A: 1335 to 1925 m +0.97 % planned, +0.20 % driven; 2950 to 3640 m +0.96 % and +0.11 %; minimum
+speeds -0.08 and +0.11 m/s. The car realizes a fraction of the extra request, on the approach.
 
 **The race breach.** First laps through 470 m, 100 sessions of 2026-12-22 and 23: rear tyres 61 C (lap 2: 79), slide over 8 degrees on 24 first
 laps and on no second lap. By group: learned speeds in qualifying 22 of 25 (exit 6.4 m/s under plan), no learner 0 of 36 (1.7 under), race sessions
-1 of 1 each for L.86 and the candidate, practices (nothing learned applied yet) almost none. So learned corrections from warm tyres are applied to
-cold ones; the candidate's limit breach and L.86's equal slide without one are the same event.
+1 of 1 each for L.86 and the candidate, practices (nothing learned applied yet) almost none. So corrections learned on warm tyres are applied to
+cold ones: the learner's multipliers in qualifying, and at 50 L already the section factors (L.86's equal slide). `learn-high 1.20` and gear stay
+1.3 are in the 36 qualifying sessions that did not slide, so neither causes it alone. Lap 1 also arrives fast (+1.3 m/s over plan at 431 m with the
+learner, +0.9 without, -0.1 to -0.6 on lap 2): cold braking is part of it.
 
 **Seed spread** (region time against five controls; controls repeat to 0.001 to 0.026 s): seeds 4, 5, 6 gained alike at 470 m (-0.12 to -0.14) and
 1480 m (-0.08). 3140 m: -0.13, -0.09, -0.07 as the multiplier ended 1.03, 1.02, 1.00 (seed 6's first pair read +0.023 s and sent it down). 2095 and
-2615 m lost 0.02 to 0.05 s in seeds 5 and 6. 4525 m: -0.03, -0.015, +0.04 (seed 6 ended 0.99 after a slide).
+2615 m lost 0.02 to 0.05 s in seeds 5 and 6. 4525 m: -0.03, -0.015, +0.04 (seed 6 ended 0.99 after a slide). Seed 5 against seed 4 (0.24 s): 3885 m +0.05, 2095 +0.05, 3140 +0.04, 2615
++0.03, 660 +0.02, 4525 +0.02, 470 +0.02; the two slides explain about a third. Of the seven causes, slide penalties (2095, 2615, 4525 m), noisy
+first pairs (3140 m seed 6) and too little reach (1480, 3140 m) are seen; exploration drawn, car capability and the learners' interaction are not
+yet examined.
 
 **Research read** (`knowledge/SOURCES.md`): modifier adaptation (filtered steps, a trust region that grows only when the measured gain supports the
 predicted one, no data carried across conditions); contextual controller tuning (abstract only: treat the condition as context); NIST drift-cancelling
-orders (ABBA).
+orders (ABBA). Not read, both blocked: the Gaussian-process trust-region paper (ifacol.2019.06.036) and the tyre-management paper
+(00423114.2020.1802047).
 
 **Tyre-warmth test, first run (2026-12-23, 00:36): void, infrastructure.** I copied the `scripts` folder, telemetry included, while it drove; the
 control loop stalled up to 0.66 s (none in the neighbouring runs), one stall at turn-in for the last corner, and the practice ended on off-tracks. Not

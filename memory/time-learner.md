@@ -50,3 +50,5 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
   lap (22 of 25 sessions, 0 of 36 without the learner). This was the race breach.
 - **[T]** (2026-12-23, alternate-lap screen) 1.04 instead of 1.03 at 1480 m is 0.03 s faster: three pairs stop short where all agree. 3140 m not
   resolved.
+- **[T]** (2026-12-23) The car drives only 0.1 to 0.2 % faster when 1 % more is asked, with the minimum speed unchanged: judge a change by what was
+  driven (`opt_vplan` against speed in the full log), not by the multiplier.

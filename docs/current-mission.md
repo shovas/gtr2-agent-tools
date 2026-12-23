@@ -1,37 +1,78 @@
 # Current mission
 
-> **Now (2026-12-22):** qualifying first, plan M (`docs/optimum-implementation-plan-13.md`); the current standing is in
+> **Now (2026-12-23):** qualifying first, plan M (`docs/optimum-implementation-plan-13.md`); the current standing is in
 > `memory/current-standing.md`. Below, a later dated paragraph overrides an earlier one (the plan H mission is closed).
 
 ## Plan now (2026-12-23, after the user's review through `24cf2da`)
 
-**Aim:** turn the demonstrated 1:45.417 into dependable pole pace (two matched events with the mean flying lap under 1:45.593), by removing poor
-learning outcomes more than by making good ones faster. Keep `optimum-m1` for qualifying and `optimum-l86` for the race. All acceptance rules and
-the section below stand.
+**Aim:** make the demonstrated 1:45.417 dependable: two matched events with the mean flying lap under 1:45.593. Removing poor learning outcomes
+counts at least as much as making good ones faster (seeds 4 and 5 differ by 0.24 s, four times the 0.06 s the mean is short).
+
+**What stands.** `optimum-m1` qualifies, `optimum-l86` races. The pass rule under "Standing rules" and qualifying clean. **Race rule:** a candidate
+drives all 10 laps on 50 L after practice with no track limit and its mean of laps 2 to 10 is at most 0.1 s slower than L.86's. Practice may leave
+the track (user 2026-12-22) but must drive all its laps; spins and recoveries are still counted and reported, and a recovered spin does not make the driving
+acceptable. Physics plan for a start and for feasibility, in-game learning for where it is wrong, live feedback for the car as it is: keep all three.
 
 **Established on 2026-12-23** (plan 13, "Review of 2026-12-23"):
-- The race breach was the **first flying lap's chicane slide on cold rear tyres** (61 C against about 80 on lap 2): it happens on 22 of 25 first laps
-  run with learned speeds in qualifying, on both race runs (L.86 too), and on none of 36 qualifying first laps without the learner. It costs the
-  learner 1.40 s on that lap against 0.95 s without. (The "40.1 against 39.4 m/s" were both planned speeds; the car left at 33 m/s. An earlier
-  comparison of mine had used lap 2.)
-- Longer reach (1.04 against 1.03 at 1480 and 3140 m, alternate laps): 1480 m 0.029 s faster (5 standard errors), 3140 m not resolved, both
-  -0.047 s at 1.6: undecided by its rule.
-- Seeds agree on 470 and 1480 m; a poor run lost where one noisy first pair sent a corner the wrong way (3140 m, seed 6) or a slide pushed a corner
-  below nominal (2095, 2615 m seed 5; 4525 m seed 6).
+- **Race breach:** on the first flying lap the rear tyres are about 61 to 63 C (80 on lap 2) and the chicane exit slides. Learned speeds cause it in
+  qualifying (22 of 25 first laps over 8 degrees, against 0 of 36 without the learner, `learn-high 1.20` and gear stay 1.3 included). At 50 L L.86
+  slid as much without the learner (9.6 against 9.9 degrees), only without leaving the track: there the warm-learned section factors are enough.
+  Both cars arrived 1.7 to 1.9 m/s over plan. (The "40.1 and 39.4 m/s" were both planned speeds; my first reading had used lap 2.)
+- **Longer reach** (1.04 against 1.03 at 1480 and 3140 m): B asked 1 % more, the car drove 0.1 to 0.2 % faster with the minimum speed unchanged.
+  1480 m 0.029 s faster, 3140 m not resolved; undecided by its rule. B went 0.2 % past the practice's sideslip caps, unintended.
+- **Seeds** agree at 470 and 1480 m. A poor run lost where a noisy first pair sent a corner the wrong way or a slide pushed it below nominal.
 
-**Order of work**
-1. **Learned speeds as far as the tyres are warm** (the race blocker): in qualifying and race, apply the learner's increases in proportion to the
-   rear tyre temperature between that of practice's first lap and the lowest of its learning laps (both from this event; no constants). Test: one
-   `optimum-m1` event with it; passes when no first lap slides over 8 degrees at the chicane, the factor reaches 1 by lap 2, laps 2 to 4 are in the
-   learner's range (mean under 1:45.80) and clean. Then the race run against L.86 under the 2026-12-22 race rule.
-2. **Learner, one change at a time, replayed against the failures first:** a larger third step where both earlier pairs agree (reach without more
-   practice); the sideslip normal from recent laps.
-3. **A/B laps in ABBA order** so a steady drift cancels (NIST 3.3.1.2).
-4. Matched events for pole pace.
-5. Then: disturbance sensitivity at the last corner; a second degree of freedom only where one multiplier is shown to be too little; the
-   opportunity budget recalculated from `optimum-m1`; plan M's robustness suite.
+**Order of work** (the review's order; a game test and offline work run side by side)
+1. **Longer reach: screened.** What stops each corner (five learner practices): out of updates at 1480 m (4 of 5) and 3140 m (3 of 5); its cap at
+   470 m (all) and 660 m (2); a slide closing the faster side at 4525 m (all) and 2095, 2615 m (1); elsewhere not enough evidence. No local optimum is
+   shown anywhere. Before another such screen, bound B by the practice caps (they must go into the event memory). Ways to get reach
+   where it pays, to be compared: the final extrapolation (3a), confidence-sized steps (3d), more pairs within the agreed protocol; caps stay unless a
+   change is justified on its own.
+2. **Learning histories (offline, next).** For every learner event: factors, asked and applied perturbations, region times, grip-learner changes,
+   normal sideslip, caps, closed directions, final multipliers, qualifying. Attribute the seed spread to: exploration drawn, car capability, slide
+   penalties, timing noise, early closure, too little reach, the two learners interacting. No seed selection.
+3. **One learner change at a time, replayed against the failures first.** (a) One step more after three agreeing pairs (final multipliers only,
+   within caps; replay asks nothing new at seven failed practices; 1480 and 3140 m would go to about 1.038). (b) Sideslip normal from recent laps.
+   (c) Graded evidence instead of open or closed (supported, promising, unsafe today, infeasible), keeping apart the estimate, its uncertainty and what
+   may be applied today: one marginal slide does not close a side for good, one fast pass does not establish it.
+   (d) Step size from sensitivity, agreement, margin to the slide envelope and predicted against measured gain; stop probing settled corners and keep
+   one confirmation against unchanged. Prefer these to longer practice; pooled slopes stay closed without a better formulation.
+4. **Race transfer (test running).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
+   and the coolest learning lap, no constants, no lap-number rule. **One `optimum-m1` event, rule** (lap measure clarified before any result was
+   read): in all three qualifying sessions lap 1's peak sideslip between 420 and 640 m is at most 8 degrees (`scripts/gtr2-first-lap.py`), the logged
+   warmth reaches 1.00 before lap 2 ends, no track limit, and laps 2 to 4 average under 1:45.80 (a sanity check, not a measure of effect). One
+   rerun for a void; a second void stops. Then the race run against L.86 under the race rule. It scales only the learner: if lap 1 still slides like
+   L.86, next are the section factors and braking on cold tyres, then observed response and the coming maneuver, not temperature alone.
+   Not yet examined for this breach: brake release, gear, the path correction, kerb variation.
+5. **A second degree of freedom** (approach and braking, apex and exit) only where the multiplier is saturated, the region shows opposing effects and
+   the gain is worth laps; smooth, from geometry, no commands for particular places. The screen suggests the extra speed acts on the approach.
+6. **Matched events for pole pace.** A/B screens: ABBA lap order (starting arm is drawn per session, not forced to alternate), check carry-over into
+   the next lap, fuel and tyre temperature at lap starts, session-level errors; a screen never adopts anything.
+7. **Robustness and disturbance sensitivity** (last corner first): compare clean and failed passes at like approach speeds (wheel load, deflection,
+   rear sideslip growth, path spread, kerb hits); try small line, braking or speed changes that keep the gain; no new generic slide predictor, and no
+   prediction claim without held-out data. Then plan M's robustness suite.
 
-## Plan of 2026-12-22 (after the plan review)
+**Opportunity budget** (after step 2, from `optimum-m1`, not L.86): gained by learning; lost to poor histories; held by caps; unused acceleration or
+braking; trajectory sensitivity; controller execution (the car drives a fraction of what is asked). Compatible states only, no summed best sectors;
+aim for more margin than 0.06 s so that pole pace does not depend on a lucky event.
+
+**Milestones, kept apart** (claim only what is shown):
+- *Pole lap:* one clean qualifying lap under 1:45.593 on the game's timer. Reached 2026-12-22 (1:45.417, 20261222_173407).
+- *Pole pace:* in each of two matched events, the mean flying lap (laps 2 to 4, all sessions) under 1:45.593, qualifying clean. One of two
+  (20261222_171316: 1:45.528; not under it: 185622 1:45.767, 203944 1:45.666).
+- *Accepted driver:* pole pace plus the pass rule and race pace. Not yet: the pass rule is met and the race run was faster but not clean.
+
+**Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):
+1. Write what will decide it and what stops it (runs, failures).
+2. Look in the logs already on file for the assumption (gear, factor curve, earlier failures).
+3. Replay a learner change against the failures on file (`scripts/gtr2-learner-replay.py`): what it would still ask for will happen again.
+4. A code path that has never run in the game gets a short session before a queue depends on it.
+5. Change one thing at a time; keep the standing protocol (10-lap practice, section factors to lap 10, gear stay 1.3 in both arms) unless data
+   says why.
+6. Use the cheapest run that can answer the question.
+7. No heavy disk work while a session drives (it stalls the control loop).
+
+## Record: plan of 2026-12-22 (after the plan review; carried out)
 
 Target 1:45.593, clean and repeatable, with race pace kept.
 
@@ -86,23 +127,7 @@ qualifying only.
 more speed. By the rule written before the run the race keeps L.86. **The qualifying driver is now the named model `optimum-m1`**
 (`scripts/driving_models.json`), and the driver draws the learner's seed per run and records it.
 
-**Running (2026-12-22, about 23:05):** one `optimum-m1` event with `--optimum-time-alt 0.01` in qualifying, a screen for whether the learner's
-three pairs stop short at 1480 and 3140 m (plan 13, decided there before the run).
-
-**Milestones, kept apart** (claim only what is shown):
-- *Pole lap:* one clean qualifying lap under 1:45.593 on the game's timer. Reached 2026-12-22 (1:45.417, 20261222_173407).
-- *Pole pace:* in each of two matched events, the mean flying lap (laps 2 to 4, all sessions) under 1:45.593, qualifying clean. One of two
-  (20261222_171316: 1:45.528; not under it: 185622 1:45.767, 203944 1:45.666).
-- *Accepted driver:* pole pace plus the pass rule and race pace. Not yet: the pass rule is met and the race run was faster but not clean.
-
-**Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):
-1. Write what will decide it and what stops it (runs, failures).
-2. Look in the logs already on file for the assumption (gear, factor curve, earlier failures).
-3. Replay a learner change against the failures on file (`scripts/gtr2-learner-replay.py`): what it would still ask for will happen again.
-4. A code path that has never run in the game gets a short session before a queue depends on it.
-5. Change one thing at a time; keep the standing protocol (10-lap practice, section factors to lap 10, gear stay 1.3 in both arms) unless data
-   says why.
-6. Use the cheapest run that can answer the question.
+## Standing rules and mission history (current rules: apply to the plan above)
 
 **Since 2026-12-16 (user): qualifying first.** Beat the real MC12 qualifying time (1:46.975), then work toward the pole (1:45.593), inside plans L and M: `docs/optimum-implementation-plan-12.md` section 37. The race targets are reached (L.60). **The MC12 qualifying time is beaten since 2026-12-16 14:00 (L.66, median 1:46.75, section 42); the pole is the open target.** Since 2026-12-17: L.86, median 1:46.06, best 1:45.97 on 28 L (section 56.9). **Race base since 2026-12-17 evening: L.86** (two independent 10-lap 50 L runs, both 1:46.65 mean against L.60 1:47.77, no track limits; section 57.4). **Qualifying after a practice in the same event: median 1:45.92 (two events, 18 L), best 1:45.89; 0.32 s better than without practice.** **Current brief (2026-12-18): a coordinated acceleration decision (reference governor), closed-loop trajectory prediction, faster unloaded-wheel recovery, faster confidence-weighted learning, a fuel budget before every session, careful controller speed-up, the ledger on the practice-to-qualifying baseline (plan 12 section 59).** Previous brief (2026-12-17 evening): coordinate the throttle limits as one constraint system, learn from L.92 (trajectory prediction checked at 0.2, 0.5 and 1.0 s), test K43 to K46 singly, make practice-to-qualifying a first-class workflow, speed up controller and process, rebuild the time-loss ledger on L.86 (plan 12 section 58).** Earlier brief (11:45): section 56. What follows is the history.
 
