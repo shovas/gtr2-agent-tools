@@ -1,6 +1,6 @@
 # Draft: rapid experiments and one-lap qualifying for plan M
 
-**Status: a proposal under the user's review (2026-12-23, fourth version, reviewed); five points are decided (last section). Not in force until it is moved into "Plan now".** The plan in force is "Plan now" in `docs/current-mission.md`;
+**Status: a proposal under the user's review (2026-12-23, fourth version, reviewed until a full pass found nothing more); five points are decided (last section). Not in force until it is moved into "Plan now".** The plan in force is "Plan now" in `docs/current-mission.md`;
 nothing there has been changed for this. Two ideas of the user: (1) find what makes the car faster with the fewest laps, push it until its gain runs out,
 then take the next lever; (2) a qualifying time is one lap, not an average.
 
@@ -93,7 +93,7 @@ In step 1, A is always the challenger as it stands and B the same with the new l
 - **Follow** if the car changed as intended **and** its places together are at least 0.03 s faster and by more than twice the error; **or** a B lap was a clean record and its places are not slower.
 - **Repeat once** if in between, and judge both sessions together by the same rule (the error is then 0.7 times as large). What is still in between is dropped.
 - **Drop** if the car did not change (mend it once, or leave it), if its places are not faster, or if the rest of the lap loses more than twice its own error (about 0.17 s). A smaller loss there proves nothing: a harmless lever looks as if it gave 0.05 s back in one session of four. What happens right after a place is already counted with it.
-- **A lost lap** (a track limit, also at the last corner before the lap, or a spin) gives no time but is counted. A slide that stays on the track is timed like any other lap: if it costs time, the time shows it. Leaving it out silently would make a risky lever look faster, since the untidy laps disappear.
+- **A lost lap** (a track limit, also at the last corner before the lap, or a spin) gives no time but is counted. Leaving it out silently would make a risky lever look faster, since the untidy laps disappear. A slide that stays on the track is timed like any other lap: if it costs time, the time shows it.
   One lost B lap in a session marks the limit: the lever is repeated with a smaller amount. Two, and it is dropped.
 
 **Step 2, until its gains run out:** go on while each step adds at least 0.02 s at its places (where they are noisy, judged after a repeat); stop at the first that adds nothing or loses a B lap, and keep the amount before it. At most four sessions before the next lever gets its turn. A lever that is only on or off goes straight to step 3.
