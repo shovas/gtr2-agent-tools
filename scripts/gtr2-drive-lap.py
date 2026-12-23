@@ -619,6 +619,7 @@ def main():
     ap.add_argument("--brake-learn-skip-outlap", action="store_true", help="--brake-adapt: the out lap does not lower the learned braking numbers (cold brakes and tyres: its stops fell short of the plan and set every band to the 8 m/s^2 floor)")
     ap.add_argument("--brake-heal", type=float, default=0.03, help="--brake-adapt in a lap session: each clean lap raises every learned braking number by this share (hits under braking lower them)")
     ap.add_argument("--learn-min", type=float, default=20.0)
+    ap.add_argument("--debug-stall", type=float, nargs="+", default=None, metavar="T", help="test hook: press Ignition (engine off) T seconds into the drive, to exercise the engine restart; use with --debug-stop so that the car stands")
     ap.add_argument("--debug-stop", type=float, nargs=2, metavar=("AT", "SECONDS"), default=None, help="test hook: at AT seconds brake to a stop and hold for SECONDS, to exercise --recover")
     ap.add_argument("--live-lat", type=float, default=10.0, help="--live: starting cornering grip at rest, m/s^2")
     ap.add_argument("--live-brake", type=float, default=11.0, help="--live: starting braking grip at rest, m/s^2")
@@ -2482,6 +2483,10 @@ def main():
                     last_shift = now; shift(False, "revs low")
             if args.debug_stop and args.debug_stop[0] <= now - t0 <= args.debug_stop[0] + args.debug_stop[1]:
                 shared["duty"], shared["brake"] = 0.0, 1.0      # test hook: hold the car still to exercise the stall recovery
+            if args.debug_stall and rec.get("stall_i", 0) < len(args.debug_stall) and now - t0 >= args.debug_stall[rec.get("stall_i", 0)]:
+                rec["stall_i"] = rec.get("stall_i", 0) + 1      # test hook: switch the engine off (Ignition) to exercise the restart
+                print("t=%5.1f test: ignition off" % (now - t0), flush=True)
+                threading.Thread(target=press_key, args=("ignition",), kwargs={"hold": 200}).start()
             if now - mv["t"] >= 0.1:
                 mdx_, mdz_ = x - mv["x"], z - mv["z"]
                 mv["slide"] = abs(wrap(track.yaw_of(mdx_, mdz_) - yaw)) if mdx_ * mdx_ + mdz_ * mdz_ > 0.25 else 0.0
@@ -2520,12 +2525,16 @@ def main():
                     spin_lesson()
                 print("t=%5.1f revs %.0f at %.1f m/s: clutch in so the engine does not stall" % (now - t0, tel["rpm"], speed), flush=True)
                 threading.Thread(target=clutch_assist if args.anti_stall_assist else clutch_slip, **({} if args.anti_stall_assist else {"args": (1.0, 1.0, 0.5)})).start()
-            if args.restart_engine and speed < 1.0 and tel["rpm"] < 200.0 and now - t0 > 20.0 and now - rec.get("t_start", -99.0) > 4.0:      # a stalled engine: the Starter first (the ignition is normally still on), the Ignition and then the Starter when the revs do not come back
+            if tel["rpm"] > 500.0:
+                rec["start_n"] = 0      # the engine runs: the next stall starts over with the Starter alone
+            if args.restart_engine and speed < 1.0 and tel["rpm"] < 200.0 and now - t0 > 20.0 and now - rec.get("t_start", -99.0) > 4.0:      # a stalled engine: the Starter first (the ignition is normally still on); every further try toggles the Ignition first, so it is on for every other one
                 rec["t_start"] = now
                 rec["start_n"] = rec.get("start_n", 0) + 1
-                print("t=%5.1f engine stalled (rpm %.0f): %s" % (now - t0, tel["rpm"], "starter" if rec["start_n"] % 2 else "ignition, then starter"), flush=True)
+                if rec["start_n"] <= 4:
+                    last_move = now      # an engine being restarted is not yet a stuck car: the session's "stopped moving" waits
+                print("t=%5.1f engine stalled (rpm %.0f): %s" % (now - t0, tel["rpm"], "starter" if rec["start_n"] == 1 else "ignition, then starter"), flush=True)
                 def restart_(n_=rec["start_n"]):
-                    if n_ % 2 == 0:
+                    if n_ > 1:
                         press_key("ignition", hold=200)
                         time.sleep(0.4)
                     press_key("starter", hold=700)
