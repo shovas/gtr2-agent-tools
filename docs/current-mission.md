@@ -11,8 +11,8 @@ the mean is short).
 
 **What stands.** `optimum-m1` qualifies and is the control for any new qualifying change; `optimum-l86` races. The pass rule under "Standing rules"
 applies, and qualifying must be clean. **Race rule:** a candidate drives all 10 laps on 50 L after practice with no track limit, its mean of laps 2 to 10 is at most
-0.1 s slower than L.86's, and on lap 1 its peak sideslip through the chicane is no more than 0.5 degrees above L.86's in the same queue (one run
-cannot show that a rare breach is gone). Practice may leave the track (user 2026-12-22) but must drive all its laps; each event's record states its
+0.1 s slower than L.86's, and on lap 1 its peak sideslip through the chicane is no more than 1.0 degree above L.86's in the same queue (one run
+cannot show that a rare breach is gone; identical sessions differ by about 0.5 degrees here). Practice may leave the track (user 2026-12-22) but must drive all its laps; each event's record states its
 practice off-tracks, spins, recoveries and voids, and a recovered spin does not make the driving acceptable. Physics plan for a start and for
 feasibility, in-game learning for where it is wrong, live feedback for the car as it is: keep all three.
 
@@ -22,7 +22,7 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
   stay 1.3). At 50 L, L.86 without the learner slid about as much (9.6 against 9.9 degrees, one run each) and stayed on the track; its section
   factors, learned on warm tyres, are the likely cause there. Both cars arrived 1.7 to 1.9 m/s over plan.
 - **Longer reach:** 1.04 against 1.03 asked 1 % more; the car drove 0.1 to 0.2 % faster, minimum speed unchanged. 1480 m 0.029 s faster, 3140 m not
-  resolved: undecided.
+  resolved: undecided. B went 0.2 % past the practice's sideslip caps (unintended), so it does not show what more pairs would give under them.
 - **Seeds** agree at 470 and 1480 m. A poor run lost where a noisy first pair sent a corner the wrong way or a slide pushed it below nominal.
 
 **Order of work** (the review's order; offline work runs beside a game test, at low priority)
@@ -36,13 +36,16 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
    learners interacting). It picks the first change of step 3. No seed selection.
 3. **Learner changes, built and screened one at a time, poor outcomes first** (proof and adoption: step 6). Each is replayed against the failed
    practices and compared with the current learner on the logged events; replay cannot predict what changed commands do, so it screens and does not
-   prove. a, b and d act during practice, so replay is their only screen; c acts only on the final multipliers and can be screened inside an event.
+   prove. a, b and d act during practice: replay, and practice-only runs (`gtr2-event-queue.py --practice-only`) for whether a practice still completes; c acts
+   only on the final multipliers and can also be screened inside an event.
    a. Sideslip normal from recent laps (against marginal slides).
    b. Graded evidence instead of open or closed (supported, promising, unsafe today, infeasible), keeping apart the estimate, its uncertainty and
-      what may be applied today: one marginal slide does not close a side for good, one noisy pair or one fast pass does not establish it.
+      what may be applied today (practice may explore beyond it; qualifying applies the best supported): one marginal slide does not close a side for good,
+      one noisy pair or one fast pass does not establish it.
    c. One step more after three agreeing pairs (final multipliers only, within caps; replay asks nothing new at seven failed practices; prepared,
       not applied; its 1480 m step is what the 1.04 screen measured).
-   d. Step size from sensitivity, agreement, margin to the slide envelope and predicted against measured gain, shrinking after a poor outcome; stop
+   d. Spend pairs where the expected gain is high; step size from sensitivity, agreement, margin to the slide envelope and predicted against measured
+      gain, shrinking after a poor outcome; stop
       probing settled corners and keep one confirmation against unchanged. Pooled slopes stay closed without a better formulation.
 4. **Race transfer (running).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap and
    the coolest learning lap; no constants, no lap-number rule.
