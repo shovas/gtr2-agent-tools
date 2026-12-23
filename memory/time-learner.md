@@ -19,6 +19,7 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
 - **[O]** Its probes make the grip learner end 2 to 3 % lower at 1500 and 3000 m.
 - **[T]** (2026-12-23) The section factors were meant to be held within a pair since `a5c974e` and are not: the end-of-lap learner overwrites the hold in
   the same loop (logged plan of six pairs). `optimum-m1` was adopted that way. Effect small: 0.4 % rms against 1.7 % asked.
+  A repair must let the cut after an incident through at once (8 of 31 practices had one).
 - **[T]** (2026-12-23, 57 pairs) The corner before pulls a corner's time by at most 0.013 s per 1 %, the corner after by nothing that shows.
 - **[I]** (2026-12-23, simulation) Orthogonal pair patterns gain nothing over random signs; a 1.5 % probe with the 1 % step, and stepping by the mean of
   all pairs, do. **[O]** 1.5 % practices slid as often as 1 % ones, pair noise in seconds no larger.

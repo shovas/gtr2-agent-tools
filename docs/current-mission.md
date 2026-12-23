@@ -25,18 +25,22 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 - **Longer reach:** 1.04 against 1.03 asked 1 % more; the car drove 0.1 to 0.2 % faster, minimum speed unchanged. 1480 m 0.029 s faster, 3140 m not
   resolved: undecided. B went 0.2 % past the practice's sideslip caps (unintended), so it does not show what more pairs would give under them.
 - **Seeds** agree at 470 and 1480 m. A poor run lost where a noisy first pair sent a corner the wrong way or a slide pushed it below nominal.
-
 - **Pairs** (review b, plan 13 "Second review of 2026-12-23"): a corner's time is little disturbed by its neighbours, and structured schedules gain nothing. The
-  section factors are **not** held within a pair: the hold has been overwritten since it was built. A 1.5 % probe reads each corner more surely than 1 % and slid no more often.
+  section factors are **not** held within a pair: the hold has been overwritten since it was built. In the
+  logs a 1.5 % probe read the paying corners more surely than 1 % and slid no more often (earlier learner versions, mostly one seed).
 
-**Next, in order** (the numbered steps below hold the details)
-1. Finish the four-pair test (`--optimum-time-learn-from 2`) under its fixed rules. Passed: it becomes the base. Better but short of the rule: it joins the
+**Next, in order** (A to E; "step" means the numbered steps below, which hold the details)
+A. Finish the four-pair test (`--optimum-time-learn-from 2`) under its fixed rules. Passed: it becomes the base. Better but short of the rule: it joins the
    package. Under one standard error: the package keeps three pairs.
-2. Build the learner package, each part an option that is off by default (step 3, e to g), with offline tests and the replay of the failed practices; then
+B. Build the learner package, each part an option that is off by default (step 3, e to g), with offline tests and the replay of the failed practices; then
    practice-only screens.
-3. The warmth option's qualifying test on one shared practice (step 4, end).
-4. Matched events for the package. If pole pace is still marginal afterwards, stop adding to the learner and go to levers outside the multiplier:
-   steps 5 and 7, then the live capability estimate (M3) and adaptive trajectories (M4) of plan 13, each only with a measured opportunity.
+C. The warmth option's qualifying test with shared practices (step 4, end).
+D. Matched events for the package.
+E. If pole pace is still marginal, stop adding to the learner and look outside the multiplier (steps 5 and 7, then the live capability estimate M3 and
+   adaptive trajectories M4 of plan 13). Measure the opportunity first, in seconds a lap: time spent stabilising after direction changes; acceleration lost while
+   recovering from path error; braking and steering competing for the same tyre; differences in the state the car enters connected corners with; grip unused although
+   more speed is asked. One lever that saves 0.1 s dependably goes before several of 0.02 s.
+Offline meanwhile, when no session drives: the pair check in plan 13 (state before each lap, noise it can explain), then step 3b by replay.
 
 **Order of work** (the first review's order; offline work runs beside a game test, at low priority)
 1. **Longer reach: screened.** What stops each corner (five learner practices): out of updates at 1480 m (4 of 5) and 3140 m (3 of 5); its cap at
@@ -60,22 +64,26 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
       outcome. One pair at 1480 or 3140 m already shows two to three times its noise, so a clear corner need not wait three pairs. Spend pairs where
       the expected gain is high, stop probing settled corners and keep one confirmation against unchanged. Pooled slopes from other events are for this
       budget only, never for the driver, and pooling as a learning rule stays closed without a materially better formulation.
-   b. Graded evidence instead of open or closed (supported, promising, unsafe today, infeasible), keeping apart the estimate, its uncertainty and what
+   b. (After the package.) Graded evidence instead of open or closed (supported, promising, unsafe today, infeasible), keeping apart the estimate, its uncertainty and what
       may be applied today (practice may explore beyond it; qualifying applies the best supported): one marginal slide does not close a side for good,
-      one noisy pair or one fast pass does not establish it.
+      one noisy pair or one fast pass does not establish it. Keep with each slide what the log shows of its cause (too much speed asked, a kerb or path
+      disturbance, a cold or loaded tyre, controller error, a pair disturbed otherwise), also when the usable speed has to come down.
    c. One step more after three agreeing pairs, within caps (not in the code yet; replay asks nothing new at seven failed practices; the 1.04 screen
       measured its 1480 m step). The simple form of a: dropped if a works.
    d. Sideslip normal from recent laps: helped one of six practices (0.02 s); only together with another change.
-   **Before a to d (review b; simulated and measured in plan 13):**
-   e. *Hold the section factors within a pair*, as was always intended: the learner keeps updating them, the pair drives the values from its start. Live
+   **The package, before a to d (review b; simulated and measured in plan 13):**
+   e. *Hold the section factors within a pair*, as was always intended: the learner keeps updating them, the pair drives the values from its start. A cut after
+      an incident still applies at once (8 of 31 practices had one), and a corner in a cut section is not timed in that pair. Live
       steering, braking, grip protection and tyre warmth are not touched. Check it from the logged plan (`opt_vplan`), not from the code. Small effect
-      expected (1 % of steps turn).
+      expected (the sign turns at 1 % of the judged corners).
    f. *Probe 1.5 %, step still 1 %.* How far to look and how far to move are separate settings.
-   g. *Step by the mean of all pairs so far*, two steps where it is more than two errors from zero, one noise value (0.030 s) for all corners. It replaces the next form of a, and c.
-   *Screens:* e in one short session; f, then f with g, each two practice-only runs: at most 6 off-tracks, all laps driven, slides no more than about 2 a practice (now 1.6).
+   g. *Step by the mean of all pairs so far*, two steps where it is more than two errors from zero, one noise value (0.030 s) for all corners. It replaces c and the
+      step size of a; a's stopping of settled corners is not built (it frees nothing, plan 13).
+   *Screens:* e in one short session; f, then f with g, each two practice-only runs: all laps driven, at most 6 off-tracks each, and
+   at most 6 slides in the two together (now 1.6 a practice); report peak sideslip and track clearance on the faster laps.
    A part that fails its screen leaves the package. *Expected* for all of it with four pairs against `optimum-m1`: 0.07 to 0.17 s (**inferred**: simulation times
    0.7, worst and measured case), so it meets the 0.07 s bar of step 6. *Test:* seed-matched events under the pass rule, as step 6 says. Report the spread of
-   events beside the mean.
+   events beside the mean, and lap 1's slide: higher learned speeds load the cold first lap more.
 4. **Race transfer (done 2026-12-23: passed, `optimum-m1-race` races).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
    and the coolest learning lap; no constants, no lap-number rule. (Plan H's `--optimum-cold`, a fixed margin by front-tyre temperature, only cost
    time and was switched off, H.16.) The run of 2026-12-23 00:48 could not test it: the cold temperature was never recorded (the tracker takes over
@@ -100,10 +108,12 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
      10 averaged 1:45.934 against 1:46.344, best 1:45.822 against 1:46.202; lap 1 slid 6.2 against 7.8 degrees (planned 40.8 against 41.3 m/s).
      Practices: no track limit, spin or void. L.86 stayed inside the limits too, so one run says nothing about how rare the breach now is.
    - *Fails:* read the logged warmth at the chicane against the slide before changing anything.
-   - *Qualifying (review b; not driven yet).* One practice saved with the option, then six qualifying sessions of 4 laps loading that same memory, with and without
-     it in the order A B B A A B. Report per arm: lap 1's slide and track limits, lap 2 (warmth about 0.86, the price if any) and laps 3 and 4 (should be equal: a check). It is a
-     screen and adopts nothing: the option joins the package if lap 1 slides less in all three pairs of sessions and laps 2 to 4 are not more than 0.03 s slower on
-     average; otherwise read what the scale withholds on lap 2 first. If it joins, the package's control stays plain `optimum-m1`.
+   - *Qualifying (review b; not driven yet).* Two `optimum-m1` events of three qualifying sessions, both arms loading the same practice's memory: without, with, without
+     (A B A), then B A B. The practice saves the tyre temperatures in both. The event runner cannot yet give one session its own option: build that first. Report per arm: lap 1's
+     slide and track limits, lap 2 (warmth about 0.86: the price, if any) and laps 3 and 4 (should be equal: a check). It is a screen and adopts nothing: the
+     option joins the package if lap 1 stays at most 8 degrees in all three B sessions, no B session breaks a track limit, and laps 2 to 4 are on average at most 0.03 s slower
+     than A within the events; otherwise read what the scale withholds on lap 2 first. If it joins, the control stays plain `optimum-m1`, and the
+     result is that of the whole package, not of its parts.
    - It scales only the learner. If lap 1 still slides, scale the section factors' increases by the same warmth next (they are the other half of the
      planned speed and also learned warm), then braking on cold tyres, then observed response and the coming maneuver, not temperature alone. Not yet examined for this breach: brake release, gear, the path correction, kerb variation, and
      `learn-high` and gear stay at 50 L.
