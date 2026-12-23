@@ -1,20 +1,56 @@
 # Current mission
 
-> **Now (2026-12-23):** qualifying first, plan M (`docs/optimum-implementation-plan-13.md`); the current standing is in
-> `memory/current-standing.md`. Below, a later dated paragraph overrides an earlier one (the plan H mission is closed).
+> **Now (since 2026-12-23, evening):** qualifying first, plan M with rapid experiments (`docs/plan-m-rapid-experiments.md`; record in
+> `docs/optimum-implementation-plan-13.md`); the current standing is in `memory/current-standing.md`. Below, a later dated paragraph overrides an earlier one (the plan H mission is closed).
 
-## Plan now (2026-12-23, after the user's reviews through `24cf2da`, `959404a` and `af09167`)
+## Plan now (since 2026-12-23, evening: rapid experiments and one-lap qualifying)
 
-**Aim:** make the demonstrated 1:45.417 dependable: a mean flying lap under 1:45.593 (*pole pace* below), with the car adapting to its own
-state. Removing poor learning outcomes counts at least as much as making good ones faster (seeds 4 and 5 differ by 0.24 s; the mean of all
-seven matched `optimum-m1` events is 0.14 s short).
+Method, rules and reasons: **`docs/plan-m-rapid-experiments.md`; read it before driving or judging anything.** This section says what counts and what is next.
 
-**What stands.** `optimum-m1` qualifies and is the control for any new qualifying change; `optimum-m1-race` (`optimum-m1` with `--optimum-cold-scale`) races. The pass rule under "Standing rules"
-applies, and qualifying must be clean. **Race rule:** a candidate drives all 10 laps on 50 L after practice with no track limit, its mean of laps 2 to 10 is at most
+**What counts.** *Qualifying:* the best clean lap of a fresh attempt, never an average. **The pole (1:45.593) is beaten: 1:45.417 by `optimum-m1`, 1:45.334 with the warmth scale.** *Practice and race:* steady laps while the tyres last.
+
+**Goals.** *Record:* a clean lap under 1:45.334, then 1:45.2, then 1:45.0. *On demand:* an event of three attempts beats the pole nine times in ten (now about four in seven; an estimate from the attempts driven anyway). *Race:* pace and cleanness kept.
+
+**What stands.** `optimum-m1` qualifies and is the control for any new qualifying change; `optimum-m1-race` (`optimum-m1` with `--optimum-cold-scale`) races. The proof of step 4 below decides about
+qualifying levers, the pass rule under "Standing rules" about changes to how practice learns. **Race rule:** a candidate drives all 10 laps on 50 L after practice with no track limit, its mean of laps 2 to 10 is at most
 0.1 s slower than L.86's, and on lap 1 its peak sideslip through the chicane is no more than 1.0 degree above L.86's in the same queue (one run
 cannot show that a rare breach is gone; identical sessions differ by about 0.5 degrees here). Practice may leave the track (user 2026-12-22) but must drive all its laps; each event's record states its
 practice off-tracks, spins, recoveries and voids, and a recovered spin does not make the driving acceptable. Physics plan for a start and for
 feasibility, in-game learning for where it is wrong, live feedback for the car as it is: keep all three.
+
+**How a change is tried** (details and numbers in the plan file):
+1. *Touch:* one 7-lap session on 28 L, laps 3 to 7 with and without it in turn (A B A B A), timed at the places named beforehand. Follow at 0.03 s and twice the error; repeat once if in between; else drop.
+2. *Push:* the next larger amount against the last one, while each step adds 0.02 s and loses no lap.
+3. *Attack:* what works goes into the **challenger** (a provisional copy, never called the accepted driver); two attempts of it and two of `optimum-m1` in every block of about 3 hours, pooled over the blocks.
+4. *Prove:* at 0.1 s ahead or more after two blocks: three practices, six attempts each, adopted at 0.08 s on the best laps. One proof per challenger.
+
+**A qualifying attempt:** out lap, warm-up lap, two fast laps on 15 L (FuelSetting 14), then restart. Only the counted lap must be clean, and the last corner before it.
+
+**Next, in order**
+1. The warmth test (two events, practices 20261223_143228 and the next): judged by best laps; it joins the challenger if it is faster by more than its error (about 0.06 s).
+2. Offline, without a lap: the ranked list of lost time (what to measure: "Third review of 2026-12-23" in plan 13); the noise at every place, from the 63 laps on file; what makes events differ.
+3. Build the lap switch, the list of sessions, the fast report and the ledger.
+4. One practice; a session with A and B identical; `optimum-m1` four times in turn, 18 L with three fast laps against 15 L with two.
+5. The first block.
+
+**Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):
+1. Write what will decide it and what stops it (runs, failures).
+2. Look in the logs already on file for the assumption (gear, factor curve, earlier failures).
+3. Replay a learner change against the failures on file (`scripts/gtr2-learner-replay.py`): what it would still ask for will happen again.
+4. A code path that has never run in the game gets a short session before a queue depends on it.
+5. Change one thing at a time; keep the standing practice (10 laps, section factors to lap 10, gear stay 1.3 in both arms) unless data
+   says why.
+6. Use the cheapest run that can answer the question.
+7. No heavy disk work while a session drives (it stalls the control loop).
+
+## Record: plan of 2026-12-23, daytime (replaced the same evening by the plan above)
+
+Where another file says "Plan now" with a step number, an item A to E or a date up to 2026-12-23, it means this section. Its aim and its milestone *pole pace* are no longer goals; its "what stands" and its checklist moved up
+into the plan in force.
+
+**Aim:** make the demonstrated 1:45.417 dependable: a mean flying lap under 1:45.593 (*pole pace* below), with the car adapting to its own
+state. Removing poor learning outcomes counts at least as much as making good ones faster (seeds 4 and 5 differ by 0.24 s; the mean of all
+seven matched `optimum-m1` events is 0.14 s short).
 
 **Established** (details in plan 13, "Review of 2026-12-23"):
 - **Race breach:** on flying lap 1 the rear tyres are 61 to 63 C (80 on lap 2) and the chicane exit slides. What decides it on short fuel is the
@@ -173,16 +209,6 @@ summed best sectors. Aim for clearly more than the 0.14 s still missing, so that
   20261222_171316, 185622, 203944, the two controls of the bold-step test, 20261223_091854, 115237): mean **1:45.731**, standard deviation 0.12 s; the first three alone gave 1:45.653.
 - *Accepted driver:* pole pace plus the pass rule and race pace. Not yet: the pass rule is met (`optimum-m1`) and the race run passed (`optimum-m1-race`), pole pace is missing.
 
-**Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):
-1. Write what will decide it and what stops it (runs, failures).
-2. Look in the logs already on file for the assumption (gear, factor curve, earlier failures).
-3. Replay a learner change against the failures on file (`scripts/gtr2-learner-replay.py`): what it would still ask for will happen again.
-4. A code path that has never run in the game gets a short session before a queue depends on it.
-5. Change one thing at a time; keep the standing protocol (10-lap practice, section factors to lap 10, gear stay 1.3 in both arms) unless data
-   says why.
-6. Use the cheapest run that can answer the question.
-7. No heavy disk work while a session drives (it stalls the control loop).
-
 ## Record: plan of 2026-12-22 (after the plan review; carried out)
 
 Target 1:45.593, clean and repeatable, with race pace kept.
@@ -240,12 +266,16 @@ more speed. By the rule written before the run the race keeps L.86. **The qualif
 
 ## Standing rules (they apply to the plan above)
 
-- **Qualifying first (user, 2026-12-16):** the pole (1:45.593) is the open target; race pace is kept.
+- **Qualifying first (user, 2026-12-16):** the pole (1:45.593) is beaten as a qualifying lap (1:45.334); the goals now are a faster record and the pole on demand; race pace is kept.
+- **Qualifying is one lap (user, 2026-12-23):** judged by the best clean lap of a fresh attempt, never by an average. An attempt is a warm-up lap and two fast laps on 15 L. Only the counted lap must be clean, and the last
+  corner before it (from braking for it to the line). Practice and race are judged by steadiness.
+- **Qualifying proof (user, 2026-12-23), for levers that act in qualifying only:** three practices shared by both drivers, six attempts each in turn, best laps on average at least 0.08 s faster and the pole beaten in at least as many
+  attempts (`docs/plan-m-rapid-experiments.md`, step 4). It is the one exception to the pass rule below.
 - **Ask the user before** any change to the game's controller or graphics settings, the car setup, the fuel load of the standard protocols or the
   out-lap routine, anything that changes `designed` or `horizon` by default, and tests on another car or track (plan H section 3, item 6).
 - **Standing principle for every driving model (user, 2026-12-14): adaptive driving, not lap scripting.** The aim is a fast, reliable driver that generalises and drives like a human: always reacting to live feedback, and adapting to tyre wear, tyre temperature, fuel, grip changes on the road surface and small disturbances. Precomputed lines and plans are a preferred reference, never a script. Gains should be general physical relationships, not location-specific exceptions. Exploratory learning may end; adaptation to the car's state does not. Robustness is reported beside lap time. Full text, first audit and cards: `docs/optimum-implementation-plan-12.md` section 2c.
 - **Mission (user, 2026-12-18 night): plan M** (`docs/optimum-implementation-plan-13.md`) with a performance focus; plan L is exhausted (plan 12 section 59.12, binding: nothing closed there is reopened without new evidence).
-- **Pass rule (user, 2026-12-18; replaces the 0.1 s rule; kept unchanged 2026-12-23, no alternate-lap adoption route):** candidate and control events in turn, same fuel and protocol (practice then qualifying,
+- **Pass rule (user, 2026-12-18; replaces the 0.1 s rule; kept unchanged 2026-12-23, no alternate-lap adoption route; since that evening for everything but qualifying-only levers):** candidate and control events in turn, same fuel and protocol (practice then qualifying,
   laps 2 to 4). Adopt when the mean gain is at least 0.03 s **and** at least 3 standard errors (one-sided), and every candidate event beats the
   control's mean. Sequential: start with 2 + 2 events; add a pair while undecided; stop and reject when the gain is under 1 standard error or
   negative; cap about 85 laps a side. Guardrails, judged on qualifying and race (practice off-tracks are reported, not judged: user 2026-12-22): no fewer clean laps, no new track-limit failures, race pace (50 L) not slower beyond its error.

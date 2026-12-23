@@ -1,7 +1,7 @@
-# Draft: rapid experiments and one-lap qualifying for plan M
+# Rapid experiments and one-lap qualifying (plan M)
 
-**Status: a proposal under the user's review (2026-12-23, fourth version, reviewed until a full pass found nothing more); five points are decided (last section). Not in force until it is moved into "Plan now".** The plan in force is "Plan now" in `docs/current-mission.md`;
-nothing there has been changed for this. Two ideas of the user: (1) find what makes the car faster with the fewest laps, push it until its gain runs out,
+**Status: in force since 2026-12-23 (user: "Put it in force").** The short form, with what is next, is "Plan now" in `docs/current-mission.md`; this file holds the method, the rules and the reasons. "Now" and "Plan now" in the
+tables below mean the plan before it, kept there as a record. Two ideas of the user: (1) find what makes the car faster with the fewest laps, push it until its gain runs out,
 then take the next lever; (2) a qualifying time is one lap, not an average.
 
 ## In short
@@ -75,7 +75,7 @@ clear. (Another place in the same screen had an error of 0.032: noisy places nee
 
 | Step | What is driven | Time | Question |
 |---|---|---|---|
-| 0 Look | nothing | up to an hour | Is there time to win here, and has this form failed before? (ranked list, "Plan now" item E) |
+| 0 Look | nothing | up to an hour | Is there time to win here, and has this form failed before? (the ranked list of "Plan now", next step 2) |
 | 1 Touch | one 7-lap session on 28 L; laps 1 and 2 are not counted, laps 3 to 7 are A B A B A (next time B A B A B) | 15 min | Does it change what it should, and is its place faster? |
 | 2 Push | A is the amount found so far, B the next one up (twice, then half as much again) | 15 min each | Does the extra step still add time? |
 | 3 Attack | what worked goes into the challenger; after the block's levers, two qualifying attempts with it | 8 min each | Clean? A new record? Is the challenger ahead of `optimum-m1` over all blocks so far? |
@@ -145,7 +145,7 @@ Unchanged: Simulation mode, no aids, human-like inputs, event-scoped learning, n
 
 About an hour to build and test offline, then a short check of each part in the game.
 
-## First steps, if accepted
+## First steps
 
 1. Finish the running warmth test, read it by best laps as well (that a cold first lap stays clean no longer matters in qualifying, only in the race); then offline, without a lap: the ranked list of lost time; the real noise at every place, from the 63 laps on file; and what makes events differ.
 2. Build the four parts. One practice; on it one 7-lap session with A and B **identical**, to check that the switch does nothing by itself, and four attempts of `optimum-m1` in turn: 18 L with three fast laps, 15 L with two, 15 L with two, 18 L with three. That is its new starting point and shows what the shorter attempt costs.
@@ -168,17 +168,16 @@ in two blocks a record under 1:45.334 comes about one time in ten at 0.05 s and 
 - *Ahead by less:* the challenger stays the working copy, unproven, and the larger designs (local optimal control, progress-based trajectories) are built on it.
 - *Not ahead:* back to `optimum-m1`. The one lever with the clearest gain gets a block of its own beside the larger designs, because a challenger that is really 0.05 s faster looks no faster one time in seven. The others stay in the ledger.
 
-## What would change in "Plan now"
+## What it changed in "Plan now"
 
 - **Milestones:** *pole lap* is reached and is the qualifying target met; *pole pace* (the average) leaves the goals and stays only as a yardstick for comparing drivers; new are *record* and *on demand* as above.
 - **Aim:** no longer "0.14 s short of the pole". Qualifying is 0.26 s under it at best; the work is a faster best lap and getting it on demand.
-- **Item E, "then build":** the 0.05 s gate and the shared-practice screen give way to steps 1 to 3; the ranking sets the order.
+- **Its item E, "then build":** the 0.05 s gate and the shared-practice screen give way to steps 1 to 3; the ranking sets the order.
 - **Step 6:** the qualifying proof above replaces matched events for levers that act in qualifying; learner changes keep them. Race rule unchanged.
-- **Standing texts to follow:** "qualifying must be clean" becomes "the counted lap and the last corner before it must be clean"; the qualifying protocol becomes 15 L and three flying laps, in the event runner's defaults too. The pass rule's text ("no alternate-lap adoption route") gets one exception, the proof of step 4 for qualifying levers; alternate laps still adopt nothing, they only find.
+- **Standing texts to follow:** "qualifying must be clean" becomes "the counted lap and the last corner before it must be clean"; the qualifying protocol becomes 15 L and three flying laps, in the event runner's defaults too; matched events for learner changes keep 18 L and four flying laps (`--quali-laps 4 --fuel 17`), so that they stay comparable with the seven on file. The pass rule's text ("no alternate-lap adoption route") gets one exception, the proof of step 4 for qualifying levers; alternate laps still adopt nothing, they only find.
 
 ## Decisions
 
 Decided (user, 2026-12-23): qualifying is the best lap or two of a fresh attempt, not an average; **only the counted lap must be clean**; **15 L per attempt**, with a warm-up lap and two fast laps; **the qualifying proof of step 4** (six best laps against six, 0.08 s) for changes that act in qualifying; **the last corner before the counted lap must be clean too**. The present
 pass rule stays for changes to how practice learns, and the race rule stays.
-
-Open: the rest of the draft (the loop, the challenger with provisional changes, the goals *record* and *on demand*), and with it the move of all this into "Plan now".
+The rest (the loop, the challenger with provisional changes, the goals *record* and *on demand*) was put in force the same day.

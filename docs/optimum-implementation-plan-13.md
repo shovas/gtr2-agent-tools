@@ -1850,6 +1850,8 @@ item was first held against the record:
 | 9 Optimal control (CasADi) | Point-mass and scipy versions exist and were too optimistic. Of the car models, `horizon` is good for 1 to 1.5 s but not through a whole braking zone; the what-if model with braking ("The what-if model in braking and slow corners") holds a 200 m window to 0.2 to 1.1 m, enough to compare whole corner entries by time, not margins to the edge | For discovery, on one maneuver chosen by the ranking, timed through what follows it, and only with a model checked on held-out interventions there; a gain counts if it survives several plausible models. The driver then gets a simple rule that does the same, not the solver |
 | 10 One practice for both arms | Built today (`--alt`, `--order`), first used by the warmth test | The standard screen for anything that acts only in qualifying: several practices, balanced order, the event as the unit. What it resolves comes out of the running test. A candidate that also changes practice is judged on its own practices in the end |
 
+*Since the evening of 2026-12-23 the plan in force is `docs/plan-m-rapid-experiments.md`: what to measure (this table) stays; the 0.05 s gate, the shared-practice screen and the matched events for qualifying levers are replaced by its steps 1 to 4.*
+
 **Two cautions kept from the record.** A place where more grip would pay is not a place where grip is left. And comparing good with bad passes has misled this plan three times (a moving corner window, the
 base controller's own selection, pooled "best sections" that were noise): fixed gates, compatible entry states, errors by lap and session, held-out sessions.
 

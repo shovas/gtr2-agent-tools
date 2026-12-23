@@ -16,8 +16,9 @@ One event = practice and qualifying in one run of the game (start it only with t
 python -I scripts/gtr2-explore.py --kind none --laps 10 --offtracks 3 --event 4 --event-sessions 3 --event-fuel 17 --extra="<options>" --run
 ```
 
-10 practice laps on 50 L, then three qualifying sessions of 4 laps on 18 L (FuelSetting 17). Practice may leave the track (user,
-2026-12-22) but must drive all its laps (it stops at 6 off-tracks); only qualifying must be clean. The tool restores the game folder when the game has closed;
+**Since 2026-12-23 evening** a qualifying attempt is 3 flying laps on 15 L (`--event 3 --event-fuel 14`), the event queue's default; matched events for learner changes keep the older
+form shown here (event queue: `--quali-laps 4 --fuel 17`): 10 practice laps on 50 L, then three qualifying sessions of 4 laps on 18 L (FuelSetting 17). Practice may leave the track (user,
+2026-12-22) but must drive all its laps (it stops at 6 off-tracks); in qualifying only the counted lap and the last corner before it must be clean. The tool restores the game folder when the game has closed;
 if it prints "NOT reverted": close the game, then `git -C <game folder> checkout -- UserData ReplayData`. Candidate and control events alternate. Lap 1 of each session is left out of the mean.
 
 ## Options (2026-12-23)
