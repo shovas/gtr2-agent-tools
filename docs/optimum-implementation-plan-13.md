@@ -1713,3 +1713,13 @@ the learner had reached (not randomised): the worth of 1 % shrinks or turns at 6
 (-0.080 to +0.007), 3885 (-0.034 to -0.008) and 4005 m; 1480 and 3140 m still pay at 1.02 (-0.048, -0.044). Reading (**inferred**): the multiplier is
 nearly used up outside 1480 and 3140 m, so more reach is worth little, and where the apex speed does not follow (1480, 3885 m first) the next degree
 of freedom is the approach: brake point and release apart from the apex speed (step 5 of "Plan now").
+
+**Traces by distance correct the reading above (2026-12-23, same pairs).** At 1480 and 3885 m the faster-asked lap brakes later and arrives faster, and at
+the apex runs about 2 m/s **under** the plan in both arms, the throttle capped at about 0.27 to 0.5 by the unwind gate (K9) while the lateral
+acceleration is 15 to 17 m/s². So the multiplier there already is an approach knob, and the apex speed is held by the throttle gate; throttle trims and
+additions at lock were tried (faster, wider, more slides, one spin) and are not reopened. No second approach parameter is needed at these corners.
+
+**Four pairs inside the 10-lap practice (screen, 2026-12-23).** `--optimum-time-learn-from 2` gives pairs on flying laps 3 to 10, one more than now,
+the section factors learning beside them as before. Offline simulation (the rule simulation above): current rule 0.518 / tenth percentile 0.407 at three
+pairs, 0.612 / 0.495 at four (about 0.066 s at 0.7 of linear, fewer poor outcomes, no rule change); with half the slopes 0.179 to 0.217. Decided before
+the run: two practice-only sessions must complete (at most 6 off-tracks each); then seed-matched event pairs against `optimum-m1`.

@@ -81,7 +81,7 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
    - It scales only the learner. If lap 1 still slides, scale the section factors' increases by the same warmth next (they are the other half of the
      planned speed and also learned warm), then braking on cold tyres, then observed response and the coming maneuver, not temperature alone. Not yet examined for this breach: brake release, gear, the path correction, kerb variation, and
      `learn-high` and gear stay at 50 L.
-5. **A second degree of freedom** (approach and braking, apex and exit; first candidates 1480 and 3885 m, approach apart from apex: plan 13, "What the car does with the asked speed") only where the multiplier is saturated, the region shows opposing effects and
+5. **A second degree of freedom** (approach and braking, apex and exit; 1480 and 3885 m were candidates and are not: there the multiplier already moves only the approach, plan 13 "Traces by distance") only where the multiplier is saturated, the region shows opposing effects and
    the gain is worth laps; smooth, from geometry, no commands for particular places. The screen suggests extra speed acts on the approach.
 6. **Proof and adoption.**
    - *Screens* (inside one event, `--optimum-time-alt`; judged with `scripts/gtr2-screen-report.py`): ABBA lap order; before the next one make the starting arm alternate between sessions (now
