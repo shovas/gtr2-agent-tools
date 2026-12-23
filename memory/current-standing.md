@@ -12,6 +12,8 @@ Updated 2026-12-23, night. Plan and rules: "Plan now" of `docs/current-mission.m
 - **[T]** That breach is a cold-tyre first-lap slide ([time-learner.md](time-learner.md)); L.86 slides as much at 50 L without leaving the track.
 - **[T]** (2026-12-23) `--optimum-cold-scale` passed its qualifying event (lap 1 slip 6 degrees, clean, mean 1:45.529, best 1:45.334, unmatched)
   and the race run.
-- **Next offline:** reconstruct the learning histories of the seeds; then learner changes one at a time, largest measured loss first (step size
+- **[I]** (2026-12-23) Learning histories done (plan 13): the seed spread goes with the planned time the multipliers take off (r 0.95, 5 events; the
+  pooled-slope summary gives 0.06), not with the section factors.
+- **Next offline:** learner changes one at a time, largest measured loss first (step size
   from the event's own evidence, graded evidence; the larger third step and the recent-laps normal are worth about 0.04 s together).
 - Driving records exported through 2026-12-22 (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.

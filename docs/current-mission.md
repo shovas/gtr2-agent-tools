@@ -31,7 +31,7 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
    470 m (all) and 660 m (2); a slide closing the faster side at 4525 m (all) and 2095, 2615 m (1); elsewhere not enough evidence. A local optimum
    is shown nowhere. Ways to get reach where it pays: change 3a or 3c, or more pairs within the agreed protocol; caps stay unless a change is
    justified on its own.
-2. **Learning histories (offline, next).** For every learner event: factors, asked and applied perturbations, region times, grip-learner changes,
+2. **Learning histories (done 2026-12-23: plan 13, "Learning histories and the seed spread"; change a first).** For every learner event: factors, asked and applied perturbations, region times, grip-learner changes,
    normal sideslip, caps, closed directions, final multipliers, qualifying. Done when plan 13 has a table that gives, where it can be estimated, each
    cause's share of the seed spread (exploration drawn, car capability, slide penalties, timing noise, early closure, too little reach, the two
    learners interacting). It picks the first change of step 3. No seed selection.

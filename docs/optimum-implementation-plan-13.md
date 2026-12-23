@@ -1650,3 +1650,29 @@ laps 1:45.529, best 1:45.334. One unmatched event: the race run decides adoption
 practice and 10 laps on 50 L each (practices 20261223_025103 and 033258: no track limit, spin or void). Races 031155 and 035351: laps 2 to 10 averaged
 106.344 and 105.934 s, best 106.202 and 105.822; flying lap 1 107.63 and 107.45, sliding 7.8 and 6.2 degrees; no track limit. By the race rule the
 candidate becomes the named race model `optimum-m1-race`; qualifying stays `optimum-m1`. One run a side: the rule's margin, not a measured rate.
+
+**Learning histories and the seed spread (step 2, 2026-12-23; `scripts/gtr2-learner-history.py`).** Five learner events under the current rules (seeds
+4, 5, 6, 4413682, 9321511; the last with the warmth scale) against five control events, laps 2 to 4. Measured against the controls: -0.426, -0.189,
+-0.293, -0.277, -0.428 s (standard deviation 0.104 s). Per corner (final multiplier, cap, steps, slides, region time) from the tool. Two summaries of
+the final multipliers disagree, so the attribution is weaker than it first looks:
+
+| Summary of each event's final multipliers | Correlation with the measured lap | With one event left out |
+|---|---|---|
+| Planned time they alone take off (every corner, weighted by its duration) | +0.95 | +0.91 to +0.99 |
+| Gain predicted from the pooled pair slopes (clear corners weigh by their slope) | +0.06 | -0.48 to +0.40 |
+| Planned time from the section factors and the rest | +0.20 | not computed |
+
+| Cause the plan named | What can be said (seconds a lap, linear slope units; measured gains were about 0.7 of them) |
+|---|---|
+| Too little reach (too few pairs) | mean 0.086 short of the slope's best, sd 0.005 between events: a steady loss, no part of the spread |
+| Exploration drawn and timing noise (steps against the slope) | mean 0.071, sd 0.053: the largest part that varies; the two cannot be separated |
+| Undecided or unjudged pairs (within 0.01 s, side closed, capped) | mean 0.064, sd 0.025 |
+| Slide penalties and early closure, last corner left out | mean 0.007, sd 0.017 |
+| Car capability (section factors and the rest) | no measurable share (sd 0.08 s of planned time, correlation +0.20) |
+| The two learners interacting | not estimable from these events |
+
+Reading (**inferred**, five events): the spread is more likely in how far each corner's multiplier got than in the car or the section factors, and the
+pooled slopes miss part of it (corners with no clear slope, 2095 and 4005 m, weigh in planned time only). The same-seed events (0.05 s against 0.12 s)
+point the same way. It does not change the order of step 3: the losses are too few pairs, steps against the slope and undecided pairs, which change a
+(step size from the event's own evidence) addresses; a must size by agreement, or a larger step on one noisy pair would add wrong steps. The last corner
+is left out: its pair slope is biased.
