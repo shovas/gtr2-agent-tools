@@ -39,9 +39,9 @@ that the results were averaged instead of taking the best.
 
 ## The qualifying attempt
 
-- **Now:** out lap, warm-up lap, three fast laps, 18 L, 10 minutes. **Proposed:** out lap, warm-up lap, two fast laps, about 15 L (13.5 L needed), about 8 minutes, then restart.
+- **Now:** out lap, warm-up lap, three fast laps, 18 L, 10 minutes. **Agreed for the new plan:** out lap, warm-up lap, two fast laps, 15 L (13.5 L needed), about 8 minutes, then restart.
 - **Do not expect much from the fuel alone:** laps 3 and 4 differ by 0.02 s on average although the 4th is 3.4 L lighter. The gain is more attempts an hour, and tyres that see their two best laps only.
-- **One attempt may be risked.** If only the best lap counts, a spoiled attempt costs 8 minutes, not the event. The driver may then use a faster setting for those two laps than for a race: closer to its slide limits, more speed
+- **An attempt may be risked** (agreed). Only the best lap counts, so a spoiled attempt costs 8 minutes, not the event. The driver may then use a faster setting for those two laps than for a race: closer to its slide limits, more speed
   where it still pays. Levers were turned down so far for costing steadiness; for one lap some may be worth another look. The counted lap itself must be clean, as now, and
   an attack setting that spoils more than half its attempts is too much.
 - **Levers only a one-lap run has:** how hard the warm-up lap works the tyres; how the last corner of that lap is driven, since it sets the speed over the line; the two-lap attack setting; tyre pressures for two laps instead of ten
@@ -82,9 +82,18 @@ clear. (Another place in the same screen had an error of 0.032: noisy places nee
 
 **Step 2, until its gains run out:** go on while each step adds at least 0.02 s at its place; stop at the first that adds nothing or spoils more laps than it improves; go back one step. At most four sessions before the next lever gets its turn.
 
-**Step 4, a proof that fits qualifying:** three practices; on each, two attempts of either driver in turn (six against six). Compare the **best clean lap of each attempt**. The challenger becomes the qualifying driver if its best laps are on average
-faster by more than twice the error (now about 0.04 s, so a gain of roughly 0.08 s is needed) and it beats the pole in at least as many attempts. Taken up when the challenger's own attempts look about 0.1 s
-faster. If it changes how practice learns, each driver needs practices of its own and the proof costs about twice as much.
+**Step 4, a proof that fits qualifying:** three practices; on each, two attempts of either driver in turn (six against six, about 2 hours 40 minutes). Compare the **best clean lap of each attempt**. The challenger becomes the qualifying
+driver if its six best laps average **at least 0.08 s faster** and it beats the pole in at least as many attempts. An attempt without a clean lap is a miss and is driven again for the average; more than two of the challenger's six
+missed, and it fails. Behind after two practices, it stops there. Taken up when the challenger's own attempts look 0.1 to 0.15 s faster.
+
+*Why 0.08 s:* on one practice an attempt's best lap scatters by 0.065 s (seven events of `optimum-m1`), so six against six has an error of 0.038 s; 0.08 s is about twice that. How often it passes:
+
+| True gain | 0.00 s | 0.05 s | 0.08 s | 0.10 s | 0.15 s | 0.20 s |
+|---|---|---|---|---|---|---|
+| Passes | 2 % | 21 % | 50 % | 70 % | 97 % | 100 % |
+
+*What it gives up:* a useless challenger gets through about once in fifty instead of once in several hundred, and three practices are few. *What catches it:* `optimum-m1` stays available, and every later proof measures the
+driver again. *Where it does not work:* a change to how practice learns. Both drivers cannot share a practice then, and practices differ by far more than attempts; such a change keeps the present matched events and pass rule.
 **The race keeps its present rule**, and the present pass rule stays for anything judged by steadiness.
 
 **What keeps it honest:** gains found this way look larger than they are and do not simply add up, so step 3 checks the whole lap after every addition. One ledger line per try, failures too. Every counted lap clean, on the game's timer.
@@ -133,7 +142,8 @@ About one working block with tests. Each part gets a short check in the game fir
 
 ## For the user to decide
 
-1. Is the qualifying measure right: best clean lap for our time, and the share of fresh attempts under the pole for "on demand"?
-2. May an attempt be risked, so that only the counted lap must be clean and not the whole session? (Now every qualifying lap must be.)
-3. Three flying laps with about 15 L per attempt instead of four with 18 L?
-4. Is the qualifying proof (six attempts against six, twice the error) acceptable beside the present pass rule?
+Decided (user, 2026-12-23): qualifying is the best lap or two of a fresh attempt, not an average; **only the counted lap must be clean**; **15 L per attempt**, with a warm-up lap and two fast laps.
+
+Open:
+1. The qualifying proof of step 4 (six best laps against six, 0.08 s) beside the present pass rule.
+2. The rest of the draft: the loop, the challenger with provisional changes, and the goals *record* and *on demand*.
