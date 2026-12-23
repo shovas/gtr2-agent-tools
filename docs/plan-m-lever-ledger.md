@@ -5,6 +5,10 @@ One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`)
 | Date, block | Lever and amount | Places (m) | Counted laps | Gain and error (s) | Rest of the lap (s) | Best clean lap | Verdict |
 |---|---|---|---|---|---|---|---|
 | 2026-12-23, warmth test (events 143228, 152339) | warmth scale on, whole sessions | the lap | 9 and 9 | best laps +0.012 (0.056) | - | 1:45.729 | **out:** not faster by more than its error; it is for the race's cold first lap |
+| 2026-12-23, block 162240 | nothing (A and B the same), check of the lap switch | all braking zones | 5 | -0.102 (0.033) | -0.142 (0.055) | 1:45.556 on 28 L | the switch does nothing by itself; 2nd instead of 3rd gear at 3885 m on two of the A laps made the difference (0.12 s a lap) |
+| the same | brake preview 0.11 to 0.08 s | all braking zones | 5 | +0.040 (0.033) | -0.019 (0.055) | 1:45.848 | in between: repeat |
+| the same | turn-in braking 0.5 to 0.6 | all braking zones | 5 | +0.051 (0.033) | -0.113 (0.055) | 1:45.958 | by the rule: drop (the rest of the lap, 3000 m in 3rd gear on lap 7). Repeated once all the same, on top of the mended gears, because at its main place, 2500 to 2750 m, it won 0.09 s on two laps of three |
+| the same | gear stay driven, not read | whole attempts, 3000 to 3500 m and the lap | 4 and 4 fast laps | best laps **+0.414** (0.065) | - | **1:45.459** | **follow: into the challenger** |
 
 ## Planned before driving
 
@@ -13,6 +17,7 @@ One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`)
 | Brake preview `--optimum-tau` 0.11 s | the car runs 0.3 to 0.9 m/s under its own plan in 9 of 10 braking zones, 0.27 s a lap | 0.08, then 0.05 | every braking zone: 290-560 1000-1250 1350-1560 1950-2200 2400-2700 2970-3250 3680-4060 4350-4750 |
 | Turn-in braking `--optimum-brake-keep-lat` 0.5 | the plan keeps the old, slower speeds wherever the car already corners a little; at the last corner that makes it brake twice (0.66, 0.16, 0.85 of brake at 4380, 4400, 4440 m), 2.2 m/s under plan in between | 0.6 (0.23 s on paper), then 0.7 | the same |
 | Gear stay driven, not read `--optimum-gear-stay-drive` (added 17:18, during block 162240) | the best practice so far plans 26.1 m/s at the 3140 m corner; there the 1.3 s rule tips, and `optimum-m1` took 3rd in two of three sessions (never in 33 sessions at 24.7 to 25.7 m/s). 3rd costs about 0.2 s a lap | on | whole attempts: 3000-3500 and the lap |
+| Downshift gain asked `--optimum-gear-corner-predict` 0.012 s (added 18:36) | the driver predicts 0.010 to 0.018 s for 2nd at the 3885 m corner; measured 0.166 s (error 0.003, two sessions with both gears; 0.12 s in the check session). Predicted gain falls as practice learns more speed, so it drops 2nd just when practice was good | 0.008 | whole attempts: 3650-4350 and the lap |
 
 Looked at and dropped without driving: the wide lift judged by the room left (`--optimum-wide-room`): where it lifts with grip to spare (720, 1225 m) the edge is 0.4 to 1 m away.
 
@@ -20,3 +25,4 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 
 | Block | `optimum-m1` | Challenger | Challenger minus m1 |
 |---|---|---|---|
+| 162240 | 15 L: 1:46.034, 1:45.828; 18 L: 1:45.950, 1:45.959 (3rd gear at 3140 m in all four) | gear stay driven, 15 L: **1:45.459**, 1:45.574; 18 L: 1:45.639 | -0.414 s on 15 L |
