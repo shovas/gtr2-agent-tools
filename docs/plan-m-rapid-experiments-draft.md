@@ -1,6 +1,6 @@
 # Draft: rapid experiments and one-lap qualifying for plan M
 
-**Status: a proposal under the user's review (2026-12-23, third version, reviewed three times); five points are decided (last section). Not in force until it is moved into "Plan now".** The plan in force is "Plan now" in `docs/current-mission.md`;
+**Status: a proposal under the user's review (2026-12-23, fourth version, reviewed); five points are decided (last section). Not in force until it is moved into "Plan now".** The plan in force is "Plan now" in `docs/current-mission.md`;
 nothing there has been changed for this. Two ideas of the user: (1) find what makes the car faster with the fewest laps, push it until its gain runs out,
 then take the next lever; (2) a qualifying time is one lap, not an average.
 
@@ -69,7 +69,7 @@ clear. (Another place in the same screen had an error of 0.032: noisy places nee
 ## The loop
 
 **Setting.** One run of the game, one practice (21 minutes), then as many short sessions as wanted on that practice's memory. This keeps the event-scoped memory rule.
-**Every block starts with one attempt of `optimum-m1` on its practice.** Events differ by 0.10 s, so a challenger's attempt says nothing unless the present driver has driven one on the same practice.
+**Every block has two attempts of `optimum-m1` on its practice**, one at the start and one at the end. Events differ by 0.10 s, so a challenger's attempt says nothing unless the present driver has driven on the same practice.
 **Practice is always driven by plain `optimum-m1`;** the levers act in the sessions after it. If they also changed practice, they would change what is learned, and the comparison with it.
 **The challenger starts as `optimum-m1`.** Its first candidate is the warmth scale, which was on for the 1:45.334 lap; the running test decides, read by best laps.
 
@@ -78,7 +78,7 @@ clear. (Another place in the same screen had an error of 0.032: noisy places nee
 | 0 Look | nothing | up to an hour | Is there time to win here, and has this form failed before? (ranked list, "Plan now" item E) |
 | 1 Touch | one 7-lap session on 28 L; laps 1 and 2 are not counted, laps 3 to 7 are A B A B A (next time B A B A B) | 15 min | Does it change what it should, and is its place faster? |
 | 2 Push | A is the amount found so far, B the next one up (twice, then half as much again) | 15 min each | Does the extra step still add time? |
-| 3 Attack | the best amount goes into the challenger; one or two qualifying attempts with it | 8 min each | Is the whole lap clean and faster than `optimum-m1`'s attempt on this practice? A new record? |
+| 3 Attack | the best amount goes into the challenger; two qualifying attempts a block with it | 8 min each | Clean? A new record? Is the challenger ahead of `optimum-m1` over all blocks so far? |
 | 4 Prove | the challenger against `optimum-m1`, see below | about 3 h | Is it the new qualifying driver? |
 
 *Why lap 2 is not counted:* it is on average 0.13 s slower than laps 3 and 4, which are alike. Counted, it would make whichever arm drives it look slow. In A B A B A an even drift cancels. Five laps are few: the error at a place is about
@@ -92,14 +92,16 @@ In step 1, A is always the challenger as it stands and B the same with the new l
 **Step 1, after each session:**
 - **Follow** if the car changed as intended **and** its places together are at least 0.03 s faster and by more than twice the error; **or** a clean record lap was set and its places are not slower.
 - **Repeat once** if in between. Then follow or drop.
-- **Drop** if the car did not change (mend it once, or leave it), if its places are not faster, or if the rest of the lap gives the gain back.
+- **Drop** if the car did not change (mend it once, or leave it), if its places are not faster, or if the rest of the lap loses more than twice its own error (about 0.16 s). A smaller loss there proves nothing: a harmless lever looks as if it gave 0.05 s back in one session of four. What happens right after a place is already counted with it.
 - A slide or a lost lap does not drop a lever by itself: it marks the limit of the dose for one lap.
 
-**Step 2, until its gains run out:** go on while each step adds at least 0.02 s at its places (where they are noisy: while the total still grows after a repeat); stop at the first that adds nothing or spoils more laps than it improves; go back one step. At most four sessions before the next lever gets its turn.
+**Step 2, until its gains run out:** go on while each step adds at least 0.02 s at its places (where they are noisy: while the total still grows after a repeat); stop at the first that adds nothing or spoils more laps than it improves, and keep the amount before it. At most four sessions before the next lever gets its turn. A lever that is only on or off goes straight to step 3.
+
+**Step 3, how the whole lap is judged:** one attempt against one has an error of 0.09 s, so it can show a record or a spoiled lap, not whether the challenger is faster. The attempts are therefore pooled: each block gives the challenger's average best lap minus `optimum-m1`'s on that practice (two against two; error 0.065 s after one block, 0.046 s after two, 0.038 s after three). If the challenger is not ahead after two blocks, the levers are taken out one by one, the least certain first.
 
 **Step 4, a proof that fits qualifying:** the next three practices, none left out unless the game or the recording failed; on each, two attempts of either driver, in the orders A B B A, B A A B, A B B A (six against six, about 2 hours 40 minutes). Compare the **best clean lap of each attempt**. The challenger becomes the qualifying
 driver if its six best laps average **at least 0.08 s faster** and it beats the pole in at least as many attempts. An attempt without a clean lap is a miss and is driven again for the average; more than two of the challenger's six
-missed, and it fails. Behind after two practices, it stops there. Taken up when the challenger's attempts look 0.1 to 0.15 s faster than `optimum-m1`'s on the same practices, over at least two practices.
+missed, and it fails. Behind after two practices, it stops there. Taken up when the pooled attempts of step 3 put the challenger 0.1 to 0.15 s ahead after at least two blocks. Those attempts chose the challenger, so they do not count in the proof.
 
 *Why 0.08 s:* on one practice an attempt's best lap scatters by 0.065 s (seven events of `optimum-m1`), the same when only laps 2 and 3 count, so six against six has an error of 0.038 s; 0.08 s is about twice that. How often it passes:
 
@@ -111,7 +113,7 @@ missed, and it fails. Behind after two practices, it stops there. Taken up when 
 driver again. *Where it does not work:* a change to how practice learns. Both drivers cannot share a practice then, and practices differ by far more than attempts; such a change keeps the present matched events and pass rule.
 **The race keeps its present rule**, and the present pass rule stays for anything judged by steadiness. A new qualifying driver changes nothing in the race: `optimum-m1-race` stays until a lever passes the race rule itself.
 
-**What keeps it honest:** gains found this way look larger than they are and do not simply add up, so step 3 checks the whole lap after every addition. One ledger line per try, failures too. Every counted lap clean, on the game's timer.
+**What keeps it honest:** gains found this way look larger than they are and do not simply add up, so the whole lap is checked over the blocks (step 3) and then proved with fresh attempts (step 4). One ledger line per try, failures too. Every counted lap clean, on the game's timer.
 Unchanged: Simulation mode, no aids, human-like inputs, event-scoped learning, no commands for particular corners (a lever may be tried at one place, but enters the challenger only as a general rule), practices not picked by their luck.
 
 ## What it saves
@@ -141,12 +143,11 @@ About one working block with tests. Each part gets a short check in the game fir
 
 ## First block, if accepted
 
-1. Finish the running warmth test, read it by best laps as well (that a cold first lap stays clean no longer matters in qualifying, only in the race); make the ranked list of lost time, and look for what makes events differ (both offline).
-2. Build the four parts; one 7-lap session with A and B **identical**, to see the real noise and that the switch does nothing by itself; then one practice and four attempts of `optimum-m1` in turn: 18 L with three fast laps, 15 L with two, 15 L with two, 18 L with three. That is its new starting point and shows what the shorter attempt costs.
-3. One practice, one attempt of `optimum-m1`, then the three highest-ranked levers, one session each. Push the best.
-4. Two or three attempts with the challenger for a record under 1:45.334.
+1. Finish the running warmth test, read it by best laps as well (that a cold first lap stays clean no longer matters in qualifying, only in the race); then offline, without a lap: the ranked list of lost time; the real noise at every place, from the 63 laps on file; and what makes events differ.
+2. Build the four parts. One practice; on it one 7-lap session with A and B **identical**, to check that the switch does nothing by itself, and four attempts of `optimum-m1` in turn: 18 L with three fast laps, 15 L with two, 15 L with two, 18 L with three. That is its new starting point and shows what the shorter attempt costs.
+3. The first real block: one practice, one attempt of `optimum-m1`, the three highest-ranked levers with one session each, the best one pushed, two attempts with the challenger for a record under 1:45.334, one more attempt of `optimum-m1`.
 
-**When to give up on the approach:** ten levers tried and none holds in the challenger. Then the larger designs (local optimal control, progress-based trajectories) get the time.
+**When to give up on the approach:** ten levers tried and the challenger is still not ahead of `optimum-m1` in the pooled attempts. Then the larger designs (local optimal control, progress-based trajectories) get the time.
 
 ## What would change in "Plan now"
 
@@ -154,7 +155,7 @@ About one working block with tests. Each part gets a short check in the game fir
 - **Aim:** no longer "0.14 s short of the pole". Qualifying is 0.26 s under it at best; the work is a faster best lap and getting it on demand.
 - **Item E, "then build":** the 0.05 s gate and the shared-practice screen give way to steps 1 to 3; the ranking sets the order.
 - **Step 6:** the qualifying proof above replaces matched events for levers that act in qualifying; learner changes keep them. Race rule unchanged.
-- **Standing texts to follow:** "qualifying must be clean" becomes "the counted lap must be clean"; the qualifying protocol becomes 15 L and three flying laps, in the event runner's defaults too.
+- **Standing texts to follow:** "qualifying must be clean" becomes "the counted lap and the last corner before it must be clean"; the qualifying protocol becomes 15 L and three flying laps, in the event runner's defaults too.
 
 ## Decisions
 
