@@ -83,6 +83,8 @@ Offline meanwhile, when no session drives: the pair check in plan 13 (state befo
    *Built 2026-12-23:* `--optimum-time-hold` (e), `--optimum-time-learn 0.015 0.01` (f), `--optimum-time-agree 0.06` (g). Without them the learner reproduces the logged
    practices as before. Replayed on eight failed practices, f and f with g ask at most 0.2 % more than now where they failed (the last corner, one practice). A limit of e: the
    sustained-grip learner takes two lessons from one state of the plan before either is driven, at most 3 % together (1.5 % a lap).
+   *Screen of e (20261223_125013, 5 laps, two pairs from lap 2): passed.* The logged plan of each pair's two laps differs only by what the corners were asked (rms error
+   of the speed ratio 0.0002 and 0.0003; 0.0050 and 0.0064 if the factors had moved). No incident fell inside a pair, so the cut's path has only the offline tests. f and g are screened with e on.
    *Screens:* e in one short session; f, then f with g, each two practice-only runs: all laps driven, at most 6 off-tracks each, and
    at most 6 slides in the two together (now 1.6 a practice); report peak sideslip and track clearance on the faster laps.
    A part that fails its screen leaves the package. *Expected* against `optimum-m1` (**inferred**: simulation times

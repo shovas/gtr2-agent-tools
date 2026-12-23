@@ -1755,7 +1755,8 @@ events `optimum-m1` stands at 1:45.726, so 0.13 s is missing, against events tha
 sets a pair's two laps to the same section factors, and the end-of-lap learner overwrites that in the same loop on every lap up to lap 10, which is
 where all the pairs are. The logged plan of two practices (20261223_091854, 20261222_203944) fits the updated factors in all six pairs (rms error of the
 speed ratio 0.0010 to 0.0027 against 0.0030 to 0.0085 for held ones); on the first pair a section moved by up to 3 %. Every statement here that the factors
-are held within a pair is wrong, and `optimum-m1` was measured and adopted with the overwrite. It stays as it is; holding them becomes an option.
+are held within a pair is wrong, and `optimum-m1` was measured and adopted with the overwrite. It stays as it is; holding them is an option,
+`--optimum-time-hold` (2026-12-23), and in the game they then hold: rms error 0.0002 and 0.0003 on the two pairs of 20261223_125013.
 
 **Interference (review 3a and 4; `scripts/gtr2-pair-interference.py`, 19 practices, 57 pairs).**
 
