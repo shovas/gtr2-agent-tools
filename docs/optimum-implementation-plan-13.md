@@ -1552,3 +1552,7 @@ qualifying lap 1 % faster in the corners that reached the most the pairs allow. 
 Measure: B minus A over adjacent lap pairs (laps 2 and 3, 4 and 5) in the regions 1335 to 2395 m and 2950 to 3955 m, lap time beside it. Worth
 pursuing (more pairs, or a longer reach) when B is at least 0.03 s faster there at 3 standard errors with no track limit on a B lap; dropped when
 under 1 standard error or slower. Not an adoption by itself.
+
+**Screen, first run (2026-12-22, 23:06): void.** The practice stopped on lap 8: a spin at the last corner (planned 2 % faster, a learner probe;
+about 1 % more speed there than other laps), then an engine stall the recovery could not clear. The recovery fault is general and is fixed
+(`docs/stuck-car-recovery-test.md`, "Engine restart after a stall"). The screen is run again under the same rule.

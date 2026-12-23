@@ -45,3 +45,13 @@ Does `--stuck-launch` return a stationary car to normal racing from (a) gravel o
 
 - The harness (step 1) is not built.
 - No game run has been made for this test.
+
+## Engine restart after a stall (2026-12-22)
+
+- **Fault (observed):** every stuck-car void on file from 2026-12-20 to 12-22 that was checked shows a stalled engine and alternating restart tries.
+  The try counter never reset, so a second stall began by pressing Ignition (switching a working ignition off), and the session's "stopped moving"
+  check (8 s) ended the run before the next try that would switch it on.
+- **Fix:** the counter resets while the engine runs; each stall starts with the Starter alone and every further try presses Ignition first; the
+  "stopped moving" check waits for the first four tries.
+- **Tested in game** (`--debug-stop 150 10 --debug-stall 153`, the new test hook that switches the engine off): the engine was restarted, stalled
+  twice more while reversing and restarted again, and the three laps completed (20261222_232811). Not tested: a car stuck on grass or gravel.

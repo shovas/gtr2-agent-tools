@@ -55,3 +55,5 @@ Time learner (candidate): the base plus `--optimum-time-learn 0.015 0.01 --optim
 - **[U]** `--optimum-time-alt 0.01` (with the event memory) plans every second flying lap 1 % faster in the corners that hit the three-pair ceiling; the
   events log names the arm of each lap (`time alt: lap n arm A|B`). Cheaper than matched events for differences under 0.1 s. Queue call:
   `--quali-laps 5 --fuel 22`.
+- **[T]** (2026-12-22) Stuck-car voids were engine stalls the restart handled badly (ignition toggled off, watchdog too short); fixed and tested with
+  `--debug-stall`. A spin in practice should now more often end in a completed practice.
