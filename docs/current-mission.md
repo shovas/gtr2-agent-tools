@@ -41,11 +41,13 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 3. **Learner changes, built and screened one at a time, largest measured loss first** (proof and adoption: step 6). Each is replayed against the
    failed practices and compared with the current learner on the logged events; replay cannot predict what changed commands do, so it screens and does
    not prove. a, b and d act during practice: replay, and practice-only runs (`gtr2-event-queue.py --practice-only`) for whether a practice still
-   completes; c acts only on the final multipliers and can also be screened inside an event.
+   completes; c acts only on the final multipliers and can also be screened inside an event. The purpose is fewer poor outcomes, not bolder good ones: by
+   the estimate above the poor events left more (seeds 5 and 6 about 0.18 s, seed 4 about 0.11 s), and the caps do not move. All of these come before
+   any longer practice.
    a. Step size from this event's own evidence: sensitivity, agreement, margin to the cap and predicted against measured gain, shrinking after a poor
       outcome. One pair at 1480 or 3140 m already shows two to three times its noise, so a clear corner need not wait three pairs. Spend pairs where
       the expected gain is high, stop probing settled corners and keep one confirmation against unchanged. Pooled slopes from other events are for this
-      budget only, never for the driver.
+      budget only, never for the driver, and pooling as a learning rule stays closed without a materially better formulation.
    b. Graded evidence instead of open or closed (supported, promising, unsafe today, infeasible), keeping apart the estimate, its uncertainty and what
       may be applied today (practice may explore beyond it; qualifying applies the best supported): one marginal slide does not close a side for good,
       one noisy pair or one fast pass does not establish it.
