@@ -1703,3 +1703,13 @@ foreseen happened: in the first candidate event one noisy pair moved 3140 m two 
 faster pays there; in the second it ended 1.04 and that event was 0.2 s faster. The option stays off. A next form must size by agreement (simulated:
 doubled from the second agreeing pair 0.607 against 0.627 bold and 0.518 current, about 0.06 s), under the 0.07 s a matched test can resolve, so it
 waits for a package.
+
+**What the car does with the asked speed (2026-12-23; `scripts/gtr2-asked-speed.py`, 14 learner practices, 42 mirrored pairs, each corner's sign
+random).** Share of the asked difference: the plan's lowest speed moved as asked (0.87 to 1.16). The car's lowest speed followed at 470, 660, 3140 and
+4525 m (0.84 to 1.13), about half at 2615 and 4005 m (0.51, 0.58), and **not at all at 1175, 1480, 2095 and 3885 m** (-0.69 to -0.33, standard errors
+0.03 to 0.21). Exit speed hardly moves anywhere (-0.16 to 0.16) but 470 m (0.39) and 1175 m (-1.29). Seconds per +1 %: 1480 m -0.055 and 3885 m
+-0.019 although the apex speed does not rise there, so the gain is made on the way in; 1175 and 2095 m lose with more (+0.026, +0.010). By the level
+the learner had reached (not randomised): the worth of 1 % shrinks or turns at 660 m (-0.040 to -0.016), 1175, 2095 (+0.040 above 1.005), 2615
+(-0.080 to +0.007), 3885 (-0.034 to -0.008) and 4005 m; 1480 and 3140 m still pay at 1.02 (-0.048, -0.044). Reading (**inferred**): the multiplier is
+nearly used up outside 1480 and 3140 m, so more reach is worth little, and where the apex speed does not follow (1480, 3885 m first) the next degree
+of freedom is the approach: brake point and release apart from the apex speed (step 5 of "Plan now").

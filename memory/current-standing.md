@@ -16,6 +16,8 @@ Updated 2026-12-23, night. Plan and rules: "Plan now" of `docs/current-mission.m
   pooled-slope summary gives 0.06), not with the section factors.
 - **[T]** (2026-12-23) The bold step (change a, first form) is not adopted (plan 13). Plain `optimum-m1` had one more lap-1 track limit in qualifying
   (20261223_082027): the cold slide the warmth scale removes.
+- **[T]** (2026-12-23) Asked speed: the car's apex speed follows at 470, 660, 3140, 4525 m and not at 1175, 1480, 2095, 3885 m, where time still
+  moves (`scripts/gtr2-asked-speed.py`). **[I]** More multiplier reach is worth little; next degree of freedom is the approach at 1480 and 3885 m.
 - **Next offline:** learner changes one at a time, largest measured loss first (step size
   from the event's own evidence, graded evidence; the larger third step and the recent-laps normal are worth about 0.04 s together).
 - Driving records exported through 2026-12-22 (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.

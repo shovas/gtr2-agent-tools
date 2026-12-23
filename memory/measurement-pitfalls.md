@@ -19,3 +19,5 @@ Claims dated 2026-12-22 or earlier.
 - **[I]** (2026-12-23) The learner's event means scatter by about 0.12 s with its seed: the event pass rule resolves only about 0.17 s at nine events
   a side. Do not queue matched events for a change worth a few hundredths; screen it inside an event, or pair the seeds.
 
+- **[O]** (2026-12-23) A scratch table with the column headings in another order than the values read as "the car follows 1:1". Print a manipulation
+  check beside the outcome and compare it with the expected value before believing either.
