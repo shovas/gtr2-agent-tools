@@ -22,6 +22,8 @@ Updated 2026-12-23, afternoon. Plan and rules: "Plan now" of `docs/current-missi
   3885 m the unwind throttle gate holds the apex 2 m/s under plan: the multiplier there already moves only the approach (plan 13).
 - **[T]** (2026-12-23) Four learner pairs instead of three (`--optimum-time-learn-from 2`): not adopted, 0.077 s paired gain at 0.7 standard errors
   (two event pairs: 0.036 s slower, 0.189 s faster), so the test stopped by its rule (plan 13).
-- **Next:** the learner package (factors really held within a pair, 1.5 % probe with a 1 % step, two steps where pairs agree), then warmth in
-  qualifying with practices shared by both arms ("Plan now", "Next, in order").
+- **[T]** (2026-12-23) The learner package (factors held within a pair, 1.5 % probe, two steps on agreement) passed its practice screens but is worth
+  only about 0.04 s: options off by default, no matched events.
+- **Next:** warmth in qualifying with practices shared by both arms (running since 2026-12-23 14:32), then a measured search for time outside the
+  corner-speed multiplier ("Plan now", item E).
 - Driving records exported through 2026-12-22 (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.

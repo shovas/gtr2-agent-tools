@@ -43,6 +43,11 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
 - **[T]** (2026-12-23) Four pairs instead of three (`--optimum-time-learn-from 2`): 0.077 s paired gain at 0.7 SE after two event pairs, stopped by
   its rule. Not shown to be worthless: the events are too noisy for a change this size.
 
+- **[O]** (2026-12-23, 76 pairs) More speed pays less the more is already asked: each 1 % lowers a corner's worth by about 0.015 s per 1 %. Simulate a learner
+  with that fading, or its gain comes out more than twice too large (package: 0.11 s expected, 0.04 s with it).
+- **[T]** (2026-12-23) Learner package (`--optimum-time-hold`, probe 1.5 %, `--optimum-time-agree 0.06`): four practices complete without a track limit, but
+  worth only about 0.04 s, so no matched events. **[I]** Any learner of these multipliers can add about 0.10 s at most: look elsewhere for the pole.
+
 ## Where the events differ (2026-12-22, seeds 4 and 5 against four controls)
 
 - **[T]** Control time per corner region repeats to 0.002 to 0.02 s between events, so a region comparison shows a learner's effect far more sharply

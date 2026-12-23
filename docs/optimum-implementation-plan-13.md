@@ -1802,6 +1802,11 @@ know that a larger probe can slide more: the practice screen decides that. The c
 probed on one side less; the learner already divides by the difference actually asked and drops a pair under 0.4 probe, so a clipped probe is not read
 as "no benefit".
 
+**The package after its screens (2026-12-23): not taken to matched events.** Fitted to what the four screen practices themselves show, its gain over `optimum-m1` is about 0.04 s, not
+the 0.11 s of the table (three pairs, at 0.7 of linear): the worth of speed fades by 0.015 to 0.016 s per 1 % for every 1 % already added, more than the "fading" column assumed. That fit leans a little towards fading
+where noise decides a corner's steps, but 470 and 1480 m, which step up every time, show the same (0.010 to 0.019). Its tenth percentile rises by 0.04 to 0.06 s, so it is still the better learner on
+paper. What is left for any learner of these multipliers is about 0.10 s. Details in "Plan now", step 3.
+
 **Variance reduction (6): closed before in a simpler form.** "Item 2 (brief b)" above fitted segment times on entry speed, gear, tyre temperature,
 yaw, sideslip and lap number and tested held out: no gain in the quiet segments, and the two large reductions were the learning trend and the gear. New here are only the differences
 within a *pair* and earlier control disturbances. One offline pass over the logged pairs (fuel, tyres, speed, heading and offset at the line before each lap; at a region's entry only as a

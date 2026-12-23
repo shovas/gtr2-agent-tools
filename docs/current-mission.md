@@ -32,11 +32,11 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 **Next, in order** (A to E; "step" means the numbered steps below, which hold the details)
 A. **Done 2026-12-23: the four-pair test (`--optimum-time-learn-from 2`) is not adopted** (gain 0.077 s, paired standard error 0.112 s: under one, where the
    rule stops; plan 13). The package keeps three pairs and `optimum-m1` stays the control for C and D.
-B. Build the learner package, each part an option that is off by default (step 3, e to g), with offline tests and the replay of the failed practices; then
-   practice-only screens.
-C. The warmth option's qualifying test with shared practices (step 4, end).
-D. Matched events for the package.
-E. If pole pace is still marginal, stop adding to the learner and look outside the multiplier (steps 5 and 7, then the live capability estimate M3 and
+B. **Done 2026-12-23: the learner package (step 3, e to g) is built and passed its practice screens, but not the gate for matched events:** on the screens' own
+   pairs it is worth about 0.04 s, under the 0.07 s bar. It stays an option, off by default.
+C. The warmth option's qualifying test with shared practices (step 4, end). *Running since 2026-12-23 14:32.*
+D. No matched events for the package (B).
+E. **Next after C.** Pole pace is still missing and no learner of the multiplier can close it (step 3): stop adding to the learner and look outside the multiplier (steps 5 and 7, then the live capability estimate M3 and
    adaptive trajectories M4 of plan 13). Measure the opportunity first, in seconds a lap: time spent stabilising after direction changes; acceleration lost while
    recovering from path error; braking and steering competing for the same tyre; differences in the state the car enters connected corners with; grip unused although
    more speed is asked. One lever that saves 0.1 s dependably goes before several of 0.02 s.
@@ -89,6 +89,12 @@ Offline meanwhile, when no session drives: the pair check in plan 13 (state befo
    *Screen of f (20261223_130240, 132344; seeds 5424369 and 3241800): passed.* All 10 laps driven in both, no track limit, four slides together (2615 and 4525 m, two each).
    On the faster laps peak sideslip and track clearance were as with 1 % (20261223_091854, 115237), except one 14.4-degree slide at 4525 m that stayed on the track. At 470, 1480, 3140 and
    3885 m five of the six pairs or more said faster.
+   *Screen of g with e and f (20261223_134714, 140817; the same seeds): passed.* All 10 laps in both, no track limit, two slides together (4525 m, one each; the larger, 17.5
+   degrees, stayed on the track). Two steps were taken once at 470 m and twice each at 1480 and 3140 m, always towards faster.
+   *Gate for matched events: not met.* Worth, fading, noise and slides fitted to the four screens' 12 pairs (`gtr2-learner-sim.py --pairs 3 --from ...`): the package gains 0.391 s against
+   0.340 s now, so 0.05 s, or 0.04 s at 0.7 of linear; on the 64 pairs of 20 practices with the 1 % probe 0.06, or 0.04 s; tenth percentile 0.04 to 0.06 s better. The earlier 0.11 s assumed that
+   a corner's worth does not fade as its speed rises. It does: 0.016 s per 1 % for each 1 % (error 0.003; 0.015 on the 64 pairs), so a corner worth 0.07 s for the first 1 % is worth 0.04 s
+   for the third. **The most any learner of these multipliers could still add under the caps is about 0.14 to 0.15 s (0.10 s at 0.7), not enough for the 0.14 s missing.**
    *Screens:* e in one short session; f, then f with g, each two practice-only runs: all laps driven, at most 6 off-tracks each, and
    at most 6 slides in the two together (now 1.6 a practice); report peak sideslip and track clearance on the faster laps.
    A part that fails its screen leaves the package. *Expected* against `optimum-m1` (**inferred**: simulation times
