@@ -5,7 +5,7 @@
 
 ## Plan now (2026-12-23, after the user's review through `24cf2da`)
 
-**Aim:** make the demonstrated 1:45.417 dependable: a mean flying lap under 1:45.593 in each of two matched events, with the car adapting to its own
+**Aim:** make the demonstrated 1:45.417 dependable: a mean flying lap under 1:45.593 (*pole pace* below), with the car adapting to its own
 state. Removing poor learning outcomes counts at least as much as making good ones faster (seeds 4 and 5 differ by 0.24 s, four times the 0.06 s
 the mean is short).
 
@@ -63,8 +63,8 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
      rerun for a void (the 00:36 void was infrastructure and does not count); a second void stops.
    - *Expected, from past events:* cold 58 C and reference 87 C, so about 0.15 at the chicane on lap 1 and 0.83 on lap 2 (82 C there against 87 to 92
      on learning laps). Lap 2 is a counted lap and no second lap has slid, so report its time against `optimum-m1`'s lap 2: what is withheld costs.
-   - *Margin:* taking most of the 2.5 % off should plan about 41.0 to 41.5 m/s at 431 m, at or just under the edge above. Report that speed with the
-     slide (the tool prints it).
+   - *Margin (calculated on the 29 short-fuel learner sessions so far):* the option would have planned 40.2 to 41.5 m/s at 431 m, median 41.2; only seed
+     4's three sessions come out above 41.4, in the gap where nothing has been driven. Report that speed with the slide (the tool prints it).
    - *Passes:* the race run (`--quali-laps 10 --fuel 49 --mode quick`), L.86 and then `optimum-m1` with the option, under the race rule. A race pass makes the latter a named race model; qualifying stays `optimum-m1`.
    - *Fails:* read the logged warmth at the chicane against the slide before changing anything.
    - It scales only the learner. If lap 1 still slides, scale the section factors' increases by the same warmth next (they are the other half of the
@@ -82,7 +82,8 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
      each pair of events gets one seed drawn at random and given to both arms (`--optimum-time-seed`), and the standard error is that of the paired
      differences, both fixed before the run; the pass rule's other conditions stand. Three events of the first learner with one seed
      scattered by 0.05 s, so a paired difference by about 0.07 s (a rough figure): nine pairs resolve about 0.07 s, and 0.05 s would need about 20.
-     So a package goes to matched events only when its screens add up to 0.07 s or more. One that does not pass leaves `optimum-m1` in place.
+     So a package goes to matched events only when its expected gain is 0.07 s or more: from the screen for c, and for a, b and d
+     from step 2's measured time lost to the fault each removes. One that does not pass leaves `optimum-m1` in place.
 7. **Robustness and disturbance sensitivity** (last corner first): compare clean and failed passes at like approach speeds (wheel load, deflection,
    rear sideslip growth, stability before and after, path spread, kerb hits); try small line, braking or speed changes that keep the gain; no new
    generic slide predictor, and no prediction claim without held-out data. Then plan M's robustness suite.
@@ -93,8 +94,9 @@ summed best sectors. Aim for more margin than 0.06 s, so that pole pace does not
 
 **Milestones, kept apart** (claim only what is shown):
 - *Pole lap:* one clean qualifying lap under 1:45.593 on the game's timer. Reached 2026-12-22 (1:45.417, 20261222_173407).
-- *Pole pace:* in each of two matched events, the mean flying lap (laps 2 to 4, all sessions) under 1:45.593, qualifying clean. One of the two
-  needed (event 20261222_171316: 1:45.528; the other two, 185622 1:45.767 and 203944 1:45.666, were not under it).
+- *Pole pace:* the mean flying lap (laps 2 to 4, all sessions) under 1:45.593 in two matched events in a row, **and** over all matched events of that
+  driver together, qualifying clean. No event is left out: at its present mean and scatter an unchanged `optimum-m1` would collect two single events
+  under the pole within nine by luck (about 80 %). Not reached: 1:45.528, 1:45.767, 1:45.666 (20261222_171316, 185622, 203944), mean 1:45.653.
 - *Accepted driver:* pole pace plus the pass rule and race pace. Not yet: the pass rule is met and the race run was faster but not clean.
 
 **Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):

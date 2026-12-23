@@ -5,7 +5,8 @@ Updated 2026-12-23, night. Plan and rules: "Plan now" of `docs/current-mission.m
 - Target: qualifying pole **1:45.593**, clean and repeatable, with race pace kept (mission, plan M).
 - **[T]** Qualifying driver: `optimum-m1` (L.86 + learn-high 1.20, gear stay 1.3, per-corner time learner). Three events: mean flying lap 1:45.528,
   1:45.767, 1:45.666 (mean 1:45.653) against 1:45.957 for five controls (4.2 standard errors), all clean.
-- **[T]** Best lap on the game's timer: **1:45.417** (20261222_173407). Pole pace (mean under the pole in two events): one of two.
+- **[T]** Best lap on the game's timer: **1:45.417** (20261222_173407). Pole pace (two matched events in a row and the mean of all under
+  the pole): not reached.
 - **[T]** Race driver: `optimum-l86`. `optimum-m1` was 0.31 s faster on a 10-lap race run (1:46.001 against 1:46.313) with one track limit on lap 1.
 - **[T]** That breach is a cold-tyre first-lap slide ([time-learner.md](time-learner.md)); L.86 slides as much at 50 L without leaving the track.
 - **[U]** Remedy `--optimum-cold-scale` not yet tested: its first run never recorded the cold temperature. Fix it, check saving and loading, rerun;

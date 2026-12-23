@@ -1584,6 +1584,12 @@ slide on any first lap (123550 to 125556, 5.2 to 5.7 degrees) with the chicane m
 551 m does not (40.5 to 40.9 against 39.5 to 40.8). So it is the approach, factor times multiplier, on tyres at about 61 C. The gap is found after the
 fact on one car, fuel load and track: an observation to test, not a setting.
 
+**What the option would have planned** (29 short-fuel learner first laps, warmth 0.12 to 0.15 at 431 m): 40.2 to 41.5 m/s, median 41.2, against 41.2 to
+42.5 as driven; the 50 L race lap 41.1 against 42.1.
+
+**Pole pace tightened.** Two single events under the pole say little: with mean 1:45.653 and scatter 0.12 s each `optimum-m1` event has a 0.31 chance,
+so two of nine come by luck with 0.82. The milestone now needs two in a row and the mean of all matched events.
+
 **Scatter with the seed held** (events 064530, 082758 and 121457, first learner, all seed 1, all in 3rd gear at 3140 m): means 1:45.757, 1:45.861,
 1:45.813, standard deviation 0.05 s, final multipliers within 0.01 of each other. Different seeds scatter by 0.12 s (another learner version), so the
 exploration drawn looks like a large part of the seed spread; three events a side cannot prove it. A paired difference would scatter by about 0.07 s.
