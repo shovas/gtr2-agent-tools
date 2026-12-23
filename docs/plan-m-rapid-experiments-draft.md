@@ -1,6 +1,6 @@
 # Draft: rapid experiments and one-lap qualifying for plan M
 
-**Status: a proposal for the user's review (2026-12-23, second version). Not in force.** The plan in force is "Plan now" in `docs/current-mission.md`;
+**Status: a proposal under the user's review (2026-12-23, second version); four points are decided (last section). Not in force until it is moved into "Plan now".** The plan in force is "Plan now" in `docs/current-mission.md`;
 nothing there has been changed for this. Two ideas of the user: (1) find what makes the car faster with the fewest laps, push it until its gain runs out,
 then take the next lever; (2) a qualifying time is one lap, not an average.
 
@@ -142,8 +142,7 @@ About one working block with tests. Each part gets a short check in the game fir
 
 ## For the user to decide
 
-Decided (user, 2026-12-23): qualifying is the best lap or two of a fresh attempt, not an average; **only the counted lap must be clean**; **15 L per attempt**, with a warm-up lap and two fast laps.
+Decided (user, 2026-12-23): qualifying is the best lap or two of a fresh attempt, not an average; **only the counted lap must be clean**; **15 L per attempt**, with a warm-up lap and two fast laps; **the qualifying proof of step 4** (six best laps against six, 0.08 s) for changes that act in qualifying. The present
+pass rule stays for changes to how practice learns, and the race rule stays.
 
-Open:
-1. The qualifying proof of step 4 (six best laps against six, 0.08 s) beside the present pass rule.
-2. The rest of the draft: the loop, the challenger with provisional changes, and the goals *record* and *on demand*.
+Open: the rest of the draft (the loop, the challenger with provisional changes, the goals *record* and *on demand*), and with it the move of all this into "Plan now".
