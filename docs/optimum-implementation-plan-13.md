@@ -1685,3 +1685,12 @@ of all pairs 0.653 / 0.481 (not built: it replaces the step rule). With half the
 is about 0.07 s of measured gain at 0.7 of linear (**inferred**). Replayed on the ten logged practices it asks the same at the two failed places within
 0.004, ends 1480 and 3140 m higher (to their caps) and pushes 1175 and 2095 m further down. Screen: two practice-only runs for completion, then, with
 the package rule of step 6, matched events.
+
+*Practice screen (20261223_042308, 044418):* both completed their 10 laps, 2 and 0 track limits (the 2 on lap 10 near 2600 m, a place earlier practices
+left the track too). Multipliers after three pairs: 1.02 1.02 1.00 1.04 0.98 1.01 1.04 1.02 1.01 0.99 and 1.02 1.01 0.99 1.04 0.99 1.01 1.03 1.01 0.99
+1.00; 1480 m reaches 1.04.
+
+*Matched events (fixed before the run, 2026-12-23 05:15):* `optimum-m1` against `optimum-m1` with `--optimum-time-bold 0.03`, no warmth scale in either.
+Each pair shares a seed drawn at random (12601431 and 1853366); order control, candidate, candidate, control. Three qualifying sessions of 4 flying laps, the event's value
+the mean of laps 2 to 4. Pass rule of 2026-12-18 with the standard error of the paired differences; two pairs first, more while undecided, stop below one
+standard error. A voided event is rerun once with its seed; qualifying track limits count against the arm.
