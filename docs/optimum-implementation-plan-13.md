@@ -1635,3 +1635,8 @@ measure (peak sideslip, 420 to 640 m, flying lap 1) was fixed before any of its 
 reading waited for the lap change into flying lap 1, and the tracker starts on that line, so no change is seen. The option was inert, so the event is
 a plain `optimum-m1` event (unmatched: for the seed spread and the learning histories, not the pole-pace milestone; stated before its results). My
 earlier check of this path was a reading of the code, not a run: the pre-test checklist's short session would have caught it.
+
+**Result of the second run's event (20261223_004850 to 013000).** Practice completed; nine flying laps, mean 1:45.684, best 1:45.623, no track
+limit. Unmatched plain `optimum-m1` (seed 4413682). The first laps slid as expected (9.5 and 10.1 degrees at 41.9 and 41.7 m/s planned).
+
+**Temperature fix (`66a44da`) and save check (20261223_014023):** the memory holds both, cold 57.5 C and reference 77.9 C (a 4-lap session).
