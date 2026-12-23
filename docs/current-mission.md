@@ -35,14 +35,14 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
    normal sideslip, caps, closed directions, final multipliers, qualifying. Done when plan 13 has a table that gives, where it can be estimated, each
    cause's share of the seed spread (exploration drawn, car capability, slide penalties, timing noise, early closure, too little reach, the two
    learners interacting). It picks the first change of step 3. No seed selection.
-   *First result (47 practice pairs, a rough estimate):* what the learner ends with is about 0.14 s short of its own caps where the evidence is
+   *First result (47 practice pairs, a rough estimate; `scripts/gtr2-learner-budget.py`):* what the learner ends with is about 0.13 s short of its own caps where the evidence is
    consistent, the last corner left out: 3140 m 0.06, 1480 m 0.04, 2615 m 0.02, 3885 m 0.01. The last corner offers nothing to count on: the
    randomised speed trial found no gain there (+0.005 s per 1 %, error 0.016), and it is where practices spin. Changes c and d below are worth 0.04 s together, too little for the pole or for the bar in step 6.
 3. **Learner changes, built and screened one at a time, largest measured loss first** (proof and adoption: step 6). Each is replayed against the
    failed practices and compared with the current learner on the logged events; replay cannot predict what changed commands do, so it screens and does
    not prove. a, b and d act during practice: replay, and practice-only runs (`gtr2-event-queue.py --practice-only`) for whether a practice still
    completes; c acts only on the final multipliers and can also be screened inside an event. The purpose is fewer poor outcomes, not bolder good ones: by
-   the estimate above the poor events left more (seeds 5 and 6 about 0.18 s, seed 4 about 0.11 s), and the caps do not move. All of these come before
+   the estimate above the poor events left more (seeds 5 and 6 about 0.19 s, seed 4 about 0.09 s), and the caps do not move. All of these come before
    any longer practice.
    a. Step size from this event's own evidence: sensitivity, agreement, margin to the cap and predicted against measured gain, shrinking after a poor
       outcome. One pair at 1480 or 3140 m already shows two to three times its noise, so a clear corner need not wait three pairs. Spend pairs where
@@ -51,7 +51,7 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
    b. Graded evidence instead of open or closed (supported, promising, unsafe today, infeasible), keeping apart the estimate, its uncertainty and what
       may be applied today (practice may explore beyond it; qualifying applies the best supported): one marginal slide does not close a side for good,
       one noisy pair or one fast pass does not establish it.
-   c. One step more after three agreeing pairs, within caps (prepared, not applied; replay asks nothing new at seven failed practices; the 1.04 screen
+   c. One step more after three agreeing pairs, within caps (not in the code yet; replay asks nothing new at seven failed practices; the 1.04 screen
       measured its 1480 m step). The simple form of a: dropped if a works.
    d. Sideslip normal from recent laps: helped one of six practices (0.02 s); only together with another change.
 4. **Race transfer (to be run again).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
@@ -79,7 +79,7 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 5. **A second degree of freedom** (approach and braking, apex and exit) only where the multiplier is saturated, the region shows opposing effects and
    the gain is worth laps; smooth, from geometry, no commands for particular places. The screen suggests extra speed acts on the approach.
 6. **Proof and adoption.**
-   - *Screens* (inside one event, `--optimum-time-alt`): ABBA lap order; before the next one make the starting arm alternate between sessions (now
+   - *Screens* (inside one event, `--optimum-time-alt`; judged with `scripts/gtr2-screen-report.py`): ABBA lap order; before the next one make the starting arm alternate between sessions (now
      drawn at random) and bound B by the practice caps; check from the log that the arms planned and drove the intended difference, carry-over into the next lap, fuel and tyre temperature at lap starts, errors by
      session. A screen never adopts anything.
    - *Matched events:* learner means vary by about 0.12 s with the seed, so with separate variances nine events a side (the 85-lap cap) resolve only

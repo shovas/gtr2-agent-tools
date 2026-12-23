@@ -56,7 +56,7 @@ random ("Plan now", step 6).
 - **[T]** `--optimum-time-alt 0.01` (with the event memory) plans half the flying laps 1 % faster in the corners that hit the three-pair ceiling (driven
   once, on every second lap; the ABBA order since then has not been driven); the
   events log names the arm of each lap (`time alt: lap n arm A|B`). Cheaper than matched events for differences under 0.1 s. Queue call:
-  `--quali-laps 5 --fuel 22`.
+  `--quali-laps 5 --fuel 22`. Judge it with `scripts/gtr2-screen-report.py <qualifying run ids>`.
 - **[T]** (2026-12-22) Stuck-car voids were engine stalls the restart handled badly (ignition toggled off, watchdog too short); fixed and tested with
   `--debug-stall`. A spin in practice should now more often end in a completed practice.
 - **[T]** (2026-12-23) Heavy disk work while a session drives stalls the control loop: copying the runs folder caused gaps up to 0.66 s, a spin and a

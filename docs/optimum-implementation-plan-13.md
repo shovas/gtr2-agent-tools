@@ -1594,8 +1594,8 @@ so two of nine come by luck with 0.82. The milestone now needs two in a row and 
 **What the learner leaves (step 2, first result).** Seconds per +1 % planned speed from all 47 practice pairs of 2026-12-22 and 23 (standard errors 0.002
 to 0.007): 470 m -0.052, 660 -0.015, 1175 +0.016, 1480 -0.057, 2095 +0.008, 2615 -0.039, 3140 -0.051, 3885 -0.019, 4005 +0.002, 4525 -0.041. Applied to
 the final multipliers of the six practices with the current rules this predicts gains of 0.52, 0.41 and 0.38 s for seeds 4, 5 and 6 against 0.43, 0.19
-and 0.29 measured (ratio 0.7), so the amounts below are multiplied by 0.7. Short of the caps where the slope is clear: 0.22 s, of which the last corner
-0.08. Replayed final multipliers: recent-laps normal 0.003 s on average (one practice of six), one step more after three agreeing pairs 0.04 s, both
+and 0.29 measured (ratio 0.7), so the amounts below are multiplied by 0.7. Short of the caps where the slope is clear: 0.21 s, of which the last corner
+0.08 (`scripts/gtr2-learner-budget.py`). Replayed final multipliers: recent-laps normal 0.003 s on average (one practice of six), one step more after three agreeing pairs 0.04 s, both
 0.04 s. Limits: linear, practice at 50 L, pairs from several learner versions, caps taken as safe. The last
 corner's slope is biased (judged only in the 25 of 47 pairs that did not slide): the randomised trial gives +0.005 s per 1 % (error 0.016) there, so its
 0.08 s is not counted. The other corners agree with that trial (`memory/imola-mc12-corners.md`). An estimate for choosing work, not a gain to claim.
