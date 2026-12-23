@@ -1544,3 +1544,11 @@ pass rule is met. Race pace next.
 
 **What limits the learner next.** Several corners end practice at 1.03, the most three lap pairs of 1 % steps can reach, while the last pair still
 finds the faster side quicker. Candidates, one at a time: more reach (pairs or step), the recent-laps sideslip normal, the caps.
+
+**Screen: were three lap pairs too few? (2026-12-22, about 23:30, decided before the run).** 1480 and 3140 m ended at 1.03, the most three pairs
+allow, in three of four learner practices or nearly, with the last pair still finding faster quicker; their caps allow about 1.037. A difference of
+about 0.05 s cannot be settled between events (seed spread 0.12 s), so it is measured inside one: `--optimum-time-alt 0.01` plans every second
+qualifying lap 1 % faster in the corners that reached the most the pairs allow. One event (`optimum-m1`, three sessions of 5 laps on 23 L).
+Measure: B minus A over adjacent lap pairs (laps 2 and 3, 4 and 5) in the regions 1335 to 2395 m and 2950 to 3955 m, lap time beside it. Worth
+pursuing (more pairs, or a longer reach) when B is at least 0.03 s faster there at 3 standard errors with no track limit on a B lap; dropped when
+under 1 standard error or slower. Not an adoption by itself.

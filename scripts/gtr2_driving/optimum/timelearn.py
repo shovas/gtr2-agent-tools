@@ -100,6 +100,15 @@ class CornerTimeLearner:
             return np.minimum(self.m, self.caps())
         return np.minimum(self.m * (1.0 + self.delta * self.probe(k)), self.caps())
 
+    def extended(self, pairs, add):
+        """The learned multipliers with `add` more on the corners that stepped towards faster at every one of `pairs` pairs (the most they allow),
+        not above hi. For --optimum-time-alt: were the pairs too few there?"""
+        return np.where(self.m >= 1.0 + pairs * self.step - 1e-4, np.minimum(self.m + add, self.hi), self.m)
+
+    def shape(self, rid, mult, ds):
+        """factor() for any multipliers."""
+        return LT.speed_shape(rid, np.asarray(mult, float) - 1.0, 1.0, ds, self.width)
+
     def factor(self, rid, k, ds):
         """The factor on the planned speed at each point of the path for multipliers(k). The change between two corners is spread over `width`
         metres: a step over 50 m made the driver brake hard where a slower corner followed a faster one."""

@@ -58,6 +58,9 @@ qualifying only.
 more speed. By the rule written before the run the race keeps L.86. **The qualifying driver is now the named model `optimum-m1`**
 (`scripts/driving_models.json`), and the driver draws the learner's seed per run and records it.
 
+**Running (2026-12-22, about 23:30):** one `optimum-m1` event with `--optimum-time-alt 0.01` in qualifying, a screen for whether the learner's
+three pairs stop short at 1480 and 3140 m (plan 13, decided there before the run).
+
 **Milestones, kept apart** (claim only what is shown):
 - *Pole lap:* one clean qualifying lap under 1:45.593 on the game's timer. Reached 2026-12-22 (1:45.417, 20261222_173407).
 - *Pole pace:* in each of two matched events, the mean flying lap (laps 2 to 4, all sessions) under 1:45.593, qualifying clean. One of two

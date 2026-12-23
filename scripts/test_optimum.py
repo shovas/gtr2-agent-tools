@@ -629,6 +629,17 @@ def t_run_record():
         check("run record: fuel 21.4 to 0.9, one lap, outcome; no user name", (ja["fuel_start"], ja["fuel_end"], len(ja["laps"]), ja["outcome"]) == (21.4, 0.9, 1, "completed") and "somebody" not in text and "_wd" not in text)
 
 
+def t_time_alt():
+    from gtr2_driving.optimum import timelearn as TL
+    L = TL.CornerTimeLearner([100.0, 400.0, 700.0, 990.0], delta=0.01, step=0.01)
+    L.m = np.array([1.03, 1.02, 1.04])
+    B = L.extended(3, 0.01)
+    check("time alt: only the corners at the most three pairs allow go further, not above hi", np.allclose(B, [1.04, 1.02, 1.04]), str(B))
+    check("time alt: with no pairs saved every corner at nominal or above moves", np.allclose(L.extended(0, 0.01), [1.04, 1.03, 1.04]), str(L.extended(0, 0.01)))
+    rid = np.array([0] * 30 + [1] * 30 + [2] * 30)
+    check("time alt: the shape of the learned multipliers is factor()", np.allclose(L.shape(rid, L.multipliers(None), 10.0), L.factor(rid, None, 10.0)), "")
+
+
 def t_slide_timer():
     """K38: one continuous slide of 0.2 s at any loop rate; broken dips and wheelspin on the power are none."""
     from gtr2_driving.optimum import longitudinal as LO
@@ -1175,6 +1186,7 @@ def main():
     t_line_trial()
     t_speed_pattern()
     t_time_learner()
+    t_time_alt()
     t_speed_trial()
     t_section_factors()
     t_tail_swing()

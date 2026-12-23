@@ -49,3 +49,9 @@ Time learner (candidate): the base plus `--optimum-time-learn 0.015 0.01 --optim
 - **[I]** Offline analysis beside a timed session can disturb the driver's loop; it was run at low CPU priority (`nice -n 19`).
 - **[T]** A queue can be ended after the running event, without killing the game, if its script tests for a stop file before each event.
 - **[O]** Writing up a finished queue before starting the next one left the game idle for long stretches.
+
+## Alternating plans inside one qualifying session (2026-12-22)
+
+- **[U]** `--optimum-time-alt 0.01` (with the event memory) plans every second flying lap 1 % faster in the corners that hit the three-pair ceiling; the
+  events log names the arm of each lap (`time alt: lap n arm A|B`). Cheaper than matched events for differences under 0.1 s. Queue call:
+  `--quali-laps 5 --fuel 22`.

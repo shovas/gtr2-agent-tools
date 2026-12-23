@@ -53,6 +53,14 @@ def load_time(path, n):
     return f if len(f) == n and all(0.9 <= x <= 1.1 for x in f) else None
 
 
+def load_time_pairs(path):
+    """The lap pairs behind the practice multipliers (0 = none saved)."""
+    try:
+        return int(json.loads(path.read_text(encoding="utf-8"))["time"]["pairs"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0
+
+
 def load(path, k, n=None):
     """The factors as a list; ValueError when the memory is missing, of something else, or not plausible. n: the number of sections (None = not checked)."""
     try:
