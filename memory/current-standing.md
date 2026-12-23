@@ -16,7 +16,9 @@ Updated 2026-12-22, afternoon.
 - **[T]** **User rule, 2026-12-22:** practice off-tracks no longer void an event; qualifying must be clean (`docs/current-mission.md`, "Plan now").
 - **[T]** Capped learner, seed 4 (20261222_171316 practice, 173407 to 175410 qualifying): nine flying laps, mean **1:45.528**, best **1:45.417**, no
   track limit: the first event with its mean under the pole 1:45.593. Gain where the learner raised the plan (470, 3140, 1480, 3885 m).
-- **Running next:** control, then learner seed 5, then race pace; decisions fixed beforehand in "Plan now" of `docs/current-mission.md`.
+- **[T]** Capped learner, seed 5 (20261222_185622, 191714 to 193719): mean **1:45.767**, clean; its control (182602 to 184605) 1:45.968. Two learner
+  events against four controls: 0.29 s at 2.4 standard errors, **undecided**.
+- **Running now** (started 2026-12-22 about 20:00): control, then learner seed 6; then race pace if decided. Decisions fixed beforehand in "Plan now" of `docs/current-mission.md`.
 - Not measured: race pace at 50 L with the learner.
 - After that: race pace at 50 L with whatever learner passes; the 2547 m braking slide (same place as the speed trial's six off-tracks on
   slower laps) is being traced.

@@ -37,10 +37,17 @@ practice-only reliability screen as the gate: failures under the old rule were m
 | The control event also far faster than its usual 1:45.91 to 1:45.95 (under 1:45.85) | Conditions shifted: judge the gain only, claim no pole pace from this pair |
 | Race pace slower than the base beyond its error, or unclean | Adopt for qualifying only; the race keeps L.86 |
 
+**Candidate event 2, result (2026-12-22, 19:47):** seed 5 mean 1:45.767 (best 1:45.631), control 1:45.968, both qualifying clean, both practices
+complete. Over all counted events: candidate 1:45.528 and 1:45.767, mean 1:45.647; controls 1:45.929, 1:45.911, 1:45.957, 1:45.968, mean 1:45.941.
+Gain 0.29 s, every candidate event under the control mean. Standard error, separate variances for each arm (as in queues 36 and 37): 0.12 s, so
+**2.4 standard errors: undecided**. Pooling the variances would say 3.9, but it borrows the control's scatter (0.03 s) for a candidate that varies
+with its seed (0.17 s). By the table: one more pair (control, then seed 6), started 2026-12-22 evening. Stop: a storage or recording fault; the
+table's rows otherwise, unchanged.
+
 **Milestones, kept apart** (claim only what is shown):
 - *Pole lap:* one clean qualifying lap under 1:45.593 on the game's timer. Reached 2026-12-22 (1:45.417, 20261222_173407).
 - *Pole pace:* in each of two matched events, the mean flying lap (laps 2 to 4, all sessions) under 1:45.593, qualifying clean. One of two
-  (20261222_171316: 1:45.528).
+  (20261222_171316: 1:45.528; 20261222_185622: 1:45.767, not under it).
 - *Accepted driver:* pole pace plus the pass rule and race pace. Not yet.
 
 **Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):

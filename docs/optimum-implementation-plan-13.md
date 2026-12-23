@@ -1514,3 +1514,15 @@ The seed-3 practice voided on a rear slide under braking at about 2547 m (sidesl
 | Full events while the question was practice reliability | qualifying and control time spent on a learner not yet viable | practice-only screen |
 
 **Replay of the six voided practices with the current rules at a 1 % probe:** four would now be asked at or below the plain plan, two at about 1 % above it. 154116 (braking slide at 2547 m) happened at essentially the plain speed: the base driver's own weakness. The replay feeds laps driven under older rules, so it screens rather than predicts.
+
+**Capped learner, matched events (2026-12-22, 16:00 to 19:47).** Flying laps 2 to 4, game time.
+
+| Event | Mean | Best |
+|---|---|---|
+| Control 182602–184605 | 1:45.968 | 1:45.917 |
+| Seed 4, 173407–175410 | **1:45.528** | **1:45.417** |
+| Seed 5, 191714–193719 | 1:45.767 | 1:45.631 |
+
+Against four counted controls (mean 1:45.941): gain 0.29 s at 2.4 standard errors (separate variances), undecided; a third pair runs. All learner
+practices here drove their laps. The event-to-event spread of the learner (0.24 s between seeds 4 and 5) is large beside the control's (0.06 s
+range): what one practice learns depends on its exploration.
