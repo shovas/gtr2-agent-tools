@@ -1626,7 +1626,7 @@ a driver or model failure. Run again.
 **Second review of the integration (2026-12-23, offline).** The pass rule cannot resolve the changes being queued: the learner's event means have a
 standard deviation of 0.12 s (1:45.528, 1:45.767, 1:45.666), so the standard error of a difference is 0.12 x sqrt(2/n) and three errors are 0.29 s at
 three events a side and 0.17 s at nine. Hence the package and common-seed design in "Plan now". Also: learner changes reordered (poor outcomes
-first), a lap-1 condition added to the race rule before any run under it, and the outcome of a failed warmth test stated. The warmth test's lap
+first; later the same night by measured loss, "What the learner leaves"), a lap-1 condition added to the race rule before any run under it, and the outcome of a failed warmth test stated. The warmth test's lap
 measure (peak sideslip, 420 to 640 m, flying lap 1) was fixed before any of its results were read.
 
 **Warmth test, second run (2026-12-23, 00:48): not a test of the scaling.** The practice saved the multipliers but no tyre temperatures: the cold

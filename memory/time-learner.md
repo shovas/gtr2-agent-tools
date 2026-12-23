@@ -45,7 +45,8 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
   from the whole session's median, so late laps trip it.
 - **[T]** (replay, 2026-12-22) Taking the corner's normal from its last three normal laps, or raising the limit by what the lap's other corners ran
   over theirs, asks the same as now on all six failed practices, and leaves 2095 and 2615 m one step higher on seed 5 (seed 4 unchanged).
-- **[U]** Put the simpler one (last three) into the next learner version, not into the running comparison; about 0.04 s expected where it applies.
+- **[I]** (2026-12-23) The simpler one (last three) helps one practice of six, by about 0.02 s: last in the plan's order, only together with another
+  change ("Plan now", step 3).
 - **[T]** (2026-12-23) Learned speeds are learned on warm tyres. Applied from the start of qualifying, the chicane at 470 m slides on the cold first
   lap (25 of 28 sessions, 0 of 36 without the learner). This was the race breach. **[O]** What separates them completely is the planned speed at 431 m,
   section factor times multiplier: 41.7 m/s and up slid, 41.4 and down did not.
