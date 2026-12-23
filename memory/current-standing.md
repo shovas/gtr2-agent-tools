@@ -9,5 +9,5 @@ Updated 2026-12-23, night. Plan and rules: "Plan now" of `docs/current-mission.m
 - **[T]** Race driver: `optimum-l86`. `optimum-m1` was 0.31 s faster on a 10-lap race run (1:46.001 against 1:46.313) with one track limit on lap 1.
 - **[T]** That breach is a cold-tyre first-lap slide ([time-learner.md](time-learner.md)); L.86 slides as much at 50 L without leaving the track.
 - **[U]** Remedy under test (2026-12-23): `--optimum-cold-scale`; rule in "Plan now". If it passes, the race run against L.86.
-- **Next offline:** reconstruct the learning histories of the seeds; then one learner change at a time (larger third step, recent-laps sideslip normal).
+- **Next offline:** reconstruct the learning histories of the seeds; then learner changes one at a time, poor outcomes first (recent-laps sideslip normal, graded evidence, then the larger third step).
 - Driving records exported through 2026-12-22 (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.

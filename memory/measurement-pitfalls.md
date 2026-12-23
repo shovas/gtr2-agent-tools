@@ -16,3 +16,6 @@ Claims dated 2026-12-22 or earlier.
 - **[O]** Event means differ by about 0.09 s between equal drivers: two events a side give a weak error estimate (pass rule: `docs/current-mission.md`).
 - **[T]** (2026-12-23) Number the laps of a full log from all its rows, then filter: numbering after dropping rows without a path position made a
   first-lap event look like a second-lap one, and the wrong cause was reported.
+- **[I]** (2026-12-23) The learner's event means scatter by about 0.12 s with its seed: the event pass rule resolves only about 0.17 s at nine events
+  a side. Do not queue matched events for a change worth a few hundredths; screen it inside an event, or pair the seeds.
+

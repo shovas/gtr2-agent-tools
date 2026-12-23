@@ -5,61 +5,79 @@
 
 ## Plan now (2026-12-23, after the user's review through `24cf2da`)
 
-**Aim:** make the demonstrated 1:45.417 dependable: two matched events with the mean flying lap under 1:45.593. Removing poor learning outcomes
-counts at least as much as making good ones faster (seeds 4 and 5 differ by 0.24 s, four times the 0.06 s the mean is short).
+**Aim:** make the demonstrated 1:45.417 dependable: a mean flying lap under 1:45.593 in each of two matched events, with the car adapting to its own
+state. Removing poor learning outcomes counts at least as much as making good ones faster (seeds 4 and 5 differ by 0.24 s, four times the 0.06 s
+the mean is short).
 
-**What stands.** `optimum-m1` qualifies, `optimum-l86` races. The pass rule under "Standing rules" and qualifying clean. **Race rule:** a candidate
-drives all 10 laps on 50 L after practice with no track limit and its mean of laps 2 to 10 is at most 0.1 s slower than L.86's. Practice may leave
-the track (user 2026-12-22) but must drive all its laps; spins and recoveries are still counted and reported, and a recovered spin does not make the driving
-acceptable. Physics plan for a start and for feasibility, in-game learning for where it is wrong, live feedback for the car as it is: keep all three.
+**What stands.** `optimum-m1` qualifies and is the control for any new qualifying change; `optimum-l86` races. The pass rule under "Standing rules"
+applies, and qualifying must be clean. **Race rule:** a candidate drives all 10 laps on 50 L after practice with no track limit, its mean of laps 2 to 10 is at most
+0.1 s slower than L.86's, and on lap 1 its peak sideslip through the chicane is no more than 0.5 degrees above L.86's in the same queue (one run
+cannot show that a rare breach is gone). Practice may leave the track (user 2026-12-22) but must drive all its laps; each event's record states its
+practice off-tracks, spins, recoveries and voids, and a recovered spin does not make the driving acceptable. Physics plan for a start and for
+feasibility, in-game learning for where it is wrong, live feedback for the car as it is: keep all three.
 
-**Established on 2026-12-23** (plan 13, "Review of 2026-12-23"):
-- **Race breach:** on the first flying lap the rear tyres are about 61 to 63 C (80 on lap 2) and the chicane exit slides. Learned speeds cause it in
-  qualifying (22 of 25 first laps over 8 degrees, against 0 of 36 without the learner, `learn-high 1.20` and gear stay 1.3 included). At 50 L L.86
-  slid as much without the learner (9.6 against 9.9 degrees), only without leaving the track: there the warm-learned section factors are enough.
-  Both cars arrived 1.7 to 1.9 m/s over plan. (The "40.1 and 39.4 m/s" were both planned speeds; my first reading had used lap 2.)
-- **Longer reach** (1.04 against 1.03 at 1480 and 3140 m): B asked 1 % more, the car drove 0.1 to 0.2 % faster with the minimum speed unchanged.
-  1480 m 0.029 s faster, 3140 m not resolved; undecided by its rule. B went 0.2 % past the practice's sideslip caps, unintended.
+**Established** (details in plan 13, "Review of 2026-12-23"):
+- **Race breach:** on flying lap 1 the rear tyres are 61 to 63 C (80 on lap 2) and the chicane exit slides. In qualifying, learned speeds cause it:
+  over 8 degrees on 22 of 25 first laps with them and 0 of 36 without (all 36 with `learn-high 1.20` and practice's section factors, 15 with gear
+  stay 1.3). At 50 L, L.86 without the learner slid about as much (9.6 against 9.9 degrees, one run each) and stayed on the track; its section
+  factors, learned on warm tyres, are the likely cause there. Both cars arrived 1.7 to 1.9 m/s over plan.
+- **Longer reach:** 1.04 against 1.03 asked 1 % more; the car drove 0.1 to 0.2 % faster, minimum speed unchanged. 1480 m 0.029 s faster, 3140 m not
+  resolved: undecided.
 - **Seeds** agree at 470 and 1480 m. A poor run lost where a noisy first pair sent a corner the wrong way or a slide pushed it below nominal.
 
-**Order of work** (the review's order; a game test and offline work run side by side)
+**Order of work** (the review's order; offline work runs beside a game test, at low priority)
 1. **Longer reach: screened.** What stops each corner (five learner practices): out of updates at 1480 m (4 of 5) and 3140 m (3 of 5); its cap at
-   470 m (all) and 660 m (2); a slide closing the faster side at 4525 m (all) and 2095, 2615 m (1); elsewhere not enough evidence. No local optimum is
-   shown anywhere. Before another such screen, bound B by the practice caps (they must go into the event memory). Ways to get reach
-   where it pays, to be compared: the final extrapolation (3a), confidence-sized steps (3d), more pairs within the agreed protocol; caps stay unless a
-   change is justified on its own.
+   470 m (all) and 660 m (2); a slide closing the faster side at 4525 m (all) and 2095, 2615 m (1); elsewhere not enough evidence. A local optimum
+   is shown nowhere. Ways to get reach where it pays: change 3c or 3d, or more pairs within the agreed protocol; caps stay unless a change is
+   justified on its own.
 2. **Learning histories (offline, next).** For every learner event: factors, asked and applied perturbations, region times, grip-learner changes,
-   normal sideslip, caps, closed directions, final multipliers, qualifying. Attribute the seed spread to: exploration drawn, car capability, slide
-   penalties, timing noise, early closure, too little reach, the two learners interacting. No seed selection.
-3. **One learner change at a time, replayed against the failures first.** (a) One step more after three agreeing pairs (final multipliers only,
-   within caps; replay asks nothing new at seven failed practices; 1480 and 3140 m would go to about 1.038). (b) Sideslip normal from recent laps.
-   (c) Graded evidence instead of open or closed (supported, promising, unsafe today, infeasible), keeping apart the estimate, its uncertainty and what
-   may be applied today: one marginal slide does not close a side for good, one fast pass does not establish it.
-   (d) Step size from sensitivity, agreement, margin to the slide envelope and predicted against measured gain; stop probing settled corners and keep
-   one confirmation against unchanged. Prefer these to longer practice; pooled slopes stay closed without a better formulation.
-4. **Race transfer (test running).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
-   and the coolest learning lap, no constants, no lap-number rule. **One `optimum-m1` event, rule** (lap measure clarified before any result was
-   read): in all three qualifying sessions lap 1's peak sideslip between 420 and 640 m is at most 8 degrees (`scripts/gtr2-first-lap.py`), the logged
-   warmth reaches 1.00 before lap 2 ends, no track limit, and laps 2 to 4 average under 1:45.80 (a sanity check, not a measure of effect). One
-   rerun for a void; a second void stops. Then the race run against L.86 under the race rule. It scales only the learner: if lap 1 still slides like
-   L.86, next are the section factors and braking on cold tyres, then observed response and the coming maneuver, not temperature alone.
-   Not yet examined for this breach: brake release, gear, the path correction, kerb variation.
+   normal sideslip, caps, closed directions, final multipliers, qualifying. Done when plan 13 has a table that gives, where it can be estimated, each
+   cause's share of the seed spread (exploration drawn, car capability, slide penalties, timing noise, early closure, too little reach, the two
+   learners interacting). It picks the first change of step 3. No seed selection.
+3. **Learner changes, built and screened one at a time, poor outcomes first** (proof and adoption: step 6). Each is replayed against the failed
+   practices and compared with the current learner on the logged events; replay cannot predict what changed commands do, so it screens and does not
+   prove. a, b and d act during practice, so replay is their only screen; c acts only on the final multipliers and can be screened inside an event.
+   a. Sideslip normal from recent laps (against marginal slides).
+   b. Graded evidence instead of open or closed (supported, promising, unsafe today, infeasible), keeping apart the estimate, its uncertainty and
+      what may be applied today: one marginal slide does not close a side for good, one noisy pair or one fast pass does not establish it.
+   c. One step more after three agreeing pairs (final multipliers only, within caps; replay asks nothing new at seven failed practices; prepared,
+      not applied; its 1480 m step is what the 1.04 screen measured).
+   d. Step size from sensitivity, agreement, margin to the slide envelope and predicted against measured gain, shrinking after a poor outcome; stop
+      probing settled corners and keep one confirmation against unchanged. Pooled slopes stay closed without a better formulation.
+4. **Race transfer (running).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap and
+   the coolest learning lap; no constants, no lap-number rule.
+   - *Rule for one `optimum-m1` event with it:* in all three qualifying sessions lap 1's peak sideslip between 420 and 640 m is at most 8 degrees
+     (`scripts/gtr2-first-lap.py`), the logged warmth reaches 1.00 before lap 2 ends, no track limit, and laps 2 to 4 average under 1:45.80. One
+     rerun for a void (the 00:36 void was infrastructure and does not count); a second void stops.
+   - *Passes:* the race run, L.86 and then `optimum-m1` with the option, under the race rule. A race pass makes the latter a named race model; qualifying stays `optimum-m1`.
+   - *Fails:* read the logged warmth at the chicane against the slide before changing anything.
+   - It scales only the learner. If lap 1 still slides like L.86, next are section factors and braking on cold tyres, then observed response and the
+     coming maneuver, not temperature alone. Not yet examined for this breach: brake release, gear, the path correction, kerb variation, and
+     `learn-high` and gear stay at 50 L.
 5. **A second degree of freedom** (approach and braking, apex and exit) only where the multiplier is saturated, the region shows opposing effects and
-   the gain is worth laps; smooth, from geometry, no commands for particular places. The screen suggests the extra speed acts on the approach.
-6. **Matched events for pole pace.** A/B screens: ABBA lap order (starting arm is drawn per session, not forced to alternate), check carry-over into
-   the next lap, fuel and tyre temperature at lap starts, session-level errors; a screen never adopts anything.
+   the gain is worth laps; smooth, from geometry, no commands for particular places. The screen suggests extra speed acts on the approach.
+6. **Proof and adoption.**
+   - *Screens* (inside one event, `--optimum-time-alt`): ABBA lap order; before the next one make the starting arm alternate between sessions (now
+     drawn at random) and bound B by the practice caps; check carry-over into the next lap, fuel and tyre temperature at lap starts, errors by
+     session. A screen never adopts anything.
+   - *Matched events:* learner means vary by about 0.12 s with the seed, so with separate variances nine events a side (the 85-lap cap) resolve only
+     about 0.17 s. Changes worth 0.03 to 0.06 s cannot be proved singly this way:
+     each is screened alone and the survivors go into one package (the one exception to checklist item 5). For its comparison with `optimum-m1`,
+     each pair of events gets one seed drawn at random and given to both arms (`--optimum-time-seed`), and the standard error is that of the paired
+     differences, both fixed before the run; the pass rule's other conditions stand. If the paired scatter is near 0.05 s, nine pairs resolve about 0.05 s; it is not yet measured. A package that does not pass
+     leaves `optimum-m1` in place.
 7. **Robustness and disturbance sensitivity** (last corner first): compare clean and failed passes at like approach speeds (wheel load, deflection,
-   rear sideslip growth, path spread, kerb hits); try small line, braking or speed changes that keep the gain; no new generic slide predictor, and no
-   prediction claim without held-out data. Then plan M's robustness suite.
+   rear sideslip growth, stability before and after, path spread, kerb hits); try small line, braking or speed changes that keep the gain; no new
+   generic slide predictor, and no prediction claim without held-out data. Then plan M's robustness suite.
 
-**Opportunity budget** (after step 2, from `optimum-m1`, not L.86): gained by learning; lost to poor histories; held by caps; unused acceleration or
-braking; trajectory sensitivity; controller execution (the car drives a fraction of what is asked). Compatible states only, no summed best sectors;
-aim for more margin than 0.06 s so that pole pace does not depend on a lucky event.
+**Opportunity budget** (with step 2's table, from `optimum-m1`, not L.86): gained by learning; lost to poor histories; held by caps; unused
+acceleration or braking; trajectory sensitivity; controller execution (the car drives a fraction of what is asked). Compatible states only, no
+summed best sectors. Aim for more margin than 0.06 s, so that pole pace does not depend on a lucky event.
 
 **Milestones, kept apart** (claim only what is shown):
 - *Pole lap:* one clean qualifying lap under 1:45.593 on the game's timer. Reached 2026-12-22 (1:45.417, 20261222_173407).
-- *Pole pace:* in each of two matched events, the mean flying lap (laps 2 to 4, all sessions) under 1:45.593, qualifying clean. One of two
-  (20261222_171316: 1:45.528; not under it: 185622 1:45.767, 203944 1:45.666).
+- *Pole pace:* in each of two matched events, the mean flying lap (laps 2 to 4, all sessions) under 1:45.593, qualifying clean. One of the two
+  needed (event 20261222_171316: 1:45.528; the other two, 185622 1:45.767 and 203944 1:45.666, were not under it).
 - *Accepted driver:* pole pace plus the pass rule and race pace. Not yet: the pass rule is met and the race run was faster but not clean.
 
 **Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):

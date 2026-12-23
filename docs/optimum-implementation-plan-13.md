@@ -1570,10 +1570,10 @@ speeds -0.08 and +0.11 m/s. The car realizes a fraction of the extra request, on
 
 **The race breach.** First laps through 470 m, 100 sessions of 2026-12-22 and 23: rear tyres 61 C (lap 2: 79), slide over 8 degrees on 24 first
 laps and on no second lap. By group: learned speeds in qualifying 22 of 25 (exit 6.4 m/s under plan), no learner 0 of 36 (1.7 under), race sessions
-1 of 1 each for L.86 and the candidate, practices (nothing learned applied yet) almost none. So corrections learned on warm tyres are applied to
-cold ones: the learner's multipliers in qualifying, and at 50 L already the section factors (L.86's equal slide). `learn-high 1.20` and gear stay
-1.3 are in the 36 qualifying sessions that did not slide, so neither causes it alone. Lap 1 also arrives fast (+1.3 m/s over plan at 431 m with the
-learner, +0.9 without, -0.1 to -0.6 on lap 2): cold braking is part of it.
+1 of 1 each for L.86 and the candidate, practices (nothing learned applied yet) 0 of 37. So corrections learned on warm tyres are applied to
+cold ones: the learner's multipliers in qualifying, and at 50 L already the section factors (L.86's equal slide). All 36 sessions without the learner
+had `learn-high 1.20` and practice's section factors, 15 of them gear stay 1.3 too, and none slid: none of those causes it alone at 18 L. Lap 1 also arrives fast (+1.3 m/s over plan at 431 m with the
+learner, +0.9 without, -0.6 on lap 2): cold braking is part of it.
 
 **Seed spread** (region time against five controls; controls repeat to 0.001 to 0.026 s): seeds 4, 5, 6 gained alike at 470 m (-0.12 to -0.14) and
 1480 m (-0.08). 3140 m: -0.13, -0.09, -0.07 as the multiplier ended 1.03, 1.02, 1.00 (seed 6's first pair read +0.023 s and sent it down). 2095 and
@@ -1590,3 +1590,10 @@ orders (ABBA). Not read, both blocked: the Gaussian-process trust-region paper (
 **Tyre-warmth test, first run (2026-12-23, 00:36): void, infrastructure.** I copied the `scripts` folder, telemetry included, while it drove; the
 control loop stalled up to 0.66 s (none in the neighbouring runs), one stall at turn-in for the last corner, and the practice ended on off-tracks. Not
 a driver or model failure. Run again.
+
+**Second review of the integration (2026-12-23, offline).** The pass rule cannot resolve the changes being queued: the learner's event means have a
+standard deviation of 0.12 s (1:45.528, 1:45.767, 1:45.666), so the standard error of a difference is 0.12 x sqrt(2/n) and three errors are 0.29 s at
+three events a side and 0.17 s at nine. Hence the package and common-seed design in "Plan now". Also: learner changes reordered (poor outcomes
+first), a lap-1 condition added to the race rule before any run under it, and the outcome of a failed warmth test stated. The warmth test's lap
+measure (peak sideslip, 420 to 640 m, flying lap 1) was fixed before any of its results were read.
+
