@@ -4105,5 +4105,29 @@
       "improve",
       "New script gtr2-first-lap.py: shows how the car behaved through the Imola chicane on the first flying lap (cold tyres) and the second"
     ]
+  ],
+  "f721536": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "213036e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5384de0": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "5069bc3": [
+    [
+      "fix",
+      "The event summary now reports practice and qualifying track limits separately, and the learner replay shows what each corner ends at"
+    ]
   ]
 }
