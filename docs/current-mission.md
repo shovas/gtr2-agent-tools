@@ -53,11 +53,16 @@ qualifying track limit, no incomplete practice. Pole pace is not shown (one even
 it drives all 10 laps with no track limit and its mean of laps 2 to 10 is not more than 0.1 s slower than the control's. Otherwise it is adopted for
 qualifying only.
 
+**Race run, result (2026-12-22, 22:54): adopted for qualifying only.** Laps 2 to 10: candidate 1:46.001 against L.86 1:46.313 (0.31 s faster, best
+1:45.832), all 10 laps driven by both, but **one track limit** for the candidate, on lap 1 at the 470 m chicane exit, where the learner asks about 1 %
+more speed. By the rule written before the run the race keeps L.86. **The qualifying driver is now the named model `optimum-m1`**
+(`scripts/driving_models.json`), and the driver draws the learner's seed per run and records it.
+
 **Milestones, kept apart** (claim only what is shown):
 - *Pole lap:* one clean qualifying lap under 1:45.593 on the game's timer. Reached 2026-12-22 (1:45.417, 20261222_173407).
 - *Pole pace:* in each of two matched events, the mean flying lap (laps 2 to 4, all sessions) under 1:45.593, qualifying clean. One of two
   (20261222_171316: 1:45.528; not under it: 185622 1:45.767, 203944 1:45.666).
-- *Accepted driver:* pole pace plus the pass rule and race pace. Not yet.
+- *Accepted driver:* pole pace plus the pass rule and race pace. Not yet: the pass rule is met and the race run was faster but not clean.
 
 **Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):
 1. Write what will decide it and what stops it (runs, failures).
@@ -87,8 +92,8 @@ the state, one row per card and per game session.
   negative; cap about 85 laps a side. Guardrails, judged on qualifying and race (practice off-tracks are reported, not judged: user 2026-12-22): no fewer clean laps, no new track-limit failures, race pace (50 L) not slower beyond its error.
   Measured scatter 2026-12-18: 0.065 s per qualifying lap (plan 12 section 59.9). For race-pace candidates the same logic on 10-lap 50 L runs.
 - **Mission (user, 2026-12-18 night): plan M** (`docs/optimum-implementation-plan-13.md`) with a performance focus; plan L is exhausted (plan 12 section 59.12, binding: nothing closed there is reopened without new evidence).
-- **Qualifying base (user, 2026-12-18): L.86 + `--optimum-learn-high 1.20`** (step 0.015), 1:45.93 mean over 27 laps against 1:46.01 (plan 12
-  section 59.7, 4.8 standard errors). L.86 stays the race base.
+- **Qualifying base (2026-12-22): `optimum-m1`** = L.86 + `--optimum-learn-high 1.20`, gear stay 1.3 and the per-corner time learner, 1:45.653 mean
+  over three events (above). Before it: L.86 + learn-high 1.20 (user, 2026-12-18; 1:45.93 over 27 laps). L.86 stays the race base.
 - Plan G (`docs/optimum-implementation-plan-7.md`) and its ledger (`docs/optimum-plan-g-ledger.md`, sessions 3.x to 5.26, paired runs 1 to 7)
   are records. Its passed gates and models stand. Plans A to F (`docs/optimum-implementation-plan.md`, `-2.md` to `-6.md`) are records only.
 - **Heel-and-toe allowed (user, 2026-12-09):** C1 may blip the throttle while the brake is held on downshifts in braking (plan H

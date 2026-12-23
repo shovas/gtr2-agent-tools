@@ -20,8 +20,10 @@ Updated 2026-12-22, afternoon.
   events against four controls: 0.29 s at 2.4 standard errors, **undecided**.
 - **[T]** Third pair (seed 6): 1:45.666 against 1:46.022. **The learner passes the pass rule for qualifying:** 0.30 s at 4.2 standard errors over three
   learner and five control events. Pole pace not shown (one of three events under the pole).
-- **Running now** (started 2026-12-22 about 21:40): race pace, L.86 then the candidate (seed 7), 10 laps on 50 L; the rule is in "Plan now" of
-  `docs/current-mission.md`.
+- **[T]** Race run (20261222_215222 L.86, 223416 candidate): 1:46.313 against 1:46.001 over laps 2 to 10, one candidate track limit on lap 1 (470 m
+  exit). **Adopted for qualifying only:** model `optimum-m1` in `scripts/driving_models.json`; the race keeps `optimum-l86`.
+- **Next:** qualifying pace is 0.06 s short of the pole on average. Candidates, one at a time: more reach for the learner (corners end at 1.03,
+  the most three pairs allow), the recent-laps sideslip normal ([time-learner.md](time-learner.md)).
 - Not measured: race pace at 50 L with the learner.
 - After that: race pace at 50 L with whatever learner passes; the 2547 m braking slide (same place as the speed trial's six off-tracks on
   slower laps) is being traced.

@@ -1537,3 +1537,10 @@ higher; for the next learner version.
 **Third pair and verdict (2026-12-22, 19:48 to 21:30).** Control 200923–202928 1:46.022; seed 6, 210035–212039, 1:45.666 (best 1:45.538, a second
 clean lap under the pole). Three learner events against five controls: 0.30 s at 4.2 standard errors, every learner event under the control mean: the
 pass rule is met. Race pace next.
+
+**Race run and adoption (2026-12-22, 21:31 to 22:54).** One event each, 10 laps on 50 L after practice. Laps 2 to 10: L.86 1:46.313, candidate (seed
+7) 1:46.001, but one candidate track limit on lap 1 (470 m chicane exit: 40.1 against 39.4 m/s planned). Adopted for **qualifying only** as
+`optimum-m1`; the race keeps L.86. The learner's seed is now drawn per run and recorded.
+
+**What limits the learner next.** Several corners end practice at 1.03, the most three lap pairs of 1 % steps can reach, while the last pair still
+finds the faster side quicker. Candidates, one at a time: more reach (pairs or step), the recent-laps sideslip normal, the caps.

@@ -1699,6 +1699,11 @@
       "extends": "optimum-l84",
       "options": "--optimum-sustained-drive --optimum-learn-err-room 2.0",
       "note": "plan L L.86, the qualifying driver (2026-12-17): L.84 with sustained grip also learned on the power (K41) and path errors taken as incidents only near the edge of the track (K42); 28 L (FuelSetting 27), five sessions of 7 laps in turn with L.84: median 1:46.06, best 1:45.97 (L.84 1:46.19, 1:46.08); one track limit in 70 qualifying laps; docs/optimum-implementation-plan-12.md section 56.9"
+    },
+    "optimum-m1": {
+      "extends": "optimum-l86",
+      "options": "--optimum-learn-high 1.20 --optimum-gear-stay 1.3 --optimum-time-learn 0.01 0.01 --optimum-time-learn-from 4",
+      "note": "plan M, the qualifying driver since 2026-12-22 (qualifying only; the race keeps optimum-l86): the per-corner time learner with gear stay 1.3; drive it as an event (practice of 10 laps, then qualifying with the event memory). Three events against five L.86+learn-high 1.20 controls: mean 1:45.653 against 1:45.957 (4.2 standard errors), best 1:45.417, no qualifying track limit; race run 0.31 s faster but one track limit on lap 1. docs/optimum-implementation-plan-13.md"
     }
   }
 }
