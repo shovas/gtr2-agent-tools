@@ -48,7 +48,7 @@ that the results were averaged instead of taking the best.
   where it still pays. Levers were turned down so far for costing steadiness; for one lap some may be worth another look. The counted lap itself must be clean, as now, and so must the
   **last corner before it**: a track limit anywhere from braking for that corner to the line voids the lap that starts there, because a wide exit carries extra speed over the line. Any other fault on the warm-up lap does not matter. An attempt ends when the car is stuck or after two off-tracks;
   an attack setting that spoils more than one attempt in three is too much (the proof allows two in six).
-- **Levers only a one-lap run has:** how hard the warm-up lap works the tyres; how its last corner is driven (inside the limits), since it sets the speed over the line; the two-lap attack setting; tyre pressures for two laps instead of ten
+- **Levers only a one-lap run has:** how hard the warm-up lap works the tyres (the out lap stays as it is; changing it is the user's decision); how its last corner is driven (inside the limits), since it sets the speed over the line; the two-lap attack setting; tyre pressures for two laps instead of ten
   (+10 kPa was slower before, on an older driver; any setup change is the user's decision).
 
 ## Why not simply wait for a record lap
@@ -78,11 +78,11 @@ clear. (Another place in the same screen had an error of 0.032: noisy places nee
 | 0 Look | nothing | up to an hour | Is there time to win here, and has this form failed before? (ranked list, "Plan now" item E) |
 | 1 Touch | one 7-lap session on 28 L; laps 1 and 2 are not counted, laps 3 to 7 are A B A B A (next time B A B A B) | 15 min | Does it change what it should, and is its place faster? |
 | 2 Push | A is the amount found so far, B the next one up (twice, then half as much again) | 15 min each | Does the extra step still add time? |
-| 3 Attack | the best amount goes into the challenger; two qualifying attempts a block with it | 8 min each | Clean? A new record? Is the challenger ahead of `optimum-m1` over all blocks so far? |
+| 3 Attack | what worked goes into the challenger; after the block's levers, two qualifying attempts with it | 8 min each | Clean? A new record? Is the challenger ahead of `optimum-m1` over all blocks so far? |
 | 4 Prove | the challenger against `optimum-m1`, see below | about 3 h | Is it the new qualifying driver? |
 
 *Why lap 2 is not counted:* it is on average 0.14 s slower than laps 3 and 4, which are alike. Counted, it would make whichever arm drives it look slow. In A B A B A an even drift cancels. Five laps are few: the error at a place is about
-1.6 times that of the 12-lap screen above, so 0.01 s at a quiet place and 0.05 s at a noisy one. The error used in the rules is the place's own, measured once from the 63 laps on file; five laps are too few to estimate it afresh.
+1.6 times that of the 12-lap screen above, so 0.01 s at a quiet place and 0.05 s at a noisy one. The error used in the rules is that of the lever's places added together, measured once from the 63 laps on file; five laps are too few to estimate it afresh.
 
 *The lever's places are named before the session:* everywhere it acts, each with the stretch after it, added up. Behind the last corner that stretch runs over the line into the next lap and is counted with the corner. Choosing the best-looking corner afterwards would find a "gain" in pure noise, and since a lever is a general rule it usually acts in
 several corners. A lever that acts only at a noisy place needs 0.10 s there to show in one session, or about four sessions for 0.05 s: take it later or in a larger dose.
@@ -91,11 +91,12 @@ In step 1, A is always the challenger as it stands and B the same with the new l
 
 **Step 1, after each session:**
 - **Follow** if the car changed as intended **and** its places together are at least 0.03 s faster and by more than twice the error; **or** a B lap was a clean record and its places are not slower.
-- **Repeat once** if in between. Then follow or drop.
+- **Repeat once** if in between, and judge both sessions together by the same rule (the error is then 0.7 times as large). What is still in between is dropped.
 - **Drop** if the car did not change (mend it once, or leave it), if its places are not faster, or if the rest of the lap loses more than twice its own error (about 0.17 s). A smaller loss there proves nothing: a harmless lever looks as if it gave 0.05 s back in one session of four. What happens right after a place is already counted with it.
-- A slide or a lost lap does not drop a lever by itself: it marks the limit of the dose for one lap.
+- **A lost lap** (a track limit, also at the last corner before the lap; a spin; a large slide at the lever's places) gives no time but is counted. Leaving it out silently would make a risky lever look faster, since the untidy laps disappear.
+  One lost B lap in a session marks the limit: the lever is repeated with a smaller amount. Two, and it is dropped.
 
-**Step 2, until its gains run out:** go on while each step adds at least 0.02 s at its places (where they are noisy: while the total still grows after a repeat); stop at the first that adds nothing or spoils more laps than it improves, and keep the amount before it. At most four sessions before the next lever gets its turn. A lever that is only on or off goes straight to step 3.
+**Step 2, until its gains run out:** go on while each step adds at least 0.02 s at its places (where they are noisy, judged after a repeat); stop at the first that adds nothing or loses a B lap, and keep the amount before it. At most four sessions before the next lever gets its turn. A lever that is only on or off goes straight to step 3.
 
 **Step 3, how the whole lap is judged:** one attempt against one has an error of 0.09 s, so it can show a record or a spoiled lap, not whether the challenger is faster. The attempts are therefore pooled: each block gives the challenger's average best lap minus `optimum-m1`'s on that practice (two against two; error 0.065 s after one block, 0.046 s after two, 0.038 s after three). While the challenger grows, the pooled figure lags behind it, on the safe side. Attempts beyond these two are for the record only and stay out of the pool. What follows after two blocks is under "What to expect".
 
@@ -171,7 +172,7 @@ in two blocks a record under 1:45.334 comes about one time in ten at 0.05 s and 
 - **Aim:** no longer "0.14 s short of the pole". Qualifying is 0.26 s under it at best; the work is a faster best lap and getting it on demand.
 - **Item E, "then build":** the 0.05 s gate and the shared-practice screen give way to steps 1 to 3; the ranking sets the order.
 - **Step 6:** the qualifying proof above replaces matched events for levers that act in qualifying; learner changes keep them. Race rule unchanged.
-- **Standing texts to follow:** "qualifying must be clean" becomes "the counted lap and the last corner before it must be clean"; the qualifying protocol becomes 15 L and three flying laps, in the event runner's defaults too.
+- **Standing texts to follow:** "qualifying must be clean" becomes "the counted lap and the last corner before it must be clean"; the qualifying protocol becomes 15 L and three flying laps, in the event runner's defaults too. The pass rule's text ("no alternate-lap adoption route") gets one exception, the proof of step 4 for qualifying levers; alternate laps still adopt nothing, they only find.
 
 ## Decisions
 
