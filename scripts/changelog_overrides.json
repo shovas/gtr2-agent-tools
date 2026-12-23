@@ -4051,5 +4051,29 @@
       "skip",
       ""
     ]
+  ],
+  "8b4c4a1": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "fdef46e": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "adb0a9d": [
+    [
+      "fix",
+      "A stalled engine is now restarted reliably after a spin: the driver no longer switches its own ignition off, and it waits for the restart before giving up"
+    ]
+  ],
+  "cf59765": [
+    [
+      "improve",
+      "Driver test option --optimum-time-alt: alternate qualifying laps between the learned speeds and slightly faster ones, to measure the difference inside one session"
+    ]
   ]
 }
