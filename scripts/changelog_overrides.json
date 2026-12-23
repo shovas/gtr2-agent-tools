@@ -3955,5 +3955,101 @@
       "Driving model: the experimental throttle easing no longer switches itself off in some corners, and a new experimental option calms a tail that swings from side to side"
     ]
   ],
- "455766a": [["docs", "first event of the improved time learner, mean 1:45.76 on the game's timer (plan 13; the commit subject's 1:45.67 was an adding error)"]]
+ "455766a": [["docs", "first event of the improved time learner, mean 1:45.76 on the game's timer (plan 13; the commit subject's 1:45.67 was an adding error)"]],
+  "2352877": [
+    [
+      "highlight",
+      "A new qualifying driver for the MC12 at Imola (model optimum-m1) learns each corner's speed during practice and is 0.30 s a lap faster than the one before; the seed of its trials is drawn per run and recorded"
+    ]
+  ],
+  "2cc9703": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "7c1f764": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "42bad99": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "eba9a19": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "3880a33": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f3dcd5f": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "8875755": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "cbc916b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "f1734ed": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "21e6497": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "4f447fa": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d9de0a5": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "85e209b": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "6917d77": [
+    [
+      "skip",
+      ""
+    ]
+  ],
+  "d1b7f15": [
+    [
+      "skip",
+      ""
+    ]
+  ]
 }
