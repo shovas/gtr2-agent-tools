@@ -114,7 +114,7 @@ Offline meanwhile, when no session drives: the pair check in plan 13 (state befo
      Practices: no track limit, spin or void. L.86 stayed inside the limits too, so one run says nothing about how rare the breach now is.
    - *Fails:* read the logged warmth at the chicane against the slide before changing anything.
    - *Qualifying (review b; not driven yet).* Two `optimum-m1` events of three qualifying sessions, both arms loading the same practice's memory: without, with, without
-     (A B A), then B A B. The practice saves the tyre temperatures in both. The event runner cannot yet give one session its own option: build that first. Report per arm: lap 1's
+     (A B A), then B A B. The practice saves the tyre temperatures in both. Command: `gtr2-event-queue.py M1.txt M1.txt --alt="--optimum-cold-scale" --order ABA BAB` (built 2026-12-23). Report per arm: lap 1's
      slide and track limits, lap 2 (warmth about 0.86: the price, if any) and laps 3 and 4 (should be equal: a check). It is a screen and adopts nothing: the
      option joins the package if lap 1 stays at most 8 degrees in all three B sessions, no B session breaks a track limit, and laps 2 to 4 are on average at most 0.03 s slower
      than A within the events; otherwise read what the scale withholds on lap 2 first. If it joins, the control stays the qualifying driver without it, and the

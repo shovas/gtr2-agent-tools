@@ -9,6 +9,9 @@ stop file exists (create it to end the queue after the running event, without ki
 --practice-only drives the practice alone: the cheap way to measure how often a candidate's practice fails (does not drive all its laps)
 before any qualifying is spent on it. --max-voids N stops the queue at the N-th failed practice (the gate has failed).
 
+--alt=OPTIONS --order ABA BAB: an option that acts only in qualifying, compared inside events: the practice and the sessions marked B get it, both arms
+load the same practice's memory.
+
 usage: python -I scripts/gtr2-event-queue.py control.txt learner.txt control.txt learner.txt [--mode normal] [--stop-file stop] --run
        python -I scripts/gtr2-event-queue.py --practice-only --max-voids 2 seed5.txt seed6.txt seed7.txt --run
 --mode sets the qualifying sessions per event: quick 1, normal 3 (default), full 5 (only when the user asks for it).
@@ -34,13 +37,13 @@ def paired():
     return m
 
 
-def command(options, a):
+def command(options, a, n=0):
     if a.practice_only:
         return [str(HERE / ".venv" / "Scripts" / "python.exe"), "-I", str(HERE / "gtr2-explore.py"), "--kind", "none", "--laps", str(a.laps),
                 "--offtracks", "6", "--extra=" + options, "--run"]
     return [sys.executable if "venv" in sys.executable.lower() else str(HERE / ".venv" / "Scripts" / "python.exe"), "-I", str(HERE / "gtr2-explore.py"),
             "--kind", "none", "--laps", str(a.laps), "--offtracks", str(a.offtracks), "--event", str(a.quali_laps),
-            "--event-sessions", str(SESSIONS[a.mode]), "--event-fuel", str(a.fuel), "--extra=" + options, "--run"]
+            "--event-sessions", str(SESSIONS[a.mode]), "--event-fuel", str(a.fuel), "--extra=" + options, "--run"] + (["--event-alt=" + a.alt, "--event-order", a.order[n % len(a.order)]] if a.alt else [])
 
 
 def failed(new):
@@ -81,6 +84,19 @@ def summary(new):
     return head + " | qualifying %d flying laps, mean %.3f, best %.3f, track limits %d" % (len(times), statistics.mean(times), min(times), count(quali))
 
 
+def arms(new, order):
+    """--alt: each qualifying session's letter and its flying laps from lap 2, on the game's own clock."""
+    out = []
+    for letter, p in zip(order, sorted(new)[1:]):
+        try:
+            r = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        laps = r.get("laps", [])
+        out.append("%s %s: %s, track limits %d" % (letter, r.get("id"), " ".join("%.3f" % (l.get("game_time") or l["time"]) for l in laps[1:]), sum(l.get("track_limits", 0) for l in laps)))
+    return " | ".join(out)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("options", nargs="+", type=Path, help="option files, driven in this order")
@@ -91,6 +107,8 @@ def main():
     ap.add_argument("--offtracks", type=int, default=3, help="a session stops after this many off-tracks")
     ap.add_argument("--practice-only", action="store_true", help="drive practices only; a failure is one that did not drive all its laps")
     ap.add_argument("--max-voids", type=int, default=0, help="--practice-only: stop the queue at this many failed practices (0 = no limit)")
+    ap.add_argument("--alt", default="", metavar="OPTIONS", help="driver options for the practice and for the qualifying sessions marked B in --order, so that both arms load one practice's memory")
+    ap.add_argument("--order", nargs="+", default=[], metavar="ABA", help="--alt: per event one letter for each qualifying session, taken in turn (ABA BAB)")
     ap.add_argument("--stop-file", type=Path, default=None, help="when this file exists, no further event is started")
     ap.add_argument("--run", action="store_true", help="start the game (only with the user's agreement)")
     a = ap.parse_args()
@@ -100,13 +118,15 @@ def main():
         raise SystemExit("option file not read: %s" % e)
     if not all("--optimum-learn-laps" in t for t in texts):
         raise SystemExit("every option file needs --optimum-learn-laps (an event learns in practice)")
+    if bool(a.alt) != bool(a.order) or a.alt and (a.practice_only or any(len(o) != SESSIONS[a.mode] or set(o) - set("AB") for o in a.order)):
+        raise SystemExit("--alt goes with --order: A and B, one letter for each of the %d qualifying sessions, not with --practice-only" % SESSIONS[a.mode])
     if a.practice_only:
         print("practice screen: %d practices of %d laps, each ending early only when stuck or at 6 off-tracks%s" % (len(texts), a.laps, "; queue ends at %d failures" % a.max_voids if a.max_voids else ""), flush=True)
     else:
         print("event queue (mode %s): %d events, practice %d laps, %d qualifying sessions of %d laps" % (a.mode, len(texts), a.laps, SESSIONS[a.mode], a.quali_laps), flush=True)
     if not a.run:
-        for p, t in zip(a.options, texts):
-            print("%s: %s" % (p.name, subprocess.list2cmdline(command(t, a))), flush=True)
+        for i, (p, t) in enumerate(zip(a.options, texts)):
+            print("%s: %s" % (p.name, subprocess.list2cmdline(command(t, a, i))), flush=True)
         print("nothing started (give --run, after the user's agreement)")
         return 0
     game = paired()
@@ -124,7 +144,7 @@ def main():
             return 1
         before = set(RUNS.glob("run_2*.json"))
         print("event %d %s: started %s" % (n, p.name, time.strftime("%H:%M:%S")), flush=True)
-        code = subprocess.run(command(t, a), cwd=str(HERE.parent), capture_output=True, text=True, errors="replace", check=False)
+        code = subprocess.run(command(t, a, n - 1), cwd=str(HERE.parent), capture_output=True, text=True, errors="replace", check=False)
         print("event %d %s: ended %s, exit %d" % (n, p.name, time.strftime("%H:%M:%S"), code.returncode), flush=True)
         new = set(RUNS.glob("run_2*.json")) - before
         if a.practice_only:
@@ -136,6 +156,8 @@ def main():
                 break
         else:
             print("  " + summary(new), flush=True)
+            if a.alt:
+                print("  " + arms(new, a.order[(n - 1) % len(a.order)]), flush=True)
     return 0
 
 

@@ -90,6 +90,8 @@ def main():
     ap.add_argument("--event-practice-offtracks", type=int, default=6, help="--event: the practice stops after this many off-tracks; fewer never void it (user 2026-12-22: only qualifying must be clean)")
     ap.add_argument("--event-sessions", type=int, default=5, help="--event: the number of qualifying sessions")
     ap.add_argument("--event-fuel", type=int, default=None, metavar="SETTING", help="--event: FuelSetting (litres - 1) of the qualifying sessions; default: as in practice")
+    ap.add_argument("--event-alt", default="", metavar="OPTIONS", help="--event: driver options the practice also gets and, of the qualifying sessions, only those marked B in --event-order: both arms load one practice's memory")
+    ap.add_argument("--event-order", default="", metavar="ABA", help="--event-alt: one letter for each qualifying session, A without the options, B with them")
     ap.add_argument("--extra", default="", help="more driver arguments, appended last so they win (the rate options of docs/horizon-human-model-program.md, e.g. \"--loop-hz 0 --axis-hz 0 --horizon-hz 25\" for the old 43 Hz loop; every session with --follower horizon now defaults to 100 Hz)")
     ap.add_argument("--run", action="store_true", help="start the game session (only with the user's agreement)")
     args = ap.parse_args()
@@ -106,6 +108,8 @@ def main():
         args.laps = args.laps or 10
         if args.laps < 10 or args.event < 1 or args.event_sessions < 1 or (args.event_fuel is not None and not 1 <= args.event_fuel <= 99):
             raise SystemExit("--event: practice is at least 10 flying laps in a row, at least one qualifying session of one lap, FuelSetting 1 to 99")
+    if bool(args.event_alt) != bool(args.event_order) or args.event_order and (not args.event or len(args.event_order) != args.event_sessions or set(args.event_order) - set("AB")):
+        raise SystemExit("--event-alt goes with --event and an --event-order of A and B, one letter for each qualifying session")
     fuel_check(args)
     if args.laps:
         if args.kind != "none":
@@ -126,7 +130,7 @@ def main():
         trial += (" " + args.extra) if trial else ""
     if args.event:
         trial = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, (0.0,) * args.event, args.offtracks) + " " + args.extra + " --optimum-event-load " + EVENT
-        drive += " --optimum-event-save " + EVENT
+        drive += (" " + args.event_alt if args.event_alt else "") + " --optimum-event-save " + EVENT
     if args.kind == "none":
         print("plain session (mode %s): %d flying laps, no provocation; stops after %d off-track(s) or the end" % (args.mode, len(levels), args.offtracks))
     else:
@@ -136,6 +140,8 @@ def main():
         print("driver arguments: %s" % drive)
         if trial:
             print("trial arguments: %s" % trial)
+        if args.event_alt:
+            print("qualifying sessions %s, B with: %s" % (args.event_order, args.event_alt))
         print("nothing started (give --run, after the user's agreement)")
         return 0
     if paired.game_running():
@@ -161,7 +167,7 @@ def main():
         print("starting; live output in %s" % out.name, flush=True)
         with out.open("w", encoding="utf-8") as f:
             code = subprocess.run([str(paired.PY), "-I", str(HERE / "gtr2-lap-check.py"), paired.LAYOUT, "--car", "gt/maserati_mc12", "--input", "wheel",
-                                   "--timeout", str(130 * laps + 500), "--drive-args=" + drive] + (["--trial-args=" + trial, "--learn-laps", str(laps)] if trial else []) + (["--learn-judge", "completed", "--trials", str(args.event_sessions)] + (["--trial-fuel", str(args.event_fuel)] if args.event_fuel is not None else []) if args.event else []), cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
+                                   "--timeout", str(130 * laps + 500), "--drive-args=" + drive] + (["--trial-args=" + trial, "--learn-laps", str(laps)] if trial else []) + (["--learn-judge", "completed", "--trials", str(args.event_sessions)] + (["--trial-fuel", str(args.event_fuel)] if args.event_fuel is not None else []) + (["--trial-alt=" + args.event_alt, "--trial-order", args.event_order] if args.event_alt else []) if args.event else []), cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
     finally:
         for name in (SEQUENCE, SEQUENCE + ".choose.json", EVENT):
             (runs / name).unlink(missing_ok=True)      # the sequence is over or void: its memory ends with it
