@@ -12,3 +12,5 @@ Claims dated 2026-12-22 or earlier. A rejected implementation does not close the
 | Time learner, first version | **[T]** 0.19 s faster, not adopted | spins at the last corner voided practice; the capped version is adopted for qualifying (`optimum-m1`) |
 | Fixed speed margin on cold front tyres (`--optimum-cold`, plan H H.16) | **[O]** off: lap 1 0.6 s slower | that driver already ran lap 1 clean |
 | Uniform faster plan | **[I]** not the way | two corners and several exits lose with more speed |
+- **[T]** (2026-12-23) Two learner steps for one clear pair (`--optimum-time-bold 0.03`): paired gain 0.063 s (2.5 SE), not adopted; one noisy pair
+  sent 3140 m to 0.96. Size a larger step by agreement between pairs, not by one pair.

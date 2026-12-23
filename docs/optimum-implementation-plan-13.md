@@ -1694,3 +1694,12 @@ left the track too). Multipliers after three pairs: 1.02 1.02 1.00 1.04 0.98 1.0
 Each pair shares a seed drawn at random (12601431 and 1853366); order control, candidate, candidate, control. Three qualifying sessions of 4 flying laps, the event's value
 the mean of laps 2 to 4. Pass rule of 2026-12-18 with the standard error of the paired differences; two pairs first, more while undecided, stop below one
 standard error. A voided event is rerun once with its seed; qualifying track limits count against the arm.
+
+**Result (20261223_050546 to 082027): not adopted.** Mean flying lap, control and candidate: pair 1 105.938 and 105.850, pair 2 105.688 and 105.650;
+paired gain 0.063 s, standard error 0.025 (2.5 errors, short of 3), and the first candidate event does not beat the control mean (105.813), which two
+more controls would have to lift by 0.04 s: stopped there, about a 3 % chance left on the control's scatter. Every practice completed with no track
+limit; the candidates' qualifying was clean, the second control had one limit on flying lap 1 (the cold-tyre slide, plain `optimum-m1`). The fault
+foreseen happened: in the first candidate event one noisy pair moved 3140 m two steps down and the corner ended at 0.96, the lowest allowed, though
+faster pays there; in the second it ended 1.04 and that event was 0.2 s faster. The option stays off. A next form must size by agreement (simulated:
+doubled from the second agreeing pair 0.607 against 0.627 bold and 0.518 current, about 0.06 s), under the 0.07 s a matched test can resolve, so it
+waits for a package.
