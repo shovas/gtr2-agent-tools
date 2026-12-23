@@ -3,7 +3,7 @@
 > **Now (2026-12-23):** qualifying first, plan M (`docs/optimum-implementation-plan-13.md`); the current standing is in
 > `memory/current-standing.md`. Below, a later dated paragraph overrides an earlier one (the plan H mission is closed).
 
-## Plan now (2026-12-23, after the user's review through `24cf2da`)
+## Plan now (2026-12-23, after the user's reviews through `24cf2da` and `959404a`)
 
 **Aim:** make the demonstrated 1:45.417 dependable: a mean flying lap under 1:45.593 (*pole pace* below), with the car adapting to its own
 state. Removing poor learning outcomes counts at least as much as making good ones faster (seeds 4 and 5 differ by 0.24 s, four times the 0.06 s
@@ -26,7 +26,19 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
   resolved: undecided. B went 0.2 % past the practice's sideslip caps (unintended), so it does not show what more pairs would give under them.
 - **Seeds** agree at 470 and 1480 m. A poor run lost where a noisy first pair sent a corner the wrong way or a slide pushed it below nominal.
 
-**Order of work** (the review's order; offline work runs beside a game test, at low priority)
+- **Pairs** (review b, plan 13 "Second review of 2026-12-23"): a corner's time is little disturbed by its neighbours, and structured schedules gain nothing. The
+  section factors are **not** held within a pair: the hold has been overwritten since it was built. A 1.5 % probe reads each corner more surely than 1 % and slid no more often.
+
+**Next, in order** (the numbered steps below hold the details)
+1. Finish the four-pair test (`--optimum-time-learn-from 2`) under its fixed rules. Passed: it becomes the base. Better but short of the rule: it joins the
+   package. Under one standard error: the package keeps three pairs.
+2. Build the learner package, each part an option that is off by default (step 3, e to g), with offline tests and the replay of the failed practices; then
+   practice-only screens.
+3. The warmth option's qualifying test on one shared practice (step 4, end).
+4. Matched events for the package. If pole pace is still marginal afterwards, stop adding to the learner and go to levers outside the multiplier:
+   steps 5 and 7, then the live capability estimate (M3) and adaptive trajectories (M4) of plan 13, each only with a measured opportunity.
+
+**Order of work** (the first review's order; offline work runs beside a game test, at low priority)
 1. **Longer reach: screened.** What stops each corner (five learner practices): out of updates at 1480 m (4 of 5) and 3140 m (3 of 5); its cap at
    470 m (all) and 660 m (2); a slide closing the faster side at 4525 m (all) and 2095, 2615 m (1); elsewhere not enough evidence. A local optimum
    is shown nowhere. Ways to get reach where it pays: change 3a or 3c, or more pairs within the agreed protocol; caps stay unless a change is
@@ -54,6 +66,16 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
    c. One step more after three agreeing pairs, within caps (not in the code yet; replay asks nothing new at seven failed practices; the 1.04 screen
       measured its 1480 m step). The simple form of a: dropped if a works.
    d. Sideslip normal from recent laps: helped one of six practices (0.02 s); only together with another change.
+   **Before a to d (review b; simulated and measured in plan 13):**
+   e. *Hold the section factors within a pair*, as was always intended: the learner keeps updating them, the pair drives the values from its start. Live
+      steering, braking, grip protection and tyre warmth are not touched. Check it from the logged plan (`opt_vplan`), not from the code. Small effect
+      expected (1 % of steps turn).
+   f. *Probe 1.5 %, step still 1 %.* How far to look and how far to move are separate settings.
+   g. *Step by the mean of all pairs so far*, two steps where it is more than two errors from zero, one noise value (0.030 s) for all corners. It replaces the next form of a, and c.
+   *Screens:* e in one short session; f, then f with g, each two practice-only runs: at most 6 off-tracks, all laps driven, slides no more than about 2 a practice (now 1.6).
+   A part that fails its screen leaves the package. *Expected* for all of it with four pairs against `optimum-m1`: 0.07 to 0.17 s (**inferred**: simulation times
+   0.7, worst and measured case), so it meets the 0.07 s bar of step 6. *Test:* seed-matched events under the pass rule, as step 6 says. Report the spread of
+   events beside the mean.
 4. **Race transfer (done 2026-12-23: passed, `optimum-m1-race` races).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
    and the coolest learning lap; no constants, no lap-number rule. (Plan H's `--optimum-cold`, a fixed margin by front-tyre temperature, only cost
    time and was switched off, H.16.) The run of 2026-12-23 00:48 could not test it: the cold temperature was never recorded (the tracker takes over
@@ -78,6 +100,10 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
      10 averaged 1:45.934 against 1:46.344, best 1:45.822 against 1:46.202; lap 1 slid 6.2 against 7.8 degrees (planned 40.8 against 41.3 m/s).
      Practices: no track limit, spin or void. L.86 stayed inside the limits too, so one run says nothing about how rare the breach now is.
    - *Fails:* read the logged warmth at the chicane against the slide before changing anything.
+   - *Qualifying (review b; not driven yet).* One practice saved with the option, then six qualifying sessions of 4 laps loading that same memory, with and without
+     it in the order A B B A A B. Report per arm: lap 1's slide and track limits, lap 2 (warmth about 0.86, the price if any) and laps 3 and 4 (should be equal: a check). It is a
+     screen and adopts nothing: the option joins the package if lap 1 slides less in all three pairs of sessions and laps 2 to 4 are not more than 0.03 s slower on
+     average; otherwise read what the scale withholds on lap 2 first. If it joins, the package's control stays plain `optimum-m1`.
    - It scales only the learner. If lap 1 still slides, scale the section factors' increases by the same warmth next (they are the other half of the
      planned speed and also learned warm), then braking on cold tyres, then observed response and the coming maneuver, not temperature alone. Not yet examined for this breach: brake release, gear, the path correction, kerb variation, and
      `learn-high` and gear stay at 50 L.

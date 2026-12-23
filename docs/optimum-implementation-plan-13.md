@@ -1730,3 +1730,70 @@ the run: two practice-only sessions must complete (at most 6 off-tracks each); t
 seed per pair (9998929 and 14902311); order control, candidate, candidate, control; three qualifying sessions of 4 laps, mean of laps 2 to 4; pass rule with the paired
 standard error; more pairs while undecided, stop below one standard error. The simulated 0.066 s is just under the 0.07 s a matched test resolves
 well; it is run because it needs no new rule, not as a package.
+
+## Second review of 2026-12-23 (user, through `959404a`): integration
+
+The review's point: the limit may now be what each practice lap teaches, not the planner or the controller. Capability (can the car do it),
+learning (does practice find it) and execution (does qualifying keep it) are kept apart; the first is shown, the other two are not. Both a faster mean
+and a narrower spread are wanted (0.066 s off 1:45.653 would leave 0.006 s of margin). Checked the same day from the events logs, before any design.
+
+**A defect found: the section factors were never held within a pair (tested, `scripts/gtr2-drive-lap.py`).** Since `a5c974e` (2026-12-22) the code
+sets a pair's two laps to the same section factors, and the end-of-lap learner overwrites that in the same loop on every lap up to lap 10, which is
+where all the pairs are. The logged plan of two practices (20261223_091854, 20261222_203944) fits the updated factors in all six pairs (rms error of the
+speed ratio 0.0010 to 0.0027 against 0.0030 to 0.0085 for held ones); on the first pair a section moved by up to 3 %. Every statement here that the factors
+are held within a pair is wrong, and `optimum-m1` was measured and adopted with the overwrite. It stays as it is; holding them becomes an option.
+
+**Interference (review 3a and 4; `scripts/gtr2-pair-interference.py`, 19 practices, 57 pairs).**
+
+| Cause | Size | Predicts practices left out |
+|---|---|---|
+| A corner's own speed | 0.02 to 0.05 s per 1 % where it pays | (the reference) |
+| The corner before (drawn at random) | up to 0.013 s per 1 %, median 0.007 | 2.6 % less squared error over all corners; 8 to 9 % at 660 and 2095 m |
+| The corner after | up to 0.010 s | none (0.2 %) |
+| Section factors changing within the pair | 0.25 to 0.39 % rms on pairs 1 to 3, against 1.4 to 1.7 % asked | 3.4 % less; 17 % at 3140 m, 12 % at 1480 m, 10 % at 4005 m, 9 % at 1175 m |
+
+From the last corner over the line to the first: -0.006 s per 1 % (error 0.003), as small as elsewhere. The factor term is an association (the learner makes those changes). Taking the factor change out turns the sign of 1 % of the judged
+corners. So both exist, neither explains the wrong first steps; most of a pair's scatter is something else.
+
+**Structured schedules (3b): closed.** Simulated practices with the measured worth, noise, caps, pull of the corner before and slides
+(`scripts/gtr2-learner-sim.py`, six scenarios, 3 and 4 pairs): four orthogonal patterns, neighbours on different ones, gain 0.00 s over random
+signs, and at most 0.01 s with the pull three times as strong. The reason: every corner is judged on its own time, and the pull is small beside the
+noise. Reopen only if a learner pools corners or the pull is found much larger.
+
+**Probe size and step size apart (5), and the mean of all pairs (7): the promising change.** Seconds a lap in linear units (measured gains were about 0.7
+of them), mean / tenth percentile; the driver would use one noise value for all corners, 0.030 s, nothing stored per corner:
+
+| Design (step 1 %) | 3 pairs | 4 pairs | 4 pairs, worth halved | 4 pairs, worth fading with speed |
+|---|---|---|---|---|
+| Now: 1 % probe, step by the last pair | 0.465 / 0.324 | 0.550 / 0.399 | 0.187 / 0.092 | 0.329 / 0.218 |
+| Two steps from the second agreeing pair | 0.560 / 0.393 | 0.599 / 0.439 | 0.213 / 0.100 | 0.330 / 0.195 |
+| Mean of all pairs, two steps where it is over two errors | 0.595 / 0.411 | 0.642 / 0.469 | 0.232 / 0.105 | 0.352 / 0.181 |
+| 1.5 % probe, step by the last pair | 0.529 / 0.407 | 0.625 / 0.496 | 0.236 / 0.151 | 0.379 / 0.295 |
+| **1.5 % probe and mean of all pairs** | **0.676 / 0.531** | **0.714 / 0.581** | **0.286 / 0.181** | **0.404 / 0.315** |
+
+The larger probe alone lifts mean and tenth percentile in all scenarios and gives fewer wrong signs (5.2 against 8.5 %); the mean of all pairs alone
+does not lift the tenth percentile where the worth fades. The logs agree on the noise (**observed**, other learner versions and mostly one seed): a
+pair's scatter in seconds per probe is no larger with 1.5 % (19 pairs, median 0.024 s) than with 1 % (62 pairs, 0.034), so the signal against it is 1.3 to 4.8 times as large at the
+corners that pay most (470, 1480, 2615, 3140, 3885 m), and slides per practice are equal (1.6). At least two practices of the 1.5 % and 2 % versions stopped on off-tracks and one on a
+stuck car, under the old practice rule and without the sideslip caps; the 1 % probe did not cure that then, the caps did. The simulation does not
+know that a larger probe can slide more: the practice screen decides that. The caps stay, probe included, so a corner near its cap is
+probed on one side less; the learner already divides by the difference actually asked and drops a pair under 0.4 probe, so a clipped probe is not read
+as "no benefit".
+
+**Variance reduction (6): closed before in a simpler form.** "Item 2 (brief b)" above fitted segment times on entry speed, gear, tyre temperature,
+yaw, sideslip and lap number and tested held out: no dependable gain. What is new here is only the state before the *pair* and at the corner
+after an earlier control disturbance. One offline pass over the logged pairs (state at the line before each lap; region entry only where nothing asked
+upstream can have changed it), held out by practice, once no session drives; if the error does not fall by a tenth at the paying corners it stays closed.
+Qualifying is always judged on raw lap times.
+
+**Stopping settled corners (7).** With the pull this small, stopping a corner's probe frees nothing for the others. What is left is the last pair as a confirmation, and
+the mean of all pairs already uses it so. Not built separately.
+
+**Feasibility and performance apart (8)** is step 3b of "Plan now", unchanged; the last corner's withdrawn gain stays withdrawn, and any new claim there has to
+count its failed passes.
+
+**Warmth in qualifying (9): a cheap separate test.** The option acts only where the learned speeds are loaded, so one practice can serve both arms:
+no learner scatter between them. Design in "Plan now", step 4. The unmatched 1:45.529 is not credited to it.
+
+**Sources named by the review:** the two NIST pages, Bhatnagar et al., More and Wild, Shi et al., the CUPED page and Karnin et al. are **not read**: the
+measurements above settled the schedule question and the probe size without them. Read More and Wild before tuning the probe size further.
