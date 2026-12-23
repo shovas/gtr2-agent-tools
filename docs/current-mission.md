@@ -30,7 +30,8 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
   logs a 1.5 % probe read the paying corners more surely than 1 % and slid no more often (earlier learner versions, mostly one seed).
 
 **Next, in order** (A to E; "step" means the numbered steps below, which hold the details)
-A. Finish the four-pair test (`--optimum-time-learn-from 2`) under its fixed rules. Passed: it becomes the base. Better but short of the rule: it joins the
+A. Finish the four-pair test (`--optimum-time-learn-from 2`) under its fixed rules. Passed: it becomes the qualifying driver and
+   the control for C and D (the package is then worth about 0.09 s against it, 0.05 s in the two poorest scenarios). Better but short of the rule: it joins the
    package. Under one standard error: the package keeps three pairs.
 B. Build the learner package, each part an option that is off by default (step 3, e to g), with offline tests and the replay of the failed practices; then
    practice-only screens.
@@ -114,7 +115,7 @@ Offline meanwhile, when no session drives: the pair check in plan 13 (state befo
      (A B A), then B A B. The practice saves the tyre temperatures in both. The event runner cannot yet give one session its own option: build that first. Report per arm: lap 1's
      slide and track limits, lap 2 (warmth about 0.86: the price, if any) and laps 3 and 4 (should be equal: a check). It is a screen and adopts nothing: the
      option joins the package if lap 1 stays at most 8 degrees in all three B sessions, no B session breaks a track limit, and laps 2 to 4 are on average at most 0.03 s slower
-     than A within the events; otherwise read what the scale withholds on lap 2 first. If it joins, the control stays plain `optimum-m1`, and the
+     than A within the events; otherwise read what the scale withholds on lap 2 first. If it joins, the control stays the qualifying driver without it, and the
      result is that of the whole package, not of its parts.
    - It scales only the learner. If lap 1 still slides, scale the section factors' increases by the same warmth next (they are the other half of the
      planned speed and also learned warm), then braking on cold tyres, then observed response and the coming maneuver, not temperature alone. Not yet examined for this breach: brake release, gear, the path correction, kerb variation, and
