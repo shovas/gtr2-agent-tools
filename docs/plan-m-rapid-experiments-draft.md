@@ -41,7 +41,7 @@ that the results were averaged instead of taking the best.
 ## The qualifying attempt
 
 - **Now:** out lap, warm-up lap, three fast laps, 18 L, 10 minutes. **Agreed for the new plan:** out lap, warm-up lap, two fast laps, 15 L (FuelSetting 14; 14.1 L needed with the reserve), about 8 minutes, then restart.
-- **Do not expect much from the fuel alone:** laps 3 and 4 differ by 0.02 s on average although the 4th is 3.4 L lighter. The gain is more attempts an hour.
+- **Do not expect much from the fuel alone:** laps 3 and 4 differ by 0.02 s on average although the 4th is 3.4 L lighter, and earlier two-lap runs on 12 L (plan 12, L.54 and L.61) were clean but no quicker than longer ones: the lighter car had cooler tyres. The gain is more attempts an hour.
 - **What it costs, to be measured:** the 4th flying lap was the best one in 11 of 21 attempts. Counting only laps 2 and 3 of the same attempts, 5 instead of 7 were under the pole, in 2 events instead of 4. The lighter car should
   give some of that back. So the first block drives both kinds in turn on one practice, and old and new attempts are never mixed in one comparison. If two fast laps turn out clearly worse, the user hears it before the plan goes on with them.
 - **An attempt may be risked** (agreed). Only the best lap counts, so a spoiled attempt costs 8 minutes, not the event. The driver may then use a faster setting for those two laps than for a race: closer to its slide limits, more speed
@@ -97,7 +97,7 @@ In step 1, A is always the challenger as it stands and B the same with the new l
 
 **Step 2, until its gains run out:** go on while each step adds at least 0.02 s at its places (where they are noisy: while the total still grows after a repeat); stop at the first that adds nothing or spoils more laps than it improves, and keep the amount before it. At most four sessions before the next lever gets its turn. A lever that is only on or off goes straight to step 3.
 
-**Step 3, how the whole lap is judged:** one attempt against one has an error of 0.09 s, so it can show a record or a spoiled lap, not whether the challenger is faster. The attempts are therefore pooled: each block gives the challenger's average best lap minus `optimum-m1`'s on that practice (two against two; error 0.065 s after one block, 0.046 s after two, 0.038 s after three). While the challenger grows, the pooled figure lags behind it, on the safe side. If the challenger is not ahead after two blocks, it goes back to `optimum-m1` and the levers return one a block, the clearest gain first (a challenger that is really 0.05 s faster is sent back by bad luck one time in seven).
+**Step 3, how the whole lap is judged:** one attempt against one has an error of 0.09 s, so it can show a record or a spoiled lap, not whether the challenger is faster. The attempts are therefore pooled: each block gives the challenger's average best lap minus `optimum-m1`'s on that practice (two against two; error 0.065 s after one block, 0.046 s after two, 0.038 s after three). While the challenger grows, the pooled figure lags behind it, on the safe side. Attempts beyond these two are for the record only, best spent on a day when `optimum-m1`'s first attempt was quick; they stay out of the pool. If the challenger is not ahead after two blocks, it goes back to `optimum-m1` and the levers return one a block, the clearest gain first (a challenger that is really 0.05 s faster is sent back by bad luck one time in seven).
 
 **Step 4, a proof that fits qualifying:** the next three practices, none left out unless the game or the recording failed; on each, two attempts of either driver, in the orders A B B A, B A A B, A B B A (six against six, about 2 hours 40 minutes). Compare the **best clean lap of each attempt**. The challenger becomes the qualifying
 driver if its six best laps average **at least 0.08 s faster** and it beats the pole in at least as many attempts. An attempt without a clean lap is a miss and is driven again for the average; more than two of the challenger's six
@@ -156,7 +156,8 @@ A rough model of the loop (levers worth 0.03 to 0.10 s at their first amount, ea
 | 1 in 10 | 0.05 s | 0.00 to 0.14 s | 31 % |
 | 1 in 5 | 0.11 s | 0.00 to 0.23 s | 58 % |
 
-So far in plan M about 3 of 17 driving changes have held, between the two rows. A new record is therefore likely, *on demand* is not promised by ten levers.
+So far in plan M about 3 of some 20 driving changes tried in the game have held (my count), between the two rows. So ten levers may well bring the challenger ahead, but they promise neither goal: *on demand* needs 0.10 to 0.25 s, and with four challenger attempts
+in two blocks a record under 1:45.334 comes about one time in ten at 0.05 s and one in five at 0.10 s. More attempts raise that (eight: 19 and 36 %).
 
 **After ten levers:**
 - *Ahead by 0.1 s or more:* the proof.
