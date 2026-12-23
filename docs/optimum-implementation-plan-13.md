@@ -1640,3 +1640,8 @@ earlier check of this path was a reading of the code, not a run: the pre-test ch
 limit. Unmatched plain `optimum-m1` (seed 4413682). The first laps slid as expected (9.5 and 10.1 degrees at 41.9 and 41.7 m/s planned).
 
 **Temperature fix (`66a44da`) and save check (20261223_014023):** the memory holds both, cold 57.5 C and reference 77.9 C (a 4-lap session).
+
+**Warmth test, third run (2026-12-23, 01:58 to 02:50): passed.** Practice completed, no track limit anywhere. Qualifying 021958, 023000, 024001: flying
+lap 1 slid 6.0, 6.1, 6.3 degrees (8.7 to 10.3 in the `optimum-m1` events), planned 41.1 to 41.2 m/s at 431 m as calculated beforehand; the logged
+warmth was 0.22 at the chicane on lap 1, 0.86 during lap 2 and 1.00 from early lap 3. Laps 1 to 4 averaged 106.92, 105.66, 105.43, 105.49 s; nine flying
+laps 1:45.529, best 1:45.334. One unmatched event: the race run decides adoption, and nothing is claimed for pole pace.

@@ -54,7 +54,7 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
    c. One step more after three agreeing pairs, within caps (not in the code yet; replay asks nothing new at seven failed practices; the 1.04 screen
       measured its 1480 m step). The simple form of a: dropped if a works.
    d. Sideslip normal from recent laps: helped one of six practices (0.02 s); only together with another change.
-4. **Race transfer (to be run again).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
+4. **Race transfer (qualifying test passed 2026-12-23 02:50; race run next).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
    and the coolest learning lap; no constants, no lap-number rule. (Plan H's `--optimum-cold`, a fixed margin by front-tyre temperature, only cost
    time and was switched off, H.16.) The run of 2026-12-23 00:48 could not test it: the cold temperature was never recorded (the tracker takes over
    on the start line, so lap 1 has no "lap changed" moment). It drove plain `optimum-m1` and counts as that, unmatched. Fix (take the cold
@@ -71,6 +71,8 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
      on learning laps). Lap 2 is a counted lap and no second lap has slid, so report its time against `optimum-m1`'s lap 2: what is withheld costs.
    - *Margin (calculated on the 29 short-fuel learner sessions so far):* the option would have planned 40.2 to 41.5 m/s at 431 m, median 41.2; only seed
      4's three sessions come out above 41.4, in the gap where nothing has been driven. Report that speed with the slide (the tool prints it).
+   - *Result (20261223_015901 practice, 021958 to 024001):* passed. Lap 1 slid 6.0, 6.1 and 6.3 degrees at 41.1 to 41.2 m/s planned; warmth 0.22 at
+     the chicane on lap 1, 0.86 on lap 2, 1.00 on lap 3; no track limit; nine flying laps 1:45.529, best **1:45.334**. Unmatched, so no milestone.
    - *Passes:* the race run (`--quali-laps 10 --fuel 49 --mode quick`), L.86 and then `optimum-m1` with the option, under the race rule. A race pass makes the latter a named race model; qualifying stays `optimum-m1`.
    - *Fails:* read the logged warmth at the chicane against the slide before changing anything.
    - It scales only the learner. If lap 1 still slides, scale the section factors' increases by the same warmth next (they are the other half of the
@@ -99,7 +101,7 @@ acceleration or braking; trajectory sensitivity; controller execution (the car d
 summed best sectors. Aim for more margin than 0.06 s, so that pole pace does not depend on a lucky event.
 
 **Milestones, kept apart** (claim only what is shown):
-- *Pole lap:* one clean qualifying lap under 1:45.593 on the game's timer. Reached 2026-12-22 (1:45.417, 20261222_173407).
+- *Pole lap:* one clean qualifying lap under 1:45.593 on the game's timer. Reached 2026-12-22; best 1:45.334 (20261223_024001, with `--optimum-cold-scale`).
 - *Pole pace:* the mean flying lap (laps 2 to 4, all sessions) under 1:45.593 in two matched events in a row, **and** over all matched events of that
   driver together, qualifying clean. No event is left out: at its present mean and scatter an unchanged `optimum-m1` would collect two single events
   under the pole within nine by luck (about 80 %). Not reached: 1:45.528, 1:45.767, 1:45.666 (20261222_171316, 185622, 203944), mean 1:45.653.
