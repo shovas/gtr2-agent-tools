@@ -36,14 +36,14 @@ that the results were averaged instead of taking the best.
 
 **New qualifying goals:**
 1. *Record:* a clean lap under 1:45.334, then 1:45.2, then 1:45.0.
-2. *On demand:* an event of three attempts beats the pole nearly every time (nine events in ten), where it now does in four of seven. Calculated from the same events, that takes about **0.10 s** more speed with three fast laps per attempt; with two, **up to 0.25 s**, if the lighter car gives nothing back (0.10 s then gives about 7 in 10). The first block shows where between the two we are. This is what "dependable" should mean in qualifying.
+2. *On demand:* an event of three attempts beats the pole nearly every time (nine events in ten), where it now does in four of seven. Calculated from the same events, that takes about **0.10 s** more speed with three fast laps per attempt; with two, **up to 0.25 s**, if the lighter car gives nothing back (0.10 s then gives about 7 in 10). The first steps (below) show where between the two we are. This is what "dependable" should mean in qualifying.
 
 ## The qualifying attempt
 
 - **Now:** out lap, warm-up lap, three fast laps, 18 L, 10 minutes. **Agreed for the new plan:** out lap, warm-up lap, two fast laps, 15 L (FuelSetting 14; 14.1 L needed with the reserve), about 8 minutes, then restart.
 - **Do not expect much from the fuel alone:** laps 3 and 4 differ by 0.02 s on average although the 4th is 3.4 L lighter, and earlier two-lap runs on 12 L (plan 12, L.54 and L.61) were clean but no quicker than longer ones: the lighter car had cooler tyres. The gain is more attempts an hour.
 - **What it costs, to be measured:** the 4th flying lap was the best one in 11 of 21 attempts. Counting only laps 2 and 3 of the same attempts, 5 instead of 7 were under the pole, in 2 events instead of 4. The lighter car should
-  give some of that back. So the first block drives both kinds in turn on one practice, and old and new attempts are never mixed in one comparison. If two fast laps turn out clearly worse, the user hears it before the plan goes on with them.
+  give some of that back. So the first steps drive both kinds in turn on one practice, and old and new attempts are never mixed in one comparison. If two fast laps turn out clearly worse, the user hears it before the plan goes on with them.
 - **An attempt may be risked** (agreed). Only the best lap counts, so a spoiled attempt costs 8 minutes, not the event. The driver may then use a faster setting for those two laps than for a race: closer to its slide limits, more speed
   where it still pays. Levers were turned down so far for costing steadiness; for one lap some may be worth another look. The counted lap itself must be clean, as now, and so must the
   **last corner before it**: a track limit anywhere from braking for that corner to the line voids the lap that starts there, because a wide exit carries extra speed over the line. Any other fault on the warm-up lap does not matter. An attempt ends when the car is stuck or after two off-tracks;
@@ -71,7 +71,7 @@ clear. (Another place in the same screen had an error of 0.032: noisy places nee
 **A block** is one run of the game, about 3 hours: one practice (21 minutes), then short sessions on that practice's memory: four qualifying attempts and about eight test sessions, enough for about five levers. This keeps the event-scoped memory rule.
 **Every block has two attempts of `optimum-m1` on its practice**, one at the start and one at the end. Events differ by 0.10 s, so a challenger's attempt says nothing unless the present driver has driven on the same practice.
 **Practice is always driven by plain `optimum-m1`;** the levers act in the sessions after it. If they also changed practice, they would change what is learned, and the comparison with it. Recording something for a lever without driving differently is allowed (the warmth scale needs the tyre temperatures of practice).
-**The challenger starts as `optimum-m1`.** Its first candidate is the warmth scale, which was on for the 1:45.334 lap; the running test decides, read by best laps.
+**The challenger starts as `optimum-m1`.** Its first candidate is the warmth scale, which was on for the 1:45.334 lap; the running test decides, read by best laps: it goes in if its attempts are on average faster by more than their error (about 0.06 s, three against three on two practices), else it stays out.
 
 | Step | What is driven | Time | Question |
 |---|---|---|---|
@@ -142,11 +142,11 @@ Unchanged: Simulation mode, no aids, human-like inputs, event-scoped learning, n
 
 About an hour to build and test offline, then a short check of each part in the game.
 
-## First block, if accepted
+## First steps, if accepted
 
 1. Finish the running warmth test, read it by best laps as well (that a cold first lap stays clean no longer matters in qualifying, only in the race); then offline, without a lap: the ranked list of lost time; the real noise at every place, from the 63 laps on file; and what makes events differ.
 2. Build the four parts. One practice; on it one 7-lap session with A and B **identical**, to check that the switch does nothing by itself, and four attempts of `optimum-m1` in turn: 18 L with three fast laps, 15 L with two, 15 L with two, 18 L with three. That is its new starting point and shows what the shorter attempt costs.
-3. The first real block: one practice, one attempt of `optimum-m1`, the three highest-ranked levers with one session each, the best one pushed, two attempts with the challenger for a record under 1:45.334, one more attempt of `optimum-m1`.
+3. The first block: one practice, one attempt of `optimum-m1`, the three highest-ranked levers with one session each, the best one pushed, two attempts with the challenger for a record under 1:45.334, one more attempt of `optimum-m1`.
 
 ## What to expect
 
