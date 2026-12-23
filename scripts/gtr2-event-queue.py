@@ -74,11 +74,11 @@ def summary(new):
         return "no run record"
     practice, quali = runs[0], runs[1:]
     times = [l.get("game_time") or l["time"] for r in quali for l in r.get("laps", [])[1:]]
-    limits = sum(l.get("track_limits", 0) for r in runs for l in r.get("laps", []))
-    head = "practice %s: %d laps, %s" % (practice.get("id"), len(practice.get("laps", [])), practice.get("outcome"))
+    count = lambda rs: sum(l.get("track_limits", 0) for r in rs for l in r.get("laps", []))      # apart: only qualifying must be clean
+    head = "practice %s: %d laps, %s, track limits %d" % (practice.get("id"), len(practice.get("laps", [])), practice.get("outcome"), count([practice]))
     if not times:
         return head + " | no qualifying laps (void)"
-    return head + " | qualifying %d flying laps, mean %.3f, best %.3f, track limits %d" % (len(times), statistics.mean(times), min(times), limits)
+    return head + " | qualifying %d flying laps, mean %.3f, best %.3f, track limits %d" % (len(times), statistics.mean(times), min(times), count(quali))
 
 
 def main():

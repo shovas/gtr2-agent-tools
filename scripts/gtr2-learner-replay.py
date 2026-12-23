@@ -1,7 +1,7 @@
 """Replay logged learner practices through the time learner as it is now: would it have asked for the speed that failed?
 
 Purpose: check a change to gtr2_driving/optimum/timelearn.py against the failures already on file before any game time is spent on it.
-For every lap with an off-track, prints the corner, what was asked of the car then and what the current rules would ask. The learner is fed
+Prints what each corner ends at, and for every lap with an off-track the corner, what was asked of the car then and what the current rules would ask. The learner is fed
 the logged lap distance, time and sideslip in order; the laps were driven under the older rules, so this is a screen, not a prediction:
 a failure it would still allow will probably happen again, one it would not allow is only possibly prevented.
 
@@ -82,6 +82,7 @@ def replay(sid, delta=None):
         if n in off and n not in where and math.hypot(float(r[c["x"]]) - off[n][0], float(r[c["z"]]) - off[n][1]) < 8.0:
             where[n] = s
     names = [int(path["s"][i]) for i in at]
+    print("%s: learned at the end " % sid + " ".join("%d:%.3f" % (n_, m_) for n_, m_ in zip(names, learner.multipliers())))
     print("%s: %d laps with an off-track" % (sid, len(off)))
     for n in sorted(off):
         if n not in where:
