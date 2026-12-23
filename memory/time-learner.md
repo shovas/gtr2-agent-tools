@@ -43,5 +43,6 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
 - **[O]** The 2095 m trigger was marginal: 8.8 degrees at about nominal speed, late in practice, on a lap with more sideslip in several corners. The
   base driver exceeds 7.5 degrees there on 25 % of 88 laps and 8.5 on none. **[I]** Peaks drift up through a practice, while the corner's limit comes
   from the whole session's median, so late laps trip it.
-- **[U]** Candidate fix, after the current comparison only (a change now would stop the earlier events counting): judge a slide against the same
-  lap's other corners or the last few normal laps. Replay it on the failures first.
+- **[T]** (replay, 2026-12-22) Taking the corner's normal from its last three normal laps, or raising the limit by what the lap's other corners ran
+  over theirs, asks the same as now on all six failed practices, and leaves 2095 and 2615 m one step higher on seed 5 (seed 4 unchanged).
+- **[U]** Put the simpler one (last three) into the next learner version, not into the running comparison; about 0.04 s expected where it applies.

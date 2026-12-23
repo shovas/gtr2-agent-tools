@@ -1530,4 +1530,6 @@ range): what one practice learns depends on its exploration.
 **Where seeds 4 and 5 differ (offline, the same evening).** Per corner region, controls repeat to 0.002 to 0.02 s. Both seeds gained at 470, 1480 and
 3140 m; seed 5 lost its margin mainly at 2095 m (+0.05 s) and 2615 m (+0.03 s), where a slide had stepped the multiplier below nominal. The 2095 m
 slide was marginal (8.8 degrees at about nominal speed, a lap with raised sideslip in several corners; the base driver is over 7.5 degrees there on
-25 % of 88 laps, over 8.5 on none). Left unchanged until the comparison is decided.
+25 % of 88 laps, over 8.5 on none). Left unchanged until the comparison is decided. Replayed on a scratch copy: a normal taken from the last three
+normal laps (or a limit raised by the lap's other corners) asks the same at all six failed practices and keeps seed 5's 2095 and 2615 m one step
+higher; for the next learner version.
