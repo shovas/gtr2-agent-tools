@@ -1671,6 +1671,9 @@ the final multipliers disagree, so the attribution is weaker than it first looks
 | Car capability (section factors and the rest) | no measurable share (sd 0.08 s of planned time, correlation +0.20) |
 | The two learners interacting | not estimable from these events |
 
+*Later the same day, checked on the seven matched `optimum-m1` events (three of them among these five): the +0.95 does not hold (+0.2 with the mean lap, +0.4 with the best
+lap: the right sign, a weak link). The reading below is withdrawn; why events differ is open.*
+
 Reading (**inferred**, five events): the spread is more likely in how far each corner's multiplier got than in the car or the section factors, and the
 pooled slopes miss part of it (corners with no clear slope, 2095 and 4005 m, weigh in planned time only). The same-seed events (0.05 s against 0.12 s)
 point the same way. It does not change the order of step 3: the losses are too few pairs, steps against the slope and undecided pairs, which change a

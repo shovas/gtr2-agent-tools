@@ -48,6 +48,9 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
 - **[T]** (2026-12-23) Learner package (`--optimum-time-hold`, probe 1.5 %, `--optimum-time-agree 0.06`): four practices complete without a track limit, but
   worth only about 0.04 s, so no matched events. **[I]** Any learner of these multipliers can add about 0.10 s at most: look elsewhere for the pole.
 
+- **[T]** (2026-12-23) "Events differ by how much planned time their multipliers take off" (r 0.95, five events) did **not** hold on the seven matched
+  `optimum-m1` events (r 0.2 with the mean lap, 0.4 with the best). Why events differ (0.10 s, attempts inside one 0.065 s) is **unknown [U]**.
+
 ## Where the events differ (2026-12-22, seeds 4 and 5 against four controls)
 
 - **[T]** Control time per corner region repeats to 0.002 to 0.02 s between events, so a region comparison shows a learner's effect far more sharply

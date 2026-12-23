@@ -13,8 +13,8 @@ Updated 2026-12-23, afternoon. Plan and rules: "Plan now" of `docs/current-missi
 - **[T]** That breach is a cold-tyre first-lap slide ([time-learner.md](time-learner.md)); L.86 slides as much at 50 L without leaving the track.
 - **[T]** (2026-12-23) `--optimum-cold-scale` passed its qualifying event (lap 1 slip 6 degrees, clean, mean 1:45.529, best 1:45.334, unmatched)
   and the race run.
-- **[I]** (2026-12-23) Learning histories done (plan 13): the seed spread goes with the planned time the multipliers take off (r 0.95, 5 events; the
-  pooled-slope summary gives 0.06), not with the section factors.
+- **[T]** (2026-12-23) Learning histories done (plan 13). Their link between the seed spread and the planned time the multipliers take off (r 0.95, 5 events)
+  did not hold on the seven matched events (r 0.2): why events differ is open.
 - **[T]** (2026-12-23) The bold step (change a, first form) is not adopted (plan 13). Plain `optimum-m1` had one more lap-1 track limit in qualifying
   (20261223_082027): the cold slide the warmth scale removes.
 - **[T]** (2026-12-23) Asked speed: the car's apex speed follows at 470, 660, 3140, 4525 m and not at 1175, 1480, 2095, 3885 m, where time still
