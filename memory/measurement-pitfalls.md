@@ -14,3 +14,5 @@ Claims dated 2026-12-22 or earlier.
 - **[T]** Add the lap times with a tool, never by hand (one event mean was reported 0.09 s wrong).
 - **[I]** A failure rate near 4 in 10 cannot be judged from one or two runs: screen practices alone, many of them, before full events.
 - **[O]** Event means differ by about 0.09 s between equal drivers: two events a side give a weak error estimate (pass rule: `docs/current-mission.md`).
+- **[T]** (2026-12-23) Number the laps of a full log from all its rows, then filter: numbering after dropping rows without a path position made a
+  first-lap event look like a second-lap one, and the wrong cause was reported.

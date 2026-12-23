@@ -1556,3 +1556,26 @@ under 1 standard error or slower. Not an adoption by itself.
 **Screen, first run (2026-12-22, 23:06): void.** The practice stopped on lap 8: a spin at the last corner (planned 2 % faster, a learner probe;
 about 1 % more speed there than other laps), then an engine stall the recovery could not clear. The recovery fault is general and is fixed
 (`docs/stuck-car-recovery-test.md`, "Engine restart after a stall"). The screen is run again under the same rule.
+
+## Review of 2026-12-23 (user, through `24cf2da`): integration
+
+The order is in `docs/current-mission.md`, "Plan now". What was checked first:
+
+**The screen (20261222_233735 practice, 235826 to 002208 qualifying).** 12 flying laps, mean 1:45.753, clean, 2nd gear at 3000 m on every lap. B
+asked 1.04 at 1480 and 3140 m against A's 1.03; this practice's caps there were 1.038, so B went 0.2 % past them (`extended()` is bounded by 1.04,
+not by the sideslip caps: a qualifying session has no normal peaks). Session starts were A, B, B by chance. With session effects and a per-lap drift
+(-0.06 s a lap): 1335 to 2395 m -0.029 s (se 0.006), 2950 to 3955 m -0.018 (0.032), both -0.047 (0.029), lap -0.042 (0.066). Undecided by the rule;
+the 1480 m part is solid.
+
+**The race breach.** First laps through 470 m, 100 sessions of 2026-12-22 and 23: rear tyres 61 C (lap 2: 79), slide over 8 degrees on 24 first
+laps and on no second lap. By group: learned speeds in qualifying 22 of 25 (exit 6.4 m/s under plan), no learner 0 of 36 (1.7 under), race sessions
+1 of 1 each for L.86 and the candidate, practices (nothing learned applied yet) almost none. So learned corrections from warm tyres are applied to
+cold ones; the candidate's limit breach and L.86's equal slide without one are the same event.
+
+**Seed spread** (region time against five controls; controls repeat to 0.001 to 0.026 s): seeds 4, 5, 6 gained alike at 470 m (-0.12 to -0.14) and
+1480 m (-0.08). 3140 m: -0.13, -0.09, -0.07 as the multiplier ended 1.03, 1.02, 1.00 (seed 6's first pair read +0.023 s and sent it down). 2095 and
+2615 m lost 0.02 to 0.05 s in seeds 5 and 6. 4525 m: -0.03, -0.015, +0.04 (seed 6 ended 0.99 after a slide).
+
+**Research read** (`knowledge/SOURCES.md`): modifier adaptation (filtered steps, a trust region that grows only when the measured gain supports the
+predicted one, no data carried across conditions); contextual controller tuning (abstract only: treat the condition as context); NIST drift-cancelling
+orders (ABBA).

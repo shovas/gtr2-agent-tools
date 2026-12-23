@@ -3,7 +3,35 @@
 > **Now (2026-12-22):** qualifying first, plan M (`docs/optimum-implementation-plan-13.md`); the current standing is in
 > `memory/current-standing.md`. Below, a later dated paragraph overrides an earlier one (the plan H mission is closed).
 
-## Plan now (2026-12-22, after the plan review)
+## Plan now (2026-12-23, after the user's review through `24cf2da`)
+
+**Aim:** turn the demonstrated 1:45.417 into dependable pole pace (two matched events with the mean flying lap under 1:45.593), by removing poor
+learning outcomes more than by making good ones faster. Keep `optimum-m1` for qualifying and `optimum-l86` for the race. All acceptance rules and
+the section below stand.
+
+**Established on 2026-12-23** (plan 13, "Review of 2026-12-23"):
+- The race breach was the **first flying lap's chicane slide on cold rear tyres** (61 C against about 80 on lap 2): it happens on 22 of 25 first laps
+  run with learned speeds in qualifying, on both race runs (L.86 too), and on none of 36 qualifying first laps without the learner. It costs the
+  learner 1.40 s on that lap against 0.95 s without. (The "40.1 against 39.4 m/s" were both planned speeds; the car left at 33 m/s. An earlier
+  comparison of mine had used lap 2.)
+- Longer reach (1.04 against 1.03 at 1480 and 3140 m, alternate laps): 1480 m 0.029 s faster (5 standard errors), 3140 m not resolved, both
+  -0.047 s at 1.6: undecided by its rule.
+- Seeds agree on 470 and 1480 m; a poor run lost where one noisy first pair sent a corner the wrong way (3140 m, seed 6) or a slide pushed a corner
+  below nominal (2095, 2615 m seed 5; 4525 m seed 6).
+
+**Order of work**
+1. **Learned speeds as far as the tyres are warm** (the race blocker): in qualifying and race, apply the learner's increases in proportion to the
+   rear tyre temperature between that of practice's first lap and the lowest of its learning laps (both from this event; no constants). Test: one
+   `optimum-m1` event with it; passes when no first lap slides over 8 degrees at the chicane, the factor reaches 1 by lap 2, laps 2 to 4 are in the
+   learner's range (mean under 1:45.80) and clean. Then the race run against L.86 under the 2026-12-22 race rule.
+2. **Learner, one change at a time, replayed against the failures first:** a larger third step where both earlier pairs agree (reach without more
+   practice); the sideslip normal from recent laps.
+3. **A/B laps in ABBA order** so a steady drift cancels (NIST 3.3.1.2).
+4. Matched events for pole pace.
+5. Then: disturbance sensitivity at the last corner; a second degree of freedom only where one multiplier is shown to be too little; the
+   opportunity budget recalculated from `optimum-m1`; plan M's robustness suite.
+
+## Plan of 2026-12-22 (after the plan review)
 
 Target 1:45.593, clean and repeatable, with race pace kept.
 
