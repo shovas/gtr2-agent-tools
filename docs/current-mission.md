@@ -37,11 +37,12 @@ B. **Done 2026-12-23: the learner package (step 3, e to g) is built and passed i
 C. The warmth option's qualifying test with shared practices (step 4, end). *Running since 2026-12-23 14:32.*
 D. No matched events for the package (B).
 E. **Next after C.** Pole pace is still missing and no learner of the multiplier can close it (step 3): stop adding to the learner and look outside the multiplier (user's third review; record, method and gates in plan 13, "Third review of 2026-12-23").
-   *Measure first*, offline on `optimum-m1` qualifying laps, once no session drives: (1) distance against speed at fixed gates; (2) time away from the usual path; (3) what a small speed gain is worth at each place, carried on
+   *Measure first*, offline on `optimum-m1` qualifying laps, once no session drives: (1) distance against speed at fixed gates; (2) time lost straying from the usual path, and running wide of the line and back on every lap; (3) what a small speed gain is worth at each place, carried on
    until braking absorbs it; (4) acceleration under what the same car has shown in the same state, and what gear changes cost; (5) throttle or steering given and taken back. The result is one ranked table in seconds a lap with evidence,
    influence, uncertainty and overlap; the aim is 0.2 to 0.3 s of plausible items.
    *Then build* the largest item worth at least 0.05 s that has a mechanism and is not a rejected form: smallest version, off by default, first run checks that it moves the physical quantity it is meant to move, then a shared-practice screen (`--alt`,
    `--order`; several practices, the event as the unit). If it fails, find out why, then take the next. Small complementary ones: each screened, then one package.
+   *Then prove* it as step 6 says (matched events at an expected 0.07 s or more, pass rule, race rule).
    *Waiting for its gate:* the gear program, 3D road, optimal control and MPCC-style continuations.
 Parked with the learner, since no multiplier learner can close the gap: the pair check (state before each lap, noise it can explain) and step 3a to 3d.
 

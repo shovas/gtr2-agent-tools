@@ -25,5 +25,5 @@ Updated 2026-12-23, afternoon. Plan and rules: "Plan now" of `docs/current-missi
 - **[T]** (2026-12-23) The learner package (factors held within a pair, 1.5 % probe, two steps on agreement) passed its practice screens but is worth
   only about 0.04 s: options off by default, no matched events.
 - **Next:** warmth in qualifying with practices shared by both arms (running since 2026-12-23 14:32), then a measured search for time outside the
-  corner-speed multiplier ("Plan now", item E).
+  corner-speed multiplier ("Plan now", item E; user's third review of 2026-12-23, method and gates in plan 13): measure first, build the largest item.
 - Driving records exported through 2026-12-22 (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.
