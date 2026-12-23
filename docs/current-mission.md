@@ -144,6 +144,8 @@ Parked with the learner, since no multiplier learner can close the gap: the pair
    - *Screens* (inside one event, `--optimum-time-alt`; judged with `scripts/gtr2-screen-report.py`): ABBA lap order; before the next one make the starting arm alternate between sessions (now
      drawn at random) and bound B by the practice caps; check from the log that the arms planned and drove the intended difference, carry-over into the next lap, fuel and tyre temperature at lap starts, errors by
      session. A screen never adopts anything.
+   - *Shared-practice screens* (`gtr2-event-queue.py --alt --order`, for what acts only in qualifying): at least two practices, orders ABA and BAB. Each practice gives one difference B minus A; the laps inside it are
+     not independent repeats. The mark to go on is written before the run, from the scatter the warmth test shows.
    - *Matched events:* learner means vary by about 0.12 s with the seed, so with separate variances nine events a side (the 85-lap cap) resolve only
      about 0.17 s. Changes worth 0.03 to 0.06 s cannot be proved singly this way:
      each is screened alone and the survivors go into one package (the one exception to checklist item 5). For its comparison with `optimum-m1`,
@@ -153,7 +155,8 @@ Parked with the learner, since no multiplier learner can close the gap: the pair
      Measured since: the paired differences scattered by 0.04 s in the bold-step test and by 0.16 s in the four-pair test (two pairs each); pooled 0.12 s, so nine pairs
      resolve about 0.12 s, not 0.07. Count the scatter of every new pair.
      So a package goes to matched events only when its expected gain is 0.07 s or more: from the screen for c, for a, b and d
-     from step 2's measured time lost to the fault each removes, and for e to g from the simulation run on the screens' own pairs. One that does not pass leaves `optimum-m1` in place.
+     from step 2's measured time lost to the fault each removes, and for e to g from the simulation run on the screens' own pairs;
+     for a mechanism that acts only in qualifying, from its shared-practice screens. With the scatter measured so far a gain near 0.07 s would stay undecided even after nine pairs, so aim well above it. One that does not pass leaves `optimum-m1` in place.
 7. **Robustness and disturbance sensitivity** (last corner first): compare clean and failed passes at like approach speeds (wheel load, deflection,
    rear sideslip growth, stability before and after, path spread, kerb hits); try small line, braking or speed changes that keep the gain; no new
    generic slide predictor, and no prediction claim without held-out data. Then plan M's robustness suite.
