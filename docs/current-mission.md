@@ -29,25 +29,29 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 **Order of work** (the review's order; offline work runs beside a game test, at low priority)
 1. **Longer reach: screened.** What stops each corner (five learner practices): out of updates at 1480 m (4 of 5) and 3140 m (3 of 5); its cap at
    470 m (all) and 660 m (2); a slide closing the faster side at 4525 m (all) and 2095, 2615 m (1); elsewhere not enough evidence. A local optimum
-   is shown nowhere. Ways to get reach where it pays: change 3c or 3d, or more pairs within the agreed protocol; caps stay unless a change is
+   is shown nowhere. Ways to get reach where it pays: change 3a or 3c, or more pairs within the agreed protocol; caps stay unless a change is
    justified on its own.
 2. **Learning histories (offline, next).** For every learner event: factors, asked and applied perturbations, region times, grip-learner changes,
    normal sideslip, caps, closed directions, final multipliers, qualifying. Done when plan 13 has a table that gives, where it can be estimated, each
    cause's share of the seed spread (exploration drawn, car capability, slide penalties, timing noise, early closure, too little reach, the two
    learners interacting). It picks the first change of step 3. No seed selection.
-3. **Learner changes, built and screened one at a time, poor outcomes first** (proof and adoption: step 6). Each is replayed against the failed
-   practices and compared with the current learner on the logged events; replay cannot predict what changed commands do, so it screens and does not
-   prove. a, b and d act during practice: replay, and practice-only runs (`gtr2-event-queue.py --practice-only`) for whether a practice still completes; c acts
-   only on the final multipliers and can also be screened inside an event.
-   a. Sideslip normal from recent laps (against marginal slides).
-   b. Graded evidence instead of open or closed (supported, promising, unsafe today, infeasible), keeping apart the estimate, its uncertainty and
-      what may be applied today (practice may explore beyond it; qualifying applies the best supported): one marginal slide does not close a side for good,
+   *First result (47 practice pairs, a rough estimate):* what the learner ends with is about 0.14 s short of its own caps where the evidence is
+   consistent, the last corner left out: 3140 m 0.06, 1480 m 0.04, 2615 m 0.02, 3885 m 0.01. The last corner would add 0.08 but closes after a slide in
+   every practice and is where practices spin. Changes c and d below are worth 0.04 s together, too little for the pole or for the bar in step 6.
+3. **Learner changes, built and screened one at a time, largest measured loss first** (proof and adoption: step 6). Each is replayed against the
+   failed practices and compared with the current learner on the logged events; replay cannot predict what changed commands do, so it screens and does
+   not prove. a, b and d act during practice: replay, and practice-only runs (`gtr2-event-queue.py --practice-only`) for whether a practice still
+   completes; c acts only on the final multipliers and can also be screened inside an event.
+   a. Step size from this event's own evidence: sensitivity, agreement, margin to the cap and predicted against measured gain, shrinking after a poor
+      outcome. One pair at 1480 or 3140 m already shows two to three times its noise, so a clear corner need not wait three pairs. Spend pairs where
+      the expected gain is high, stop probing settled corners and keep one confirmation against unchanged. Pooled slopes from other events are for this
+      budget only, never for the driver.
+   b. Graded evidence instead of open or closed (supported, promising, unsafe today, infeasible), keeping apart the estimate, its uncertainty and what
+      may be applied today (practice may explore beyond it; qualifying applies the best supported): one marginal slide does not close a side for good,
       one noisy pair or one fast pass does not establish it.
-   c. One step more after three agreeing pairs (final multipliers only, within caps; replay asks nothing new at seven failed practices; prepared,
-      not applied; its 1480 m step is what the 1.04 screen measured).
-   d. Spend pairs where the expected gain is high; step size from sensitivity, agreement, margin to the slide envelope and predicted against measured
-      gain, shrinking after a poor outcome; stop
-      probing settled corners and keep one confirmation against unchanged. Pooled slopes stay closed without a better formulation.
+   c. One step more after three agreeing pairs, within caps (prepared, not applied; replay asks nothing new at seven failed practices; the 1.04 screen
+      measured its 1480 m step). The simple form of a: dropped if a works.
+   d. Sideslip normal from recent laps: helped one of six practices (0.03 s); only together with another change.
 4. **Race transfer (to be run again).** `--optimum-cold-scale`: learned increases in proportion to rear tyre temperature between practice's first lap
    and the coolest learning lap; no constants, no lap-number rule. (Plan H's `--optimum-cold`, a fixed margin by front-tyre temperature, only cost
    time and was switched off, H.16.) The run of 2026-12-23 00:48 could not test it: the cold temperature was never recorded (the tracker takes over

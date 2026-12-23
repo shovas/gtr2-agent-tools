@@ -54,3 +54,5 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
   resolved.
 - **[T]** (2026-12-23) The car drives only 0.1 to 0.2 % faster when 1 % more is asked, with the minimum speed unchanged: judge a change by what was
   driven (`opt_vplan` against speed in the full log), not by the multiplier.
+- **[I]** (2026-12-23, 47 practice pairs) The learner ends about 0.14 s short of its own caps outside the last corner, mostly at 3140 and 1480 m: the
+  1 % step is small beside what one pair already shows. Table in plan 13, "What the learner leaves".
