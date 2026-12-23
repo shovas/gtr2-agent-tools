@@ -665,12 +665,13 @@ def ellipse(decel, v, kappa, lat_max):
     return decel * np.maximum(np.sqrt(1.0 - r * r), 0.15)
 
 
-def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.0):
+def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.0, keep_lat=0.5):
     """Rebuild each braking zone of a speed plan from a stronger deceleration, keeping every corner minimum (plan G, after 5.20: the
     plan brakes at about 9.9 m/s2 where the car gives 11.1 at full pedal). A zone runs from a local peak p down to the next local
     minimum m; inside it the speed becomes the lower of the braking curve back from m at `decel` and the car still accelerating from p
     (`drive_accel(v)`, m/s2), and never below the old plan. Returns the new speeds. With kappa and lat_max (plan H) the braking curve
-    uses the deceleration the friction ellipse leaves at each point (`ellipse`), integrated backwards from the minimum."""
+    uses the deceleration the friction ellipse leaves at each point (`ellipse`), integrated backwards from the minimum. keep_lat: a point that already
+    corners at more than this share of the zone's lateral level keeps its old speed (below, H.30)."""
     s = np.asarray(s, float)
     v = np.asarray(v, float)
     out = v.copy()
@@ -698,7 +699,7 @@ def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.
                     # curve had raised a long curved entry (x -1182) whose old speeds were set by cornering grip, not by braking
                     lat_cap_ = float(np.max(v[p:m + 1] ** 2 * np.abs(kappa[p:m + 1])))
                     cap_ = np.sqrt(lat_cap_ / max(abs(float(kappa[k])), 1e-6))
-                if kappa is not None and lat_max > 0.0 and v[k] ** 2 * abs(float(kappa[k])) > 0.5 * lat_cap_:
+                if kappa is not None and lat_max > 0.0 and v[k] ** 2 * abs(float(kappa[k])) > keep_lat * lat_cap_:
                     # plan H (H.30 lap 7): a point already cornering at more than half the zone's lateral level keeps its old speed (the
                     # kink at x -553 to -545 was raised from 43 to 46 to 47 to 49 m/s; the car slid out of it at x -514)
                     cap_ = v[k]

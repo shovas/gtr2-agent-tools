@@ -371,6 +371,20 @@ def t_lap_alt():
     check("lap switch: a wrong pattern, an unknown option and one read only at the start are refused", not bad, str(bad))
 
 
+def t_keep_lat():
+    """--optimum-brake-keep-lat: how far a rebuilt braking zone reaches into the turn-in."""
+    from gtr2_driving.optimum import longitudinal as LO
+    s = np.arange(0.0, 600.0, 5.0)
+    k = np.interp(s, [0, 300, 380, 420, 600], [0.0, 0.0, 0.012, 0.012, 0.0])      # a turn-in from 300 m, the corner at 380 to 420 m
+    v = np.interp(s, [0, 100, 250, 380, 420, 599], [50.0, 60.0, 50.0, 30.0, 30.0, 45.0])
+    plans = [LO.later_braking(s, v, 13.0, lambda u: 4.0, kappa=k, lat_max=22.5, keep_lat=q) for q in (0.5, 0.7, 1.0)]
+    check("turn-in braking: the default is the old rule", np.array_equal(plans[0], LO.later_braking(s, v, 13.0, lambda u: 4.0, kappa=k, lat_max=22.5)))
+    check("turn-in braking: a higher share is never slower and somewhere faster", all(np.all(b >= a - 1e-9) and np.any(b > a + 0.1) for a, b in zip(plans, plans[1:])))
+    lat = lambda p: float((p ** 2 * k)[(s > 100) & (s < 380)].max())
+    check("turn-in braking: never over the zone's own lateral level", lat(plans[2]) <= float((v ** 2 * k)[(s >= 100) & (s <= 420)].max()) + 1e-6, "%.2f" % lat(plans[2]))
+    check("turn-in braking: the corner's lowest speed stays", all(abs(p[76] - v[76]) < 1e-9 for p in plans))
+
+
 def t_time_learner():
     """The per-corner time learner on a made-up track: corner 0 gains from speed, corner 1 loses, corner 2 does not care."""
     from gtr2_driving.optimum import eventmem as EM, timelearn as TL
@@ -1291,6 +1305,7 @@ def main():
     t_line_trial()
     t_speed_pattern()
     t_lap_alt()
+    t_keep_lat()
     t_time_learner()
     t_time_alt()
     t_cold_scale()

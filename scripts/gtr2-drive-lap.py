@@ -359,6 +359,7 @@ def main():
     ap.add_argument("--optimum-brake-guard", type=float, default=0.0, help="plan H C7 (first version): braking-feasibility guard; when any plan speed within 300 m needs more than this deceleration (m/s2) after the pedal delay, the pedal goes to the measured threshold (0 = off; D3's threshold is 12.5, so 11.9 keeps 5 %%)")
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
     ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
+    ap.add_argument("--optimum-brake-keep-lat", type=float, default=0.5, metavar="SHARE", help="plan M, with --optimum-brake-decel: in a rebuilt braking zone a point that already corners at more than this share of the zone's lateral level keeps its old, slower speed (0.5: the rule of 2026-12-10). Higher: the braking curve reaches further into the turn-in, up to the zone's lateral level")
     ap.add_argument("--optimum-brake-min-gain", type=float, default=0.0, help="plan H E2: rebuilt braking zones whose planned gain is under this many seconds keep the old plan (0 = all zones rebuilt)")
     ap.add_argument("--optimum-lap-alt", default="", metavar="FIRST:PATTERN", help="plan M touch session: from flying lap FIRST the options of --optimum-alt-arg change lap by lap, B = with them, A = without (3:ABABA); nothing else changes at the switch, and it does not go with --optimum-brake-from-lap or --optimum-time-alt; off by default")
     ap.add_argument("--optimum-alt-arg", action="append", default=[], help="plan H within-session A/B: NAME=VALUE, the argument (e.g. optimum-ff=1.8) takes VALUE on the \"on\" laps only (with --optimum-brake-from-lap and --optimum-brake-alternate); repeatable")
@@ -664,6 +665,8 @@ def main():
         from gtr2_driving.optimum import lapalt as ola_
         if args.optimum_brake_from_lap or args.optimum_time_alt:
             ap.error("--optimum-lap-alt does not go with --optimum-brake-from-lap or --optimum-time-alt")
+        if args.optimum_cold_scale and any("brake-keep-lat" in a_.replace("_", "-") for a_ in args.optimum_alt_arg):
+            ap.error("--optimum-cold-scale sets the plan anew while driving: compare --optimum-brake-keep-lat with it by whole sessions")
         try:
             LAP_ALT["alt"] = ola_.LapAlt(args.optimum_lap_alt, args.optimum_alt_arg, args)
         except ValueError as e_:
@@ -1269,8 +1272,12 @@ def main():
                 opt_["v_plain"] = opt_["lon"].v.copy()      # plan H E2: the plan before the braking rebuild (for --optimum-brake-from-lap)
                 if args.optimum_brake_decel > 0.0:      # --optimum-brake-decel: rebuild the braking zones from this deceleration (plan G after 5.20)
                     G_ = opt_["lon"]
-                    opt_["lon"].v = olo_.later_braking(G_.s, G_.v, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)),      # plan H F6: the book's ax_drive is already net of drag
-                                                       kappa=d_["kappa"], lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain)
+                    zones_ = lambda keep_, v_=G_.v.copy(): olo_.later_braking(G_.s, v_, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)),      # plan H F6: the book's ax_drive is already net of drag
+                                                                              kappa=d_["kappa"], lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain, keep_lat=keep_)
+                    opt_["lon"].v = zones_(args.optimum_brake_keep_lat)
+                    if LAP_ALT and "optimum_brake_keep_lat" in LAP_ALT["alt"].b:      # touch session: the plan of arm B against the one of arm A
+                        opt_["planb"] = zones_(LAP_ALT["alt"].b["optimum_brake_keep_lat"]) / opt_["lon"].v
+                        print("lap alt: arm B plans up to %.1f %% more speed in the braking zones, plan lap %.2f s against %.2f" % (100.0 * float(opt_["planb"].max() - 1.0), float(np_.sum(np_.diff(G_.s) / (G_.v * opt_["planb"])[:-1])), float(np_.sum(np_.diff(G_.s) / G_.v[:-1]))), flush=True)
                     for w_ in olo_.validate_plan(G_.s, G_.v, d_["kappa"], decel_max=args.optimum_brake_decel + 3.5):      # revision 9: check every rebuilt plan
                         print("optimum: plan check: " + w_, flush=True)
                     print("optimum: braking zones rebuilt at %.1f m/s2 (plan lap %.1f s)" % (args.optimum_brake_decel, float(np_.sum(np_.diff(G_.s) / G_.v[:-1]))), flush=True)
@@ -3031,6 +3038,10 @@ def main():
                             opt_["lon"].integral = 0.0
                     if args.optimum_lap_alt:      # plan M touch session: named options by lap
                         arm_ = LAP_ALT["alt"].apply(tel["lap"] - start_lap, args)
+                        if opt_.get("planb") is not None and LAP_ALT["alt"].arm(tel["lap"] - start_lap) != opt_.get("planarm", "A"):
+                            opt_["planarm"] = LAP_ALT["alt"].arm(tel["lap"] - start_lap)
+                            opt_["vbase"] = opt_["vbase"] * opt_["planb"] ** (1.0 if opt_["planarm"] == "B" else -1.0)
+                            opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
                         if arm_ is not None:
                             live_event("OPTIMUM", now - t0, x, z, speed, "lap alt: lap %d arm %s %s" % (tel["lap"] - start_lap, arm_, " ".join("%s=%s" % (k_, getattr(args, k_)) for k_ in LAP_ALT["alt"].b)))
                     if opt_.get("lon") is not None and args.optimum_brake_from_lap > 0:      # plan H E2: the braking work only from this flying lap (lap 1 on the base law)

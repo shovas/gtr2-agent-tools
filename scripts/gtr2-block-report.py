@@ -97,7 +97,9 @@ def scatter(places, ds):
     here, rest = [], []
     for sid in dict.fromkeys(z["sid"]):
         g = {int(l): {"T": t} for l, t in zip(z["lap"][z["sid"] == sid], z["T"][z["sid"] == sid])}
-        row = {l: (sum(lapgrid.between(g, l, a, b, ds) for a, b in places), g[l]["T"][-1] - g[l]["T"][0]) for l in g}
+        end = ds * (z["T"].shape[1] - 1)      # a stretch over the line: its second part from the same lap's start, since not every next lap is on file
+        parts = [p for a, b in places for p in ([(a, b)] if b <= end else [(a, end), (0.0, b - end)])]
+        row = {l: (sum(lapgrid.between(g, l, a, b, ds) for a, b in parts), g[l]["T"][-1] - g[l]["T"][0]) for l in g}
         for l in row:
             if l + 1 in row and np.isfinite(row[l][0] + row[l + 1][0]):
                 here.append(row[l + 1][0] - row[l][0])

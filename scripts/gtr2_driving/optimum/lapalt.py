@@ -4,7 +4,10 @@ Purpose: arm A drives the session's own options, arm B the values given. The swi
 --optimum-brake-alternate, which also puts back the plan of the session's start). Outside the pattern the car drives arm A.
 Usage (from gtr2-drive-lap.py --optimum-lap-alt 3:ABABA --optimum-alt-arg optimum-wide=1.5): alt = LapAlt(spec, pairs, args); alt.apply(lap, args) every
 loop: the arm when it has just been set for a new flying lap, else None.
-Only options the driver reads while driving can change this way: SETUP_ONLY lists those read once at the start; compare those by whole sessions."""
+Only options the driver reads while driving can change this way: SETUP_ONLY lists those read once at the start; compare those by whole sessions. PLAN options
+shape the speed plan: the driver builds both plans at the start and changes between them at the line."""
+
+PLAN = {"optimum_brake_keep_lat"}
 
 SETUP_ONLY = {"optimum_path", "optimum_event_load", "optimum_event_save", "optimum_time_learn", "optimum_time_learn_from", "optimum_time_seed", "optimum_time_bold", "optimum_time_agree",
               "optimum_brake_decel", "optimum_lat_max", "optimum_learn_laps", "optimum_cold_scale", "optimum_lap_alt", "optimum_alt_arg", "optimum_line_trial", "optimum_line_shift",
