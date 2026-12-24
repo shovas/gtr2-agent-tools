@@ -12,6 +12,8 @@ One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`)
 | the same | downshift gain asked 0.012 to 0.008 s, on top of the gear stay | whole attempts, 3650 to 4350 m and the lap | 2 and 4 fast laps | best laps +0.439 (0.065) against `optimum-m1`, +0.025 (0.065) against the gear stay alone | - | 1:45.491 | **follow:** 2nd at 3885 m on every lap, as intended; the first challenger already took it on most |
 | the same | turn-in braking 0.5 to 0.6, repeated on top of both gears | all braking zones | 5, with the first session 10 | +0.191; both sessions **+0.121 (0.023)** | -0.019; both -0.066 (0.039) | **1:45.329, a new record** (28 L session, 11 L left) | **follow.** By zone, both sessions: 2400-2700 +0.088, 4350-4750 +0.026, 1350-1560 +0.019, 290-560 +0.011; 2970-3250 **-0.029** |
 | the same | brake preview 0.11 to 0.08 s, repeated on top of both gears | all braking zones | 5, with the first session 10 | +0.034; both sessions +0.037 (0.023) | +0.040; both +0.011 (0.039) | 1:45.525 | **drop:** still in between after the repeat |
+| the same | turn-in braking 0.6, whole attempts, on top of both gears | the lap | 2 and 4 fast laps on 15 L | best laps +0.603 (0.065) against `optimum-m1`, +0.164 (0.065) against both gears without it | - | **1:45.316, a new record** (15 L) | in the challenger |
+| the same | turn-in braking 0.6 to 0.7 | all braking zones | 5 | +0.228 (0.033); a slide at 3140 m on one A lap gave about half of it, without that lap +0.11 | +0.035 (0.055) | 1:45.359 | **follow**, but not everywhere: 2400-2700 +0.096, 3140 +0.104 (the slide), 4350-4750 +0.050, 1000-1250 **-0.051** on both B laps |
 
 ## Planned before driving
 
@@ -21,6 +23,7 @@ One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`)
 | Turn-in braking `--optimum-brake-keep-lat` 0.5 | the plan keeps the old, slower speeds wherever the car already corners a little; at the last corner that makes it brake twice (0.66, 0.16, 0.85 of brake at 4380, 4400, 4440 m), 2.2 m/s under plan in between | 0.6 (0.23 s on paper), then 0.7 | the same |
 | Gear stay driven, not read `--optimum-gear-stay-drive` (added 17:18, during block 162240) | the best practice so far plans 26.1 m/s at the 3140 m corner; there the 1.3 s rule tips, and `optimum-m1` took 3rd in two of three sessions (never in 33 sessions at 24.7 to 25.7 m/s). 3rd costs about 0.2 s a lap | on | whole attempts: 3000-3500 and the lap |
 | Downshift gain asked `--optimum-gear-corner-predict` 0.012 s (added 18:36) | the driver predicts 0.010 to 0.018 s for 2nd at the 3885 m corner; measured 0.166 s (error 0.003, two sessions with both gears; 0.12 s in the check session). Predicted gain falls as practice learns more speed, so it drops 2nd just when practice was good | 0.008 | whole attempts: 3650-4350 and the lap |
+| Turn-in braking only where practice did not find speed costly `--optimum-brake-keep-learned` (added 20:19) | at 0.7 the 1175 m corner lost on both laps; there, at 2095 and 4005 m, this practice had learned multipliers under 1: more speed costs time. A rule from the event's own learning, not a list of corners | with 0.7, then 0.8 | whole attempts; the braking zones |
 
 Looked at and dropped without driving: the wide lift judged by the room left (`--optimum-wide-room`): where it lifts with grip to spare (720, 1225 m) the edge is 0.4 to 1 m away.
 
@@ -28,4 +31,4 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 
 | Block | `optimum-m1` | Challenger | Challenger minus m1 |
 |---|---|---|---|
-| 162240 | 15 L: 1:46.034, 1:45.828; 18 L: 1:45.950, 1:45.959 (3rd gear at 3140 m in all four) | gear stay driven, 15 L: 1:45.459, 1:45.574; 18 L: 1:45.639. Both gears, 15 L: 1:45.493, 1:45.491; 18 L: 1:45.448 | -0.414 s and -0.439 s on 15 L |
+| 162240 | 15 L: 1:46.034, 1:45.828; 18 L: 1:45.950, 1:45.959 (3rd gear at 3140 m in all four) | gear stay driven, 15 L: 1:45.459, 1:45.574; 18 L: 1:45.639. Both gears, 15 L: 1:45.493, 1:45.491; 18 L: 1:45.448. Both gears and turn-in 0.6, 15 L: **1:45.316**, 1:45.341; 18 L: 1:45.339 | -0.414, -0.439 and -0.603 s on 15 L |
