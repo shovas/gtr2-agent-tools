@@ -109,6 +109,7 @@ driver if its six best laps average **at least 0.08 s faster** and it beats the 
 missed, and it fails. Behind after two practices, it stops there. Taken up when the pooled attempts of step 3 put the challenger 0.1 to 0.15 s ahead after at least two blocks. Those attempts chose the challenger, so they do not count in the proof.
 *Passed:* it becomes the qualifying driver and takes `optimum-m1`'s place as the reference in later blocks and proofs; practice stays `optimum-m1`'s, because the levers do not act there. *Failed:* the same challenger is not proved again, since repeating the test until
 it passes would let luck in; it goes on as the working copy and may try again once new levers have put it further ahead.
+**First proof, passed 2026-12-24:** 0.348 s (`docs/plan-m-lever-ledger.md`, "The proof"). The qualifying driver and reference is now `optimum-q1`; where this file says `optimum-m1` attempts, read `optimum-q1`.
 
 *Why 0.08 s:* on one practice an attempt's best lap scatters by 0.065 s (seven events of `optimum-m1`), the same when only laps 2 and 3 count, so six against six has an error of 0.038 s; 0.08 s is about twice that. How often it passes:
 

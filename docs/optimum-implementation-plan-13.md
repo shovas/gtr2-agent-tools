@@ -1928,3 +1928,12 @@ A new practice, this one with the right gears on every lap of `optimum-m1`. Best
 - **Result** (two attempts on the same practice, places named before): 1000 to 1420 m 0.177 s (error 0.025) and 3110 to 3500 m 0.097 s (0.021) faster than without it, nothing elsewhere; best laps **1:45.049**, a new record, and 1:45.188.
 - `--optimum-accel-law 0.95` (braking starts earlier under the plan): not faster, dropped.
 - The two practices still differ: 2950 to 3110 m is 0.09 s faster on the first (planned speed 4 % higher there), 4350 to 4895 m 0.075 s faster on the second.
+
+## The proof (night of 2026-12-24): `optimum-q1` is the qualifying driver
+
+Three new practices (blocks 20261223_223625, 20261224_000437, 20261224_011730), two attempts of either driver on each, 15 L. `optimum-q1` 0.396, 0.404 and 0.245 s faster, on average **0.348 s (error 0.038)**: 1:45.282 against 1:45.630; under the pole in all six
+completed attempts, `optimum-m1` in two of six. One more `optimum-q1` attempt stalled at the garage barrier and never reached the track (counted as a miss). Asked were 0.08 s and at most two misses. Every table, and the levers tried on the same practices afterwards, are in `docs/plan-m-lever-ledger.md`.
+
+- **Where the time is:** 2395 to 2950 m brings 0.27 to 0.34 s on each of the three. The last corner brings 0.05 to 0.07 s more only where practice had no multiplier under 1 there: the learned exception, made for the 1175 m corner, now costs time (next challenger).
+- **Harder planned braking is closed** (14 m/s2 on the straight part, and 14.5 only at speed): approaches 0.02 to 0.03 s faster, the turns after them up to 0.18 s slower. The brakes have more to give, the turn that follows does not.
+- **The garage stall:** the engine could be restarted only after 20 s, and a session ends after 8 s without movement. Now a car that has already moved may restart it at once.

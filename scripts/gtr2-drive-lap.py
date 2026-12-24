@@ -2582,7 +2582,9 @@ def main():
                 threading.Thread(target=clutch_assist if args.anti_stall_assist else clutch_slip, **({} if args.anti_stall_assist else {"args": (1.0, 1.0, 0.5)})).start()
             if tel["rpm"] > 500.0:
                 rec["start_n"] = 0      # the engine runs: the next stall starts over with the Starter alone
-            if args.restart_engine and speed < 1.0 and tel["rpm"] < 200.0 and now - t0 > 20.0 and now - rec.get("t_start", -99.0) > 4.0:      # a stalled engine: the Starter first (the ignition is normally still on); every further try toggles the Ignition first, so it is on for every other one
+            if speed > 3.0:
+                rec["moved"] = True      # from here on a dead engine is a stall, also in the first 20 s (the garage barrier, 20261224_002712: the session ended after 8 s still, before a restart was allowed)
+            if args.restart_engine and speed < 1.0 and tel["rpm"] < 200.0 and (now - t0 > 20.0 or rec.get("moved")) and now - rec.get("t_start", -99.0) > 4.0:      # a stalled engine: the Starter first (the ignition is normally still on); every further try toggles the Ignition first, so it is on for every other one
                 rec["t_start"] = now
                 rec["start_n"] = rec.get("start_n", 0) + 1
                 if rec["start_n"] <= 4:
@@ -3047,7 +3049,7 @@ def main():
                             if args.optimum_grip_rebrake and args.optimum_brake_decel > 0.0:      # plan J: braking zones follow the factored corner speeds
                                 G_ = opt_["lon"]
                                 G_.v = olo_.later_braking(G_.s, G_.v, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)), kappa=opt_.get("kappa"), lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain)
-                            live_event("OPTIMUM", now - t0, x, z, speed, "learned factors " + " ".join("%.2f" % f_ for f_ in opt_["f"]))
+                            live_event("OPTIMUM", now - t0, x, z, speed, "learned factors " + " ".join("%.4f" % f_ for f_ in opt_["f"]))
                         opt_["lap"] = tel["lap"]
                     if opt_.get("lon") is not None and args.optimum_cold and tel.get("wheels"):      # plan H C11: cold front tyres, a smaller plan speed
                         tf_ = sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][:2]) / 2.0 - 273.15
