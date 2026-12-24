@@ -361,6 +361,7 @@ def main():
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
     ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
     ap.add_argument("--optimum-brake-keep-lat", type=float, default=0.5, metavar="SHARE", help="plan M, with --optimum-brake-decel: in a rebuilt braking zone a point that already corners at more than this share of the zone's lateral level keeps its old, slower speed (0.5: the rule of 2026-12-10). Higher: the braking curve reaches further into the turn-in, up to the zone's lateral level")
+    ap.add_argument("--optimum-brake-keep-turn", type=float, default=0.0, metavar="RATE", help="plan M, with --optimum-brake-keep-lat over 0.5: where the plan's lateral acceleration changes faster than this (m/s3; the car goes from one turn straight into the opposite one) the braking reaches no further into the turn than the old rule (0.5); 0 = off")
     ap.add_argument("--optimum-brake-keep-learned", action="store_true", help="plan M, with --optimum-brake-keep-lat over 0.5 and --optimum-event-load: the braking reaches further into the turn-in only at corners where practice did not find that more speed costs time (learned multiplier 1 or more); off by default")
     ap.add_argument("--optimum-brake-min-gain", type=float, default=0.0, help="plan H E2: rebuilt braking zones whose planned gain is under this many seconds keep the old plan (0 = all zones rebuilt)")
     ap.add_argument("--optimum-lap-alt", default="", metavar="FIRST:PATTERN", help="plan M touch session: from flying lap FIRST the options of --optimum-alt-arg change lap by lap, B = with them, A = without (3:ABABA); nothing else changes at the switch, and it does not go with --optimum-brake-from-lap or --optimum-time-alt; off by default")
@@ -1275,7 +1276,7 @@ def main():
                 if args.optimum_brake_decel > 0.0:      # --optimum-brake-decel: rebuild the braking zones from this deceleration (plan G after 5.20)
                     G_ = opt_["lon"]
                     zones_ = lambda keep_, v_=G_.v.copy(): olo_.later_braking(G_.s, v_, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)),      # plan H F6: the book's ax_drive is already net of drag
-                                                                              kappa=d_["kappa"], lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain, keep_lat=keep_)
+                                                                              kappa=d_["kappa"], lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain, keep_lat=keep_, turn_rate=args.optimum_brake_keep_turn)
                     opt_["lon"].v = zones_(args.optimum_brake_keep_lat)
                     if args.optimum_brake_keep_learned:
                         opt_["keepup"] = opt_["lon"].v / zones_(0.5)

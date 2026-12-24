@@ -688,17 +688,35 @@ def ellipse(decel, v, kappa, lat_max):
     return decel * np.maximum(np.sqrt(1.0 - r * r), 0.15)
 
 
-def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.0, keep_lat=0.5):
+def turning_rate(s, v, kappa, half=10.0):
+    """How fast the plan's lateral acceleration changes at each point (m/s3), over `half` metres before and after it: high where the car goes from one turn
+    straight into the opposite one (33 at Imola's 1130 m, 25 at 3115 m, under 18 in every other braking zone)."""
+    s, v = np.asarray(s, float), np.asarray(v, float)
+    lat = v * v * np.asarray(kappa, float)
+    t = np.r_[0.0, np.cumsum(np.diff(s) / np.maximum(v[:-1], 1.0))]
+    k = np.arange(len(s))
+    n = max(int(round(half / float(np.median(np.diff(s))))), 1)
+    a, b = np.maximum(k - n, 0), np.minimum(k + n, len(s) - 1)
+    return np.abs(lat[b] - lat[a]) / np.maximum(t[b] - t[a], 1e-6)
+
+
+def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.0, keep_lat=0.5, turn_rate=0.0):
     """Rebuild each braking zone of a speed plan from a stronger deceleration, keeping every corner minimum (plan G, after 5.20: the
     plan brakes at about 9.9 m/s2 where the car gives 11.1 at full pedal). A zone runs from a local peak p down to the next local
     minimum m; inside it the speed becomes the lower of the braking curve back from m at `decel` and the car still accelerating from p
     (`drive_accel(v)`, m/s2), and never below the old plan. Returns the new speeds. With kappa and lat_max (plan H) the braking curve
     uses the deceleration the friction ellipse leaves at each point (`ellipse`), integrated backwards from the minimum. keep_lat: a point that already
-    corners at more than this share of the zone's lateral level keeps its old speed (below, H.30)."""
+    corners at more than this share of the zone's lateral level keeps its old speed (below, H.30). turn_rate (plan M, over 0): with keep_lat over 0.5,
+    a braking zone in which the car changes direction faster than this (turning_rate) gets from there to its corner no more speed than the rule at 0.5
+    gives: there the tyres are busy turning the car, and braking further in only made it run wide (Imola 1130 m: 0.15 to 0.2 s lost over the exit)."""
     s = np.asarray(s, float)
     v = np.asarray(v, float)
     out = v.copy()
     n = len(v)
+    old, quick = None, np.zeros(n, bool)
+    if turn_rate > 0.0 and keep_lat > 0.5 and kappa is not None:
+        quick = turning_rate(s, v, kappa) > turn_rate
+        old = later_braking(s, v, decel, drive_accel, kappa, lat_max, keep_lat=0.5)
     i = 1
     while i < n - 1:
         if v[i] >= v[i - 1] and v[i + 1] < v[i]:          # a peak: the braking starts here
@@ -707,6 +725,7 @@ def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.
             while m + 1 < n and v[m + 1] <= v[m]:
                 m += 1
             rise_ = v[p]
+            turn_ = p + int(np.argmax(quick[p:m + 1])) if quick[p:m + 1].any() else n      # from here to the corner the old rule holds
             for k in range(p, m + 1):      # the car still accelerating from the peak, step by step at its speed-dependent drive acceleration
                 if k > p:
                     rise_ = np.sqrt(rise_ ** 2 + 2.0 * max(float(drive_accel(rise_)), 0.0) * (s[k] - s[k - 1]))
@@ -726,7 +745,7 @@ def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.
                     # plan H (H.30 lap 7): a point already cornering at more than half the zone's lateral level keeps its old speed (the
                     # kink at x -553 to -545 was raised from 43 to 46 to 47 to 49 m/s; the car slid out of it at x -514)
                     cap_ = v[k]
-                out[k] = max(v[k], min(brake_, rise_, cap_))
+                out[k] = max(v[k], min(brake_, rise_, cap_, old[k] if k >= turn_ else np.inf))
             for k in range(m - 1, p - 1, -1):      # plan H H.78: a point kept at its old speed (the H.30 rule) left raised points before it
                 # an impossible step (s 3065 to 3070: 43.4 to 36.6 m/s in 5 m; H.65 and H.78 left the road there): never faster than
                 # braking at decel from the next point allows, and never below the old plan

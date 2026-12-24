@@ -405,6 +405,12 @@ def t_keep_lat():
     r = TL.where_faster_paid([0, 0, 1, 1, 2], [1.02, 0.99, 1.0], [1.1, 1.0, 1.2, 1.0, 1.05])
     check("turn-in braking: with the learned corners only where more speed did not cost time", r.tolist() == [1.1, 1.0, 1.0, 1.0, 1.05], str(r))
     check("turn-in braking: the corner's lowest speed stays", all(abs(p[76] - v[76]) < 1e-9 for p in plans))
+    k2 = np.interp(s, [0, 300, 325, 350, 380, 420, 600], [0.0, -0.007, -0.007, 0.007, 0.012, 0.012, 0.0])      # one turn straight into the opposite one at 340 m
+    p5, p7, q7, z7 = [LO.later_braking(s, v, 13.0, lambda u: 4.0, kappa=k2, lat_max=22.5, keep_lat=q, turn_rate=t) for q, t in ((0.5, 0.0), (0.7, 0.0), (0.7, 20.0), (0.7, 1e6))]
+    r2 = LO.turning_rate(s, v, k2)
+    check("turn-in braking: the direction change is where the lateral acceleration changes fastest", 325 <= s[int(np.argmax(r2))] <= 350 and r2.max() > 20.0 > LO.turning_rate(s, v, k)[s < 380].max(), "%.0f at %.0f m" % (r2.max(), s[int(np.argmax(r2))]))
+    check("turn-in braking: no deeper in a direction change, as before elsewhere", np.all(q7 >= p5 - 1e-9) and np.all(q7 <= p7 + 1e-9) and np.any(q7 < p7 - 0.1) and np.array_equal(z7, p7))
+    check("turn-in braking: the direction-change rule leaves the old rule alone", np.array_equal(p5, LO.later_braking(s, v, 13.0, lambda u: 4.0, kappa=k2, lat_max=22.5, turn_rate=20.0)))
 
 
 def t_time_learner():
