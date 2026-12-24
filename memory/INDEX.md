@@ -15,4 +15,6 @@ Status marks: **[T]** tested (controlled or randomised comparison, or read back)
 | [measurement-pitfalls.md](measurement-pitfalls.md) | analysing logs or judging a comparison |
 | [what-did-not-work.md](what-did-not-work.md) | before proposing a lever: tried ones and why they failed |
 
+**Overview of all lessons up to 2026-12-24:** `docs/postmortem-imola-mc12.md` (timeline, where the time came from, car facts, mistakes and guards, which settings carry over). The notes here hold the detail.
+
 Elsewhere: mission and pass rule `docs/current-mission.md`; full record `docs/optimum-implementation-plan-13.md`; external sources `knowledge/INDEX.md`.

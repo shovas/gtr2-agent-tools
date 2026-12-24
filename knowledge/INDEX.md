@@ -4,6 +4,8 @@ Start here. For a substantive task: read this file, then the matching topic (its
 
 Principles, preferences and aspirations that guide all work: `../WISDOM.md`.
 
+The whole Imola + MC12 project in one report (what worked, what failed, car facts, what to carry to other tracks and cars): `../docs/postmortem-imola-mc12.md`.
+
 Inside the game's binaries (functions, data offsets, structures, crash cases): `../docs/reverse-engineering.md`.
 
 ## Topics by question

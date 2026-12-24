@@ -1,0 +1,323 @@
+# Postmortem: the automated driver at Imola in the Maserati MC12 (November 15 to December 24, 2026)
+
+What it took to go from a first flying lap of 2:04 to 1:44.527, 1.07 s under the real 2004 pole, and what to carry to the next track, the next car and the next improvement.
+**It is a report, not a plan.** Plans change; this file holds what was learned. The plan that follows it is `docs/plan-passport.md`.
+
+**How to use it.** In a hurry: sections 1 and 2. New track or new car: 9, 11 and 12. Looking for speed: 4 to 7. Running a test: 8 and 10. Wondering whether something was tried: 6, then `memory/what-did-not-work.md`.
+**Marks:** **[T]** tested in the game or read back from data, **[O]** observed, not controlled, **[I]** inferred or my judgement. Sources are named by plan file and section; "L.35", "K14" and the like are the labels used there.
+**Keep it true:** when a later result overturns a line, correct it here with the date. Do not rewrite the history.
+
+## 1. The report in one page
+
+**Result [T].** Simulation mode, no aids, human-speed inputs, default setup on soft tyres.
+
+| | Real life, 2004 | Our driver | |
+|---|---|---|---|
+| Qualifying | pole 1:45.593 (Ferrari 550); MC12 1:46.975 | 1:44.930 average best lap over six attempts (`optimum-q2`); best ever 1:44.527 | under the pole in 12 of 12 attempts, two of them after a spoilt practice |
+| Best race lap | 1:47.399 (Saleen); MC12 1:48.202 | 1:45.822 | 50 L at the start |
+| Race pace | 1:52.675 with pit stops | 1:45.934 over laps 2 to 10 | one 10-lap run alone on the track; no full stint shown |
+
+**The twelve lessons that matter most**
+
+1. **Change the design when tuning stops paying.** Two weeks and about 1,050 sessions of tuning a line follower gained nothing on the best lap. A new design (line first, then a tracker with feedforward) gained 5.7 s in one day.
+2. **The line comes first.** The new line, with a tracker that could hold it, raised corner speeds by 20 % in that day. All later work together added about 9 %.
+3. **Most of the later time was lost by our own commands, not by the tyres.** Pedals that switched, throttle cut to zero over bumps, wrong gears, rules that listened to the old driver's pedals: about 2.6 of the 7.5 s.
+4. **Ask which signal a rule really reads.** The costliest errors were the unloaded wheel, the wrong column, the old driver's brake, and a counter that depended on the loop rate.
+5. **Learn in the event, judged by the clock.** A learner that watches tyre grip stops at the grip target, not at the fastest speed. Small, paired, random speed changes corner by corner found what grip readings could not.
+6. **Practice first.** A 10-lap practice before qualifying is worth 0.3 to 0.5 s, because the learned speeds carry over.
+7. **More speed is slower where the car runs out of road or grip.** Asking for 1.5 % more at one corner made its lowest speed drop by 0.7 m/s.
+8. **A limit is only as closed as its test was good.** The racing line was closed three times and later gave 0.4 s; learning by the clock was called hopeless the day before the trial that led to 0.3 s. Write down which form was tested.
+9. **Compare on the same practice, the same day, in turn.** Identical drivers differ by 0.1 to 0.2 s between sessions.
+10. **Judge a change where it acts.** The time through one corner is up to ten times less noisy than the lap.
+11. **Find fast, prove once.** Short tests on one practice, pushed until they stop paying, then one proof for the whole package: 0.7 s in 18 hours. Earlier in the same plan, 3.5 days of about 15 careful single tests had given nothing.
+12. **Reliability is part of speed, in the car and in the tests.** On December 22, 3.5 of 17 driving hours went on voided runs and tests that could not decide.
+
+## 2. How it went
+
+Best clean lap at the end of each phase, from the recorded results. Effort counts Imola with the MC12 only: about **15,200 flying laps, 490 hours of driving and 75,000 km**.
+
+| Phase | Dates | Sessions, laps, hours | Best clean lap | What happened |
+|---|---|---|---|---|
+| First live driving, aids on | Nov 15 to 21 | 309, 1,503, 53 | 1:56.88 | pursuit follower on the track file's line; track limits by geometry (Nov 20) |
+| Aids off | Nov 22 to 25 | 317, 1,915, 66 | 1:52.66 | all driver aids off for good on Nov 22 (first baseline 2:06.0 against 1:57.3; the aids themselves were worth about 3 s); braking plan, trail braking, optimised line in zones. The best lap was a tail lap: that build's ordinary lap was 1:57 to 2:02 |
+| Second driver, `designed` | Nov 26 to Dec 5 | 876, 4,279, 145 | 1:56.08 | reliability work: 65 to 100 % clean sessions, ordinary laps 2:10 down to 1:56.8. Never beat the old best lap (faster laps of the first days came from sessions shared with the first driver) |
+| Third driver, `horizon` | Dec 6 to 8 | 180, 757, 25 | 1:55.90 | predictive controller on a fitted car model. Clean, 1:57.4 to 1:58, tied to `designed`'s line |
+| **Fourth driver, `optimum`, plan G** | **Dec 9** | 87, 432, 14 | **1:52.06** | own line, own tracker, own pedals: 1:58.1 to 1:52.4 in one day |
+| Plan H | Dec 10 to 12 | 134, 914, 28 | 1:49.79 | screens inside one session; governor, gears, steering feedforward: 10-lap mean 1:50.27 |
+| Plans I and J | Dec 13 | 69, 355, 11 | 1:49.44 | setups: nothing gained. First learning from the loaded front tyre: 1:50.12 |
+| Plans K and L | Dec 14 to 18 | 322, 2,270, 68 | 1:45.74 | new pedal law; then one mechanism after another. Real race lap beaten Dec 15, real MC12 qualifying Dec 16. 10-lap mean 1:46.65 |
+| Plan M, first part | Dec 18 to 21 | 193, 1,197, 35 | none better | the plateau: about 15 changes, none adopted, but the diagnosis that led on |
+| Learning by the clock | Dec 21 to 23 | 174, 1,087, 32 | 1:45.334 | per-corner speed trial, then `optimum-m1`; pole beaten Dec 22 |
+| **Rapid experiments** | **Dec 23 to 24** | 100, 477, 14 | **1:44.527** | `optimum-q1`, then `optimum-q2` |
+
+(Sessions are lap-check results to December 16 and single runs of the driver after it, where one event holds several.)
+
+**Decisions of the user that changed the course.** Each one moved the project more than any setting did.
+
+| Date | Decision | Effect |
+|---|---|---|
+| Nov 20 | track limits by geometry only, all four tyres | one honest judge for every later result |
+| Nov 22 | no driver aids, human-like inputs | the real problem became visible: lock-ups, spins, exits |
+| Nov 29 | no blanket fixes: estimate live, plan from the estimate | ended the slow zones and caps |
+| Dec 1, 2 | short sessions, only as long as the decision needs | quicker turns |
+| Dec 8 | go on to a fourth, different design | the 5.7 s |
+| Dec 14 | adaptive driving, not lap scripting | learning and live rules instead of corner fixes |
+| Dec 15 | noticed the gearbox hunting 2-3-2-3 | a whole family of gear faults found |
+| Dec 16 | practice, then qualifying, in one event | 0.3 to 0.5 s |
+| Dec 18 | gains of hundredths count (0.03 s and 3 standard errors) | real gains no longer thrown away |
+| Dec 21 | asked whether the plateau is the car's limit or the way it is commanded | ideas closed too widely were reopened; the corner trial came the same night |
+| Dec 23 | qualifying is one lap; find fast, prove once | 0.7 s in 18 hours |
+
+## 3. Where the time came from
+
+### By place [T, from the full logs, all measured on today's line]
+
+Median section times of each milestone driver (race fuel laps 3 to 8; the last two columns one qualifying lap on 15 L).
+
+| Metres | `designed` | G, Dec 9 | H, Dec 11 | K.24, Dec 14 | L.60, Dec 16 | L.86, Dec 17 | `m1-race`, Dec 23 | `q2`, 15 L | record lap |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 to 235 | 3.74 | 3.72 | 3.71 | 3.70 | 3.68 | 3.66 | 3.67 | 3.65 | 3.65 |
+| 235 to 630 | 10.11 | 8.82 | 8.70 | 8.67 | 8.52 | 8.35 | 8.25 | 8.18 | 8.19 |
+| 630 to 970 | 6.78 | 6.69 | 6.52 | 6.36 | 6.32 | 6.32 | 6.31 | 6.26 | 6.27 |
+| 970 to 1335 | 8.77 | 8.18 | 7.84 | 8.06 | 7.89 | 7.78 | 7.78 | 7.87 | 7.74 |
+| 1335 to 1925 | 14.72 | 15.15 | 15.00 | 14.72 | 14.55 | 14.26 | 14.04 | 13.99 | 13.98 |
+| 1925 to 2395 | 10.68 | 10.33 | 10.18 | 9.97 | 9.80 | 9.77 | 9.79 | 9.74 | 9.73 |
+| 2395 to 2950 | 14.87 | 13.25 | 12.99 | 13.12 | 12.93 | 12.85 | 12.86 | 12.40 | 12.39 |
+| 2950 to 3640 | 16.23 | 15.58 | 15.26 | 15.38 | 14.77 | 14.50 | 14.23 | 14.07 | 14.03 |
+| 3640 to 3955 | 8.10 | 7.53 | 7.43 | 7.42 | 7.24 | 7.17 | 7.14 | 7.12 | 7.11 |
+| 3955 to 4335 | 9.62 | 9.18 | 8.96 | 8.78 | 8.66 | 8.57 | 8.57 | 8.53 | 8.53 |
+| 4335 to 4885 | 14.43 | 13.79 | 13.53 | 13.50 | 13.20 | 13.10 | 13.18 | 12.91 | 12.87 |
+| **Lap** | **1:58.07** | **1:52.28** | **1:50.12** | **1:49.72** | **1:47.64** | **1:46.35** | **1:45.92** | **1:44.77** | **1:44.53** |
+| Mean of ten lowest corner speeds, m/s | 23.9 | 28.7 | 29.7 | 29.7 | 30.4 | 30.7 | 30.8 | 31.1 | 31.3 |
+| Full throttle, s | 58.3 | 50.6 | 48.0 | 61.2 | 61.3 | 61.5 | 61.6 | 62.5 | 60.8 |
+| Braking, s | 37.8 | 34.7 | 36.9 | 31.1 | 29.2 | 28.5 | 28.2 | 26.4 | 26.8 |
+| Part throttle or coasting, s | 21.9 | 26.6 | 25.1 | 17.4 | 17.2 | 16.4 | 16.1 | 15.9 | 16.9 |
+
+What it says:
+- **The gain is spread over the whole lap.** No section gave more than a fifth of it. The chicane at 2950 to 3640 m gave most (1.5 s since plan G), then 1335 to 1925 m (1.2 s).
+- **The car now brakes 8 s less a lap and is at full throttle 12 s more** than on December 9, with corners about 9 % faster.
+- **K.24 looks small (0.3 s on its 10-lap mean) and was not.** It cut part throttle by 8 s in one step. Everything after it stands on that pedal law.
+
+### By kind of change [I: my grouping of gains measured in the game]
+
+From the 1:52.4 of plan G to the 1:44.9 of `optimum-q2`. The parts add to about 7.8 s against 7.5 s found, so take each as rough.
+
+| Kind | About | The main ones |
+|---|---|---|
+| Our own command faults: governor, pedals, gears | 2.6 s | governor ignores unloaded wheels 0.57; weighs the axle by load 0.25 to 0.31; easing instead of cutting, blended pedals 0.29; faster throttle return 0.21; upshift just under the limiter 0.19; gear guard 0.34; gears read their own brake 0.34; the gear for the corner ahead 0.15; right gear on fast plans 0.17 to 0.41 |
+| Learning corner speeds in the event | 2.2 s | grip plan 0.24; readings of a light axle left out 0.16; "no reading" means full grip 0.19; sustained grip 0.3; bolder steps 0.1; no cuts for harmless path errors 0.13; practice before qualifying 0.32; learning by the clock 0.30; finishing what practice leaves 0.41 |
+| Braking later and harder | 1.0 s | zones at 10.5, then up to 13.0 m/s² 0.6; a later, firmer start 0.12; carrying it into the turn 0.3 |
+| Steering feedforward 1.6 to 1.9 | 0.55 s | |
+| Pedal law and throttle after the apex | 0.5 s | K.24 0.29; throttle by the grip that is left 0.22 |
+| Racing line, second version | 0.4 s | L.66 |
+| Speed plan scale, brake preview | 0.4 s | |
+| Fuel that lasts the session | 0.15 s | |
+| **Car setup** | **0** | about 15 setups tried |
+
+## 4. The driver as it stands
+
+`optimum-m1` drives practice, `optimum-q2` qualifies, `optimum-m1-race` races (`scripts/driving_models.json`). One control loop runs at about 44 Hz (23 ms).
+
+1. **Before the session:** a line for the whole lap with a speed at every 5 m (`optimum_path_l66.npz`), made offline from the track's own files; braking zones rebuilt at 13 m/s² under a 22.5 m/s² friction ellipse.
+2. **Out lap:** the older `designed` driver. `optimum` takes over on the start line.
+3. **Steering:** feedforward from the line's curvature 0.30 s ahead (times 1.9), plus feedback on offset and heading, plus yaw damping. The driven line follows the asked one almost one to one, offset by about 0.4 m, and repeats to 0.07 m.
+4. **Pedals:** brake when the coming corner needs more than 0.9 of what the brakes give; otherwise full throttle while under the plan. Between them a smooth blend, a little throttle under the brake in turns, and at least 0.12 of throttle through the corner.
+5. **Limits on the throttle, in order:** how far the turn has opened and how much grip the worse axle has left; easing in proportion when an axle slides or the car runs over 1 m wide; a hold when the tail swings from side to side.
+6. **Gears:** chosen for the corner ahead by the time each gear would save; upshift at 7,300 rpm of 7,400; throttle blip on downshifts; never down in mid-corner.
+7. **Learning in practice:** 20 sections of 250 m move with the tyres' sustained grip; from lap 5 ten corners also try 1 % faster and slower in mirrored lap pairs and step to the quicker side.
+8. **Handing over:** the learned speeds are saved for this event only, loaded by qualifying, and deleted.
+9. **Judging:** track limits by the four tyres against the boundary line; hits told apart by their direction (wall, kerb, floor).
+
+**Known weaknesses:** the slide on the exit of 3140 m (about one lap in five in `optimum-q2`, mostly the warm-up lap); a weave at 2625 to 2685 m late in practice; clumsy recovery after a spin; throttle still held back for about 3.7 s a lap by the "turn has opened" rule, 1.5 s by the easing.
+
+## 5. What worked, and why
+
+- **Line, then tracker, then speed.** The follower era tried to widen the line and always failed "because the follower could not hold it". Feedforward made the line drivable; the line made the speed possible.
+- **Proportional instead of on and off.** Governor, wide lift, pedals and steering reference all improved when a switch became a ramp. The car needs about 0.15 s to answer, so a switch is always late, usually at the moment the grip has come back.
+- **Weigh by load.** A light wheel slides and means nothing. Every grip rule got better when it read the axle by load, ignored an axle in the air, and used a 0.3 s mean instead of the lowest sample.
+- **Let the tyres decide the throttle, not a clock or a place.** Five forms of "more throttle after the apex" failed. The next one read the grip left on the worse axle and gained 0.22 s, because it closes by itself.
+- **Raise only on evidence from both axles; treat a missing reading as missing.** It is neither "at the limit" nor "plenty".
+- **Incidents must be real.** Most of the learner's speed cuts were false: a counter of loops, or 2 m off the line with 6 m of road left. Removing them was worth as much as a new idea.
+- **Trials by the clock, with the right design.** Mirrored lap pairs, random signs, each corner timed on its own: 0.5 s between the pattern and the flat plan, 16 of 16 pairs.
+- **Qualifying is not a race.** The car on 15 L with fresh tyres carries 1 % more in most corners than practice dares. Two per cent more loses it all at the exits.
+- **Settings interact.** Steering feedforward 1.9 went off the road on one driver and was the best change on the next. The rule that keeps 2nd gear gained 0.02 s in its first test and 0.41 s once practice had become faster.
+
+## 6. What did not work, and how firmly it is closed
+
+| Idea | Result | Closed how firmly |
+|---|---|---|
+| Car setup: wings, anti-roll bars, differential, pressures, camber, ride height, gearing, medium tyres | none faster | for this driver of December 13, whose fixed speed plan could not use extra grip; ride height again on December 16. A learning driver has not been tried with setups |
+| Harder planned braking than 13 m/s² | five forms: approaches 0.03 s faster, the turns after them slower | firm. The brakes have more (14.6), the turn that follows does not |
+| More throttle where the "turn has opened" rule holds it | about ten forms; faster, then wide or sideways | firm. Random throttle changes showed that the rule trades speed for margin fairly |
+| Whole-lap lines from a car model (CasADi, three lines) | 0.4 to 1.5 s slower | these models. They pick quick swings that only the model can drive, and know nothing of kerbs |
+| Line shifts of 0.25 m from lap pairs | 0.4 s slower | the design was at fault: a mirrored pair hides the cost of leaving the line at all |
+| Speed plan made strictly feasible | 0.5 s slower | firm for this pedal law: the plan's height is also what pushes the car |
+| Early warning of slides (three detectors) | warns 0.06 s ahead at a bearable false-alarm rate; steering needs 0.11 s | firm for these signals |
+| Steering lead under braking, lock limits, brake release shapes | slower, or cancelled by the path feedback | as built |
+| Predictive control (`horizon`, MPC) | clean, never fast | for lack of a model of the car at its limit. Good for about 1 to 1.5 s ahead |
+| Tyre warming on the out lap | no lasting heat | firm for weaving and brake pulses |
+| Faster control loop (60, 100 Hz) | no gain | with filters tuned at 44 Hz |
+| Taking every lap pair at its word; two steps for one clear pair; four pairs | nothing sure | the learner is near what three pairs can tell |
+| Following the car's own mean line; tighter tracking by a shorter steering preview | 1.5 and 0.9 s slower | firm. Tracking error is not lap time |
+
+**Before calling something impossible,** check: did the change reach the car? Was the rest of the driver the same as today? Did a side rule punish it? Several "failures" were tests of something else (section 10).
+
+## 7. What we know about the car (MC12, soft Pirelli, default setup)
+
+| Quantity | Value | How sure |
+|---|---|---|
+| Mass with driver | 1,250 kg in the file, 1,274 kg from the logs, fuel 0.74 kg a litre | [T] |
+| Wheel load by axle, N (v in m/s) | front 5,007 + 1.055 v² − 117 a, rear 7,140 + 1.493 v² + 95 a (a = forward acceleration, m/s²) | [T], second fit, used by the offline model; the first fit without a is within 6 % |
+| Braking at full pedal | 13.8 to 15.2 m/s², nearly flat from 35 to 70 m/s, no lock-up; 8.3 at 0.45 of pedal | [T] |
+| Drive at full throttle | 6.4 m/s² at 30 m/s, 5.2 at 42, 3.7 at 52, 2.3 at 67; the car file promises 10 to 50 % more | [T] |
+| Cornering | 16 to 18 m/s² held (0.3 s) at 20 to 50 m/s; combined peak 19 to 21 | [T] |
+| Tyres | side force peaks at a grip reading of 0.5 to 0.7, about 1.5 times the load; 0.8 leaves 10 to 15 % | [T] |
+| Balance | front-limited in slow corners, then the rear lets go when drive is added; lift-off oversteer without a little throttle | [T] |
+| Tyre temperature | fronts 62 to 70 °C, rears 80 to 90 °C, whatever the setup; optimum 90. Rear 61 to 63 °C at the first corner of flying lap 1, 80 on lap 2 | [T] |
+| Wear | rear about 2.5 times the front; laps slow by about 0.4 s from lap 10 to 13 | [O] |
+| Fuel | 3.42 L a lap (0.70 L a kilometre) plus 3.3 L; 23 to 34 L less is worth only 0.1 to 0.2 s | [T] |
+| Gears | limiter 7,400 rpm; about 0.115 s without drive, 0.07 to 0.10 s of lap time a change; 6th never used | [T] |
+| Delays | brake about 0.1 s to 10 m/s² after the command; steering to yaw 0.1 to 0.15 s | [T] |
+| Car book | one grip number (1.01, spread 0.05) turns the car's own files into the corner speeds that `optimum` plans at Imola | [T] |
+
+**What pays, by calculation [I]:** 3 % more cornering grip is worth 0.9 s a lap, nearly all of it under 40 m/s; 5 % more braking 0.2 s; 2 % more drive 0.26 s. It says where grip would pay, not that there is any left.
+
+Imola's corners one by one: `memory/imola-mc12-corners.md`. They are knowledge about places, not something to copy to another track.
+
+## 8. How to measure
+
+**How large the noise is [T]**
+
+| Compared | Scatter (standard deviation) |
+|---|---|
+| two laps of one qualifying session | 0.065 to 0.09 s |
+| the same driver in two sessions | 0.1 to 0.2 s, in the early days 0.5 to 1.0 |
+| means of two events (practice and three sessions) | 0.09 s; 0.12 with the learner. Two identical drivers came out 0.087 s apart over two events each |
+| best lap of an attempt on one practice | 0.065 s; six against six 0.038 s |
+| one 250 m section | 2 to 6 thousandths in quiet places, 14 to 25 from 2500 to 3500 m |
+| the driver's own lap clock | 0.02 s; use the game's time for small margins |
+
+**The test forms, in the order we learned them**
+1. *Between sessions:* cannot see 0.1 to 0.3 s. Nineteen braking sessions decided nothing.
+2. *Alternate laps inside one session (A B B A):* found the first real levers in a day. Whole-lap gains under 0.3 s often failed in the longer run, because the lap was judged, not the place.
+3. *Control in the same queue, order reversed on the repeat:* the standard of plan L. Every adopted step of plan L that was repeated held.
+4. *Matched events:* honest and slow, 0.7 to 4 hours a question; needed for changes to how practice learns.
+5. *Blocks (since December 23):* one practice, then many short sessions on its memory. A 7-lap session with the change on alternate laps gives a first answer in 15 minutes; whole attempts in turn confirm; one proof on three new practices adopts the package. **Start with this one.** Method: `docs/plan-m-rapid-experiments.md`.
+
+**Rules that saved us**
+- Write the places, the expected size, and what stops the test **before** driving. The best-looking corner afterwards is noise.
+- **Check that the change reached the car** before reading the clock: speed asked and driven, gear, pedal. Of 1 % asked, sometimes 0.1 % was driven.
+- Look at the **gears first**. One flipped downshift is worth more than most changes.
+- Count failures beside times. A clean-lap average hides a risky driver.
+- Two clean sessions prove little: a driver that fails once in four sessions passes two of them more often than not.
+- Predict, then drive. Eleven of thirteen signs from the offline model were right, but only a quarter of the size.
+
+**Traps in the analysis,** each of which cost a wrong conclusion
+- Joining the best sections of many laps into an "ideal lap": all 0.5 s of it was noise.
+- Learning from ordinary laps what a change would do. The driver used full throttle only where it was harmless, so full throttle looked harmless. Only random changes answer that.
+- Windows that start at the slowest point: the point jumps by 20 to 30 m.
+- Treating the 44 samples a second as independent; count laps or sessions.
+- Averages over events that differ in gear, seed or fuel.
+
+## 9. What the game gives, and what it hides
+
+- **Telemetry:** physics runs at 400 Hz, the shared memory renews about 320 times a second. Full logs hold every loop. Column traps: `vx`, `vz` belong to the car (their angle is the slide, not the heading); `ry` is yaw rate and `rry` is not; `opt_ff` and `opt_fb` are the pedal's; the file name can be a second off the run's name.
+- **Grip reading per wheel:** 1.0 grips fully, about 0.9 in ordinary cornering, 0.6 is the limit, about 0.1 a locked or spinning wheel. Always weigh it by the wheel's load.
+- **Fuel and tyre wear** come from the game's memory; the address moves when the computer restarts (`docs/reverse-engineering.md`). A wrong address reads zero, which looks like a value.
+- **Car files** can be trusted for weight, wings, gears and limits, not for drive and braking (both too optimistic). **Track files** give line, widths, surfaces, kerbs and pit exits; all 34 layouts can be read.
+- **Kerbs:** some have steps of up to 13 cm that hit the floor on every lap. The log catches only 11 to 40 % of the strikes, so counting them is a lottery. Kerbs also lift a rear wheel: most slides on exits start there.
+- **The game's own AI** laps in 1:46.9 to 1:48.6 with simpler physics. It was a useful pointer (it takes slow corners on twice the radius) and is never a source of lines or commands.
+- **Simulation mode** switches every aid off, whatever the profile says. Speed-sensitive steering is an aid that hides in the controller settings.
+- **The game stops when its window loses focus,** and a car leaving the garage can stall. Neither is a driving fault.
+
+## 10. What went wrong in our work, and the guard against it
+
+| Mistake | What it cost | Guard |
+|---|---|---|
+| Read the lower of two wheels: the unloaded one | a whole plan built on "the front is at its limit"; the first learner failed for it | weigh by load; check a new signal in a corner where the answer is known |
+| New rules read the **old** driver's pedals (at least five times) | gears, easing and shift points wrong for days; one spin | each driver keeps its own last commands; name the source in the code |
+| The accepted driver lived on two accidents: an error sum that never emptied, and commands of the old driver leaking through a second thread | cleaning up made it 0.5 to 2.4 s slower until the pedal law was rebuilt | when a fix makes it slower, find out what the fault was doing for you |
+| A change judged by a broken version (a step in the braking plan; a line driven at the old line's speeds; a warm-tyre option that never switched on; section speeds "held" that were not) | good ideas rejected until someone re-read the code | a short session that proves the option acts, and a check of every rebuilt plan offline |
+| An incident counter in loops, not seconds | sections cut on nearly every lap; the 100 Hz test unfair | time in seconds everywhere |
+| Settings nobody re-read: soft tyres left on from a test for three weeks; loop thought to run at 100 Hz | wrong statements about both | read back car file, loop rate and fuel at the start of a plan |
+| Fuel for six laps in a seven-lap session; 20 practice laps on 13 laps of fuel | about 0.15 s on the qualifying results of several days; a void event | `fuelbudget.py` refuses it |
+| Copied tens of gigabytes while the car was driving | a spin and a void practice | no heavy disk work during a session; `git archive` for trial copies |
+| Edited driver code while a queue was running | runs of mixed versions | edit only between sessions |
+| Full events started on code that had never run | sessions that crashed at the hand-over, tests whose option never acted | four-lap check first |
+| Closed ideas too widely ("the line lever is closed", "learning is information-limited", "0.10 s at most") | days | write the form tested and what would reopen it |
+| Believed two clean runs | a spin or off-track showed up later | state the odds, keep counting after adoption |
+
+**What made us fast:** everything logged live with stop conditions; every run's options, version and fuel kept; negative results written down with their reason; one ledger line per try; tools that ask one question each; reviews by the user and from outside that read the code and not only the results: they found the wrong brake signal, the test switch that undid the plan, and most closures that went too far.
+**What made us slow:** tuning a design past its end; long confirmation runs of single small changes; building models more exact than the decision needed; documents that restated plans instead of results.
+
+## 11. What carries over, setting by setting
+
+For a new track or car, sort before driving. "Keep" does not mean proven elsewhere: **`optimum` has never been driven on another track or in another car** (the first driver has lapped all 34 layouts).
+
+| Group | Settings of `optimum-q2` | New track | New car |
+|---|---|---|---|
+| **Belongs to the car** | steering table and `--optimum-ff 1.9`; brake map, `--optimum-brake-decel 13.0`, `--optimum-accel-law 0.9`; `--optimum-lat-max 22.5`; `--optimum-gear-shift-rpm 7300`, `--optimum-gear-rpm 0.92`, `--optimum-gear-lat 15` over 0.5 s (`--optimum-gear-lat-win`), `--optimum-blip 0.2`; `--anti-stall-live 1400`; litres per kilometre; tyre and body measurements | keep | **measure again** |
+| **Belongs to the inputs** (hand, pedals, delay) | `--optimum-tau 0.11`, preview 0.30 s, `--optimum-trail-rate 2`, `--optimum-ease-back 12`, `--optimum-pedal-blend 1.0` | keep | check |
+| **Reads the tyres** | `--optimum-slip-axle 0.45`, `--optimum-ease 0.2`, `--optimum-slip-load 0.2`, `--optimum-unwind-grip 1.0`, `--optimum-grip-plan 0.1`, `--optimum-grip-target 0.45`, `--optimum-learn-sustained 0.3` with `--optimum-sustained-target 0.72`, `--optimum-learn-light 0.5`, `--optimum-settle 5` (degrees of rear slide) | keep | check against the new tyre's curve; another brand may peak elsewhere |
+| **General logic** | `--optimum-steer`, `--publish-once`, `--optimum-s-cont`, `--optimum-track-smooth`, own-pedal rules (`--optimum-gear-brake-only`, `--optimum-gear-own-brake`, `--optimum-gear-own-power`), `--optimum-gear-ahead`, `--optimum-gear-stay-drive`, `--optimum-learn-load`, `--optimum-learn-laps 10`, `--optimum-slide-time 0.2`, `--optimum-learn-err-room 2.0`, `--optimum-factor-blend 100`, `--optimum-learn-unloaded`, `--optimum-sustained-drive`, `--optimum-gear-calm-down`, `--flare-guard 1.5`, `--optimum-gear-predict 0.005`, `--optimum-time-learn 0.01 0.01` after 4 laps (`--optimum-time-learn-from`) | keep | keep |
+| **Looks general, was chosen on Imola's ten corners** | `--optimum-unwind-kappa 0.006`, `--optimum-unwind-lat 12`, `--optimum-overlap-kappa 0.004`, `--optimum-wide 1.0`, `--optimum-gear-stay 1.3`, `--optimum-gear-corner-predict 0.008`, `--optimum-brake-keep-lat 0.7`, `--optimum-brake-keep-turn 20`, `--optimum-finish 0.10`, `--optimum-corner-gain 0.01` up to 1.025 (`--optimum-corner-gain-to`), `--optimum-learn-high 1.20`, sections of 250 m | **suspect first** | suspect |
+| **Is Imola** | the line file (`--optimum-path`), the speed plan and its scale (`--optimum-pedals 1.06`, `--optimum-pedals-lam`), the corner notes | make new | keep the line as a start |
+
+(The grouping is my reading [I]; the values are read from the model file. About 34 further options belong to the older `designed` driver under it, which drives the out lap and the recovery; they were tuned at Imola too and have not been sorted. The tools' Imola habits are listed in `docs/plan-passport.md`, "Disguises".)
+
+## 12. If we did it again
+
+**A new track, same car**
+1. Line from the track file with the general tool, path starting at the start line. Do not polish it before it has been driven.
+2. First speeds from the car book at one grip number, a little under Imola's; let practice raise them.
+3. Three slow laps to prove the plumbing: garage, pits, hand-over, limits, fuel, logs.
+4. One practice and attempts. Then, before any tuning, look in this order: gears at every slow corner; places where the car runs wide and lifts; braking zones that lead straight into an opposite turn; bumps and kerbs that lift the rear; sections still rising when practice ends.
+5. Mend by general rule only. If a corner needs its own number, the rule is wrong.
+6. Only then the line: optimise from the driven path, keep only the stretches that measure faster.
+
+**A new car, known track**
+1. Read weight, gears, limiter, idle, wheel sizes, tyre brand and fuel from its files.
+2. Measure, in this order: steering angle against speed; full-pedal braking against speed; full-throttle drive by gear; time without drive in a shift; side force against the grip reading; litres per lap. One or two sessions; section 7 is the form to fill in.
+3. Refit the car book's grip number on its first laps and rebuild the plan.
+4. Expect the balance rules to need the most care: this driver was shaped by a mid-engined car that is front-limited, then snaps.
+
+**A new idea for more speed**
+1. Is the time there, by place, in today's laps? (`gtr2-block-report.py`, `gtr2-ledger.py`)
+2. Was it tried, in which form? (section 6, `memory/what-did-not-work.md`, the lever ledger)
+3. Ceiling by a quick estimate; then one 15-minute session on a block. Push it until it stops paying, then take one step back.
+4. Prove the package, not the parts.
+
+## 13. Unfinished, roughly by promise
+
+1. **Third challenger** (unproved): slower again where the warm-up lap ran wide, no extra speed on that lap at the unfinished corner, throttle kept on over bumps. 0.23 s ahead on one practice with the first of its three rules.
+2. **Slides on the exit of 3140 m** and the **late-practice weave at 2625 to 2685 m:** both start with a light rear axle.
+3. **What practice should learn from a lap with an incident** (one attempt each way: 0.165 s, undecided).
+4. **The gear prediction** underestimates the lower gear up to tenfold at 3885 m, reason unknown.
+5. **A full race stint** on one tank, with worn tyres; then traffic and pit stops, never tried.
+6. **Setups with a driver that learns.** The earlier no was for one that could not use the grip.
+7. **A car model good at the limit** through a whole braking zone, and kerbs in the line optimiser. Without both, optimised lines stay a gamble.
+8. **Learning in a few laps** instead of ten.
+9. **Getting going after a spin:** six off-tracks in 80 s on December 24.
+
+## 14. Where the details are
+
+| Topic | File |
+|---|---|
+| Design of the driver, first day | `docs/fourth-model-plan.md`, `docs/optimum-plan-g-ledger.md` |
+| Plans H, I, J, K | `docs/optimum-implementation-plan-8.md` to `-11.md`; `knowledge/topics/optimum-plan-h.md`, `-h-2.md` |
+| The long climb, 1:49.8 to 1:45.9 | `docs/optimum-implementation-plan-12.md` (mechanisms K9 to K49, with their tests) |
+| Plateau, learning by the clock, papers read | `docs/optimum-implementation-plan-13.md` |
+| Rapid method, every try since December 23 | `docs/plan-m-rapid-experiments.md`, `docs/plan-m-lever-ledger.md` |
+| Learner, corners, pitfalls, failures, running events | `memory/` (start at `INDEX.md`) |
+| Earlier drivers | `docs/analog-driving.md`, `docs/controller-competition.md`, `docs/designed-follower-640m-stall.md`, `docs/third-model-plan.md`; short forms in `knowledge/topics/` |
+| Real reference times | `knowledge/topics/real-life-reference-times.md` |
+| Principles | `WISDOM.md` |
+
+**Tools worth knowing first:** `gtr2-block.py` and `gtr2-block-report.py` (tests on one practice), `gtr2-explore.py --event` (one event), `gtr2-optimum-plan.py` and `gtr2-line-build.py` (line and speeds), `gtr2-ledger.py` (where time goes), `gtr2-gear-replay.py` (gear rules offline), `gtr2-learner-replay.py` and `gtr2-learner-sim.py` (learning rules offline), `gtr2-vehicle-id.py` (car model), `gtr2-records.py` (what to keep). All are indexed in `scripts/README.md`.
+
+## 15. How this report was made, and its limits
+
+- **Read in full or nearly so:** plan G's ledger, plans K, L and M with their lever ledger and method, the memory notes, `WISDOM.md`, the topics on plan H, the no-aids era and driving theory, the design of `optimum`. **Read in part or in summary:** plans H, I and J, and the records of the three earlier drivers. **Not read again:** plans A to F, which G replaced before a lap was driven.
+- **Computed for it:** effort and best laps from `records/results/` and the run records; section times, corner speeds and pedal use from nine full logs (December 9 to 24) on one line; the settings from the model file.
+- **Not checked:** each quoted gain against its raw log. They are as recorded by their plan, with corrections found there taken in. Laps before November 17 have no lap record.
+- **One car, one track, one setup, one weather.** Everything about other tracks and cars here is expectation. `docs/plan-passport.md` is the first test of it.

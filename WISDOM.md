@@ -49,5 +49,6 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Compare like with like, in the same units and time format (2026-11).
 - A tolerance is not a licence: kerb contact is acceptable when it is legal and does not cost lap time, so measure whether it gains or loses (2026-12-17).
 - Write findings where the next session will look, including the rejected ones; do not let documentation displace the work itself (2026-11, 2026-12-16).
+- When a big goal is reached, write down what it took in one report, apart from the next plan, and start the next work from it (2026-12-24; the first is `docs/postmortem-imola-mc12.md`).
 - Document every look inside a binary thoroughly: offsets, method, certainty, dead ends. The knowledge should add up over the years, perhaps until the game is nearly fully understood (2026-12-16; `docs/reverse-engineering.md`).
 - Publishing is always the user's decision, each time (2026-12-03).

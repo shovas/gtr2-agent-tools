@@ -16,6 +16,7 @@ Guidance for Claude Code in this repository: the always-loaded core. Detail live
 | Choosing the next task | `docs/open-items.md` |
 | Resuming from a previous session | `memory/current-standing.md`, then `docs/current-mission.md` |
 | **Other tracks and cars: plan Passport, the plan since 2026-12-24** (planning only until the user starts it) | `docs/plan-passport.md` |
+| **Lessons of the Imola + MC12 work** (read before improving the driver or taking it to a track or car) | `docs/postmortem-imola-mc12.md` |
 | Third (`horizon`) or fourth (`optimum`) driving model, records | `docs/third-model-plan.md`, `docs/horizon-human-model-program.md`, `docs/racecraft-controller-plan.md`; `optimum`: `docs/fourth-model-plan.md`, `docs/optimum-implementation-plan-7.md` to `-13.md` (plans G to M), `docs/plan-m-rapid-experiments.md`, `docs/plan-m-lever-ledger.md` |
 | Any push or publication | `docs/publishing.md` |
 | Full text of the rules below | `docs/agent-rules-detail.md` |

@@ -2,6 +2,7 @@
 
 **Status: planning only (2026-12-24, user: "plan out our new strategy", "do not start executing the plan"). Nothing below has been built or driven, except the read-only offline checks under "What we know already". It starts on the user's word.**
 It replaces plan M and its rapid experiments (archived the same day: `docs/plan-m-rapid-experiments.md`, `docs/optimum-implementation-plan-13.md`). Record of tries, once it runs: `docs/plan-passport-ledger.md` (not yet written).
+**Read first: `docs/postmortem-imola-mc12.md`,** the lessons of the Imola work. This plan leans on its sections 7 (the car in numbers), 8 (how to measure), 10 (our mistakes and their guards), 11 (which settings belong to the car, to Imola or to neither) and 12 (order of work on a new track or car).
 
 ## In short
 
@@ -70,6 +71,8 @@ Even a finished line leaves only 0.1 to 0.3 s under the pole, where Imola has 0.
 | 0.6 | **Dry run** on the offline plant (`harness.py`) with the frozen driver's tracker and pedals | no divergence; list of where each rule acts |
 | 0.7 | **Prediction** completed: corners expected to fail, rules expected to act | committed before stage 1 |
 
+**Which settings to suspect first:** the postmortem's section 11, group "Looks general, was chosen on Imola's ten corners". Card 0.1 checks that list too, and the `designed` driver's options under it, which nobody has sorted.
+
 **Disguises known so far** (reading only, 2026-12-24):
 - `gtr2-optimum-plan.py`: track, car, a lap-time window of 110 to 125 s, recorded laps needed for the grip scale, pass limits in Imola seconds.
 - `gtr2-explore.py`: always starts Imola; clears only Imola's stored driver map before an event, so a second event at another track would start with a stored one (against the rules).
@@ -96,6 +99,7 @@ Reported whatever the result: lap against prediction, off-tracks, slides, what p
 
 ### Stage 2: explain, then mend
 
+- Look first where Imola's time was found: gears, places where the car runs wide and lifts, braking into an opposite turn, light rear axle over bumps, sections still rising when practice ends (postmortem, section 12). Before calling an idea dead, its section 6 checks.
 - Rank the losses corner by corner: driven against planned, planned against the car book, attempts against each other. The largest unexplained loss comes first.
 - For each: what happened, in the raw log; is it line, speed plan, or a rule? Then its label. Only then a change.
 - Changes of driving are tried the way that worked at Imola (a 7-lap session with and without it on alternate laps, places named beforehand, follow at 0.03 s and twice the error), and pass the Imola check before they stay.

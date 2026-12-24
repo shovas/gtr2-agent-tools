@@ -1,6 +1,6 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-Updated 2026-12-24, 12:30. **The plan is now Passport (`docs/plan-passport.md`: other tracks, then other cars), planning only until the user starts it.** Plan M is archived; what follows is where it left Imola
+Updated 2026-12-24, 12:30. **The plan is now Passport (`docs/plan-passport.md`: other tracks, then other cars), planning only until the user starts it.** Plan M is archived; its lessons are in `docs/postmortem-imola-mc12.md`; what follows is where it left Imola
 (`docs/plan-m-lever-ledger.md`, "Where plan M stopped").
 
 - Goals of plan M: a record qualifying lap under **1:44.527**, and the pole (1:45.593) on demand, with race pace kept. **Qualifying is judged by the best clean lap of a fresh
