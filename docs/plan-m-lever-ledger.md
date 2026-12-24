@@ -66,6 +66,7 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 
 *Question:* what a late practice incident costs in qualifying, and whether laps with an off-track should teach only at the place where they went wrong (`--optimum-learn-skip-off`). One practice drives full throttle through 4540 to 4640 m on flying lap 8 only. Two memories come from it: its own, and the one the rule would have left (`skipmem`, rebuilt lap by lap from the event log). `optimum-q2` drives two attempts on each, in the order own, rule, rule, own.
 *Decided beforehand:* the rule is worth proving if its two best laps are at least 0.10 s faster on average (error of two against two 0.065 s); changes to how practice learns keep the pass rule with matched events, so it stays off whatever comes out. If the practice does not spin, or its memory differs by less than 1 % from the rule's everywhere, the test says nothing and is not repeated today.
+*First try (block 110334): void.* The car spun by 180 degrees at the last corner on lap 8, then left the track five more times while it recovered (4 to 16 m/s, through the grass beside the pit straight); practice stops at six. No memory was saved and no attempt driven. Tried once more with the pedals handed back at 20 degrees instead of 60, so that it is a slide off the track and not a full spin; if that is void too, the question waits for a practice that has such an incident by itself.
 
 ## Attempts by block (best clean lap of each)
 
