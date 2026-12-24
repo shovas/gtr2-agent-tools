@@ -20,5 +20,7 @@ Claims dated 2026-12-22 or earlier.
   a side. Do not queue matched events for a change worth a few hundredths; screen it inside an event, or pair the seeds. **[O]** Sharing the
   seed helps less than hoped: paired differences scattered by 0.04 s in one test and 0.16 s in another (two pairs each).
 
+- **[O]** (2026-12-24) Never copy `scripts/` as a folder: `gtr2_ui/runs` inside it holds tens of GB of telemetry, and the copy ran two minutes while the car was driving.
+  For a trial copy use `git archive HEAD scripts` (77 MB).
 - **[O]** (2026-12-23) A scratch table with the column headings in another order than the values read as "the car follows 1:1". Print a manipulation
   check beside the outcome and compare it with the expected value before believing either.

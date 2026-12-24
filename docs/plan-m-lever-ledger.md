@@ -18,6 +18,8 @@ One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`)
 | the same | turn-in braking 0.7 to 0.8 (where learned) | all braking zones | 5 | -0.150 (0.033) | -0.322 (0.055) | 1:45.266 (an A lap) | **drop, the gain has run out:** 290-560 -0.032, 2400-2700 -0.058 with a slide of half a second after it. 0.7 stays |
 | 2026-12-23, block 210321 | braking onset 0.9 to 0.95 (`--optimum-accel-law`) | all braking zones | 5 | -0.041 (0.033) | -0.053 (0.055) | 1:45.390 (an A lap) | **drop:** not faster |
 | the same | no deeper braking into a turn that follows straight on an opposite one (`--optimum-brake-keep-turn 20`), whole attempts | 1000-1420, 2950-3500 and the lap | 4 fast laps, against 10 of the challenger without it | 1000-1420 **+0.177 (0.025)**, 3110-3500 **+0.097 (0.021)**, 2950-3110 -0.008; best laps +0.285 (0.065) against the challenger without it, **+0.445 (0.065)** against `optimum-m1` | the other sections within 0.025 | **1:45.049, a new record** (15 L) | **in the challenger.** Both places had been named before; the lowest speed at 1220 m is back |
+| 2026-12-23, block 223625 (first proof practice, after its attempts) | braking harder only while nearly straight: 14 m/s2, side-force limit 20 | all braking zones | 5 | -0.109 (0.033) | -0.032 (0.055) | 1:45.399 (an A lap) | **drop.** By corner, both B laps: 1335-1925 **-0.135** (ran 1.6 m further, lowest speed 1.3 m/s under), 3140-3640 -0.066, 3885-3955 -0.034; 2395-2615 +0.031, 235-480 +0.026, 3640-3885 +0.020. It loses in the slow corners and wins in the fast ones |
+| the same | turn-in braking 0.7 without the learned exception, with the direction-change rule, whole attempts | 4335-4885 and the lap | 4 and 4 fast laps on 15 L | 4335-4885 **+0.066 (0.009)**; best laps +0.069 (0.065) against the challenger, +0.465 (0.065) against `optimum-m1` | 970-1335 +0.014, 2950-3640 +0.017 | 1:45.199 | **follow:** in the next challenger. The one in the proof stays as it is |
 
 ## Planned before driving
 
@@ -32,6 +34,7 @@ One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`)
 | No deeper turn-in braking where the car goes from one turn straight into the opposite one `--optimum-brake-keep-turn` (added 22:20, during block 210321) | on the second practice the challenger lost 0.17 s (error 0.02) at 1125 to 1375 m against `optimum-m1` on the same practice (lowest speed 33.3 against 35.8 m/s): this practice found no corner where speed was costly, so the deeper braking acted at 1175 m too, arrived 1 m/s faster at the change of direction at 1130 m and ran wide. The plan's lateral acceleration changes there at 33 m/s3, at 3115 m at 25, in every other braking zone at 18 or less | 20 m/s3 | whole attempts: 1000-1420, 2950-3500 and the lap |
 | Braking harder, but only while nearly straight: `--optimum-brake-decel 14 --optimum-lat-max 20` (added 23:30, for block 223625 after its proof attempts) | at full pedal the challenger slows at 14.5 to 14.7 m/s2 on the straight with 0.85 to 0.95 of the grip left; the plan reckons with 13. On paper 0.18 s. 14 everywhere was rejected three times in the race (L.15, L.33, L.56), the last time while already turning in; the smaller side-force limit takes the gain out there | 14 and 20 | every braking zone, as above |
 | Turn-in braking without the learned exception: `--optimum-brake-keep-learned` left out, with the direction-change rule (added 23:35) | in block 223625 practice had 0.99 at 1175 and 4525 m, so the challenger gained nothing at 4335 to 4885 m (+0.013 s), where it gained 0.10 s in block 210321. The exception was made for 1175 m; the direction-change rule now covers that corner by its cause | off | whole attempts: 4335-4885 and the lap |
+| Braking harder only when fast: `--optimum-brake-decel-fast 14.5` (added 2026-12-24, 00:10, for block 000437 after its proof attempts) | the test above lost where the car is slow and won where it is fast. Measured at full pedal: 14.5 to 14.7 m/s2 over 40 m/s, 13.5 to 13.7 at 30 to 40 (downforce brakes too); the plan reckons with 13 throughout. New: 13 at 35 m/s, rising to 14.5 at 45. On paper 0.23 s; the last test brought about a third of its paper gain where it gained | 14.5 | every braking zone, as above |
 
 Looked at and dropped without driving: the wide lift judged by the room left (`--optimum-wide-room`): where it lifts with grip to spare (720, 1225 m) the edge is 0.4 to 1 m away.
 
@@ -41,3 +44,13 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 |---|---|---|---|
 | 162240 | 15 L: 1:46.034, 1:45.828; 18 L: 1:45.950, 1:45.959 (3rd gear at 3140 m in all four) | gear stay driven, 15 L: 1:45.459, 1:45.574; 18 L: 1:45.639. Both gears, 15 L: 1:45.493, 1:45.491; 18 L: 1:45.448. Both gears and turn-in 0.6, 15 L: **1:45.316**, 1:45.341; 18 L: 1:45.339. Both gears and turn-in 0.7 where learned, 15 L: 1:45.167, **1:45.134**; 18 L: 1:45.221 | -0.414, -0.439, -0.603 and **-0.780 s** on 15 L |
 | 210321 | 15 L: 1:45.704, 1:45.424 (right gears on every lap) | as in the row above: 1:45.357, 1:45.452. With `--optimum-brake-keep-turn 20`: **1:45.049**, 1:45.188 | -0.160 and **-0.445 s** |
+
+## The proof (challenger frozen 2026-12-23, 22:36)
+
+`optimum-m1` + `--optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7 --optimum-brake-keep-learned --optimum-brake-keep-turn 20`. Best clean lap of each attempt on 15 L; rule in `docs/plan-m-rapid-experiments.md`, step 4.
+
+| Practice | Order | `optimum-m1` (A) | Challenger (B) | B minus A |
+|---|---|---|---|---|
+| 1, block 223625 | A B B A | 1:45.641, 1:45.700 | 1:45.269, 1:45.280 | **-0.396** |
+
+Practice 2 (block 20261224_000437): I copied files for about two minutes during its out lap and first lap, by mistake. The control loop kept its usual pace (22 to 23 ms), with five single gaps of 58 to 142 ms (an ordinary session has about one). Decided before any result was seen: it counts, since both drivers use the same practice.
