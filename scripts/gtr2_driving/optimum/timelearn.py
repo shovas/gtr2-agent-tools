@@ -55,6 +55,13 @@ def pair_fit(hist, learned, up, curve=0.015, noise=0.03, mean=0.01, sd=0.02, hi=
     return np.where(np.asarray(up, bool), best, np.minimum(best, learned))
 
 
+def raised(mult, gain, to=0.0):
+    """--optimum-corner-gain, --optimum-corner-gain-to: every corner's multiplier `gain` higher, but no corner taken over `to` by it (0: no ceiling) and none lowered by the ceiling."""
+    m = np.asarray(mult, float)
+    r = m * (1.0 + gain)
+    return np.maximum(m, np.minimum(r, to)) if to > 0.0 and gain > 0.0 else r
+
+
 def note_tyre(state, lap, first, rear, changed):
     """Practice's rear tyre temperatures for warmth(): state["cold"] at the first pass seen on flying lap 1 (the tracker takes over on the start
     line, so no lap change is seen there), state["ref"] the lowest at the start of a learning lap (lap > first). True when a lap has just

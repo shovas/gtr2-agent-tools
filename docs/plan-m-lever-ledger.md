@@ -58,6 +58,12 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 | 162240 | 15 L: 1:46.034, 1:45.828; 18 L: 1:45.950, 1:45.959 (3rd gear at 3140 m in all four) | gear stay driven, 15 L: 1:45.459, 1:45.574; 18 L: 1:45.639. Both gears, 15 L: 1:45.493, 1:45.491; 18 L: 1:45.448. Both gears and turn-in 0.6, 15 L: **1:45.316**, 1:45.341; 18 L: 1:45.339. Both gears and turn-in 0.7 where learned, 15 L: 1:45.167, **1:45.134**; 18 L: 1:45.221 | -0.414, -0.439, -0.603 and **-0.780 s** on 15 L |
 | 210321 | 15 L: 1:45.704, 1:45.424 (right gears on every lap) | as in the row above: 1:45.357, 1:45.452. With `--optimum-brake-keep-turn 20`: **1:45.049**, 1:45.188 | -0.160 and **-0.445 s** |
 
+**Second challenger** (from 2026-12-24, 03:48, against `optimum-q1` on the same practice): `optimum-q1` without `--optimum-brake-keep-learned`, with `--optimum-finish` and `--optimum-corner-gain 0.01`.
+
+| Block | `optimum-q1` | Second challenger | Challenger minus q1 |
+|---|---|---|---|
+| 011730 | 1:45.452, 1:45.451 (its proof attempts) | 12 % at the unfinished corner, no ceiling: **1:44.689**, 1:44.741 | -0.736 s. Not one of the two blocks asked for: its levers were found on this practice |
+
 ## The proof (challenger frozen 2026-12-23, 22:36)
 
 `optimum-m1` + `--optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7 --optimum-brake-keep-learned --optimum-brake-keep-turn 20`. Best clean lap of each attempt on 15 L; rule in `docs/plan-m-rapid-experiments.md`, step 4.

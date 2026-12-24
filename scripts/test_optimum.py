@@ -432,6 +432,8 @@ def t_pair_fit():
     check("pair fit: near the best speeds, and past the steps where practice could not finish", np.all(np.abs(f - best) < 0.012) and f[0] > m[0] + 0.003, "%s, steps %s" % (np.round(f, 4), m))
     check("pair fit: a side closed by a slide is not opened again", TL.pair_fit(hist, m, [False, True, True, True])[0] <= m[0] + 1e-9)
     check("pair fit: a corner no pair judged gets the prior", abs(TL.pair_fit([(np.ones(1), [nan])], [1.0], [True])[0] - 1.01) < 1e-9)
+    r = TL.raised([0.99, 1.02, 1.03], 0.01, 1.025)
+    check("corner gain: up to the ceiling, a corner over it stays as learned", np.allclose(r, [0.9999, 1.025, 1.03]) and np.allclose(TL.raised([1.0, 1.03], 0.01), [1.01, 1.0403]) and np.allclose(TL.raised([1.03], -0.01, 1.025), [1.0197]), str(r))
     l = TL.CornerTimeLearner([0.0, 100.0, 200.0], 0.01, 0.01, seed=3)
     for k in range(6):      # drive three pairs: region 1 is faster with speed, region 2 slower
         s = l.multipliers(k)
