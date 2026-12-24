@@ -42,12 +42,12 @@ def load(name):
     return m
 
 
-def session_args(base, kind, laps, options="", alt=(), pattern="ABABA", offtracks=2):
+def session_args(base, kind, laps, options="", alt=(), pattern="ABABA", offtracks=2, memory=""):
     """The driver's arguments of one session after practice, as gtr2-explore.py --event makes them, with the lap switch for a touch session."""
     explore = load("gtr2-explore")
     paired = explore.load_paired()
     args = explore.drive_args(paired.resolve(explore.BASE, paired.load_models())["options"], explore.STRETCH, "none", (0.0,) * laps, offtracks)
-    args += " " + base + (" " + options if options else "") + " --optimum-event-load " + explore.EVENT
+    args += " " + base + (" " + options if options else "") + " --optimum-event-load " + (memory or explore.EVENT)
     if kind == "touch":
         args += " --optimum-lap-alt %d:%s" % (laps - len(pattern) + 1, pattern) + "".join(" --optimum-alt-arg " + a for a in alt)
     return args.split()
@@ -70,7 +70,7 @@ def main():
     p = sub.add_parser("start")
     p.add_argument("base", type=Path, help="option file of the base driver")
     p.add_argument("--laps", type=int, default=10, help="practice flying laps")
-    p.add_argument("--practice-options", default="", help="for the practice only; must not change the driving")
+    p.add_argument("--practice-options", default="", help="for the practice only; must not change the driving (except to provoke an incident on purpose, when what practice learns from one is the question)")
     p.add_argument("--run", action="store_true", help="start the game")
     p = sub.add_parser("add")
     p.add_argument("kind", choices=tuple(KINDS))
@@ -80,6 +80,7 @@ def main():
     p.add_argument("--places", nargs="+", default=[], metavar="FROM-TO", help="touch: where the lever acts, in metres of the path, each with the stretch after it (past the lap's end when it runs over the line); named before the session, since the best-looking place afterwards proves nothing")
     p.add_argument("--driver", default="", help="attempt: whose attempt it is (m1, challenger), for the report; default: --name")
     p.add_argument("--pattern", default="ABABA", help="touch: the arms of the counted laps, the last ones of the session")
+    p.add_argument("--memory", default="", metavar="FILE", help="attempt, touch: load this memory in runs/ instead of the practice's own file: another lesson drawn from the same practice, never one of another event")
     p.add_argument("--laps", type=int, default=0, help="flying laps, the warm-up lap included")
     p.add_argument("--fuel", type=int, default=0, help="FuelSetting, litres - 1")
     sub.add_parser("stop")
@@ -102,6 +103,8 @@ def main():
         print("block %s: practice of %d laps, then the sessions added with \"add\"" % (stamp, a.laps), flush=True)
         r = subprocess.run(cmd, cwd=str(HERE.parent), check=False)
         CURRENT.unlink(missing_ok=True)
+        for q in RUNS.glob("optimum_event_*.json"):      # a second lesson (--memory) ends with its practice, like the first
+            q.unlink()
         print("block %s ended, exit %d: %d sessions driven" % (stamp, r.returncode, len(lines(feed.with_name(feed.name + ".done")))), flush=True)
         return r.returncode
     c = current()
@@ -128,8 +131,10 @@ def main():
             raise SystemExit("touch needs --alt and --places")
         if not all(re.fullmatch(r"\d+(\.\d+)?-\d+(\.\d+)?", q) for q in a.places):
             raise SystemExit("--places: FROM-TO in metres")
+        if a.memory and not ((RUNS / a.memory).exists() and (RUNS / a.memory).stat().st_mtime > time.mktime(time.strptime(c["stamp"], "%Y%m%d_%H%M%S"))):
+            raise SystemExit("--memory: no file of this block in runs/")
         row = {"name": a.name, "driver": a.driver or a.name, "places": a.places, "kind": a.kind, "options": a.options, "alt": a.alt, "pattern": a.pattern if a.kind == "touch" else "", "laps": laps, "fuel": fuel,
-               "args": session_args(c["base"], a.kind, laps, a.options, a.alt, a.pattern)}
+               "args": session_args(c["base"], a.kind, laps, a.options, a.alt, a.pattern, memory=a.memory)}
     with feed.open("a", encoding="utf-8") as f:
         f.write(json.dumps(row) + "\n")
     print("added to block %s as session %d: %s" % (c["stamp"], len(lines(feed)), row.get("name", "stop")))
