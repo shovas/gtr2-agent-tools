@@ -63,6 +63,7 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 | Block | `optimum-q1` | Second challenger | Challenger minus q1 |
 |---|---|---|---|
 | 011730 | 1:45.452, 1:45.451 (its proof attempts) | 12 % at the unfinished corner, no ceiling: **1:44.689**, 1:44.741 | -0.736 s. Not one of the two blocks asked for: its levers were found on this practice |
+| 040547 | 1:45.299, 1:45.416 | 10 % and the ceiling (as in the plan): 1:44.972, 1:45.056 | **-0.344 s**. Faster: 2950-3140 0.24, 4335-4885 0.06, 2395-2615 0.05, 3640-3885 0.04, 3955-4335 0.03. Slower: 630-970 0.05, 1175-1335 0.06 (970-1175 0.03 faster), 2095-2395 0.05 (1925-2095 0.02 faster). One of its four fast laps slid at 2615 and 3140 m (14 degrees): 1:46.903 |
 
 ## The proof (challenger frozen 2026-12-23, 22:36)
 
