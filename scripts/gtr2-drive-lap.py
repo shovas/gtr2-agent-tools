@@ -668,8 +668,8 @@ def main():
         from gtr2_driving.optimum import lapalt as ola_
         if args.optimum_brake_from_lap or args.optimum_time_alt:
             ap.error("--optimum-lap-alt does not go with --optimum-brake-from-lap or --optimum-time-alt")
-        if args.optimum_cold_scale and any("brake-keep-lat" in a_.replace("_", "-") for a_ in args.optimum_alt_arg):
-            ap.error("--optimum-cold-scale sets the plan anew while driving: compare --optimum-brake-keep-lat with it by whole sessions")
+        if args.optimum_cold_scale and any(a_.partition("=")[0].strip().lstrip("-").replace("-", "_") in ola_.PLAN for a_ in args.optimum_alt_arg):
+            ap.error("--optimum-cold-scale sets the plan anew while driving: compare options that shape the plan with it by whole sessions")
         try:
             LAP_ALT["alt"] = ola_.LapAlt(args.optimum_lap_alt, args.optimum_alt_arg, args)
         except ValueError as e_:
@@ -1275,13 +1275,14 @@ def main():
                 opt_["v_plain"] = opt_["lon"].v.copy()      # plan H E2: the plan before the braking rebuild (for --optimum-brake-from-lap)
                 if args.optimum_brake_decel > 0.0:      # --optimum-brake-decel: rebuild the braking zones from this deceleration (plan G after 5.20)
                     G_ = opt_["lon"]
-                    zones_ = lambda keep_, v_=G_.v.copy(): olo_.later_braking(G_.s, v_, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)),      # plan H F6: the book's ax_drive is already net of drag
-                                                                              kappa=d_["kappa"], lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain, keep_lat=keep_, turn_rate=args.optimum_brake_keep_turn)
+                    zones_ = lambda keep_, v_=G_.v.copy(), decel_=args.optimum_brake_decel, lat_=args.optimum_lat_max: olo_.later_braking(G_.s, v_, decel_, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)),      # plan H F6: the book's ax_drive is already net of drag
+                                                                              kappa=d_["kappa"], lat_max=lat_, min_gain=args.optimum_brake_min_gain, keep_lat=keep_, turn_rate=args.optimum_brake_keep_turn)
                     opt_["lon"].v = zones_(args.optimum_brake_keep_lat)
                     if args.optimum_brake_keep_learned:
                         opt_["keepup"] = opt_["lon"].v / zones_(0.5)
-                    if LAP_ALT and "optimum_brake_keep_lat" in LAP_ALT["alt"].b:      # touch session: the plan of arm B against the one of arm A
-                        opt_["planb"] = zones_(LAP_ALT["alt"].b["optimum_brake_keep_lat"]) / opt_["lon"].v
+                    if LAP_ALT and ola_.PLAN & set(LAP_ALT["alt"].b):      # touch session: the plan of arm B against the one of arm A
+                        b_ = LAP_ALT["alt"].b
+                        opt_["planb"] = zones_(b_.get("optimum_brake_keep_lat", args.optimum_brake_keep_lat), decel_=b_.get("optimum_brake_decel", args.optimum_brake_decel), lat_=b_.get("optimum_lat_max", args.optimum_lat_max)) / opt_["lon"].v
                         print("lap alt: arm B plans up to %.1f %% more speed in the braking zones, plan lap %.2f s against %.2f" % (100.0 * float(opt_["planb"].max() - 1.0), float(np_.sum(np_.diff(G_.s) / (G_.v * opt_["planb"])[:-1])), float(np_.sum(np_.diff(G_.s) / G_.v[:-1]))), flush=True)
                     for w_ in olo_.validate_plan(G_.s, G_.v, d_["kappa"], decel_max=args.optimum_brake_decel + 3.5):      # revision 9: check every rebuilt plan
                         print("optimum: plan check: " + w_, flush=True)

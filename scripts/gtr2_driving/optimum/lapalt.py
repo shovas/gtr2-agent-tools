@@ -7,10 +7,10 @@ loop: the arm when it has just been set for a new flying lap, else None.
 Only options the driver reads while driving can change this way: SETUP_ONLY lists those read once at the start; compare those by whole sessions. PLAN options
 shape the speed plan: the driver builds both plans at the start and changes between them at the line."""
 
-PLAN = {"optimum_brake_keep_lat"}
+PLAN = {"optimum_brake_keep_lat", "optimum_brake_decel", "optimum_lat_max"}
 
 SETUP_ONLY = {"optimum_path", "optimum_event_load", "optimum_event_save", "optimum_time_learn", "optimum_time_learn_from", "optimum_time_seed", "optimum_time_bold", "optimum_time_agree",
-              "optimum_brake_decel", "optimum_lat_max", "optimum_learn_laps", "optimum_cold_scale", "optimum_lap_alt", "optimum_alt_arg", "optimum_line_trial", "optimum_line_shift",
+              "optimum_learn_laps", "optimum_cold_scale", "optimum_lap_alt", "optimum_alt_arg", "optimum_line_trial", "optimum_line_shift",
               "optimum_speed_pattern", "optimum_speed_trial", "optimum_factorial", "optimum_fb_clip", "optimum_brake_guard_margin", "optimum_track_interp", "optimum_track_smooth",
               "optimum_bump_hold", "optimum_measured_exits", "optimum_brake_keep_turn", "optimum_brake_keep_learned", "optimum_time_alt"}
 
