@@ -29,7 +29,7 @@ What it took to go from a first timed lap of 2:32.9 to 1:44.527, 1.07 s under th
 8. **A limit is only as closed as its test was good.** The racing line was closed three times and later gave 0.4 s; learning by the clock was called hopeless the day before the trial that led to 0.3 s. Write down which form was tested.
 9. **Compare on the same practice, the same day, in turn.** Identical drivers differ by 0.1 to 0.2 s between sessions.
 10. **Judge a change where it acts.** The time through one corner is up to ten times less noisy than the lap.
-11. **Find fast, prove once.** Short tests on one practice, pushed until they stop paying, then one proof for the whole package: 0.7 s in 18 hours. Earlier in the same plan, 3.5 days of about 15 careful single tests had given nothing.
+11. **Find fast, prove once.** Short tests on one practice, pushed until they stop paying, then one proof for the whole package: 0.7 s in 18 hours. Earlier in the same plan, three days of about 15 careful single tests had given nothing to adopt; one of them, keeping 2nd gear, paid off later.
 12. **Reliability is part of speed, in the car and in the tests.** On December 22, 3.5 of 17 driving hours went on voided runs and tests that could not decide.
 
 ## 2. How it went
@@ -46,7 +46,7 @@ Best clean lap at the end of each phase, from the recorded results. Effort count
 | Plan H | Dec 10 to 12 | 134, 914, 28 | 1:49.79 | screens inside one session; governor, gears, steering feedforward: 10-lap mean 1:50.27 |
 | Plans I and J | Dec 13 | 69, 355, 11 | 1:49.44 | setups: nothing gained. First learning from the loaded front tyre: 1:50.12 |
 | Plans K and L | Dec 14 to 18 | 322, 2,270, 68 | 1:45.74 | new pedal law; then one mechanism after another. Real race lap beaten Dec 15, real MC12 qualifying Dec 16. 10-lap mean 1:46.65 |
-| Plan M, first part | Dec 18 to 21 | 193, 1,197, 35 | none better | the plateau: about 15 changes, none adopted, but the diagnosis that led on |
+| Plan M, first part | Dec 18 to 21 | 193, 1,197, 35 | none better | the plateau: about 15 changes and measurements, none adopted at the time, but the diagnosis that led on |
 | Learning by the clock | Dec 21 to 23 | 174, 1,087, 32 | 1:45.334 | per-corner speed trial, then `optimum-m1`; pole beaten Dec 22 |
 | **Rapid experiments** | **Dec 23 to 24** | 100, 477, 14 | **1:44.527** | `optimum-q1`, then `optimum-q2` (best 1:44.767); the 1:44.527 is the third challenger's |
 
@@ -61,8 +61,8 @@ Best clean lap at the end of each phase, from the recorded results. Effort count
 | `designed`, Dec 1 to 5 | 5 % | 69 % | 700 to 900 m (56 %), 2400 to 2800 m (42 %) |
 | `horizon` | 5 % | 72 % | 2400 to 2800 m (26 %), then 2100, 1400 and 1100 m |
 | `optimum`, plans G to J | 8 % | 58 % | 1900 to 2250 m (32 %), 2400 to 2800 m (20 %) |
-| Plans K and L, to Dec 17 | 3 % | 84 % | 2400 to 2800 m (52 %), 1900 to 2250 m (21 %) |
-| Plan M, to Dec 24 | 2 % | 90 % | 2400 to 2800 m (62 %), 4400 to 4800 m (16 %) |
+| Plans K and L, Dec 14 to 18 | 3 % | 87 % | 2400 to 2800 m (54 %), 1900 to 2250 m (20 %) |
+| Plan M, Dec 18 to 24 | 2 % | 89 % | 2400 to 2800 m (61 %), 4400 to 4800 m (17 %) |
 
 **One stretch has troubled every driver since December, 2400 to 2800 m:** a bend that tightens all the way, where the car brakes from 60 to 27 m/s while already turning, then opens the throttle over bumps. Look for its like on a new track.
 
@@ -344,7 +344,7 @@ For a new track or car, sort before driving. "Keep" does not mean proven elsewhe
 ## 15. How this report was made, and its limits
 
 - **Read in full or nearly so:** plan G's ledger, plans I to M with their lever ledger and method, the memory notes, `WISDOM.md`, the topics on plan H, the no-aids era and driving theory, the design of `optimum`, the program of `horizon`. **Read in part or in summary:** plan H (its reviews, checks and session table) and the records of the earlier drivers (all their short forms in `knowledge/topics/`). **Only skimmed:** plans A to F, designs that G replaced before a lap was driven.
-- **Reviewed three times against the sources (December 24).** First review, corrected: the first timed lap (was given as 2:04), setups (a learning driver had been tried), when the last aid went, lock-ups. Added: why the line was the fault, the decisions of November 22 and December 6, facts not acted on, what is known of other tracks, gravel and stalls. Second review, corrected: whose lap the record is, the gain from braking zones (0.7 s, was 0.6), brake delay, throttle held back, where the MC12 has run clean. Added: how `designed` became reliable, the comparison spoiled by stored maps, the wrong year's pole. Third review, corrected: `designed`'s share of clean sessions (was given as 65 to 100 %, true only from December 2), how well the fitted model saw slides. Added: off-tracks by driver and place, the turn from finished sessions to off-tracks, the fourth cause of `designed`'s failures, the rear tyre beyond its peak, the disk.
+- **Reviewed three times against the sources (December 24).** First review, corrected: the first timed lap (was given as 2:04), setups (a learning driver had been tried), when the last aid went, lock-ups. Added: why the line was the fault, the decisions of November 22 and December 6, facts not acted on, what is known of other tracks, gravel and stalls. Second review, corrected: whose lap the record is, the gain from braking zones (0.7 s, was 0.6), brake delay, throttle held back, where the MC12 has run clean. Added: how `designed` became reliable, the comparison spoiled by stored maps, the wrong year's pole. Third review, corrected: `designed`'s share of clean sessions (was given as 65 to 100 %, true only from December 2), how well the fitted model saw slides, the length of plan M's plateau (three days, was 3.5). Added: off-tracks by driver and place, the turn from finished sessions to off-tracks, the fourth cause of `designed`'s failures, the rear tyre beyond its peak, the disk.
 - **Computed for it:** effort and best laps from `records/results/` and the run records; section times, corner speeds and pedal use from nine full logs (December 9 to 24) on one line; held cornering from three logs and the balance from the twelve latest; the throttle held back from nine attempts of `optimum-q2`; the off-tracks by driver from the headers of the signal logs, placed on today's line; the settings from the model file.
 - **Not checked:** the quoted gains against raw logs. Each was traced to the record in its plan, with corrections found there taken in. Laps before November 17 have no lap record.
 - **One car, one track, one setup, one weather.** Everything about other tracks and cars here is expectation. `docs/plan-passport.md` is the first test of it.
