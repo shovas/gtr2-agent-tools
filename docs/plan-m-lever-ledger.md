@@ -33,6 +33,7 @@ One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`)
 | the same | 2 % instead of 1 % | the same | 5 (B A B A B) | 970-1335 -0.006, 1925-2395 -0.020 | the corners taken back by mistake: 235-630 -0.057, 630-970 -0.039, 4335-4890 -0.045 | 1:44.998 (an A lap) | **drop, 1 % stays** |
 | 2026-12-24, block 084942 (third practice of the second proof, after its attempts) | the throttle stays on over a bump while nearly straight (`--optimum-bump-hold 0.15`, `-slip 4.7`, `-after 0.05`), on top of the third challenger | 235-970, 2095-2395, 2615-2950, 3140-3640, 4525-4885 | 5 (A B A B A) | +0.127 (0.066) | +0.034 (0.026) | 1:44.731 (a B lap, 28 L) | in between: repeat once. 2615-2950 +0.050, 2095-2395 +0.024, 480-970 +0.031, 3140-3640 +0.018, 4525-4890 +0.014, 235-480 -0.009. On power it held the rear for 0.4 s a lap, most at 2150, 2650 and 4600 m |
 | the same | the same, repeated | the same | 5 (B A B A B), with the first session 10 | +0.214 (0.066); both sessions **+0.170 (0.047)** | -0.022; both +0.006 (0.018) | 1:44.870 (a B lap, 28 L) | **follow: into the third challenger.** All ten laps: 1:44.845 on average with it (1:44.73 to 1:44.90), 1:45.000 without (1:44.82 to 1:45.10). Part of the gain is two A laps that slid (2615 m by 0.2 s, 3140 m by 0.15 s) where no B lap did; the ordinary laps gain 0.03 s at 2615-2950 |
+| the same | the same up to 6 degrees of rear slip instead of 4.7 | the same | 5 (A B A B A) | -0.057 (0.066) | -0.077 (0.026), a slide at 4005 m on one B lap | 1:44.847 (an A lap, 28 L) | **drop, 4.7 stays.** 3140-3640 -0.061 (9 degrees on both B laps), 480-630 -0.021 |
 
 ## Planned before driving
 
@@ -60,6 +61,11 @@ One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`)
 | The throttle stays on over a bump while the car is nearly straight: `--optimum-bump-hold 0.15` (plan L's K20) with two new limits, `--optimum-bump-slip 4.7` and `--optimum-bump-after 0.05` (added 2026-12-24, 10:15, for block 084942 after its attempts) | the laps of one driver still differ by up to 0.11 s at 2615-2950. The best lap keeps full throttle after the shift at 2690 m; on the others a bump at 2698 m takes half the load off the rear, the wheels spin for 0.07 s, the easing rule (`--optimum-ease`) asks for none, and the pedal, 0.1 s behind, is off when the load is back: 0.7 to 1.2 m/s less all the way to 2950 m. Over 20 recorded laps such slides cost 0.52 s of full throttle a lap, the grip back after 0.02 to 0.10 s by itself. *Rejected in plan 12 (L.46): off the track at 2625 m, where the slide went on under load in a turn. New evidence, and two limits against just that:* not over 4.7 degrees of rear slip angle, and no longer than 0.05 s after the load is back. Replayed: 0.24 s of 0.52 a lap at 450, 500, 2150, 2650, 3100 and 4600 m, almost nothing at 2600 and 4500 m | on, with 4.7 degrees; then 6, or 3.5 if it loses a lap | 235-970, 2095-2395, 2615-2950, 3140-3640, 4525-4890 |
 
 Looked at and dropped without driving: the wide lift judged by the room left (`--optimum-wide-room`): where it lifts with grip to spare (720, 1225 m) the edge is 0.4 to 1 m away.
+
+## Practice with a provoked spin (planned 2026-12-24, 11:05)
+
+*Question:* what a late practice incident costs in qualifying, and whether laps with an off-track should teach only at the place where they went wrong (`--optimum-learn-skip-off`). One practice drives full throttle through 4540 to 4640 m on flying lap 8 only. Two memories come from it: its own, and the one the rule would have left (`skipmem`, rebuilt lap by lap from the event log). `optimum-q2` drives two attempts on each, in the order own, rule, rule, own.
+*Decided beforehand:* the rule is worth proving if its two best laps are at least 0.10 s faster on average (error of two against two 0.065 s); changes to how practice learns keep the pass rule with matched events, so it stays off whatever comes out. If the practice does not spin, or its memory differs by less than 1 % from the rule's everywhere, the test says nothing and is not repeated today.
 
 ## Attempts by block (best clean lap of each)
 
@@ -112,7 +118,7 @@ of the counted laps about 2 in 20. The rear wheels leave the ground over the ker
 
 ## The third challenger (from 2026-12-24, 08:40, against `optimum-q2` on the same practice)
 
-`optimum-q2` with `--optimum-wide-back 0.01`; from its second form also `--optimum-finish-from 2`.
+`optimum-q2` with `--optimum-wide-back 0.01`; from its second form also `--optimum-finish-from 2`; third form, from 11:05, also `--optimum-bump-hold 0.15 --optimum-bump-slip 4.7 --optimum-bump-after 0.05`.
 
 | Block | `optimum-q2` | Third challenger | Challenger minus q2 |
 |---|---|---|---|
