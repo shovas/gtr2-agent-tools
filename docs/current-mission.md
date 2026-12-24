@@ -7,9 +7,9 @@
 
 Method, rules and reasons: **`docs/plan-m-rapid-experiments.md`; read it before driving or judging anything.** This section says what counts and what is next.
 
-**What counts.** *Qualifying:* the best clean lap of a fresh attempt, never an average. **The pole (1:45.593) is beaten: best 1:45.134 (2026-12-23, block 162240, challenger with both gear rules mended and turn-in braking 0.7 where learned, on 15 L; 20261223_204256 lap 3).** *Practice and race:* steady laps while the tyres last.
+**What counts.** *Qualifying:* the best clean lap of a fresh attempt, never an average. **The pole (1:45.593) is beaten: best 1:45.049 (2026-12-23, block 210321, the challenger below on 15 L; 20261223_221904 lap 3).** *Practice and race:* steady laps while the tyres last.
 
-**Goals.** *Record:* a clean lap under 1:45.134, then 1:45.0. *On demand:* an event of three attempts beats the pole nine times in ten (now about four in seven; an estimate from the attempts driven anyway). *Race:* pace and cleanness kept.
+**Goals.** *Record:* a clean lap under 1:45.049, then 1:45.0. *On demand:* an event of three attempts beats the pole nine times in ten (now about four in seven; an estimate from the attempts driven anyway). *Race:* pace and cleanness kept.
 
 **What stands.** `optimum-m1` qualifies and is the control for any new qualifying change; `optimum-m1-race` (`optimum-m1` with `--optimum-cold-scale`) races. The proof of step 4 below decides about
 qualifying levers, the pass rule under "Standing rules" about changes to how practice learns. **Race rule:** a candidate drives all 10 laps on 50 L after practice with no track limit, its mean of laps 2 to 10 is at most
@@ -31,9 +31,10 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 2. The lesson of a practice incident: laps with an off-track teach nothing beyond the corner where they began (a change to practice; build, replay, then decide how to prove it).
 3. The first levers (`docs/plan-m-lever-ledger.md`): brake preview, turn-in braking.
 4. **Done (block 162240, 23 sessions on one practice):** the lap switch does nothing by itself, 15 L with two fast laps costs nothing visible, and the challenger is 0.78 s ahead of `optimum-m1` on that practice.
-5. **The second block,** a new practice: does the lead hold? Then the proof of step 4 (0.1 s ahead or more after two blocks).
+5. **Done (block 210321):** the lead held on a second practice, 0.16 s, and the block showed what was wrong with the challenger: braking deeper into a turn that follows straight on an opposite one. Mended (`--optimum-brake-keep-turn 20`): 0.45 s ahead there.
+6. **The proof, under way since 22:36:** three new practices (first: block 223625), orders A B B A, B A A B, A B B A. Rule, fixed before: "Step 4" of the plan file. Lever sessions for the next challenger may follow on the same practices, after the four attempts; this challenger is frozen.
 
-**The challenger now:** `optimum-m1` + `--optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7 --optimum-brake-keep-learned` (qualifying sessions only; practice is plain `optimum-m1`).
+**The challenger now:** `optimum-m1` + `--optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7 --optimum-brake-keep-learned --optimum-brake-keep-turn 20` (qualifying sessions only; practice is plain `optimum-m1`). Frozen on 2026-12-23, 22:36, for the proof.
 
 **Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):
 1. Write what will decide it and what stops it (runs, failures).
@@ -268,7 +269,7 @@ more speed. By the rule written before the run the race keeps L.86. **The qualif
 
 ## Standing rules (they apply to the plan above)
 
-- **Qualifying first (user, 2026-12-16):** the pole (1:45.593) is beaten as a qualifying lap (1:45.134); the goals now are a faster record and the pole on demand; race pace is kept.
+- **Qualifying first (user, 2026-12-16):** the pole (1:45.593) is beaten as a qualifying lap (1:45.049); the goals now are a faster record and the pole on demand; race pace is kept.
 - **Qualifying is one lap (user, 2026-12-23):** judged by the best clean lap of a fresh attempt, never by an average. An attempt is a warm-up lap and two fast laps on 15 L. Only the counted lap must be clean, and the last
   corner before it (from braking for it to the line). Practice and race are judged by steadiness.
 - **Qualifying proof (user, 2026-12-23), for levers that act in qualifying only:** three practices shared by both drivers, six attempts each in turn, best laps on average at least 0.08 s faster and the pole beaten in at least as many

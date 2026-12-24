@@ -17,6 +17,7 @@ One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`)
 | the same | turn-in braking 0.7 only where practice did not find speed costly, whole attempts, on top of both gears | the lap | 2 and 4 fast laps on 15 L, 3 on 18 L | best laps +0.780 (0.065) against `optimum-m1`, +0.178 (0.065) against 0.6 everywhere | - | **1:45.134, a new record** (15 L) | **in the challenger.** All seven counted laps of its three attempts between 1:45.13 and 1:45.27 |
 | the same | turn-in braking 0.7 to 0.8 (where learned) | all braking zones | 5 | -0.150 (0.033) | -0.322 (0.055) | 1:45.266 (an A lap) | **drop, the gain has run out:** 290-560 -0.032, 2400-2700 -0.058 with a slide of half a second after it. 0.7 stays |
 | 2026-12-23, block 210321 | braking onset 0.9 to 0.95 (`--optimum-accel-law`) | all braking zones | 5 | -0.041 (0.033) | -0.053 (0.055) | 1:45.390 (an A lap) | **drop:** not faster |
+| the same | no deeper braking into a turn that follows straight on an opposite one (`--optimum-brake-keep-turn 20`), whole attempts | 1000-1420, 2950-3500 and the lap | 4 fast laps, against 10 of the challenger without it | 1000-1420 **+0.177 (0.025)**, 3110-3500 **+0.097 (0.021)**, 2950-3110 -0.008; best laps +0.285 (0.065) against the challenger without it, **+0.445 (0.065)** against `optimum-m1` | the other sections within 0.025 | **1:45.049, a new record** (15 L) | **in the challenger.** Both places had been named before; the lowest speed at 1220 m is back |
 
 ## Planned before driving
 
@@ -37,3 +38,4 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 | Block | `optimum-m1` | Challenger | Challenger minus m1 |
 |---|---|---|---|
 | 162240 | 15 L: 1:46.034, 1:45.828; 18 L: 1:45.950, 1:45.959 (3rd gear at 3140 m in all four) | gear stay driven, 15 L: 1:45.459, 1:45.574; 18 L: 1:45.639. Both gears, 15 L: 1:45.493, 1:45.491; 18 L: 1:45.448. Both gears and turn-in 0.6, 15 L: **1:45.316**, 1:45.341; 18 L: 1:45.339. Both gears and turn-in 0.7 where learned, 15 L: 1:45.167, **1:45.134**; 18 L: 1:45.221 | -0.414, -0.439, -0.603 and **-0.780 s** on 15 L |
+| 210321 | 15 L: 1:45.704, 1:45.424 (right gears on every lap) | as in the row above: 1:45.357, 1:45.452. With `--optimum-brake-keep-turn 20`: **1:45.049**, 1:45.188 | -0.160 and **-0.445 s** |

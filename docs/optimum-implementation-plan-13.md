@@ -1907,3 +1907,24 @@ One practice (10 clean laps, best 1:45.81), then sessions added while the game r
 - **15 L with two fast laps against 18 L with three:** best laps 1:45.931 and 1:45.954 on average (two each, error 0.065): no cost to be seen.
 
 *Consequence for "why events differ":* part of what a faster plan should bring was lost at these two thresholds. A choice of gear must not hang on a prediction closer to its threshold than its own error.
+
+## Second block (20261223_210321, late evening): where braking deeper into the turn is wrong
+
+A new practice, this one with the right gears on every lap of `optimum-m1`. Best laps on 15 L: `optimum-m1` 1:45.704 and 1:45.424, the challenger of the first block 1:45.357 and 1:45.452: ahead by 0.16 s (error 0.065). Section by section (4 and 10 fast laps):
+
+| Metres | Challenger against `optimum-m1` | Error |
+|---|---|---|
+| 2400 to 2950 | 0.232 s faster | 0.006 |
+| 4350 to 4895 | 0.096 s faster | 0.033 |
+| 0 to 1000 | 0.080 s faster | 0.035 |
+| **1000 to 1420** | **0.145 s slower** | 0.020 |
+| **3110 to 3500** | **0.089 s slower** | 0.032 |
+| 2000 to 2400, 3500 to 4350 | 0.04 s slower each | 0.02, 0.01 |
+
+- **What went wrong.** At 1130 and at 3115 m the car goes from one turn straight into the opposite one, and the planned lateral acceleration changes at 33 and 25 m/s3; in every other braking zone at 18 or less. With turn-in braking 0.7 the car came to the change of direction 1 m/s faster,
+  still on the brake, ran wide, and the wide lift took the throttle away: lowest speed 33.3 instead of 35.8 m/s at 1220 m, and slower all the way to 1370 m.
+- **Why the first block did not show it.** That practice had learned a multiplier under 1 at 1175 m, so `--optimum-brake-keep-learned` left the corner alone. This practice had none under 1 anywhere, so the deeper braking acted everywhere. What practice learned about a corner's *speed* says little about how it bears deeper *braking*.
+- **The mend.** `--optimum-brake-keep-turn 20`: in a braking zone whose lateral acceleration changes faster than 20 m/s3, the old rule holds from there to the corner. The limit was chosen from the plan, between 18 and 25, knowing which two zones had lost; other tracks have not tested it.
+- **Result** (two attempts on the same practice, places named before): 1000 to 1420 m 0.177 s (error 0.025) and 3110 to 3500 m 0.097 s (0.021) faster than without it, nothing elsewhere; best laps **1:45.049**, a new record, and 1:45.188.
+- `--optimum-accel-law 0.95` (braking starts earlier under the plan): not faster, dropped.
+- The two practices still differ: 2950 to 3110 m is 0.09 s faster on the first (planned speed 4 % higher there), 4350 to 4895 m 0.075 s faster on the second.

@@ -29,7 +29,21 @@ def load(name):
     return m
 
 
+def report():
+    """The corner-by-corner comparison of the report: a driver that loses one corner for certain is named even when it wins the lap."""
+    import contextlib
+    import io
+    rep = load("gtr2-block-report")
+    a = [[10.0, 20.0, 30.0], [10.02, 20.02, 30.02], [9.98, 19.98, 29.98]]
+    b = [[10.10, 19.70, 30.01], [10.12, 19.72, 30.03], [10.08, 19.68, 29.99]]
+    with contextlib.redirect_stdout(io.StringIO()) as text:
+        d = rep.sections({"m1": a, "challenger": b, "one lap only": a[:1]}, [0.0, 100.0, 200.0, 300.0])
+    check("sections: difference by region", list(d) == ["challenger"] and [round(float(x), 2) for x in d["challenger"][0]] == [0.10, -0.30, 0.01], text.getvalue())
+    check("sections: names only the region that is lost for certain", "LOSES at 0-100 m:" in text.getvalue(), text.getvalue())
+
+
 def main():
+    report()
     lap = load("gtr2-lap-check")
     with tempfile.TemporaryDirectory() as d:
         feed, drove = Path(d) / "block.jsonl", []

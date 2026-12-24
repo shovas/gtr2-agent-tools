@@ -4,6 +4,7 @@ Purpose: docs/plan-m-rapid-experiments.md, "The loop", steps 1 to 3. The rules i
   attempt  the best counted lap (from the 2nd flying lap): no track limit in it, nor in the lap before it from braking for the last corner to the line
   touch    B minus A over the lever's places together (even drift taken out), its error from the laps on file (--noise), what the car did differently there, and the
            rest of the lap; then follow, repeat, or drop
+  corners  for a block: every driver's clean counted laps against the first driver's, corner by corner, and where it loses for certain (over 0.03 s and twice the error)
 
 usage: python -I scripts/gtr2-block-report.py [BLOCK_STAMP]                      every session of the block (default: the newest)
        python -I scripts/gtr2-block-report.py --runs ID [ID ...]                 qualifying sessions as attempts
@@ -24,7 +25,7 @@ from gtr2_driving.optimum import lapgrid, linetrial  # noqa: E402
 
 RUNS = HERE / "gtr2_ui" / "runs"
 NOISE = RUNS / "optimum" / "lap_noise.npz"
-POLE, RECORD = 105.593, 105.134
+POLE, RECORD = 105.593, 105.049
 CARS = ("g_throttle", "g_brake", "g_steer", "opt_vplan", "gear")
 
 
@@ -55,8 +56,8 @@ def limits(sid, run, path):
     return [(l - first, float(q) * float(path["s"][1] - path["s"][0])) for (l, _, _), q in zip(found, s)]
 
 
-def attempt(sid):
-    """(best clean counted lap or None, text)."""
+def attempt(sid, times=None):
+    """(best clean counted lap or None, text). times: a list that gets the time in each corner's region (from its braking on) of every clean counted lap."""
     run, path = load(sid)
     off, corner = limits(sid, run, path), last_corner(path)
     good, text = [], []
@@ -71,7 +72,32 @@ def attempt(sid):
     g = lapgrid.laps(RUNS / run["files"]["full"], path, ("gear",))
     held = {l: corner_gears(g[l], path) for l in g if l >= 2}
     text.append("gears " + " ".join("".join(map(str, x.values())) for x in held.values()))
+    if times is not None:
+        ds, cut = float(path["s"][1] - path["s"][0]), borders(path)
+        clean = {l["lap"] for l in run.get("laps", []) if l["lap"] >= 2 and l.get("clean", True) and l.get("track_limits", 0) == 0}
+        times += [[float(g[l]["T"][int(b // ds)] - g[l]["T"][int(a // ds)]) for a, b in zip(cut, cut[1:])] for l in g if l in clean]
     return best, "%s: %s | %s" % (sid, "MISS, no clean lap" if best is None else "best %.3f%s" % (best, " NEW RECORD" if best < RECORD else " under the pole" if best < POLE else ""), ", ".join(text))
+
+
+def borders(path):
+    """Where each corner's region begins (the plan's speed peak before it, so its braking and its exit are inside), with the lap's start and end."""
+    _, starts = linetrial.regions(linetrial.corners(path["s"], path["kappa"], path["v"]), path["v"])
+    return [0.0] + sorted(float(path["s"][i]) for i in starts if path["s"][i] > 0.0) + [float(path["s"][-1])]
+
+
+def sections(times, cut):
+    """{driver: laps by region} against the first driver: difference and error (s) by region, and the regions where a driver loses for certain."""
+    names = [n for n, t in times.items() if len(t) > 1]
+    out = {}
+    for n in names[1:]:
+        a, b = np.array(times[names[0]]), np.array(times[n])
+        d, err = b.mean(0) - a.mean(0), np.sqrt(a.var(0, ddof=1) / len(a) + b.var(0, ddof=1) / len(b))
+        out[n] = (d, err)
+        print("%s against %s by corner region (s, + slower): %s" % (n, names[0], "  ".join("%.0f-%.0f %+.3f (%.3f)" % (x, y, p, q) for x, y, p, q in zip(cut, cut[1:], d, err))))
+        bad = ["%.0f-%.0f m" % (x, y) for x, y, p, q in zip(cut, cut[1:], d, err) if p >= 0.03 and p > 2.0 * q]
+        if bad:
+            print("  LOSES at %s: find out why before a proof" % ", ".join(bad))
+    return out
 
 
 def corner_gears(lap, path):
@@ -189,13 +215,14 @@ def block(stamp):
     if feed is None or not feed.exists():
         raise SystemExit("no such block")
     read = lambda p: [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()] if p.exists() else []
-    items, best, tests = read(feed), {}, {}
+    items, best, tests, times, cut = read(feed), {}, {}, {}, None
     for r in read(feed.with_name(feed.name + ".done")):
         item = items[r["n"] - 1]
         if not r["run"]:
             print("%d %s: no record (%s)" % (r["n"], r["name"], r["message"] or r["outcome"]))
         elif item["kind"] == "attempt":
-            b, text = attempt(r["run"])
+            b, text = attempt(r["run"], times.setdefault(item.get("driver", item["name"]), []))
+            cut = cut or borders(load(r["run"])[1])
             print("%-14s %s" % (item.get("driver", item["name"]), text))
             best.setdefault(item.get("driver", item["name"]), []).append(b)
         else:
@@ -208,6 +235,8 @@ def block(stamp):
     for name, b in best.items():
         ok = [q for q in b if q is not None]
         print("%-14s %d attempts, %d missed%s, under the pole %d" % (name, len(b), len(b) - len(ok), ", mean best %.3f" % np.mean(ok) if ok else "", sum(q < POLE for q in ok)))
+    if cut:
+        sections(times, cut)
 
 
 def main():

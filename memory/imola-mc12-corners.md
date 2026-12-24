@@ -17,6 +17,9 @@ Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[O]*
 | 4005 | +0.001 +- 0.005 | 6.3 / 7.9 | may gain into the next corner (not resolved) |
 | 4525 | +0.005 +- 0.016 | 6.2 / 7.5 | **most dangerous**: faster entry snaps the exit (spins); exit kerbs; car may not recover |
 
+- **[T]** (2026-12-23, block 210321) At 1130 and 3115 m the car goes from one turn straight into the opposite one: braking deeper there costs 0.18 and 0.10 s
+  on the exit. At 2400-2700 and 4350-4750 m the same deeper braking gains 0.23 and 0.10 s (`--optimum-brake-keep-lat 0.7 --optimum-brake-keep-turn 20`).
+
 ## Gear at 3140 m
 
 - **[T]** 2nd is about 0.17 s faster than 3rd through 2950 to 3560 m (same driver: 13.01 to 13.14 s against 13.22 to 13.39 s).

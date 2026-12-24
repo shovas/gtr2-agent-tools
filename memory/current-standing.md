@@ -3,12 +3,12 @@
 Updated 2026-12-23, evening. Plan and rules: "Plan now" of `docs/current-mission.md`, method in `docs/plan-m-rapid-experiments.md` (in force since
 2026-12-23, user).
 
-- Goals: a record qualifying lap under **1:45.134**, and the pole (1:45.593) on demand, with race pace kept. **Qualifying is judged by the best clean lap of a fresh
+- Goals: a record qualifying lap under **1:45.049**, and the pole (1:45.593) on demand, with race pace kept. **Qualifying is judged by the best clean lap of a fresh
   attempt (user), so the pole is beaten** (1:45.417 and 1:45.334).
 - **[T]** Qualifying driver: `optimum-m1` (L.86 + learn-high 1.20, gear stay 1.3, per-corner time learner). Three events: mean flying lap 1:45.528,
   1:45.767, 1:45.666 (mean 1:45.653) against 1:45.957 for five controls (4.2 standard errors), all clean.
   Over all seven matched events so far (2026-12-23, one with a lap-1 track limit) the mean is **1:45.731**, standard deviation 0.12 s: 0.14 s short of the pole.
-- **[T]** Best lap on the game's timer: **1:45.134** (20261223_204256 lap 3, challenger of block 162240 on 15 L). The old milestone *pole pace* (the average under the pole) is dropped.
+- **[T]** Best lap on the game's timer: **1:45.049** (20261223_221904 lap 3, challenger of block 210321 on 15 L). The old milestone *pole pace* (the average under the pole) is dropped.
 - **[T]** Race driver: `optimum-m1-race` since 2026-12-23 (`optimum-m1` + `--optimum-cold-scale`): 10 laps on 50 L, laps 2 to 10 mean 1:45.934 against
   L.86's 1:46.344 in the same queue, best 1:45.822, no track limit (one run each). Before it, plain `optimum-m1` was 0.31 s faster on a 10-lap race run (1:46.001 against 1:46.313) with one track limit on lap 1.
 - **[T]** That breach is a cold-tyre first-lap slide ([time-learner.md](time-learner.md)); L.86 slides as much at 50 L without leaving the track.
@@ -26,8 +26,9 @@ Updated 2026-12-23, evening. Plan and rules: "Plan now" of `docs/current-mission
   (two event pairs: 0.036 s slower, 0.189 s faster), so the test stopped by its rule (plan 13).
 - **[T]** (2026-12-23) The learner package (factors held within a pair, 1.5 % probe, two steps on agreement) passed its practice screens but is worth
   only about 0.04 s: options off by default, no matched events.
-- **[T]** (2026-12-23, one practice) **Challenger** = `optimum-m1` + `--optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7
-  --optimum-brake-keep-learned` in qualifying: best laps 1:45.167 and 1:45.134 against 1:46.034 and 1:45.828. Provisional: needs a second practice, then the proof.
-- **Next:** the second block; then the proof. Done before it: judge the warmth test by best laps; rank lost time and measure the noise at each place from laps on file; build the lap switch, session list, report and
+- **[T]** (2026-12-23, two practices) **Challenger, frozen 22:36 for the proof** = `optimum-m1` + `--optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7
+  --optimum-brake-keep-learned --optimum-brake-keep-turn 20` in qualifying. First practice (without the last option) 1:45.167 and 1:45.134 against 1:46.034 and
+  1:45.828; second 1:45.049 and 1:45.188 against 1:45.704 and 1:45.424 (1:45.357, 1:45.452 without the last option). Provisional until the proof.
+- **Next:** the proof, three practices (first: block 20261223_223625). Done before it: judge the warmth test by best laps; rank lost time and measure the noise at each place from laps on file; build the lap switch, session list, report and
   ledger; then the first block ("Plan now").
 - Driving records exported through 2026-12-22 (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.
