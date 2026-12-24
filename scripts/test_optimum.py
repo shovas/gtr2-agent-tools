@@ -455,6 +455,20 @@ def t_pair_fit():
     check("pair fit: saved with the memory and read back", none is None and h[1] == [True, False] and h[0][0][0] == [1.0, 1.0] and h[0][0][1][0] != h[0][0][1][0] and h[0][0][1][1] == -0.05 and EM.load_time(p, 2) == [1.0, 1.01], str(h))
 
 
+def t_wide_watch():
+    from gtr2_driving.optimum import timelearn as TL
+    w = TL.WideWatch(3, 0.45)
+    check("before the warm-up lap ends nothing is taken back", np.allclose(w.factor(0.02), 1.0))
+    for _ in range(50):
+        w.step(1, True, 0.01)
+        w.step(2, _ < 30, 0.01)
+        w.step(0, False, 0.01)
+    check("only the corner that ran wide for long is flagged", list(w.close()) == [False, True, False])
+    w.step(2, True, 0.1); w.step(2, True, 0.1); w.step(2, True, 5.0)
+    check("later laps change nothing, a long gap counts 0.1 s at most", list(w.back) == [False, True, False] and abs(w.t[2] - 0.3) < 1e-9)
+    check("the flagged corner is slower by the amount asked", np.allclose(w.factor(0.02), [1.0, 0.98, 1.0]))
+
+
 def t_time_learner():
     """The per-corner time learner on a made-up track: corner 0 gains from speed, corner 1 loses, corner 2 does not care."""
     from gtr2_driving.optimum import eventmem as EM, timelearn as TL
@@ -1381,6 +1395,7 @@ def main():
     t_upset_lap()
     t_keep_lat()
     t_pair_fit()
+    t_wide_watch()
     t_time_learner()
     t_time_alt()
     t_cold_scale()

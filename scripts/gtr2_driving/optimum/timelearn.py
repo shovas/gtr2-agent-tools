@@ -62,6 +62,27 @@ def raised(mult, gain, to=0.0):
     return np.maximum(m, np.minimum(r, to)) if to > 0.0 and gain > 0.0 else r
 
 
+class WideWatch:
+    """--optimum-wide-back: how long the car ran wide (outside its path by more than the wide lift's distance) in each corner region of the warm-up
+    lap. Practice learned its speeds on warm tyres; where the car runs wide for long now, they are too high for the tyres it has now: the wide lift
+    takes the throttle away in mid-corner, and the corner costs more time than its speed brings."""
+    def __init__(self, n, over):
+        self.t, self.over, self.back = np.zeros(n), float(over), None
+
+    def step(self, region, wide, dt):
+        if self.back is None and wide:
+            self.t[region] += max(0.0, min(dt, 0.1))
+
+    def close(self):
+        """The warm-up lap is over: the corners to take back, fixed for the session."""
+        self.back = self.t > self.over
+        return self.back
+
+    def factor(self, x):
+        """The multiplier of each corner region with the flagged corners `x` slower."""
+        return 1.0 - x * self.back if self.back is not None else np.ones(len(self.t))
+
+
 def note_tyre(state, lap, first, rear, changed):
     """Practice's rear tyre temperatures for warmth(): state["cold"] at the first pass seen on flying lap 1 (the tracker takes over on the start
     line, so no lap change is seen there), state["ref"] the lowest at the start of a learning lap (lap > first). True when a lap has just
