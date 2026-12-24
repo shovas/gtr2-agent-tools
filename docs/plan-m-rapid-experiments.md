@@ -83,6 +83,8 @@ clear. (Another place in the same screen had an error of 0.032: noisy places nee
 
 *Why lap 2 is not counted:* it is on average 0.14 s slower than laps 3 and 4, which are alike. Counted, it would make whichever arm drives it look slow. In A B A B A an even drift cancels. Five laps are few: the error at a place is about
 1.6 times that of the 12-lap screen above, so 0.01 s at a quiet place and 0.05 s at a noisy one. The error used in the rules is that of the lever's places added together, measured once from the 63 laps on file; five laps are too few to estimate it afresh.
+*Corrected in use (2026-12-23):* for all braking zones together that gives 0.033 s, but 45 ordinary seven-lap sessions of several drivers, read as if they had been A B A B A, scatter by 0.051 s. So a gain between two and three times the printed error is a reason to repeat, not a proof.
+*Gears first:* before a session is judged, the gears must be the same on all its laps (the report prints those that differ). One flipped downshift was worth 0.12 to 0.17 s, more than most levers.
 
 *The lever's places are named before the session:* everywhere it acts, each with the stretch after it, added up. Behind the last corner that stretch runs over the line into the next lap and is counted with the corner. Choosing the best-looking corner afterwards would find a "gain" in pure noise, and since a lever is a general rule it usually acts in
 several corners. A lever that acts only at a noisy place needs 0.10 s there to show in one session, or about four sessions for 0.05 s: take it later or in a larger dose.
@@ -134,7 +136,7 @@ Unchanged: Simulation mode, no aids, human-like inputs, event-scoped learning, n
 - **Changes to how practice learns do not fit the loop.** They cannot be switched from lap to lap, need a practice of their own each time, and keep the slow pass rule. They wait, unless the search for why events differ points there.
 - **A lap can affect the next** (tyre temperature, speed at the line). A lever that heats the tyres is tested by whole attempts in turn instead of by laps.
 - **A small gain spread evenly over the lap** (0.03 s) cannot be seen in 15 minutes. It waits, or joins on physical grounds, marked as such.
-- **A block has about 13 sessions in one run of the game; the event runner has never driven more than four.** If the game closes, the practice memory is void (standing rule) and the block ends. The lever tests already driven count; its attempts count in the pool only if both drivers have the same number.
+- **A block has about 13 sessions in one run of the game** (the first one drove 19 without trouble, 2026-12-23; before it the most was four). If the game closes, the practice memory is void (standing rule) and the block ends. The lever tests already driven count; its attempts count in the pool only if both drivers have the same number.
 
 ## What has to be built
 
@@ -148,7 +150,7 @@ About an hour to build and test offline, then a short check of each part in the 
 ## First steps
 
 1. Finish the running warmth test, read it by best laps as well (that a cold first lap stays clean no longer matters in qualifying, only in the race); then offline, without a lap: the ranked list of lost time; the real noise at every place, from the 63 laps on file; and what makes events differ.
-2. Build the four parts. One practice; on it one 7-lap session with A and B **identical**, to check that the switch does nothing by itself, and four attempts of `optimum-m1` in turn: 18 L with three fast laps, 15 L with two, 15 L with two, 18 L with three. That is its new starting point and shows what the shorter attempt costs.
+2. Build the four parts. One practice; on it one 7-lap session with A and B **identical**, to check that the switch does nothing by itself, and four attempts of `optimum-m1` in turn: 18 L with three fast laps, 15 L with two, 15 L with two, 18 L with three. That is its new starting point and shows what the shorter attempt costs. **Done (block 162240):** the shorter attempt costs nothing that shows (1:45.931 against 1:45.954 on average, two each).
 3. The first block: one practice, one attempt of `optimum-m1`, the three highest-ranked levers with one session each, the best one pushed, two attempts with the challenger for a record under 1:45.334, one more attempt of `optimum-m1`.
 
 ## What to expect
