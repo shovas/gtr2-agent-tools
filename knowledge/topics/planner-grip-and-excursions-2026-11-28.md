@@ -29,7 +29,7 @@ Findings and verdicts from one session. Sources: `docs/designed-follower-640m-st
 
 ## Accepted results (with limits)
 
-- **Whole-lap speed plan on Imola** (built from 387 clean training laps; a feedforward reference): arm B was faster in every pair (about 3 s on the median, 3.6 s on clean laps), with no added stalls. Sample: 4 pairs, clean arm A laps are few (4). Not tested on Donington.
+- **Whole-lap speed plan on Imola** (built from 387 clean training laps; a feedforward reference): arm B was faster in every pair (about 3 s on the median, 3.6 s on clean laps), with no added stalls. Sample: 4 pairs, clean arm A laps are few (4). Not tested on Donington. **Withdrawn 2026-12-24:** arm A was slowed about 4 s a lap by stored maps; without them the live planner was faster (1:55.0) than this plan (1:58.0) (`docs/imola-4500m-cluster.md`).
 - **Cluster apex shift (4 m right):** rejected. Minimum speed 17.5 to 17.6 m/s against 18.1 to 18.2 m/s for the committed line.
 
 ## Measurements added

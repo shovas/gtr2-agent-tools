@@ -118,6 +118,7 @@ Reading: the reference generalises across sessions on this section, and a car on
 - **Clean timed laps (peak |lateral error| under 8 m):** arm A median 121.3 s (n = 3). Arm B median 117.7 s (n = 5). About 3.6 s faster on clean laps.
 - **Lateral behaviour:** arm A's laps peaked at 5.4 to 11.5 m off the line; arm B's at 5.9 to 9.2 m, most at 6 to 7 m. Arm B's peaks are lower in every session except one lap at 9.2 m.
 - **Combined with the earlier pairs:** arm B is faster in every pair (about 2.5 to 3.6 s on the median). Clean-lap counts are still small for arm A (four in total across the batches), so the size of the gain has a wide uncertainty; the direction has held in four pairs. Not yet tested on Donington.
+- **Correction (2026-12-24, found while reviewing `docs/postmortem-imola-mc12.md`):** arm A ran on learned maps stored by earlier sessions, which cost this driver about 4 s a lap (`docs/controller-competition.md`, "Memory test result"). Without them the live planner had lapped in 1:55.0 two days before, faster than arm B's 1:58.0. The plan won back part of that loss; it is not shown to beat the live planner.
 
 ## Not yet done
 

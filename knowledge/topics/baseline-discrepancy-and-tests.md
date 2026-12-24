@@ -31,4 +31,5 @@ Source: `docs/controller-competition.md`, lines 705 to 942 of 1222 (read 2026-11
 - Session 2: laps 122.13, 121.92, 122.35, 122.37, 123.07, 123.08 s (also a timeout in lap 7). Mean 122.5 s.
 - Combined: session means 117.6 and 122.5 s (a five-second spread within one build), overall about 120 s, the same as the HEAD paired sessions (119.6 to 121.8 s). Rule outcome: the code is not the cause.
 - Conclusion (observation, two sessions per build): the 1:52.66 build's ordinary lap is about 120 s, like HEAD. **The 1:52.66 lap is a single tail lap, not a typical lap.** The target 1:50.8 is about 2 s below the best lap of that build and about 9 s below its typical lap. It needs a change in the distribution.
+- **Correction (2026-12-24):** session 2 and HEAD's paired sessions ran on learned maps stored by earlier sessions, which cost about 4 s a lap. Without them the ordinary lap was 1:55 to 1:56 (`docs/controller-competition.md`, "Memory test result").
 - Session-to-session spread (about 5 s) is larger than the build difference (about 2 s). One- or two-second single-session comparisons are not interpretable.

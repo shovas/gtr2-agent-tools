@@ -177,6 +177,7 @@ A to-do is done when its kill test has run and the result, positive or negative,
 ### Memory test result: the memory is not the era (2026-11-26)
 
 - Pursuit with saved memory: session 1, median 119.0 s, no spin. Pursuit with `--no-memory`: session 2, median 115.0 s, no spin. Fresh memory is not slower; the saved memory does not explain the 130 s laps.
+- **Correction (2026-12-24, found while reviewing `docs/postmortem-imola-mc12.md`):** the test answered the question about the 130 s laps and its other result was missed: the saved memory made pursuit 4 s a lap slower (1:59.0 against 1:55.0, the pace of November 24 and 25). Every paired pursuit session of November 26 to 28 but that one ran on it (57 sessions): median 2:00.6, off-tracks in 62 % of laps. Their planned speeds were 8 to 26 % lower in the slow corners and 20 to 50 % higher at 620 to 760 m than in 67 sessions of November 24 and 25 without it. Treat pursuit numbers of those days as those of a handicapped control.
 - So the 130 s era is most likely the designed follower (the paired sessions since about 14:00 on 2026-11-25 are all designed-follower runs, at 126 to 131 s in the docs). The fast era (112 to 117 s) is pursuit.
 - Consequence: the 700 to 950 m difference (fast laps 56 m/s average, the later laps 36 m/s) is most likely where the designed follower loses its time against pursuit. That turns the designed follower's weak section into a measured target: its speed over 700 to 950 m, against pursuit at the same distances.
 - The paired memory test is kept (two pairs). It stays a useful control of the memory state, but the era question is answered: it is not memory.
@@ -934,6 +935,7 @@ Combined over both old-build sessions (11 normal laps, lap 2 of session 1 exclud
 
 Conclusion (observation, with the caveat that it rests on two sessions per build):
 - The build that produced 1:52.66 does not run about 112 s laps on average. Its ordinary lap is about 120 s, like HEAD.
+- **Correction (2026-12-24, found while reviewing `docs/postmortem-imola-mc12.md`):** session 2 loaded the maps session 1 had saved in the same folder, and HEAD's sessions ran on stored maps too. Without them this driver's ordinary lap was 1:55 to 1:56 (12-lap sessions of November 24 and 25; 1:55.9 in the session of the 1:52.66). The best lap is still a lap that stood alone; the 5 s between the two sessions is the memory, not chance.
 - The 1:52.66 lap is therefore a single best lap from the tail of the distribution, not a typical lap of that build. The paired laps are not a broken baseline; they are the typical pace.
 - Session-to-session spread is about 5 s for one build, which is larger than the 2 s gap between builds. Single-session comparisons of 1 to 2 s are not interpretable without many sessions.
 - Implication for the target: 1:50.8 is about 2 s below the best lap of this build and about 9 s below its typical lap. It needs a change in the distribution, not a reproduction of a lucky lap.
