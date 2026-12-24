@@ -4,7 +4,7 @@ Purpose: docs/plan-m-rapid-experiments.md, "The loop", steps 1 to 3. The rules i
   attempt  the best counted lap (from the 2nd flying lap): no track limit in it, nor in the lap before it from braking for the last corner to the line
   touch    B minus A over the lever's places together (even drift taken out), its error from the laps on file (--noise), what the car did differently there, and the
            rest of the lap; then follow, repeat, or drop
-  corners  for a block: every driver's clean counted laps against the first driver's, corner by corner, and where it loses for certain (over 0.03 s and twice the error)
+  corners  for a block: every driver's clean counted laps against those of m1 (or of the first driver, without m1), corner by corner, and where it loses for certain (over 0.03 s and twice the error)
 
 usage: python -I scripts/gtr2-block-report.py [BLOCK_STAMP]                      every session of the block (default: the newest)
        python -I scripts/gtr2-block-report.py --runs ID [ID ...]                 qualifying sessions as attempts
@@ -235,8 +235,8 @@ def block(stamp):
     for name, b in best.items():
         ok = [q for q in b if q is not None]
         print("%-14s %d attempts, %d missed%s, under the pole %d" % (name, len(b), len(b) - len(ok), ", mean best %.3f" % np.mean(ok) if ok else "", sum(q < POLE for q in ok)))
-    if cut:
-        sections(times, cut)
+    if cut:      # against optimum-m1 where the block has it, whoever drove first
+        sections(dict(sorted(times.items(), key=lambda x: x[0] != "m1")), cut)
 
 
 def main():

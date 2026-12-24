@@ -52,6 +52,7 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 | Practice | Order | `optimum-m1` (A) | Challenger (B) | B minus A |
 |---|---|---|---|---|
 | 1, block 223625 | A B B A | 1:45.641, 1:45.700 | 1:45.269, 1:45.280 | **-0.396** |
+| 2, block 20261224_000437 | B (missed) A A B B | 1:45.587, 1:45.460 | 1:45.158, 1:45.082 | **-0.404** |
 
-Practice 2, first challenger attempt (20261224_002712): **a miss.** Leaving the garage the car touched the barrier (which it does in many sessions), the engine stalled and was not restarted; it never reached the track. Both drivers use the same code there and none of the challenger's options act there, but the rule says an attempt without a clean lap is a miss, so it counts as one of the two allowed and is driven again.
+Practice 2, first challenger attempt (20261224_002712): **a miss.** Leaving the garage the car touched the barrier (which it does in many sessions), the engine stalled and was not restarted; it never reached the track. Both drivers use the same code there and none of the challenger's options act there, but the rule says an attempt without a clean lap is a miss, so it counts as one of the two allowed and is driven again. Cause: a stalled engine may be restarted only after 20 s, and a session ends after 8 s without movement. Mended after the proof.
 Practice 2 (block 20261224_000437): I copied files for about two minutes during its out lap and first lap, by mistake. The control loop kept its usual pace (22 to 23 ms), with at least six single gaps of 57 to 142 ms (one in the ordinary session looked at). Decided before any result was seen: it counts, since both drivers use the same practice.

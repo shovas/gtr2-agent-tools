@@ -700,7 +700,7 @@ def turning_rate(s, v, kappa, half=10.0):
     return np.abs(lat[b] - lat[a]) / np.maximum(t[b] - t[a], 1e-6)
 
 
-def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.0, keep_lat=0.5, turn_rate=0.0):
+def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.0, keep_lat=0.5, turn_rate=0.0, fast=0.0):
     """Rebuild each braking zone of a speed plan from a stronger deceleration, keeping every corner minimum (plan G, after 5.20: the
     plan brakes at about 9.9 m/s2 where the car gives 11.1 at full pedal). A zone runs from a local peak p down to the next local
     minimum m; inside it the speed becomes the lower of the braking curve back from m at `decel` and the car still accelerating from p
@@ -708,15 +708,17 @@ def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.
     uses the deceleration the friction ellipse leaves at each point (`ellipse`), integrated backwards from the minimum. keep_lat: a point that already
     corners at more than this share of the zone's lateral level keeps its old speed (below, H.30). turn_rate (plan M, over 0): with keep_lat over 0.5,
     a braking zone in which the car changes direction faster than this (turning_rate) gets from there to its corner no more speed than the rule at 0.5
-    gives: there the tyres are busy turning the car, and braking further in only made it run wide (Imola 1130 m: 0.15 to 0.2 s lost over the exit)."""
+    gives (fast, over 0: the deceleration at 45 m/s and more, falling to `decel` at 35, since downforce brakes too): there the tyres are busy turning the car, and braking further in only made it run wide (Imola 1130 m: 0.15 to 0.2 s lost over the exit)."""
     s = np.asarray(s, float)
     v = np.asarray(v, float)
     out = v.copy()
     n = len(v)
+    slow = decel
+    decel = (lambda u: slow + max(fast - slow, 0.0) * min(max((u - 35.0) / 10.0, 0.0), 1.0)) if fast > 0.0 else (lambda u: slow)      # downforce: more deceleration when fast
     old, quick = None, np.zeros(n, bool)
     if turn_rate > 0.0 and keep_lat > 0.5 and kappa is not None:
         quick = turning_rate(s, v, kappa) > turn_rate
-        old = later_braking(s, v, decel, drive_accel, kappa, lat_max, keep_lat=0.5)
+        old = later_braking(s, v, slow, drive_accel, kappa, lat_max, keep_lat=0.5, fast=fast)
     i = 1
     while i < n - 1:
         if v[i] >= v[i - 1] and v[i + 1] < v[i]:          # a peak: the braking starts here
@@ -730,11 +732,11 @@ def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.
                 if k > p:
                     rise_ = np.sqrt(rise_ ** 2 + 2.0 * max(float(drive_accel(rise_)), 0.0) * (s[k] - s[k - 1]))
                 if kappa is None or lat_max <= 0.0:
-                    brake_ = np.sqrt(v[m] ** 2 + 2.0 * decel * (s[m] - s[k]))
+                    brake_ = np.sqrt(v[m] ** 2 + 2.0 * decel(v[k]) * (s[m] - s[k]))
                 else:
                     brake_ = v[m]
                     for q in range(m, k, -1):      # backwards from the minimum with the ellipse's deceleration at each step
-                        brake_ = np.sqrt(brake_ ** 2 + 2.0 * float(ellipse(decel, brake_, kappa[q], lat_max)) * (s[q] - s[q - 1]))
+                        brake_ = np.sqrt(brake_ ** 2 + 2.0 * float(ellipse(decel(brake_), brake_, kappa[q], lat_max)) * (s[q] - s[q - 1]))
                 cap_ = np.inf
                 if kappa is not None and lat_max > 0.0:
                     # plan H (H.27): never faster than the old plan's own lateral level allows at this point's curvature; the zone's braking
@@ -749,7 +751,7 @@ def later_braking(s, v, decel, drive_accel, kappa=None, lat_max=0.0, min_gain=0.
             for k in range(m - 1, p - 1, -1):      # plan H H.78: a point kept at its old speed (the H.30 rule) left raised points before it
                 # an impossible step (s 3065 to 3070: 43.4 to 36.6 m/s in 5 m; H.65 and H.78 left the road there): never faster than
                 # braking at decel from the next point allows, and never below the old plan
-                out[k] = max(v[k], min(out[k], np.sqrt(out[k + 1] ** 2 + 2.0 * decel * (s[k + 1] - s[k]))))
+                out[k] = max(v[k], min(out[k], np.sqrt(out[k + 1] ** 2 + 2.0 * decel(out[k + 1]) * (s[k + 1] - s[k]))))
             for k in range(p, m):      # H.109: and the mirror step: a raised point may not rise faster than the car's drive allows from the point before (12.5 left +15.3 m/s2 at s 4385)
                 out[k + 1] = max(v[k + 1], min(out[k + 1], np.sqrt(out[k] ** 2 + 2.0 * max(float(drive_accel(out[k])), 0.0) * (s[k + 1] - s[k]))))
             i = m + 1
