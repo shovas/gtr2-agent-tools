@@ -53,4 +53,4 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 |---|---|---|---|---|
 | 1, block 223625 | A B B A | 1:45.641, 1:45.700 | 1:45.269, 1:45.280 | **-0.396** |
 
-Practice 2 (block 20261224_000437): I copied files for about two minutes during its out lap and first lap, by mistake. The control loop kept its usual pace (22 to 23 ms), with five single gaps of 58 to 142 ms (an ordinary session has about one). Decided before any result was seen: it counts, since both drivers use the same practice.
+Practice 2 (block 20261224_000437): I copied files for about two minutes during its out lap and first lap, by mistake. The control loop kept its usual pace (22 to 23 ms), with at least six single gaps of 57 to 142 ms (one in the ordinary session looked at). Decided before any result was seen: it counts, since both drivers use the same practice.
