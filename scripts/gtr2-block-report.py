@@ -24,7 +24,7 @@ from gtr2_driving.optimum import lapgrid, linetrial  # noqa: E402
 
 RUNS = HERE / "gtr2_ui" / "runs"
 NOISE = RUNS / "optimum" / "lap_noise.npz"
-POLE, RECORD = 105.593, 105.334
+POLE, RECORD = 105.593, 105.329
 CARS = ("g_throttle", "g_brake", "g_steer", "opt_vplan", "gear")
 
 
@@ -144,6 +144,9 @@ def touch(sids, places, arms, first):
                 mid = lambda x: 0.5 * (x[1:] + x[:-1])
                 what.setdefault((j, arm), []).append([g[l]["v"][q][0], g[l]["v"][q].min(), g[l]["v"][q][-1], (dt * mid(g[l]["g_throttle"][q])).sum(), (dt * (mid(g[l]["g_brake"][q]) > 0.05)).sum(),
                                                       np.abs(g[l]["slip"][q]).max(), np.abs(g[l]["e"][q]).max(), g[l]["D"][q][-1] - g[l]["D"][q][0], g[l]["opt_vplan"][q].min()])
+    for sid in sids:      # a record lap in a test session counts as our time, and starts a closer look at the lever when it is a B lap
+        best, text = attempt(sid)
+        print("%s best clean lap %s%s" % (sid, "none" if best is None else "%.3f" % best, " NEW RECORD" if best is not None and best < RECORD else ""))
     B = np.array([r[2] == "B" for r in rows], float)
     key = [(r[0], r[1]) for r in rows]
     here, f = split(np.array([r[3] for r in rows]), B, key)

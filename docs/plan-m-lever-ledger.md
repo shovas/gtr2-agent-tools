@@ -9,6 +9,9 @@ One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`)
 | the same | brake preview 0.11 to 0.08 s | all braking zones | 5 | +0.040 (0.033) | -0.019 (0.055) | 1:45.848 | in between: repeat |
 | the same | turn-in braking 0.5 to 0.6 | all braking zones | 5 | +0.051 (0.033) | -0.113 (0.055) | 1:45.958 | by the rule: drop (the rest of the lap, 3000 m in 3rd gear on lap 7). Repeated once all the same, on top of the mended gears, because at its main place, 2500 to 2750 m, it won 0.09 s on two laps of three |
 | the same | gear stay driven, not read | whole attempts, 3000 to 3500 m and the lap | 4 and 4 fast laps | best laps **+0.414** (0.065) | - | **1:45.459** | **follow: into the challenger** |
+| the same | downshift gain asked 0.012 to 0.008 s, on top of the gear stay | whole attempts, 3650 to 4350 m and the lap | 2 and 4 fast laps | best laps +0.439 (0.065) against `optimum-m1`, +0.025 (0.065) against the gear stay alone | - | 1:45.491 | **follow:** 2nd at 3885 m on every lap, as intended; the first challenger already took it on most |
+| the same | turn-in braking 0.5 to 0.6, repeated on top of both gears | all braking zones | 5, with the first session 10 | +0.191; both sessions **+0.121 (0.023)** | -0.019; both -0.066 (0.039) | **1:45.329, a new record** (28 L session, 11 L left) | **follow.** By zone, both sessions: 2400-2700 +0.088, 4350-4750 +0.026, 1350-1560 +0.019, 290-560 +0.011; 2970-3250 **-0.029** |
+| the same | brake preview 0.11 to 0.08 s, repeated on top of both gears | all braking zones | 5, with the first session 10 | +0.034; both sessions +0.037 (0.023) | +0.040; both +0.011 (0.039) | 1:45.525 | **drop:** still in between after the repeat |
 
 ## Planned before driving
 
@@ -25,4 +28,4 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 
 | Block | `optimum-m1` | Challenger | Challenger minus m1 |
 |---|---|---|---|
-| 162240 | 15 L: 1:46.034, 1:45.828; 18 L: 1:45.950, 1:45.959 (3rd gear at 3140 m in all four) | gear stay driven, 15 L: **1:45.459**, 1:45.574; 18 L: 1:45.639 | -0.414 s on 15 L |
+| 162240 | 15 L: 1:46.034, 1:45.828; 18 L: 1:45.950, 1:45.959 (3rd gear at 3140 m in all four) | gear stay driven, 15 L: 1:45.459, 1:45.574; 18 L: 1:45.639. Both gears, 15 L: 1:45.493, 1:45.491; 18 L: 1:45.448 | -0.414 s and -0.439 s on 15 L |
