@@ -351,6 +351,7 @@ def main():
     ap.add_argument("--optimum-lock-grip", type=float, default=0.0, help="plan H H.113: when the front axle's mean grip fraction falls under this, the optimum steering may not add lock beyond where it was (0 = off)")
     ap.add_argument("--optimum-learn-no-slide", action="store_true", help="plan H H.111: --optimum-learn marks a section bad only by its path error, not by the low-grip count (which fired in every corner at the limit, H.110)")
     ap.add_argument("--optimum-learn-err-room", type=float, default=0.0, metavar="M", help="plan L K42 (with --optimum-learn): a path error over --optimum-learn-err marks a section bad only where less than M metres of track are left on that side (2.0); 0 = always. The 2575 m corner was cut 3 percent on about every third lap for turning in 2 m inside the line with 6 m of track left")
+    ap.add_argument("--optimum-learn-skip-off", action="store_true", help="plan M, with --optimum-learn and --optimum-grip-plan: a practice lap with an off-track or a recovery, and the lap after it, change no section factor but the one where the trouble began; a practice without an off-track learns exactly as before; off by default")
     ap.add_argument("--optimum-learn-err", type=float, default=2.0, help="--optimum-learn: the path error (m) that marks a section bad")
     ap.add_argument("--optimum-learn-up", type=float, default=0.02, help="--optimum-learn: the step up after a settled lap (0 = learn downward only)")
     ap.add_argument("--optimum-learn-laps", type=int, default=0, help="--optimum-learn: learn over this many flying laps, then hold the factors for the rest of the run (the trial); 0 = learn throughout")
@@ -2796,6 +2797,12 @@ def main():
                             opt_["bad"][sec_] = True
                         elif opt_.get("cap", 999.0) < speed:      # a governor lift holds the section
                             opt_["hold"][sec_] = True
+                        if args.optimum_learn_skip_off and tel["lap"] - start_lap >= 1:
+                            up2_ = opt_.setdefault("upset", {"l": olo_.UpsetLap(), "lim": 0, "rec": rec["n"]})
+                            n2_ = len([1 for e_ in limit_events if e_["seconds"] >= 0.06])
+                            if n2_ > up2_["lim"] or rec["n"] > up2_["rec"]:
+                                up2_["l"].trouble(sec_)
+                            up2_["lim"], up2_["rec"] = n2_, rec["n"]
                         frozen_ = bool(args.optimum_event_load) or args.optimum_learn_laps > 0 and tel["lap"] - start_lap > args.optimum_learn_laps      # the trial: the learned factors are fixed
                         if args.optimum_learn_line > 0.0 and not frozen_ and abs(oi_["e"]) < 3.0:      # plan K K11: lateral error per 10 m bin
                             P_ = opt_["trk"].p
@@ -2954,7 +2961,13 @@ def main():
                                 opt_["nease"][:] = 0.0
                             up_ = ~opt_["hold"] if args.optimum_learn_part <= 0.0 else (~opt_["hold"]) & (opt_["npart"] > args.optimum_learn_part * np_.maximum(opt_["ntot"], 1.0))      # --optimum-learn-part: raise only where the throttle was partial (5.19: the reserve is in part-throttle sections)
                             opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(up_, opt_["f"] * (1.0 + args.optimum_learn_up), opt_["f"])), 0.9, args.optimum_learn_high)
-                            if args.optimum_grip_plan > 0.0 and tel["lap"] - start_lap >= 2:      # plan J: factors from the mean of the flying laps' spare front grip (the out lap is cold)
+                            skip_ = opt_["upset"]["l"].lap_end(len(opt_["f"])) if "upset" in opt_ else None
+                            if skip_ is not None and args.optimum_grip_plan > 0.0 and "gain" in opt_:      # --optimum-learn-skip-off
+                                opt_["f"] = opt_["gain"].learn(olo_.grip_factors(np_.nanmean(np_.array(opt_["gacc"]), axis=0), args.optimum_grip_plan, args.optimum_grip_target, args.optimum_learn_unloaded), skip_, lambda b_: b_)
+                                opt_["sus"].clear()
+                                opt_["gmin"] = np_.full(len(opt_["f"]), np_.nan)
+                                live_event("OPTIMUM", now - t0, x, z, speed, "lap with or after an off-track: nothing learned, cut in sections " + (" ".join("%d" % (250 * i_) for i_ in np_.flatnonzero(skip_)) or "none"))
+                            elif args.optimum_grip_plan > 0.0 and tel["lap"] - start_lap >= 2:      # plan J: factors from the mean of the flying laps' spare front grip (the out lap is cold)
                                 gl_ = opt_.get("gmin", np_.full(len(opt_["f"]), np_.nan))
                                 acc_ = opt_.setdefault("gacc", [])
                                 acc_.append(gl_.copy())

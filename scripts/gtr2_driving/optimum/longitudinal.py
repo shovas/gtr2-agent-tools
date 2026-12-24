@@ -298,6 +298,29 @@ class LearnedGain:
         return new * self.keep
 
 
+class UpsetLap:
+    """Plan M (--optimum-learn-skip-off): is this lap fit to learn from? After an off-track or a stop the car drives on dirty, overheated tyres and slides in
+    corners that are not too fast (2026-12-23: a spin on practice lap 8 and an off on lap 9 cut five sections by 3 to 4 %, and qualifying, on new tyres, was
+    0.65 s slower for it). A lap with an off, and the lap after one, teach nothing; only the section where the trouble began on a lap that started well is cut."""
+    def __init__(self):
+        self.off, self.after, self.where = False, False, None
+
+    def trouble(self, sec):
+        """An off-track or a recovery has begun in section sec."""
+        if not self.off:
+            self.off, self.where = True, int(sec)
+
+    def lap_end(self, n):
+        """None: the lap teaches as usual. Else the sections (n, bool) to cut, and nothing more is learned from it."""
+        cut = None
+        if self.off or self.after:
+            cut = np.zeros(n, bool)
+            if self.off and not self.after:
+                cut[min(self.where, n - 1)] = True
+        self.after, self.off, self.where = self.off, False, None
+        return cut
+
+
 def edge_room(e, i, sides):
     """Plan L K42: metres of track left beside the car, e metres off path point i (the tracker's sign: + towards the right). sides: the path's
     (room_l, room_r). Without them 0.0: every path error counts, as before. Being off the line is no danger where the track is wide: the

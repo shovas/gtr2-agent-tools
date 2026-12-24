@@ -24,7 +24,7 @@ from gtr2_driving.optimum import lapgrid, linetrial  # noqa: E402
 
 RUNS = HERE / "gtr2_ui" / "runs"
 NOISE = RUNS / "optimum" / "lap_noise.npz"
-POLE, RECORD = 105.593, 105.316
+POLE, RECORD = 105.593, 105.134
 CARS = ("g_throttle", "g_brake", "g_steer", "opt_vplan", "gear")
 
 

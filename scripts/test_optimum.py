@@ -371,6 +371,25 @@ def t_lap_alt():
     check("lap switch: a wrong pattern, an unknown option and one read only at the start are refused", not bad, str(bad))
 
 
+def t_upset_lap():
+    """--optimum-learn-skip-off: what a practice lap with an off-track may teach."""
+    from gtr2_driving.optimum import longitudinal as LO
+    u = LO.UpsetLap()
+    check("upset lap: a clean lap teaches as usual", u.lap_end(20) is None)
+    u.trouble(4), u.trouble(9)
+    cut = u.lap_end(20)
+    check("upset lap: only the section where the trouble began is cut", np.flatnonzero(cut).tolist() == [4])
+    u.trouble(7)
+    check("upset lap: the lap after an off cuts nothing, even with another off", not u.lap_end(20).any())
+    check("upset lap: so does the one after that", not u.lap_end(20).any())
+    check("upset lap: then laps teach again", u.lap_end(20) is None)
+    g = LO.LearnedGain(3)
+    plan = np.array([1.05, 1.05, 1.05])
+    g.learn(plan, [False] * 3, lambda b: b * 1.02)
+    f = g.learn(plan, [False, True, False], lambda b: b)
+    check("upset lap: the other sections keep what they had", np.allclose(f[[0, 2]], 1.05 * 1.02) and f[1] < 1.05, str(np.round(f, 4)))
+
+
 def t_keep_lat():
     """--optimum-brake-keep-lat: how far a rebuilt braking zone reaches into the turn-in."""
     from gtr2_driving.optimum import longitudinal as LO
@@ -1308,6 +1327,7 @@ def main():
     t_line_trial()
     t_speed_pattern()
     t_lap_alt()
+    t_upset_lap()
     t_keep_lat()
     t_time_learner()
     t_time_alt()
