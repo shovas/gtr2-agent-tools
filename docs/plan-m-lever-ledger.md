@@ -93,3 +93,4 @@ Practice 2 (block 20261224_000437): I copied files for about two minutes during 
 | Practice | Order | `optimum-q1` (A) | Challenger (B) | B minus A |
 |---|---|---|---|---|
 | 1, block 061246 | A B B A | 1:45.511, 1:45.526 | 1:45.005, 1:45.205 | **-0.413** |
+| 2, block 072307 | B A A B | 1:45.377, 1:45.468 | 1:44.767, 1:44.880 | **-0.599** |
