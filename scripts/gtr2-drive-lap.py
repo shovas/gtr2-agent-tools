@@ -360,6 +360,7 @@ def main():
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
     ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
     ap.add_argument("--optimum-brake-keep-lat", type=float, default=0.5, metavar="SHARE", help="plan M, with --optimum-brake-decel: in a rebuilt braking zone a point that already corners at more than this share of the zone's lateral level keeps its old, slower speed (0.5: the rule of 2026-12-10). Higher: the braking curve reaches further into the turn-in, up to the zone's lateral level")
+    ap.add_argument("--optimum-brake-keep-learned", action="store_true", help="plan M, with --optimum-brake-keep-lat over 0.5 and --optimum-event-load: the braking reaches further into the turn-in only at corners where practice did not find that more speed costs time (learned multiplier 1 or more); off by default")
     ap.add_argument("--optimum-brake-min-gain", type=float, default=0.0, help="plan H E2: rebuilt braking zones whose planned gain is under this many seconds keep the old plan (0 = all zones rebuilt)")
     ap.add_argument("--optimum-lap-alt", default="", metavar="FIRST:PATTERN", help="plan M touch session: from flying lap FIRST the options of --optimum-alt-arg change lap by lap, B = with them, A = without (3:ABABA); nothing else changes at the switch, and it does not go with --optimum-brake-from-lap or --optimum-time-alt; off by default")
     ap.add_argument("--optimum-alt-arg", action="append", default=[], help="plan H within-session A/B: NAME=VALUE, the argument (e.g. optimum-ff=1.8) takes VALUE on the \"on\" laps only (with --optimum-brake-from-lap and --optimum-brake-alternate); repeatable")
@@ -1275,6 +1276,8 @@ def main():
                     zones_ = lambda keep_, v_=G_.v.copy(): olo_.later_braking(G_.s, v_, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)),      # plan H F6: the book's ax_drive is already net of drag
                                                                               kappa=d_["kappa"], lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain, keep_lat=keep_)
                     opt_["lon"].v = zones_(args.optimum_brake_keep_lat)
+                    if args.optimum_brake_keep_learned:
+                        opt_["keepup"] = opt_["lon"].v / zones_(0.5)
                     if LAP_ALT and "optimum_brake_keep_lat" in LAP_ALT["alt"].b:      # touch session: the plan of arm B against the one of arm A
                         opt_["planb"] = zones_(LAP_ALT["alt"].b["optimum_brake_keep_lat"]) / opt_["lon"].v
                         print("lap alt: arm B plans up to %.1f %% more speed in the braking zones, plan lap %.2f s against %.2f" % (100.0 * float(opt_["planb"].max() - 1.0), float(np_.sum(np_.diff(G_.s) / (G_.v * opt_["planb"])[:-1])), float(np_.sum(np_.diff(G_.s) / G_.v[:-1]))), flush=True)
@@ -1330,6 +1333,11 @@ def main():
                             print("event memory: no time multipliers from practice", flush=True)
                         else:
                             tl_.m = np_.array(m_)
+                            if opt_.get("keepup") is not None:      # --optimum-brake-keep-learned: the old turn-in where practice found more speed slower
+                                opt_["tlearn"]["v0"] = opt_["tlearn"]["v0"] / opt_["keepup"] * otl_.where_faster_paid(rid_, m_, opt_["keepup"])
+                                if opt_.get("planb") is not None:
+                                    opt_["planb"] = otl_.where_faster_paid(rid_, m_, opt_["planb"])
+                                print("turn-in braking: further only at corners " + " ".join("%.0f" % d_["s"][i_] for i_, q_ in zip(at_, m_) if q_ >= 0.999) + " m", flush=True)
                             opt_["vbase"] = opt_["tlearn"]["v0"] * tl_.factor(rid_, None, float(d_["s"][1] - d_["s"][0]))
                             # lon.v follows with the section factors below, from vbase
                             print("event memory: time multipliers from practice " + " ".join("%.2f" % x_ for x_ in m_), flush=True)

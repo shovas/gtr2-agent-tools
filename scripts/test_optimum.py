@@ -382,6 +382,9 @@ def t_keep_lat():
     check("turn-in braking: a higher share is never slower and somewhere faster", all(np.all(b >= a - 1e-9) and np.any(b > a + 0.1) for a, b in zip(plans, plans[1:])))
     lat = lambda p: float((p ** 2 * k)[(s > 100) & (s < 380)].max())
     check("turn-in braking: never over the zone's own lateral level", lat(plans[2]) <= float((v ** 2 * k)[(s >= 100) & (s <= 420)].max()) + 1e-6, "%.2f" % lat(plans[2]))
+    from gtr2_driving.optimum import timelearn as TL
+    r = TL.where_faster_paid([0, 0, 1, 1, 2], [1.02, 0.99, 1.0], [1.1, 1.0, 1.2, 1.0, 1.05])
+    check("turn-in braking: with the learned corners only where more speed did not cost time", r.tolist() == [1.1, 1.0, 1.0, 1.0, 1.05], str(r))
     check("turn-in braking: the corner's lowest speed stays", all(abs(p[76] - v[76]) < 1e-9 for p in plans))
 
 

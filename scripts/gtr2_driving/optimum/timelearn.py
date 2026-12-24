@@ -31,6 +31,12 @@ def warm_scaled(mult, w):
     return np.where(m > 1.0, 1.0 + w * (m - 1.0), m)
 
 
+def where_faster_paid(rid, mult, ratio):
+    """--optimum-brake-keep-learned: a plan change (ratio at each path point) only in the corners where practice did not find that more speed costs time:
+    1 in the regions whose learned multiplier is under 1, ratio elsewhere."""
+    return np.where(np.asarray(mult, float)[np.asarray(rid)] < 0.999, 1.0, np.asarray(ratio, float))
+
+
 def note_tyre(state, lap, first, rear, changed):
     """Practice's rear tyre temperatures for warmth(): state["cold"] at the first pass seen on flying lap 1 (the tracker takes over on the start
     line, so no lap change is seen there), state["ref"] the lowest at the start of a learning lap (lap > first). True when a lap has just
