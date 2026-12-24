@@ -361,6 +361,7 @@ def main():
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
     ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
     ap.add_argument("--optimum-brake-keep-lat", type=float, default=0.5, metavar="SHARE", help="plan M, with --optimum-brake-decel: in a rebuilt braking zone a point that already corners at more than this share of the zone's lateral level keeps its old, slower speed (0.5: the rule of 2026-12-10). Higher: the braking curve reaches further into the turn-in, up to the zone's lateral level")
+    ap.add_argument("--optimum-corner-gain", type=float, default=0.0, metavar="X", help="plan M, with --optimum-time-learn and --optimum-event-load: every corner's learned speed X higher in this session (0.01: 1 %%; negative: lower); a test of whether practice's corner speeds stop short; 0 = as learned")
     ap.add_argument("--optimum-finish", type=float, default=0.0, metavar="X", help="plan M, with --optimum-event-load: the sections with a corner where practice ended with far more sustained grip left than its target (over 0.84; it raises by about 1 %% a lap and stops with the last practice lap) are driven X faster than learned (0.04: 4 %%); 0 = as learned")
     ap.add_argument("--optimum-brake-decel-fast", type=float, default=0.0, metavar="A", help="plan M, with --optimum-brake-decel: the braking zones reckon with A m/s2 at 45 m/s and more, falling to --optimum-brake-decel at 35 m/s (downforce: measured 14.5 at full pedal over 40 m/s, 13.6 at 30 to 40); 0 = the same deceleration at every speed")
     ap.add_argument("--optimum-brake-keep-turn", type=float, default=0.0, metavar="RATE", help="plan M, with --optimum-brake-keep-lat over 0.5: where the plan's lateral acceleration changes faster than this (m/s3; the car goes from one turn straight into the opposite one) the braking reaches no further into the turn than the old rule (0.5); 0 = off")
@@ -1344,6 +1345,13 @@ def main():
                                     opt_["planb"] = otl_.where_faster_paid(rid_, m_, opt_["planb"])
                                 print("turn-in braking: further only at corners " + " ".join("%.0f" % d_["s"][i_] for i_, q_ in zip(at_, m_) if q_ >= 0.999) + " m", flush=True)
                             opt_["vbase"] = opt_["tlearn"]["v0"] * tl_.factor(rid_, None, float(d_["s"][1] - d_["s"][0]))
+                            gb_ = LAP_ALT["alt"].b.get("optimum_corner_gain") if LAP_ALT else None
+                            if args.optimum_corner_gain or gb_ is not None:
+                                ca_, cb_ = [tl_.shape(rid_, tl_.multipliers() * (1.0 + q_), float(d_["s"][1] - d_["s"][0])) for q_ in (args.optimum_corner_gain, args.optimum_corner_gain if gb_ is None else gb_)]
+                                opt_["vbase"] = opt_["tlearn"]["v0"] * ca_
+                                if gb_ is not None:      # touch session: arm B's corner speeds against arm A's
+                                    opt_["planb"] = opt_.get("planb", 1.0) * cb_ / ca_
+                                print("corner speeds %+.1f %%%s" % (100.0 * args.optimum_corner_gain, "" if gb_ is None else ", arm B %+.1f %%" % (100.0 * gb_)), flush=True)
                             # lon.v follows with the section factors below, from vbase
                             print("event memory: time multipliers from practice " + " ".join("%.2f" % x_ for x_ in m_), flush=True)
                             if args.optimum_cold_scale:      # the increases only as far as the tyres are warm
