@@ -459,13 +459,17 @@ def t_wide_watch():
     from gtr2_driving.optimum import timelearn as TL
     w = TL.WideWatch(3, 0.45)
     check("before the warm-up lap ends nothing is taken back", np.allclose(w.factor(0.02), 1.0))
+    for _ in range(100):
+        w.step(0, 2.9, 1.0, 0.01)
+    check("coming to its path at the start of the lap does not count", w.t[0] == 0.0)
     for _ in range(50):
-        w.step(1, True, 0.01)
-        w.step(2, _ < 30, 0.01)
-        w.step(0, False, 0.01)
+        w.step(0, 0.3, 1.0, 0.01)
+        w.step(1, 1.4, 1.0, 0.01)
+        w.step(2, 1.4 if _ < 30 else -1.4, 1.0, 0.01)
     check("only the corner that ran wide for long is flagged", list(w.close()) == [False, True, False])
-    w.step(2, True, 0.1); w.step(2, True, 0.1); w.step(2, True, 5.0)
-    check("later laps change nothing, a long gap counts 0.1 s at most", list(w.back) == [False, True, False] and abs(w.t[2] - 0.3) < 1e-9)
+    v = TL.WideWatch(1, 0.45)
+    v.step(0, 0.0, 1.0, 0.01); v.step(0, 1.4, 1.0, 5.0); w.step(2, 1.4, 1.0, 0.1)
+    check("later laps change nothing, a long gap counts 0.1 s at most", abs(w.t[2] - 0.3) < 1e-9 and abs(v.t[0] - 0.1) < 1e-9)
     check("the flagged corner is slower by the amount asked", np.allclose(w.factor(0.02), [1.0, 0.98, 1.0]))
 
 

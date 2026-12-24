@@ -67,10 +67,13 @@ class WideWatch:
     lap. Practice learned its speeds on warm tyres; where the car runs wide for long now, they are too high for the tyres it has now: the wide lift
     takes the throttle away in mid-corner, and the corner costs more time than its speed brings."""
     def __init__(self, n, over):
-        self.t, self.over, self.back = np.zeros(n), float(over), None
+        self.t, self.over, self.back, self.near = np.zeros(n), float(over), None, False
 
-    def step(self, region, wide, dt):
-        if self.back is None and wide:
+    def step(self, region, out, limit, dt):
+        """out: metres outside the path (negative inside). Counts from the first moment the car is within half a metre of its path: until then it is
+        still coming to it from the line the other follower drove up to the start line."""
+        self.near = self.near or abs(out) < 0.5
+        if self.back is None and self.near and out > limit:
             self.t[region] += max(0.0, min(dt, 0.1))
 
     def close(self):

@@ -364,7 +364,7 @@ def main():
     ap.add_argument("--optimum-corner-gain-to", type=float, default=0.0, metavar="M", help="plan M, with --optimum-corner-gain: no corner is raised over this multiplier of the plan (1.025); one that practice took higher stays as learned; 0 = no ceiling")
     ap.add_argument("--optimum-pair-fit", action="store_true", help="plan M, with --optimum-time-learn and --optimum-event-load: each corner's speed from all of practice's lap pairs together (timelearn.pair_fit: every pair says where the best speed lies, not only which way to step), up to 6 %% over the plan; off = the multipliers practice ended on")
     ap.add_argument("--optimum-wide-back", type=float, default=0.0, metavar="X", help="plan M, with --optimum-time-learn: a corner where the car ran wide (over --optimum-wide) for more than --optimum-wide-back-over seconds on the warm-up lap is driven X slower from the next lap on (0.01: 1 %%): the learned speed asks more than the tyres have now; 0 = off")
-    ap.add_argument("--optimum-wide-back-over", type=float, default=0.45, metavar="S", help="plan M: the seconds for --optimum-wide-back (measured: a corner that is wide for 0.45 s or more on the warm-up lap still is for 0.2 to 0.5 s on the laps after it)")
+    ap.add_argument("--optimum-wide-back-over", type=float, default=1.0, metavar="S", help="plan M: the seconds for --optimum-wide-back (measured: a corner that is wide for 1.0 s or more on the warm-up lap still is for 0.4 to 1.1 s on the laps after it; the others stay under 0.9 s)")
     ap.add_argument("--optimum-corner-gain", type=float, default=0.0, metavar="X", help="plan M, with --optimum-time-learn and --optimum-event-load: every corner's learned speed X higher in this session (0.01: 1 %%; negative: lower); a test of whether practice's corner speeds stop short; 0 = as learned")
     ap.add_argument("--optimum-finish", type=float, default=0.0, metavar="X", help="plan M, with --optimum-event-load: the sections with a corner where practice ended with far more sustained grip left than its target (over 0.84; it raises by about 1 %% a lap and stops with the last practice lap) are driven X faster than learned (0.04: 4 %%); 0 = as learned")
     ap.add_argument("--optimum-brake-decel-fast", type=float, default=0.0, metavar="A", help="plan M, with --optimum-brake-decel: the braking zones reckon with A m/s2 at 45 m/s and more, falling to --optimum-brake-decel at 35 m/s (downforce: measured 14.5 at full pedal over 40 m/s, 13.6 at 30 to 40); 0 = the same deceleration at every speed")
@@ -3270,7 +3270,7 @@ def main():
                                     why_ |= 4
                         wide_ = oi_["e"] * oi_["delta_ff"] < 0.0 and oi_["e"] - opt_.get("pe", oi_["e"]) > 0.0 if oi_["e"] > 0 else oi_["e"] * oi_["delta_ff"] < 0.0 and oi_["e"] - opt_.get("pe", oi_["e"]) < 0.0
                         if opt_.get("wwatch") is not None and tel["lap"] - start_lap == 1:
-                            opt_["wwatch"].step(opt_["tlearn"]["rid"][int(oi_["i"])], oi_["e"] * oi_["delta_ff"] < 0.0 and abs(oi_["e"]) > args.optimum_wide, ldt_ or 0.0)
+                            opt_["wwatch"].step(opt_["tlearn"]["rid"][int(oi_["i"])], abs(oi_["e"]) if oi_["e"] * oi_["delta_ff"] < 0.0 else -abs(oi_["e"]), args.optimum_wide, ldt_ or 0.0)
                         stg_.append(opd_)      # after the slip governor and the front grade
                         if ease_:      # K18
                             if opt_.get("ease") is None:
