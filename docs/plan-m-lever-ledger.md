@@ -65,6 +65,7 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 |---|---|---|---|
 | 011730 | 1:45.452, 1:45.451 (its proof attempts) | 12 % at the unfinished corner, no ceiling: **1:44.689**, 1:44.741 | -0.736 s. Not one of the two blocks asked for: its levers were found on this practice |
 | 040547 | 1:45.299, 1:45.416 | 10 % and the ceiling (as in the plan): 1:44.972, 1:45.056 | **-0.344 s**. Faster: 2950-3140 0.24, 4335-4885 0.06, 2395-2615 0.05, 3640-3885 0.04, 3955-4335 0.03. Slower: 630-970 0.05, 1175-1335 0.06 (970-1175 0.03 faster), 2095-2395 0.05 (1925-2095 0.02 faster). One of its four fast laps slid at 2615 and 3140 m (14 degrees): 1:46.903 |
+| 051728 | 1:45.249, 1:45.264 | the same: 1:44.888, 1:44.860 | **-0.382 s**. All four fast laps under 1:45.02. Slower than `optimum-q1`: 2615-2950 by 0.11 (0.02 to 0.28; a slide of 8 degrees on one lap), 2095-2395 by 0.03 |
 
 ## The proof (challenger frozen 2026-12-23, 22:36)
 
@@ -81,3 +82,10 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 
 Practice 2, first challenger attempt (20261224_002712): **a miss.** Leaving the garage the car touched the barrier (which it does in many sessions), the engine stalled and was not restarted; it never reached the track. Both drivers use the same code there and none of the challenger's options act there, but the rule says an attempt without a clean lap is a miss, so it counts as one of the two allowed and is driven again. Cause: a stalled engine may be restarted only after 20 s, and a session ends after 8 s without movement. Mended after the proof.
 Practice 2 (block 20261224_000437): I copied files for about two minutes during its out lap and first lap, by mistake. The control loop kept its usual pace (22 to 23 ms), with at least six single gaps of 57 to 142 ms (one in the ordinary session looked at). Decided before any result was seen: it counts, since both drivers use the same practice.
+
+## The second proof (challenger frozen 2026-12-24, 06:13)
+
+`optimum-m1` + `--optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7 --optimum-brake-keep-turn 20 --optimum-finish 0.10 --optimum-corner-gain 0.01 --optimum-corner-gain-to 1.025` (B) against `optimum-q1` (A). Same rule as the first: three new practices, best clean lap of two attempts each a practice on 15 L, 0.08 s on average, the pole beaten at least as often, at most two misses. Ahead by 0.344 and 0.382 s on the two practices before it.
+
+| Practice | Order | `optimum-q1` (A) | Challenger (B) | B minus A |
+|---|---|---|---|---|
