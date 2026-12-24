@@ -3,14 +3,14 @@
 Updated 2026-12-23, evening. Plan and rules: "Plan now" of `docs/current-mission.md`, method in `docs/plan-m-rapid-experiments.md` (in force since
 2026-12-23, user).
 
-- Goals: a record qualifying lap under **1:44.855**, and the pole (1:45.593) on demand, with race pace kept. **Qualifying is judged by the best clean lap of a fresh
+- Goals: a record qualifying lap under **1:44.748**, and the pole (1:45.593) on demand, with race pace kept. **Qualifying is judged by the best clean lap of a fresh
   attempt (user), so the pole is beaten** (1:45.417 and 1:45.334).
 - **[T]** **Qualifying driver since 2026-12-24: `optimum-q1`** (practice plain `optimum-m1`, then its options in qualifying). Proof on three practices, best laps of six attempts each on 15 L:
   1:45.282 against 1:45.630 for `optimum-m1`, the pole beaten 6 of 6 (one more attempt stalled in the garage) against 2 of 6.
 - **[T]** Before it, and still the driver of every practice: `optimum-m1` (L.86 + learn-high 1.20, gear stay 1.3, per-corner time learner). Three events: mean flying lap 1:45.528,
   1:45.767, 1:45.666 (mean 1:45.653) against 1:45.957 for five controls (4.2 standard errors), all clean.
   Over all seven matched events so far (2026-12-23, one with a lap-1 track limit) the mean is **1:45.731**, standard deviation 0.12 s: 0.14 s short of the pole.
-- **[T]** Best lap on the game's timer: **1:44.855** (20261224_030004 lap 5, a test session on 28 L); on 15 L 1:45.049 (20261223_221904 lap 3). The old milestone *pole pace* (the average under the pole) is dropped.
+- **[T]** Best lap on the game's timer: **1:44.748** (20261224_031622 lap 3, a test session on 28 L); on 15 L 1:45.049 (20261223_221904 lap 3). The old milestone *pole pace* (the average under the pole) is dropped.
 - **[T]** Race driver: `optimum-m1-race` since 2026-12-23 (`optimum-m1` + `--optimum-cold-scale`): 10 laps on 50 L, laps 2 to 10 mean 1:45.934 against
   L.86's 1:46.344 in the same queue, best 1:45.822, no track limit (one run each). Before it, plain `optimum-m1` was 0.31 s faster on a 10-lap race run (1:46.001 against 1:46.313) with one track limit on lap 1.
 - **[T]** That breach is a cold-tyre first-lap slide ([time-learner.md](time-learner.md)); L.86 slides as much at 50 L without leaving the track.
