@@ -416,6 +416,43 @@ def t_keep_lat():
     check("turn-in braking: the direction-change rule leaves the old rule alone", np.array_equal(p5, LO.later_braking(s, v, 13.0, lambda u: 4.0, kappa=k2, lat_max=22.5, turn_rate=20.0)))
 
 
+def t_pair_fit():
+    """--optimum-pair-fit: the best corner speeds from all pairs together."""
+    import tempfile
+    from pathlib import Path
+    from gtr2_driving.optimum import timelearn as TL, eventmem as EM
+    nan = float("nan")
+    cost = lambda m, best: 0.015 * (np.asarray(m) - best) / 0.01      # a corner whose cost of 1 % rises by 15 ms for each 1 %
+    best = np.array([1.045, 0.99, 1.01, 1.03])
+    hist, m = [], np.ones(4)
+    for _ in range(3):
+        hist.append((m.copy(), cost(m, best)))
+        m = m - 0.01 * np.sign(cost(m, best))
+    f = TL.pair_fit(hist, m, [True] * 4)
+    check("pair fit: near the best speeds, and past the steps where practice could not finish", np.all(np.abs(f - best) < 0.012) and f[0] > m[0] + 0.003, "%s, steps %s" % (np.round(f, 4), m))
+    check("pair fit: a side closed by a slide is not opened again", TL.pair_fit(hist, m, [False, True, True, True])[0] <= m[0] + 1e-9)
+    check("pair fit: a corner no pair judged gets the prior", abs(TL.pair_fit([(np.ones(1), [nan])], [1.0], [True])[0] - 1.01) < 1e-9)
+    l = TL.CornerTimeLearner([0.0, 100.0, 200.0], 0.01, 0.01, seed=3)
+    for k in range(6):      # drive three pairs: region 1 is faster with speed, region 2 slower
+        s = l.multipliers(k)
+        t = 0.0
+        for a, dt in ((0.0, 5.0 - 3.0 * (s[0] - 1.0)), (100.0, 5.0 + 3.0 * (s[1] - 1.0))):
+            l.tick(a + 1.0 - 2.0, t - 0.01) if a == 0.0 else None
+            l.tick(a, t)
+            t += dt
+        l.tick(200.0, t)
+        l.lap_end(k)
+    ok = len(l.hist) == 3 and np.nanmean([e[0] for _, e in l.hist]) < -0.02 and np.nanmean([e[1] for _, e in l.hist]) > 0.02 and np.allclose(l.hist[0][0], 1.0)
+    check("pair fit: the learner keeps what each pair measured, around which speeds", ok, str(l.hist))
+    p = Path(tempfile.mkdtemp()) / "m.json"
+    EM.save(p, {"k": 1}, [1.0], 10)
+    EM.add_time(p, [1.0, 1.01], 3)
+    none = EM.load_time_hist(p, 2)
+    EM.add_time(p, [1.0, 1.01], 3, [([1.0, 1.0], [nan, -0.05])], [True, False])
+    h = EM.load_time_hist(p, 2)
+    check("pair fit: saved with the memory and read back", none is None and h[1] == [True, False] and h[0][0][0] == [1.0, 1.0] and h[0][0][1][0] != h[0][0][1][0] and h[0][0][1][1] == -0.05 and EM.load_time(p, 2) == [1.0, 1.01], str(h))
+
+
 def t_time_learner():
     """The per-corner time learner on a made-up track: corner 0 gains from speed, corner 1 loses, corner 2 does not care."""
     from gtr2_driving.optimum import eventmem as EM, timelearn as TL
@@ -1341,6 +1378,7 @@ def main():
     t_lap_alt()
     t_upset_lap()
     t_keep_lat()
+    t_pair_fit()
     t_time_learner()
     t_time_alt()
     t_cold_scale()

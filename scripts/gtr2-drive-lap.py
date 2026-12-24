@@ -361,6 +361,7 @@ def main():
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
     ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
     ap.add_argument("--optimum-brake-keep-lat", type=float, default=0.5, metavar="SHARE", help="plan M, with --optimum-brake-decel: in a rebuilt braking zone a point that already corners at more than this share of the zone's lateral level keeps its old, slower speed (0.5: the rule of 2026-12-10). Higher: the braking curve reaches further into the turn-in, up to the zone's lateral level")
+    ap.add_argument("--optimum-pair-fit", action="store_true", help="plan M, with --optimum-time-learn and --optimum-event-load: each corner's speed from all of practice's lap pairs together (timelearn.pair_fit: every pair says where the best speed lies, not only which way to step), up to 6 %% over the plan; off = the multipliers practice ended on")
     ap.add_argument("--optimum-corner-gain", type=float, default=0.0, metavar="X", help="plan M, with --optimum-time-learn and --optimum-event-load: every corner's learned speed X higher in this session (0.01: 1 %%; negative: lower); a test of whether practice's corner speeds stop short; 0 = as learned")
     ap.add_argument("--optimum-finish", type=float, default=0.0, metavar="X", help="plan M, with --optimum-event-load: the sections with a corner where practice ended with far more sustained grip left than its target (over 0.84; it raises by about 1 %% a lap and stops with the last practice lap) are driven X faster than learned (0.04: 4 %%); 0 = as learned")
     ap.add_argument("--optimum-brake-decel-fast", type=float, default=0.0, metavar="A", help="plan M, with --optimum-brake-decel: the braking zones reckon with A m/s2 at 45 m/s and more, falling to --optimum-brake-decel at 35 m/s (downforce: measured 14.5 at full pedal over 40 m/s, 13.6 at 30 to 40); 0 = the same deceleration at every speed")
@@ -1346,12 +1347,18 @@ def main():
                                 print("turn-in braking: further only at corners " + " ".join("%.0f" % d_["s"][i_] for i_, q_ in zip(at_, m_) if q_ >= 0.999) + " m", flush=True)
                             opt_["vbase"] = opt_["tlearn"]["v0"] * tl_.factor(rid_, None, float(d_["s"][1] - d_["s"][0]))
                             gb_ = LAP_ALT["alt"].b.get("optimum_corner_gain") if LAP_ALT else None
-                            if args.optimum_corner_gain or gb_ is not None:
-                                ca_, cb_ = [tl_.shape(rid_, tl_.multipliers() * (1.0 + q_), float(d_["s"][1] - d_["s"][0])) for q_ in (args.optimum_corner_gain, args.optimum_corner_gain if gb_ is None else gb_)]
+                            pb2_ = LAP_ALT["alt"].b.get("optimum_pair_fit") if LAP_ALT else None
+                            if args.optimum_corner_gain or gb_ is not None or args.optimum_pair_fit or pb2_ is not None:
+                                hi_ = oem_.load_time_hist(runs_ / args.optimum_event_load, tl_.n)
+                                if hi_ is None and (args.optimum_pair_fit or pb2_):
+                                    print("pair fit: practice saved no pairs, the corners stay as learned", flush=True)
+                                mf_ = tl_.multipliers() if hi_ is None else otl_.pair_fit(hi_[0], tl_.multipliers(), hi_[1])
+                                ma_, mc_ = [(mf_ if p_ else tl_.multipliers()) * (1.0 + q_) for p_, q_ in ((args.optimum_pair_fit, args.optimum_corner_gain), (args.optimum_pair_fit if pb2_ is None else pb2_, args.optimum_corner_gain if gb_ is None else gb_))]
+                                print("corner speeds " + " ".join("%.3f" % x_ for x_ in ma_) + ("" if gb_ is None and pb2_ is None else ", arm B " + " ".join("%.3f" % x_ for x_ in mc_)), flush=True)
+                                ca_, cb_ = [tl_.shape(rid_, q_, float(d_["s"][1] - d_["s"][0])) for q_ in (ma_, mc_)]
                                 opt_["vbase"] = opt_["tlearn"]["v0"] * ca_
-                                if gb_ is not None:      # touch session: arm B's corner speeds against arm A's
+                                if gb_ is not None or pb2_ is not None:      # touch session: arm B's corner speeds against arm A's
                                     opt_["planb"] = opt_.get("planb", 1.0) * cb_ / ca_
-                                print("corner speeds %+.1f %%%s" % (100.0 * args.optimum_corner_gain, "" if gb_ is None else ", arm B %+.1f %%" % (100.0 * gb_)), flush=True)
                             # lon.v follows with the section factors below, from vbase
                             print("event memory: time multipliers from practice " + " ".join("%.2f" % x_ for x_ in m_), flush=True)
                             if args.optimum_cold_scale:      # the increases only as far as the tyres are warm
@@ -2926,12 +2933,12 @@ def main():
                                 for j_ in np_.flatnonzero((open_[0] & ~tl_.up) | (open_[1] & ~tl_.down)):
                                     live_event("OPTIMUM", now - t0, x, z, speed, "time learner: corner %d of %d slid on the %s side, stepped back and closed; multiplier %.2f" % (j_ + 1, tl_.n, "faster" if open_[0][j_] and not tl_.up[j_] else "slower", tl_.m[j_]))
                                 if e_ is None and args.optimum_event_save and k_ > 0:
-                                    oem_.add_time(runs_ / args.optimum_event_save, tl_.m, st3_["pairs"])
+                                    oem_.add_time(runs_ / args.optimum_event_save, tl_.m, st3_["pairs"], tl_.hist, tl_.up)
                                 if e_ is not None:
                                     st3_["pairs"] += 1
                                     live_event("OPTIMUM", now - t0, x, z, speed, "time learner: pair %d, cost of the faster speed " % st3_["pairs"] + " ".join("-" if np_.isnan(q_) else "%+.3f" % q_ for q_ in e_) + "; multipliers " + " ".join("%.2f" % q_ for q_ in tl_.m))
                                     if args.optimum_event_save:
-                                        oem_.add_time(runs_ / args.optimum_event_save, tl_.m, st3_["pairs"])
+                                        oem_.add_time(runs_ / args.optimum_event_save, tl_.m, st3_["pairs"], tl_.hist, tl_.up)
                                 opt_["vbase"] = st3_["v0"] * tl_.factor(st3_["rid"], k_, float(opt_["s"][1] - opt_["s"][0]))
                                 if k_ % 2 == 0 or "f" not in st3_:      # the section factors hold for both laps of a pair: their rise would not cancel with a fixed pattern
                                     st3_["f"] = np_.array(opt_["f"], float)

@@ -50,13 +50,17 @@ def load_rear(path):
     return {"mu": mu, "share": sh} if 0.8 <= mu <= 1.8 and all(0.0 <= x <= 1.0 for x in sh) else None
 
 
-def add_time(path, mult, pairs):
-    """Plan M: add the per-corner time learner's multipliers to a saved memory, after each practice lap pair. No memory there: nothing is written."""
+def add_time(path, mult, pairs, hist=None, up=None):
+    """Plan M: add the per-corner time learner's multipliers to a saved memory, after each practice lap pair. No memory there: nothing is written.
+    hist, up (optional): what each pair measured and the corners whose faster side is still open (timelearn.pair_fit)."""
     try:
         m = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
     m["time"] = {"mult": [round(float(x), 5) for x in mult], "pairs": int(pairs)}
+    if hist is not None and up is not None:
+        m["time"]["hist"] = [[[round(float(x), 5) for x in a], [round(float(x), 5) if math.isfinite(x) else None for x in e]] for a, e in hist]
+        m["time"]["up"] = [bool(x) for x in up]
     path.write_text(json.dumps(m), encoding="utf-8")
     return True
 
@@ -68,6 +72,18 @@ def load_time(path, n):
     except (OSError, ValueError, KeyError, TypeError):
         return None
     return f if len(f) == n and all(0.9 <= x <= 1.1 for x in f) else None
+
+
+def load_time_hist(path, n):
+    """(hist, up) for timelearn.pair_fit, or None (not saved, or not plausible)."""
+    try:
+        t = json.loads(path.read_text(encoding="utf-8"))["time"]
+        hist = [([float(x) for x in a], [float("nan") if x is None else float(x) for x in e]) for a, e in t["hist"]]
+        up = [bool(x) for x in t["up"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    ok = len(up) == n and hist and all(len(a) == n and len(e) == n and all(0.9 <= x <= 1.1 for x in a) and all(x != x or abs(x) <= 1.0 for x in e) for a, e in hist)
+    return (hist, up) if ok else None
 
 
 def load_time_pairs(path):

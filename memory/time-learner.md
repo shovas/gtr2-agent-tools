@@ -8,6 +8,11 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
   +2 % planned speed; the pattern lap beat the flat lap in 16 of 16 pairs (median 0.38 s; 20261221_234033 to 20261222_010001).
 - **[T]** The gain is in braking and up to the minimum, often with no higher minimum speed; 1175, 2095 and 4525 m lose on the exit.
 
+- **[T]** (2026-12-24) It stops short. Averaged over 28 practices, its own pairs still measure a gain for 1 % more speed where they end: 25 to 47 ms at 470 and 1480 m (x1.02 to 1.03), 33 to
+  43 ms at 3140 m, 10 to 24 ms at 3885 m; 1175 and 2095 m are best near x0.995. In qualifying every corner 1 % faster gave 0.32 s a lap (block 20261224_011730), only 2095 m lost. Three
+  pairs of single 1 % steps are too few; `--optimum-pair-fit` uses how much each pair measured.
+- **[T]** (2026-12-24) The *section* factor at 3000 m is unfinished too: 4, 8 and 12 % more in qualifying each gained about 0.07 to 0.10 s on the approach (`--optimum-finish`).
+
 ## Lessons from its failures
 
 - **[T]** Freezing the section (grip) factors early gave back the gain: learn factors to lap 10, run the pairs beside them.

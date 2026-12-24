@@ -37,6 +37,24 @@ def where_faster_paid(rid, mult, ratio):
     return np.where(np.asarray(mult, float)[np.asarray(rid)] < 0.999, 1.0, np.asarray(ratio, float))
 
 
+def pair_fit(hist, learned, up, curve=0.015, noise=0.03, mean=0.01, sd=0.02, hi=0.06):
+    """--optimum-pair-fit: each corner's best speed from all of practice's lap pairs together, instead of the sum of their single steps.
+    hist: [(multipliers a pair was driven around, its cost of 1 % more speed in s, NaN where not judged)]. The cost rises by about `curve` s for each 1 %
+    (28 practices, 2026-12-24: 11 to 37 ms), so one pair says: best speed = its multiplier - cost / curve; pairs are averaged by their `noise` with a
+    prior of `mean` more speed than planned, `sd` wide. A corner whose faster side a slide has closed (up False) is not raised over what was learned."""
+    learned = np.asarray(learned, float)
+    w = np.full(len(learned), 1.0 / sd ** 2)
+    a = w * mean
+    v = (0.01 * noise / curve) ** 2
+    for m, e in hist:
+        m, e = np.asarray(m, float), np.asarray(e, float)
+        ok = np.isfinite(e)
+        a = a + np.where(ok, (m - 1.0 - 0.01 * np.where(ok, e, 0.0) / curve) / v, 0.0)
+        w = w + ok / v
+    best = 1.0 + np.clip(a / w, -0.04, hi)
+    return np.where(np.asarray(up, bool), best, np.minimum(best, learned))
+
+
 def note_tyre(state, lap, first, rear, changed):
     """Practice's rear tyre temperatures for warmth(): state["cold"] at the first pass seen on flying lap 1 (the tracker takes over on the start
     line, so no lap change is seen there), state["ref"] the lowest at the start of a learning lap (lap > first). True when a lap has just
@@ -70,6 +88,8 @@ class CornerTimeLearner:
         self.up, self.down = np.ones(self.n, bool), np.ones(self.n, bool)      # which sides may still be probed and stepped to
         self.slid = np.zeros(self.n, bool)      # a slide in this pair: its time says nothing
         self.first = None      # (k, times) of a pair's first lap
+        self.hist = []      # per judged pair: the multipliers it was driven around and its cost of delta more speed (pair_fit)
+        self.around = np.ones(self.n)      # the multipliers at the first lap of the pair
         self.before = None      # the multipliers of the lap before this one, for the step into the first corner
         self.normal = [[] for _ in range(self.n)]      # per corner: the peak sideslip of complete laps that were not faster there
         self._reset()
@@ -193,6 +213,7 @@ class CornerTimeLearner:
             (self.up if g_k[j] > 0 else self.down)[j] = False
             self.m[j] = float(np.clip(self.m[j] - self.step * g_k[j], self.lo, self.hi))
         if k % 2 == 0:
+            self.around = np.array(self.m)
             self.first = (k, T, g_k, applied)
             return None
         if self.first is None or self.first[0] != k - 1:
@@ -206,6 +227,7 @@ class CornerTimeLearner:
         big = np.flatnonzero(np.abs(np.nan_to_num(d)) > self.max_diff)
         if len(big):      # an incident: what follows it in the lap is its consequence
             e[big[0] + 1:] = np.nan
+        self.hist.append((self.around.copy(), np.where(np.abs(np.nan_to_num(d)) > self.max_diff, np.nan, e) * 0.01 / self.delta))
         for j in range(self.n):
             if not np.isfinite(e[j]):
                 continue
