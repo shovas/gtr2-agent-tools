@@ -1167,6 +1167,14 @@ def t_bump_hold():
     bump, plain = run(1500.0, 0.3), run(4500.0, 0.3)
     n = sum(1 for v in bump if v > 0.9)
     check("bump slides held back", 14 <= n <= 16 and abs(bump[-1] - 0.3) < 1e-9 and max(plain) < 0.31, "held %d of 40 steps of 0.01 s" % n)
+    def run2(slip, light=6, n=40):
+        b = BumpHold(0.15, 0.55, slip_max=4.7, after=0.05)
+        w = lambda l, g: [{"load": 3000.0, "grip": 1.0}] * 2 + [{"load": l, "grip": g}] * 2
+        for _ in range(100):
+            b.step(w(4500.0, 1.0), 0.01)
+        return sum(1 for i in range(n) if b.step(w(1500.0 if i < light else 4500.0, 0.3), 0.01, slip) > 0.9)
+    a, c, d = run2(2.0), run2(-6.0), run2(2.0, light=30)
+    check("bump slides: only nearly straight, and only until the load is back", 10 <= a <= 11 and c == 0 and 14 <= d <= 16, "%d, %d, %d of 40 steps" % (a, c, d))
 
 
 def t_eventmem_rear():

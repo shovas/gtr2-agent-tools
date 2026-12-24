@@ -41,12 +41,16 @@ class BumpHold:
     """Plan L K20: the grip the slip governor reads, with the slides a bump causes held back for a moment. When an axle starts to slide while it
     carries under `dip` of its own recent load (or did within `back` s), the tyres are light, not overpowered: the load, and the grip with it, is back
     before a pedal can act. That axle then counts as gripping for up to `hold` s from the start of the slide; a slide that lasts longer, or
-    starts at normal load, is reported as it is."""
-    def __init__(self, hold, grip_at, dip=0.7, tau=0.5, back=0.1):
+    starts at normal load, is reported as it is. Plan M (2026-12-24): with `slip_max` only while the tail is straighter than that many degrees, and with
+    `after` only until the load has been back (0.9 of the recent one) for that many seconds: the first form held a slide that went on under load
+    in a turn, and left the track (L.46)."""
+    def __init__(self, hold, grip_at, dip=0.7, tau=0.5, back=0.1, slip_max=0.0, after=0.0):
         self.hold, self.grip_at, self.dip, self.tau, self.back = hold, grip_at, dip, tau, back
+        self.slip_max, self.after, self.loaded = slip_max, after, [0.0, 0.0]
         self.mean, self.light, self.slide, self.bump = [0.0, 0.0], [9.0, 9.0], [None, None], [False, False]
 
-    def step(self, wheels, dt):
+    def step(self, wheels, dt, slip=0.0):
+        """slip: the rear axle's slip angle now, degrees."""
         dt, out = max(0.0, min(dt, 0.1)), 1.0
         for a, pair in enumerate((wheels[:2], wheels[2:4])):
             w = [max(0.0, float(x["load"])) for x in pair]
@@ -58,9 +62,12 @@ class BumpHold:
                 self.slide[a] = None
             else:
                 if self.slide[a] is None:
-                    self.slide[a], self.bump[a] = 0.0, self.light[a] <= self.back
+                    self.slide[a], self.bump[a], self.loaded[a] = 0.0, self.light[a] <= self.back, 0.0
                 else:
                     self.slide[a] += dt
+                self.loaded[a] = self.loaded[a] + dt if n >= 0.9 * self.mean[a] else 0.0
+                if (self.slip_max > 0.0 and abs(slip) > self.slip_max) or (self.after > 0.0 and self.loaded[a] >= self.after):
+                    self.bump[a] = False
                 if self.bump[a] and self.slide[a] < self.hold:
                     g = 1.0
             out = min(out, g)

@@ -156,6 +156,8 @@ def main():
     ap.add_argument("--optimum-track-smooth", action="store_true", help="plan L K19: --optimum-track-interp with the heading read half a path sample (2.5 m) ahead, as the stepped tracker does on average, so the average steering stays the same and only the 5 m zigzag goes")
     ap.add_argument("--optimum-settle", type=float, default=0.0, help="plan L K21: when the rear axle's slip angle swings past this many degrees on alternate sides twice, each within 1 s, hold the throttle to 0.3 at most until the swings have died away (0 = off; 5 fired only in the two runaway fishtails of 8 logs)")
     ap.add_argument("--optimum-bump-hold", type=float, default=0.0, help="plan L K20 (with --optimum-slip-axle): a slide that starts while that axle is light over a bump or kerb (under 0.7 of its own recent load) reaches the slip governor, or --optimum-ease, only if it lasts longer than this many seconds (0.15); 0 = off")
+    ap.add_argument("--optimum-bump-slip", type=float, default=0.0, metavar="DEG", help="plan M, with --optimum-bump-hold: only while the rear axle's slip angle is under this many degrees (4.7): a bump on a nearly straight car, not a slide in a turn (0 = any)")
+    ap.add_argument("--optimum-bump-after", type=float, default=0.0, metavar="S", help="plan M, with --optimum-bump-hold: and no longer than this many seconds after the axle's load is back (0.05): what still slides then slides under load (0 = the hold alone)")
     ap.add_argument("--optimum-path-drive", type=float, default=0.0, metavar="G", help="plan M brief c C1: where the K9 unwind cap holds the throttle under the pedal law, the throttle may rise by G x the speed-up that Laurense & Gerdes' speed feedback asks for (error at the centre of percussion, wn 1 rad/s, zeta 0.4, kf 1.5, ku 2.5), only while that error converges and the car is under 1 m outside the line; the later stages (slip governor, grade, K18 ease) still cut (0: off)")
     ap.add_argument("--optimum-handback-blend", type=float, default=0.0, metavar="SEC", help="plan M brief b item 5: bumpless hand-back: for SEC seconds after the tracker hands back, the steering moves from the command the tracker last applied to the incoming driver's, and while the sideslip is over 6 deg a countersteer may fade to zero but not reverse (0: off; 18 of 23 hand-backs came mid-countersteer with a 0.34 jump)")
     ap.add_argument("--optimum-gear-cache-refresh", action="store_true", help="plan M: refill the gear-ahead plan minima, plan copy and gear-stay cache after each practice factor update (they were filled once from the lap-1 plan; practice only, qualifying starts with fixed factors)")
@@ -1273,8 +1275,8 @@ def main():
                 opt_["s"] = d_["s"]
                 opt_["v_plain"] = None
                 opt_["axle_grip"] = olo_.axle_grip      # plan L K14
-                if args.optimum_bump_hold > 0.0 and args.optimum_slip_axle > 0.0:      # plan L K20
-                    opt_["bump"] = olo_.BumpHold(args.optimum_bump_hold, args.optimum_slip_axle + 0.5 * args.optimum_ease)
+                if args.optimum_slip_axle > 0.0:      # plan L K20 (used while --optimum-bump-hold is over 0: a lap switch may turn it on and off)
+                    opt_["bump"] = olo_.BumpHold(args.optimum_bump_hold, args.optimum_slip_axle + 0.5 * args.optimum_ease, slip_max=args.optimum_bump_slip, after=args.optimum_bump_after)
                 opt_["lon"] = olo_.Longitudinal(d_["s"], (d_["v_lam"] * args.optimum_pedals) if args.optimum_pedals_lam else d_["v"] * math.sqrt(args.optimum_pedals / 0.85), ocb_.CarBook(args.car_key or "gt/maserati_mc12"))
                 opt_["kappa"] = d_["kappa"]
                 opt_["path_xz"] = (d_["x"], d_["z"])      # plan 12 section 59.10 (K48)
@@ -2027,7 +2029,15 @@ def main():
                 if args.optimum_slip_axle > 0.0 and "axle_grip" in opt_:      # plan L K14: the load-weighted axle grip instead of the lowest wheel
                     g_, gthr_ = opt_["axle_grip"](tel["wheels"]), args.optimum_slip_axle
                     if opt_.get("bump") is not None:      # K20
-                        g_ = opt_["g_held"] = opt_["bump"].step(tel["wheels"], dt)
+                        bh_ = opt_["bump"]
+                        bh_.hold, bh_.slip_max = args.optimum_bump_hold, args.optimum_bump_slip
+                        gh_ = bh_.step(tel["wheels"], dt, math.degrees(math.atan2(tel["vel"][0] + olo_.TailSwing.REAR * tel["rot"][1], max(speed, 8.0))))
+                        if args.optimum_bump_hold > 0.0:
+                            if gh_ > g_ + 0.05 and g_ < bh_.grip_at:
+                                opt_["nheld"] = [tel["lap"], opt_.get("nheld", [0, 0])[1] + 1]
+                            g_ = opt_["g_held"] = gh_
+                        else:
+                            opt_.pop("g_held", None)
                 cap_ = opt_.get("cap", 999.0)
                 if g_ < gthr_ and shared["brake"] < 0.05:      # grip read under braking is the brake, not a slide (4.1d: the governor braked itself into a loop)
                     cap_ = cap_ if cap_ <= speed else min(cap_, max(speed - 1.0, speed * (1.0 - 0.5 * (gthr_ - g_))))      # a lift, not a stop; set once per slide, not lowered every loop
@@ -3111,6 +3121,8 @@ def main():
                             opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
                         if arm_ is not None:
                             live_event("OPTIMUM", now - t0, x, z, speed, "lap alt: lap %d arm %s %s" % (tel["lap"] - start_lap, arm_, " ".join("%s=%s" % (k_, getattr(args, k_)) for k_ in LAP_ALT["alt"].b)))
+                    if opt_.get("nheld") and opt_["nheld"][0] != tel["lap"]:      # --optimum-bump-hold, at the lap change
+                        live_event("OPTIMUM", now - t0, x, z, speed, "bump slides: the throttle kept on in %d loops of the last lap" % opt_.pop("nheld")[1])
                     if opt_.get("finwait") is not None and tel["lap"] - start_lap >= args.optimum_finish_from:      # --optimum-finish-from
                         opt_["f"] = opt_["f"] * opt_.pop("finwait")
                         opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
