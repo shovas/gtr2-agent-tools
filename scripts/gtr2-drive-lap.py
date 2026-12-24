@@ -361,6 +361,7 @@ def main():
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
     ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
     ap.add_argument("--optimum-brake-keep-lat", type=float, default=0.5, metavar="SHARE", help="plan M, with --optimum-brake-decel: in a rebuilt braking zone a point that already corners at more than this share of the zone's lateral level keeps its old, slower speed (0.5: the rule of 2026-12-10). Higher: the braking curve reaches further into the turn-in, up to the zone's lateral level")
+    ap.add_argument("--optimum-finish-from", type=int, default=1, metavar="LAP", help="plan M, with --optimum-finish: raise those sections only from this flying lap on (2: not on the warm-up lap, whose tyres are cold and whose time does not count)")
     ap.add_argument("--optimum-corner-gain-to", type=float, default=0.0, metavar="M", help="plan M, with --optimum-corner-gain: no corner is raised over this multiplier of the plan (1.025); one that practice took higher stays as learned; 0 = no ceiling")
     ap.add_argument("--optimum-pair-fit", action="store_true", help="plan M, with --optimum-time-learn and --optimum-event-load: each corner's speed from all of practice's lap pairs together (timelearn.pair_fit: every pair says where the best speed lies, not only which way to step), up to 6 %% over the plan; off = the multipliers practice ended on")
     ap.add_argument("--optimum-wide-back", type=float, default=0.0, metavar="X", help="plan M, with --optimum-time-learn: a corner where the car ran wide (over --optimum-wide) for more than --optimum-wide-back-over seconds on the warm-up lap is driven X slower from the next lap on (0.01: 1 %%): the learned speed asks more than the tyres have now; 0 = off")
@@ -1401,7 +1402,10 @@ def main():
                             fa_, fb_ = [opt_["f"] * np_.where(un_, 1.0 + q_, 1.0) for q_ in (args.optimum_finish, args.optimum_finish if finb_ is None else finb_)]
                             if finb_ is not None:      # touch session: arm B's factors against arm A's
                                 opt_["planb"] = opt_.get("planb", 1.0) * olo_.section_factors(d_["s"], fb_, args.optimum_factor_blend) / olo_.section_factors(d_["s"], fa_, args.optimum_factor_blend)
-                            opt_["f"] = fa_
+                            if args.optimum_finish_from > 1:      # the raise waits for its lap (below, at the lap change)
+                                opt_["finwait"] = fa_ / opt_["f"]
+                            else:
+                                opt_["f"] = fa_
                             opt_["lon"].v = opt_["vbase"] * olo_.section_factors(d_["s"], opt_["f"], args.optimum_factor_blend)
                             print("unfinished sections: " + (" ".join("%d m (grip %.2f)" % (250 * i_, gr_[i_]) for i_ in np_.flatnonzero(un_)) or "none") + ", raised by %g%s" % (args.optimum_finish, "" if finb_ is None else ", arm B by %g" % finb_), flush=True)
                     if args.optimum_rear_cap > 0.0:      # plan M M3
@@ -3107,6 +3111,10 @@ def main():
                             opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
                         if arm_ is not None:
                             live_event("OPTIMUM", now - t0, x, z, speed, "lap alt: lap %d arm %s %s" % (tel["lap"] - start_lap, arm_, " ".join("%s=%s" % (k_, getattr(args, k_)) for k_ in LAP_ALT["alt"].b)))
+                    if opt_.get("finwait") is not None and tel["lap"] - start_lap >= args.optimum_finish_from:      # --optimum-finish-from
+                        opt_["f"] = opt_["f"] * opt_.pop("finwait")
+                        opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
+                        live_event("OPTIMUM", now - t0, x, z, speed, "unfinished sections raised from lap %d: factors %s" % (tel["lap"] - start_lap, " ".join("%.2f" % f_ for f_ in opt_["f"])))
                     if opt_.get("wwatch") is not None and tel["lap"] - start_lap >= 2:      # --optimum-wide-back
                         ww_ = opt_["wwatch"]
                         if ww_.back is None:
