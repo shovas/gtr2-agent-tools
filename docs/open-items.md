@@ -29,7 +29,7 @@ Read this before choosing the next task. Moved verbatim from `CLAUDE.md`.
 ## Imola driving, open since 2026-11-28 (see `knowledge/topics/planner-grip-and-excursions-2026-11-28.md`)
 
 - **Early excursion at the bend near x -825 to -863, z 210 to 241 (waypoint 121 to 131, radius 78 to 87 m):** both followers lose front grip at about 31 s at 45 to 49 m/s; the planner's grip there is 35 to 45 percent above the measured per-tyre peak. The designed follower does not recover from full lock; pursuit does. Open: the trigger, and a pursuit-based test of a bend-entry margin.
-- **The 640 m stall fix:** not found. The stall is downstream of the bend excursion. The only pre-registered candidates tested so far (grip-scaled steering cap, lower planner lateral limit, yaw-rate follower, throttle hold, braking share, Donington plan) were rejected or inconclusive.
+- **The 640 m stall fix:** found on 2026-11-29 (noted here 2026-12-24): the plan counted on more braking than the car gave there; `--brake-achieved` ended it (`docs/designed-follower-640m-stall.md`, note at the top). As written on 2026-11-28: not found. The stall is downstream of the bend excursion. The only pre-registered candidates tested so far (grip-scaled steering cap, lower planner lateral limit, yaw-rate follower, throttle hold, braking share, Donington plan) were rejected or inconclusive.
 - **Stuck-car harness:** the recovery logic is replicated offline (`scripts/gtr2_driving/recovery_model.py`, nine tests); no on-demand stuck car in game.
 - **Runner:** after a stall the game can be left on its exit menu (`CONFIRM_EXIT`); the cleanup does not finish.
 - **Donington:** pursuit has not been run there in a matched batch; the designed follower is not a reliable baseline there either.

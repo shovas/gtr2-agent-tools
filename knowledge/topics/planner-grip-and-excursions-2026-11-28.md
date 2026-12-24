@@ -42,5 +42,5 @@ Findings and verdicts from one session. Sources: `docs/designed-follower-640m-st
 
 - The trigger at 31 s (front-grip collapse on the entry).
 - Whether lowering the planner's grip or entry speed at that bend (not the whole planner) avoids the excursion, with pursuit as the baseline.
-- The 640 m stall fix, and the stuck-car harness (the recovery logic is replicated offline in `scripts/gtr2_driving/recovery_model.py`; no on-demand stuck car in game).
+- The 640 m stall fix (**found 2026-11-29, noted 2026-12-24:** planning with the braking the car delivers, `docs/designed-follower-640m-stall.md`), and the stuck-car harness (the recovery logic is replicated offline in `scripts/gtr2_driving/recovery_model.py`; no on-demand stuck car in game).
 - The runner leaves the game on its exit menu after a stall (`CONFIRM_EXIT`).

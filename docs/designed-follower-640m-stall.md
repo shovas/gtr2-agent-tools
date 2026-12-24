@@ -1,5 +1,7 @@
 # Designed follower: 640 m stall, log analysis
 
+> **Note (2026-12-24):** "640 m" is an x coordinate (x 642, z 439), not a lap distance. The place is at about 3920 m on today's line (3936 m on the track file's). The stall was ended on 2026-11-29 by planning with the braking the car delivers (`--decel 9`, then `--brake-achieved`): off there in 103 of 197 sessions before, in 3 of about 560 after.
+
 ## HANDOVER (for compaction): read this first
 
 **Goal (user, 2026-12-01):** one car and track, Imola with the Maserati MC12 (`gt/maserati_mc12`). (1) As reliable as the pursuit follower. (2) Then speed up to pursuit lap times. (3) Then real-life lap times. User rule: short sessions, just enough to decide, then the next step ([[quick-sessions-faster-iteration]]).
@@ -652,6 +654,7 @@ Confidence: established from the two logs (the sequence, the target values, the 
 - **Arm B (`--brake-plan-zones 600 680 --brake-plan-zone-share 0.6`):** B2 stopped at x 667, z 440 after 402 s (`signals_20261128_213406`). B4 stopped at x 667, z 441 after 355 s (`signals_20261128_215324`).
 - **Stop rule:** arm B stopped in the zone in its first pair, so the zone share is rejected. The arm B records are also worse than arm A's: both stopped before the lap finished, and both earlier.
 - **Reading:** braking earlier inside the zone does not keep the front tyres in grip. Every session, both arms, ends at the same point (x 663 to 668, z 439 to 444). The brake is not the limiting factor on this stall; the entry speed and the grip collapse are. This also weakens the earlier "braking window" explanation (step 2 above): earlier braking alone does not prevent the stall.
+- **Correction (2026-12-24): this test is void.** The zone 600 to 680 is lap distance, the stall is at about 3920 m, so nothing changed on its approach: speed, target and brake from 3600 to 3930 m are the same in both arms. The reading above does not hold; the next day planned braking proved to be the cause (`paired_decel.jsonl`, `paired_achieved.jsonl`).
 - **Not established:** whether the low-speed wobble before the zone (step 1) is the trigger. That is the next thing to test, not the braking.
 
 ## Pre-registered: yaw-rate damping of the designed law against the low-speed wobble (2026-11-28)
