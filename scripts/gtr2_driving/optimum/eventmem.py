@@ -15,12 +15,29 @@ def key(aiw_stem, car, args):
             "grip_plan": args.optimum_grip_plan, "grip_target": args.optimum_grip_target, "factor_blend": args.optimum_factor_blend}
 
 
-def save(path, k, factors, laps, rear=None):
-    """rear (plan M M3, optional): {"mu": the rear axle's at-limit grip in practice, "share": per section, the rear-limited share}."""
+def save(path, k, factors, laps, rear=None, grip=None):
+    """rear (plan M M3, optional): {"mu": the rear axle's at-limit grip in practice, "share": per section, the rear-limited share}. grip (optional): per
+    section the sustained grip left on practice's last laps, nan where there is no corner or no reading (--optimum-finish)."""
     m = {"key": k, "laps": int(laps), "factors": [round(float(f), 5) for f in factors]}
     if rear:
         m["rear"] = rear
+    if grip is not None:
+        m["grip"] = [round(float(x), 3) if math.isfinite(x) else None for x in grip]
     path.write_text(json.dumps(m), encoding="utf-8")
+
+
+def load_grip(path, n):
+    """The sustained grip left at practice's end by section (nan: none read), or None (none saved, or not plausible)."""
+    try:
+        g = [float("nan") if x is None else float(x) for x in json.loads(path.read_text(encoding="utf-8"))["grip"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return g if len(g) == n and all(x != x or 0.0 <= x <= 1.5 for x in g) else None
+
+
+def unfinished(grip, over=0.84):
+    """--optimum-finish: the corner sections whose learning practice did not finish: far more sustained grip left than the learner's target (0.72)."""
+    return [x == x and x > over for x in grip]
 
 
 def load_rear(path):

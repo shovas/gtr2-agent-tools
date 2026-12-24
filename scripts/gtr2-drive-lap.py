@@ -361,6 +361,7 @@ def main():
     ap.add_argument("--optimum-brake-guard-margin", type=float, default=0.0, help="plan H C7: m/s over the plan's speed the guard allows (replay: the car clean-laps corner minimums above the plan's)")
     ap.add_argument("--optimum-brake-envelope", action="store_true", help="plan H C3/C7 envelope form: in a braking zone, over the plan's speed at the preview point (plus --optimum-brake-guard-margin) the pedal goes to the measured threshold; with --optimum-brake-decel and --optimum-lat-max the zones are the feasible envelope")
     ap.add_argument("--optimum-brake-keep-lat", type=float, default=0.5, metavar="SHARE", help="plan M, with --optimum-brake-decel: in a rebuilt braking zone a point that already corners at more than this share of the zone's lateral level keeps its old, slower speed (0.5: the rule of 2026-12-10). Higher: the braking curve reaches further into the turn-in, up to the zone's lateral level")
+    ap.add_argument("--optimum-finish", type=float, default=0.0, metavar="X", help="plan M, with --optimum-event-load: the sections with a corner where practice ended with far more sustained grip left than its target (over 0.84; it raises by about 1 %% a lap and stops with the last practice lap) are driven X faster than learned (0.04: 4 %%); 0 = as learned")
     ap.add_argument("--optimum-brake-decel-fast", type=float, default=0.0, metavar="A", help="plan M, with --optimum-brake-decel: the braking zones reckon with A m/s2 at 45 m/s and more, falling to --optimum-brake-decel at 35 m/s (downforce: measured 14.5 at full pedal over 40 m/s, 13.6 at 30 to 40); 0 = the same deceleration at every speed")
     ap.add_argument("--optimum-brake-keep-turn", type=float, default=0.0, metavar="RATE", help="plan M, with --optimum-brake-keep-lat over 0.5: where the plan's lateral acceleration changes faster than this (m/s3; the car goes from one turn straight into the opposite one) the braking reaches no further into the turn than the old rule (0.5); 0 = off")
     ap.add_argument("--optimum-brake-keep-learned", action="store_true", help="plan M, with --optimum-brake-keep-lat over 0.5 and --optimum-event-load: the braking reaches further into the turn-in only at corners where practice did not find that more speed costs time (learned multiplier 1 or more); off by default")
@@ -1369,6 +1370,19 @@ def main():
                     opt_["f"] = np_.array(oem_.load(runs_ / args.optimum_event_load, oem_.key(Path(args.aiw).stem, args.car_key, args), len(opt_["f"])))
                     opt_["lon"].v = opt_["vbase"] * olo_.section_factors(d_["s"], opt_["f"], args.optimum_factor_blend)
                     print("event memory: factors from practice " + " ".join("%.3f" % f_ for f_ in opt_["f"]), flush=True)
+                    finb_ = LAP_ALT["alt"].b.get("optimum_finish") if LAP_ALT else None
+                    if args.optimum_finish > 0.0 or finb_ is not None:      # what practice left unfinished
+                        gr_ = oem_.load_grip(runs_ / args.optimum_event_load, len(opt_["f"]))
+                        if gr_ is None:
+                            print("unfinished sections: practice saved no grip, nothing raised", flush=True)
+                        else:
+                            un_ = np_.array(oem_.unfinished(gr_))
+                            fa_, fb_ = [opt_["f"] * np_.where(un_, 1.0 + q_, 1.0) for q_ in (args.optimum_finish, args.optimum_finish if finb_ is None else finb_)]
+                            if finb_ is not None:      # touch session: arm B's factors against arm A's
+                                opt_["planb"] = opt_.get("planb", 1.0) * olo_.section_factors(d_["s"], fb_, args.optimum_factor_blend) / olo_.section_factors(d_["s"], fa_, args.optimum_factor_blend)
+                            opt_["f"] = fa_
+                            opt_["lon"].v = opt_["vbase"] * olo_.section_factors(d_["s"], opt_["f"], args.optimum_factor_blend)
+                            print("unfinished sections: " + (" ".join("%d m (grip %.2f)" % (250 * i_, gr_[i_]) for i_ in np_.flatnonzero(un_)) or "none") + ", raised by %g%s" % (args.optimum_finish, "" if finb_ is None else ", arm B by %g" % finb_), flush=True)
                     if args.optimum_rear_cap > 0.0:      # plan M M3
                         opt_["rmem"] = oem_.load_rear(runs_ / args.optimum_event_load)
                         print("event memory: rear capability " + (("%.3f, rear-limited sections %s" % (opt_["rmem"]["mu"], [i_ for i_, v_ in enumerate(opt_["rmem"]["share"]) if v_ >= 0.5])) if opt_["rmem"] else "none saved"), flush=True)
@@ -2841,7 +2855,7 @@ def main():
                                 if args.optimum_rear_cap > 0.0 and rc_ is not None and rc_["cap"].rear is not None:      # plan M M3
                                     tot_ = rc_["nr"] + rc_["nf"]
                                     rx_ = {"mu": round(float(rc_["cap"].rear), 5), "share": [round(float(r_ / t_), 3) if t_ >= 30 else 0.0 for r_, t_ in zip(rc_["nr"], tot_)]}
-                                oem_.save(runs_ / args.optimum_event_save, oem_.key(Path(args.aiw).stem, args.car_key, args), opt_["f"], args.optimum_learn_laps, rear=rx_)
+                                oem_.save(runs_ / args.optimum_event_save, oem_.key(Path(args.aiw).stem, args.car_key, args), opt_["f"], args.optimum_learn_laps, rear=rx_, grip=[float(np_.mean(q_[np_.isfinite(q_)])) if np_.isfinite(q_).any() else float("nan") for q_ in np_.array(opt_["sgrip"][-3:]).T] if opt_.get("sgrip") else None)
                                 print("event memory: saved to %s" % args.optimum_event_save, flush=True)
                             if args.optimum_env_plan > 0.0 and "env" in opt_:      # plan L: the plan from the measured envelope
                                 ev_ = opt_["env"]
@@ -2993,6 +3007,8 @@ def main():
                                     if opt_["bad"].any():
                                         live_event("OPTIMUM", now - t0, x, z, speed, "incident cut in sections " + " ".join("%d" % (250 * i_) for i_ in np_.flatnonzero(opt_["bad"])))
                                     live_event("OPTIMUM", now - t0, x, z, speed, "sustained grip " + " ".join("-" if np_.isnan(g_) else "%.2f" % g_ for g_ in low_))
+                                    if len(low_) == len(cs_):
+                                        opt_.setdefault("sgrip", []).append(np_.where(cs_, np_.array(low_, float), np_.nan))      # recorded for --optimum-finish; nothing here drives by it
                                 opt_["gmin"] = np_.full(len(opt_["f"]), np_.nan)
                                 live_event("OPTIMUM", now - t0, x, z, speed, "grip plan: front grip " + " ".join("-" if np_.isnan(g_) else "%.2f" % g_ for g_ in gm_))
                             elif args.optimum_grip_plan > 0.0:

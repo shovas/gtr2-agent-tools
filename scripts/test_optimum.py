@@ -1119,6 +1119,9 @@ def t_eventmem_rear():
     d = Path(tempfile.mkdtemp())
     oem.save(d / "a.json", {"k": 1}, [1.0, 1.05], 10, rear={"mu": 1.1, "share": [0.2, 0.7]})
     oem.save(d / "b.json", {"k": 1}, [1.0, 1.05], 10)
+    oem.save(d / "g.json", {"k": 1}, [1.0, 1.05, 1.1], 10, grip=[float("nan"), 0.7, 0.88])
+    g_ = oem.load_grip(d / "g.json", 3)
+    check("event memory: the grip practice left, and the sections it did not finish", g_[0] != g_[0] and g_[1:] == [0.7, 0.88] and oem.unfinished(g_) == [False, False, True] and oem.load_grip(d / "b.json", 2) is None and oem.load_grip(d / "g.json", 2) is None, str(g_))
     a, b_ = oem.load_rear(d / "a.json"), oem.load_rear(d / "b.json")
     check("event memory: rear capability saved and loaded", a == {"mu": 1.1, "share": [0.2, 0.7]} and b_ is None and oem.load(d / "a.json", {"k": 1}, 2) == [1.0, 1.05])
 
