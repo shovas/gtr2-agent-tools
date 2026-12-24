@@ -4,7 +4,7 @@ Purpose: docs/plan-m-rapid-experiments.md, "The loop", steps 1 to 3. The rules i
   attempt  the best counted lap (from the 2nd flying lap): no track limit in it, nor in the lap before it from braking for the last corner to the line
   touch    B minus A over the lever's places together (even drift taken out), its error from the laps on file (--noise), what the car did differently there, and the
            rest of the lap; then follow, repeat, or drop
-  corners  for a block: every driver's clean counted laps against those of q1 (else m1, else the first driver), corner by corner, and where it loses for certain (over 0.03 s and twice the error)
+  corners  for a block: every driver's clean counted laps against those of q2 (else q1, else m1, else the first driver), corner by corner, and where it loses for certain (over 0.03 s and twice the error)
 
 usage: python -I scripts/gtr2-block-report.py [BLOCK_STAMP]                      every session of the block (default: the newest)
        python -I scripts/gtr2-block-report.py --runs ID [ID ...]                 qualifying sessions as attempts
@@ -236,7 +236,7 @@ def block(stamp):
         ok = [q for q in b if q is not None]
         print("%-14s %d attempts, %d missed%s, under the pole %d" % (name, len(b), len(b) - len(ok), ", mean best %.3f" % np.mean(ok) if ok else "", sum(q < POLE for q in ok)))
     if cut:      # against the qualifying driver where the block has it, whoever drove first
-        sections(dict(sorted(times.items(), key=lambda x: {"q1": 0, "m1": 1}.get(x[0], 2))), cut)
+        sections(dict(sorted(times.items(), key=lambda x: {"q2": 0, "q1": 1, "m1": 2}.get(x[0], 3))), cut)
 
 
 def main():

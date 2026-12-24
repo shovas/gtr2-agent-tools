@@ -1708,7 +1708,12 @@
     "optimum-q1": {
       "extends": "optimum-m1",
       "options": "--optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7 --optimum-brake-keep-learned --optimum-brake-keep-turn 20",
-      "note": "plan M, the qualifying driver since 2026-12-24 (qualifying sessions only; the practice before them is plain optimum-m1, the race keeps optimum-m1-race): 2nd gear kept where practice learned higher speeds, and braking carried further into the turn except at corners practice found costly and where one turn follows straight on the opposite one. Proof on three practices, 15 L, best clean lap of six attempts each: 1:45.282 against 1:45.630 on average, under the pole (1:45.593) six times of six against two of six, one more attempt stalled in the garage. docs/plan-m-rapid-experiments.md, docs/plan-m-lever-ledger.md"
+      "note": "plan M, the qualifying driver for the night of 2026-12-24, until optimum-q2 (qualifying sessions only; the practice before them is plain optimum-m1, the race keeps optimum-m1-race): 2nd gear kept where practice learned higher speeds, and braking carried further into the turn except at corners practice found costly and where one turn follows straight on the opposite one. Proof on three practices, 15 L, best clean lap of six attempts each: 1:45.282 against 1:45.630 on average, under the pole (1:45.593) six times of six against two of six, one more attempt stalled in the garage. docs/plan-m-rapid-experiments.md, docs/plan-m-lever-ledger.md"
+    },
+    "optimum-q2": {
+      "extends": "optimum-m1",
+      "options": "--optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7 --optimum-brake-keep-turn 20 --optimum-finish 0.10 --optimum-corner-gain 0.01 --optimum-corner-gain-to 1.025",
+      "note": "plan M, the qualifying driver since 2026-12-24, 09:44 (qualifying sessions only, after a practice of plain optimum-m1; the race keeps optimum-m1-race): optimum-q1 without its learned braking exception, 10 % more speed where practice stopped with grip to spare, every corner 1 % faster than learned up to 2.5 % over the plan. Proof on three practices, 15 L, best clean lap of six attempts each: 1:44.930 against 1:45.340 for optimum-q1, all twelve under the pole (1:45.593), none missed. Known weakness: slides at the 3140 m exit on about one lap in five, mostly the warm-up lap. docs/plan-m-rapid-experiments.md, docs/plan-m-lever-ledger.md"
     },
     "optimum-m1-race": {
       "extends": "optimum-m1",

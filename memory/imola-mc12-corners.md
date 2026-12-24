@@ -19,6 +19,10 @@ Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[O]*
 
 - **[T]** (2026-12-23, block 210321) At 1130 and 3115 m the car goes from one turn straight into the opposite one: braking deeper there costs 0.18 and 0.10 s
   on the exit. At 2400-2700 and 4350-4750 m the same deeper braking gains 0.23 and 0.10 s (`--optimum-brake-keep-lat 0.7 --optimum-brake-keep-turn 20`).
+- **[T]** (2026-12-24, blocks 072307 and 084942) 1175 and 2095 m on 15 L: 1 % over the learned speed makes the car drift 1.1 to 1.6 m outside its path at 1225 and 2135 m, the wide lift takes
+  the throttle away, and it leaves slower. 1 % less carries 1.2 and 1.5 m/s more through. The other eight corners gain or hold with 1 % more; with 2 % the exits lose.
+- **[O]** (2026-12-24) 3140 m exit: over the kerbs at 3120 and 3140 m the rear wheels leave the ground. 0 slides over 7 degrees in 62 laps at the learned speed, 10 in 52 at 10 % more, mostly on the cold warm-up lap.
+  Arrival looks the same on laps that slide and laps that do not.
 
 ## Gear at 3140 m
 

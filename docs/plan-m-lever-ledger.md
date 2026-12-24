@@ -54,6 +54,8 @@ One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`)
 | 10 instead of 12 % at the unfinished corner, for new practices | the same: 12 % held here at a total of 1.29 times the plan and slid at 1.31; other practices end up to 0.02 higher | 0.10 | whole attempts on new practices |
 | A lower ceiling on the 1 %: 1.015 against 1.025 (added 2026-12-24, 06:15, after the attempts of the second proof's first practice) | the second challenger loses the exit of 2615 m on some laps (block 051728: 0.11 s on average, a slide of 8 degrees) where the 1 % took it from 1.0125 to 1.0225, and at 2095 m on every practice | 1.015 | every corner region; 2395-2950 and 1925-2395 first |
 | Slower again where the car runs wide on the warm-up lap: `--optimum-wide-back 0.01`, then 0.02 (added 2026-12-24, 07:35, for the second proof's second practice after its attempts) | in all three blocks the challenger loses to `optimum-q1` at the same two places: 970-1335 (0.034, 0.033, -0.002 s) and 1925-2395 (0.028, 0.023, 0.007 s). The cause is the same at both: 1 % more speed, the car drifts 1.1 to 1.6 m outside its path at 1225 and 2135 m, and the wide lift takes the throttle away in mid-corner (0.66 to 0.20 of throttle at 1210 m). Practice hardly ever ran wide there (0 to 0.3 s on single laps); the attempts do on every lap (0.2 to 0.7 s), with the brakes held longer and younger tyres. The warm-up lap shows it: a corner wide for 0.45 s or more there stays wide on the two counted laps. The driver reads that and takes these corners back; no list of corners | 0.01 (the challenger's gain undone there), 0.02 | 970-1335, 1925-2395; the others must not change |
+| The raise at the unfinished corner only from the first counted lap on: `--optimum-finish-from 2` (added 2026-12-24, 10:00) | the slides at the 3140 m exit (table under "The second proof"): about half of the warm-up laps, whose time does not count and whose tyres are cold. No time to win, a spin less to fear | on | whole attempts: no slide over 7 degrees at 3130-3300 on the warm-up lap, counted laps no slower |
+| The throttle stays on over a bump while the car is nearly straight: `--optimum-bump-hold 0.15` (plan L's K20) with two new limits, `--optimum-bump-slip 4.7` and `--optimum-bump-after 0.05` (added 2026-12-24, 10:15, for block 084942 after its attempts) | the laps of one driver still differ by up to 0.11 s at 2615-2950. The best lap keeps full throttle after the shift at 2690 m; on the others a bump at 2698 m takes half the load off the rear, the wheels spin for 0.07 s, the easing rule (`--optimum-ease`) asks for none, and the pedal, 0.1 s behind, is off when the load is back: 0.7 to 1.2 m/s less all the way to 2950 m. Over 20 recorded laps such slides cost 0.52 s of full throttle a lap, the grip back after 0.02 to 0.10 s by itself. *Rejected in plan 12 (L.46): off the track at 2625 m, where the slide went on under load in a turn. New evidence, and two limits against just that:* not over 4.7 degrees of rear slip angle, and no longer than 0.05 s after the load is back. Replayed: 0.24 s of 0.52 a lap at 450, 500, 2150, 2650, 3100 and 4600 m, almost nothing at 2600 and 4500 m | on, with 4.7 degrees; then 6, or 3.5 if it loses a lap | 235-970, 2095-2395, 2615-2950, 3140-3640, 4525-4890 |
 
 Looked at and dropped without driving: the wide lift judged by the room left (`--optimum-wide-room`): where it lifts with grip to spare (720, 1225 m) the edge is 0.4 to 1 m away.
 
@@ -96,3 +98,20 @@ Practice 2 (block 20261224_000437): I copied files for about two minutes during 
 |---|---|---|---|---|
 | 1, block 061246 | A B B A | 1:45.511, 1:45.526 | 1:45.005, 1:45.205 | **-0.413** |
 | 2, block 072307 | B A A B | 1:45.377, 1:45.468 | 1:44.767, 1:44.880 | **-0.599** |
+| 3, block 084942 | A B B A | 1:45.042, 1:45.113 | 1:44.948, 1:44.773 | **-0.217** |
+| **All** | | 1:45.340, under the pole 6 of 6 | 1:44.930, under the pole 6 of 6, no miss | **-0.410** (error 0.038) |
+
+**Passed** (2026-12-24, 09:44): 0.410 s faster where 0.08 was asked, the pole beaten as often, no miss. It qualifies from now on, model **`optimum-q2`**, and is the reference (A) of later blocks and proofs. Practice stays `optimum-m1`.
+
+Practice 3, corner by corner: it gains 0.17 s at 2950-3640 and loses 0.066 (0.019) at 970-1335 and 0.024 (0.015) at 1925-2395, the two places where it runs wide and lifts; the third challenger's first lever mends both.
+
+**Known weakness: slides at the exit of 3140 m.** All flying laps of 2026-12-24 with a slide of over 7 degrees between 3130 and 3300 m, by the raise at the unfinished corner (`--optimum-finish`): none 0 of 62, 4 % 0 of 7, 8 % 2 of 14, 10 % 10 of 52, 12 % 5 of 20. In the attempts about half of the warm-up laps slid,
+of the counted laps about 2 in 20. The rear wheels leave the ground over the kerbs at 3120 and 3140 m; a lap that slides arrives almost the same as one that does not. One went off there (28 L session, its lap 2; it recovered).
+
+## The third challenger (from 2026-12-24, 08:40, against `optimum-q2` on the same practice)
+
+`optimum-q2` with `--optimum-wide-back 0.01`; from its second form also `--optimum-finish-from 2`.
+
+| Block | `optimum-q2` | Third challenger | Challenger minus q2 |
+|---|---|---|---|
+| 084942 (third practice of the second proof, after its attempts) | 1:44.948, 1:44.773 (its proof attempts) | first form: 1:44.731, **1:44.527, a new record** | **-0.232 s** (0.065). Took back 1175 and 2095 m and nothing else in both attempts, as intended. Faster at 970-1335 by 0.087, 1925-2395 0.032, 2395-2950 0.043, 2950-3640 0.063; elsewhere within 0.005 |

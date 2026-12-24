@@ -7,11 +7,11 @@
 
 Method, rules and reasons: **`docs/plan-m-rapid-experiments.md`; read it before driving or judging anything.** This section says what counts and what is next.
 
-**What counts.** *Qualifying:* the best clean lap of a fresh attempt, never an average. **The pole (1:45.593) is beaten: best 1:44.689 (2026-12-24, block 011730, the second challenger on 15 L; 20261224_034815 lap 3).** *Practice and race:* steady laps while the tyres last.
+**What counts.** *Qualifying:* the best clean lap of a fresh attempt, never an average. **The pole (1:45.593) is beaten: best 1:44.527 (2026-12-24, block 084942, the third challenger on 15 L; 20261224_095334 lap 3).** *Practice and race:* steady laps while the tyres last.
 
-**Goals.** *Record:* a clean lap under 1:44.689. *On demand:* an event of three attempts beats the pole nine times in ten (now about four in seven; an estimate from the attempts driven anyway). *Race:* pace and cleanness kept.
+**Goals.** *Record:* a clean lap under 1:44.527. *On demand:* an event of three attempts beats the pole nine times in ten (now about four in seven; an estimate from the attempts driven anyway). *Race:* pace and cleanness kept.
 
-**What stands.** **`optimum-q1` qualifies since 2026-12-24** (proof passed: 0.35 s faster than `optimum-m1` on the best laps of six attempts each, three practices) and is the reference for any new qualifying change; practice before it is plain `optimum-m1`, which also stays the control for changes to how practice learns; `optimum-m1-race` (`optimum-m1` with `--optimum-cold-scale`) races. The proof of step 4 below decides about
+**What stands.** **`optimum-q2` qualifies since 2026-12-24, 09:44** (proof passed: 0.41 s faster than `optimum-q1` on the best laps of six attempts each, three practices; `optimum-q1` had been 0.35 s faster than `optimum-m1` the night before) and is the reference for any new qualifying change; practice before it is plain `optimum-m1`, which also stays the control for changes to how practice learns; `optimum-m1-race` (`optimum-m1` with `--optimum-cold-scale`) races. The proof of step 4 below decides about
 qualifying levers, the pass rule under "Standing rules" about changes to how practice learns. **Race rule:** a candidate drives all 10 laps on 50 L after practice with no track limit, its mean of laps 2 to 10 is at most
 0.1 s slower than L.86's, and on lap 1 its peak sideslip through the chicane is no more than 1.0 degree above L.86's in the same queue (one run
 cannot show that a rare breach is gone; identical sessions differ by about 0.5 degrees here). Practice may leave the track (user 2026-12-22) but must drive all its laps; each event's record states its
@@ -21,7 +21,7 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 **How a change is tried** (details and numbers in the plan file):
 1. *Touch:* one 7-lap session on 28 L, laps 3 to 7 with and without it in turn (A B A B A), timed at the places named beforehand. Follow at 0.03 s and twice the error; repeat once if in between; else drop.
 2. *Push:* the next larger amount against the last one, while each step adds 0.02 s and loses no lap.
-3. *Attack:* what works goes into the **challenger** (a provisional copy, never called the accepted driver); two attempts of it and two of the qualifying driver (`optimum-q1`) in every block of about 3 hours, pooled over the blocks.
+3. *Attack:* what works goes into the **challenger** (a provisional copy, never called the accepted driver); two attempts of it and two of the qualifying driver (`optimum-q2`) in every block of about 3 hours, pooled over the blocks.
 4. *Prove:* at 0.1 s ahead or more after two blocks: three practices, six attempts each, adopted at 0.08 s on the best laps. One proof per challenger.
 
 **A qualifying attempt:** out lap, warm-up lap, two fast laps on 15 L (FuelSetting 14), then restart. Only the counted lap must be clean, and the last corner before it.
@@ -33,10 +33,11 @@ feasibility, in-game learning for where it is wrong, live feedback for the car a
 4. **Done (block 162240, 23 sessions on one practice):** the lap switch does nothing by itself, 15 L with two fast laps costs nothing visible, and the challenger is 0.78 s ahead of `optimum-m1` on that practice.
 5. **Done (block 210321):** the lead held on a second practice, 0.16 s, and the block showed what was wrong with the challenger: braking deeper into a turn that follows straight on an opposite one. Mended (`--optimum-brake-keep-turn 20`): 0.45 s ahead there.
 6. **Done, passed (2026-12-24, 02:12):** the proof on three new practices: 0.396, 0.404 and 0.245 s faster (ledger, "The proof"). The driver is `optimum-q1`.
-7. **The second challenger,** built on `optimum-q1` (block 011730): turn-in braking without the learned exception, 10 % more speed at the corner practice does not finish learning (`--optimum-finish 0.10`), every corner 1 % faster up to 1.025 (`--optimum-corner-gain 0.01 --optimum-corner-gain-to 1.025`). 0.74 s ahead on the practice it was built on. 0.34 and 0.38 s ahead on two new practices (blocks 040547, 051728). **Its proof is under way since 06:13** on three more, orders A B B A, B A A B, A B B A; frozen until then.
-8. The lesson of a practice incident (item 2): one practice with a provoked spin, two memories drawn from it, with and without `--optimum-learn-skip-off`, attempts in turn on both.
+7. **The second challenger,** built on `optimum-q1` (block 011730): turn-in braking without the learned exception, 10 % more speed at the corner practice does not finish learning (`--optimum-finish 0.10`), every corner 1 % faster up to 1.025 (`--optimum-corner-gain 0.01 --optimum-corner-gain-to 1.025`). 0.74 s ahead on the practice it was built on. 0.34 and 0.38 s ahead on two new practices (blocks 040547, 051728). **Done, passed (09:44):** 0.413, 0.599 and 0.217 s faster on three more, every attempt under the pole. The driver is `optimum-q2`.
+8. **The third challenger,** built on `optimum-q2`: 1 % slower again where the warm-up lap ran wide (`--optimum-wide-back 0.01`), the raise at the unfinished corner only from the first counted lap on (`--optimum-finish-from 2`). 0.23 s ahead on its first practice (without the second option). Next: two new practices, then its proof.
+9. The lesson of a practice incident (item 2): one practice with a provoked spin, two memories drawn from it, with and without `--optimum-learn-skip-off`, attempts in turn on both.
 
-**`optimum-q1`:** `optimum-m1` + `--optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7 --optimum-brake-keep-learned --optimum-brake-keep-turn 20` (qualifying sessions only; practice is plain `optimum-m1`). **The challenger now:** item 7.
+**`optimum-q1`:** `optimum-m1` + `--optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7 --optimum-brake-keep-learned --optimum-brake-keep-turn 20` (qualifying sessions only; practice is plain `optimum-m1`). **`optimum-q2`:** the same without `--optimum-brake-keep-learned`, with `--optimum-finish 0.10 --optimum-corner-gain 0.01 --optimum-corner-gain-to 1.025`. **The challenger now:** item 8.
 
 **Before any game test** (from the mistakes of 2026-12-22, plan 13 "Plan review"):
 1. Write what will decide it and what stops it (runs, failures).

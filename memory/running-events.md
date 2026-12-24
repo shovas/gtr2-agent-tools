@@ -23,7 +23,7 @@ if it prints "NOT reverted": close the game, then `git -C <game folder> checkout
 
 ## Options (2026-12-23)
 
-**[T]** Since 2026-12-24 qualifying is `optimum-q1`: a practice of plain `optimum-m1`, then sessions that add its options (`scripts/driving_models.json`); with `scripts/gtr2-block.py` (`start` with the
+**[T]** Since 2026-12-24 qualifying is `optimum-q2`: a practice of plain `optimum-m1`, then sessions that add its options (`scripts/driving_models.json`); with `scripts/gtr2-block.py` (`start` with the
 `optimum-m1` line, `add attempt --options="..."`). The control for a change to how practice learns is `optimum-m1`: the line below plus `--optimum-time-learn 0.01 0.01 --optimum-time-learn-from 4`. The tools
 take an option line, not a model name. The line alone (no learner) was the control of the 2026-12-22 comparisons.
 

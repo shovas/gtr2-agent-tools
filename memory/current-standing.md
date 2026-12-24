@@ -1,16 +1,18 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-Updated 2026-12-23, evening. Plan and rules: "Plan now" of `docs/current-mission.md`, method in `docs/plan-m-rapid-experiments.md` (in force since
+Updated 2026-12-24, 10:15. Plan and rules: "Plan now" of `docs/current-mission.md`, method in `docs/plan-m-rapid-experiments.md` (in force since
 2026-12-23, user).
 
-- Goals: a record qualifying lap under **1:44.689**, and the pole (1:45.593) on demand, with race pace kept. **Qualifying is judged by the best clean lap of a fresh
+- Goals: a record qualifying lap under **1:44.527**, and the pole (1:45.593) on demand, with race pace kept. **Qualifying is judged by the best clean lap of a fresh
   attempt (user), so the pole is beaten** (1:45.417 and 1:45.334).
-- **[T]** **Qualifying driver since 2026-12-24: `optimum-q1`** (practice plain `optimum-m1`, then its options in qualifying). Proof on three practices, best laps of six attempts each on 15 L:
+- **[T]** **Qualifying driver since 2026-12-24, 09:44: `optimum-q2`** (practice plain `optimum-m1`, then its options in qualifying). Proof on three practices, best laps of six attempts each on 15 L:
+  1:44.930 against 1:45.340 for `optimum-q1`, every attempt of both under the pole, none missed.
+- **[T]** Before it, for one night: `optimum-q1`. Proof on three practices, best laps of six attempts each on 15 L:
   1:45.282 against 1:45.630 for `optimum-m1`, the pole beaten 6 of 6 (one more attempt stalled in the garage) against 2 of 6.
 - **[T]** Before it, and still the driver of every practice: `optimum-m1` (L.86 + learn-high 1.20, gear stay 1.3, per-corner time learner). Three events: mean flying lap 1:45.528,
   1:45.767, 1:45.666 (mean 1:45.653) against 1:45.957 for five controls (4.2 standard errors), all clean.
   Over all seven matched events so far (2026-12-23, one with a lap-1 track limit) the mean is **1:45.731**, standard deviation 0.12 s: 0.14 s short of the pole.
-- **[T]** Best lap on the game's timer: **1:44.689** (20261224_034815 lap 3, the second challenger on 15 L). The old milestone *pole pace* (the average under the pole) is dropped.
+- **[T]** Best lap on the game's timer: **1:44.527** (20261224_095334 lap 3, the third challenger on 15 L). The old milestone *pole pace* (the average under the pole) is dropped.
 - **[T]** Race driver: `optimum-m1-race` since 2026-12-23 (`optimum-m1` + `--optimum-cold-scale`): 10 laps on 50 L, laps 2 to 10 mean 1:45.934 against
   L.86's 1:46.344 in the same queue, best 1:45.822, no track limit (one run each). Before it, plain `optimum-m1` was 0.31 s faster on a 10-lap race run (1:46.001 against 1:46.313) with one track limit on lap 1.
 - **[T]** That breach is a cold-tyre first-lap slide ([time-learner.md](time-learner.md)); L.86 slides as much at 50 L without leaving the track.
@@ -31,6 +33,7 @@ Updated 2026-12-23, evening. Plan and rules: "Plan now" of `docs/current-mission
 - **[T]** (2026-12-23, two practices) **Challenger, now `optimum-q1`** = `optimum-m1` + `--optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7
   --optimum-brake-keep-learned --optimum-brake-keep-turn 20` in qualifying. First practice (without the last option) 1:45.167 and 1:45.134 against 1:46.034 and
   1:45.828; second 1:45.049 and 1:45.188 against 1:45.704 and 1:45.424 (1:45.357, 1:45.452 without the last option).
-- **Next:** the next challenger on `optimum-q1`, and the lesson of a practice incident ("Plan now", 7 and 8). Done earlier: judge the warmth test by best laps; rank lost time and measure the noise at each place from laps on file; build the lap switch, session list, report and
+- **[T]** (2026-12-24, one practice) **Third challenger** = `optimum-q2` + `--optimum-wide-back 0.01`: 1:44.731 and 1:44.527 against 1:44.948 and 1:44.773. `--optimum-finish-from 2` is added to it against the slides at the 3140 m exit.
+- **Next:** two new practices with the third challenger, then its proof, and the lesson of a practice incident ("Plan now", 8 and 9). Done earlier: judge the warmth test by best laps; rank lost time and measure the noise at each place from laps on file; build the lap switch, session list, report and
   ledger; then the first block ("Plan now").
 - Driving records exported through 2026-12-22 (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.

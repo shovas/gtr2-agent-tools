@@ -1945,3 +1945,13 @@ completed attempts, `optimum-m1` in two of six. One more `optimum-q1` attempt st
 - **In qualifying, every corner 1 % faster gains 0.32 s** (three laps against two in turn, all but 2095 m); 2 % loses 1.26 s through the exits. The room fits the car's state: qualifying carries 11 L or less on tyres one lap old, practice learned with 13 to 33 L (**inferred**, not tested apart).
 - **Taking each pair at its word fails** (`--optimum-pair-fit`), because a corner's region ends where the next begins and the price of too much speed is paid there. This also limits what practice's learner can find by itself.
 - **Result:** 1:44.689 and 1:44.741 on 15 L (second challenger) against 1:45.452 and 1:45.451 (`optimum-q1`) on the same practice.
+
+## The second proof (morning of 2026-12-24): `optimum-q2` is the qualifying driver
+
+Three new practices (blocks 20261224_061246, 072307, 084942), two attempts of either driver on each, 15 L. The second challenger 0.413, 0.599 and 0.217 s faster than `optimum-q1`, on average **0.410 s (error 0.038)**: 1:44.930 against 1:45.340, all twelve
+attempts under the pole, none missed. Tables in `docs/plan-m-lever-ledger.md`.
+
+- **More speed is not faster where the car runs out of road.** At 1175 and 2095 m the 1 % made the car drift 1.1 to 1.6 m outside its path, and the wide lift took the throttle away in mid-corner. Taken back there (`--optimum-wide-back 0.01`: a corner that ran wide for more than 1 s on the
+  warm-up lap is driven 1 % slower from the next lap on), the car carries 1.2 and 1.5 m/s *more* through both and wins 0.16 and 0.09 s on 28 L, 0.09 and 0.03 s on 15 L. The learner cannot see this in practice, where the car hardly ever ran wide there.
+- **Record 1:44.527** (20261224_095334 lap 3), the third challenger's second attempt.
+- **The price of 10 % more at 3000 to 3250 m** is a slide at its exit on one lap in five (none in 62 laps without it), mostly on the cold warm-up lap. `--optimum-finish-from 2` leaves that lap out.
