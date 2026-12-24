@@ -23,6 +23,8 @@ Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[O]*
   the throttle away, and it leaves slower. 1 % less carries 1.2 and 1.5 m/s more through. The other eight corners gain or hold with 1 % more; with 2 % the exits lose.
 - **[O]** (2026-12-24) 3140 m exit: over the kerbs at 3120 and 3140 m the rear wheels leave the ground. 0 slides over 7 degrees in 62 laps at the learned speed, 10 in 52 at 10 % more, mostly on the cold warm-up lap.
   Arrival looks the same on laps that slide and laps that do not.
+- **[O]** (2026-12-24, 20 laps) Bumps at 478, 2650, 2698 and 4600 m take up to half the load off the rear axle under full throttle; the wheels spin for 0.02 to 0.10 s and grip by themselves. The easing rule answered each
+  with a cut that arrived 0.1 s later, when the load was back: 0.52 s of full throttle a lap. **[T]** Left on while the rear slips under 4.7 degrees (`--optimum-bump-hold`): 0.17 s a lap (ten alternate laps); up to 6 degrees: no better, slides.
 
 ## Gear at 3140 m
 
