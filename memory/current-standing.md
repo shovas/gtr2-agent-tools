@@ -1,9 +1,9 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-Updated 2026-12-24, 10:15. Plan and rules: "Plan now" of `docs/current-mission.md`, method in `docs/plan-m-rapid-experiments.md` (in force since
-2026-12-23, user).
+Updated 2026-12-24, 12:30. **The plan is now Passport (`docs/plan-passport.md`: other tracks, then other cars), planning only until the user starts it.** Plan M is archived; what follows is where it left Imola
+(`docs/plan-m-lever-ledger.md`, "Where plan M stopped").
 
-- Goals: a record qualifying lap under **1:44.527**, and the pole (1:45.593) on demand, with race pace kept. **Qualifying is judged by the best clean lap of a fresh
+- Goals of plan M: a record qualifying lap under **1:44.527**, and the pole (1:45.593) on demand, with race pace kept. **Qualifying is judged by the best clean lap of a fresh
   attempt (user), so the pole is beaten** (1:45.417 and 1:45.334).
 - **[T]** **Qualifying driver since 2026-12-24, 09:44: `optimum-q2`** (practice plain `optimum-m1`, then its options in qualifying). Proof on three practices, best laps of six attempts each on 15 L:
   1:44.930 against 1:45.340 for `optimum-q1`, every attempt of both under the pole, none missed.
@@ -34,6 +34,6 @@ Updated 2026-12-24, 10:15. Plan and rules: "Plan now" of `docs/current-mission.m
   --optimum-brake-keep-learned --optimum-brake-keep-turn 20` in qualifying. First practice (without the last option) 1:45.167 and 1:45.134 against 1:46.034 and
   1:45.828; second 1:45.049 and 1:45.188 against 1:45.704 and 1:45.424 (1:45.357, 1:45.452 without the last option).
 - **[T]** (2026-12-24, one practice) **Third challenger** = `optimum-q2` + `--optimum-wide-back 0.01`: 1:44.731 and 1:44.527 against 1:44.948 and 1:44.773. `--optimum-finish-from 2` is added to it against the slides at the 3140 m exit.
-- **Next:** two new practices with the third challenger, then its proof, and the lesson of a practice incident ("Plan now", 8 and 9). Done earlier: judge the warmth test by best laps; rank lost time and measure the noise at each place from laps on file; build the lap switch, session list, report and
+- **Stopped by the user (2026-12-24, 12:10), open:** the third challenger's two practices and proof; the lesson of a practice incident (one attempt each: 1:45.358 with the rule, 1:45.523 without, undecided). Done earlier: judge the warmth test by best laps; rank lost time and measure the noise at each place from laps on file; build the lap switch, session list, report and
   ledger; then the first block ("Plan now").
 - Driving records exported through 2026-12-22 (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.

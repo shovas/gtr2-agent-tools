@@ -1,5 +1,7 @@
 # Ledger of tries (plan M, rapid experiments)
 
+**Archived 2026-12-24, 12:10, with its plan (`docs/plan-passport.md` follows).** The end is under "Where plan M stopped".
+
 One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`). *Gain*: seconds at the lever's places, B against A, plus = faster. Attempts: best clean lap.
 
 | Date, block | Lever and amount | Places (m) | Counted laps | Gain and error (s) | Rest of the lap (s) | Best clean lap | Verdict |
@@ -62,11 +64,21 @@ One line per try, failures too, newest last (`docs/plan-m-rapid-experiments.md`)
 
 Looked at and dropped without driving: the wide lift judged by the room left (`--optimum-wide-room`): where it lifts with grip to spare (720, 1225 m) the edge is 0.4 to 1 m away.
 
+## Where plan M stopped (2026-12-24, 12:10, user: "Stop all current tasks. Archive the current plan.")
+
+- **Stands:** `optimum-q2` qualifies (after a practice of `optimum-m1`), `optimum-m1-race` races. Best lap **1:44.527** (third challenger, first form).
+- **Not proved:** the third challenger (`optimum-q2` + `--optimum-wide-back 0.01 --optimum-finish-from 2 --optimum-bump-hold 0.15 --optimum-bump-slip 4.7 --optimum-bump-after 0.05`). It had neither the two new practices nor a proof; its options are off by default.
+- **Undecided:** whether laps with an off-track should teach only where they went wrong (`--optimum-learn-skip-off`, off).
+- **Known weakness:** slides at the 3140 m exit on about one lap in five, mostly the warm-up lap.
+- **Not started:** the export of the driving records since 2026-12-22 (`scripts/gtr2-records.py`).
+
 ## Practice with a provoked spin (planned 2026-12-24, 11:05)
 
 *Question:* what a late practice incident costs in qualifying, and whether laps with an off-track should teach only at the place where they went wrong (`--optimum-learn-skip-off`). One practice drives full throttle through 4540 to 4640 m on flying lap 8 only. Two memories come from it: its own, and the one the rule would have left (`skipmem`, rebuilt lap by lap from the event log). `optimum-q2` drives two attempts on each, in the order own, rule, rule, own.
 *Decided beforehand:* the rule is worth proving if its two best laps are at least 0.10 s faster on average (error of two against two 0.065 s); changes to how practice learns keep the pass rule with matched events, so it stays off whatever comes out. If the practice does not spin, or its memory differs by less than 1 % from the rule's everywhere, the test says nothing and is not repeated today.
 *First try (block 110334): void.* The car spun by 180 degrees at the last corner on lap 8, then left the track five more times while it recovered (4 to 16 m/s, through the grass beside the pit straight); practice stops at six. No memory was saved and no attempt driven. Tried once more with the pedals handed back at 20 degrees instead of 60, so that it is a slide off the track and not a full spin; if that is void too, the question waits for a practice that has such an incident by itself.
+*Second try (block 112245): the slide worked, the test was stopped by the user after three of six attempts.* The car went off at the last corner on lap 8 (three off-tracks) and drove all 10 laps. Practice then cut 250 to 750 m on the lap after it: its own memory is 3.4 to 3.9 % slower there than the rule's, 2.1 % faster at 3000 to 3250 m,
+1.6 % faster at 4500 to 4750 m. One attempt each: own memory 1:45.523 (its other fast lap left the track at 3140 m), the rule's 1:45.358. That is 0.165 s with an error of 0.09: **undecided.** The rule stays off.
 
 ## Attempts by block (best clean lap of each)
 
@@ -124,4 +136,5 @@ of the counted laps about 2 in 20. The rear wheels leave the ground over the ker
 | Block | `optimum-q2` | Third challenger | Challenger minus q2 |
 |---|---|---|---|
 | 084942 (third practice of the second proof, after its attempts) | 1:44.948, 1:44.773 (its proof attempts) | first form: 1:44.731, **1:44.527, a new record** | **-0.232 s** (0.065). Took back 1175 and 2095 m and nothing else in both attempts, as intended. Faster at 970-1335 by 0.087, 1925-2395 0.032, 2395-2950 0.043, 2950-3640 0.063; elsewhere within 0.005 |
-| the same | | second form (`--optimum-finish-from 2`), one attempt: 1:44.659 | -0.202 s. Warm-up lap 0.36 s slower, as it should be, and its largest slide at the 3140 m exit 5 degrees; counted laps as fast as the first form's |
+| 112245 (practice with the provoked slide) | 1:45.523 | third form, one attempt: 1:45.218 (its other fast lap 1:45.410) | one against one, no pool. Under the pole even after a spoilt practice |
+| 084942 | | second form (`--optimum-finish-from 2`), one attempt: 1:44.659 | -0.202 s. Warm-up lap 0.36 s slower, as it should be, and its largest slide at the 3140 m exit 5 degrees; counted laps as fast as the first form's |

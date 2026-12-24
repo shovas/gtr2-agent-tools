@@ -1,6 +1,6 @@
 # Rapid experiments and one-lap qualifying (plan M)
 
-**Status: in force since 2026-12-23 (user: "Put it in force").** The short form, with what is next, is "Plan now" in `docs/current-mission.md`; this file holds the method, the rules and the reasons. "Now" and "Plan now" in the
+**Status: archived 2026-12-24, 12:10, at the user's word; replaced by `docs/plan-passport.md`. In force from 2026-12-23 to then; kept as a record, and its way of trying a lever is still used.** Where it ended: `docs/plan-m-lever-ledger.md`, "Where plan M stopped". The short form was "Plan now" in `docs/current-mission.md`; this file holds the method, the rules and the reasons. "Now" and "Plan now" in the
 tables below mean the plan before it, kept there as a record. Two ideas of the user: (1) find what makes the car faster with the fewest laps, push it until its gain runs out,
 then take the next lever; (2) a qualifying time is one lap, not an average.
 

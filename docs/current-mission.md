@@ -1,9 +1,17 @@
 # Current mission
 
-> **Now (since 2026-12-23, evening):** qualifying first, plan M with rapid experiments (`docs/plan-m-rapid-experiments.md`; record in
-> `docs/optimum-implementation-plan-13.md`); the current standing is in `memory/current-standing.md`. Below, a later dated paragraph overrides an earlier one (the plan H mission is closed).
+> **Now (since 2026-12-24, 12:10):** plan Passport (`docs/plan-passport.md`): does the driver travel to other tracks and cars? **Planning only; no stage has started, and none starts without the user's word.** Plan M is archived. The
+> current standing is in `memory/current-standing.md`. Below, a later dated paragraph overrides an earlier one (the plan H mission is closed).
 
-## Plan now (since 2026-12-23, evening: rapid experiments and one-lap qualifying)
+## Plan now: Passport (since 2026-12-24, planning only)
+
+**Read `docs/plan-passport.md`.** In short: the MC12 with its driver frozen goes to Oschersleben 2004 first (pole 1:23.543), then to a second track nobody has touched, then a new car at Imola. The user lifted the limit to Imola and the MC12 (2026-12-14) for this on 2026-12-24.
+
+**What stands from plan M:** practice `optimum-m1`; qualifying `optimum-q2` (1:44.930 on average over its proof's six best laps, best lap of any driver 1:44.527, pole 1:45.593); race `optimum-m1-race`. "Standing rules" below and "Before any game test" stay in force.
+
+## Record: rapid experiments and one-lap qualifying (plan of 2026-12-23, archived 2026-12-24)
+
+"Plan now" in files written from 2026-12-23, evening, to 2026-12-24, noon, means this section.
 
 Method, rules and reasons: **`docs/plan-m-rapid-experiments.md`; read it before driving or judging anything.** This section says what counts and what is next.
 

@@ -1,6 +1,6 @@
 # Plan M: adaptive driving, not lap scripting (the mission since 2026-12-18)
 
-**Status: the mission since 2026-12-18, with a performance focus (user); current order in `docs/current-mission.md`, "Plan now". What follows is the
+**Status: archived 2026-12-24, 12:10, at the user's word; the mission from 2026-12-18 to then. The plan now is `docs/plan-passport.md` (other tracks and cars; the user lifted the limit to Imola and the MC12 below that day).** What follows is **the
 plan as scheduled on 2026-12-14,** amended by the review in section 1b (M1 and a small M2 baseline may run alongside plan L). The rest of plan M starts when plan L (`docs/optimum-implementation-plan-12.md`) and any plan running then are exhausted. Until then the principle below already applies to plan L work (plan L section 2c, `docs/current-mission.md`), and plan L's small cards L11 (learning ablation), L12 (robustness baseline) and L13 (continuous adaptation) are its first steps. Whatever they finish is not repeated here.
 
 ## 1. My review: what I changed and why

@@ -1,0 +1,155 @@
+# Plan Passport: does the driver travel?
+
+**Status: planning only (2026-12-24, user: "plan out our new strategy", "do not start executing the plan"). Nothing below has been built or driven, except the read-only offline checks under "What we know already". It starts on the user's word.**
+It replaces plan M and its rapid experiments (archived the same day: `docs/plan-m-rapid-experiments.md`, `docs/optimum-implementation-plan-13.md`). Record of tries, once it runs: `docs/plan-passport-ledger.md` (not yet written).
+
+## In short
+
+1. **Question:** is the driver fast because it understands the car, or because its numbers were chosen on Imola's ten corners?
+2. **First test:** the same car (Maserati MC12) on a new track, Oschersleben 2004, with the driver frozen. A new car comes later.
+3. **What may be new for a new track:** its line and its speed plan, made from the game's own track and car files by a general tool. Nothing tuned by hand.
+4. **What counts:** clean laps at once, within 2 % of the real pole in the first event, then the pole (1:23.543) beaten dependably.
+5. **What keeps it honest:** a prediction written down before the first lap, every change sorted by kind, each amended rule checked again at Imola, and a second track that nobody touches until the end.
+
+## Why the same car on a new track first
+
+- **Cleaner test.** On a new track nothing about the driving should need to change, so a failure points at an Imola number in disguise. A new car must be measured first (steering response, brake map, drive, braking and side-force limits were all measured on the MC12), and a failure there could be a bad measurement.
+- **Biggest doubt first.** `optimum-m1` has about 45 tuned numbers and `optimum-q2` seven more options, all chosen at Imola. A new track tests them on corners they have never seen; a new car at Imola meets the same ten corners.
+- **Why Oschersleben:** the real MC12 raced there in 2004 (its first win); the 2004 pole is in the game's track file (1:23.543, Saleen S7-R; the same time in the published qualifying result); 3.66 km, so a practice is a quarter shorter than at Imola; more slow corners and direction changes. It is flat (7 m of height), so hills are left for the second track.
+
+## What we know already (read-only checks, 2026-12-24)
+
+**[T]** = read from the tool's output, **[I]** = inferred.
+
+- **[T] The track readers work there as they are:** centre line, surfaces, legal corridor and the automatic line (`trajectory.stage_a`) all run on `4Oschersleben`.
+- **[T] One grip number carries the corner speeds.** Imola's ten corners, as planned after practice (one practice of 2026-12-24, five attempts of `optimum-q2` and the third challenger), equal the car book (`BookPhysics`, from the car's own files) at a grip scale of 1.01 on average, spread 0.05, with no trend with corner speed (correlation 0.17). As driven: 0.94, spread 0.05. A spread of 0.05 in grip is
+  2.5 % in corner speed, inside what practice can correct. So a new track's first speed plan needs no recorded laps, which had looked like the weak point.
+- **[T] The pole is about as hard there as at Imola.** Pole divided by the car book's time on the automatic line at grip 1.0: 1.015 at Imola (1:45.593 / 1:44.0), 1.014 at Oschersleben (1:23.543 / 1:22.4).
+- **[T] The map starts in the wrong place.** Oschersleben's waypoint file begins 219 m before the start line (Imola's 7 m). The driver's path must begin at the line: section factors, corner regions and the reports take the path's start for the line.
+- **[T] The road is narrow in places:** 5.2 to 6.7 m at 184, 1330 to 1390 and 1847 to 1883 m of the lap (Imola's corridor is never under 6.4 m, here 3.2 m at the tightest).
+- **[T] One rule will act far more often.** "No deeper braking into a turn that follows straight on the opposite one" (`--optimum-brake-keep-turn 20`) was set between two groups of Imola corners (18 and under, 25 and over). On the automatic line at Oschersleben four of eleven braking zones are over 20 (22, 31, 34, 39) and two sit just under it (18 and 19), so small changes of the line can flip it.
+- **[I] Fuel:** 3.42 L a lap at Imola is 0.70 L a kilometre, so about 2.5 L a lap here.
+
+### Prediction, written down before the first lap
+
+| | Lap | How |
+|---|---|---|
+| Automatic line, driven as well as `optimum-q2` drives Imola | **1:23.9** | car book 1:22.4 at grip 1.0, times 1.018 (Imola: 1:44.93 driven, 1:43.1 by the book on the driven line) |
+| First event, rules still unsettled | **1:24 to 1:26** | judgement |
+| With a line as well worked out as Imola's | **1:23.2 to 1:23.4** | the book rates Imola's final line 0.9 s a lap over its automatic one; half to three quarters of that, as a judgement |
+
+So the first event is **not** expected to beat the pole (1:23.543). If it does, or if it is slower than 1:26, the prediction was wrong and that is worth understanding first.
+Even a finished line leaves only 0.1 to 0.3 s under the pole, where Imola has 0.66 s, so "dependably" will be harder to reach here.
+
+## Rules of the plan
+
+1. **Frozen driver.** Practice drives `optimum-m1`, attempts `optimum-q2`, exactly as at Imola, from one named commit. The third challenger is parked: its rules were not proved (ledger of plan M, "The third challenger"); they may be tried here later as levers.
+2. **Every change gets one of four labels** in the ledger:
+   - **Input:** line, speed plan, lap length, fuel per lap. Allowed; made by a tool that takes the track as an argument.
+   - **Disguise:** an Imola number or file written into the code. Removed, and counted.
+   - **Rule:** a general rule that turns out wrong and is amended for a reason that holds anywhere. Allowed from stage 2 on, one at a time, with the Imola check (rule 4).
+   - **Local fix:** anything that names a corner or a distance of this track. **Forbidden.**
+   *The number of rules amended is itself a result:* it says how much of the driver was Imola.
+3. **Predictions first.** Lap time, the corners expected to fail and which rules will act are written down before a first event on any track.
+4. **Imola check.** An amended rule drives one Imola practice with two attempts of the old and two of the new driver (A B B A). It stays only if the new one is not more than 0.08 s slower on average, still beats 1:45.593 in both attempts and stays clean.
+5. **The second track stays closed.** No lap, no line and no tuning there before stage 5. Proposed: Brno 2004, of which only length, width, height and a rough count of corners have been read.
+6. **Unchanged:** Simulation mode, no aids, human-like inputs, track limits by geometry, event-scoped learning (no stored maps from earlier events), no game-physics changes, no AI line or commands, only the counted lap and the corner before it must be clean, infrastructure failures are not driving failures, telemetry is kept.
+7. **Protocol, the same as at Imola:** one practice of 10 flying laps on 50 L, then attempts on 15 L. At this track 15 L gives four flying laps (one warm-up, three fast) for the same distance as Imola's three; the best clean lap counts. A longer track gets the litres three flying laps need (Brno: 16 L).
+
+## Stages
+
+### Stage 0: prepare, offline (about one to two hours; no game)
+
+| Card | What | Done when |
+|---|---|---|
+| 0.1 | **Find the disguises.** Search the driver, session, planning and report tools for Imola's name, distances, times and files. Known so far: the list below | each entry has a label and an owner card; a test fails if a session tool falls back to Imola unasked |
+| 0.2 | **Track as an argument** in `gtr2-optimum-plan.py`, `gtr2-explore.py`, `gtr2-block.py`, `gtr2-block-report.py`; Imola stays the default | with no argument every tool gives byte for byte what it gives today; tests pass |
+| 0.3 | **Split the Imola entry of `track_params.json`** into what belongs to the car (brakes, shift speeds, anti-stall, recovery) and what belongs to the track (line zones) | Imola resolves to the same options as before; Oschersleben gets the car part only |
+| 0.4 | **Line** from the track file: path starts at the line, margin 1.0 m, narrow places checked against the road mesh and widened margin where the reading is doubtful | whole path inside the corridor for the car's width; picture looked at |
+| 0.5 | **Speed plan** from the car book at one grip scale: **0.92** for the event (under every one of Imola's ten corners, which lie between 0.94 and 1.07; practice raises a section by 1 to 2 % of speed a lap, so 1.0 is two to four laps away), 0.85 for the shakedown | the tool, run on Imola, gives back the ten figures above; at Oschersleben no corner is planned over the book at 1.0 |
+| 0.6 | **Dry run** on the offline plant (`harness.py`) with the frozen driver's tracker and pedals | no divergence; list of where each rule acts |
+| 0.7 | **Prediction** completed: corners expected to fail, rules expected to act | committed before stage 1 |
+
+**Disguises known so far** (reading only, 2026-12-24):
+- `gtr2-optimum-plan.py`: track, car, a lap-time window of 110 to 125 s, recorded laps needed for the grip scale, pass limits in Imola seconds.
+- `gtr2-explore.py`: always starts Imola; clears only Imola's stored driver map before an event, so a second event at another track would start with a stored one (against the rules).
+- `fuelbudget.py`: litres per *lap*; also used live to decide whether one more lap fits.
+- `track_params.json`: car settings filed under Imola; a new track would start without them.
+- `gtr2-block-report.py`: pole and record times.
+- Path and plan files are named in the driver's option line; the steering table has Imola in its file name but is car data.
+- Not a disguise but at risk: section length 250 m, corner regions, "unfinished" limit 0.84, turning-rate limit 20, ceiling 1.025, all chosen at Imola.
+
+**Gate 0:** all cards done, Imola unchanged. Else no driving.
+
+### Stage 1: first contact (two runs of the game, about an hour)
+
+1. **Shakedown,** 3 flying laps at grip 0.85: leaving the garage and the pits, the hand-over at the line, track limits, lap times, fuel per lap, logs. Stop at the first wall contact or second off-track. Repairs of kind *input* or *disguise* only. Three tries at most; then the user hears why it does not get round.
+2. **The event,** driver frozen: practice of 10 laps, two attempts of `optimum-q2`, and with the same practice two of `optimum-m1` (order q2, m1, m1, q2) to see whether the qualifying rules carry over as a set. Practice stops at six off-tracks, an attempt at two.
+
+| Mark | Asked | If missed |
+|---|---|---|
+| **Arrives** | all 10 practice laps driven, a clean fast lap in both `optimum-q2` attempts | stage 2 starts with safety, not speed |
+| **Learns** | best clean lap within 2 % of the pole: **1:25.2** | stage 2 looks for the largest losses first |
+| **Rules carry over** | `optimum-q2` at least as fast as `optimum-m1` on the same practice | its rules are taken apart one by one in stage 2 |
+
+Reported whatever the result: lap against prediction, off-tracks, slides, what practice learned (does the grip scale again end near 1.0?), and which rules acted where.
+
+### Stage 2: explain, then mend
+
+- Rank the losses corner by corner: driven against planned, planned against the car book, attempts against each other. The largest unexplained loss comes first.
+- For each: what happened, in the raw log; is it line, speed plan, or a rule? Then its label. Only then a change.
+- Changes of driving are tried the way that worked at Imola (a 7-lap session with and without it on alternate laps, places named beforehand, follow at 0.03 s and twice the error), and pass the Imola check before they stay.
+- **Budget:** at most five amended rules or two days, whichever comes first. If "Arrives" and "Learns" are still missed then, the honest answer is that the driver does not travel yet, and the plan returns to the user with the list of causes.
+
+### Stage 3: the line
+
+Imola's line came from a model optimum used only where driving measured a gain (plan 12, section 39). The same procedure, written as a tool without Imola distances, is run here once. Stage 3 is skipped if the pole already falls dependably.
+
+### Stage 4: prove it at Oschersleben
+
+- Driver frozen again. Three new practices, two attempts each. **Pass: the pole beaten in at least five of six attempts.** One failed proof is allowed only with new changes behind it.
+- **Race:** `optimum-m1-race` drives a full 50 L stint (about 18 laps) twice. Pass (proposed): no track limit, and after lap 1 no lap more than 1 s slower than the stint's median. This also answers the open question of how it lasts on worn tyres. The target is set after the qualifying result; no real MC12 race times for this track are on file yet.
+
+### Stage 5: the closed track
+
+One event at the second track with the driver as it stands after stage 4 and stage 0's tools: no shakedown changes except *input* and *disguise*, no second try. **Its result, against the prediction, is the measure of the plan.** Same marks: "Arrives" and "Learns".
+*Why Brno:* the opposite of Oschersleben (5.4 km, 73 m of height, 16 m wide, mostly medium and fast corners), the 2004 pole is in its track file (1:56.654), and 10 practice laps fit in 50 L (about 41 L). Spa would be the harder test, but its 7 km need about 52 L for 10 laps.
+
+### Stage 6: a new car (outline only; its own plan when stage 5 is done)
+
+1. Saleen S7-R on Pirelli at Imola: same tyres, mass and centre of gravity height as the MC12 in the game's files, similar downforce. The easy step: are the car numbers really read from files and measured live?
+2. Ferrari 550 (BMS) at Imola: other tyres (Michelin), 70 kg lighter, much less downforce from the floor. It set the real pole, so the comparison is exact.
+3. A new car on a new track, driver frozen.
+
+A tool that measures a car's steering, brakes and drive in a few laps is needed first; it is the main work of this stage.
+
+## Time (estimates from today's sessions)
+
+| Stage | Driving |
+|---|---|
+| 0 | none |
+| 1 | about an hour |
+| 2 | open; one lever about 15 minutes, one Imola check about 55 |
+| 3 | about two hours |
+| 4 | about 1 hour 45 minutes for the proof, 1 hour 30 minutes for two race stints, each after its practice |
+| 5 | about 45 minutes |
+
+## Risks
+
+| Risk | Sign | Answer |
+|---|---|---|
+| Tyres colder: the shorter lap gives 7.3 km before the first fast lap instead of 9.8 | slides on flying lap 2, best lap on lap 4 | already covered by the third fast lap; no change to the out lap (the user's decision) |
+| Narrow road read wrongly | off-tracks at 184, 1330 to 1390, 1847 to 1883 m | card 0.4 checks the mesh; larger margin there by the reading, not by hand |
+| The direction-change rule takes away braking in half the zones | the car brakes early, `optimum-q2` no faster than `optimum-m1` | expected; first candidate for an amended rule, judged by cause (rate over time, not a new limit fitted to this track) |
+| "250 m" sections span two corners more often on a short track | one corner slides while its neighbour is slow | compare with corner regions, which the time learner already uses |
+| Fitting Oschersleben as Imola was fitted | many small tuned numbers | the labels, the budget of five, the closed track |
+| Practice cannot reach the speed in 10 laps | sections still rising on lap 10 | report it; a second practice in the same event is not allowed by the memory rule |
+
+## Open points for the user
+
+1. **The word to start** stage 0, and later stage 1.
+2. **The marks:** within 2 % at the first event, pole in five of six for the proof, the race stint's 1 s. Proposed, not agreed.
+3. **The second track:** Brno proposed.
+4. **Fuel:** 50 L and 15 L stay as agreed; only a longer track would need more for an attempt (rule 7).
+
+Not known: the MC12's real qualifying and race times at Oschersleben in 2004 (the results site did not answer on 2026-12-24; to be looked up in stage 0). Wikipedia and Pirelli give its win there. Dubai's record in the game file is a copy of Brno's, so it is no target.
