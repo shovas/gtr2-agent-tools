@@ -1937,3 +1937,11 @@ completed attempts, `optimum-m1` in two of six. One more `optimum-q1` attempt st
 - **Where the time is:** 2395 to 2950 m brings 0.27 to 0.34 s on each of the three. The last corner brings 0.05 to 0.07 s more only where practice had no multiplier under 1 there: the learned exception, made for the 1175 m corner, now costs time (next challenger).
 - **Harder planned braking is closed** (14 m/s2 on the straight part, and 14.5 only at speed): approaches 0.02 to 0.03 s faster, the turns after them up to 0.18 s slower. The brakes have more to give, the turn that follows does not.
 - **The garage stall:** the engine could be restarted only after 20 s, and a session ends after 8 s without movement. Now a car that has already moved may restart it at once.
+
+## Practice stops short of the best corner speeds (2026-12-24, block 20261224_011730)
+
+- **The section learner does not finish at 3000 to 3250 m.** It raises a section about 1 % a lap while the tyres keep more than 0.72 of sustained grip; there practice ends at 0.86 to 0.88, in every practice looked at. 4, 8 and 12 % more in qualifying (`--optimum-finish`) took the approach (2950 to 3140 m) from 4.23 s to 4.13, 4.05 and 3.98 s. With 1 % more on top of the 12 the car slid.
+- **The corner learner stops short too.** 28 practices of controlled pairs, cost of 1 % more speed at the multiplier it had reached: 470 m -39 ms at 1.02 and -25 at 1.03; 1480 m -47 and -37; 3140 m -33 and -43; 3885 m -24 at 1.02; 1175 and 2095 m about zero at 0.995. Across 17 practices the corners planned faster were also driven faster.
+- **In qualifying, every corner 1 % faster gains 0.32 s** (three laps against two in turn, all but 2095 m); 2 % loses 1.26 s through the exits. The room fits the car's state: qualifying carries 11 L or less on tyres one lap old, practice learned with 13 to 33 L (**inferred**, not tested apart).
+- **Taking each pair at its word fails** (`--optimum-pair-fit`), because a corner's region ends where the next begins and the price of too much speed is paid there. This also limits what practice's learner can find by itself.
+- **Result:** 1:44.689 and 1:44.741 on 15 L (second challenger) against 1:45.452 and 1:45.451 (`optimum-q1`) on the same practice.

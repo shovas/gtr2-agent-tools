@@ -9,8 +9,10 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
 - **[T]** The gain is in braking and up to the minimum, often with no higher minimum speed; 1175, 2095 and 4525 m lose on the exit.
 
 - **[T]** (2026-12-24) It stops short. Averaged over 28 practices, its own pairs still measure a gain for 1 % more speed where they end: 25 to 47 ms at 470 and 1480 m (x1.02 to 1.03), 33 to
-  43 ms at 3140 m, 10 to 24 ms at 3885 m; 1175 and 2095 m are best near x0.995. In qualifying every corner 1 % faster gave 0.32 s a lap (block 20261224_011730), only 2095 m lost. Three
-  pairs of single 1 % steps are too few; `--optimum-pair-fit` uses how much each pair measured.
+  43 ms at 3140 m, 10 to 24 ms at 3885 m; 1175 and 2095 m are best near x0.995. In qualifying every corner 1 % faster gave 0.32 s a lap (block 20261224_011730), only 2095 m lost. Two
+  per cent lost the exits (-1.1 s), so 1 % is the limit, with a ceiling of 1.025 for practices that learned more (`--optimum-corner-gain 0.01 --optimum-corner-gain-to 1.025`).
+- **[T]** (2026-12-24) A pair times a corner only to the start of the next corner's region. Taking every pair at its word (`--optimum-pair-fit`: 470 m to x1.04, 2615 m to x1.043) gained 0.06 to 0.08 s
+  in those regions and lost 0.2 to 0.3 s in the next ones. Rejected; a simulation without that carry-over had promised 0.06 s.
 - **[T]** (2026-12-24) The *section* factor at 3000 m is unfinished too: 4, 8 and 12 % more in qualifying each gained about 0.07 to 0.10 s on the approach (`--optimum-finish`).
 
 ## Lessons from its failures
