@@ -34,7 +34,7 @@ Track: Autodromo Enzo e Dino Ferrari, Imola, 1995 to 2006 layout, **about 4.93 k
 
 | Time | What | Source |
 |---|---|---|
-| 1:46.9 to 1:48.6 (earlier measurement 1:48.0 to 1:48.6) | the game's own AI driving the Maserati MC12 at `4Imol` | `ai_imola_mc12.csv`; plan H section 0. The AI's physics is simplified, so this is a benchmark, not the car's limit |
+| 1:48.0 to 1:48.6 | the game's own AI driving the Maserati MC12 at `4Imol` | the game's results file (1:48.258 and 1:48.565) and `ai_imola_mc12.csv` (two laps, 1:48.0 and 1:48.2 by distance over speed). Corrected 2026-12-24: the "1:46.9" in this table and in older documents is the same recording summed by `gtr2-corner-budget.py` over whole 100 m stretches, 4,800 of 4,865 m. The AI's physics is simplified, so this is a benchmark, not the car's limit |
 
 ## Project targets and where they come from
 
