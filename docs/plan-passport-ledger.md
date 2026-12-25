@@ -58,6 +58,15 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 - **What practice learned [T]:** the grip factor's mean fell from 0.93 to 0.87 (each spin takes 4 % off the 140 m before it), not towards 1.0, and too slowly to stop the spins within the off-track limit.
 - Both places were predicted before the drive (card 0.6: braking zones at 1445 and 1945 m). Stage 2 starts with safety, not speed.
 
+## Stage 2 (from 2026-12-25)
+
+### The hairpin spins explained [T, `full_20261225_110036.csv` and `_105211.csv`]
+
+- At about 1915 to 1945 m the line has the left wheels on the outside kerb, on a fairly straight approach at 43 to 47 m/s. The car goes light (some or all wheel loads zero from 1935 to 1955 m), is already some 8 degrees sideways before any braking, and then brakes hard while the road turns the other way. The ground rises evenly there: the kerb, not a crest.
+- The shakedown (grip 0.85, about 2 m/s slower there) was light at the same place and never slid. The first practice (0.92) had the tail swing on most passes.
+- **Line kept off all kerbs: rejected [I, car book].** A trial option of the line tool: 1:28.1 against 1:26.1 at grip 0.92, too dear; not kept.
+- **Change tried, label input (speed plan):** the event starts from grip 0.85 (`--grip 0.85`), as the shakedown did (its laps: 1:27.9, no slower than the first practice's 1:27.0 to 1:27.9). No driver rule changes, so no Imola check.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
