@@ -73,7 +73,7 @@ Best clean lap at the end of each phase, from the recorded results. Effort count
 
 **One stretch has troubled nearly every driver since December, 2400 to 2800 m:** a bend that tightens all the way, where the car brakes from 60 to 27 m/s while already turning, then opens the throttle over bumps. Look for its like on a new track.
 
-**Decisions of the user that changed the course.** Each one moved the project more than any setting did.
+**Decisions of the user that changed the course**
 
 | Date | Decision | Effect |
 |---|---|---|
@@ -85,7 +85,7 @@ Best clean lap at the end of each phase, from the recorded results. Effort count
 | Dec 8 | go on to a fourth, different design | the 5.2 s |
 | Dec 14 | adaptive driving, not lap scripting | learning and live rules instead of corner fixes |
 | Dec 15 | noticed the gearbox hunting 2-3-2-3 | a whole family of gear faults found |
-| Dec 16 | practice, then qualifying, in one event | 0.3 to 0.5 s |
+| Dec 16 | practice, then qualifying, in one event; qualify on as little fuel as possible | 0.3 to 0.5 s from the practice, 0.2 to 0.35 s from the fuel |
 | Dec 18 | gains of hundredths count (0.03 s and 3 standard errors) | real gains no longer thrown away |
 | Dec 21 | asked whether the plateau is the car's limit or the way it is commanded | ideas closed too widely were reopened; the corner trial came the same night |
 | Dec 23 | qualifying is one lap; find fast, prove once | 0.7 s in 18 hours |
@@ -138,6 +138,8 @@ From the 1:52.4 of plan G to the 1:44.9 of `optimum-q2`. The parts add to about 
 | **Car setup** | **0** | about 15 setups tried |
 
 ## 4. The driver as it stands
+
+**What it is:** a Python program beside the game, made of written rules and a few numbers it learns in practice; no neural network. It reads the car's state from the game's shared memory (`rFactorSharedMemoryMap.dll` in the game's `Plugins` folder), knows the track from the game's own files, and moves a virtual wheel, pedals and shift buttons (vJoy). It does not look at the screen, and the game's physics are untouched.
 
 `optimum-m1` drives practice, `optimum-q2` qualifies, `optimum-m1-race` races (`scripts/driving_models.json`). `optimum-q1`, named in some results, qualified for one night between the first two: `optimum-m1` with the rules that keep 2nd gear and brake into the turns. One control loop runs at about 44 Hz (23 ms); the limit is a fixed 20 ms pause of our own, not the game.
 
