@@ -149,6 +149,12 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 
 **Change 4 of five, label rule (a defect):** the slip governor's speed cap was released only while the car was over 20 m/s, so a cap set just under that held the car there for the rest of the session. It now rises at its usual rate under 20 m/s too. The unwind option (above, so far a candidate) would be change 5 if it is kept.
 
+### Event 10 (block `20261225_160810`)
+
+**[T]** Practice ended on lap 1 like event 8: off at the 1380 m bend, the engine stalled where the car came to rest, restart failed. Offs on the first flying lap at that bend: events 7, 8, 9 and 10.
+
+**[T]** The first speed plan asks for up to 21.8 m/s2 sideways there (54.7 m/s at 1320 m); the car's best in that bend is 18.3, and no crest explains it. Elsewhere the car book was right at Imola; this bend is beyond it, for a reason not known. **[I]** It is the largest cause of failed practices.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
