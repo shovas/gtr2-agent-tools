@@ -246,7 +246,7 @@ Imola's corners one by one: `memory/imola-mc12-corners.md`. They are knowledge a
 | the same driver in two sessions | 0.1 to 0.2 s, in the early days 0.5 to 1.0 |
 | means of two events (practice and three sessions) | 0.09 s; 0.12 with the learner. Two identical drivers came out 0.087 s apart over two events each. Two sources: rare big losses at 3000 to 3500 m (4 % of laps; without them 0.05 s), and what practice learned: the lap time of the plan it hands over has a correlation of 0.92 with the event's best lap (eleven events [O]) |
 | best lap of an attempt on one practice | 0.065 s; six against six 0.038 s. By driver, from pairs of attempts: `optimum-q1` 0.05 s (eight pairs), `optimum-q2` 0.10 s (five) [O]: a proof against `optimum-q2` may need more attempts |
-| one 250 m section | 0.002 to 0.006 s in quiet places, 0.014 to 0.025 s from 2500 to 3500 m |
+| one 250 m section | 0.002 to 0.006 s in quiet places (most of the lap), 0.011 to 0.016 s at 500, 1250, 4000 and 4500 m, 0.014 to 0.025 s from 2500 to 3500 m |
 | the driver's own lap clock | 0.014 s; use the game's time for small margins |
 
 Correcting section times for the state at the section's entry (speed, gear, yaw, slide, tyre temperature) does not lower this noise in sessions it was not fitted on, except where the gear differs [T, Dec 20].
