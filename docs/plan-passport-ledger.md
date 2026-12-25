@@ -109,6 +109,18 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 
 **Change 3 of five, label rule:** `--optimum-learn-off-cap 0.03`: a section where the car went off is held 3 % below the factor it went off with for the rest of the event, and is not raised as unfinished for the attempts. It holds anywhere: a place that has put the car off is at its limit. With no off-track in practice the driver is unchanged.
 
+### Event 7, with the off cap (block `20261225_135318`)
+
+**[T]** Practice: offs on laps 1 and 2 at 1380 to 1445 m, section 1250 m held at 0.94; laps 3 to 10 clean, 1:26.7 to 1:27.3. All four attempts clean, best laps: `q2` 1:27.26 and 1:27.17, `m1` 1:27.19 and 1:27.14 (each with cold-scale and cold-factors).
+
+| Mark | Result |
+|---|---|
+| Arrives | **met** |
+| Learns (best `q2` lap 1:25.2) | missed: 1:27.17 |
+| Rules carry over (`q2` at least as fast as `m1`) | missed by little: mean of best laps 1:27.22 against 1:27.16 |
+
+**[T]** Slower than 1:26, so the prediction (1:24 to 1:26) was wrong. Rule changes used: three of five.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
