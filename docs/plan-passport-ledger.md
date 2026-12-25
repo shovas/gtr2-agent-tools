@@ -67,6 +67,14 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 - **Line kept off all kerbs: rejected [I, car book].** A trial option of the line tool: 1:28.1 against 1:26.1 at grip 0.92, too dear; not kept.
 - **Change tried, label input (speed plan):** the event starts from grip 0.85 (`--grip 0.85`), as the shakedown did (its laps: 1:27.9, no slower than the first practice's 1:27.0 to 1:27.9). No driver rule changes, so no Imola check.
 
+### Event 2, from grip 0.85: stopped at six off-tracks again (block `20261225_112633`, practice `run_20261225_112714`)
+
+**[T]** Four clean laps (1:28.0 to 1:29.4), then off at the same kink (about 1930 m) and on through the hairpin, on laps 5 and 8. Practice had learned its way back to 45 m/s there. The lower start did not help.
+
+**Why [T]:** the line's centre ran right on the boundary line there (half the car beyond it, on the kerb), so 0.8 m of error to the left put all four wheels out; the car strays 0.2 to 1.0 m there on good passes and 1.1 to 1.5 m on the off ones.
+
+**Change, label input (line):** the line tool keeps 1.5 m instead of 1.0 m where the car is faster than 45 m/s (growing from 35 m/s), at every such place, no track positions. A 1.5 m margin everywhere cost 0.9 s in the car book, this 0.5 s (1:26.6 at 0.92). The starting grip stays 0.85 (now the table's value: no off-track on lap 1 at 0.85, one at 0.92). No driver rule changes, so no Imola check.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).

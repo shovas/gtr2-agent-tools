@@ -295,7 +295,9 @@ def book_mode(a):
     v = ph.lap_time(pts, with_profile=True)[1]
     more = inside_margin(v, T.signed_curvature(pts), dist, a.inside)
     left = turns_left(pts)
-    cor.set_margin(a.margin)
+    # --fast-margin: the margin grows from --margin at 35 m/s to this at 45 m/s, on both sides (a fast car strays further and is upset more)
+    base = a.margin + (a.fast_margin - a.margin) * np.clip((v - 35.0) / 10.0, 0.0, 1.0)
+    cor.set_margin(base)
     cor.left, cor.right = cor.left - np.where(left, more, 0.0), cor.right - np.where(left, 0.0, more)
     bad = cor.left + cor.right < 0
     mid = 0.5 * (cor.raw_left[bad] - cor.raw_right[bad])
@@ -357,6 +359,7 @@ def main():
     ap.add_argument("--book", type=float, nargs="+", default=None, metavar="GRIP", help="line and speed plans from the car book alone, at these grip scales (the line is made at the first)")
     ap.add_argument("--out-dir", default=None, help="--book: where to write (default: the track's plan_dir)")
     ap.add_argument("--inside", type=float, default=1.0, help="--book: the most extra margin on the inside of corners the car cuts, m")
+    ap.add_argument("--fast-margin", type=float, default=1.5, metavar="M", help="--book: the margin where the car is fast (from --margin at 35 m/s to M at 45 m/s; default 1.5)")
     ap.add_argument("--aim", type=float, default=AIM, help="--book: what the driver multiplies v_lam by (--optimum-pedals)")
     ap.add_argument("--export", default=None, help="write the phase 3 files into this folder (e.g. scripts/gtr2_ui/runs/optimum)")
     a = ap.parse_args()
