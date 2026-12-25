@@ -29,6 +29,12 @@ The user said "Execute new plan". Stage 0 (no game) first. The marks and limits 
 - Corners expected to fail: the braking into 1445-1625 m and 1945-2040 m (the turn rule holds there, the fastest changes of side load, 31 and 35 m/s3); the narrow places at 184 m (5.2 m between the lines, on the straight) and 1391 m.
 - Rules expected to act: the turn rule in 330, 1445 and 1945 m's braking zones; the light-axle and slide rules not more than at Imola (the track is flat).
 
+## Stage 1 (from 2026-12-25)
+
+### 1. Imola baseline without the stored map: passed
+
+Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 L). **[T]** Practice: 10 of 10 laps clean, 1:45.8 to 1:48.4. Attempts: best 1:44.747 (`20261225_101527`) and 1:44.818 (`20261225_102341`), both clean and under 1:45.593; mean 1:44.782 (the proof with the map: 1:44.930). Two attempts of one practice: no measurable cost from the missing map.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
