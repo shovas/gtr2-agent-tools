@@ -20,6 +20,8 @@ Claims dated 2026-12-22. Code `scripts/gtr2_driving/optimum/timelearn.py`; recor
 - **[T]** Freezing the section (grip) factors early gave back the gain: learn factors to lap 10, run the pairs beside them.
 - **[T]** A spin at the last corner can end a practice (stuck car) and costs laps. Faster laps there ran at 8 to 10 degrees of sideslip before any spin, normal laps about 6.5:
   the faster side now closes at the corner's own normal peak + 1.5 degrees.
+- **[T]** (counted 2026-12-24, ten-lap runs on 50 L) With the learner 13 of 51 runs had an off-track, 7 of these first at the last corner (4570 to 4590 m);
+  without it 10 of 85, 8 of these first at 2590 to 2720 m. With `optimum-m1`'s settings 6 of 25. The rule above lowers the risk, it does not remove it.
 - **[T]** A slide on a *slower* probe came from the step down after a faster previous corner, not from the corner (660 m: 12 of 13 such laps,
   0 of 51 others). Corner changes now blend over 150 m, and such a slide closes nothing.
 - **[T]** A one-sided pair (one side closed) must be divided by the probes actually driven.
