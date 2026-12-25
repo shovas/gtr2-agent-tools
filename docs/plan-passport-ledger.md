@@ -131,6 +131,12 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 
 **Prediction:** 0.3 to 0.6 s a lap, mostly at 400 to 750 m and 900 to 1100 m. Places named before driving: 400-750, 900-1100, 1400-1600, 1650-1850, 2000-2200 m.
 
+### Event 8 (block `20261225_145022`)
+
+**[T]** Practice ended on lap 1: off at 1380 m at 48.8 m/s on cold tyres, the engine stalled where the car came to rest, and the recovery could not restart it (ignition and starter, seven times). No sessions driven. The same event is driven again unchanged.
+
+**[I]** The first flying lap meets the bend at 1380 m at the starting grip's full speed on cold tyres; the off cap acts only after an off there.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
