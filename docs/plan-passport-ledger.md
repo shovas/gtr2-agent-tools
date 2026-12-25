@@ -159,6 +159,39 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 
 **[T]** Practice ended on lap 1 the same way (off at the 1380 m bend, stalled, no restart): the third time in four practices.
 
+### Event 12 (block `20261225_161717`)
+
+**[T]** Stuck on lap 1 the same way. Oschersleben testing stopped here.
+
+### Imola check of changes 1 to 4 (block `20261225_162132`)
+
+**[T]** One practice with the new practice options (cold-scale, off cap): 10 clean laps, the off cap never acted, so old and new practised identically and one practice serves both. Attempts A B B A, old = `optimum-q2`, new = `q2` with cold-scale, cold-factors and the unwind option (the speed-cap fix is in the code for both):
+
+| Attempt | Best lap | Track limit |
+|---|---|---|
+| old 1 | 1:45.204 | warm-up lap only |
+| new 1 | 1:45.327 | none |
+| new 2 | 1:45.152 | none |
+| old 2 | 1:45.235 | warm-up lap only |
+
+**Pass:** new 0.02 s slower on average (limit 0.08), both under 1:45.593 and clean. The changes stay.
+
+### Where stage 2 stands (2026-12-25, evening)
+
+| Mark | Best event (9) | Met? |
+|---|---|---|
+| Arrives | 10 practice laps, both `q2` attempts clean | in that event; **not dependably** (practice finished in 4 of 12 events, 1 of the last 4) |
+| Learns (1:25.2) | 1:26.65 | no, by 1.45 s |
+| Rules carry over | `q2` 1:26.69 against `m1` 1:26.74 | yes (in event 7 no, by 0.06) |
+
+Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release). The unwind option (`--optimum-unwind-ahead 1.0`) is **not adopted**: its lap-by-lap test never ran to the end. In event 9 the attempts with it were about 0.5 s faster than event 7's without (different practices: an observation).
+
+**Causes still open, largest first:**
+1. **[T] Lap 1 at the 1380 m bend:** the first speed plan asks more than the bend gives on cold tyres; the car runs off, sometimes stalls where it stops, and the restart fails. It ends the practice.
+2. **[T] The line is the automatic one.** At Imola the worked-out line was worth about 0.9 s by the car book.
+3. **[T] A long turn of nearly constant radius** holds the throttle near a quarter (the unwind option's case).
+4. **[I] Gears:** a second change down is refused while turning, leaving 4th gear in a 97 km/h turn.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
