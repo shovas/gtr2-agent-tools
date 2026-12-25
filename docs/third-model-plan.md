@@ -211,7 +211,7 @@ driving but belongs in the automated driving logic.
   logs made with the aid on (its fitted full-command angle fall with speed is largely the aid): it must be refitted on logs from
   2026-12-06 on. The offline simulator `gtr2-follower-sim.py` takes its steering gain from `follower.steer_gain` and moves with the table.
   Old tables: `follower.G_TABLE_SSS06`.
-- **Not done:** a new 10-lap baseline session; the 55 m/s and 15 m/s table values; the slide provocation session at the new setting
+- **Not done:** a new 10-lap baseline session (added 2026-12-24: the first five control sessions of December 9 serve as one: 1:57.6, none clean, all off at 1150 to 1190 m); the 55 m/s and 15 m/s table values; the slide provocation session at the new setting
   (next; it was stopped before driving when the aid was named, so no data of it was taken with the aid on).
 
 ## Step 2 first slide session (2026-12-06, steering aid off, `gtr2-explore.py --mode normal`)

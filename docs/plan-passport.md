@@ -75,7 +75,7 @@ Even a finished line leaves only 0.1 to 0.3 s under the pole, where Imola has 0.
 
 **Disguises known so far** (reading only, 2026-12-24):
 - `gtr2-optimum-plan.py`: track, car, a lap-time window of 110 to 125 s, recorded laps needed for the grip scale, pass limits in Imola seconds.
-- `gtr2-explore.py`: always starts Imola; clears only Imola's stored driver map before an event, so a second event at another track would start with a stored one (against the rules).
+- `gtr2-explore.py`: always starts Imola; `--event` does not clear the stored driver map (only `--learn-trial` does, and only Imola's). So every practice since December 17 began with Imola's map of December 14, which only `designed` reads (out lap and recoveries), and a second event at another track would start with a stored one (against the rules).
 - `fuelbudget.py`: litres per *lap*; also used live to decide whether one more lap fits.
 - `track_params.json`: car settings filed under Imola; a new track would start without them.
 - `gtr2-block-report.py`: pole and record times.
