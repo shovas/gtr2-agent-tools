@@ -137,6 +137,18 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 
 **[I]** The first flying lap meets the bend at 1380 m at the starting grip's full speed on cold tyres; the off cap acts only after an off there.
 
+### Event 9, the same as event 8 again (block `20261225_145457`)
+
+**[T]** Practice: 10 laps (the first 3:07 with a recovery, then nine clean, 1:26.9 to 1:27.4). Alternating session (`gate37`): laps 1 to 3 clean; lap 4 (option on) off at 900 m after a front wheel locked under braking while turning, where the option does not act; then the car was held at 19 m/s for three laps. No result for the option. The four attempts with the option, all clean, best laps: `q2` 1:26.73 and 1:26.65, `m1` 1:26.68 and 1:26.80 (event 7 without it: 1:27.26, 1:27.17, 1:27.19, 1:27.14). Different practices, so the 0.4 to 0.5 s is an observation, not the test.
+
+| Mark | Result |
+|---|---|
+| Arrives | **met** (with the option) |
+| Learns (1:25.2) | missed: 1:26.65 |
+| Rules carry over | **met** (with the option): mean of best laps `q2` 1:26.69, `m1` 1:26.74 |
+
+**Change 4 of five, label rule (a defect):** the slip governor's speed cap was released only while the car was over 20 m/s, so a cap set just under that held the car there for the rest of the session. It now rises at its usual rate under 20 m/s too. The unwind option (above, so far a candidate) would be change 5 if it is kept.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
