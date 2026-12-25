@@ -2277,7 +2277,9 @@ side force limited to 1.55 times its load, loads fitted on 3 sessions (front 5,0
 friction circle limiting the drive, full-throttle drive force by speed (8,900 N at 27 m/s to 5,620 N at 65 m/s). **Replaying the logged pedals**
 from each lap's state: at 2080 to 2320 m offsets within 0.19 to 0.30 m rms over 5.5 s on four held-out sessions (open-loop prediction: 0.89 m at 1 s),
 time ranking of six laps 1.00 correlated, exit speed within 0.4 m/s; 600 to 800 m 0.17 to 0.27 m. **Not valid** in braking zones and slow corners
-(1130, 3830, 4450 m: 0.7 to 3.7 m) until braking and trail braking are modelled. Crest loads (section 59.8) change nothing at 2100 m.
+(1130, 3830, 4450 m: 0.7 to 3.7 m) until braking and trail braking are modelled. (Added 2026-12-24: part of it may be the loads. Fitted again on
+20 logs, the terms in a are -163 and +130 N, not -117 and +95: at full braking the front carries about 600 N more than this model says, the rear 450 N less.
+`harness.py` and `rollout.py` still use the old terms.) Crest loads (section 59.8) change nothing at 2100 m.
 **Policies at 2110 m** (from L.86's lap 3 state): logged 5.26 s, full now 5.02 s (but 1.7 m past the room), delay 0.4 s then full 5.11 s and 0.29 m past.
 **Decision test:** a supervisor allowing the highest level whose 1.5 s rollout keeps 0.5 m inside the room caps K47's lap 3 at 0.5 to 0.75 at 2095 to
 2112 m and allows full on lap 7 from 2104 m, the direction reality rewarded, though not a sharp separation. **K48** puts it in the driver: K43's
