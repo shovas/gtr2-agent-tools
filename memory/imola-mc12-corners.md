@@ -38,4 +38,4 @@ Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[O]*
   1.3 s rule this was the only one that tipped at 3140 m (3rd at 3885 m came on three).
 - **[T]** (2026-12-23) 3885 m: 2nd is 0.17 s faster than 3rd (3650 to 4350 m), but the driver predicts only 0.010 to 0.018 s and drops it under 0.012
   (`--optimum-gear-corner-predict`); that happens when practice has learned more speed. **[T]** (2026-12-24) Of this only 0.02 s come in this corner; 0.14 s come on the exit of 4005 m, which the car leaves in the same gear and the prediction does not see.
-- **[U]** Better: let the driver's own estimate of the lower gear's time gain (0.196 s here) decide near the threshold.
+- **[U]** Better: let the driver's own estimate of the lower gear's time gain (0.196 s at 3140 m) decide near the threshold.
