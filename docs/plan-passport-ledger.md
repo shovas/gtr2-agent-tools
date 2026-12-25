@@ -121,6 +121,16 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 
 **[T]** Slower than 1:26, so the prediction (1:24 to 1:26) was wrong. Rule changes used: three of five.
 
+### Where the time goes, and change 4
+
+**[T]** Best attempt lap of event 7 (87.14 s on the game's samples) against the car book at grip 1.0 on the same line (83.0 s), by 200 m: 400 to 600 m +0.84 s, 1600 to 1800 +0.42, 3000 to 3200 +0.38, then six stretches of 0.3 to 0.35. (Loss against the driver's own plan is no measure: at full throttle the plan is out of reach at Imola too, 8 s a lap.)
+
+**[T]** 400 to 600 m: a turn of nearly constant radius (50 to 60 m), the car at 27 m/s against a plan of 31 with the throttle held near a quarter by the unwind gate (K9) until the path opens; 4th gear (the 2nd-gear choice gains 0.003 s by the model; 3rd is refused while turning).
+
+**Change 4 of five, label rule:** `--optimum-unwind-ahead 1.0` (K37, built at Imola for the same cause on a line that was not adopted; on Imola's line it does nothing): the gate lets go while the plan stays 1 m/s over the car for the next half second. Attempts only; practice unchanged.
+
+**Prediction:** 0.3 to 0.6 s a lap, mostly at 400 to 750 m and 900 to 1100 m. Places named before driving: 400-750, 900-1100, 1400-1600, 1650-1850, 2000-2200 m.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
