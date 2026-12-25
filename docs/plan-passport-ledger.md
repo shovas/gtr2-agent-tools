@@ -83,6 +83,14 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 
 **Change 1 of the budget of five, label rule:** the attempt drivers add `--optimum-cold-scale` (learned increases only as far as the rear tyres have warmed, from practice's temperatures; general, built at Imola for the same slide, and in the race driver `optimum-m1-race` since 2026-12-23). Practice gets the option too, where it only records the temperatures. The Imola check follows if the event passes.
 
+### Event 4, with cold-scale: practice stops on lap 9, the car stuck (block `20261225_122643`, practice `run_20261225_122703`)
+
+**[T]** Eight clean laps (1:27.9 to 1:29.8), then off at the second corner (about 870 m), into the barrier, and the recovery could not get it out. The attempts, and so the cold-scale rule, were not tested.
+
+**Why [T]:** practice raised the speed into that corner lap by lap (42 to 46 m/s at 800 m). On lap 9 the inside front wheel locked almost solid under braking while turning, and the car ploughed wide with full lock. Front wheels lock about as often on Imola's practice (7 a lap on the baseline, at 70 % of the fastest wheel's speed), so easing the brake for it is no quick mend: it would reshape Imola's braking.
+
+**Next:** the same event again, unchanged, to test the rule and to see how often practice fails.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
