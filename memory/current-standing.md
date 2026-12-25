@@ -1,6 +1,6 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-**Running (2026-12-25): Passport stage 0 done and gate 0 passed; stage 1.** First the Imola baseline, one block: practice `optimum-m1`, two `optimum-q2` attempts, both must be clean and under 1:45.593 (first practice without the stored driver map). Then the Oschersleben shakedown (`gtr2-explore.py --track oschersleben --grip 0.85`, 3 laps), then its event. Record: `docs/plan-passport-ledger.md`. Do not edit `scripts/gtr2-drive-lap.py` or `scripts/gtr2_driving/` while a block runs (each session imports them).
+**Passport stage 2 (2026-12-25, evening; tested):** Oschersleben attempts clean, best 1:26.65 (mark 1:25.2); practice finished in 4 of 12 events, mostly stuck on lap 1 at the 1380 m bend. Four of five rule changes used, Imola check passed. Waiting on the user for how to spend the rest. Details: `docs/plan-passport-ledger.md`, "Where stage 2 stands".
 
 Updated 2026-12-24, 12:30. **The plan is now Passport (`docs/plan-passport.md`: other tracks, then other cars), in execution since 2026-12-25 (user: "Execute new plan"); record in `docs/plan-passport-ledger.md`.** Plan M is archived; its lessons are in `docs/postmortem-imola-mc12.md`; what follows is where it left Imola
 (`docs/plan-m-lever-ledger.md`, "Where plan M stopped").
