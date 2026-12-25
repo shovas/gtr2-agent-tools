@@ -414,6 +414,10 @@ simulated from rest at 0.01 s:
 Result: the models are neither too slow to hide I6's braking gain nor faster than a human. No change is proposed (any change stays the user's
 decision). The memory to-do "input realism audit" is answered by this table.
 
+**Note (2026-12-24):** only in part. The steering's "human figure" is the model's own setting (1000 degrees a second, our estimate), and the 0.2 s for a foot has no
+source, so the table shows that the models do what they were set to, not that a person is as quick. Not looked at: reaction time (the driver has none), how
+often the pedals move back and forth (counted later: plan 12, section 11, and `docs/postmortem-imola-mc12.md`, section 4), the clutch, the time between shifts.
+
 ### 15.2 Card 2i: C0, the stage A path, rules 1 and 2 (2026-12-09, `gtr2-optimum-plan.py --mode normal`)
 
 - **C0 passed, with a per-section grip scale.** A uniform scale did not: fitted per lap it ran 0.71 to 0.80 and left systematic section errors of up
