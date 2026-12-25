@@ -7,9 +7,36 @@ Every change to the driver or its inputs carries one of the plan's labels: **inp
 
 The user said "Execute new plan". Stage 0 (no game) first. The marks and limits stand as the plan proposes them; the user has not changed them.
 
+## Stage 0 (2026-12-25, no game)
+
+| Card | Result |
+|---|---|
+| 0.1 | Disguises listed below; `scripts/test_tracks.py` fails if a session asked for another track loads an Imola path, plan or place-named setting, or shares Imola's stored map. |
+| 0.2 | `--track` on `gtr2-explore.py` and `gtr2-block.py`, table `gtr2_driving/tracks.json`; the report and the driver's fuel check take the track from the run. **[T]** For Imola the explore commands, the block's session arguments and a block report print what they printed before. |
+| 0.3 | `track_params.json`: the MC12's entry takes Imola's settings without `--line-opt`, `--line-opt-margin`, `--line-opt-zones` to other tracks; other cars and Imola resolve as before. |
+| 0.4 | Line made by `gtr2-optimum-plan.py --book`: from the start line, no point judged off the track, narrowest room for the car's centre 3.2 m before margins at the path 5.9 m; plot looked at. No structure inside the road at Oschersleben. |
+| 0.5 | Speed plans at 0.92 and 0.85. **[T]** The driver's aim equals the car book on the path at every corner (both tracks). The plan and path files are tracked (`git add -f`). |
+| 0.6 | **[T]** Offline plant, a whole lap inside the corridor at both grips. The turn rule holds in 5 of 11 braking zones at 0.92 (330, 1445, 1845, 1945, 2700 m), two of them only just (20). |
+| 0.7 | See "Prediction". |
+
+**One setting of the line tool changed from the plan's card 0.4.** The extra margin on the inside of corners first faded out at 126 km/h; the plant then ran 0.24 m past the edge at 1995 m (135 km/h), inside the turn. It now fades out at 162 km/h, because the plant shows the same cutting on Imola's proven line at corners up to 137 km/h. Cost in the car book: the line's lap rose from 1:22.5 to 1:23.0 at grip 1.0.
+
+## Prediction (written 2026-12-25, before the first lap)
+
+- Lap, driven as well as `optimum-q2` drives Imola: the car book says 1:23.0 on the new line at grip 1.0; times 1.018 that is **1:24.5** (the plan had 1:23.9 for a line with less inside margin). The car cuts inside its line, which shortens the lap, so somewhat under 1:24.5 is as likely as not. First event expected between **1:24 and 1:26**, as the plan says; not under the pole (1:23.543).
+- Corners expected to fail: the braking into 1445-1625 m and 1945-2040 m (the turn rule holds there, the fastest changes of side load, 31 and 35 m/s3); the narrow places at 184 m (5.2 m between the lines, on the straight) and 1391 m.
+- Rules expected to act: the turn rule in 330, 1445 and 1945 m's braking zones; the light-axle and slide rules not more than at Imola (the track is flat).
+
 ## Disguises removed (the count is a result)
 
-None yet.
+1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
+2. The event kept the driver's stored map (every practice since 2026-12-17 began with Imola's). Now removed before an event and put back after it, on every track.
+3. Fuel per lap was Imola's 3.42 L, in the start check and in the driver's "one more lap" check.
+4. The car's settings were filed under Imola.
+5. The block report judged against Imola's pole and record, and used Imola's lap-to-lap scatter file.
+6. The plan tool was built for Imola (track, files, lap-time window); the new mode takes a track and needs no recorded laps. Its old mode stays Imola's.
+
+Left as it is, not place-named: the steering table's file has Imola in its name and is car data; `optimum` takes the track's sections, corners and regions from the path it is given.
 
 ## Rules amended (the count is a result)
 

@@ -21,11 +21,11 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+from gtr2_driving import tracks  # noqa: E402
 from gtr2_driving.optimum import lapgrid, linetrial  # noqa: E402
 
 RUNS = HERE / "gtr2_ui" / "runs"
 NOISE = RUNS / "optimum" / "lap_noise.npz"
-POLE, RECORD = 105.593, 104.689
 CARS = ("g_throttle", "g_brake", "g_steer", "opt_vplan", "gear")
 
 
@@ -33,6 +33,17 @@ def load(sid):
     run = json.loads((RUNS / ("run_%s.json" % sid)).read_text(encoding="utf-8"))
     path = np.load(RUNS / "optimum" / Path(str(run["options"]["optimum_path"]).replace("\\", "/")).name)
     return run, {k: path[k] for k in path.files}
+
+
+def track_of(run):
+    """The track of a run record (tracks.json); Imola where the record does not say."""
+    stem = Path(str(run["options"].get("aiw") or "4Imol.AIW").replace("\\", "/")).stem
+    return tracks.by_stem(stem) or tracks.get()
+
+
+def noise_file(track):
+    """The scatter file of a track's laps (Imola keeps the plain name)."""
+    return NOISE if track["name"] == tracks.DEFAULT else NOISE.with_name("lap_noise_%s.npz" % track["name"])
 
 
 def last_corner(path):
@@ -69,6 +80,8 @@ def attempt(sid, times=None):
             good.append(t)
         text.append("%.3f%s" % (t, " limit" if bad else " void: last corner before it" if carried else " warm-up" if l["lap"] == 1 else ""))
     best = min(good) if good else None
+    track = track_of(run)
+    pole, record = track["pole"], track["record"] or 0.0
     g = lapgrid.laps(RUNS / run["files"]["full"], path, ("gear",))
     held = {l: corner_gears(g[l], path) for l in g if l >= 2}
     text.append("gears " + " ".join("".join(map(str, x.values())) for x in held.values()))
@@ -76,7 +89,7 @@ def attempt(sid, times=None):
         ds, cut = float(path["s"][1] - path["s"][0]), borders(path)
         clean = {l["lap"] for l in run.get("laps", []) if l["lap"] >= 2 and l.get("clean", True) and l.get("track_limits", 0) == 0}
         times += [[float(g[l]["T"][int(b // ds)] - g[l]["T"][int(a // ds)]) for a, b in zip(cut, cut[1:])] for l in g if l in clean]
-    return best, "%s: %s | %s" % (sid, "MISS, no clean lap" if best is None else "best %.3f%s" % (best, " NEW RECORD" if best < RECORD else " under the pole" if best < POLE else ""), ", ".join(text))
+    return best, "%s: %s | %s" % (sid, "MISS, no clean lap" if best is None else "best %.3f%s" % (best, " NEW RECORD" if best < record else " under the pole" if best < pole else ""), ", ".join(text))
 
 
 def borders(path):
@@ -128,11 +141,11 @@ def split(T, B, lap):
     return float((inv @ M[keep].T @ T[keep])[0]), float(np.sqrt(inv[0, 0]))
 
 
-def scatter(places, ds):
+def scatter(places, ds, noise=NOISE):
     """Lap-to-lap scatter (s) of the time over `places` together, and of the rest of the lap, from the sessions on file: consecutive laps of one session."""
-    if not NOISE.exists():
+    if not noise.exists():
         return float("nan"), float("nan")
-    z = np.load(NOISE)
+    z = np.load(noise)
     here, rest = [], []
     for sid in dict.fromkeys(z["sid"]):
         g = {int(l): {"T": t} for l, t in zip(z["lap"][z["sid"] == sid], z["T"][z["sid"] == sid])}
@@ -172,12 +185,12 @@ def touch(sids, places, arms, first):
                                                       np.abs(g[l]["slip"][q]).max(), np.abs(g[l]["e"][q]).max(), g[l]["D"][q][-1] - g[l]["D"][q][0], g[l]["opt_vplan"][q].min()])
     for sid in sids:      # a record lap in a test session counts as our time, and starts a closer look at the lever when it is a B lap
         best, text = attempt(sid)
-        print("%s best clean lap %s%s" % (sid, "none" if best is None else "%.3f" % best, " NEW RECORD" if best is not None and best < RECORD else ""))
+        print("%s best clean lap %s%s" % (sid, "none" if best is None else "%.3f" % best, " NEW RECORD" if best is not None and best < (track_of(load(sid)[0])["record"] or 0.0) else ""))
     B = np.array([r[2] == "B" for r in rows], float)
     key = [(r[0], r[1]) for r in rows]
     here, f = split(np.array([r[3] for r in rows]), B, key)
     rest, f2 = split(np.array([r[4] - r[3] for r in rows]), B, key)
-    sd, sdr = scatter(places, ds)
+    sd, sdr = scatter(places, ds, noise_file(track_of(run)))
     for r in rows:
         print("%s lap %d %s  places %.3f  lap %.3f" % r[:5])
     for s, q in {c: [x[c] for x in gears] for c in (gears[0] if gears else {})}.items():      # a gear that flips from lap to lap costs or gains more than most levers
@@ -215,7 +228,7 @@ def block(stamp):
     if feed is None or not feed.exists():
         raise SystemExit("no such block")
     read = lambda p: [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()] if p.exists() else []
-    items, best, tests, times, cut = read(feed), {}, {}, {}, None
+    items, best, tests, times, cut, pole = read(feed), {}, {}, {}, None, tracks.get()["pole"]
     for r in read(feed.with_name(feed.name + ".done")):
         item = items[r["n"] - 1]
         if not r["run"]:
@@ -223,6 +236,7 @@ def block(stamp):
         elif item["kind"] == "attempt":
             b, text = attempt(r["run"], times.setdefault(item.get("driver", item["name"]), []))
             cut = cut or borders(load(r["run"])[1])
+            pole = track_of(load(r["run"])[0])["pole"]
             print("%-14s %s" % (item.get("driver", item["name"]), text))
             best.setdefault(item.get("driver", item["name"]), []).append(b)
         else:
@@ -234,7 +248,7 @@ def block(stamp):
         print()
     for name, b in best.items():
         ok = [q for q in b if q is not None]
-        print("%-14s %d attempts, %d missed%s, under the pole %d" % (name, len(b), len(b) - len(ok), ", mean best %.3f" % np.mean(ok) if ok else "", sum(q < POLE for q in ok)))
+        print("%-14s %d attempts, %d missed%s, under the pole %d" % (name, len(b), len(b) - len(ok), ", mean best %.3f" % np.mean(ok) if ok else "", sum(q < pole for q in ok)))
     if cut:      # against the qualifying driver where the block has it, whoever drove first
         sections(dict(sorted(times.items(), key=lambda x: {"q2": 0, "q1": 1, "m1": 2}.get(x[0], 3))), cut)
 
@@ -252,11 +266,12 @@ def main():
         sid, lap, T = [], [], []
         for i in a.noise:
             run, path = load(i)
+            noise = noise_file(track_of(run))
             for l, g in lapgrid.laps(RUNS / run["files"]["full"], path).items():
                 if l >= 3:
                     sid.append(i), lap.append(l), T.append(g["T"])
-        np.savez_compressed(NOISE, sid=np.array(sid), lap=np.array(lap), T=np.array(T), s=path["s"])
-        print("%d laps of %d sessions written to %s" % (len(T), len(a.noise), NOISE.name))
+        np.savez_compressed(noise, sid=np.array(sid), lap=np.array(lap), T=np.array(T), s=path["s"])
+        print("%d laps of %d sessions written to %s" % (len(T), len(a.noise), noise.name))
     elif a.runs and a.places:
         touch(a.runs, ranges(a.places), a.arms * len(a.runs) if len(a.arms) == 1 else a.arms, a.first)
     elif a.runs:

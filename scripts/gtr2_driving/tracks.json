@@ -1,0 +1,5 @@
+{
+ "imola": {"venue": "Imola", "stem": "4Imol", "layout": "Imola4Imol", "lap_litres": 3.42, "pole": 105.593, "record": 104.689, "attempt_laps": 3},
+ "oschersleben": {"venue": "Oschersleben", "stem": "4Oschersleben", "layout": "Oschersleben4Oschersleben", "lap_litres": 2.5, "pole": 83.543, "record": null, "attempt_laps": 4,
+  "plan_dir": "scripts/gtr2_ui/runs/optimum/oschersleben", "grip": 0.92}
+}

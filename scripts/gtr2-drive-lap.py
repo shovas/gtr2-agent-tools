@@ -40,6 +40,7 @@ import racingline  # noqa: E402
 import follower  # noqa: E402
 from inputs import Follower, RackModel  # noqa: E402
 import horizon  # noqa: E402
+import tracks  # noqa: E402  (plan Passport: the car's settings on any track)
 import fuelbudget  # noqa: E402  (plan 12 section 59: one more lap at the line?)
 import runrecord  # noqa: E402  (one record per run: options, code version, events, fuel, laps)
 import wear as gamewear  # noqa: E402  (tyre wear and fuel from the game's memory, read only; plan I S0)
@@ -701,7 +702,7 @@ def main():
     # are applied before the --fast/slow preset fills in what is still unset.
     params_file = Path(__file__).resolve().parent / "gtr2_driving" / "track_params.json"
     all_params = {} if args.no_track_params or not params_file.exists() else json.loads(params_file.read_text())
-    extra = all_params.get(Path(args.aiw).stem.lower())
+    extra = tracks.params_for(all_params, Path(args.aiw).stem.lower(), args.car_key)
     if args.fixed and all_params.get(Path(args.aiw).stem.lower() + ":fixed"):
         extra = ((extra or "") + " " + all_params[Path(args.aiw).stem.lower() + ":fixed"]).strip()
     if extra:
@@ -3409,7 +3410,7 @@ def main():
                 if fnow_ is not None and not args.no_fuel_guard:      # plan 12 section 59: at the line, end the session when one more lap would not fit
                     if wd_.get("flap") != tel["lap"]:
                         wd_["flap"] = tel["lap"]
-                        if tel["lap"] - start_lap >= 1 and not fuelbudget.one_more_lap(fnow_):
+                        if tel["lap"] - start_lap >= 1 and not fuelbudget.one_more_lap(fnow_, lap=fuelbudget.lap_litres(Path(args.aiw).stem)):
                             print("fuel: %.1f L at the line does not cover another lap: session ended" % fnow_, flush=True)
                             live_event("FUEL", now - t0, x, z, speed, "%.1f L left: session ended at the line" % fnow_)
                             result["outcome"] = "stop: fuel for one more lap missing (%.1f L)" % fnow_

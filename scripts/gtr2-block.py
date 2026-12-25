@@ -33,6 +33,7 @@ CURRENT = RUNS / "block_current.json"
 KINDS = {"attempt": (3, 14), "touch": (7, 27)}      # flying laps, FuelSetting (litres - 1)
 sys.path.insert(0, str(HERE / "gtr2_driving"))
 import fuelbudget  # noqa: E402
+import tracks  # noqa: E402
 
 
 def load(name):
@@ -42,12 +43,12 @@ def load(name):
     return m
 
 
-def session_args(base, kind, laps, options="", alt=(), pattern="ABABA", offtracks=2, memory=""):
+def session_args(base, kind, laps, options="", alt=(), pattern="ABABA", offtracks=2, memory="", own=""):
     """The driver's arguments of one session after practice, as gtr2-explore.py --event makes them, with the lap switch for a touch session."""
     explore = load("gtr2-explore")
     paired = explore.load_paired()
     args = explore.drive_args(paired.resolve(explore.BASE, paired.load_models())["options"], explore.STRETCH, "none", (0.0,) * laps, offtracks)
-    args += " " + base + (" " + options if options else "") + " --optimum-event-load " + (memory or explore.EVENT)
+    args += " " + base + (" " + own if own else "") + (" " + options if options else "") + " --optimum-event-load " + (memory or explore.EVENT)
     if kind == "touch":
         args += " --optimum-lap-alt %d:%s" % (laps - len(pattern) + 1, pattern) + "".join(" --optimum-alt-arg " + a for a in alt)
     return args.split()
@@ -70,6 +71,9 @@ def main():
     p = sub.add_parser("start")
     p.add_argument("base", type=Path, help="option file of the base driver")
     p.add_argument("--laps", type=int, default=10, help="practice flying laps")
+    p.add_argument("--track", choices=tracks.names(), default=tracks.DEFAULT, help="the track (gtr2_driving/tracks.json)")
+    p.add_argument("--grip", type=float, default=None, help="a track with its own speed plans: the aimed grip of the one to drive")
+    p.add_argument("--run-timeout", type=int, default=0, help="seconds one driver run may take (default: the practice's; raise it for a race stint)")
     p.add_argument("--practice-options", default="", help="for the practice only; must not change the driving (except to provoke an incident on purpose, when what practice learns from one is the question)")
     p.add_argument("--run", action="store_true", help="start the game")
     p = sub.add_parser("add")
@@ -94,12 +98,17 @@ def main():
         feed = RUNS / ("block_%s.jsonl" % stamp)
         cmd = [str(HERE / ".venv" / "Scripts" / "python.exe"), "-I", str(HERE / "gtr2-explore.py"), "--kind", "none", "--laps", str(a.laps), "--event", "3", "--event-sessions", "1",
                "--event-feed", str(feed), "--extra=" + (base + " " + a.practice_options).strip(), "--run"]
+        own = tracks.driver_options(tracks.get(a.track), a.grip)      # "" at Imola
+        if own:
+            cmd[-1:-1] = ["--track", a.track] + (["--grip", "%g" % a.grip] if a.grip else [])
+        if a.run_timeout:
+            cmd[-1:-1] = ["--run-timeout", str(a.run_timeout)]
         if not a.run:
             print(subprocess.list2cmdline(cmd))
             print("nothing started (give --run)")
             return 0
         feed.write_text("", encoding="utf-8")
-        CURRENT.write_text(json.dumps({"stamp": stamp, "feed": feed.name, "base": base}), encoding="utf-8")
+        CURRENT.write_text(json.dumps({"stamp": stamp, "feed": feed.name, "base": base, **({"track": a.track, "own": own} if own else {})}), encoding="utf-8")
         print("block %s: practice of %d laps, then the sessions added with \"add\"" % (stamp, a.laps), flush=True)
         r = subprocess.run(cmd, cwd=str(HERE.parent), check=False)
         CURRENT.unlink(missing_ok=True)
@@ -120,8 +129,9 @@ def main():
     if a.cmd == "stop":
         row = {"stop": True}
     else:
-        laps, fuel = a.laps or KINDS[a.kind][0], a.fuel or KINDS[a.kind][1]
-        if laps > fuelbudget.laps_possible(fuelbudget.litres(fuel)):
+        track = tracks.get(c.get("track", tracks.DEFAULT))
+        laps, fuel = a.laps or (track["attempt_laps"] if a.kind == "attempt" else KINDS[a.kind][0]), a.fuel or KINDS[a.kind][1]
+        if laps > fuelbudget.laps_possible(fuelbudget.litres(fuel), track["lap_litres"]):
             raise SystemExit("%d laps do not fit %.0f L" % (laps, fuelbudget.litres(fuel)))
         if a.kind == "touch" and (not re.fullmatch("[AB]+", a.pattern) or len(a.pattern) > laps - 1):
             raise SystemExit("--pattern: letters A and B, at most one for each lap after the warm-up lap")
@@ -134,7 +144,7 @@ def main():
         if a.memory and not ((RUNS / a.memory).exists() and (RUNS / a.memory).stat().st_mtime > time.mktime(time.strptime(c["stamp"], "%Y%m%d_%H%M%S"))):
             raise SystemExit("--memory: no file of this block in runs/")
         row = {"name": a.name, "driver": a.driver or a.name, "places": a.places, "kind": a.kind, "options": a.options, "alt": a.alt, "pattern": a.pattern if a.kind == "touch" else "", "laps": laps, "fuel": fuel,
-               "args": session_args(c["base"], a.kind, laps, a.options, a.alt, a.pattern, memory=a.memory)}
+               "args": session_args(c["base"], a.kind, laps, a.options, a.alt, a.pattern, memory=a.memory, own=c.get("own", ""))}
     with feed.open("a", encoding="utf-8") as f:
         f.write(json.dumps(row) + "\n")
     print("added to block %s as session %d: %s" % (c["stamp"], len(lines(feed)), row.get("name", "stop")))

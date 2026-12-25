@@ -128,9 +128,10 @@ class BookPhysics:
     backward passes on two laps with the friction ellipse between the lateral use and the longitudinal limits. `scale` multiplies the grip limits
     (lateral and braking); the engine's drive limit is not scaled. kappa is smoothed over `span` metres (a driven path is noisy)."""
 
-    def __init__(self, book, scale=1.0, span=10.0, vmax=90.0, elevation=None):
+    def __init__(self, book, scale=1.0, span=10.0, vmax=90.0, elevation=None, between=False):
         self.G = book.ggv()
         self.scale, self.span, self.vmax = scale, span, vmax
+        self.between = between                # corner speeds between the table's 1 m/s steps (a bend then has one slowest point, not a flat stretch)
         self.elevation = elevation            # per point (m), same order as the points: adds the gradient g dy/ds to both passes
 
     def _kappa(self, points):
@@ -150,6 +151,12 @@ class BookPhysics:
         ok = v_tab ** 2 * k[:, None] <= s[:, None] * G["ay_max"][None, :]
         idx = np.where(ok.all(axis=1), len(v_tab) - 1, np.argmin(ok, axis=1) - 1)
         vc = np.where(idx >= 0, v_tab[np.maximum(idx, 0)], v_tab[0])
+        if self.between:
+            over = v_tab ** 2 * k[:, None] - s[:, None] * G["ay_max"][None, :]      # over the limit where positive
+            a = np.clip(idx, 0, len(v_tab) - 2)
+            y0, y1 = over[np.arange(len(a)), a], over[np.arange(len(a)), a + 1]
+            part = np.clip(-y0 / np.where(y1 - y0 > 1e-9, y1 - y0, 1.0), 0.0, 1.0)
+            vc = np.where(idx >= 0, v_tab[a] + part * (v_tab[a + 1] - v_tab[a]), vc)
         vc = np.where(ok.all(axis=1), self.vmax, vc)
         n = len(points)
         if self.elevation is not None:

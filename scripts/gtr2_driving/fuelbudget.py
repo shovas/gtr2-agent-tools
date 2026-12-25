@@ -8,6 +8,13 @@ and the driver ends a session at the line when one more lap would not fit.
 LAP, START, RESERVE, FUEL_SETTING_OFFSET = 3.42, 3.3, 0.5, 1.0
 
 
+def lap_litres(stem):
+    """Litres a lap at a track (tracks.json, by AIW stem); Imola's figure for one that is not in the table."""
+    import tracks
+    t = tracks.by_stem(stem)
+    return float(t["lap_litres"]) if t else LAP
+
+
 def litres(setting):
     """Litres in the tank for a FuelSetting (the game's setting is litres minus one)."""
     return float(setting) + FUEL_SETTING_OFFSET

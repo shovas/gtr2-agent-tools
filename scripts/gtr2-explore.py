@@ -24,8 +24,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / "gtr2_driving"))
 from horizon import provoke  # noqa: E402
+import tracks  # noqa: E402
 
-def fuel_check(args):
+def fuel_check(args, lap=None):
     """Plan 12 section 59: refuse a session the fuel cannot finish (2026-12-17: a 20-lap practice on 50 L ran dry on lap 14)."""
     import re
     import fuelbudget
@@ -41,8 +42,9 @@ def fuel_check(args):
     if args.event:
         plan += [("qualifying", args.event_fuel if args.event_fuel is not None else setting, args.event)]
     for name, s, laps in plan:
-        have, can = fuelbudget.litres(s), fuelbudget.laps_possible(fuelbudget.litres(s))
-        print("fuel budget: %s %d laps on %.0f L (FuelSetting %d): %d possible, %.1f L needed" % (name, laps, have, s, can, fuelbudget.needed(laps)), flush=True)
+        lap_ = lap or fuelbudget.LAP
+        have, can = fuelbudget.litres(s), fuelbudget.laps_possible(fuelbudget.litres(s), lap_)
+        print("fuel budget: %s %d laps on %.0f L (FuelSetting %d): %d possible, %.1f L needed" % (name, laps, have, s, can, fuelbudget.needed(laps, lap_)), flush=True)
         if laps > can:
             raise SystemExit("fuel budget: %s of %d laps does not fit %.0f L (%d laps at most); split it into sessions or raise FuelSetting" % (name, laps, have, can))
 
@@ -54,7 +56,6 @@ LEVELS = {"power": {"quick": (0.6, 0.8, 1.0), "normal": (0.5, 0.65, 0.8, 0.9, 1.
           "none": {"quick": (0.0, 0.0), "normal": (0.0, 0.0, 0.0), "full": (0.0,) * 5}}      # "none": no provocation, only flying laps (a check of the setup with the full-rate log); the values are unused
 SEQUENCE = "sequence_memory.npz"      # in gtr2_ui/runs: the memory of one learning and trial sequence
 EVENT = "optimum_event.json"      # in gtr2_ui/runs: what optimum learned in the practice of one event (--event)
-LEARNED = HERE / "gtr2_driving" / "learned" / "4imol_gt_maserati_mc12.json"
 
 
 def load_paired():
@@ -94,6 +95,9 @@ def main():
     ap.add_argument("--event-alt", default="", metavar="OPTIONS", help="--event: driver options the practice also gets and, of the qualifying sessions, only those marked B in --event-order: both arms load one practice's memory")
     ap.add_argument("--event-order", default="", metavar="ABA", help="--event-alt: one letter for each qualifying session, A without the options, B with them")
     ap.add_argument("--extra", default="", help="more driver arguments, appended last so they win (the rate options of docs/horizon-human-model-program.md, e.g. \"--loop-hz 0 --axis-hz 0 --horizon-hz 25\" for the old 43 Hz loop; every session with --follower horizon now defaults to 100 Hz)")
+    ap.add_argument("--track", choices=tracks.names(), default=tracks.DEFAULT, help="the track (gtr2_driving/tracks.json)")
+    ap.add_argument("--grip", type=float, default=None, help="a track with its own speed plans: the aimed grip of the one to drive (default: the table's)")
+    ap.add_argument("--run-timeout", type=int, default=0, help="seconds one driver run may take (default: 130 a flying lap of --laps, plus 500)")
     ap.add_argument("--run", action="store_true", help="start the game session (only with the user's agreement)")
     args = ap.parse_args()
     levels = LEVELS[args.kind][args.mode]
@@ -111,7 +115,13 @@ def main():
             raise SystemExit("--event: practice is at least 10 flying laps in a row, at least one qualifying session of one lap, FuelSetting 1 to 99")
     if bool(args.event_alt) != bool(args.event_order) or args.event_order and (not args.event or len(args.event_order) != args.event_sessions or set(args.event_order) - set("AB")):
         raise SystemExit("--event-alt goes with --event and an --event-order of A and B, one letter for each qualifying session")
-    fuel_check(args)
+    track = tracks.get(args.track)
+    own = tracks.driver_options(track, args.grip)      # "" at Imola
+    if own and args.kind != "none" and tuple(args.stretch) == STRETCH:
+        raise SystemExit("--stretch is in Imola's metres: give this track's")
+    if own and (args.control or args.shadow):
+        raise SystemExit("--control and --shadow use Imola's fitted path: not at another track")
+    fuel_check(args, track["lap_litres"])
     if args.laps:
         if args.kind != "none":
             raise SystemExit("--laps goes with --kind none")
@@ -129,8 +139,11 @@ def main():
     if args.extra:
         drive += " " + args.extra
         trial += (" " + args.extra) if trial else ""
+    if own:      # after the model's options, which name Imola's files
+        drive += " " + own
+        trial += (" " + own) if trial else ""
     if args.event:
-        trial = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, (0.0,) * args.event, args.offtracks) + " " + args.extra + " --optimum-event-load " + EVENT
+        trial = drive_args(paired.resolve(BASE, paired.load_models())["options"], args.stretch, args.kind, (0.0,) * args.event, args.offtracks) + " " + args.extra + ((" " + own) if own else "") + " --optimum-event-load " + EVENT
         drive += (" " + args.event_alt if args.event_alt else "") + " --optimum-event-save " + EVENT
     if args.kind == "none":
         print("plain session (mode %s): %d flying laps, no provocation; stops after %d off-track(s) or the end" % (args.mode, len(levels), args.offtracks))
@@ -151,9 +164,11 @@ def main():
     if dirty.strip():
         raise SystemExit("the game folder has uncommitted UserData or ReplayData changes: nothing started")
     stamp = time.strftime("%Y%m%d_%H%M%S")
-    keep = LEARNED.with_name(LEARNED.name + ".explore_%s.bak" % stamp)
-    if LEARNED.exists():
-        shutil.copyfile(LEARNED, keep)
+    learned = tracks.memory_file(track)
+    keep = learned.with_name(learned.name + ".explore_%s.bak" % stamp)
+    had = learned.exists()
+    if had:
+        shutil.copyfile(learned, keep)
     runs = HERE / "gtr2_ui" / "runs"
     before = set(runs.glob("signals_*.csv")) | set(runs.glob("full_*.csv"))
     out = runs / ("explore_%s.out" % stamp)
@@ -162,21 +177,22 @@ def main():
         (runs / name).unlink(missing_ok=True)      # nothing of an earlier sequence
     for old in list(runs.glob("lap_drive_trial*.log")) + [runs / "lap_drive_learning.log"]:
         old.unlink(missing_ok=True)
-    if args.learn_trial:
-        LEARNED.unlink(missing_ok=True)      # nor the driver's stored grip map: it starts empty, the trial loads what this learning session wrote, and the stored file is put back below
+    if args.learn_trial or args.event:
+        learned.unlink(missing_ok=True)      # nor the driver's stored grip map: it starts empty, the trial loads what this learning session wrote, and the stored file is put back below
     try:
         print("starting; live output in %s" % out.name, flush=True)
         with out.open("w", encoding="utf-8") as f:
-            code = subprocess.run([str(paired.PY), "-I", str(HERE / "gtr2-lap-check.py"), paired.LAYOUT, "--car", "gt/maserati_mc12", "--input", "wheel",
-                                   "--timeout", str(130 * laps + 500), "--drive-args=" + drive] + (["--trial-args=" + trial, "--learn-laps", str(laps)] if trial else []) + (["--learn-judge", "completed", "--trials", str(args.event_sessions)] + (["--trial-fuel", str(args.event_fuel)] if args.event_fuel is not None else []) + (["--trial-alt=" + args.event_alt, "--trial-order", args.event_order] if args.event_alt else []) + (["--trial-feed", args.event_feed] if args.event_feed else []) if args.event else []), cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
+            code = subprocess.run([str(paired.PY), "-I", str(HERE / "gtr2-lap-check.py"), paired.LAYOUT if not own else track["layout"], "--car", "gt/maserati_mc12", "--input", "wheel",
+                                   "--timeout", str(args.run_timeout or 130 * laps + 500), "--drive-args=" + drive] + (["--trial-args=" + trial, "--learn-laps", str(laps)] if trial else []) + (["--learn-judge", "completed", "--trials", str(args.event_sessions)] + (["--trial-fuel", str(args.event_fuel)] if args.event_fuel is not None else []) + (["--trial-alt=" + args.event_alt, "--trial-order", args.event_order] if args.event_alt else []) + (["--trial-feed", args.event_feed] if args.event_feed else []) if args.event else []), cwd=str(HERE.parent), stdout=f, stderr=subprocess.STDOUT, check=False).returncode
     finally:
         for name in (SEQUENCE, SEQUENCE + ".choose.json", EVENT):
             (runs / name).unlink(missing_ok=True)      # the sequence is over or void: its memory ends with it
-        if args.learn_trial and LEARNED.exists():
-            shutil.copyfile(LEARNED, runs / "sequence_driver_map.json")      # what the sequence learned, for reading only: nothing loads it
-            LEARNED.unlink()
-        if keep.exists():
-            shutil.copyfile(keep, LEARNED)
+        if args.learn_trial and learned.exists():
+            shutil.copyfile(learned, runs / "sequence_driver_map.json")      # what the sequence learned, for reading only: nothing loads it
+        if args.learn_trial or args.event:
+            learned.unlink(missing_ok=True)
+        if had:
+            shutil.copyfile(keep, learned)
         closed = paired.wait_game_closed(60)
         if closed:
             paired.revert_game()
@@ -192,7 +208,7 @@ def main():
             if src.exists():
                 shutil.copyfile(src, runs / ("explore_%s.%s.log" % (stamp, src.stem[len("lap_drive_"):])))
     with (runs / "explore.jsonl").open("a", encoding="utf-8") as f:
-        f.write(json.dumps({"stamp": stamp, "mode": args.mode, "kind": args.kind, "stretch": args.stretch, "levels": levels,
+        f.write(json.dumps({**({"track": args.track} if own else {}), "stamp": stamp, "mode": args.mode, "kind": args.kind, "stretch": args.stretch, "levels": levels,
                             "lap_check": code, "logs": new, "events": events}) + "\n")
     print("\n".join(events) or "no provocation events")
     print("logs: %s; lap check returned %d (off-tracks are expected and do not count)" % (", ".join(new) or "none", code))
