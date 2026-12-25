@@ -16,7 +16,7 @@ It replaces plan M and its rapid experiments (archived the same day: `docs/plan-
 
 - **Cleaner test.** On a new track nothing about the driving should need to change, so a failure points at an Imola number in disguise. A new car must be measured first (steering response, brake map, drive, braking and side-force limits were all measured on the MC12), and a failure there could be a bad measurement.
 - **Biggest doubt first.** `optimum-m1` has about 45 tuned numbers and `optimum-q2` seven more options, all chosen at Imola. A new track tests them on corners they have never seen; a new car at Imola meets the same ten corners.
-- **Why Oschersleben:** the real MC12 raced there in 2004 (its first win); the 2004 pole is in the game's track file (1:23.543, Saleen S7-R; the same time in the published qualifying result); 3.66 km, so a practice is a quarter shorter than at Imola; more slow corners and direction changes. It is flat (7 m of height), so hills are left for the second track.
+- **Why Oschersleben:** the real MC12 raced there in 2004 (its first win); the 2004 pole is in the game's track file (1:23.543, Saleen S7-R; the same time in the published qualifying result); 3.66 km, so a practice is a quarter shorter than at Imola; more slow corners and direction changes. It is flat (7 m of height; by the track file's heights no 25 m stretch changes the wheel load by more than 12 %, against nine at Imola), so hills are left for the second track.
 
 ## What we know already (read-only checks, 2026-12-24)
 
@@ -53,7 +53,7 @@ Even a finished line leaves only 0.1 to 0.3 s under the pole, where Imola has 0.
    *The number of rules amended is itself a result:* it says how much of the driver was Imola.
 3. **Predictions first.** Lap time, the corners expected to fail and which rules will act are written down before a first event on any track.
 4. **Imola check.** An amended rule drives one Imola practice with two attempts of the old and two of the new driver (A B B A). It stays only if the new one is not more than 0.08 s slower on average, still beats 1:45.593 in both attempts and stays clean.
-5. **The second track stays closed.** No lap, no line and no tuning there before stage 5. Proposed: Brno 2004, of which only length, width, height and a rough count of corners have been read.
+5. **The second track stays closed.** No lap, no line and no tuning there before stage 5. Proposed: Brno 2004, of which only length, width, height (with how much its dips and crests change the wheel load, 2026-12-24) and a rough count of corners have been read.
 6. **Unchanged:** Simulation mode, no aids, human-like inputs, track limits by geometry, event-scoped learning (no stored maps from earlier events), no game-physics changes, no AI line or commands, only the counted lap and the corner before it must be clean, infrastructure failures are not driving failures, telemetry is kept.
 7. **Protocol, the same as at Imola:** one practice of 10 flying laps on 50 L, then attempts on 15 L. At this track 15 L gives four flying laps (one warm-up, three fast) for the same distance as Imola's three; the best clean lap counts. A longer track gets the litres three flying laps need (Brno: 16 L).
 

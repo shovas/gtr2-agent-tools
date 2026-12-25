@@ -25,6 +25,8 @@ Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[O]*
   Arrival looks the same on laps that slide and laps that do not.
 - **[O]** (2026-12-24, 20 laps) Bumps at 478, 2650, 2698 and 4600 m take up to half the load off the rear axle under full throttle; the wheels spin for 0.02 to 0.10 s and grip by themselves. The easing rule answered each
   with a cut that arrived 0.1 s later, when the load was back: 0.52 s of full throttle a lap. **[T]** Left on while the rear slips under 4.7 degrees (`--optimum-bump-hold`): 0.17 s a lap (ten alternate laps); up to 6 degrees: no better, slides.
+- **[T]** (2026-12-24) The road adds load in the dips at 1700 m (1.27 times a flat road) and 2600 m (peak 1.6 at 2608 m, where the car turns at 23 m/s2 for 0.35 s in qualifying, 17 in practice) and takes it off
+  over the crests at 1650, 1825, 2250 and 2725 m (0.81 to 0.88). The track file's heights show the same places.
 
 ## Gear at 3140 m
 

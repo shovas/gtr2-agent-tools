@@ -2261,6 +2261,8 @@ the lightest places repeat to within 0.00 to 0.03 from lap to lap (2250 m 0.81, 
 grant the car crosses one: 2150 m 0.95, 2175 m 0.90, 2225 m 0.87, 2250 m 0.81. After 1150 m (0.98 to 1.04) and 3850 m (0.96 to 1.07) there is none.
 **So a crest explains the 2100 m lifts in part and the 1150 m and 3850 m lifts not at all;** crests are repeatable enough to be learned in practice,
 but they are not the general cause of forced lifts.
+(Added 2026-12-24, 30 full logs of December 19 to 24: the same places again, and the dips: 1700 m 1.27, 2425 m 1.17, 2600 m 1.17 in practice and 1.25 with
+the speeds of `optimum-q2`. The heights in the track file predict the load per 25 m from v² times the vertical curvature with a correlation of 0.82, rms error 0.034.)
 
 ### 59.9 New pass rule; the 1.20 ceiling becomes the qualifying base (user, 2026-12-18)
 
