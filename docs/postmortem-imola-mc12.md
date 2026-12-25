@@ -209,7 +209,7 @@ From the 1:52.4 of plan G to the 1:44.9 of `optimum-q2`. The parts add to about 
 | Quantity | Value | How sure |
 |---|---|---|
 | Mass with driver | 1,250 kg without fuel (the file); the logs agree: 1,261 to 1,274 kg with the fuel aboard, 0.74 kg a litre | [T] |
-| Wheel load by axle, N (v in m/s) | front 5,007 + 1.055 v² − 117 a, rear 7,140 + 1.493 v² + 95 a (a = forward acceleration, m/s²) | [T], second fit, used by the offline model; the first fit without a is within 6 %. Fitted again on 20 logs (December 14, 15 and 24), the terms in a are −163 and +130: at full braking the front carries 6 to 7 % more than the offline model says, the rear 5 % less |
+| Wheel load by axle, N (v in m/s) | front 5,007 + 1.055 v² − 117 a, rear 7,140 + 1.493 v² + 95 a (a = forward acceleration, m/s²) | [T], second fit, used by the offline model; the first fit without a is within 6 %. Fitted again on 20 logs (December 14, 15 and 24), the terms in a are −163 and +130, and on 12 other logs they hold: at full braking the front carries 7 % more than the offline model says, the rear 5 to 6 % less |
 | Braking at full pedal | 13 to 15 m/s² (median 14.6 on December 15, 14.4 on December 23 and 24), nearly flat from 35 to 70 m/s, no lock-up on a straight; 8.3 at 0.45 of pedal. Stamped on late and carried into a turn it locks the fronts; a brake balance further back (63 or 68 instead of 58) was slower and let the rear go | [T] |
 | Drive at full throttle | 6.4 m/s² at 30 m/s, 5.2 at 42, 3.7 at 52, 2.3 at 67; the car file promises 10 to 50 % more. In a turn the engine is the limit up to about 7 m/s² of side acceleration, the tyres above 12 | [T] |
 | Cornering | 16 to 18 m/s² held for 0.3 s at 20 to 50 m/s (the highest 1 % of driving); combined peak 19 to 21 | [T] |
