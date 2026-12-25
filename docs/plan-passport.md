@@ -83,7 +83,7 @@ Even a finished line leaves only 0.1 to 0.3 s under the pole, where Imola has 0.
 - Path and plan files are named in the driver's option line; the steering table has Imola in its file name but is car data.
 - Not a disguise but at risk: section length 250 m, corner regions, "unfinished" limit 0.84, turning-rate limit 20, ceiling 1.025, all chosen at Imola.
 
-**Gate 0:** all cards done, Imola unchanged. Else no driving.
+**Gate 0:** all cards done, Imola unchanged (the stored map apart). Else no driving.
 
 ### Stage 1: first contact (two runs of the game, about an hour)
 
@@ -105,7 +105,7 @@ Reported whatever the result: lap against prediction, off-tracks, slides, what p
 - For each: what happened, in the raw log; is it line, speed plan, or a rule? Then its label. Only then a change.
 - Changes of driving are tried the way that worked at Imola (a 7-lap session with and without it on alternate laps, places named beforehand, follow at 0.03 s and twice the error), and pass the Imola check before they stay.
 - **Done** when a new event, as in stage 1, meets its three marks.
-- **Budget:** at most five amended rules or two days, whichever comes first. If "Arrives" and "Learns" are still missed then, the honest answer is that the driver does not travel yet, and the plan returns to the user with the list of causes.
+- **Budget:** at most five amended rules or two days, whichever comes first. If a mark is still missed then, the plan returns to the user with the list of causes; if it is "Arrives" or "Learns", the honest answer is that the driver does not travel yet.
 
 ### Stage 3: the line
 
@@ -113,7 +113,7 @@ Imola's line came from a model optimum used only where driving measured a gain (
 
 ### Stage 4: prove it at Oschersleben
 
-- Driver frozen again. Three new practices, two attempts each. **Pass: the pole beaten in at least five of six attempts.** One failed proof is allowed only with new changes behind it.
+- Driver frozen again. Three new practices, two attempts each. **Pass: the pole beaten in at least five of six attempts.** After a failed proof, one more is run only with a new change behind it.
 - **Race:** `optimum-m1-race` drives a full 50 L stint (about 18 laps) twice. Pass (proposed): no track limit, and after lap 1 no lap more than 1 s slower than the stint's median. This also answers the open question of how it lasts on worn tyres. The target is set after the qualifying result; no real MC12 race times for this track are on file yet.
 
 ### Stage 5: the closed track
