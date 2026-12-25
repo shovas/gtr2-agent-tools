@@ -85,10 +85,11 @@ Even a finished line leaves only 0.1 to 0.3 s under the pole, where Imola has 0.
 
 **Gate 0:** all cards done, Imola unchanged (the stored map apart). Else no driving.
 
-### Stage 1: first contact (two runs of the game if the shakedown passes at once, about an hour)
+### Stage 1: first contact (three runs of the game if the shakedown passes at once, about 1 hour 40 minutes)
 
-1. **Shakedown,** `optimum-m1`, 3 flying laps at aimed grip 0.85: leaving the garage and the pits, the hand-over at the line, track limits, lap times, fuel per lap, logs. Stop at the second off-track (an option does it) or the first wall contact (no option does: a stop request is written when the live log shows one, `docs/lap-session-monitoring.md`). Repairs of kind *input* or *disguise* only. Three tries at most; then the user hears why it does not get round.
-2. **The event,** driver frozen: practice of 10 laps, two attempts of `optimum-q2`, and with the same practice two of `optimum-m1` (order q2, m1, m1, q2) to see whether the qualifying rules carry over as a set. Run it with `gtr2-block.py`: `gtr2-explore.py --event-alt` would give the practice the other driver's options too. Practice stops at six off-tracks, an attempt at two.
+1. **Imola baseline.** The frozen driver has never been driven without the stored map (card 0.2), so first: one Imola practice and two attempts of `optimum-q2`. Both must be clean and beat 1:45.593 (proof average with the map: 1:44.930); if not, the cause is found before Oschersleben.
+2. **Shakedown,** `optimum-m1`, 3 flying laps at aimed grip 0.85: leaving the garage and the pits, the hand-over at the line, track limits, lap times, fuel per lap, logs. Stop at the second off-track (an option does it) or the first wall contact (no option does: a stop request is written when the live log shows one, `docs/lap-session-monitoring.md`). Repairs of kind *input* or *disguise* only. Three tries at most; then the user hears why it does not get round.
+3. **The event,** driver frozen: practice of 10 laps, two attempts of `optimum-q2`, and with the same practice two of `optimum-m1` (order q2, m1, m1, q2) to see whether the qualifying rules carry over as a set. Run it with `gtr2-block.py`: `gtr2-explore.py --event-alt` would give the practice the other driver's options too. Practice stops at six off-tracks, an attempt at two.
 
 | Mark | Asked | If missed |
 |---|---|---|
@@ -134,7 +135,7 @@ A tool that measures a car's steering, brakes and drive in a few laps is needed 
 | Stage | Driving |
 |---|---|
 | 0 | none |
-| 1 | about an hour |
+| 1 | about 1 hour 40 minutes |
 | 2 | open; one lever about 15 minutes, one Imola check about 55 (about 1 hour 20 minutes with two practices) |
 | 3 | about two hours |
 | 4 | about 1 hour 45 minutes for the proof, 1 hour 30 minutes for two race stints, each after its practice |
