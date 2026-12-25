@@ -62,8 +62,8 @@ Best clean lap at the end of each phase, from the recorded results. Effort count
 | `designed`, Nov 30 | 11 % | 48 % | 4400 to 4800 m (48 %), 2400 to 2800 m (28 %) |
 | `designed`, Dec 1 to 5 | 5 % | 69 % | 700 to 900 m (56 %), 2400 to 2800 m (42 %) |
 | `horizon` | 5 % | 72 % | 2400 to 2800 m (26 %), then 2100, 1400 and 1100 m |
-| `optimum`, plans G to J | 8 % | 58 % | 1900 to 2250 m (32 %), 2400 to 2800 m (20 %) |
-| Plans K and L, Dec 14 to 18 | 3 % | 87 % | 2400 to 2800 m (54 %), 1900 to 2250 m (20 %) |
+| `optimum`, plans G to J | 8 % | 57 % | 1900 to 2300 m (32 %), 2400 to 2800 m (20 %) |
+| Plans K and L, Dec 14 to 18 | 3 % | 87 % | 2400 to 2800 m (54 %), 1900 to 2300 m (20 %) |
 | Plan M, Dec 18 to 24 | 2 % | 89 % | 2400 to 2800 m (61 %), 4400 to 4800 m (17 %) |
 
 **The worst corner of November is not in that table:** the bend at 3920 m. Until November 29 `designed` spent half of its time off the road there, and a third of its sessions had their last off-track there, most of them stopping for good. It had nearly always been off earlier in the same lap (98 %), so the table counts those laps elsewhere. The first driver, November 22 to 25, spent 30 % of its time off the road there. Section 5 says what cured it.
@@ -260,7 +260,7 @@ Correcting section times for the state at the section's entry (speed, gear, yaw,
 - Averages over events that differ in gear, seed or fuel. The opposite too: the same random seed in every event is one experiment repeated.
 - Timing a corner only to its end. The price of too much speed is often paid in the next one.
 - Sorting laps by something the change itself alters.
-- Lap distance added up from speed: in one lap of ten it is 60 m or more off, so place events by position. And sums over whole 100 m stretches, which leave out the last piece: the game AI's 1:48.0 stood in our notes as 1:46.9 for a month.
+- Lap distance added up from speed: it is usually 20 to 30 m off, and can be 60 m or more off after a trip off the road, so place events by position. And sums over whole 100 m stretches, which leave out the last piece: the game AI's 1:48.0 stood in our notes as 1:46.9 for a month.
 - Naming a place by a coordinate. November's "640 m stall" is the bend at 3920 m; 640 is its x. The test of earlier braking there (Nov 28) acted from 600 to 680 m of the lap, 3.3 km away, so it changed nothing, and was read as "braking is not the limit here". The next day's tests showed that it was. Name places by lap distance, and check that the option acted there.
 - Counting off-tracks from the lap records. They leave out the lap that ended a session: for December 1 to 5 they show none, the signal logs 125 in about 2,700 laps. Use `gtr2-offtrack-map.py`.
 
