@@ -381,7 +381,7 @@ For a new track or car, sort before driving. "Keep" does not mean proven elsewhe
 | Driving and tyre theory, books read | `docs/driving-theory.md` |
 | Stalls, restart, getting going again | `docs/stuck-car-recovery-test.md` |
 | Principles | `WISDOM.md` |
-| The evidence itself | `records/`, kept in git: the result of every test drive since November 11, with its lap times since November 17; the runs with their options since December 17; a few event logs. **It ends with the run of December 23, 08:20:** the 131 finished runs after it, with both qualifying proofs and the record lap, are not in it yet (`scripts/gtr2-records.py` adds them). The full logs, about 45 GB in `scripts/gtr2_ui/runs/`, are not in git but only on the PC that drove, and are never deleted (user, December 17). Much of what this report counts can be recounted only from them |
+| The evidence itself | `records/`, kept in git: the result of every test drive since November 11, with its lap times since November 17; the runs with their options since December 17; a few event logs. It is complete to the last run of December 24; `scripts/gtr2-records.py` adds later ones. The full logs, about 45 GB in `scripts/gtr2_ui/runs/`, are not in git but only on the PC that drove, and are never deleted (user, December 17). Much of what this report counts can be recounted only from them |
 
 **Names used twice:** `optimum-q1` and `optimum-q2` in plans I and J are drivers of December 13 (1:49.90 and 1:49.57), not today's.
 

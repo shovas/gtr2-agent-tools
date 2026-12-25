@@ -36,4 +36,4 @@ Updated 2026-12-24, 12:30. **The plan is now Passport (`docs/plan-passport.md`: 
 - **[T]** (2026-12-24, one practice) **Third challenger** = `optimum-q2` + `--optimum-wide-back 0.01`: 1:44.731 and 1:44.527 against 1:44.948 and 1:44.773. `--optimum-finish-from 2` is added to it against the slides at the 3140 m exit.
 - **Stopped by the user (2026-12-24, 12:10), open:** the third challenger's two practices and proof; the lesson of a practice incident (one attempt each: 1:45.358 with the rule, 1:45.523 without, undecided). Done earlier: judge the warmth test by best laps; rank lost time and measure the noise at each place from laps on file; build the lap switch, session list, report and
   ledger; then the first block ("Plan now").
-- Driving records exported through 2026-12-23, 08:20 (`scripts/gtr2-records.py`); the 131 finished runs after that are not in `records/` yet; matched events with `scripts/gtr2-event-queue.py`.
+- Driving records exported through 2026-12-24, 12:01, the last run (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.

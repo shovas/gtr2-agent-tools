@@ -70,7 +70,7 @@ Looked at and dropped without driving: the wide lift judged by the room left (`-
 - **Not proved:** the third challenger (`optimum-q2` + `--optimum-wide-back 0.01 --optimum-finish-from 2 --optimum-bump-hold 0.15 --optimum-bump-slip 4.7 --optimum-bump-after 0.05`). It had neither the two new practices nor a proof; its options are off by default.
 - **Undecided:** whether laps with an off-track should teach only where they went wrong (`--optimum-learn-skip-off`, off).
 - **Known weakness:** slides at the 3140 m exit on about one lap in five, mostly the warm-up lap.
-- **Not started:** the export of the driving records since 2026-12-22 (`scripts/gtr2-records.py`).
+- **Done later the same day, at the user's word:** the export of the driving records (`scripts/gtr2-records.py`), complete to the last run of 2026-12-24.
 
 ## Practice with a provoked spin (planned 2026-12-24, 11:05)
 
