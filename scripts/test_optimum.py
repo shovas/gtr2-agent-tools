@@ -1343,6 +1343,15 @@ def t_slip_warning():
     check("slip warning: a gap in the samples gives no false rate", not w.update(2.0, -30.0 * math.sin(0.15), -30.0 * math.cos(0.15))[0])
 
 
+def t_off_cap():
+    from gtr2_driving.optimum import longitudinal as LO
+    f, inf = np.array([1.0, 1.06, 1.08, 1.0]), np.full(4, np.inf)
+    a = LO.off_cap(inf, f, 640.0, 0.03)
+    b = LO.off_cap(a, np.minimum(f, a), 530.0, 0.03)
+    check("off cap: the section of an off is held 3 % below what it went off with; again, and the one before near its start",
+          np.isfinite(a).tolist() == [False, False, True, False] and abs(a[2] - 1.08 * 0.97) < 1e-9 and abs(b[2] - 1.08 * 0.97 ** 2) < 1e-9 and abs(b[1] - 1.06 * 0.97) < 1e-9)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -1360,6 +1369,7 @@ def main():
     t_circle()
     t_chicane()
     t_classify()
+    t_off_cap()
     t_corridor()
     t_carbook()
     t_tracker_interp()

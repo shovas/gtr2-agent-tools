@@ -273,6 +273,15 @@ def grip_factors(grip, gain, target, unloaded=False):
     return f
 
 
+def off_cap(cap, f, s_off, cut, sec_len=250.0, back=100.0):
+    """--optimum-learn-off-cap: an off-track at lap distance `s_off` holds its section (and the one before, if it came within `back` metres of the
+    section's start) `cut` below the factor it was driven with, for the rest of the event. Returns the new ceiling per section."""
+    cap, f = np.array(cap, float), np.asarray(f, float)
+    for i in {min(int(s_off // sec_len), len(f) - 1), min(int((s_off - back) // sec_len), len(f) - 1) % len(f)}:
+        cap[i] = min(cap[i], f[i] * (1.0 - cut))
+    return cap
+
+
 class LearnedGain:
     """Plan L K32, fifth form: what the sustained-grip learning adds to the grip plan, per section, kept apart from what an incident takes away.
 

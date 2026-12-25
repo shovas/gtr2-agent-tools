@@ -101,6 +101,14 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 
 **Input, taken back:** the event starts from grip 0.92 again (the planned value): the hairpin spins it was lowered for were the line, now mended, and from 0.85 practice learned too little to make up the difference (1:28.0 to 1:28.5 throughout; planned speeds up 1 % by lap 10, Imola's 2.7 %). **The marks so far are not met.** The prediction (1:24 to 1:26) assumed learning that raises speeds about 4 %; it does not here.
 
+### Event 6, from grip 0.92 with cold-factors (block `20261225_133249`)
+
+**[T]** Practice stopped at six off-tracks (lap 10), all at the fast bend at 1380 to 1405 m, on every other lap; the four clean laps in between 1:26.9 to 1:27.4. No attempts.
+
+**Why [T]:** planned speed at 1390 m on the laps that went off 47.3 to 49.3 m/s, on the clean laps after them 44.5 to 46.2. The learner cut the section after an off, then gave half back and raised it again on the next clean lap, and off it went.
+
+**Change 3 of five, label rule:** `--optimum-learn-off-cap 0.03`: a section where the car went off is held 3 % below the factor it went off with for the rest of the event, and is not raised as unfinished for the attempts. It holds anywhere: a place that has put the car off is at its limit. With no off-track in practice the driver is unchanged.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).

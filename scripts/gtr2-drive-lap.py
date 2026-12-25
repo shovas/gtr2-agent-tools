@@ -354,6 +354,7 @@ def main():
     ap.add_argument("--optimum-lock-grip", type=float, default=0.0, help="plan H H.113: when the front axle's mean grip fraction falls under this, the optimum steering may not add lock beyond where it was (0 = off)")
     ap.add_argument("--optimum-learn-no-slide", action="store_true", help="plan H H.111: --optimum-learn marks a section bad only by its path error, not by the low-grip count (which fired in every corner at the limit, H.110)")
     ap.add_argument("--optimum-learn-err-room", type=float, default=0.0, metavar="M", help="plan L K42 (with --optimum-learn): a path error over --optimum-learn-err marks a section bad only where less than M metres of track are left on that side (2.0); 0 = always. The 2575 m corner was cut 3 percent on about every third lap for turning in 2 m inside the line with 6 m of track left")
+    ap.add_argument("--optimum-learn-off-cap", type=float, default=0.0, metavar="CUT", help="plan Passport, with --optimum-learn: a section where the car went off the track is held CUT (0.03: 3 %%) below the learned factor it went off with for the rest of the event: not raised again, and not raised as unfinished for the attempts; 0 = off")
     ap.add_argument("--optimum-learn-skip-off", action="store_true", help="plan M, with --optimum-learn and --optimum-grip-plan: a practice lap with an off-track or a recovery, and the lap after it, change no section factor but the one where the trouble began; a practice without an off-track learns exactly as before; off by default")
     ap.add_argument("--optimum-learn-err", type=float, default=2.0, help="--optimum-learn: the path error (m) that marks a section bad")
     ap.add_argument("--optimum-learn-up", type=float, default=0.02, help="--optimum-learn: the step up after a settled lap (0 = learn downward only)")
@@ -1275,6 +1276,7 @@ def main():
             if args.optimum_pedals > 0.0:
                 from gtr2_driving.optimum import carbook as ocb_, longitudinal as olo_, capability as ocap_
                 opt_["s"] = d_["s"]
+                opt_["path_s"] = (d_["x"], d_["z"], d_["s"])      # --optimum-learn-off-cap: where along the lap an off-track was
                 opt_["v_plain"] = None
                 opt_["axle_grip"] = olo_.axle_grip      # plan L K14
                 if args.optimum_slip_axle > 0.0:      # plan L K20 (used while --optimum-bump-hold is over 0: a lap switch may turn it on and off)
@@ -2795,6 +2797,15 @@ def main():
                     opt_["last_cmd"] = shared["steer"]      # --optimum-handback-blend: the command last applied by the tracker
                     if opt_.get("lon") is not None and args.optimum_learn:      # --optimum-learn: mark the section unsettled (a governor lift or over 1.5 m off the path)
                         sec_ = min(int(oi_["s"] // 250.0), len(opt_["f"]) - 1)
+                        if args.optimum_learn_off_cap > 0.0 and not args.optimum_event_load:      # plan Passport: where it went off, it is not raised again
+                            for e_ in limit_events:
+                                if e_["seconds"] >= 0.06 and not e_.get("capped"):
+                                    e_["capped"] = True
+                                    x_, z_, s_ = opt_["path_s"]
+                                    so_ = float(s_[int(np_.argmin(np_.hypot(x_ - e_["x"], z_ - e_["z"])))])
+                                    opt_["fcap"] = olo_.off_cap(opt_.get("fcap", np_.full(len(opt_["f"]), np_.inf)), opt_["f"], so_, args.optimum_learn_off_cap)
+                                    opt_["f"] = np_.minimum(opt_["f"], opt_["fcap"])
+                                    live_event("OPTIMUM", now - t0, x, z, speed, "off cap: off at %.0f m, held sections " % so_ + " ".join("%d (%.3f)" % (250 * i_, opt_["fcap"][i_]) for i_ in np_.flatnonzero(np_.isfinite(opt_["fcap"]))))
                         if args.optimum_rear_cap > 0.0 and tel.get("wheels"):      # plan M M3: the rear's capability from practice to qualifying
                             rc_ = opt_.setdefault("rcap", {"cap": ocap_.AxleCapability(), "nr": np_.zeros(len(opt_["f"])), "nf": np_.zeros(len(opt_["f"])), "lap": tel["lap"], "mass": None, "f0": np_.array(opt_["f"], float)})
                             if rc_["lap"] != tel["lap"]:
@@ -2896,6 +2907,10 @@ def main():
                                 if args.optimum_rear_cap > 0.0 and rc_ is not None and rc_["cap"].rear is not None:      # plan M M3
                                     tot_ = rc_["nr"] + rc_["nf"]
                                     rx_ = {"mu": round(float(rc_["cap"].rear), 5), "share": [round(float(r_ / t_), 3) if t_ >= 30 else 0.0 for r_, t_ in zip(rc_["nr"], tot_)]}
+                                if "fcap" in opt_:      # --optimum-learn-off-cap; no reading for a held section, so --optimum-finish does not raise it
+                                    opt_["f"] = np_.minimum(opt_["f"], opt_["fcap"])
+                                    for q_ in opt_.get("sgrip", []):
+                                        q_[np_.isfinite(opt_["fcap"])] = np_.nan
                                 oem_.save(runs_ / args.optimum_event_save, oem_.key(Path(args.aiw).stem, args.car_key, args), opt_["f"], args.optimum_learn_laps, rear=rx_, grip=[float(np_.mean(q_[np_.isfinite(q_)])) if np_.isfinite(q_).any() else float("nan") for q_ in np_.array(opt_["sgrip"][-3:]).T] if opt_.get("sgrip") else None)
                                 print("event memory: saved to %s" % args.optimum_event_save, flush=True)
                             if args.optimum_env_plan > 0.0 and "env" in opt_:      # plan L: the plan from the measured envelope
@@ -3064,6 +3079,8 @@ def main():
                                 bk_ = opt_["lt"]["blk"]
                                 opt_["f"] = np_.where(bk_ > 0.0, np_.minimum(opt_["f"], bk_), opt_["f"])
                                 opt_["lt"]["drv"] = opt_["f"].copy()
+                            if "fcap" in opt_:      # --optimum-learn-off-cap
+                                opt_["f"] = np_.minimum(opt_["f"], opt_["fcap"])
                             drive_ = opt_["f"]
                             if args.optimum_time_hold and opt_.get("tlearn") is not None and "k" in opt_["tlearn"]:      # plan M: the pair keeps the factors of its start
                                 st4_ = opt_["tlearn"]
