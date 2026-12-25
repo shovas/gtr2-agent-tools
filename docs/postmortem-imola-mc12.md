@@ -277,7 +277,7 @@ Correcting section times for the state at the section's entry (speed, gear, yaw,
 - Timing a corner only to its end. The price of too much speed is often paid in the next one.
 - Sorting laps by something the change itself alters.
 - Comparing two groups without splitting them by what else differs: hand-backs with the countersteer turned the wrong way and with it kept looked alike until split by speed (section 4).
-- A counting window that takes in a gear change: a faster car shifts earlier, and the shift's throttle blip was counted as a weave.
+- A counting window that takes in a gear change: a faster car shifts earlier, and the throttle coming back after the upshift was counted as a weave.
 - Lap distance added up from speed: it is usually 20 to 30 m off, and can be 60 m or more off after a trip off the road, so place events by position. And sums over whole 100 m stretches, which leave out the last piece: the game AI's 1:48.0 stood in our notes as 1:46.9 for a month.
 - Naming a place by a coordinate. November's "640 m stall" is the bend at 3920 m; 640 is its x. The test of earlier braking there (Nov 28) acted from 600 to 680 m of the lap, 3.3 km away, so it changed nothing, and was read as "braking is not the limit here". The next day's tests showed that it was. Name places by lap distance, and check that the option acted there.
 - Counting off-tracks from the lap records. They leave out the lap that ended a session: for December 1 to 5 they show none, the signal logs 125 in about 2,700 laps. Use `gtr2-offtrack-map.py`.
