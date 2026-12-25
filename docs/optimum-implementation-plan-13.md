@@ -128,6 +128,7 @@ Measured on 211 full logs since 2026-12-14 (about 1,800 lap lengths). Event: sid
 | 16 Dec | 3.7 | 14 of 16, 12 | **16 of 16, 5**, median 0.44 s ahead |
 
 - The form was picked from 14 candidates on all three days together, so the table by day shows consistency, not a held-out test. New runs are the held-out test.
+- **Held-out test (added 2026-12-24, offline, 624 full logs of December 17 to 24, about 4,480 lap lengths, provoked slides included):** 165 slides past 12 degrees; 148 warned at least 0.15 s ahead (any warning in the 2 s before; median 0.34 s), 91 of them by a warning that stayed on until the slide (median 0.17 s). 9.2 other alarms per 100 laps, 6.9 of them slides past 8 degrees that were caught. The same count on December 14 to 16 gives 59 of 72, 13 of 13 and 19 of 19 (to 14:48), close to the table. So the signal holds up on new laps; it has still never acted in the driver.
 - Nearly all events happen off the throttle or on light braking while turning, few under power.
 - Warnings also rank the lines by how hard they are to drive: L.66 none in 6 laps, L.68 one, L.69 nine in 6 laps. To be reported beside lap time from now on.
 
