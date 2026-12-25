@@ -29,7 +29,7 @@ It replaces plan M and its rapid experiments (archived the same day: `docs/plan-
 - **[T] The pole is about as hard there as at Imola.** Pole divided by the car book's time on the automatic line at grip 1.0: 1.015 at Imola (1:45.593 / 1:44.0), 1.014 at Oschersleben (1:23.543 / 1:22.4).
 - **[T] The map starts in the wrong place.** Oschersleben's waypoint file begins 219 m before the start line (Imola's 7 m). The driver's path must begin at the line: section factors, corner regions and the reports take the path's start for the line.
 - **[T] The boundary lines close in in places:** to 5.2 m apart at 184 m of the lap, 6.2 m at 1330 to 1390 m and 5.3 m at 1847 to 1883 m, on pavement 10 m wide or more (Imola's lines are never under 10.4 m apart). The room left for the car's centre (the corridor, margin 1.0 m) falls to 3.2 m; at Imola it is never under 6.3 m.
-- **[T] One rule will act in more places.** "No deeper braking into a turn that follows straight on the opposite one" (`--optimum-brake-keep-turn 20`) was set between two groups of Imola corners (18 and under, 25 and over). On the automatic line at Oschersleben four of eleven braking zones are over 20 (22, 31, 34, 39; on Imola's, two of nine) and two sit just under it (18 and 19), so small changes of the line can flip it.
+- **[T] One rule will act in more places.** "No deeper braking into a turn that follows straight on the opposite one" (`--optimum-brake-keep-turn 20`, a limit on how fast the side load swings from one side to the other, in m/s³) was set between two groups of Imola corners (18 and under, 25 and over). On the automatic line at Oschersleben four of eleven braking zones are over 20 (22, 31, 34, 39; on Imola's, two of nine) and two sit just under it (18 and 19), so small changes of the line can flip it.
 - **[I] Fuel:** 3.42 L a lap at Imola is 0.70 L a kilometre, so about 2.5 L a lap here.
 
 ### Prediction, written down before the first lap
@@ -56,7 +56,7 @@ Even a finished line leaves only 0.1 to 0.3 s under the pole, where Imola has 0.
 4. **Imola check.** An amended rule drives one Imola practice with two attempts of the old and two of the new driver (A B B A). It stays only if the new one is not more than 0.08 s slower on average, still beats 1:45.593 in both attempts and stays clean. A change that also reaches practice's driving gets a practice for each of the two versions.
 5. **The second track stays closed.** No lap, no line and no tuning there before stage 5. Proposed: Brno 2004, of which only the record time, length, width, height (with how much its dips and crests change the wheel load) and a rough count of corners have been read (2026-12-24).
 6. **Unchanged:** Simulation mode, no aids, human-like inputs, track limits by geometry, event-scoped learning (no stored maps from earlier events), no game-physics changes, no AI line or commands, the same car setup (the car file's default, soft tyres) and weather setting, only the counted lap and the corner before it must be clean, infrastructure failures are not driving failures, telemetry is kept.
-7. **Protocol, the same as at Imola:** one practice of 10 flying laps on 50 L, then attempts on 15 L. At this track 15 L gives four flying laps (one warm-up, three fast) for the same distance as Imola's three; the best clean lap counts. A longer track gets the litres three flying laps need (Brno: 16 L).
+7. **Protocol, the same as at Imola:** one practice of 10 flying laps on 50 L, then attempts on 15 L. At this track 15 L gives four flying laps (one warm-up, three fast) for the same distance as Imola's three (one warm-up, two fast); the best clean lap counts. A longer track gets the litres three flying laps need (Brno: 16 L).
 
 ## Stages
 
@@ -146,7 +146,7 @@ A tool that measures a car's steering, brakes and drive in a few laps is needed 
 |---|---|---|
 | Tyres colder: the shorter lap gives 7.3 km before the first fast lap instead of 9.8 | slides on flying lap 2, best lap on lap 4 | already covered by the third fast lap; no change to the out lap (the user's decision) |
 | The close boundary lines are read wrongly | off-tracks, or time lost beside spare pavement, at 184, 1330 to 1390, 1847 to 1883 m | card 0.4 checks the mesh; larger margin there by the reading, not by hand |
-| The direction-change rule takes away braking in four of eleven zones or more | the car brakes early, `optimum-q2` no faster than `optimum-m1` | expected; first candidate for an amended rule, judged by cause (rate over time, not a new limit fitted to this track) |
+| The direction-change rule takes away braking in four of eleven zones or more | the car brakes early, `optimum-q2` no faster than `optimum-m1` | expected; first candidate for an amended rule, mended by cause (why the car cannot take the braking there), not by a new limit fitted to this track |
 | "250 m" sections span two corners more often where corners come close together | one corner slides while its neighbour is slow | compare with corner regions, which the time learner already uses |
 | Fitting Oschersleben as Imola was fitted | many small tuned numbers | the labels, the budget of five, the closed track |
 | Practice cannot reach the speed in 10 laps | sections still rising on lap 10 | report it; the protocol has one practice of 10 laps (rule 7), so a longer or a second one is the user's call |
