@@ -32,7 +32,8 @@ Sideslip: peak on unchanged-speed laps, median / 90th percentile, degrees **[O]*
 - **[T]** The driver takes the lower gear only if the plan stays in it at least `--optimum-gear-stay` seconds; here the planned stay is 1.53 to
   1.58 s, so with 1.5 the choice flipped between sessions with tiny plan differences. 1.3 gives 2nd every time; no other corner is near (next 2.16 s).
 - **[T]** (2026-12-23, block 162240) At 26.1 m/s planned the 1.3 s rule tips too: `optimum-m1` took 3rd in all four attempts, `--optimum-gear-stay-drive` 2nd in all
-  three, 0.41 s a lap faster on the same practice.
+  three, 0.41 s a lap faster on the same practice. Counted 2026-12-24: of 22 practices with the clock learner and the
+  1.3 s rule this was the only one that tipped at 3140 m (3rd at 3885 m came on three).
 - **[T]** (2026-12-23) 3885 m: 2nd is 0.17 s faster than 3rd (3650 to 4350 m), but the driver predicts only 0.010 to 0.018 s and drops it under 0.012
   (`--optimum-gear-corner-predict`); that happens when practice has learned more speed.
 - **[U]** Better: let the driver's own estimate of the lower gear's time gain (0.196 s here) decide near the threshold.
