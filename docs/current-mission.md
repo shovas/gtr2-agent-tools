@@ -267,7 +267,7 @@ table's rows otherwise, unchanged.
 **Candidate event 3, result (2026-12-22, 21:30): the pass rule is met.** Seed 6 mean 1:45.666 (best 1:45.538), its control 1:46.022, both qualifying
 clean, both practices complete. Three candidate events 1:45.528, 1:45.767, 1:45.666 (mean 1:45.653) against five controls (mean 1:45.957):
 **0.30 s, 4.2 standard errors** (separate variances; 4.9 over the three matched pairs), every candidate event under the control mean, no
-qualifying track limit, no incomplete practice. Pole pace is not shown (one event of three under 1:45.593).
+qualifying track limit, no incomplete practice. (Added 2026-12-24: with the four events of December 23, 1:45.69 to 1:45.94, all seven average 1:45.731: 0.23 s.) Pole pace is not shown (one event of three under 1:45.593).
 
 **Race pace run, decided before it** (one event each, 10 laps on 50 L after practice; control L.86, candidate with seed 7): the candidate passes when
 it drives all 10 laps with no track limit and its mean of laps 2 to 10 is not more than 0.1 s slower than the control's. Otherwise it is adopted for
