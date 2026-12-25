@@ -75,6 +75,14 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 
 **Change, label input (line):** the line tool keeps 1.5 m instead of 1.0 m where the car is faster than 45 m/s (growing from 35 m/s), at every such place, no track positions. A 1.5 m margin everywhere cost 0.9 s in the car book, this 0.5 s (1:26.6 at 0.92). The starting grip stays 0.85 (now the table's value: no off-track on lap 1 at 0.85, one at 0.92). No driver rule changes, so no Imola check.
 
+### Event 3, with the wider fast margin: practice passes, all four attempts fail (block `20261225_114923`)
+
+**[T]** Practice: 10 of 10 laps clean, 1:28.0 to 1:29.8. Attempts (q2, m1, m1, q2): all off or stopped on the first flying lap (two off-tracks, one car stopped after one).
+
+**Why [T]:** the attempts apply the speed increases practice learned on warm tyres (front mean about 76 C by lap 10) to the first lap on 52 C tyres: at 820 m they arrive at 40 to 42 m/s where the cold first practice lap did 35.
+
+**Change 1 of the budget of five, label rule:** the attempt drivers add `--optimum-cold-scale` (learned increases only as far as the rear tyres have warmed, from practice's temperatures; general, built at Imola for the same slide, and in the race driver `optimum-m1-race` since 2026-12-23). Practice gets the option too, where it only records the temperatures. The Imola check follows if the event passes.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).

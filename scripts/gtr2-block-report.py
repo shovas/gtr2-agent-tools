@@ -31,7 +31,9 @@ CARS = ("g_throttle", "g_brake", "g_steer", "opt_vplan", "gear")
 
 def load(sid):
     run = json.loads((RUNS / ("run_%s.json" % sid)).read_text(encoding="utf-8"))
-    path = np.load(RUNS / "optimum" / Path(str(run["options"]["optimum_path"]).replace("\\", "/")).name)
+    named = Path(str(run["options"]["optimum_path"]).replace("\\", "/"))
+    under = named.parts[max(i for i, p in enumerate(named.parts) if p == "runs") + 1:] if "runs" in named.parts else ("optimum", named.name)
+    path = np.load(RUNS.joinpath(*under))      # another track's files sit in a folder of their own; the record masks the user's folder
     return run, {k: path[k] for k in path.files}
 
 
