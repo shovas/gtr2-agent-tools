@@ -1,7 +1,7 @@
 # Plan Passport: does the driver travel?
 
-**Status: planning only (2026-12-24, user: "plan out our new strategy", "do not start executing the plan"). Nothing below has been built or driven, except the read-only offline checks under "What we know already". It starts on the user's word.**
-It replaces plan M and its rapid experiments (archived the same day: `docs/plan-m-rapid-experiments.md`, `docs/optimum-implementation-plan-13.md`). Record of tries, once it runs: `docs/plan-passport-ledger.md` (not yet written).
+**Status: in execution since 2026-12-25 (user: "Execute new plan"). Written 2026-12-24 as a plan only; where it stands is in the ledger.**
+It replaces plan M and its rapid experiments (archived the same day: `docs/plan-m-rapid-experiments.md`, `docs/optimum-implementation-plan-13.md`). Record of what was built and tried: `docs/plan-passport-ledger.md`.
 **Read first: `docs/postmortem-imola-mc12.md`,** the lessons of the Imola work. This plan leans on its sections 7 (the car in numbers), 8 (how to measure), 10 (our mistakes and their guards), 11 (which settings belong to the car, to Imola or to neither) and 12 (order of work on a new track or car).
 
 ## In short
@@ -154,7 +154,7 @@ A tool that measures a car's steering, brakes and drive in a few laps is needed 
 
 ## Open points for the user
 
-1. **The word to start** stage 0, and later stage 1.
+1. ~~**The word to start.**~~ Given 2026-12-25.
 2. **The marks and limits:** within 2 % at the first event, pole in five of six for the proof, the race stint's 1 s, the Imola check's 0.08 s (a coarse test: two attempts of one driver after one practice have differed by 0.2 s), stage 2's budget. Proposed, not agreed.
 3. **The second track:** Brno proposed.
 4. **Fuel:** 50 L and 15 L stay as agreed here. An attempt at Brno would need 16 L (rule 7): to be agreed before stage 5.

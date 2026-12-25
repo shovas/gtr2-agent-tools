@@ -1,9 +1,9 @@
 # Current mission
 
-> **Now (since 2026-12-24, 12:10):** plan Passport (`docs/plan-passport.md`): does the driver travel to other tracks and cars? **Planning only; no stage has started, and none starts without the user's word.** Plan M is archived. The
+> **Now (since 2026-12-24, 12:10):** plan Passport (`docs/plan-passport.md`): does the driver travel to other tracks and cars? **In execution since 2026-12-25 on the user's word; record in `docs/plan-passport-ledger.md`.** Plan M is archived. The
 > current standing is in `memory/current-standing.md`. Below, a later dated paragraph overrides an earlier one (the plan H mission is closed).
 
-## Plan now: Passport (since 2026-12-24, planning only)
+## Plan now: Passport (since 2026-12-24; in execution since 2026-12-25)
 
 **Read `docs/plan-passport.md`,** and `docs/postmortem-imola-mc12.md` for what the Imola work taught (a report, not a plan). In short: the MC12 with its driver frozen goes to Oschersleben 2004 first (pole 1:23.543), then to a second track nobody has touched, then a new car at Imola. The user lifted the limit to Imola and the MC12 (2026-12-14) for this on 2026-12-24.
 
