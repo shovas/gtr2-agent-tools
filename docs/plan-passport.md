@@ -48,7 +48,7 @@ Even a finished line leaves only 0.1 to 0.3 s under the pole, where Imola has 0.
 1. **Frozen driver.** Practice drives `optimum-m1`, attempts `optimum-q2`, exactly as at Imola, from one named commit. Only what belongs to the track differs: the new path and plan files (added after the driver's options, which name Imola's) and the fuel per lap; the settings that name places at Imola stay behind (card 0.3). The third challenger is parked: its rules were not proved (ledger of plan M, "The third challenger"); they may be tried here later as levers.
 2. **Every change gets one of four labels** in the ledger:
    - **Input:** line, speed plan, lap length, fuel per lap. Allowed; made by a tool that takes the track as an argument.
-   - **Disguise:** an Imola number or file written into the code. Removed, and counted. At Imola the driver must behave as before; if it does not, this is a rule change.
+   - **Disguise:** an Imola number or file written into the code. Removed, and counted. At Imola the driver must behave as before (the stored map apart, card 0.2); if it does not, this is a rule change.
    - **Rule:** a general rule that turns out wrong and is amended for a reason that holds anywhere. Allowed from stage 2 on, one at a time, with the Imola check (rule 4).
    - **Local fix:** anything that names a corner or a distance of this track. **Forbidden.**
    *The number of rules amended is itself a result:* it says how much of the driver was Imola.
