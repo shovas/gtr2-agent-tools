@@ -91,6 +91,16 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 
 **Next:** the same event again, unchanged, to test the rule and to see how often practice fails.
 
+### Event 5, the same setup again (block `20261225_124520`, practice `run_20261225_124541`)
+
+**[T]** Practice: 10 laps, one off and recovered (lap 8). Attempts: `optimum-m1` with cold-scale both clean, best 1:28.9 and 1:28.9; `optimum-q2` with cold-scale missed both, off at the second corner on the first flying lap (and lap 2 in the first).
+
+**Why [T]:** cold-scale scales only the time gains (0 to 3 %). The grip practice learned by section (3 to 8 % here) applies in full on cold tyres: the attempts reached 800 m at 45 to 46 m/s, the cold first practice lap at 41. The faster of the two, `q2`, spins.
+
+**Change 2 of five, label rule:** `--optimum-cold-factors` (with cold-scale): the learned section factors, too, apply only as far as the rear tyres have warmed. Imola's race driver does not get the option and is unchanged.
+
+**Input, taken back:** the event starts from grip 0.92 again (the planned value): the hairpin spins it was lowered for were the line, now mended, and from 0.85 practice learned too little to make up the difference (1:28.0 to 1:28.5 throughout; planned speeds up 1 % by lap 10, Imola's 2.7 %). **The marks so far are not met.** The prediction (1:24 to 1:26) assumed learning that raises speeds about 4 %; it does not here.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).

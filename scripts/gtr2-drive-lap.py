@@ -426,6 +426,7 @@ def main():
     ap.add_argument("--optimum-speed-pattern", nargs=3, default=None, metavar=("PATTERN", "AMP", "FIRST"), help="plan M, confirmation of a speed trial, not a driving model: after --optimum-learn-laps laps alternate between the planned speed with the per-corner PATTERN (one letter a corner: u = 1+AMP, d = 1-AMP, 0 = unchanged) and the flat plan; FIRST 0 starts with the pattern, 1 with the flat lap")
     ap.add_argument("--optimum-time-learn", type=float, nargs=2, default=None, metavar=("DELTA", "STEP"), help="plan M: learn each corner's planned speed from its time: after --optimum-learn-laps laps come in mirrored pairs at multiplier x (1 +- DELTA), and each corner steps STEP towards the faster side (0.96..1.04); the multipliers go into the event memory and qualifying starts with them")
     ap.add_argument("--optimum-time-alt", type=float, default=0.0, metavar="ADD", help="plan M diagnostic, qualifying only (with --optimum-event-load): on half of the flying laps (order ABBA from lap 2), plan ADD faster (0.01 = 1 %%) in the corners whose practice multiplier reached the most the lap pairs allow; which lap starts is drawn with the seed; off by default")
+    ap.add_argument("--optimum-cold-factors", action="store_true", help="plan Passport, with --optimum-cold-scale and --optimum-event-load: the speed increases practice learned by section (grip factors, and any raise of unfinished sections) are also applied only as far as the rear tyres have warmed")
     ap.add_argument("--optimum-cold-scale", action="store_true", help="plan M, with --optimum-time-learn in an event: in qualifying or race apply the learned speed increases only as far as the rear tyres have warmed, from their temperature at practice's first flying lap (0) to the lowest at its learning laps (1); off by default")
     ap.add_argument("--optimum-time-bold", type=float, default=0.0, metavar="SECONDS", help="plan M time learner: a lap pair that says a corner's faster or slower speed by more than this many seconds (per probe) moves it two steps, still under its cap; 0 = one step always (default)")
     ap.add_argument("--optimum-time-agree", type=float, default=0.0, metavar="NOISE", help="plan M time learner: a corner moves two steps where the mean of all its judged lap pairs (at least two) points the same way as the last pair and is over two errors from zero, NOISE being the scatter of a pair's time difference in seconds (0.060 measured, one value for all corners); still under its cap; 0 = one step always (default)")
@@ -1411,6 +1412,8 @@ def main():
                                 opt_["f"] = fa_
                             opt_["lon"].v = opt_["vbase"] * olo_.section_factors(d_["s"], opt_["f"], args.optimum_factor_blend)
                             print("unfinished sections: " + (" ".join("%d m (grip %.2f)" % (250 * i_, gr_[i_]) for i_ in np_.flatnonzero(un_)) or "none") + ", raised by %g%s" % (args.optimum_finish, "" if finb_ is None else ", arm B by %g" % finb_), flush=True)
+                    if args.optimum_cold_factors:      # what --optimum-cold-scale scales down with the time multipliers
+                        opt_["f0"] = opt_["f"].copy()
                     if args.optimum_rear_cap > 0.0:      # plan M M3
                         opt_["rmem"] = oem_.load_rear(runs_ / args.optimum_event_load)
                         print("event memory: rear capability " + (("%.3f, rear-limited sections %s" % (opt_["rmem"]["mu"], [i_ for i_, v_ in enumerate(opt_["rmem"]["share"]) if v_ >= 0.5])) if opt_["rmem"] else "none saved"), flush=True)
@@ -2940,6 +2943,9 @@ def main():
                                     if wm_["w"] is None or abs(w_now - wm_["w"]) >= 0.1 or (w_now in (0.0, 1.0) and w_now != wm_["w"]):
                                         wm_["w"] = w_now
                                         opt_["vbase"] = st3_["v0"] * tl_.shape(st3_["rid"], otl_.warm_scaled(tl_.m, w_now), wm_["ds"])
+                                        if "f0" in opt_:      # --optimum-cold-factors: folded into the base, so that later factor changes keep it
+                                            cf_ = olo_.section_factors(opt_["s"], otl_.warm_scaled(opt_["f0"], w_now), args.optimum_factor_blend) / olo_.section_factors(opt_["s"], opt_["f0"], args.optimum_factor_blend)
+                                            opt_["vbase"] = opt_["vbase"] * cf_
                                         opt_["lon"].v = opt_["vbase"] * olo_.section_factors(opt_["s"], opt_["f"], args.optimum_factor_blend)
                                         live_event("OPTIMUM", now - t0, x, z, speed, "cold scale: %.2f of the learned increases (rear tyres %.0f C)" % (w_now, rear_ - 273.15))
                             if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not args.optimum_event_load and from_ > 0 and tel["lap"] - start_lap > from_:
