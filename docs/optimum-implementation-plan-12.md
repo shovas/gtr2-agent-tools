@@ -311,6 +311,7 @@ Units run from the plan's braking point to the next one, so each corner is booke
 
 - **The hypothesis "K.24 is capped by its plan, so a lighter car gains nothing" is rejected.** Only about 3 s a lap of partial throttle is at the plan; the rest is under it (exit gate, governor).
 - At 27 L the car corners at the same lateral acceleration with the same front slide, and its trial pace is unchanged. 23 L is about 17 kg, a little under 1.5 % of the mass, worth about 0.1 to 0.2 s in drive and braking.
+- **Measured since (added 2026-12-24, from the run records):** about 0.01 s a litre. Without practice, laps 2 to 7: 28 L against 50 L 0.14, 0.20 and 0.20 s faster in three groups of identical drivers (12 sessions a side); 39 against 50 L 0.09 s (2 against 4). After practice, laps 2 to 4: 18 L about 0.35 s faster than 50 L, for L.86 (2 runs on 50 L) and for `optimum-m1` (2 runs) alike.
 - K.24's qualifying medians differ from its race pace mostly by the best-of-seven selection. J.7's larger light-fuel gain (0.55 s) probably went through its speed integral, which K.24 removed.
 - **So qualifying improves through the same exit and braking mechanisms as the race; there is no qualifying-only lever in the current controller.** Still open for L10: a plan raised for the light car (plan I used a 1.08 scale on B_ff19), tyre preparation (first flying lap 0.6 to 0.8 s slower) and setup interactions.
 

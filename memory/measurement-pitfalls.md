@@ -28,3 +28,5 @@ Claims dated 2026-12-22 or earlier.
   For a trial copy use `git archive HEAD scripts` (77 MB).
 - **[O]** (2026-12-23) A scratch table with the column headings in another order than the values read as "the car follows 1:1". Print a manipulation
   check beside the outcome and compare it with the expected value before believing either.
+- **[T]** (2026-12-24) Compare on the same fuel: a litre is worth about 0.01 s a lap (22 L less 0.2 s, 32 L less 0.35 s, same driver). The report's list of
+  gains had left out 0.35 s because it ran from laps on 50 L to a lap on 15 L.
