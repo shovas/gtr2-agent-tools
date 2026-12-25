@@ -48,12 +48,12 @@ Even a finished line leaves only 0.1 to 0.3 s under the pole, where Imola has 0.
 1. **Frozen driver.** Practice drives `optimum-m1`, attempts `optimum-q2`, exactly as at Imola, from one named commit. Only what belongs to the track differs: the new path and plan files (added after the driver's options, which name Imola's) and the fuel per lap; the settings that name places at Imola stay behind (card 0.3). The third challenger is parked: its rules were not proved (ledger of plan M, "The third challenger"); they may be tried here later as levers.
 2. **Every change gets one of four labels** in the ledger:
    - **Input:** line, speed plan, lap length, fuel per lap. Allowed; made by a tool that takes the track as an argument.
-   - **Disguise:** an Imola number or file written into the code. Removed, and counted.
+   - **Disguise:** an Imola number or file written into the code. Removed, and counted. At Imola the driver must behave as before; if it does not, this is a rule change.
    - **Rule:** a general rule that turns out wrong and is amended for a reason that holds anywhere. Allowed from stage 2 on, one at a time, with the Imola check (rule 4).
    - **Local fix:** anything that names a corner or a distance of this track. **Forbidden.**
    *The number of rules amended is itself a result:* it says how much of the driver was Imola.
 3. **Predictions first.** Lap time, the corners expected to fail and which rules will act are written down before a first event on any track.
-4. **Imola check.** An amended rule drives one Imola practice with two attempts of the old and two of the new driver (A B B A). It stays only if the new one is not more than 0.08 s slower on average, still beats 1:45.593 in both attempts and stays clean. A change that also reaches practice's driving gets a practice for each of the two versions.
+4. **Imola check.** An amended rule drives one Imola practice with two attempts of the old and two of the new driver (A B B A). It stays only if the new one is not more than 0.08 s slower on average, still beats 1:45.593 in both attempts and stays clean. *Old* is the driver frozen for stage 1, not the last amendment's, so the 0.08 s covers all amendments together. A change that also reaches practice's driving gets a practice for each of the two versions.
 5. **The second track stays closed.** No lap, no line and no tuning there before stage 5. Proposed: Brno 2004, of which only the record time, length, width, height (with how much its dips and crests change the wheel load) and a rough count of corners have been read (2026-12-24).
 6. **Unchanged:** Simulation mode, no aids, human-like inputs, track limits by geometry, event-scoped learning (no stored maps from earlier events), no game-physics changes, no AI line or commands, the same car setup (the car file's default, soft tyres) and weather setting, only the counted lap and the corner before it must be clean, infrastructure failures are not driving failures, telemetry is kept.
 7. **Protocol, the same as at Imola:** one practice of 10 flying laps on 50 L, then attempts on 15 L. At this track 15 L gives four flying laps (one warm-up, three fast) for the same distance as Imola's three (one warm-up, two fast); the best clean lap counts. Four laps on 15 L work only if the car uses at most 2.8 L a lap, which the shakedown measures; if it uses more, the user decides between more fuel and three laps. A longer track gets the litres three flying laps need (Brno: 16 L).
@@ -154,7 +154,7 @@ A tool that measures a car's steering, brakes and drive in a few laps is needed 
 ## Open points for the user
 
 1. **The word to start** stage 0, and later stage 1.
-2. **The marks and limits:** within 2 % at the first event, pole in five of six for the proof, the race stint's 1 s, the Imola check's 0.08 s, stage 2's budget. Proposed, not agreed.
+2. **The marks and limits:** within 2 % at the first event, pole in five of six for the proof, the race stint's 1 s, the Imola check's 0.08 s (a coarse test: two attempts of one driver after one practice have differed by 0.2 s), stage 2's budget. Proposed, not agreed.
 3. **The second track:** Brno proposed.
 4. **Fuel:** 50 L and 15 L stay as agreed here. An attempt at Brno would need 16 L (rule 7): to be agreed before stage 5.
 
