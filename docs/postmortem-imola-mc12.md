@@ -80,12 +80,12 @@ Best clean lap at the end of each phase, from the recorded results. Effort count
 | Nov 20 | track limits by geometry only, all four tyres | one honest judge for every later result, and speed at once: the old rule, by road surface, had called kerbs off-track, and the driver slowed for these false events. The same setting went from 2:02.4 to 2:00.7 within the hour; at the higher pace that now stayed clean, the best lap of a ten-lap session went from 2:04.1 to 1:58.2 that evening |
 | Nov 22 | no driver aids, human-like inputs, no fixed slow zones | the real problem became visible: lock-ups, spins, exits. The nine zones had cost 3 to 4 s at every setting |
 | Nov 29 | count off-tracks, not finished sessions; no blanket fixes: estimate live, plan from the estimate | the first honest count: not one clean session in 31. Causes were looked for in the logs before caps and floors; a day later half the sessions had no off-track |
-| Dec 1, 2 | short sessions, only as long as the decision needs | quicker turns |
+| Dec 1, 2 | one car on one track: first reliable, then as fast as the first driver, then real lap times. Short sessions, only as long as the decision needs | all work since has been Imola and the MC12, so `optimum` has never seen another track; quicker turns |
 | Dec 6 | no maps kept between events; practice may learn and go off; speed-sensitive steering is an aid and stays off | the driver has to learn a track in one event: the root of practice, then qualifying |
 | Dec 8 | go on to a fourth, different design | the 5.2 s |
 | Dec 14 | adaptive driving, not lap scripting | learning and live rules instead of corner fixes |
 | Dec 15 | noticed the gearbox hunting 2-3-2-3 | a whole family of gear faults found |
-| Dec 16 | practice, then qualifying, in one event; qualify on as little fuel as possible | 0.3 to 0.5 s from the practice, 0.2 to 0.35 s from the fuel |
+| Dec 16 | practice, then qualifying, in one event; qualify on as little fuel as possible | 0.3 to 0.5 s from the practice, about 0.1 s from the fuel (27 L until then, 15 L by December 23) |
 | Dec 18 | gains of hundredths count (0.03 s and 3 standard errors) | real gains no longer thrown away |
 | Dec 21 | asked whether the plateau is the car's limit or the way it is commanded | ideas closed too widely were reopened; the corner trial came the same night |
 | Dec 23 | qualifying is one lap; find fast, prove once | 0.7 s in 18 hours |
