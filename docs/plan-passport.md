@@ -16,7 +16,7 @@ It replaces plan M and its rapid experiments (archived the same day: `docs/plan-
 
 - **Cleaner test.** On a new track nothing about the driving should need to change, so a failure points at an Imola number in disguise. A new car must be measured first (steering response, brake map, drive, braking and side-force limits were all measured on the MC12), and a failure there could be a bad measurement.
 - **Biggest doubt first.** `optimum-m1` has about 45 tuned numbers and `optimum-q2` seven more options, all chosen at Imola. A new track tests them on corners they have never seen; a new car at Imola meets the same ten corners.
-- **Why Oschersleben:** the real MC12 raced there in 2004 (its first win); the 2004 pole is in the game's track file (1:23.543, Saleen S7-R; the same time in the published qualifying result); 3.66 km, so a practice is a quarter shorter than at Imola; about as many slow corners as Imola on the shorter lap, and more quick changes of direction. It is flat (7 m of height; by the track file's heights no 25 m stretch changes the wheel load by more than 12 %, where Imola has nine that do), so hills are left for the second track.
+- **Why Oschersleben:** the real MC12 raced there in 2004 (its first win); the 2004 pole is in the game's track file (1:23.543, Saleen S7-R; a web search gave the same pole time; sources in `knowledge/topics/real-life-reference-times.md`); 3.66 km, so a practice is a quarter shorter than at Imola; about as many slow corners as Imola on the shorter lap, and more quick changes of direction. It is flat (7 m of height; by the track file's heights no 25 m stretch changes the wheel load by more than 12 %, where Imola has nine that do), so hills are left for the second track.
 
 ## What we know already (read-only checks, 2026-12-24 and 25)
 
@@ -54,7 +54,7 @@ Even a finished line leaves only 0.1 to 0.3 s under the pole, where Imola has 0.
    *The number of rules amended is itself a result:* it says how much of the driver was Imola.
 3. **Predictions first.** Lap time, the corners expected to fail and which rules will act are written down before a first event on any track.
 4. **Imola check.** An amended rule drives one Imola practice with two attempts of the old and two of the new driver (A B B A). It stays only if the new one is not more than 0.08 s slower on average, still beats 1:45.593 in both attempts and stays clean. A change that also reaches practice's driving gets a practice for each of the two versions.
-5. **The second track stays closed.** No lap, no line and no tuning there before stage 5. Proposed: Brno 2004, of which only the pole time, length, width, height (with how much its dips and crests change the wheel load) and a rough count of corners have been read (2026-12-24).
+5. **The second track stays closed.** No lap, no line and no tuning there before stage 5. Proposed: Brno 2004, of which only the record time, length, width, height (with how much its dips and crests change the wheel load) and a rough count of corners have been read (2026-12-24).
 6. **Unchanged:** Simulation mode, no aids, human-like inputs, track limits by geometry, event-scoped learning (no stored maps from earlier events), no game-physics changes, no AI line or commands, the same car setup (the car file's default, soft tyres) and weather setting, only the counted lap and the corner before it must be clean, infrastructure failures are not driving failures, telemetry is kept.
 7. **Protocol, the same as at Imola:** one practice of 10 flying laps on 50 L, then attempts on 15 L. At this track 15 L gives four flying laps (one warm-up, three fast) for the same distance as Imola's three; the best clean lap counts. A longer track gets the litres three flying laps need (Brno: 16 L).
 
@@ -64,12 +64,12 @@ Even a finished line leaves only 0.1 to 0.3 s under the pole, where Imola has 0.
 
 | Card | What | Done when |
 |---|---|---|
-| 0.1 | **Find the disguises.** Search the driver, session, planning and report tools for Imola's name, distances, times and files. Known so far: the list below | each entry has a label and an owner card; a test fails if a session tool falls back to Imola unasked |
+| 0.1 | **Find the disguises.** Search the driver, session, planning and report tools for Imola's name, distances, times and files. Known so far: the list below | each entry has a label and an owner card; a test fails if a session asked for another track loads an Imola path, plan, map or place-named setting |
 | 0.2 | **Track as an argument** in `gtr2-optimum-plan.py` (which must also run with no recorded laps), `gtr2-explore.py`, `gtr2-block.py`, `gtr2-block-report.py`; **fuel per lap by track** in `fuelbudget.py`; an event starts with **no stored driver map** on any track (at Imola that changes only the out lap and recoveries). Imola stays the default | with no argument every tool gives byte for byte what it gives today (the stored map apart); tests pass |
 | 0.3 | **Split the Imola entry of `track_params.json`:** what names a place stays with Imola (`--line-opt-zones`, and `--line-opt` with it: without zones the older driver would reshape the whole line); everything else (brakes, shift speeds, anti-stall, recovery among them) goes with the car to every track | Imola resolves to the same options as before; Oschersleben gets the car part only |
-| 0.4 | **Line** from the track file: path starts at the line; margin 1.0 m, up to 2 m on the inside of slow corners (the car cuts them); checked for structures inside the road (`usable.py`); where the boundary lines close in, checked against the road mesh, with a wider margin where the reading is doubtful | whole path inside the corridor for the car's width; picture looked at |
+| 0.4 | **Line** from the track file: path starts at the line; margin 1.0 m, up to 2 m on the inside of slow corners (the car cuts them); checked for structures inside the road (`usable.py`); where the boundary lines close in, checked against the road mesh, with a wider margin where the reading is doubtful | whole path inside the corridor for the car's width; a plot of the line between its limits looked at |
 | 0.5 | **Speed plan** from the car book at one grip scale, as the driver reads it: the path file's `v_lam` = book at the aimed grip ÷ 1.06, and the same plan as `--plan-file`. Aimed grip **0.92** for the event (about where Imola's practice starts; a median rise of 4 % in speed brings it to about 1.0), 0.85 for the shakedown | on Imola the driver's aim (`v_lam` × 1.06) is the book at the grip asked for at all ten corners; at Oschersleben it is nowhere over the book at 1.0; the path file holds `s`, `x`, `z`, `kappa`, `v`, `v_lam`, `room_l`, `room_r` (without the last two, rules switch off silently) |
-| 0.6 | **Dry run** on the offline plant (`harness.py`), which has only the tracker and the pedal law (no governor, learners, gears or braking rebuild) | the path is followed without diverging; where the path-and-plan rules act (braking into an opposite turn, for one) is listed from the plan |
+| 0.6 | **Dry run** on the offline plant (`harness.py`), which has only the tracker and the pedal law (no governor, learners, gears or braking rebuild) | the path is followed for a whole lap without leaving the corridor; where the path-and-plan rules act (braking into an opposite turn, for one) is listed from the plan |
 | 0.7 | **Prediction** completed: corners expected to fail, rules expected to act. The MC12's real 2004 times there looked up | committed before stage 1 |
 
 **Which settings to suspect first:** the postmortem's section 11, group "Looks general, was chosen on Imola's ten corners". Card 0.1 checks that list too, and the `designed` driver's options under it, which nobody has sorted.
@@ -85,10 +85,10 @@ Even a finished line leaves only 0.1 to 0.3 s under the pole, where Imola has 0.
 
 **Gate 0:** all cards done, Imola unchanged (the stored map apart). Else no driving.
 
-### Stage 1: first contact (two runs of the game, about an hour)
+### Stage 1: first contact (two runs of the game if the shakedown passes at once, about an hour)
 
-1. **Shakedown,** `optimum-m1`, 3 flying laps at aimed grip 0.85: leaving the garage and the pits, the hand-over at the line, track limits, lap times, fuel per lap, logs. Stop at the first wall contact or second off-track. Repairs of kind *input* or *disguise* only. Three tries at most; then the user hears why it does not get round.
-2. **The event,** driver frozen: practice of 10 laps, two attempts of `optimum-q2`, and with the same practice two of `optimum-m1` (order q2, m1, m1, q2) to see whether the qualifying rules carry over as a set. Practice stops at six off-tracks, an attempt at two.
+1. **Shakedown,** `optimum-m1`, 3 flying laps at aimed grip 0.85: leaving the garage and the pits, the hand-over at the line, track limits, lap times, fuel per lap, logs. Stop at the second off-track (an option does it) or the first wall contact (no option does: a stop request is written when the live log shows one, `docs/lap-session-monitoring.md`). Repairs of kind *input* or *disguise* only. Three tries at most; then the user hears why it does not get round.
+2. **The event,** driver frozen: practice of 10 laps, two attempts of `optimum-q2`, and with the same practice two of `optimum-m1` (order q2, m1, m1, q2) to see whether the qualifying rules carry over as a set. Run it with `gtr2-block.py`: `gtr2-explore.py --event-alt` would give the practice the other driver's options too. Practice stops at six off-tracks, an attempt at two.
 
 | Mark | Asked | If missed |
 |---|---|---|
@@ -119,7 +119,7 @@ Imola's line came from a model optimum used only where driving measured a gain (
 ### Stage 5: the closed track
 
 One event at the second track, with the driver as stage 4 left it and stage 0's tools. The shakedown may change only *input* and *disguise*; there is no second try. **Its result, against the prediction, is the measure of the plan.** Same marks: "Arrives" and "Learns".
-*Why Brno:* the opposite of Oschersleben (5.4 km, 73 m of height, 16 m wide, mostly medium and fast corners), the 2004 pole is in its track file (1:56.654), and 10 practice laps fit in 50 L (about 41 L). Spa would be the harder test, but its 7 km need about 52 L for 10 laps.
+*Why Brno:* the opposite of Oschersleben (5.4 km, 73 m of height, 16 m wide, mostly medium and fast corners), its track file has a record to aim at (1:56.654; at Imola and Oschersleben that record is the 2004 pole), and 10 practice laps fit in 50 L (about 41 L). Spa would be the harder test, but its 7 km need about 52 L for 10 laps.
 
 ### Stage 6: a new car (outline only; its own plan when stage 5 is done)
 

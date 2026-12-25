@@ -1,4 +1,4 @@
-# Real-life and benchmark lap times at Imola (the canonical list)
+# Real-life and benchmark lap times (the canonical list): Imola, and other tracks at the end
 
 The one place for the reference times the project compares against. Each time says who set it: car, class, series, year, session. Other docs point here. Last checked 2026-12-10.
 
@@ -46,3 +46,15 @@ Track: Autodromo Enzo e Dino Ferrari, Imola, 1995 to 2006 layout, **about 4.93 k
 | real-life marks | 1:48.202 (#33 best race lap), 1:46.975 (#33 qualifying), 1:45.593 (2004 overall pole, Ferrari 550) | above; 2005 context: MC12 1:46.2, Corvette 1:45.835 |
 
 Current reliable mean (10 clean flying laps): 1:51.74 (plan H, H.46, 2026-12-10): **+4.765 s on #33's qualifying (1:46.975), +3.538 s on its best race lap (1:48.202), +6.147 s on the overall pole (1:45.593)**, and 0.935 s under #33's 2004 race **average** (1:52.675) and 0.9 s under the fastest MC12's 2005 average (about 1:52.6); race averages include pit stops and driver changes, so neither is like for like.
+
+## Other tracks (plan Passport, `docs/plan-passport.md`)
+
+All from the 2004 season, checked 2026-12-24. **Confidence: web search summaries and the game's own files; no page was read.**
+
+| Track | Fact | Source |
+|---|---|---|
+| Oschersleben, 19 September 2004 | overall pole **1:23.543**, #4 Konrad Motorsport Saleen S7-R | `4Oschersleben.gdb` "Track Record"; the same time in a web search of the qualifying result and of [Wikipedia's race page](https://en.wikipedia.org/wiki/2004_FIA_GT_Oschersleben_500km) |
+| Oschersleben | the AF Corse MC12's first win, one round after its debut at Imola | the same Wikipedia page and [Pirelli's release](https://press.pirelli.com/fia-gt-2004-pirelli-gains-an-historical-victory-with-maserati/), search summary |
+| Oschersleben | the MC12's qualifying and race lap times: **not found** (the results site did not answer) | |
+| Brno | the track file's record is **1:56.654**, Matteo Bobbi, Ferrari 550; taken to be the 2004 pole, as at Imola and Oschersleben, not checked outside the game | `4Brno.gdb` |
+| Dubai | the track file's record is a copy of Brno's: no target | `4Dubai.gdb` |
