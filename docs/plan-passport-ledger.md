@@ -35,6 +35,15 @@ The user said "Execute new plan". Stage 0 (no game) first. The marks and limits 
 
 Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 L). **[T]** Practice: 10 of 10 laps clean, 1:45.8 to 1:48.4. Attempts: best 1:44.747 (`20261225_101527`) and 1:44.818 (`20261225_102341`), both clean and under 1:45.593; mean 1:44.782 (the proof with the map: 1:44.930). Two attempts of one practice: no measurable cost from the missing map.
 
+### 2. Shakedown at Oschersleben: passed on try 2 of 3
+
+`optimum-m1`, aimed grip 0.85, three flying laps.
+
+- **Try 1 (`run_20261225_104248`), cut off by the session tool. [T]** Before moving, the driver computed the track's usable widths for about 10 minutes (first time at a track; then cached), and the session's time limit (890 s) ended it 289 s into the drive. One flying lap before that: 1:29.40, no off-track, no contact. The game was left open with the car rolled into a gravel trap; closed through its menus, game folder restored. No driver change.
+- **Try 2 (`run_20261225_105210`), passed. [T]** 1:29.42, 1:27.89, 1:27.93, all clean: no off-track, no contact, no kerb strike. Fuel 2.36 and 2.35 L a lap (four laps on 15 L fit; 2.8 was the limit). Offline plant at 0.85: 1:29.7. The driver's own structure check narrows 52 of 718 waypoints.
+- The shakedown left a stored driver map (a plain session keeps it); moved aside to `runs/`, and the event starts empty regardless.
+- **To do before stage 5:** the preparation step must compute the driver's usable widths for a new track, so that no session spends its time limit on it (there is no second try at the second track).
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
