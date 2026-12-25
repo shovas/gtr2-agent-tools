@@ -155,6 +155,10 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 
 **[T]** The first speed plan asks for up to 21.8 m/s2 sideways there (54.7 m/s at 1320 m); the car's best in that bend is 18.3, and no crest explains it. Elsewhere the car book was right at Imola; this bend is beyond it, for a reason not known. **[I]** It is the largest cause of failed practices.
 
+### Event 11 (block `20261225_161302`)
+
+**[T]** Practice ended on lap 1 the same way (off at the 1380 m bend, stalled, no restart): the third time in four practices.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
