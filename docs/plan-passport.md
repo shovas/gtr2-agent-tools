@@ -129,7 +129,7 @@ One event at the second track with the driver as it stands after stage 4 and sta
 
 A tool that measures a car's steering, brakes and drive in a few laps is needed first; it is the main work of this stage.
 
-## Time (estimates from today's sessions)
+## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |
 |---|---|
