@@ -416,7 +416,7 @@ decision). The memory to-do "input realism audit" is answered by this table.
 
 **Note (2026-12-24):** only in part. The steering's "human figure" is the model's own setting (1000 degrees a second, our estimate), and the 0.2 s for a foot has no
 source, so the table shows that the models do what they were set to, not that a person is as quick. Not looked at: reaction time (the driver has none), how
-often the pedals move back and forth (counted later: plan 12, section 11, and `docs/postmortem-imola-mc12.md`, section 4), the clutch, the time between shifts.
+often the pedals move back and forth (counted later: plan 12, section 11, and `docs/postmortem-imola-mc12.md`, section 4), the clutch and the time without a gear (both read later the same day: no clutch, about 0.1 s in neutral, set in the car's file).
 
 ### 15.2 Card 2i: C0, the stage A path, rules 1 and 2 (2026-12-09, `gtr2-optimum-plan.py --mode normal`)
 

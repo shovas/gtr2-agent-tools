@@ -780,7 +780,7 @@ Measured on one L.35 race log (`full_20261215_054934.csv`, laps 2 to 10, per lap
 | **Throttle** | often full or nothing | 116 turning points: 48 by downshifts (mostly the blips), 20 by the governor or wide lift, **17 from brake/throttle switching**, 4 by upshifts, 28 other | **switching; reaches the car** |
 | **Steering** | a zigzag **every 5.0 m at every speed** (0.09 s on straights, 0.18 s in slow corners), rms 0.03, 427 turning points over 0.05 | 40 turning points; ripple rms 0.007 | **stepped command; the rack model hides most of it** |
 | **Gears** | 30 to 36 shifts a lap | the same | **corrected:** first recorded as "none back and forth" from one lap; back and forth between neighbouring corners in nearly every lap (section 12) |
-| **Clutch** | not used: logged 0.00 throughout | | open: whether the game works it for us is not checked |
+| **Clutch** | not used: logged 0.00 throughout | | checked 2026-12-24: the game's Auto Clutch is off and the gear goes in without the pedal, after about 0.1 s in neutral |
 
 The car's pedal speed is limited by the input model: 99 % of throttle movement is under 5.2 and of brake movement under 4.5 full strokes a second. So single movements are at human speed; the pattern is not human. The earlier realism audit looked only at speeds.
 
