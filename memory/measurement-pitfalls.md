@@ -33,4 +33,4 @@ Claims dated 2026-12-22 or earlier.
 - **[T]** (2026-12-24) Split by speed and by day before calling two groups equal: over all hand-backs at 2400 to 2950 m the car went off as often
   with the countersteer reversed (12 of 15) as with it kept (20 of 26), but the kept ones were mostly at 38 m/s, lost either way. Under 30 m/s: 10 of 13 against 3 of 7.
 - **[T]** (2026-12-24) A gain is largest in the test that adopted it: the time learner gave 0.30 s over its three proof events and 0.23 s over all seven. Quote the later figure too.
-- **[T]** (2026-12-24) A counting window must not take in a gear change: a faster car shifts earlier, and the shift's throttle blip was counted as an exit weave (1 % of qualifying laps became 70 %).
+- **[T]** (2026-12-24) A counting window must not take in a gear change: a faster car shifts earlier, and the shift's throttle blip was counted as an exit weave (1 to 3 % of qualifying laps a day to December 22 became 73 % on December 24; with the window closed before the shift 26 %).
