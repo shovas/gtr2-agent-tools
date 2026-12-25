@@ -5,7 +5,7 @@ Claims dated 2026-12-22 or earlier.
 - **[T]** In the full log `vx`, `vz` are car-local (forward = -vz): their angle is sideslip, not heading. Track heading comes from x, z.
 - **[T]** Run records' `time` is the driver's clock (a sample about every 0.023 s). Margins under 0.05 s need `game_time` (since 2026-12-22).
   Within a lap the two clocks agree to 0.002 s; `game_dt` is a timer wrapping at 0.502 s, not a time step.
-- **[T]** 100 Hz samples are not independent: take errors from whole laps, sessions or events.
+- **[T]** The samples of a full log (about 44 a second) are not independent: take errors from whole laps, sessions or events.
 - **[T]** Never bin on a variable the treatment changes (for example applied steering that contains the random offset).
 - **[T]** A filter that drops outlier laps also drops incidents: report incident rates beside the clean-lap effect.
 - **[T]** Check what a learned value comes from: an identical seed in every event means one experiment repeated.

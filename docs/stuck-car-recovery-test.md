@@ -55,3 +55,7 @@ Does `--stuck-launch` return a stationary car to normal racing from (a) gravel o
   "stopped moving" check waits for the first four tries.
 - **Tested in game** (`--debug-stop 150 10 --debug-stall 153`, the new test hook that switches the engine off): the engine was restarted, stalled
   twice more while reversing and restarted again, and the three laps completed (20261222_232811). Not tested: a car stuck on grass or gravel.
+- **On grass, in real use (counted 2026-12-24 from the full logs):** eight stalls after spins in three practices (20261223_003629, 20261223_152339, 20261224_000457), each restarted
+  at the first try after 3 to 4.5 s; two of the practices finished their ten laps, the third stopped at its sixth off-track. In gravel there has been none since the fix.
+- **At the garage barrier:** nothing restarted the engine in the first 20 s until 2026-12-24, 02:13 (20261224_002712 was lost to it). Since then one stall there: 12 tries in first gear pushed
+  the car 4 m along the barrier in 80 s, then it drove a clean attempt (20261224_093541).

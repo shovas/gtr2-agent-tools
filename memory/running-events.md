@@ -60,7 +60,8 @@ random ("Plan now", step 6).
   events log names the arm of each lap (`time alt: lap n arm A|B`). Cheaper than matched events for differences under 0.1 s. Queue call:
   `--quali-laps 5 --fuel 22`. Judge it with `scripts/gtr2-screen-report.py <qualifying run ids>`.
 - **[T]** (2026-12-22) Stuck-car voids were engine stalls the restart handled badly (ignition toggled off, watchdog too short); fixed and tested with
-  `--debug-stall`. A spin in practice should now more often end in a completed practice.
+  `--debug-stall`. A spin in practice should now more often end in a completed practice. (2026-12-24, counted: eight stalls on grass since, all restarted at the first try, two of the three
+  practices completed. In the first 20 s, at the garage barrier, the restart works since 02:13 that day: one attempt lost before, one since freed after 80 s and counted.)
 - **[T]** (2026-12-23) Heavy disk work while a session drives stalls the control loop: copying the runs folder caused gaps up to 0.66 s, a spin and a
   void practice (20261223_003629). Never copy, archive or scan `scripts/gtr2_ui/runs` during a session; copy only source files for scratch tests.
 - **[T]** (2026-12-23) The optimum tracker takes over on the start line, so code waiting for the lap change into flying lap 1 never runs
