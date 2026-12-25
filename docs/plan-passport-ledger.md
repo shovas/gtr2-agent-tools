@@ -44,6 +44,20 @@ Block `20261225_095346` (practice `optimum-m1`, two `optimum-q2` attempts on 15 
 - The shakedown left a stored driver map (a plain session keeps it); moved aside to `runs/`, and the event starts empty regardless.
 - **To do before stage 5:** the preparation step must compute the driver's usable widths for a new track, so that no session spends its time limit on it (there is no second try at the second track).
 
+### 3. First event: practice stopped at six off-tracks, no attempts (`explore_20261225_110016`, practice `run_20261225_110036`)
+
+| Mark | Result |
+|---|---|
+| **Arrives** | **missed [T]:** stopped on lap 8 of 10 at the sixth off-track; the block voided, the attempts never ran |
+| **Learns** | not measured |
+| **Rules carry over** | not measured |
+
+- **Laps [T]:** clean laps 1:27.0 to 1:27.9 (five), the others 1:33.7 to 1:36.3. The prediction (1:24 to 1:26) was for an attempt's best lap and stays untested.
+- **Off-tracks [T]:** one on lap 1 near 1380 m (cold tyres, the tracker 4.5 m off the line, fast bend); five from 1930 to 2155 m, at and after the hairpin, one lap ending in the tyre wall.
+- **Slides [T]:** braking from about 46 to 34 m/s where the road turns right and then left (near 1970 m), the rear swings out on most passes; the tracker hands back at 10 degrees of sideslip, mid-braking. Off the road when the slide grows into a spin (32 degrees at 33 m/s near 1994 m).
+- **What practice learned [T]:** the grip factor's mean fell from 0.93 to 0.87 (each spin takes 4 % off the 140 m before it), not towards 1.0, and too slowly to stop the spins within the off-track limit.
+- Both places were predicted before the drive (card 0.6: braking zones at 1445 and 1945 m). Stage 2 starts with safety, not speed.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
