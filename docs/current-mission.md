@@ -280,7 +280,7 @@ more speed. By the rule written before the run the race keeps L.86. **The qualif
 
 ## Standing rules (they apply to the plan above)
 
-- **Qualifying first (user, 2026-12-16):** the pole (1:45.593) is beaten as a qualifying lap (1:44.689); the goals now are a faster record and the pole on demand; race pace is kept.
+- **Qualifying first (user, 2026-12-16):** the pole (1:45.593) is beaten as a qualifying lap (best 1:44.527); the goals now are a faster record and the pole on demand; race pace is kept.
 - **Qualifying is one lap (user, 2026-12-23):** judged by the best clean lap of a fresh attempt, never by an average. An attempt is a warm-up lap and two fast laps on 15 L. Only the counted lap must be clean, and the last
   corner before it (from braking for it to the line). Practice and race are judged by steadiness.
 - **Qualifying proof (user, 2026-12-23), for levers that act in qualifying only:** three practices shared by both drivers, six attempts each in turn, best laps on average at least 0.08 s faster and the pole beaten in at least as many
