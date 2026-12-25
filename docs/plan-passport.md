@@ -15,7 +15,7 @@ It replaces plan M and its rapid experiments (archived the same day: `docs/plan-
 ## Why the same car on a new track first
 
 - **Cleaner test.** On a new track nothing about the driving should need to change, so a failure points at an Imola number in disguise. A new car must be measured first (steering response, brake map, drive, braking and side-force limits were all measured on the MC12), and a failure there could be a bad measurement.
-- **Biggest doubt first.** `optimum-m1` has about 45 tuned numbers and `optimum-q2` seven more options, all chosen at Imola. A new track tests them on corners they have never seen; a new car at Imola meets the same ten corners.
+- **Biggest doubt first.** `optimum-m1` sets about 40 numbers of its own and `optimum-q2` adds or changes seven more, all settled at Imola. A new track tests them on corners they have never seen; a new car at Imola meets the same ten corners.
 - **Why Oschersleben:** the real MC12 raced there in 2004 (its first win); the 2004 pole is in the game's track file (1:23.543, Saleen S7-R; a web search gave the same pole time; sources in `knowledge/topics/real-life-reference-times.md`); 3.66 km, so a practice is a quarter shorter than at Imola; about as many slow corners as Imola on the shorter lap, and more quick changes of direction. It is flat (7 m of height; by the track file's heights no 25 m stretch changes the wheel load by more than 12 %, where Imola has nine that do), so hills are left for the second track.
 
 ## What we know already (read-only checks, 2026-12-24 and 25)
@@ -149,7 +149,7 @@ A tool that measures a car's steering, brakes and drive in a few laps is needed 
 | The direction-change rule takes away braking in four of eleven zones or more | the car brakes early, `optimum-q2` no faster than `optimum-m1` | expected; first candidate for an amended rule, judged by cause (rate over time, not a new limit fitted to this track) |
 | "250 m" sections span two corners more often where corners come close together | one corner slides while its neighbour is slow | compare with corner regions, which the time learner already uses |
 | Fitting Oschersleben as Imola was fitted | many small tuned numbers | the labels, the budget of five, the closed track |
-| Practice cannot reach the speed in 10 laps | sections still rising on lap 10 | report it; a second practice in the same event is not allowed by the memory rule |
+| Practice cannot reach the speed in 10 laps | sections still rising on lap 10 | report it; the protocol has one practice of 10 laps (rule 7), so a longer or a second one is the user's call |
 
 ## Open points for the user
 
