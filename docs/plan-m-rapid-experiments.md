@@ -114,7 +114,7 @@ it passes would let luck in; it goes on as the working copy and may try again on
 **First proof, passed 2026-12-24:** 0.348 s (`docs/plan-m-lever-ledger.md`, "The proof"). The qualifying driver and reference became `optimum-q1`.
 **Second proof, passed 2026-12-24:** 0.410 s, no miss (the same file, "The second proof"). The qualifying driver and reference is now `optimum-q2`; where this file says `optimum-m1` attempts, read `optimum-q2`.
 
-*Why 0.08 s:* on one practice an attempt's best lap scatters by 0.065 s (seven events of `optimum-m1`), the same when only laps 2 and 3 count, so six against six has an error of 0.038 s; 0.08 s is about twice that. How often it passes:
+*Why 0.08 s:* on one practice an attempt's best lap scatters by 0.065 s (seven events of `optimum-m1`), the same when only laps 2 and 3 count, so six against six has an error of 0.038 s; 0.08 s is about twice that. (Added 2026-12-24, from the pairs of attempts in both proofs and two blocks: 0.067 s over 16 pairs, but `optimum-q1` 0.05 s over eight and `optimum-q2` 0.10 s over five. With 0.10 s, six against six has an error of 0.06 s.) How often it passes:
 
 | True gain | 0.00 s | 0.05 s | 0.08 s | 0.10 s | 0.15 s | 0.20 s |
 |---|---|---|---|---|---|---|

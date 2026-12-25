@@ -820,7 +820,7 @@ What stays from the audit is a diagnosis, not a lever. In the slow, tight sectio
 
 ### Item 5 (brief b): bumpless hand-back (2026-12-20)
 
-Measured at the 23 hand-backs since 12-18 (events against the full log): 18 came while the tracker was countersteering. The steering command jumped by a median of 0.34 (p75 0.51, max 0.58) within two samples, and in 10 of the 18 the incoming driver's command reversed the countersteer's sign. 12 of the 23 were followed by an off-track within 4 s. This is a controller-transition defect: the incoming driver takes the correction away in mid-slide.
+Measured at the 23 hand-backs since 12-18 (events against the full log): 18 came while the tracker was countersteering. The steering command jumped by a median of 0.34 (p75 0.51, max 0.58) within two samples, and in 10 of the 18 the incoming driver's command reversed the countersteer's sign. 12 of the 23 were followed by an off-track within 4 s. (Added 2026-12-24: over December 17 to 24, provoked slides left out, 55 of 211: 40 of the 52 at 2400 to 2950 m, 15 of the 159 elsewhere.) This is a controller-transition defect: the incoming driver takes the correction away in mid-slide.
 
 `--optimum-handback-blend SEC` (off by default): for SEC seconds after a hand-back, the steering moves linearly from the command the tracker last applied to the incoming driver's. While the sideslip is over 6°, an opposite-sign incoming command may fade the countersteer to zero but may not reverse it. The independent fallback (the base driver and its recovery stages) keeps control otherwise.
 
