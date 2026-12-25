@@ -55,6 +55,6 @@ All from the 2004 season, checked 2026-12-24. **Confidence: web search summaries
 |---|---|---|
 | Oschersleben, 19 September 2004 | overall pole **1:23.543**, #4 Konrad Motorsport Saleen S7-R | `4Oschersleben.gdb` "Track Record"; the same time in a web search of the qualifying result and of [Wikipedia's race page](https://en.wikipedia.org/wiki/2004_FIA_GT_Oschersleben_500km) |
 | Oschersleben | the AF Corse MC12's first win, one round after its debut at Imola | the same Wikipedia page and [Pirelli's release](https://press.pirelli.com/fia-gt-2004-pirelli-gains-an-historical-victory-with-maserati/), search summary |
-| Oschersleben | the MC12's qualifying and race lap times: **not found** (the results site did not answer) | |
+| Oschersleben | AF Corse MC12s: qualifying **1:23.728** (#33, 4th on the grid) and 1:23.981 (#34, 6th); fastest race laps **1:25.683** (#33) and 1:25.856 (#34); #33 won, 118 laps in 3:00:27.405 | read 2026-12-25 from racingsportscars.com ([grid times](https://www.racingsportscars.com/photo/Oschersleben-2004-09-19.html), [race results](https://www.racingsportscars.com/results/Oschersleben-2004-09-19.html)); one site only. Wikipedia's table lists the #4 car as a Lamborghini; that site and the game's file say Saleen S7-R |
 | Brno | the track file's record is **1:56.654**, Matteo Bobbi, Ferrari 550; taken to be the 2004 pole, as at Imola and Oschersleben, not checked outside the game | `4Brno.gdb` |
 | Dubai | the track file's record is a copy of Brno's: no target | `4Dubai.gdb` |

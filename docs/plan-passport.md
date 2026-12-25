@@ -115,7 +115,7 @@ Imola's line came from a model optimum used only where driving measured a gain (
 ### Stage 4: prove it at Oschersleben
 
 - Driver frozen again. Three new practices, two attempts each. **Pass: the pole beaten in at least five of six attempts.** After a failed proof, one more is run only with a new change behind it.
-- **Race:** `optimum-m1-race` drives a full 50 L stint (about 18 laps) twice. Pass (proposed): no track limit, and after lap 1 no lap more than 1 s slower than the stint's median. This also answers the open question of how it lasts on worn tyres. A lap-time target for the race is set after the qualifying result; no real MC12 race times for this track are on file yet.
+- **Race:** `optimum-m1-race` drives a full 50 L stint (about 18 laps) twice. Pass (proposed): no track limit, and after lap 1 no lap more than 1 s slower than the stint's median. This also answers the open question of how it lasts on worn tyres. A lap-time target for the race is set after the qualifying result (the real MC12s' fastest race laps there: 1:25.683 and 1:25.856).
 
 ### Stage 5: the closed track
 
@@ -159,4 +159,4 @@ A tool that measures a car's steering, brakes and drive in a few laps is needed 
 3. **The second track:** Brno proposed.
 4. **Fuel:** 50 L and 15 L stay as agreed here. An attempt at Brno would need 16 L (rule 7): to be agreed before stage 5.
 
-Not known: the MC12's real qualifying and race times at Oschersleben in 2004 (the results site did not answer on 2026-12-24; to be looked up in stage 0). Wikipedia and Pirelli give its win there. Dubai's record in the game file is a copy of Brno's, so it is no target.
+The real MC12s at Oschersleben in 2004 (looked up 2026-12-25, one results site): qualifying 1:23.728 and 1:23.981, fastest race laps 1:25.683 and 1:25.856; car #33 won. Dubai's record in the game file is a copy of Brno's, so it is no target.

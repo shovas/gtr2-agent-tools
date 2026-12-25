@@ -17,7 +17,9 @@ The user said "Execute new plan". Stage 0 (no game) first. The marks and limits 
 | 0.4 | Line made by `gtr2-optimum-plan.py --book`: from the start line, no point judged off the track, narrowest room for the car's centre 3.2 m before margins at the path 5.9 m; plot looked at. No structure inside the road at Oschersleben. |
 | 0.5 | Speed plans at 0.92 and 0.85. **[T]** The driver's aim equals the car book on the path at every corner (both tracks). The plan and path files are tracked (`git add -f`). |
 | 0.6 | **[T]** Offline plant, a whole lap inside the corridor at both grips. The turn rule holds in 5 of 11 braking zones at 0.92 (330, 1445, 1845, 1945, 2700 m), two of them only just (20). |
-| 0.7 | See "Prediction". |
+| 0.7 | See "Prediction". The real MC12s there in 2004: qualifying 1:23.728 and 1:23.981, race fastest laps 1:25.683 and 1:25.856 (`knowledge/topics/real-life-reference-times.md`). |
+
+**Gate 0: passed.** **[T]** `test_tracks.py`, `test_block.py`, `test_optimum.py` (184 checks), `test_nav_guards.py`, `test_limits.py`, `test_records.py` pass; Imola's commands are unchanged. The narrow places are read from the track file, and the judge of track limits reads the same lines, so no extra margin was put there; the pavement is 10 m or more at each.
 
 **One setting of the line tool changed from the plan's card 0.4.** The extra margin on the inside of corners first faded out at 126 km/h; the plant then ran 0.24 m past the edge at 1995 m (135 km/h), inside the turn. It now fades out at 162 km/h, because the plant shows the same cutting on Imola's proven line at corners up to 137 km/h. Cost in the car book: the line's lap rose from 1:22.5 to 1:23.0 at grip 1.0.
 
