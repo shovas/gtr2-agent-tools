@@ -1377,6 +1377,16 @@ def lap_of(app, follow=1.0, raw=None, scale=1.0, cond=None, trouble=None, step=0
     return asked
 
 
+def t_off_line():
+    """A path error inside the turn is no excursion when only the outside counts; outside, on a straight, or without the option it is."""
+    from gtr2_driving.optimum.longitudinal import off_line
+    sides = ([2.0] * 3, [2.0] * 3)      # (room_l, room_r)
+    def f(e, turn, outside=True):
+        return off_line(e, turn, 1, sides, 2.0, 2.0, outside)
+    check("off line: inside the turn not counted when only outside does; outside, straight and without the option counted",
+          not f(2.3, 0.05) and not f(-2.3, -0.05) and f(2.3, -0.05) and f(-2.3, 0.05) and f(2.3, 0.0) and f(2.3, 0.05, False) and not f(1.5, -0.05))
+
+
 def t_room():
     """Short of room is trouble when there was more before; a place always taken close to the edge is not."""
     from gtr2_driving.optimum import approach as AP
@@ -1617,6 +1627,7 @@ def main():
     t_classify()
     t_off_cap()
     t_approach()
+    t_off_line()
     t_room()
     t_stack()
     t_holdback()

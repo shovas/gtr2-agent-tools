@@ -352,6 +352,13 @@ def edge_room(e, i, sides):
     return float(sides[1][i] if e > 0.0 else sides[0][i]) - abs(e)
 
 
+def off_line(e, turn, i, sides, err, err_room, outside_only=False):
+    """Does the path error mark an excursion: over `err`, with under `err_room` metres of track left on that side (0: whatever is left). `turn` is
+    the path's steering (the tracker's delta_ff, sign as e's: e x turn > 0 is inside the turn). With outside_only an error inside the turn does
+    not count: the car is turning more than the line asks, and less speed does not mend that. A slide is judged apart."""
+    return abs(e) > err and (err_room <= 0.0 or edge_room(e, i, sides) < err_room) and not (outside_only and e * turn > 0.0)
+
+
 class SlideTimer:
     """Plan L K38: how long one slide has lasted, s: an axle's load-weighted grip under LOW without a break, off the brake, inside one section.
     The rear counts only off the power: wheelspin at an exit is the throttle's matter, not the corner speed's. It replaces a count of control

@@ -245,6 +245,14 @@ Not read: the five research sources named with this second guidance.
 
 **Test:** as before, three practices each with two q2 and two m1 attempts; all three complete 10 laps and none ends at a barrier. Event 21 does not count: it drove change 7 alone. The retest of change 7 stops at one event, since its rule had already failed at the bend.
 
+## Change 9: inside the turn is not too fast (2026-12-26)
+
+**Found in the logs.** The largest gap between today's driver and the best lap before the retest is 3,000 to 3,400 m. At 3,200 m the car is 2.3 m **inside** its line, the same on a slow second practice lap as at speed, so the distance-off-line test (over 2 m with under 2 m of room) fired every lap: the approach limit held those cells and the learner cut the 3,000 m section (factor down to 0.95). No slide there lasts 0.2 s. Less speed makes the car turn more, so the two rules drove each other down.
+
+**Rule (`--optimum-learn-err-outside`, off unless asked):** a path error marks an excursion only when the car is not inside the turn. Outside, and on straights, as before; slides, lack of room (change 8) and off-tracks are unchanged. It names no track or corner.
+
+**Test, written before driving.** One event first (practice with the option, two `optimum-q2` and two `m1` attempts). Today's `q2` best laps take 13.24 to 13.30 s from 2,950 to 3,450 m (six attempts, events 22 to 24). **Screen passes** if the practice completes ten laps, nothing goes off at 2,950 to 3,450 m, and the `q2` stretch is at least 0.2 s quicker. Then two more events, for the same reliability rule as before (all complete, none ends at a barrier). **It fails** on an off-track there or a gain under 0.2 s.
+
 ## The high-speed envelope, from logs (user's review items 4 and 5; 2026-12-26, offline)
 
 Data: 14 long sessions at Imola (2026-12-24 and 25) and 14 at Oschersleben (today). Measured by the game's own channels; "sliding" means an axle's grip reading under 0.6.

@@ -357,6 +357,7 @@ def main():
     ap.add_argument("--optimum-learn-err-room", type=float, default=0.0, metavar="M", help="plan L K42 (with --optimum-learn): a path error over --optimum-learn-err marks a section bad only where less than M metres of track are left on that side (2.0); 0 = always. The 2575 m corner was cut 3 percent on about every third lap for turning in 2 m inside the line with 6 m of track left")
     ap.add_argument("--optimum-learn-off-cap", type=float, default=0.0, metavar="CUT", help="plan Passport, with --optimum-learn: a section where the car went off the track is held CUT (0.03: 3 %%) below the learned factor it went off with for the rest of the event: not raised again, and not raised as unfinished for the attempts; 0 = off")
     ap.add_argument("--optimum-learn-skip-off", action="store_true", help="plan M, with --optimum-learn and --optimum-grip-plan: a practice lap with an off-track or a recovery, and the lap after it, change no section factor but the one where the trouble began; a practice without an off-track learns exactly as before; off by default")
+    ap.add_argument("--optimum-learn-err-outside", action="store_true", help="plan Passport change 9 (with --optimum-learn): a path error inside the turn marks nothing bad, in the learner and in --optimum-approach: the car is turning more than the line asks, which less speed does not mend")
     ap.add_argument("--optimum-learn-err", type=float, default=2.0, help="--optimum-learn: the path error (m) that marks a section bad")
     ap.add_argument("--optimum-learn-up", type=float, default=0.02, help="--optimum-learn: the step up after a settled lap (0 = learn downward only)")
     ap.add_argument("--optimum-learn-laps", type=int, default=0, help="--optimum-learn: learn over this many flying laps, then hold the factors for the rest of the run (the trial); 0 = learn throughout")
@@ -2889,7 +2890,7 @@ def main():
                             gf_ = sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (0, 1)) / max(_w[0]["load"] + _w[1]["load"], 1.0)
                             gl_ = opt_.setdefault("gmin", np_.full(len(opt_["f"]), np_.nan))
                             gl_[sec_] = gf_ if np_.isnan(gl_[sec_]) else min(gl_[sec_], gf_)
-                        if (abs(oi_["e"]) > args.optimum_learn_err and (args.optimum_learn_err_room <= 0.0 or olo_.edge_room(oi_["e"], oi_["i"], opt_.get("sides")) < args.optimum_learn_err_room)) or (opt_["nlow"][sec_] >= 10 and not args.optimum_learn_no_slide):      # a real excursion: off the path, or a sustained axle slide (10 loops, about 0.2 s) lowers the section (5.1b: the governor at 0.6 fires in ordinary limit cornering)
+                        if olo_.off_line(oi_["e"], oi_["delta_ff"], oi_["i"], opt_.get("sides"), args.optimum_learn_err, args.optimum_learn_err_room, args.optimum_learn_err_outside) or (opt_["nlow"][sec_] >= 10 and not args.optimum_learn_no_slide):      # a real excursion: off the path, or a sustained axle slide (10 loops, about 0.2 s) lowers the section (5.1b: the governor at 0.6 fires in ordinary limit cornering)
                             opt_["bad"][sec_] = True
                         elif opt_.get("cap", 999.0) < speed:      # a governor lift holds the section
                             opt_["hold"][sec_] = True
@@ -3162,7 +3163,7 @@ def main():
                                 new_ = True
                                 live_event("OPTIMUM", now - t0, x, z, speed, "approach: off at %.0f m, cells held from " % so_ + (" ".join("%d" % (25 * i_) for i_ in np_.flatnonzero(ap_.held)) or "none") + " m")
                         cond_ = lambda: {"rear_c": round(sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][2:4]) / 2.0 - 273.15, 1) if tel.get("wheels") else None, "fuel_l": _gw.fuel()}
-                        wide_ = "e_now" in opt_ and abs(opt_["e_now"]) > args.optimum_learn_err and (args.optimum_learn_err_room <= 0.0 or olo_.edge_room(opt_["e_now"], opt_["i_now"], opt_.get("sides")) < args.optimum_learn_err_room)
+                        wide_ = "e_now" in opt_ and olo_.off_line(opt_["e_now"], opt_["turn_now"], opt_["i_now"], opt_.get("sides"), args.optimum_learn_err, args.optimum_learn_err_room, args.optimum_learn_err_outside)
                         room_ = olo_.edge_room(opt_["e_now"], opt_["i_now"], opt_["sides"]) if "e_now" in opt_ and opt_.get("sides") is not None else None
                         if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"]), cond_, opt_.get("sliding", False) or wide_, room_):
                             new_ = True
@@ -3452,7 +3453,7 @@ def main():
                         shared["thr"] = stg_ + [opd_]      # law, K9 cap, K43 allowance, after governor/grade, after ease, final (before overlap and blip)
                         opt_["brk_own"] = shared["brake"]
                         opt_["s_now"] = oi_["s"]      # plan H C2a: where the car is on the plan
-                        opt_["e_now"], opt_["i_now"] = oi_["e"], oi_["i"]
+                        opt_["e_now"], opt_["i_now"], opt_["turn_now"] = oi_["e"], oi_["i"], oi_["delta_ff"]
                         if opt_.get("blip_until", 0.0) > now:      # plan H C1: heel-and-toe, the brake held
                             shared["duty"] = max(shared["duty"], args.optimum_blip_level)
                         if args.optimum_learn:      # --optimum-learn-part: count this loop after the pedal law has set the throttle (5.22: counted before, it read designed's command)
