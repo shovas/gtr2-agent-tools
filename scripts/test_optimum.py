@@ -331,6 +331,18 @@ def t_gear_stay():
     check("planned stay in a gear", abs(t - 8.11) < 0.2 and abs(w - t) < 1e-9 and planned_stay(s, v, 1000.0, 600.0, 70.0) == 99.0 and planned_stay(s, v, 1000.0, 400.0, 30.0) == 0.0, "%.2f s" % t)
 
 
+def t_gear_flat():
+    """The corner's slow stretch: a flat one whose lowest point is at its far end also gives the place where it begins."""
+    from gtr2_driving.cargears import slow_points
+    s = [5.0 * i for i in range(200)]
+    v = [60.0 - 0.45 * i if i < 70 else 28.5 - 0.02 * (i - 70) if i <= 90 else 28.1 + 0.5 * (i - 90) for i in range(200)]
+    old = slow_points(s, v, 5.0)
+    new = slow_points(s, v, 5.0, 1.5)
+    at = min((p for p in new if p[1] == v[90]), key=lambda p: p[0])
+    check("gear: the lowest point alone without the flat margin", [p for p in old if 300 < p[0] < 500] == [(450.0, v[90])], str(old))
+    check("gear: a flat stretch counts from where it begins", set(old) <= set(new) and 340.0 <= at[0] <= 355.0, "%s" % (at,))
+
+
 def t_throttle_ease():
     """K18: full grip passes everything, the threshold half, a deep slide nothing; it comes back at the rate; wide the same way."""
     from gtr2_driving.optimum.longitudinal import ThrottleEase
@@ -1593,6 +1605,7 @@ def main():
     t_pedal_blend()
     t_telemetry_conventions()
     t_gear_stay()
+    t_gear_flat()
     t_throttle_ease()
     t_track_smooth()
     t_bump_hold()

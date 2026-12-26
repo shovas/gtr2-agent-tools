@@ -171,6 +171,7 @@ def main():
     ap.add_argument("--optimum-ease-calm", type=float, default=0.0, help="plan L K22 (with --optimum-ease-back): the tail counts as calm only this many seconds after its slip angle was last past the --optimum-settle limit (0: when its decaying peak is under the limit)")
     ap.add_argument("--optimum-ease", type=float, default=0.0, help="plan L K18 (with --optimum-slip-axle): the slip governor and the wide lift ease the throttle off in proportion, over this band of axle grip (0.2) centred on the governor threshold and over 0.5 m centred on --optimum-wide, and feed it back at 4 a second; without it both cut it to zero and give it back at once. 0 = off")
     ap.add_argument("--optimum-gear-stay", type=float, default=0.0, help="plan L K17: change down only into a gear the plan keeps for at least this many seconds, counted from the corner's slowest point to the revs at which the next upshift comes; road speed is read from revs corrected for wheel slip, and off the brake at the plan's pace there is no downshift at all. A shorter visit costs two shifts for almost no thrust (2-3-2-3 between neighbouring corners). 0 = off")
+    ap.add_argument("--optimum-gear-flat", type=float, default=0.0, metavar="M", help="with --optimum-gear-ahead: a stretch within M m/s of a slow point counts as that corner from where it begins, so the downshift test does not hang on where on a flat stretch the lowest point falls (1.5 = the test's own margin; 0: the lowest point alone)")
     ap.add_argument("--optimum-gear-stay-drive", action="store_true", help="plan M (with --optimum-gear-stay): a gear's stay out of a corner is driven with its engine force under the plan (drivetrain.drive_stay), not read from the plan's speeds, which rise faster than the car accelerates: 2nd at the 3000 m corner was dropped in whole sessions for 3rd at a cost of 0.1 to 0.17 s a lap")
     ap.add_argument("--optimum-gear-min", type=int, default=2, help="plan H C2a: lowest gear the corner-ahead choice may pick (1st needs the traction work first)")
     ap.add_argument("--optimum-blip", type=float, default=0.0, help="plan H C1: heel-and-toe (allowed by the user, 2026-12-09): seconds of throttle held at --optimum-blip-level with the brake at each C2a downshift while braking; 0 = none")
@@ -2464,8 +2465,9 @@ def main():
                 lo_ = opt_["lon"]
                 if opt_.get("mins") is None:      # the plan's speed minima (lowest within 60 m either side)
                     vv_, ss_ = np_.asarray(lo_.v, float), np_.asarray(lo_.s, float)
-                    w_ = max(1, int(60.0 / lo_.ds))
-                    opt_["mins"] = [(float(ss_[i_]), float(vv_[i_])) for i_ in range(len(vv_)) if vv_[i_] <= vv_[np_.arange(i_ - w_, i_ + w_ + 1) % len(vv_)].min() + 1e-9]
+                    opt_["mins"] = cargears.slow_points(ss_.tolist(), vv_.tolist(), lo_.ds, args.optimum_gear_flat)
+                    if args.optimum_gear_flat > 0.0:
+                        live_event("GEAR", now - t0, x, z, speed, "slow points (m at m/s): " + ", ".join("%.0f at %.1f" % p_ for p_ in sorted(opt_["mins"])))
                     opt_["ga_n"] = [0, 0]
                     opt_["plan_s"], opt_["plan_v"], opt_["stays"] = ss_.tolist(), vv_.tolist(), {}
                 if args.optimum_gear_stay > 0.0 and speed > 20.0 and shared.get("out") is not None and shared["out"][2] < 0.02 and shared["out"][1] < 0.5 and now - last_shift > 0.5:      # K17 (this model's own last pedals; shared["brake"] and ["duty"] hold the base driver's here): revs per road speed with the wheels rolling; under braking the rear wheels slip 4 to 10 % and the revs read a lower road speed

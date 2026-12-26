@@ -108,6 +108,25 @@ def planned_stay(s, v, length, s0, v_top):
     return 99.0
 
 
+def slow_points(s, v, ds, flat=0.0, window=60.0):
+    """The plan's slow points as (distance, speed): the lowest within `window` m either side of itself, `ds` m between points. With flat > 0, also the
+    place where the stretch within `flat` m/s of each begins: on a nearly flat stretch the lowest point may fall anywhere, its far end included,
+    and a test of the braking distance to it alone then never comes true."""
+    n = len(v)
+    w = max(1, int(window / ds))
+    out = []
+    for i in range(n):
+        if v[i] <= min(v[(i + k) % n] for k in range(-w, w + 1)) + 1e-9:
+            out.append((s[i], v[i]))
+            if flat > 0.0:
+                j = i
+                while i - j < n - 1 and v[(j - 1) % n] <= v[i] + flat:
+                    j -= 1
+                if j != i:
+                    out.append((s[j % n], v[i]))
+    return out
+
+
 def flaring(rpm, wheel_rot, ratio, limit):
     """Plan L K33: True when the engine turns over `limit` times faster than the driven wheels (rad/s) and the overall gear ratio imply: the
     clutch is in with the throttle open, and the revs say nothing about the gear. With the clutch out the quotient is 1.0, wheelspin included."""
