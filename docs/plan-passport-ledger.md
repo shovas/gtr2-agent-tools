@@ -305,6 +305,18 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 
 This gives the track its own noise figure (between screens; within one arm the stretch's times differ by about 0.003 s). Both measures clear 0.03 s and 3 standard errors; the stretch more surely than the lap, whose rest includes the drift of a run. Arms alternate within a session with the same gears and full-throttle time (+0.02 s), so neither explains it. **Supported at Oschersleben; the Imola regression check is next, not yet run.** Not yet in the driver.
 
+### Change 8's test, events 22 to 24 (2026-12-26)
+
+| Event | Practice, 10 laps: best | q2 attempts, best | m1 attempts, best | Off-tracks |
+|---|---|---|---|---|
+| 22 | 1:27.51 | 1:27.18, 1:27.17 | 1:27.36, 1:27.38 | 0 |
+| 23 | 1:27.83 | 1:27.29, 1:27.27 | 1:27.53, 1:27.54 | 0 |
+| 24 | 1:27.81 | 1:27.55, 1:27.55 | 1:27.77, 1:27.72 | 0 |
+
+- Blocks 20261226_122945, _133455, _144006. No off-track in any session; the game closed cleanly.
+- Room at 1340 to 1420 m, lowest by lap, much the same in each: 0.9 0.8 0.7 0.4 0.7 0.7 0.3 0.9 0.9 1.0 (event 23). Flags: the bend at laps 4 and 7, its exit and 2075 m later.
+- Unwind screens in events 23 and 24: at 400 to 650 m -0.032 and -0.031 s, whole lap -0.070 and -0.103 s. Over six screens: stretch -0.034 s, whole lap -0.098 s (standard error 0.018 s).
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).

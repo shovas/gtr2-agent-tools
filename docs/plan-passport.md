@@ -1,6 +1,6 @@
 # Plan Passport: does the driver travel?
 
-**Status: stage 2 closed 2026-12-25 (user: "Close stage 2"): the driver does not yet travel to a new track. Stages 3 to 6 are on hold. The next step below ("After stage 2") failed, was fixed and retested: 2 of 3 practices completed, so its test is still failed (2026-12-26). The review proposals R1 to R5 are done. Change 7 (one limit on the speed asked) is built and in its test (2026-12-26).** Written 2026-12-24; executed from 2026-12-25; record in the ledger.
+**Status: stage 2 closed 2026-12-25 (user: "Close stage 2"): the driver does not yet travel to a new track. Stages 3 to 6 are on hold. The next step below ("After stage 2") failed, was fixed and retested: 2 of 3 practices completed, so its test is still failed (2026-12-26). The review proposals R1 to R5 are done. Change 7 (one limit on the speed asked) failed at the 1380 m bend in its first event; change 8 (short of room is trouble) then passed its test, three clean ten-lap practices (events 22 to 24, 2026-12-26).** Written 2026-12-24; executed from 2026-12-25; record in the ledger.
 It replaces plan M and its rapid experiments (archived the same day: `docs/plan-m-rapid-experiments.md`, `docs/optimum-implementation-plan-13.md`). Record of what was built and tried: `docs/plan-passport-ledger.md`.
 **Read first: `docs/postmortem-imola-mc12.md`,** the lessons of the Imola work. This plan leans on its sections 7 (the car in numbers), 8 (how to measure), 10 (our mistakes and their guards), 11 (which settings belong to the car, to Imola or to neither) and 12 (order of work on a new track or car).
 
@@ -268,6 +268,16 @@ Up to 40 m/s the car has slid at about the book's figure. **Above 40 m/s the lim
 **The 1380 m bend is not short of grip on the evidence.** Sideways acceleration from the logged channel agrees with that of the path driven (within 0.6 m/s2); wheel loads are normal (no crest or camber); the front grip reading is 0.73 to 0.87, not sliding. What happens (57 clean laps, medians): from 1300 to 1330 m, braking lightly, the car turns 12 to 16 % less than the line, having turned in a little inside it (up to 0.7 m, events 21 and earlier); from 1350 m it turns more than the line and still drifts out as the curve tightens, where the road leaves 1.5 to 2.2 m. The driven curvature trails the planned one by at most 0.08 s at the other turn-ins, so no general steering delay. **So the shortfall is in following the path through this long, tightening bend, not in the vehicle model.**
 
 **What follows.** No change to the car book. Two candidates, neither built: the path follower's correction through a fast tightening bend (general; would need a replay or a paired screen, and an Imola check), and, to learn the high-speed limit, progressive practice probes where the room is wide. The proposal to start the limit by regime has nothing to stand on yet above 40 m/s.
+
+**Result (2026-12-26): passed.** All three practices completed ten laps with no off-track anywhere, and all twelve attempts were clean.
+
+| Event | Practice, 10 laps: best | q2 attempts, best | m1 attempts, best | Off-tracks |
+|---|---|---|---|---|
+| 22 | 1:27.51 | 1:27.18, 1:27.17 | 1:27.36, 1:27.38 | 0 |
+| 23 | 1:27.83 | 1:27.29, 1:27.27 | 1:27.53, 1:27.54 | 0 |
+| 24 | 1:27.81 | 1:27.55, 1:27.55 | 1:27.77, 1:27.72 | 0 |
+
+The prediction held: the bend was flagged first on lap 4 in all three, its room recovering each time (0.4 m, then 0.7; 0.3 m on lap 7, then 0.9). One miss in its favour: event 22's q2 attempt (1:27.17) was 0.03 s under the predicted range. **What it does not show:** the margin numbers were chosen at this same bend, so this is no proof for another circuit; and the pace is still short of the 1:25.2 mark.
 
 ### Stage 3: the line
 
