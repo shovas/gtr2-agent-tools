@@ -1411,6 +1411,13 @@ def t_approach():
                 v_ = np.minimum(31.5, a4.ceiling())
     a4.sample(1.0, 30.0, 30.0)
     check("approach: corners that run into each other each climb one step a lap", float(a4.r.max()) <= 0.93 * 1.015 ** 3 + 1e-9 and float(a4.r.min()) >= 0.93 * 1.015 ** 2 - 1e-9)
+    a6 = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
+    for ratio, temp in ((0.93, 60.0), (0.92, 80.0)):
+        for i in np.flatnonzero(rid == 0):
+            a6.sample(float(s[i]), ratio * v0[i], ratio * v0[i], {"rear_c": temp})
+        a6.sample(1200.0, 60.0, 60.0, {"rear_c": temp})
+    got = a6.demonstrated()
+    check("approach: what is demonstrated keeps the conditions of the fastest pass; an undriven corner is unknown", got[0] == {"rear_c": 60.0, "ratio": 0.93} and got[1] is None)
     lon = LO.Longitudinal.__new__(LO.Longitudinal)
     lon.ceil, lon.scale = None, 1.0
     lon.v = v0.copy()

@@ -10,7 +10,10 @@ v0 is the plan before anything learned, rid the corner region of each plan point
 r (plan / v0) starts at START, and after a pass without an off-track becomes (the highest ratio the car was asked there and followed) x (1 + STEP).
 After an off-track it goes STEP below what was asked there, and stays. Only cornering points are capped; the braking into them follows at
 `decel`. What the ceiling holds back teaches the speed learners nothing upward
-(holdback.py). Nothing here names a track or a corner, and nothing is kept beyond the event.
+(holdback.py).
+
+Three things are kept apart per region: demonstrated (`proven`, the highest ratio driven cleanly, with the conditions it was driven in), estimated (the
+learners' plan) and unknown (`proven` NaN: never followed through there). Nothing here names a track or a corner, and nothing is kept beyond the event.
 """
 import math
 import numpy as np
@@ -34,6 +37,7 @@ class Approach:
         self.r = np.full(n, float(start))
         self.proven = np.full(n, np.nan)      # the highest ratio driven cleanly
         self.top = np.full(n, np.nan)         # the highest ratio asked on the latest pass
+        self.when = [None] * n                # the conditions of the pass that proved `proven`
         self.held = np.zeros(n, bool)
         self.reg, self.count, self.asked, self.spoilt = None, 0, 0.0, False
 
@@ -59,10 +63,12 @@ class Approach:
             cap[i] = min(cap[i], math.sqrt(cap[j] ** 2 + 2.0 * self.decel * self.ds[i]))
         return cap
 
-    def _close(self):
+    def _close(self, cond=None):
         j = self.reg
         if j is None or self.spoilt or self.count < NEED:
             return False
+        if not self.asked <= self.proven[j]:      # a faster ratio than any before (or the first)
+            self.when[j] = cond() if callable(cond) else cond
         self.proven[j] = np.fmax(self.proven[j], self.asked)
         if self.held[j]:
             return False
@@ -71,12 +77,17 @@ class Approach:
         self.r[j] = new
         return changed
 
-    def sample(self, s_now, speed, plan):
-        """One loop at lap distance s_now: the car's speed and the plan it was asked for. True when the ceiling changed."""
+    def demonstrated(self):
+        """Per region: {"ratio", and the conditions given for that pass}, or None where nothing has been driven."""
+        return [None if not np.isfinite(p) else dict(self.when[j] or {}, ratio=round(float(p), 4)) for j, p in enumerate(self.proven)]
+
+    def sample(self, s_now, speed, plan, cond=None):
+        """One loop at lap distance s_now: the car's speed and the plan it was asked for. True when the ceiling changed.
+        cond: the conditions now (a dict, or a function giving one), kept with a ratio this pass proves."""
         i = self.index(s_now)
         j, changed = int(self.rid[i]), False
         if j != self.reg:
-            changed = self._close()
+            changed = self._close(cond)
             self.reg, self.count, self.asked, self.spoilt = j, 0, 0.0, False
             self.top[j] = np.nan
         if self.corner[i] and self.corner[(i + 1) % len(self.s)]:      # between two capped points: towards an uncapped one the plan rises to the full speed

@@ -26,13 +26,16 @@ def save(path, k, factors, laps, rear=None, grip=None):
     path.write_text(json.dumps(m), encoding="utf-8")
 
 
-def add_approach(path, ratios):
-    """--optimum-approach: each corner region's ceiling at practice's end, plan / first plan. No memory there: nothing is written."""
+def add_approach(path, ratios, demonstrated=None):
+    """--optimum-approach: each corner region's ceiling at practice's end, plan / first plan, and what was demonstrated there and in which conditions
+    (a record, nothing drives by it). No memory there: nothing is written."""
     try:
         m = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return False
     m["approach"] = [round(float(x), 5) for x in ratios]
+    if demonstrated is not None:
+        m["demonstrated"] = demonstrated
     path.write_text(json.dumps(m), encoding="utf-8")
     return True
 

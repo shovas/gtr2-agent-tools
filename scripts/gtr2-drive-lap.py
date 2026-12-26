@@ -2935,7 +2935,7 @@ def main():
                                         q_[np_.isfinite(opt_["fcap"])] = np_.nan
                                 oem_.save(runs_ / args.optimum_event_save, oem_.key(Path(args.aiw).stem, args.car_key, args), opt_["f"], args.optimum_learn_laps, rear=rx_, grip=[float(np_.mean(q_[np_.isfinite(q_)])) if np_.isfinite(q_).any() else float("nan") for q_ in np_.array(opt_["sgrip"][-3:]).T] if opt_.get("sgrip") else None)
                                 if "appr" in opt_:
-                                    oem_.add_approach(runs_ / args.optimum_event_save, opt_["appr"].r)
+                                    oem_.add_approach(runs_ / args.optimum_event_save, opt_["appr"].r, opt_["appr"].demonstrated())
                                 print("event memory: saved to %s" % args.optimum_event_save, flush=True)
                             if args.optimum_env_plan > 0.0 and "env" in opt_:      # plan L: the plan from the measured envelope
                                 ev_ = opt_["env"]
@@ -3156,13 +3156,15 @@ def main():
                                 ap_.off(so_)
                                 new_ = True
                                 live_event("OPTIMUM", now - t0, x, z, speed, "approach: off at %.0f m, held corners " % so_ + " ".join("%d (%.3f)" % (i_ + 1, ap_.r[i_]) for i_ in np_.flatnonzero(ap_.held)))
-                        if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"])):
+                        cond_ = lambda: {"rear_c": round(sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][2:4]) / 2.0 - 273.15, 1) if tel.get("wheels") else None, "fuel_l": _gw.fuel()}
+                        if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"]), cond_):
                             new_ = True
                         if new_:
                             opt_["lon"].set_ceiling(ap_.ceiling())
                         if tel["lap"] != opt_.get("appr_lap"):
                             opt_["appr_lap"] = tel["lap"]
                             live_event("OPTIMUM", now - t0, x, z, speed, "approach ceilings " + " ".join("%.3f" % q_ for q_ in ap_.r))
+                            live_event("OPTIMUM", now - t0, x, z, speed, "demonstrated (ratio at rear C) " + " ".join("-" if d_q is None else "%.3f@%s" % (d_q["ratio"], "?" if d_q.get("rear_c") is None else "%.0f" % d_q["rear_c"]) for d_q in ap_.demonstrated()))
                     if opt_.get("lon") is not None and args.optimum_cold and tel.get("wheels"):      # plan H C11: cold front tyres, a smaller plan speed
                         tf_ = sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][:2]) / 2.0 - 273.15
                         cf_, c0_, c1_ = args.optimum_cold
