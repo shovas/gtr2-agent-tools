@@ -4,6 +4,7 @@ Read this before choosing the next task. Moved verbatim from `CLAUDE.md`.
 
 **Mission work is chosen from `docs/current-mission.md` "Plan now"; the items below are older side items and have not been re-checked since 2026-12-16.**
 
+- **Scheduled (user, 2026-12-26): a long practice with pit visits**, to make practice worth more on a new track: section at the end of this file.
 - **Getting going after a spin (2026-12-16):** after a provoked spin L.60 spent over 80 s stalling and reversing with the steering on full lock at a standstill (plan 12 section 36). Since 2026-12-22 a stalled engine is restarted reliably (`docs/stuck-car-recovery-test.md`); open: full lock at a standstill, grass and gravel.
 - **First screen done (2026-12-16): 5 mm lower +0.02 s, 5 mm higher +0.09 s, standard kept (plan 12 section 35); rake, packers and springs not tested.** Ride height against floor contact (user, 2026-12-16) (as low as possible without the floor slowing the car): plan 12 section 29, card RH, after K25 and L.53.
 - **Documentation:** `CHANGES.md` entries carry only the day, not a time (`YYYY-MM-DD HH:MM:SS +/-HHMM` wanted). The test and sweep scripts (`test_*.py`, `gtr2-nav-suite.py`, `gtr2-lap-campaign.py`) have no `--mode` option yet (suite is about 330 s, so Normal needs a subset of tours).
@@ -46,3 +47,30 @@ Read this before choosing the next task. Moved verbatim from `CLAUDE.md`.
 - **Resume point of 2026-12-05 (replaced; current standing: `memory/current-standing.md`): `docs/session-handoff.md`.** Work paused by the user. Working base `...sp21sv2gowo-mem-gate`: 14 of 14 clean 10-lap sessions, mean 1:57.0. The 3000 m chicane is still the largest known loss against the AI; the parameter levers tried gave no repeatable gain. Not tried: a hand-set offset of the line through both bends. Open: the lap 1 cost (about 0.5 s).
 - **Third driving model `horizon` (plan 2026-12-05, revision 2).** Steps 0 to 6 are done (steps 3 to 5 offline, step 2 gate met narrowly, step 3 partly, step 4 not as written, no gain claimed; step 5: the offline controller drives the fitted model clean round the lap with 10 percent less grip; step 6: shadow mode in the game, solve 14.5 ms 99th, loop period unchanged). step 7 and 8: the controller steering and driving the pedals flew 16 clean flying laps in 3 game sessions (step 8 gate met; step 7 steering-only not); it is about 7 s a lap slower than `designed` because it plans with low grips. **Next: step 9, a better grip estimate so the controller can go faster (the gate is all clean and 0.1 s under the base), then step 10.** Details, gates and offline evidence: `docs/third-model-plan.md`.
 - **Speed sensitive steering is off (user, 2026-12-06: it is a driving aid).** Lap-check runs set `Speed Sensitive Steering` 0 and `Steer Ratio Speed` 0; the driver's gain table was rescaled and the garage exit starts 2 m earlier (model `sv2gowo-sss0`). Step 2's gate was met narrowly after four slide sessions (5 of 8 held-out onsets, 2026-12-06); step 3 (offline grip attribution) is next. The first slide session at this setting ran (`docs/third-model-plan.md`, "Step 2 first slide session"). (Answered 2026-12-24 from the logs: at its own pace, 1:57.6, 9 of 11 sessions of five laps or more on December 6 to 9 went off, all at 1150 to 1190 m; `docs/postmortem-imola-mc12.md`, section 2.) Was open: a new 10-lap baseline at this setting (all earlier sv2gowo results are with the aid on), the 15 and 55 m/s table values, and a refit of the step 1 car model (`docs/third-model-plan.md`, "Speed sensitive steering off").
+
+## Long practice with pit visits (user's idea, 2026-12-26; scheduled, not started)
+
+**The idea.** One practice of 1 to 1.5 h, as a race team runs it: laps, in to the pits, new tyres, more or less fuel, a setup change, out again. What the driver learned and the setup it arrived at then go on to qualifying (fastest tyres, least fuel) and the race (tyres, fuel and setup for the distance), within the same event. The point is a practice worth much more on a track never seen. Returning to the garage is as good as the pit stop menu for practice.
+
+**Why it may pay.** Today's Passport practice is 10 laps, spent mostly working up to speed; there is no time left to test anything, and it never comes in. A long one is some 35 to 50 laps at Oschersleben (an estimate), and each new stint starts with an out lap to learn from.
+
+**Unknown, to be settled first (in this order):**
+1. **Coming in.** Is there a return to the garage from a running practice (a menu entry), and does the session keep running with its clock? Driving the pit entry instead is not built: only pit exits are.
+2. **What a new stint starts with:** new or used tyres, their temperature, the fuel asked for, the setup changed, any change of the track's grip.
+3. **The driver across stints.** Now each session is a new practice from the main menu and the learning passes through the event file; the same file should serve, but the void-on-interruption rule must count a pit visit as part of the event.
+4. **The setup.** Which options the tools can change between stints (fuel is written to the car's file today) and which need the garage menus.
+
+**Expansion: a practice programme, each stint with a question and a stop condition.**
+
+| Stint | Question |
+|---|---|
+| 1 Learn the track | Line, braking points, speeds, working up as now |
+| 2 Setup, one change at a time | Does it gain over the standard? Compared in pairs of stints (A B B A), with tyres and fuel alike |
+| 3 Long run at race fuel | What fuel and wear cost per lap, and how the driver copes with the change |
+| 4 Qualifying rehearsal | Least fuel, fastest tyre: what the car can do, and the out lap |
+
+Then: qualifying takes the learning and the fastest setup; the race takes a compound and fuel plan for its length. Race pit stops need the pit entry driven and the stop menu used: a later step.
+
+**What has to come with it.** Speeds learned at one fuel load and tyre state must be carried to another: each certified place already records fuel and rear tyre temperature, but nothing uses them yet. Setup gains may be small: at Imola (plan I, 2026-12-13) no setup change was adopted. The driver's limits are tuned to the standard setup, so a changed one has to be learned again.
+
+**First test, the smallest useful one:** one event at Oschersleben with three stints (10 laps, come in, 5 laps at another fuel load, come in, 5 laps with one setup change), only to show that coming in works, the memory survives and the change takes effect. Then the comparison that decides: long practice against the 10-lap practice, judged by the qualifying best lap, the laps needed to come within 1 s of it, and off-tracks. The 10-lap objective and its pass criteria stay as they are; this is a second, separate protocol.

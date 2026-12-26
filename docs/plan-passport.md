@@ -229,6 +229,8 @@ A second piece of guidance, with one question to steer by: with all knowledge of
 
 Not read: the five research sources named with this second guidance.
 
+**Scheduled for later (user, 2026-12-26):** a 1 to 1.5 h practice with pit visits for tyres, fuel and setup, carried on to qualifying and the race (`docs/open-items.md`, "Long practice with pit visits"). It is its own protocol; this plan's 10-lap practice and pass criteria stay.
+
 ### Stage 3: the line
 
 Imola's line came from a model optimum used only where driving measured a gain (plan 12, section 39). The same procedure, written as a tool without Imola distances, is run here once. If all attempts of the last event are already under the pole, stage 4 comes first, and stage 3 only if its proof fails.
