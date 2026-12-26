@@ -293,6 +293,18 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 - **Unwind screen** (touch ABABA 400 to 650 m, B minus A): there -0.035 s, rest of the lap -0.048 s; no scatter file, no verdict. Third screen with the whole lap faster with the option (-0.17, -0.12, -0.08 s).
 - **Change 8**: see the plan. 216 offline checks, 0 failed.
 
+**[T] Unwind gate, four screens pooled (2026-12-26; events 18, 20, 21, 22; two in each order), B minus A in s:**
+
+| Screen | 400 to 650 m | Whole lap |
+|---|---|---|
+| Event 18 (ABABA) | -0.033 | -0.169 |
+| Event 20 (BABAB) | -0.042 | -0.121 |
+| Event 21 (ABABA) | -0.035 | -0.083 |
+| Event 22 (BABAB) | -0.032 | -0.043 |
+| Mean, standard error between screens | -0.036, 0.002 | -0.104, 0.027 |
+
+This gives the track its own noise figure (between screens; within one arm the stretch's times differ by about 0.003 s). Both measures clear 0.03 s and 3 standard errors; the stretch more surely than the lap, whose rest includes the drift of a run. Arms alternate within a session with the same gears and full-throttle time (+0.02 s), so neither explains it. **Supported at Oschersleben; the Imola regression check is next, not yet run.** Not yet in the driver.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
