@@ -128,6 +128,8 @@ The ceilings reached in practice also hold in its later sessions. It names no tr
 
 **Result (2026-12-25): failed.** Two practices ran; both stopped on lap 10 at a slow corner, after the learners had raised its speed while the ceiling held the car back (ledger, events 15 and 16). The bend itself held in both.
 
+**Fixed and under retest (2026-12-25, user: "Fix and retest"):** no learner raises a section or corner on a lap where the ceiling held it back (ledger, change 6b). Same test.
+
 **Test (as set):** an offline test of the rule; then three practices at Oschersleben, each with two `optimum-q2` and two `optimum-m1` attempts. **Pass:** all three practices complete their 10 laps and none ends at a barrier; then stage 2's marks are read again.
 
 ### Stage 3: the line

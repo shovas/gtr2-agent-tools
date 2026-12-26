@@ -4,12 +4,14 @@ that has never been driven.
     a = Approach(s, v0, kappa, rid, decel, start=0.93, step=0.015)
     lon.set_ceiling(a.ceiling())                     # START of the plan in the corners, before anything is driven
     changed = a.sample(s_now, speed, lon.plan_at(s_now))      # every loop of a flying lap
+    a.note(s_now, lon.raw)                           # every loop; at a lap's end the learners take what the ceiling held back
     a.off(s_off)                                     # an off-track at lap distance s_off
 
 v0 is the plan before anything learned, rid the corner region of each plan point (linetrial.regions: speed peak to speed peak). A region's ratio
 r (plan / v0) starts at START, and after a pass without an off-track becomes (the highest ratio the car was asked there and followed) x (1 + STEP).
 After an off-track it goes STEP below what was asked there, and stays. Only cornering points are capped; the braking into them follows at
-`decel`. Nothing here names a track or a corner, and nothing is kept beyond the event.
+`decel`. Where the ceiling holds the plan under what the learners ask, that lap teaches them nothing upward there: a car held slow reads as
+spare grip (events 15 and 16: a section factor of 1.08 learned while held, then a spin when the ceiling reached it). Nothing here names a track or a corner, and nothing is kept beyond the event.
 """
 import math
 import numpy as np
@@ -19,6 +21,8 @@ HALF = 50.0       # m: the ratio changes evenly over this much either side of a 
 NEED = 10         # followed cornering samples that make a pass
 FOLLOW = 0.9      # the car followed the plan: its speed at least this share of it (not a crawl after a mistake)
 BACK = 100.0      # m: an off-track this close after a region's start is also the region before it
+HOLD = 1.001      # the learners' plan over the ceiling by more than this: the ceiling holds it
+REACH = 50.0      # m: a section's factor counts this far into the next (--optimum-factor-blend 100)
 
 
 class Approach:
@@ -35,6 +39,9 @@ class Approach:
         self.top = np.full(n, np.nan)         # the highest ratio asked on the latest pass
         self.held = np.zeros(n, bool)
         self.reg, self.count, self.asked, self.spoilt = None, 0, 0.0, False
+        self.cap = None                       # the latest ceiling()
+        self.back_corner = np.zeros(n, bool)      # regions, and lap distances, the ceiling held back since they were last taken
+        self.back_at = set()
 
     def index(self, s_now):
         return max(0, int(np.searchsorted(self.s, (s_now - self.s[0]) % self.length + self.s[0], "right")) - 1)
@@ -56,7 +63,30 @@ class Approach:
         for k in range(2 * n - 1, -1, -1):      # twice round: the braking for a corner just after the line starts before it
             i, j = k % n, (k + 1) % n
             cap[i] = min(cap[i], math.sqrt(cap[j] ** 2 + 2.0 * self.decel * self.ds[i]))
+        self.cap = cap
         return cap
+
+    def note(self, s_now, raw):
+        """raw: the learners' plan at the plan points. Where the ceiling holds it at a cornering point, remember the region and the place."""
+        i = self.index(s_now)
+        if self.cap is not None and self.corner[i] and raw[i] > self.cap[i] * HOLD:
+            self.back_corner[int(self.rid[i])] = True
+            self.back_at.add(float(self.s[i]))
+
+    def take_corners(self):
+        """The regions held back since the last call."""
+        out = self.back_corner.copy()
+        self.back_corner[:] = False
+        return out
+
+    def take_sections(self, n, sec_len=250.0):
+        """The n sections whose factor counted where the plan was held back since the last call."""
+        out = np.zeros(n, bool)
+        for x in self.back_at:
+            for q in (x - REACH, x, x + REACH):
+                out[min(max(int(q // sec_len), 0), n - 1)] = True
+        self.back_at.clear()
+        return out
 
     def _close(self):
         j = self.reg

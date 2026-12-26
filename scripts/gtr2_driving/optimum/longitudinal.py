@@ -302,13 +302,16 @@ class LearnedGain:
         self.gain = np.where(bad, np.minimum(self.gain, self.before), self.gain)
         self.keep = np.where(bad, np.maximum(self.keep * (1.0 - self.CUT), self.FLOOR), 1.0 - (1.0 - self.keep) * (1.0 - self.BACK))
 
-    def learn(self, plan, bad, step):
-        """plan: the grip plan's factors now; step(factors) -> the factors after this lap's evidence. Returns the factors to drive."""
+    def learn(self, plan, bad, step, hold=None):
+        """plan: the grip plan's factors now; step(factors) -> the factors after this lap's evidence. Returns the factors to drive.
+        hold: sections this lap says nothing upward about (--optimum-approach held them back); no incident, only no raise."""
         plan = np.asarray(plan, float)
         self.incidents(bad)
         base = plan * self.gain
         new = np.asarray(step(base), float)
         new = np.where(np.asarray(bad, bool), np.minimum(new, base), new)      # no raise on a lap with an incident
+        if hold is not None:
+            new = np.where(np.asarray(hold, bool), np.minimum(new, base), new)
         self.before = self.gain
         self.gain = new / plan
         return new * self.keep
@@ -567,6 +570,11 @@ class Longitudinal:
     def v(self, value):
         self._raw = value
         self._v = value if self.ceil is None else np.minimum(value, self.ceil)
+
+    @property
+    def raw(self):
+        """The plan as set, before the ceiling."""
+        return self._raw
 
     def set_ceiling(self, ceil):
         self.ceil = ceil

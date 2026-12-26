@@ -1411,6 +1411,32 @@ def t_approach():
                 v_ = np.minimum(31.5, a4.ceiling())
     a4.sample(1.0, 30.0, 30.0)
     check("approach: corners that run into each other each climb one step a lap", float(a4.r.max()) <= 0.93 * 1.015 ** 3 + 1e-9 and float(a4.r.min()) >= 0.93 * 1.015 ** 2 - 1e-9)
+    # what the ceiling holds back teaches the learners nothing upward
+    a5 = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
+    cap5 = a5.ceiling()
+    free = np.where(a5.corner, v0 * 0.90, v0)
+    for q in (210.0, 1210.0):
+        a5.note(q, free)
+    check("approach: a plan under the ceiling is not held back", not a5.take_corners().any() and not a5.take_sections(8).any())
+    a5.note(float(s[a5.corner & (rid == 0)][0]), v0)
+    a5.note(50.0, v0 * 2.0)      # a straight is not capped
+    got_c, got_s = a5.take_corners(), a5.take_sections(8)
+    x5 = float(s[a5.corner & (rid == 0)][0])
+    want = {int((x5 + d) // 250.0) for d in (-50.0, 0.0, 50.0)}
+    check("approach: a corner held back marks its region and the sections whose factor counts there", list(got_c) == [True, False] and set(np.flatnonzero(got_s)) == want)
+    check("approach: what was taken is cleared", not a5.take_corners().any() and not a5.take_sections(8).any())
+    g5 = LO.LearnedGain(3)
+    f5 = g5.learn(np.ones(3), np.zeros(3, bool), lambda b: b * 1.02, hold=np.array([True, False, False]))
+    check("approach: the sustained-grip gain does not rise where held back, and does elsewhere", abs(g5.gain[0] - 1.0) < 1e-9 and abs(g5.gain[1] - 1.02) < 1e-9 and abs(f5[0] - 1.0) < 1e-9)
+    from gtr2_driving.optimum import timelearn as TL
+    res = []
+    for held in (None, np.array([True, False])):
+        t5 = TL.CornerTimeLearner([0.0, 1000.0, 1995.0], 0.01, 0.01)
+        for k, dur in ((0, 20.0), (1, 20.2)):      # under max_diff: not an incident
+            t5.cross = [0.0, dur, 2.0 * dur]
+            out = t5.lap_end(k, held)
+        res.append(out)
+    check("approach: the time learner does not judge a corner held back", np.isfinite(res[0]).all() and np.isnan(res[1][0]) and np.isfinite(res[1][1]))
     lon = LO.Longitudinal.__new__(LO.Longitudinal)
     lon.ceil, lon.scale = None, 1.0
     lon.v = v0.copy()

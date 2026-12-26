@@ -240,6 +240,12 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 
 **Prediction:** wrong. The bend held as expected; a corner not expected failed.
 
+### Change 6b: the learners do not raise where the ceiling holds (2026-12-25, user: "Fix and retest")
+
+**The fix [T offline]:** at a cornering point where the learners' plan is more than 0.1 % over the ceiling, the region and the sections whose factor counts there are marked for that lap. At the lap's end a marked section's factor is not raised, its grip reading is not kept as evidence and its sustained-grip gain does not grow; the corner time learner does not judge a marked corner. Lowering is untouched. Against a plan learned without a ceiling, 7 of 330 cornering points would be marked at ratio 1.00, 1 at 1.015, none from 1.03 (braking zones). Label: **Rule** (part of change 6). Recovery after a spin is unchanged.
+
+**Prediction (before the events):** the learners start about flying lap 6, when the ceiling passes the first plan; the factor at 250 to 500 m ends near 1.02 and the 455 m corner does not stop a practice. All three practices complete 10 laps, none ends at a barrier, one or two off-tracks a practice. With less time to learn, best `q2` lap 1:26.5 to 1:28.5; "Learns" stays missed.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).

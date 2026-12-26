@@ -222,8 +222,9 @@ class CornerTimeLearner:
         mean = self.sum[j] / self.weight[j]
         return 2.0 if self.agree and self.judged[j] > 1 and mean * e > 0.0 and abs(mean) > 2.0 * self.agree / np.sqrt(self.weight[j]) else 1.0
 
-    def lap_end(self, k):
-        """Trial lap k has ended. After the second lap of a pair: update; returns the per-corner time effect of +delta (s, NaN = not used), else None."""
+    def lap_end(self, k, held=None):
+        """Trial lap k has ended. After the second lap of a pair: update; returns the per-corner time effect of +delta (s, NaN = not used), else None.
+        held: corners whose plan a ceiling held back this lap (--optimum-approach): not driven as asked, so the pair says nothing about them."""
         T, g_k, peak = self.times(), self.probe(k), self.peak
         applied = self.multipliers(k)
         prev = np.roll(applied, 1)      # the speed requested just before each corner
@@ -235,6 +236,8 @@ class CornerTimeLearner:
         after = self._after_spin(peak)
         over = np.where(g_k > 0, peak > self.limits(), peak > self.slide) & ~after
         self.slid |= after
+        if held is not None:
+            self.slid |= np.asarray(held, bool)
         for j in np.flatnonzero((g_k <= 0) & (peak <= self.slide) & ~after):
             self.normal[j].append(float(peak[j]))
         for j in np.flatnonzero(over & (g_k != 0)):      # this side made the car slide: step away from it and close it
