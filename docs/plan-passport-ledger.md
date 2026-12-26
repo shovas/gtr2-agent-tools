@@ -317,6 +317,10 @@ This gives the track its own noise figure (between screens; within one arm the s
 - Room at 1340 to 1420 m, lowest by lap, much the same in each: 0.9 0.8 0.7 0.4 0.7 0.7 0.3 0.9 0.9 1.0 (event 23). Flags: the bend at laps 4 and 7, its exit and 2075 m later.
 - Unwind screens in events 23 and 24: at 400 to 650 m -0.032 and -0.031 s, whole lap -0.070 and -0.103 s. Over six screens: stretch -0.034 s, whole lap -0.098 s (standard error 0.018 s).
 
+### Imola check of the unwind option (written before it was run, 2026-12-26)
+
+One Imola practice of plain `optimum-m1`, then two touches of seven laps with `optimum-q2`, the option off (A) and on (B) over the whole lap, A B A B A and B A B A B. **Pass:** B minus A, both together, no more than +0.03 s, and no off-track in a B lap that the A laps do not have. It was built at Imola and did nothing on Imola's line then, so about nothing is expected.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
