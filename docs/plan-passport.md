@@ -1,6 +1,6 @@
 # Plan Passport: does the driver travel?
 
-**Status: in execution since 2026-12-25 (user: "Execute new plan"). Written 2026-12-24 as a plan only; where it stands is in the ledger.**
+**Status: stage 2 closed 2026-12-25 (user: "Close stage 2"): the driver does not yet travel to a new track. Stages 3 to 6 are on hold; a next step is proposed below ("After stage 2") and not in force.** Written 2026-12-24; executed from 2026-12-25; record in the ledger.
 It replaces plan M and its rapid experiments (archived the same day: `docs/plan-m-rapid-experiments.md`, `docs/optimum-implementation-plan-13.md`). Record of what was built and tried: `docs/plan-passport-ledger.md`.
 **Read first: `docs/postmortem-imola-mc12.md`,** the lessons of the Imola work. This plan leans on its sections 7 (the car in numbers), 8 (how to measure), 10 (our mistakes and their guards), 11 (which settings belong to the car, to Imola or to neither) and 12 (order of work on a new track or car).
 
@@ -107,6 +107,28 @@ Reported whatever the result: lap against prediction, off-tracks, slides, what p
 - Changes of driving are tried the way that worked at Imola (a 7-lap session with and without it on alternate laps, places named beforehand; followed up if those places gain at least 0.03 s and more than twice the error), and pass the Imola check before they stay.
 - **Done** when a new event, as in stage 1, meets its three marks.
 - **Budget:** at most five amended rules or two days, whichever comes first. If a mark is still missed then, the plan returns to the user with the list of causes; if it is "Arrives" or "Learns", the honest answer is that the driver does not travel yet.
+
+## After stage 2: practice works up from below (proposed, not in force)
+
+**Why.** At the 1380 m bend the first speed plan is too fast, and practice had no way to find that out short of leaving the road: its learners raised the speeds 2 to 5 % in one lap, also after a lap driven slower than planned. The barrier then ended the practice.
+
+**The rule** (practice only, on a speed plan made from the car book and never driven):
+1. **Start low.** The first flying lap is planned at 0.93 of the plan.
+2. **Climb from what was driven.** A corner (speed peak to speed peak) is planned at most 1.5 % faster than the fastest plan the car has driven through it cleanly.
+3. **Stop where the car says so.** No rise for a corner where the lowest front grip reading on the last pass was under 0.45, the learner's existing target.
+4. **After leaving the road,** that corner goes back to its last cleanly driven speed and stays there for the event.
+
+It names no track, corner or distance, and keeps nothing between events.
+
+**Evidence [T], logs of events 6, 7, 9 and 13 on the 0.92 line.** At the bend, laps that stayed on read a lowest front grip of about 0.49 at 51.1 m/s planned at 1320 m, 0.45 at 51.6, 0.40 at 52.2 and 0.32 to 0.39 at 52.7. A lap at 53.2 stayed on; every lap planned at 53.6 m/s or more left the road. So step 3 would stop the climb about 2 m/s short of that. **[I]** The same should hold in other corners; only this one was looked at.
+
+**What it does not show.**
+- 0.93, 1.5 % and the choice of 0.45 as the stop were made knowing this bend's data. Only a track not yet driven can judge them (stage 5's closed track).
+- Imola's plan is not a never-driven book plan, so Imola's practice does not change, and an Imola check cannot vouch for the rule. Applied at Imola it would hold practice back: by the factors logged there on 2026-12-25, a 1.5 % climb from 0.95 would limit most sections through flying lap 7.
+- Attempts still raise unfinished sections and corner gains past what practice drove. Attempts were clean after both practices checked (events 7 and 9).
+- The slow start costs time early in practice: laps 1 and 2 of event 13 were about 4 s slower than usual.
+
+**Test, if agreed:** an offline test of the rule; then three practices at Oschersleben, unchanged, each with attempts (about an hour of driving each). **Pass:** all three practices complete their 10 laps, none ends at a barrier; then stage 2's marks are read again. It would be a sixth rule change, past the budget, so it needs the user's agreement.
 
 ### Stage 3: the line
 

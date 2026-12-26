@@ -218,6 +218,10 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 
 **Change 5 is not adopted.** It was a run option only, so nothing in the code changes, and no Imola check is owed. A warm off at this bend can end at the barrier too, so the earlier reading that only the cold lap does was wrong.
 
+### Stage 2 closed (2026-12-25, user: "Close stage 2")
+
+**Answer to the plan's question: the driver does not yet travel.** At Oschersleben it can drive clean laps (best 1:26.65, mark 1:25.2), but practice does not dependably survive: 4 of 13 events finished it. The main cause is that practice learns a corner's limit only by leaving the road, and there a first try can end at a barrier. Rule changes 1 to 4 stay (Imola check passed); change 5 is not adopted. Stages 3 to 6 are on hold. A proposed next step is in the plan, "After stage 2".
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
