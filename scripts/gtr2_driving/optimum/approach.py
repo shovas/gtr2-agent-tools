@@ -14,6 +14,10 @@ metres before it are taken a step below what was asked there, at once, no lower 
 trouble on two passes is held there. After an off-track the cells of its corner (and the one before, near its start) go a step below what was
 asked there and stay. Only cornering points are capped; the braking into them follows at `decel`.
 
+With `room` = (R, L), lack of room is trouble too: a cell passed with under R metres of track beside the car, L metres or more less than the most
+it kept on an earlier pass. The distance from the planned line says nothing about this where the line itself runs near the edge. A place the line
+always takes close to the edge is not flagged, having never had more.
+
 Kept apart per cell: the operational ceiling (`c`), what was certified (`proven`, the highest so far, NaN: never), what the car did (`achieved`, the
 highest share of v0), the conditions of the certifying pass, and whether a later incident speaks against it (`contradicted`). A lowered ceiling is not
 evidence: `proven` only ever comes from a pass. Nothing here names a track or a corner, and nothing is kept beyond the event.
@@ -29,7 +33,7 @@ BACK = 100.0      # m: an off-track this close after a corner region's start is 
 
 
 class Approach:
-    def __init__(self, s, v0, kappa, rid, decel, start, step):
+    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None):
         self.s, self.v0 = np.asarray(s, float), np.asarray(v0, float)
         self.rid = np.asarray(rid, int)
         self.corner = self.v0 ** 2 * np.abs(np.asarray(kappa, float)) > LAT
@@ -56,6 +60,10 @@ class Approach:
         self.npass = np.zeros(n, int)         # passes of each cell so far
         self.troubled = np.full(n, -1)        # the pass of its last trouble
         self.at, self.buf = None, []
+        self.room = None if room is None else (float(room[0]), float(room[1]))
+        self.roomy = np.full(n, np.nan)       # the most track an earlier pass kept beside the car at its tightest, m
+        self.low = np.inf                     # the same on the pass under way
+        self.tight = np.zeros(n, bool)        # cells once short of room
 
     @staticmethod
     def cells(s):
@@ -139,17 +147,23 @@ class Approach:
             self.c[k] = new
         return lowered
 
-    def sample(self, s_now, speed, plan, cond=None, trouble=False):
+    def sample(self, s_now, speed, plan, cond=None, trouble=False, room=None):
         """One loop at lap distance s_now: the car's speed and the speed asked of it. True when the ceiling changed.
-        cond: the conditions now (a dict, or a function giving one), kept with a ratio this pass certifies."""
+        cond: the conditions now (a dict, or a function giving one), kept with a ratio this pass certifies. room: metres of track beside the car."""
         i = self.index(s_now)
         k, changed = int(self.cell[i]), False
         if k != self.at:
             changed = self._close(cond)
-            self.at, self.buf = k, []
+            if self.at is not None and np.isfinite(self.low):
+                self.roomy[self.at] = np.fmax(self.roomy[self.at], self.low)
+            self.at, self.buf, self.low = k, [], np.inf
         if self.corner[i] and self.corner[(i + 1) % len(self.s)]:      # between two capped points: towards an uncapped one the plan rises to the full speed
             base = float(np.interp(s_now % self.length, self.s, self.v0, period=self.length))      # v0 at the same place, as plan_at reads the plan
             self.buf.append((min(plan / base, float(self.c[k])), speed / base, i))      # never past the cell's own ceiling
+        if self.room is not None and room is not None:
+            self.low = min(self.low, float(room))
+            if self.pairs[k] and room < self.room[0] and self.roomy[k] - room > self.room[1]:      # (NaN on a first pass: never)
+                self.tight[k] = trouble = True
         if trouble:
             changed = self._take_down(s_now % self.length) or changed
         return changed

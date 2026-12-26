@@ -231,6 +231,20 @@ Not read: the five research sources named with this second guidance.
 
 **Scheduled for later (user, 2026-12-26):** a 1 to 1.5 h practice with pit visits for tyres, fuel and setup, carried on to qualifying and the race (`docs/open-items.md`, "Long practice with pit visits"). It is its own protocol; this plan's 10-lap practice and pass criteria stay.
 
+## Change 8: short of room is trouble (2026-12-26, after event 21)
+
+**What failed.** Event 21 (change 7) went off on lap 8 at 1395 m, so the first point of its prediction failed. The car had been running wide at the bend's exit for laps, but the limit counted trouble only beyond 2 m from the line, where the road gives 1.5 to 2.2 m. Lowest room beside the car's centre at 1340 to 1420 m on laps 1 to 5: 0.9, 0.9, 0.6, 0.3, 0.3 m, nearly the same in events 17 to 20: it shrank with each raise.
+
+**Rule** (`--optimum-approach-room 0.5 0.4`): a pass of a cell with under 0.5 m of room, 0.4 m or more less than the most any earlier pass of it kept, counts as trouble, with what change 7 does about trouble. A place the line always takes close to the edge (3200 m) is not flagged.
+
+**Replay** of the practices of events 17 to 21: the bend is flagged on lap 4 in all five (first offs on laps 10, 10, 10, 9, 8); 1.8 cells a clean lap flagged elsewhere or there, nearly all the bend and its exit. **The two numbers were chosen on these same five practices, all off at the same bend: not proof.**
+
+**Also in this retest:** the attempts run with the downshift fix (`--optimum-gear-flat 1.5`); event 21's repeated attempts with it were 1:27.34 and 1:27.35 (q2) and 1:27.62 and 1:27.61 (m1) at best, all clean.
+
+**Prediction, before events 22 to 24:** all three practices complete 10 laps and none ends at a barrier; no off at 1340 to 1420 m; the bend is first flagged on lap 3, 4 or 5; at most one off per practice elsewhere; attempts clean, q2 best 1:27.2 to 1:27.7.
+
+**Test:** as before, three practices each with two q2 and two m1 attempts; all three complete 10 laps and none ends at a barrier. Event 21 does not count: it drove change 7 alone. The retest of change 7 stops at one event, since its rule had already failed at the bend.
+
 ### Stage 3: the line
 
 Imola's line came from a model optimum used only where driving measured a gain (plan 12, section 39). The same procedure, written as a tool without Imola distances, is run here once. If all attempts of the last event are already under the pole, stage 4 comes first, and stage 3 only if its proof fails.

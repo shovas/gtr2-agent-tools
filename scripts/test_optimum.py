@@ -1364,7 +1364,7 @@ def t_off_cap():
           np.isfinite(a).tolist() == [False, False, True, False] and abs(a[2] - 1.08 * 0.97) < 1e-9 and abs(b[2] - 1.08 * 0.97 ** 2) < 1e-9 and abs(b[1] - 1.06 * 0.97) < 1e-9)
 
 
-def lap_of(app, follow=1.0, raw=None, scale=1.0, cond=None, trouble=None, step=0.7):
+def lap_of(app, follow=1.0, raw=None, scale=1.0, cond=None, trouble=None, step=0.7, room=None):
     """One lap over app's plan: asked = the learners' plan (raw, default far above) under the ceiling, x scale; the car at follow x asked."""
     raw = app.v0 * 2.0 if raw is None else raw
     asked = np.minimum(raw * scale, app.ceiling())
@@ -1372,9 +1372,34 @@ def lap_of(app, follow=1.0, raw=None, scale=1.0, cond=None, trouble=None, step=0
         x = q % app.length
         p = float(np.interp(x, app.s, asked, period=app.length))
         f = follow(x) if callable(follow) else follow
-        app.sample(float(x), f * p, p, cond, bool(trouble and trouble(x)))
+        app.sample(float(x), f * p, p, cond, bool(trouble and trouble(x)), room(x) if room else None)
     app.at, app.buf = None, []      # the pass under way at the end is dropped, not closed
     return asked
+
+
+def t_room():
+    """Short of room is trouble when there was more before; a place always taken close to the edge is not."""
+    from gtr2_driving.optimum import approach as AP
+    s = np.arange(0.0, 2000.0, 5.0)
+    kappa, v0, rid = np.zeros(len(s)), np.full(len(s), 70.0), (s >= 1000.0).astype(int)
+    for a_, b_ in ((500.0, 600.0), (1500.0, 1600.0)):
+        m = (s >= a_) & (s < b_)
+        kappa[m], v0[m] = 0.02, 30.0
+    app = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015, room=(0.5, 0.4))
+    far = lambda x: 0.2 if 1500.0 <= x < 1600.0 else 3.0      # the second corner: at the edge from the first pass on
+    for left in (0.9, 0.6):
+        lap_of(app, room=lambda x, w=left: w if 500.0 <= x < 600.0 else far(x))
+    two = app.c.copy()
+    check("room: more than half a metre left, and a place always tight, are not trouble", not app.tight.any() and two[app.cell[110]] > 0.945 and two[app.cell[310]] > 0.945,
+          "%.3f %.3f" % (two[app.cell[110]], two[app.cell[310]]))
+    lap_of(app, room=lambda x: 0.3 if 500.0 <= x < 600.0 else far(x))
+    k = app.cell[110]
+    check("room: a pass that runs out of the room it had is taken down", app.tight[k] and app.c[k] < two[k] - 1e-9 and not app.tight[app.cell[310]] and app.c[app.cell[310]] > two[app.cell[310]],
+          "%.3f from %.3f" % (app.c[k], two[k]))
+    plain = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
+    for left in (0.9, 0.3):
+        lap_of(plain, room=lambda x, w=left: w)
+    check("room: without the margin nothing is judged by it", not plain.tight.any() and not (plain.troubled >= 0).any())
 
 
 def t_approach():
@@ -1592,6 +1617,7 @@ def main():
     t_classify()
     t_off_cap()
     t_approach()
+    t_room()
     t_stack()
     t_holdback()
     t_corridor()

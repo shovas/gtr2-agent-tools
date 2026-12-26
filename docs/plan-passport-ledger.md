@@ -286,6 +286,13 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 
 **Tests:** `test_optimum.py` 211 checks, 0 failed, including stacked learners (the ask never rises over one step a lap), a released scale, partial following, an entry not followed before a followed exit, a braking zone over the start line, a corner held on one lap of a mirrored pair. `test_block.py`, `test_tracks.py` pass.
 
+### Event 21, the downshift fault and change 8 (2026-12-26)
+
+- **Event 21** (block 20261226_110430, change 7): practice 10 laps, one off on lap 8 at 1395 m, recovered.
+- **Downshift fault.** The first q2 and m1 attempts stayed in 5th from about 150 to 800 m (q2 best 1:28.28, about 1 s slow). The gear rule tests the braking distance to the plan's lowest point; on the flat stretch at 395 to 455 m (27.2 to 27.7 m/s) the saved ceilings moved that point from 405 to 450 m, and the test was then true for 11 m only. A second rule (no downshift off the brake near the plan's pace) kept 5th. Fixed with `--optimum-gear-flat 1.5` (off by default): the stretch counts from where it begins. Confirmed in game: 3rd at 440 and 600 m.
+- **Unwind screen** (touch ABABA 400 to 650 m, B minus A): there -0.035 s, rest of the lap -0.048 s; no scatter file, no verdict. Third screen with the whole lap faster with the option (-0.17, -0.12, -0.08 s).
+- **Change 8**: see the plan. 216 offline checks, 0 failed.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).

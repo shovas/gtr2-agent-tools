@@ -429,6 +429,7 @@ def main():
     ap.add_argument("--optimum-time-learn", type=float, nargs=2, default=None, metavar=("DELTA", "STEP"), help="plan M: learn each corner's planned speed from its time: after --optimum-learn-laps laps come in mirrored pairs at multiplier x (1 +- DELTA), and each corner steps STEP towards the faster side (0.96..1.04); the multipliers go into the event memory and qualifying starts with them")
     ap.add_argument("--optimum-time-alt", type=float, default=0.0, metavar="ADD", help="plan M diagnostic, qualifying only (with --optimum-event-load): on half of the flying laps (order ABBA from lap 2), plan ADD faster (0.01 = 1 %%) in the corners whose practice multiplier reached the most the lap pairs allow; which lap starts is drawn with the seed; off by default")
     ap.add_argument("--optimum-approach", type=float, nargs=2, default=None, metavar=("START", "STEP"), help="plan Passport, for a speed plan never driven: practice plans every corner at most START of the plan, then at most 1+STEP times the fastest it has driven there cleanly; after an off-track one STEP lower and held. The ceilings go to the event memory and hold in its later sessions")
+    ap.add_argument("--optimum-approach-room", type=float, nargs=2, default=None, metavar=("ROOM", "LOSS"), help="with --optimum-approach: a pass with under ROOM m of track beside the car, LOSS m or more less than an earlier pass of the place kept, counts as trouble (0.5 0.4)")
     ap.add_argument("--optimum-cold-factors", action="store_true", help="plan Passport, with --optimum-cold-scale and --optimum-event-load: the speed increases practice learned by section (grip factors, and any raise of unfinished sections) are also applied only as far as the rear tyres have warmed")
     ap.add_argument("--optimum-cold-scale", action="store_true", help="plan M, with --optimum-time-learn in an event: in qualifying or race apply the learned speed increases only as far as the rear tyres have warmed, from their temperature at practice's first flying lap (0) to the lowest at its learning laps (1); off by default")
     ap.add_argument("--optimum-time-bold", type=float, default=0.0, metavar="SECONDS", help="plan M time learner: a lap pair that says a corner's faster or slower speed by more than this many seconds (per probe) moves it two steps, still under its cap; 0 = one step always (default)")
@@ -1432,7 +1433,7 @@ def main():
                     rid_ = olt_.regions(at_, d_["v"])[0]
                     saved_ = oem_.load_approach(runs_ / args.optimum_event_load, oap_.Approach.cells(d_["s"])) if args.optimum_event_load else None
                     if saved_ or args.optimum_approach and not args.optimum_event_load:
-                        ap_ = oap_.Approach(d_["s"], opt_["v_first"], d_["kappa"], rid_, args.optimum_brake_decel or 10.5, *(args.optimum_approach or (1.0, 0.0)))
+                        ap_ = oap_.Approach(d_["s"], opt_["v_first"], d_["kappa"], rid_, args.optimum_brake_decel or 10.5, *(args.optimum_approach or (1.0, 0.0)), room=args.optimum_approach_room)
                         if saved_:
                             ap_.load(saved_)
                             print("approach: practice's ceilings by corner " + " ".join("%.3f" % q_ for q_ in ap_.r), flush=True)
@@ -3162,14 +3163,15 @@ def main():
                                 live_event("OPTIMUM", now - t0, x, z, speed, "approach: off at %.0f m, cells held from " % so_ + (" ".join("%d" % (25 * i_) for i_ in np_.flatnonzero(ap_.held)) or "none") + " m")
                         cond_ = lambda: {"rear_c": round(sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][2:4]) / 2.0 - 273.15, 1) if tel.get("wheels") else None, "fuel_l": _gw.fuel()}
                         wide_ = "e_now" in opt_ and abs(opt_["e_now"]) > args.optimum_learn_err and (args.optimum_learn_err_room <= 0.0 or olo_.edge_room(opt_["e_now"], opt_["i_now"], opt_.get("sides")) < args.optimum_learn_err_room)
-                        if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"]), cond_, opt_.get("sliding", False) or wide_):
+                        room_ = olo_.edge_room(opt_["e_now"], opt_["i_now"], opt_["sides"]) if "e_now" in opt_ and opt_.get("sides") is not None else None
+                        if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"]), cond_, opt_.get("sliding", False) or wide_, room_):
                             new_ = True
                         if new_:
                             opt_["lon"].set_ceiling(ap_.ceiling())
                         if tel["lap"] != opt_.get("appr_lap"):
                             opt_["appr_lap"] = tel["lap"]
                             live_event("OPTIMUM", now - t0, x, z, speed, "approach ceilings " + " ".join("%.3f" % q_ for q_ in ap_.r))
-                            live_event("OPTIMUM", now - t0, x, z, speed, "demonstrated: %d of %d cornering cells certified, %d since contradicted, %d in trouble once or more, %d held" % (int(np_.isfinite(ap_.proven).sum()), int((ap_.pairs > 0).sum()), int(ap_.contradicted.sum()), int((ap_.troubled >= 0).sum()), int(ap_.held.sum())))
+                            live_event("OPTIMUM", now - t0, x, z, speed, "demonstrated: %d of %d cornering cells certified, %d since contradicted, %d in trouble once or more, %d held, %d short of room" % (int(np_.isfinite(ap_.proven).sum()), int((ap_.pairs > 0).sum()), int(ap_.contradicted.sum()), int((ap_.troubled >= 0).sum()), int(ap_.held.sum()), int(ap_.tight.sum())))
                     if opt_.get("lon") is not None and args.optimum_cold and tel.get("wheels"):      # plan H C11: cold front tyres, a smaller plan speed
                         tf_ = sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][:2]) / 2.0 - 273.15
                         cf_, c0_, c1_ = args.optimum_cold
