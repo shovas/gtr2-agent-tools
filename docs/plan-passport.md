@@ -210,6 +210,25 @@ The guidance: judge the work by whether it makes the next circuit easier, not on
 
 Not read: the five research sources named with the guidance.
 
+### Added the same day: learn the car, not the circuit
+
+A second piece of guidance, with one question to steer by: with all knowledge of the circuit just mastered removed, how much better a driver are we still? It asks for a driver that needs less editing at each new circuit, while still chasing the real times.
+
+| Idea | Where the project stands, and what follows |
+|---|---|
+| Learn vehicle behaviour, not local speed settings | The event learning adjusts speeds by place. The envelope study above is the first step the other way: predicted against achieved sideways, braking and drive acceleration from the logs, offline, before anything in the driver changes. A correction goes into the car book only if it predicts sessions and corners it was not fitted on |
+| Interacting rules | The driver's option file holds 58 options. Two faults of this day were rules that happened to work at Imola: a limit counting trouble only beyond 2 m, where the road gives 1.5 m, and a downshift test hanging on where the lowest point of a flat slow stretch falls, with a second rule then holding the high gear. When a rule fails on a new circuit, first see whether it can be derived from what it stands for (room, the stretch, the car's pull) rather than given another threshold |
+| Speed and line are intent, not duty | The speed law and the path follower decide apart. A governor that gives up speed to hold the line when both cannot be had is a candidate, after the car book predicts high speed |
+| Predictive control again | Horizon was limited by its line and car model, both much better since. Not before the envelope study shows the model is good enough to predict with |
+| Informative experiments | Targeted practice laps (the review's item 7) and, at Imola or Oschersleben, deliberate tests of the regimes the envelope lacks. Each needs a stated question |
+| Recovery | Not a current work item; off-tracks and how they were recovered are logged and can be studied |
+| Generalization within familiar circuits | Same driver, other line, fuel, tyre state or a small disturbance: not yet tried as a test of understanding |
+| Control timing | Measured in event 21's practice: loop interval median 23.0 ms, 95th 24.0, 99th 30.0, longest 127, 0.03 % over 50 ms. That is the loop's period, not the delay from command to car |
+
+**Added measure, reported with each new circuit:** driver changes it needed before it could be driven. Oschersleben so far: the seven changes, and the downshift fix.
+
+Not read: the five research sources named with this second guidance.
+
 ### Stage 3: the line
 
 Imola's line came from a model optimum used only where driving measured a gain (plan 12, section 39). The same procedure, written as a tool without Imola distances, is run here once. If all attempts of the last event are already under the pole, stage 4 comes first, and stage 3 only if its proof fails.

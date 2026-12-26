@@ -6,7 +6,7 @@ Principles, preferences, best practice and aspirations for every agent working h
 
 ## Aspirations
 
-- A driver that is fast because it understands the car, not because it has memorised a lap. It should carry over to other conditions, and one day to other cars and tracks (2026-12-14).
+- A driver that is fast because it understands the car, not because it has memorised a lap. It should carry over to other conditions, and one day to other cars and tracks (2026-12-14). The test: with all knowledge of the circuit just mastered taken away, how much better a driver is it still? A new circuit should need less editing of the driver each time (2026-12-26).
 - Learn like a real racing driver: competitive within a few laps, not after weeks of development (2026-12-15; a future aim, not scheduled). Count three things apart: clean on first sight, competitive after a realistic practice, then the real times; the rate of learning matters beside the lap time (2026-12-26).
 - Be a general racing driver that happens to know Imola well: skill and knowledge of the car carry over, so that each new circuit is easier than the last. Learning a track is no weakness; having to relearn the car at every track is (2026-12-26).
 - Match, then beat, real-world lap times with human-like inputs and no driving aids (2026-11-22, 2026-12-16).
@@ -14,7 +14,9 @@ Principles, preferences, best practice and aspirations for every agent working h
 
 ## Driving
 
-- React to what the car is doing now. Paths, plans and learned values are references, never scripts (2026-12-14).
+- React to what the car is doing now. Paths, plans and learned values are references, never scripts (2026-12-14). When the planned speed and line cannot both be had, choose what to give up to keep the most progress under control (2026-12-26).
+- Recovery is a basic skill: correct early and smoothly, before a situation needs taking over (2026-12-26).
+- Learn the car, not only the circuit: ask what a local shortfall says about the vehicle before adjusting that one place (2026-12-26).
 - Fix causes with live judgement. A tuned constant, a cap or a special zone shows which quantity is wrong; it is not the fix (2026-11-29).
 - Reliability first: a fast lap that leaves the track is not a fast lap (2026-11-29).
 - Racecraft before tuning, and driving basics before car setup (2026-11-21, 2026-11-22).
