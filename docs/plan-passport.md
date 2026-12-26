@@ -132,6 +132,40 @@ The ceilings reached in practice also hold in its later sessions. It names no tr
 
 **Test (as set):** an offline test of the rule; then three practices at Oschersleben, each with two `optimum-q2` and two `optimum-m1` attempts. **Pass:** all three practices complete their 10 laps and none ends at a barrier; then stage 2's marks are read again.
 
+## Review of 2026-12-26: a learning system that transfers (user's review; only the retest is agreed)
+
+The user's review was written against `86dc98e`. Its central point holds: changes 5 and 6 failed the same way, a learner raising what another limit kept from being driven (in control terms, integrator wind-up). Its "do not credit what was not exercised" is change 6b, built before the review arrived and in retest now. Nothing else below is agreed.
+
+**The past events replayed (learner state from their logs).** Section factor of 250 to 500 m: 1.016 to 1.018 in events 6, 7 and 9; 1.046 in event 13 (cold margin, lap 1); 1.046 rising to 1.083 in events 15 and 16 (ceiling); flat at 1.000 while held in event 17 (change 6b), then 1.02. Section of the 1380 m bend: 0.94 to 0.99 in events 6, 7 and 9, 1.02 on lap 1 of event 13 and laps 1 to 3 of events 15 and 16, where the limit hid that it was too fast. The corner time learner showed no steady drift in any of them (its multipliers wander within 0.97 to 1.02).
+
+**The interactions the review asks about (read in the code):**
+
+| Pair | Finding |
+|---|---|
+| Section and corner learners under the approach ceiling | Covered by 6b |
+| Either learner under a plan **scale** (cold margin, fuel scale, grip scale) | **Not covered:** 6b looks only at the ceiling. No current run sets a scale |
+| Corner multipliers under the off cap | **Gap:** the off cap holds the section factor only, so a corner multiplier can still rise where practice went off. The approach ceiling covers the product when it is on |
+| Qualifying's unfinished-section raise | No reading is kept for off-capped or held sections, so it does not raise them. The corner raise of +1 % does not ask the off cap |
+| A surplus learned before the limit bound | Not pulled back; no more is added, and the ceiling releases it 1.5 % a lap. A first free lap can still ask 3 to 5 % more at once (event 17, lap 7) |
+| Braking zones | The ceiling's backward pass covers them. A section cut is only blended over 100 m, the braking before it is not rebuilt |
+| Gear plan | **Stale:** the gear predictor's speed minima and copy of the plan are made once, from the first flying lap, which under the ceiling is the capped plan (`--optimum-gear-cache-refresh` exists and is off) |
+
+**The central question: can it find a corner's speed without failing there first?** Not yet. The ceiling only bounds the size of the failure (one step of 1.5 % over a clean pass). Finding the limit beforehand needs a warning that has been measured, and both tried so far fail: front grip reads low on normal laps at 11 of 12 corners, and grip use gave 3.7 s of lead at Imola but was not specific (`racecraft-controller-plan.md`).
+
+**Sources, and how far each was read:** anti-windup (MathWorks; full page): stop or unwind the accumulator while the output is clipped. Reference governors ([survey](https://merl.com/publications/docs/TR2016-102.pdf); introduction and scalar form): an add-on that leaves the controller alone and moves its target only as far as a forward prediction says the limits allow; ours is a ceiling with no prediction. SafeOpt and learning MPC for racing (abstracts): widen outward from demonstrated points. Road-friction review (partly): grip is not observable without excitation. Laurense and Gerdes (abstract): at the limit, hold the tyre's slip angle rather than guess the grip. Kapania and Subosits (abstract): speed profile and path in turns. Not read: the tyre-excitation paper and the tube-MPC paper (both refused the fetch).
+
+**Proposed order (each needs your word; no held stage is opened):**
+
+| | Work | Game time | Why here |
+|---|---|---|---|
+| R1 | One contract in one place: learners see "held" wherever the speed finally asked is under theirs (ceiling, scale, off cap), with tests that replay events 13, 15 and 16 through both learners and a ceiling together | none, then one practice | Closes the two gaps above for every limit, not pair by pair |
+| R2 | Demonstrated, estimated and unknown kept apart per corner, with tyre temperature and fuel beside the demonstrated ratio | none to build | The ceiling already is a crude "demonstrated"; cold attempts take warm ratios today |
+| R3 | Warning indicators scored on events 6 to 17 (lead time, false alarms), several together | none | Only this answers the central question; stop if none warns in time |
+| R4 | Why the 1380 m bend gives 18.3 of 21.8 m/s2, compared at the same place and state | none | A prediction fault here would recur on every track |
+| R5 | Gear cache refreshed when the plan changes; the unwind gate in a matched pair | two events | Both are built; each is one controlled comparison |
+
+Not taken up now: a Gaussian process or MPC (no evidence yet that a simple rule cannot do it), a corner correction table (forbidden), the line work (Stage 3, held), Brno (closed). Measures to report with every event, as the review asks: laps completed, first and last lap time, deficit to the real time, rules changed, exceptions (none), and whether an Imola check exercised the rule or only showed it does nothing there.
+
 ### Stage 3: the line
 
 Imola's line came from a model optimum used only where driving measured a gain (plan 12, section 39). The same procedure, written as a tool without Imola distances, is run here once. If all attempts of the last event are already under the pole, stage 4 comes first, and stage 3 only if its proof fails.
