@@ -245,6 +245,30 @@ Not read: the five research sources named with this second guidance.
 
 **Test:** as before, three practices each with two q2 and two m1 attempts; all three complete 10 laps and none ends at a barrier. Event 21 does not count: it drove change 7 alone. The retest of change 7 stops at one event, since its rule had already failed at the bend.
 
+## The high-speed envelope, from logs (user's review items 4 and 5; 2026-12-26, offline)
+
+Data: 14 long sessions at Imola (2026-12-24 and 25) and 14 at Oschersleben (today). Measured by the game's own channels; "sliding" means an axle's grip reading under 0.6.
+
+**Downforce: the book holds.** Total wheel load with little cornering matches weight plus the book's downforce within about 4 % from 40 to 60 m/s on both tracks (65 to 70 m/s: 6 % short at Oschersleben, 3 % at Imola).
+
+**Load transfer: the book is wrong, but it hardly matters.** The front axle takes 53 to 55 % of the sideways load transfer on both tracks at every speed, the total 6 to 10 % over the book's; the book assumes 43 % front. With the measured values the book's own limit moves by under 1 %, its tyres losing little friction with load. Not changed.
+
+**Cornering by speed (longitudinal under 3 m/s2):**
+
+| m/s | Book sideways limit, m/s2 | Imola: 99th percentile, share sliding in the top tenth | Oschersleben: the same |
+|---|---|---|---|
+| 30-35 | 18.9 | 18.8, 28 % | 17.4, 3 % |
+| 35-40 | 19.9 | 20.1, 32 % | 19.4, 18 % |
+| 40-45 | 21.1 | 19.0, 2 % | 20.5, 2 % |
+| 45-50 | 22.5 | 20.5, 6 % | 19.3, 7 % |
+| 50-55 | 23.9 | not driven | 19.3, 0 % |
+
+Up to 40 m/s the car has slid at about the book's figure. **Above 40 m/s the limit is unobserved, neither confirmed nor refuted:** hardly any sliding, so the largest value seen is only the largest asked.
+
+**The 1380 m bend is not short of grip on the evidence.** Sideways acceleration from the logged channel agrees with that of the path driven (within 0.6 m/s2); wheel loads are normal (no crest or camber); the front grip reading is 0.73 to 0.87, not sliding. What happens (57 clean laps, medians): from 1300 to 1330 m, braking lightly, the car turns 12 to 16 % less than the line, having turned in a little inside it (up to 0.7 m, events 21 and earlier); from 1350 m it turns more than the line and still drifts out as the curve tightens, where the road leaves 1.5 to 2.2 m. The driven curvature trails the planned one by at most 0.08 s at the other turn-ins, so no general steering delay. **So the shortfall is in following the path through this long, tightening bend, not in the vehicle model.**
+
+**What follows.** No change to the car book. Two candidates, neither built: the path follower's correction through a fast tightening bend (general; would need a replay or a paired screen, and an Imola check), and, to learn the high-speed limit, progressive practice probes where the room is wide. The proposal to start the limit by regime has nothing to stand on yet above 40 m/s.
+
 ### Stage 3: the line
 
 Imola's line came from a model optimum used only where driving measured a gain (plan 12, section 39). The same procedure, written as a tool without Imola distances, is run here once. If all attempts of the last event are already under the pole, stage 4 comes first, and stage 3 only if its proof fails.
