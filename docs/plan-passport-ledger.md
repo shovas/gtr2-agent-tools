@@ -266,6 +266,14 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 
 **[T] Unwind gate, first comparison (event 18, `--optimum-unwind-ahead 1.0`, laps A B A B A):** A 1:27.34 to 1:27.38, B 1:27.18, 1:27.18. The difference at 400 to 650 m is 0.03 s; 0.14 s is elsewhere (the option acts on the whole lap). One session, two B laps, one order: no verdict.
 
+### Event 20: R1's one practice and the second unwind comparison (2026-12-26)
+
+**[T] Practice with R1 and R2:** 10 laps, one off (lap 9, the 1380 m bend, recovered). The same stacking, as expected, since that section was not held: its factor went from 0.927 to 1.014 in one lap (end of lap 8). R2's demonstrated record was written each lap. **R1 showed no harm and no help here**: this event cannot tell what it changes.
+
+**[T] Attempts:** `q2` 1:27.1, `m1` 1:27.4, both clean; slower than events 17 and 18 by 0.1 to 0.2 s, one attempt each and the bend held lower after the off.
+
+**[T] Unwind gate, second comparison (laps B A B A B):** A 1:27.46 to 1:27.49, B 1:27.31 to 1:27.43. Both orders favour `--optimum-unwind-ahead 1.0`: 0.17 s (event 18) and 0.12 s (event 20) a lap; at 400 to 650 m every B lap's place time is under every A lap's, by 0.03 to 0.04 s; off-path distance there 0.33 m less; no off-track. **A screen that passed, not a proof:** no scatter file for this track, so the pass rule was not applied. Not adopted.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).

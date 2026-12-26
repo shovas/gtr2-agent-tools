@@ -1,6 +1,6 @@
 # Plan Passport: does the driver travel?
 
-**Status: stage 2 closed 2026-12-25 (user: "Close stage 2"): the driver does not yet travel to a new track. Stages 3 to 6 are on hold; the next step below ("After stage 2") was agreed the same day, built, and failed its test.** Written 2026-12-24; executed from 2026-12-25; record in the ledger.
+**Status: stage 2 closed 2026-12-25 (user: "Close stage 2"): the driver does not yet travel to a new track. Stages 3 to 6 are on hold. The next step below ("After stage 2") failed, was fixed and retested: 2 of 3 practices completed, so its test is still failed (2026-12-26). The review proposals R1 to R5 are done; the one open question is the stacking found before lap 10 (below).** Written 2026-12-24; executed from 2026-12-25; record in the ledger.
 It replaces plan M and its rapid experiments (archived the same day: `docs/plan-m-rapid-experiments.md`, `docs/optimum-implementation-plan-13.md`). Record of what was built and tried: `docs/plan-passport-ledger.md`.
 **Read first: `docs/postmortem-imola-mc12.md`,** the lessons of the Imola work. This plan leans on its sections 7 (the car in numbers), 8 (how to measure), 10 (our mistakes and their guards), 11 (which settings belong to the car, to Imola or to neither) and 12 (order of work on a new track or car).
 
@@ -130,9 +130,11 @@ The ceilings reached in practice also hold in its later sessions. It names no tr
 
 **Fixed and under retest (2026-12-25, user: "Fix and retest"):** no learner raises a section or corner on a lap where the ceiling held it back (ledger, change 6b). Same test.
 
+**Retest (2026-12-26, events 17 to 19): failed.** Practices 1 and 2 completed, practice 3 went off on lap 10 and stuck. All three went off at the 1380 m bend on lap 10: the section learner gives back a slide cut and adds its raise in the same lap. Ledger. R1, R2 were then merged and R1 given its one practice (event 20: completed, same off on lap 9). **Open, not agreed:** a limit on how fast a section factor may rise above what was last driven; it needs a new test, and none of R1 to R5 covers it.
+
 **Test (as set):** an offline test of the rule; then three practices at Oschersleben, each with two `optimum-q2` and two `optimum-m1` attempts. **Pass:** all three practices complete their 10 laps and none ends at a barrier; then stage 2's marks are read again.
 
-## Review of 2026-12-26: a learning system that transfers (user's review; only the retest is agreed)
+## Review of 2026-12-26: a learning system that transfers (user's review; R1 to R5 done 2026-12-26)
 
 The user's review was written against `86dc98e`. Its central point holds: changes 5 and 6 failed the same way, a learner raising what another limit kept from being driven (in control terms, integrator wind-up). Its "do not credit what was not exercised" is change 6b, built before the review arrived and in retest now. Nothing else below is agreed.
 
