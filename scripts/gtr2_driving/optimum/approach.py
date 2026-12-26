@@ -78,11 +78,11 @@ class Approach:
             changed = self._close()
             self.reg, self.count, self.asked, self.spoilt = j, 0, 0.0, False
             self.top[j] = np.nan
-        if self.corner[i]:
-            q = plan / self.v0[i]
+        if self.corner[i] and self.corner[(i + 1) % len(self.s)]:      # between two capped points: towards an uncapped one the plan rises to the full speed
+            q = plan / float(np.interp(s_now % self.length, self.s, self.v0, period=self.length))      # v0 at the same place, as plan_at reads the plan
             self.top[j] = np.fmax(self.top[j], q)
             if speed >= FOLLOW * plan:
-                self.asked = max(self.asked, q)
+                self.asked = max(self.asked, min(q, float(self.r[j])))      # never past its own ceiling: a raised neighbour's blend is not this corner's
                 self.count += 1
         return changed
 

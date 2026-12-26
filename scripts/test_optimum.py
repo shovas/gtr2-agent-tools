@@ -1389,6 +1389,28 @@ def t_approach():
         a2.sample(float(s[i]), 10.0, 0.93 * v0[i])      # a crawl: the plan not followed
     a2.sample(1200.0, 60.0, 65.0)
     check("approach: a crawl through a corner proves nothing", a2.r[0] == 0.93 and np.isnan(a2.proven[0]))
+    # a corner whose speed rises through it, then an uncapped exit; the car sampled between the plan's points, as in the game
+    k2, w0 = np.zeros(len(s)), np.full(len(s), 70.0)
+    m = (s >= 500.0) & (s < 600.0)
+    k2[m], w0[m] = 0.02, np.linspace(25.0, 45.0, int(m.sum()))
+    a3 = AP.Approach(s, w0, k2, np.zeros(len(s), int) + (s >= 1000.0), 10.0, 0.93, 0.015)
+    for lap in range(3):
+        v_ = np.minimum(w0 * 1.05, a3.ceiling())      # a learner asking for more than the ceiling
+        for q in np.arange(0.0, 2000.0, 0.7):
+            p_ = float(np.interp(q, s, v_, period=a3.length))
+            a3.sample(float(q), p_, p_)
+    check("approach: one step a lap, also sampled between points and at the corner's exit", abs(a3.r[0] - 0.93 * 1.015 ** 3) < 1e-4)
+    # two corners that run into each other: the first one's raise must not count as driven in the second
+    k4 = np.where((s >= 400.0) & (s < 700.0), 0.02, 0.0)
+    a4 = AP.Approach(s, np.full(len(s), 30.0), k4, (s >= 550.0).astype(int), 10.0, 0.93, 0.015)
+    for lap in range(3):
+        v_ = np.minimum(31.5, a4.ceiling())
+        for q in np.arange(0.0, 2000.0, 0.7):
+            p_ = float(np.interp(q, s, v_, period=a4.length))
+            if a4.sample(float(q), p_, p_):
+                v_ = np.minimum(31.5, a4.ceiling())
+    a4.sample(1.0, 30.0, 30.0)
+    check("approach: corners that run into each other each climb one step a lap", float(a4.r.max()) <= 0.93 * 1.015 ** 3 + 1e-9 and float(a4.r.min()) >= 0.93 * 1.015 ** 2 - 1e-9)
     lon = LO.Longitudinal.__new__(LO.Longitudinal)
     lon.ceil, lon.scale = None, 1.0
     lon.v = v0.copy()

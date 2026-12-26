@@ -228,6 +228,10 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 
 **Prediction (before the events):** all three practices complete 10 laps and none ends at a barrier. In each, the 1380 m bend has its first off-track between flying laps 4 and 7, then holds; one or two off-tracks a practice. Attempts clean, best `q2` lap 1:26.5 to 1:28; "Learns" stays missed.
 
+### Event 14 (block `20261225_223117`): void, a fault in the new rule's code
+
+**[T]** After one lap the ceilings stood at 0.98 to 1.04 instead of 0.944: a corner's proof was read from plan points that rise toward the uncapped straight, between plan points. Stopped by a stop request on lap 2 (by then off at the 1380 m bend, as that speed would). The unit tests sampled only on plan points. Fixed: proof only between two capped points, against the first plan at the same place, and never past the corner's own ceiling (a raised neighbour's blend was leaking in); two tests added. A simulated 10 laps on the line climbs exactly 1.5 % a lap. The prediction stands for the next event.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
