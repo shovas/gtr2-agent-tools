@@ -193,6 +193,23 @@ Kept per cell, apart: the limit, what a pass certified, what the car itself did,
 
 **The rest of that review, in its order:** validating the unwind option, the high-speed envelope (speed, sideways, braking and drive accelerations actually used against the car book), a check before a corner that the request is justified, and spending practice laps where they tell most come after this test. Stage 3 and Brno stay held and closed.
 
+## A general driver (the user's strategic guidance, 2026-12-26)
+
+The guidance: judge the work by whether it makes the next circuit easier, not only by this one's lap time. Held stages and Brno stay as they are.
+
+| Idea | Where the project stands |
+|---|---|
+| Driving, car, track, conditions and experience kept apart | Largely so: car book, path and speed plan, event memory. Knowledge that carries over is of driving and the car; what is learned about a track stays within the event (rule 6, unchanged) |
+| A local problem stands for a competence | The 1380 m bend is high speed with high sideways demand, which Imola never exercised. Lowering the limit there mends this event; correcting the car book's high-speed grip would carry to every track |
+| Predicted, demonstrated, inferred, untested | Demonstrated and predicted are apart since change 7, by place. By physical regime (speed, sideways, braking and drive acceleration) is the envelope study still to do |
+| Learning rate, not only the best lap | Recorded but not reported. From now each event reports the first and tenth practice lap, the laps to within 1 s of its best, attempts against the real pole, rules changed so far, and whether Imola was checked |
+| Preparation is not intelligence | Part of Oschersleben's gap is its automatic line: at Imola the worked-out line was worth about 0.9 s by the car book |
+| Several development circuits | Each needs the user's word. Oschersleben is now one; Brno alone is unseen |
+
+**One proposal from it, to be checked offline before anything is built:** start the limit by regime instead of a flat 0.93 everywhere. Where speed and sideways demand lie inside what the car has demonstrated on any track (a property of the car, not a map of a track), start near the car book, which would save the laps spent climbing; where they lie outside it, start lower and climb as now. **Check:** do the cells that had trouble or an off at Oschersleben lie outside the demonstrated envelope more than the others? If not, the proposal is dropped. It uses the same data as the envelope study.
+
+Not read: the five research sources named with the guidance.
+
 ### Stage 3: the line
 
 Imola's line came from a model optimum used only where driving measured a gain (plan 12, section 39). The same procedure, written as a tool without Imola distances, is run here once. If all attempts of the last event are already under the pole, stage 4 comes first, and stage 3 only if its proof fails.

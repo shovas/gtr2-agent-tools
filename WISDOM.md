@@ -7,7 +7,8 @@ Principles, preferences, best practice and aspirations for every agent working h
 ## Aspirations
 
 - A driver that is fast because it understands the car, not because it has memorised a lap. It should carry over to other conditions, and one day to other cars and tracks (2026-12-14).
-- Learn like a real racing driver: competitive within a few laps, not after weeks of development (2026-12-15; a future aim, not scheduled).
+- Learn like a real racing driver: competitive within a few laps, not after weeks of development (2026-12-15; a future aim, not scheduled). Count three things apart: clean on first sight, competitive after a realistic practice, then the real times; the rate of learning matters beside the lap time (2026-12-26).
+- Be a general racing driver that happens to know Imola well: skill and knowledge of the car carry over, so that each new circuit is easier than the last. Learning a track is no weakness; having to relearn the car at every track is (2026-12-26).
 - Match, then beat, real-world lap times with human-like inputs and no driving aids (2026-11-22, 2026-12-16).
 - Keep finding better ways to drive the car, rather than more precise ways to drive the same lap (2026-12-16).
 
@@ -17,6 +18,8 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Fix causes with live judgement. A tuned constant, a cap or a special zone shows which quantity is wrong; it is not the fix (2026-11-29).
 - Reliability first: a fast lap that leaves the track is not a fast lap (2026-11-29).
 - Racecraft before tuning, and driving basics before car setup (2026-11-21, 2026-11-22).
+- Behind a local problem, look for the driving competence it shows to be missing; a small gain on many circuits can be worth more than a large one at one corner (2026-12-26).
+- Meet an unfamiliar demand with less confidence than a familiar one: keep apart what a model predicts, what the car has done, what similar situations suggest and what is untested (2026-12-26).
 - Conservative driving is not evidence that the tyres are at their limit. Keep apart what was shown possible, what was shown to saturate, and what nobody has tested; missing evidence never shows spare grip (2026-12-16).
 - Judge robustness beside lap time: other fuel loads, worn tyres, less grip, small disturbances (2026-12-14).
 
@@ -26,6 +29,7 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Decide the stop condition before starting, log live, and stop when the answer is clear (2026-11-29).
 - Find where the time is lost before choosing what to change, and estimate what a fix could be worth before building it (2026-12-16).
 - Search between realistic bounds, by bisection where the response allows it (2026-11-18).
+- Keep some circuits unused for development, so that there is something left to test the driver on (2026-12-26).
 - Do not relax a criterion because the target is close, and do not make one stricter than agreed (2026-12-04, 2026-12-16).
 - Failed runs are evidence. Keep them, and look for what worked inside them (2026-12-16).
 - Two or three failures of one idea call for new evidence, not another variation (2026-12-16).
