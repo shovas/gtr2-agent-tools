@@ -222,10 +222,14 @@ class CornerTimeLearner:
         mean = self.sum[j] / self.weight[j]
         return 2.0 if self.agree and self.judged[j] > 1 and mean * e > 0.0 and abs(mean) > 2.0 * self.agree / np.sqrt(self.weight[j]) else 1.0
 
-    def lap_end(self, k, held=None):
+    def lap_end(self, k, held=None, noraise=None):
         """Trial lap k has ended. After the second lap of a pair: update; returns the per-corner time effect of +delta (s, NaN = not used), else None.
-        held: corners whose plan a ceiling held back this lap (--optimum-approach): not driven as asked, so the pair says nothing about them."""
+        held: corners whose plan was held back this lap (holdback.py): not driven as asked, so the pair says nothing about them.
+        noraise: corners a limit does not allow up (the off cap's sections): they may still be lowered."""
         T, g_k, peak = self.times(), self.probe(k), self.peak
+        stop = np.zeros(self.n, bool) if noraise is None else np.asarray(noraise, bool).copy()      # corners not raised by any route
+        if held is not None:
+            stop |= np.asarray(held, bool)
         applied = self.multipliers(k)
         prev = np.roll(applied, 1)      # the speed requested just before each corner
         prev[0] = self.before[-1] if self.before is not None else applied[0]
@@ -245,7 +249,8 @@ class CornerTimeLearner:
             if g_k[j] < 0 and prev[j] - applied[j] > 1.5 * self.delta:      # the step down from the corner before did it, not this corner
                 continue
             (self.up if g_k[j] > 0 else self.down)[j] = False
-            self.m[j] = float(np.clip(self.m[j] - self.step * g_k[j], self.lo, self.hi))
+            if not (g_k[j] < 0 and stop[j]):      # a slide on the slower side steps faster: not in a corner that may not rise
+                self.m[j] = float(np.clip(self.m[j] - self.step * g_k[j], self.lo, self.hi))
         if k % 2 == 0:
             self.around = np.array(self.m)
             self.first = (k, T, g_k, applied)
@@ -261,7 +266,9 @@ class CornerTimeLearner:
         big = np.flatnonzero(np.abs(np.nan_to_num(d)) > self.max_diff)
         if len(big):      # an incident: what follows it in the lap is its consequence
             e[big[0] + 1:] = np.nan
-        self.hist.append((self.around.copy(), np.where(np.abs(np.nan_to_num(d)) > self.max_diff, np.nan, e) * 0.01 / self.delta))
+        kept = np.where(np.abs(np.nan_to_num(d)) > self.max_diff, np.nan, e)
+        kept[stop & (np.nan_to_num(kept) < 0.0)] = np.nan      # no later fit raises them either
+        self.hist.append((self.around.copy(), kept * 0.01 / self.delta))
         for j in range(self.n):
             if not np.isfinite(e[j]):
                 continue
@@ -271,7 +278,7 @@ class CornerTimeLearner:
                 e[j] = np.nan
                 continue
             size = self.step * self.steps(j, e[j], span[j])
-            if e[j] < -self.thresh and self.up[j]:
+            if e[j] < -self.thresh and self.up[j] and not stop[j]:
                 self.m[j] += size
             elif e[j] > self.thresh and self.down[j]:
                 self.m[j] -= size

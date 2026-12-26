@@ -1411,32 +1411,6 @@ def t_approach():
                 v_ = np.minimum(31.5, a4.ceiling())
     a4.sample(1.0, 30.0, 30.0)
     check("approach: corners that run into each other each climb one step a lap", float(a4.r.max()) <= 0.93 * 1.015 ** 3 + 1e-9 and float(a4.r.min()) >= 0.93 * 1.015 ** 2 - 1e-9)
-    # what the ceiling holds back teaches the learners nothing upward
-    a5 = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
-    cap5 = a5.ceiling()
-    free = np.where(a5.corner, v0 * 0.90, v0)
-    for q in (210.0, 1210.0):
-        a5.note(q, free)
-    check("approach: a plan under the ceiling is not held back", not a5.take_corners().any() and not a5.take_sections(8).any())
-    a5.note(float(s[a5.corner & (rid == 0)][0]), v0)
-    a5.note(50.0, v0 * 2.0)      # a straight is not capped
-    got_c, got_s = a5.take_corners(), a5.take_sections(8)
-    x5 = float(s[a5.corner & (rid == 0)][0])
-    want = {int((x5 + d) // 250.0) for d in (-50.0, 0.0, 50.0)}
-    check("approach: a corner held back marks its region and the sections whose factor counts there", list(got_c) == [True, False] and set(np.flatnonzero(got_s)) == want)
-    check("approach: what was taken is cleared", not a5.take_corners().any() and not a5.take_sections(8).any())
-    g5 = LO.LearnedGain(3)
-    f5 = g5.learn(np.ones(3), np.zeros(3, bool), lambda b: b * 1.02, hold=np.array([True, False, False]))
-    check("approach: the sustained-grip gain does not rise where held back, and does elsewhere", abs(g5.gain[0] - 1.0) < 1e-9 and abs(g5.gain[1] - 1.02) < 1e-9 and abs(f5[0] - 1.0) < 1e-9)
-    from gtr2_driving.optimum import timelearn as TL
-    res = []
-    for held in (None, np.array([True, False])):
-        t5 = TL.CornerTimeLearner([0.0, 1000.0, 1995.0], 0.01, 0.01)
-        for k, dur in ((0, 20.0), (1, 20.2)):      # under max_diff: not an incident
-            t5.cross = [0.0, dur, 2.0 * dur]
-            out = t5.lap_end(k, held)
-        res.append(out)
-    check("approach: the time learner does not judge a corner held back", np.isfinite(res[0]).all() and np.isnan(res[1][0]) and np.isfinite(res[1][1]))
     lon = LO.Longitudinal.__new__(LO.Longitudinal)
     lon.ceil, lon.scale = None, 1.0
     lon.v = v0.copy()
@@ -1444,6 +1418,74 @@ def t_approach():
     held = lon.v[110]
     lon.v = v0 * 1.2
     check("approach: the speed plan stays under the ceiling, whatever sets it", abs(held - 27.9) < 1e-9 and abs(lon.v[110] - 27.9) < 1e-9 and lon.v[200] > 70.0)
+
+
+def t_holdback():
+    """What a lap did not exercise teaches nothing upward: both learners and a limit together, in the driver's order at a lap's end."""
+    from gtr2_driving.optimum import approach as AP, holdback as HB, longitudinal as LO, timelearn as TL
+    s = np.arange(0.0, 2000.0, 5.0)
+    kappa, v0, rid = np.zeros(len(s)), np.full(len(s), 60.0), (s >= 1000.0).astype(int)
+    for a_, b_ in ((500.0, 600.0), (1500.0, 1600.0)):
+        m = (s >= a_) & (s < b_)
+        kappa[m], v0[m] = 0.02, 30.0
+    sec = np.minimum((s // 250.0).astype(int), 7)
+    c0 = int(np.flatnonzero((s >= 500.0) & (s < 600.0))[10])
+
+    def practice(laps, scale=lambda lap: 1.0, ceiling=False, contract=True):
+        h = HB.Holdback(s, v0, kappa, rid)
+        app = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015) if ceiling else None
+        gain, tl = LO.LearnedGain(8), TL.CornerTimeLearner([0.0, 1000.0, 1995.0], 0.01, 0.01)
+        f, out = np.ones(8), []
+        for k in range(laps):
+            mult = tl.multipliers(k)
+            raw = v0 * mult[rid] * f[sec]
+            cap = app.ceiling() if app else None
+            asked = (np.minimum(raw, cap) if app else raw) * scale(k)
+            for i in range(len(s)):
+                h.note(float(s[i]), raw[i], asked[i])
+                if app:
+                    app.sample(float(s[i]), asked[i], min(raw[i], cap[i]))
+            out.append((float(raw[c0] / v0[c0]), float(asked[c0] / v0[c0])))
+            back_c, back_s = h.take_corners(), h.take_sections(8)
+            if not contract:
+                back_c, back_s = back_c & False, back_s & False
+            dur = [float(np.sum(5.0 / asked[rid == j])) for j in (0, 1)]
+            tl.cross = [0.0, dur[0], dur[0] + dur[1]]
+            tl.lap_end(k, back_c)
+            was = f
+            f = gain.learn(np.ones(8), np.zeros(8, bool), lambda x: x * 1.02, hold=back_s)      # a section learner that wants 2 % more every lap
+            f = HB.settle(f, was, back_s)
+        return np.array(out), f
+
+    held_on = lambda o: float((o[:, 0] / o[:, 1]).max())      # the learners' plan over what was asked: the surplus stored unseen
+    o, _ = practice(14, ceiling=True)
+    old, _ = practice(14, ceiling=True, contract=False)
+    check("holdback: under a climbing ceiling (events 15, 16) no surplus is stored; without the rule it is", held_on(o[2:]) < 1.09 and held_on(old) > 1.12 and float(np.max(o[1:, 1] / o[:-1, 1])) <= 1.031)
+    margin = lambda lap: 0.93 if lap < 4 else 1.0
+    o, _ = practice(6, scale=margin)
+    old, _ = practice(6, scale=margin, contract=False)
+    check("holdback: under a plan scale (event 13) nothing is learned upward, and its release brings no jump", abs(o[4, 0] - 1.0) < 0.011 and old[4, 0] > 1.07)
+    o, f = practice(4)
+    check("holdback: with no limit the learners raise as before", f[2] > 1.05 and o[-1, 0] > o[0, 0] + 0.04)
+    h = HB.Holdback(s, v0, kappa, rid)
+    check("holdback: a section reaches the corners it counts in", list(h.corners_in(np.arange(8) == 2)) == [True, False] and not h.corners_in(np.arange(8) == 4).any())
+    h.note(float(s[c0]), 31.0, 31.0)
+    h.note(50.0, 90.0, 30.0)      # a straight says nothing about grip
+    check("holdback: a plan asked as learned is not held back, nor is a straight", not h.take_corners().any() and not h.take_sections(8).any())
+    res = []
+    for noraise in (None, np.array([True, False])):
+        tl = TL.CornerTimeLearner([0.0, 1000.0, 1995.0], 0.01, 0.01)
+        for k in (0, 1):
+            d = 20.0 / tl.multipliers(k)      # faster is quicker in both corners
+            tl.cross = [0.0, d[0], d[0] + d[1]]
+            tl.lap_end(k, None, noraise)
+        res.append((tl.m.copy(), tl.hist[-1][1].copy()))
+    check("holdback: a corner under an off cap is not raised, now or by a later fit; the other still is", res[0][0][0] > 1.0 and res[1][0][0] == 1.0 and res[1][0][1] > 1.0 and np.isnan(res[1][1][0]))
+    tl = TL.CornerTimeLearner([0.0, 1000.0, 1995.0], 0.01, 0.01)
+    g = tl.probe(0)
+    tl.cross, tl.peak = [0.0, 20.0, 40.0], np.where(g < 0, 20.0, 0.0)      # a slide on whichever side was probed slower
+    tl.lap_end(0, None, np.array([True, True]))
+    check("holdback: a slide on the slower side does not speed up a corner that may not rise", float(tl.m.max()) <= 1.0)
 
 
 def main():
@@ -1465,6 +1507,7 @@ def main():
     t_classify()
     t_off_cap()
     t_approach()
+    t_holdback()
     t_corridor()
     t_carbook()
     t_tracker_interp()

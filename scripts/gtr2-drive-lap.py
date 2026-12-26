@@ -1421,6 +1421,10 @@ def main():
                     if args.optimum_rear_cap > 0.0:      # plan M M3
                         opt_["rmem"] = oem_.load_rear(runs_ / args.optimum_event_load)
                         print("event memory: rear capability " + (("%.3f, rear-limited sections %s" % (opt_["rmem"]["mu"], [i_ for i_, v_ in enumerate(opt_["rmem"]["share"]) if v_ >= 0.5])) if opt_["rmem"] else "none saved"), flush=True)
+                if args.optimum_learn and not args.optimum_event_load:      # what a lap did not exercise teaches nothing upward, whatever held it (holdback.py)
+                    from gtr2_driving.optimum import linetrial as olt_, holdback as ohb_
+                    at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
+                    opt_["hb"] = ohb_.Holdback(d_["s"], opt_["v_first"], d_["kappa"], olt_.regions(at_, d_["v"])[0])
                 if args.optimum_approach or args.optimum_event_load:      # plan Passport: the ceiling of a plan never driven (in later sessions: the one practice saved)
                     from gtr2_driving.optimum import linetrial as olt_, approach as oap_
                     at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
@@ -2987,9 +2991,10 @@ def main():
                                 k_ = tel["lap"] - start_lap - from_ - 1
                                 st3_["k"] = k_
                                 open_ = (tl_.up.copy(), tl_.down.copy())
-                                held_ = opt_["appr"].take_corners() if "appr" in opt_ else None
+                                held_ = opt_["hb"].take_corners() if "hb" in opt_ else None
+                                off_ = opt_["hb"].corners_in(np_.isfinite(opt_["fcap"])) if "hb" in opt_ and "fcap" in opt_ else None
                                 if k_ > 0:
-                                    e_ = tl_.lap_end(k_ - 1, held_)
+                                    e_ = tl_.lap_end(k_ - 1, held_, off_)
                                 else:
                                     e_ = None
                                     tl_.reset_lap()
@@ -3032,8 +3037,9 @@ def main():
                             if sec_ <= 1 or sec_ - 1 in st_:      # in order from the line (the first loops of a lap can still read the last section)
                                 st_.setdefault(sec_, now)
                         if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not frozen_:      # a lap ended: +2 % where settled, -3 % where not
-                            was_ = np_.array(opt_["f"], float)      # plan Passport: the factors this lap was driven with, and where the ceiling held them back
-                            hb_ = opt_["appr"].take_sections(len(was_)) if "appr" in opt_ else np_.zeros(len(was_), bool)
+                            was_ = np_.array(opt_["f"], float)      # the factors this lap was driven with, and where the plan was held back
+                            hb_ = opt_["hb"].take_sections(len(was_)) if "hb" in opt_ else np_.zeros(len(was_), bool)
+                            nr_ = hb_ | (np_.isfinite(opt_["fcap"]) if "fcap" in opt_ else False)      # and where nothing may rise
                             if args.optimum_learn_time > 0.0:      # plan M: the factors the finished lap was driven on
                                 lt_ = opt_.setdefault("lt", {"drv": opt_["f"].copy(), "pdrv": None, "ptimes": None, "blk": np_.zeros(len(opt_["f"]))})
                                 sp_ = opt_.get("st_prev", {})
@@ -3062,7 +3068,7 @@ def main():
                             opt_["f"] = np_.clip(np_.where(opt_["bad"], opt_["f"] * 0.97, np_.where(up_, opt_["f"] * (1.0 + args.optimum_learn_up), opt_["f"])), 0.9, args.optimum_learn_high)
                             skip_ = opt_["upset"]["l"].lap_end(len(opt_["f"])) if "upset" in opt_ else None
                             if skip_ is not None and args.optimum_grip_plan > 0.0 and "gain" in opt_:      # --optimum-learn-skip-off
-                                opt_["f"] = opt_["gain"].learn(olo_.grip_factors(np_.nanmean(np_.array(opt_["gacc"]), axis=0), args.optimum_grip_plan, args.optimum_grip_target, args.optimum_learn_unloaded), skip_, lambda b_: b_, hold=hb_)
+                                opt_["f"] = opt_["gain"].learn(olo_.grip_factors(np_.nanmean(np_.array(opt_["gacc"]), axis=0), args.optimum_grip_plan, args.optimum_grip_target, args.optimum_learn_unloaded), skip_, lambda b_: b_, hold=nr_)
                                 opt_["sus"].clear()
                                 opt_["gmin"] = np_.full(len(opt_["f"]), np_.nan)
                                 live_event("OPTIMUM", now - t0, x, z, speed, "lap with or after an off-track: nothing learned, cut in sections " + (" ".join("%d" % (250 * i_) for i_ in np_.flatnonzero(skip_)) or "none"))
@@ -3085,7 +3091,7 @@ def main():
                                         out_, g_ = opt_["sus"].learn(f_, args.optimum_learn_sustained, args.optimum_sustained_target, args.optimum_sustained_low)
                                         low_[:] = list(g_)
                                         return out_
-                                    opt_["f"] = opt_["gain"].learn(opt_["f"], opt_["bad"], sus_, hold=hb_)
+                                    opt_["f"] = opt_["gain"].learn(opt_["f"], opt_["bad"], sus_, hold=nr_)
                                     if opt_["bad"].any():
                                         live_event("OPTIMUM", now - t0, x, z, speed, "incident cut in sections " + " ".join("%d" % (250 * i_) for i_ in np_.flatnonzero(opt_["bad"])))
                                     live_event("OPTIMUM", now - t0, x, z, speed, "sustained grip " + " ".join("-" if np_.isnan(g_) else "%.2f" % g_ for g_ in low_))
@@ -3104,9 +3110,9 @@ def main():
                                 opt_["lt"]["drv"] = opt_["f"].copy()
                             if "fcap" in opt_:      # --optimum-learn-off-cap
                                 opt_["f"] = np_.minimum(opt_["f"], opt_["fcap"])
-                            if hb_.any():      # plan Passport: nothing raised where the ceiling held the car back
-                                opt_["f"] = np_.where(hb_, np_.minimum(opt_["f"], was_), opt_["f"])
-                                live_event("OPTIMUM", now - t0, x, z, speed, "approach: not raised where held back, sections " + " ".join("%d" % (250 * i_) for i_ in np_.flatnonzero(hb_)))
+                            if hb_.any():      # nothing raised where the plan was held back
+                                opt_["f"] = ohb_.settle(opt_["f"], was_, hb_)
+                                live_event("OPTIMUM", now - t0, x, z, speed, "held back, not raised: sections " + " ".join("%d" % (250 * i_) for i_ in np_.flatnonzero(hb_)))
                             drive_ = opt_["f"]
                             if args.optimum_time_hold and opt_.get("tlearn") is not None and "k" in opt_["tlearn"]:      # plan M: the pair keeps the factors of its start
                                 st4_ = opt_["tlearn"]
@@ -3136,6 +3142,10 @@ def main():
                                 G_.v = olo_.later_braking(G_.s, G_.v, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)), kappa=opt_.get("kappa"), lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain)
                             live_event("OPTIMUM", now - t0, x, z, speed, "learned factors " + " ".join("%.4f" % f_ for f_ in opt_["f"]))
                         opt_["lap"] = tel["lap"]
+                    if "hb" in opt_ and opt_.get("s_now") is not None and chain is track.main:      # the learners' plan against the speed finally asked
+                        L_ = opt_["lon"]
+                        i_ = opt_["hb"].index(opt_["s_now"])
+                        opt_["hb"].note(opt_["s_now"], L_.raw[i_], L_.v[i_] * L_.scale)
                     if "appr" in opt_ and opt_.get("s_now") is not None and chain is track.main:      # plan Passport: practice works up from below
                         ap_, new_ = opt_["appr"], False
                         for e_ in limit_events:
@@ -3146,7 +3156,6 @@ def main():
                                 ap_.off(so_)
                                 new_ = True
                                 live_event("OPTIMUM", now - t0, x, z, speed, "approach: off at %.0f m, held corners " % so_ + " ".join("%d (%.3f)" % (i_ + 1, ap_.r[i_]) for i_ in np_.flatnonzero(ap_.held)))
-                        ap_.note(opt_["s_now"], opt_["lon"].raw)
                         if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"])):
                             new_ = True
                         if new_:
