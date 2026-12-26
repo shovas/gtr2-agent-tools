@@ -254,6 +254,18 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 
 **R5, the stale gear cache [T].** Gear at each corner's slowest point, event 17: practice laps 8 to 10 (cache from the capped first lap) against the three attempts that had a cache from the learned plan: the same within the lap-to-lap mix except 300 m (3rd in two practice laps, 4th in every attempt). Not worth a run of its own. The unwind option is compared lap by lap inside events 18 and 19.
 
+### Retest of change 6b: events 17 to 19 (2026-12-26)
+
+**[T] Practice:** events 17 and 18 completed 10 laps with one off each (lap 10, the 1380 m bend, recovered). Event 19 went off there on lap 10, stuck after the recovery and was void: no attempts, no unwind comparison. Flying lap 1 1:31.2, lap 9 1:27.5 to 1:27.6. The 455 m corner stopped nothing; the factor at 250 to 500 m ended at 1.02.
+
+**[T] Attempts** (events 17 and 18, eight, none off the track): best `q2` 1:27.0 to 1:27.2, best `m1` 1:27.2 to 1:27.3.
+
+**Against the prediction:** held for the factor, the 455 m corner and the lap times; **missed** for "all three practices complete 10 laps, none ends at a barrier" (2 of 3).
+
+**[T] Why lap 10, three times of three.** The section factor of 1250 to 1500 m was cut by incidents (laps 5 to 7). A cut is given back by half each clean lap and the learner's own raise comes on top: for lap 10 the factor went from 0.975 to 1.009 to 1.011, and the speed asked at 1300 to 1340 m rose 1.3 to 2.0 m/s over laps 8 and 9 (53.4 to 54.0 m/s at 1340 m against 53.1 on lap 6, the fastest driven before). R1 does not cover it (the section was not held on lap 9). The approach ceiling did not bound it: it is one ratio for a whole corner region, proven by the region's best-followed point, not by the braking point.
+
+**[T] Unwind gate, first comparison (event 18, `--optimum-unwind-ahead 1.0`, laps A B A B A):** A 1:27.34 to 1:27.38, B 1:27.18, 1:27.18. The difference at 400 to 650 m is 0.03 s; 0.14 s is elsewhere (the option acts on the whole lap). One session, two B laps, one order: no verdict.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
