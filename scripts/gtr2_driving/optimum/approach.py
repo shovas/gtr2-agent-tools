@@ -1,28 +1,31 @@
-r"""Practice works up from below (--optimum-approach START STEP, plan Passport change 6): a ceiling on the speed plan, per corner region, for a plan
-that has never been driven.
+r"""Practice works up from below (--optimum-approach START STEP, plan Passport change 6 and the review of 2026-12-26): one limit on the speed finally
+asked of the car, for a plan that has never been driven. Whatever raises the plan (grip learner, corner learner, a section cut given back, blending,
+a released scale), the ask stays within STEP of what was last driven at that place.
 
     a = Approach(s, v0, kappa, rid, decel, start=0.93, step=0.015)
     lon.set_ceiling(a.ceiling())                     # START of the plan in the corners, before anything is driven
-    changed = a.sample(s_now, speed, lon.plan_at(s_now))      # every loop of a flying lap
+    changed = a.sample(s_now, speed, lon.plan_at(s_now))      # every loop of a flying lap; trouble=True while the car slides or is off its path
     a.off(s_off)                                     # an off-track at lap distance s_off
 
-v0 is the plan before anything learned, rid the corner region of each plan point (linetrial.regions: speed peak to speed peak). A region's ratio
-r (plan / v0) starts at START, and after a pass without an off-track becomes (the highest ratio the car was asked there and followed) x (1 + STEP).
-After an off-track it goes STEP below what was asked there, and stays. Only cornering points are capped; the braking into them follows at
-`decel`. What the ceiling holds back teaches the speed learners nothing upward
-(holdback.py).
+v0 is the plan before anything learned. The lap is cut into cells of CELL metres; a cell's ratio c (asked speed / v0) starts at START. A pass of a cell
+certifies what was asked there, but no more than SLACK over what the car did (a car well under the plan proves only its own speed), and c may then be
+STEP over that; c never falls because the car was slow. Trouble (a slide or an excursion) is caused by the speed brought to it: the cells from BACK
+metres before it are taken a step below what was asked there, at once, no lower than two steps under START, and those passes certify nothing; a cell in
+trouble on two passes is held there. After an off-track the cells of its corner (and the one before, near its start) go a step below what was
+asked there and stay. Only cornering points are capped; the braking into them follows at `decel`.
 
-Three things are kept apart per region: demonstrated (`proven`, the highest ratio driven cleanly, with the conditions it was driven in), estimated (the
-learners' plan) and unknown (`proven` NaN: never followed through there). Nothing here names a track or a corner, and nothing is kept beyond the event.
+Kept apart per cell: the operational ceiling (`c`), what was certified (`proven`, the highest so far, NaN: never), what the car did (`achieved`, the
+highest share of v0), the conditions of the certifying pass, and whether a later incident speaks against it (`contradicted`). A lowered ceiling is not
+evidence: `proven` only ever comes from a pass. Nothing here names a track or a corner, and nothing is kept beyond the event.
 """
 import math
 import numpy as np
 
 LAT = 8.0         # m/s2: a point of the plan with less cornering than this is not capped (as linetrial.LAT)
-HALF = 50.0       # m: the ratio changes evenly over this much either side of a region boundary
-NEED = 10         # followed cornering samples that make a pass
-FOLLOW = 0.9      # the car followed the plan: its speed at least this share of it (not a crawl after a mistake)
-BACK = 100.0      # m: an off-track this close after a region's start is also the region before it
+CELL = 25.0       # m: the length of lap over which speed is certified and limited
+NEED = 3          # cornering samples that make a pass of a cell, and they must come from at least half its cornering points
+SLACK = 0.03      # a pass certifies at most this over the car's own speed (in corners the car runs at 0.99 of the ask, events 17 to 20)
+BACK = 100.0      # m: an off-track this close after a corner region's start is also the region before it; trouble reaches this far back
 
 
 class Approach:
@@ -32,30 +35,57 @@ class Approach:
         self.corner = self.v0 ** 2 * np.abs(np.asarray(kappa, float)) > LAT
         self.length = float(self.s[-1] - self.s[0] + np.mean(np.diff(self.s)))
         self.ds = np.append(np.diff(self.s), self.length - (self.s[-1] - self.s[0]))
-        self.decel, self.step = float(decel), float(step)
-        n = int(self.rid.max()) + 1
-        self.r = np.full(n, float(start))
-        self.proven = np.full(n, np.nan)      # the highest ratio driven cleanly
-        self.top = np.full(n, np.nan)         # the highest ratio asked on the latest pass
-        self.when = [None] * n                # the conditions of the pass that proved `proven`
+        self.decel, self.step, self.start = float(decel), float(step), float(start)
+        self.cell = np.minimum(((self.s - self.s[0]) // CELL).astype(int), self.cells(self.s) - 1)
+        n = self.cells(self.s)
+        pair = self.corner & np.roll(self.corner, -1)      # where a pass is sampled: between two cornering points
+        self.pairs = np.bincount(self.cell[pair], minlength=n)
+        for i in np.flatnonzero(self.corner & (self.pairs[self.cell] == 0)):      # a corner's end reaching into the next cell: limited and certified with its neighbour
+            near = [int(self.cell[(i + d) % len(self.s)]) for d in (-1, -2, -3, -4, -5, 1, 2) if pair[(i + d) % len(self.s)]]
+            if near:
+                self.cell[i] = near[0]
+            else:
+                self.corner[i] = False      # a lone point: no cornering to certify
+        self.c = np.full(n, float(start))
+        self.proven = np.full(n, np.nan)      # the highest ratio certified by a pass
+        self.achieved = np.full(n, np.nan)    # the highest share of v0 the car itself drove
+        self.top = np.full(n, np.nan)         # the ratio asked on the latest pass
+        self.when = [None] * n                # the conditions of the pass that certified `proven`
         self.held = np.zeros(n, bool)
-        self.reg, self.count, self.asked, self.spoilt = None, 0, 0.0, False
+        self.contradicted = np.zeros(n, bool)
+        self.npass = np.zeros(n, int)         # passes of each cell so far
+        self.troubled = np.full(n, -1)        # the pass of its last trouble
+        self.at, self.buf = None, []
+
+    @staticmethod
+    def cells(s):
+        """The number of cells of a plan with these points."""
+        s = np.asarray(s, float)
+        return max(1, int(math.ceil((s[-1] - s[0] + float(np.mean(np.diff(s)))) / CELL - 1e-9)))
+
+    @property
+    def r(self):
+        """The ceiling ratio by corner region (mean over its cornering cells), for the log."""
+        out = np.full(int(self.rid.max()) + 1, self.start)
+        for j in range(len(out)):
+            m = self.corner & (self.rid == j)
+            if m.any():
+                out[j] = float(self.c[self.cell[m]].mean())
+        return out
+
+    def load(self, c):
+        """The ceilings an earlier session of the event saved, by cell."""
+        self.c = np.array(c, float)
 
     def index(self, s_now):
         return max(0, int(np.searchsorted(self.s, (s_now - self.s[0]) % self.length + self.s[0], "right")) - 1)
 
     def ratio(self):
-        """r at each plan point, changing evenly across each region boundary."""
-        out = self.r[self.rid]
-        for b in np.flatnonzero(self.rid != np.roll(self.rid, 1)):
-            d = (self.s - self.s[b] + self.length / 2.0) % self.length - self.length / 2.0
-            m = np.abs(d) < HALF
-            w = (d[m] + HALF) / (2.0 * HALF)
-            out[m] = self.r[self.rid[b - 1]] * (1.0 - w) + self.r[self.rid[b]] * w
-        return out
+        """The ceiling ratio at each plan point."""
+        return self.c[self.cell]
 
     def ceiling(self):
-        """The most the plan may be, at each point: v0 x r in the corners, the braking into them at `decel`, no limit elsewhere."""
+        """The most the asked speed may be, at each point: v0 x c in the corners, the braking into them at `decel`, no limit elsewhere."""
         cap = np.where(self.corner, self.v0 * self.ratio(), np.inf)
         n = len(cap)
         for k in range(2 * n - 1, -1, -1):      # twice round: the braking for a corner just after the line starts before it
@@ -64,49 +94,87 @@ class Approach:
         return cap
 
     def _close(self, cond=None):
-        j = self.reg
-        if j is None or self.spoilt or self.count < NEED:
+        """A pass of the cell just left: certify it, unless it was in trouble. True when its ceiling changed."""
+        k, b = self.at, self.buf
+        if k is None or len(b) < NEED or len({x[2] for x in b}) < 0.5 * self.pairs[k]:
             return False
-        if not self.asked <= self.proven[j]:      # a faster ratio than any before (or the first)
-            self.when[j] = cond() if callable(cond) else cond
-        self.proven[j] = np.fmax(self.proven[j], self.asked)
-        if self.held[j]:
+        q, a = np.array(b, float).T[:2]
+        self.top[k] = float(np.median(q))
+        trouble = self.troubled[k] == self.npass[k]
+        self.npass[k] += 1
+        if self.held[k] or trouble:
             return False
-        new = self.proven[j] * (1.0 + self.step)
-        changed = abs(new - self.r[j]) > 1e-9
-        self.r[j] = new
-        return changed
+        was = self.c[k]
+        cert = float(np.median(np.minimum(q, a * (1.0 + SLACK))))
+        if not cert <= self.proven[k]:      # more than any pass before (or the first)
+            self.proven[k], self.when[k] = cert, cond() if callable(cond) else cond
+            self.contradicted[k] = False
+        self.achieved[k] = np.fmax(self.achieved[k], float(np.median(a)))
+        self.c[k] = max(was, cert * (1.0 + self.step))
+        return abs(self.c[k] - was) > 1e-9
 
-    def demonstrated(self):
-        """Per region: {"ratio", and the conditions given for that pass}, or None where nothing has been driven."""
-        return [None if not np.isfinite(p) else dict(self.when[j] or {}, ratio=round(float(p), 4)) for j, p in enumerate(self.proven)]
+    def _current(self):
+        """The ratio asked so far on the pass under way (NaN: none)."""
+        return float(np.median(np.array(self.buf, float)[:, 0])) if self.buf else np.nan
 
-    def sample(self, s_now, speed, plan, cond=None):
-        """One loop at lap distance s_now: the car's speed and the plan it was asked for. True when the ceiling changed.
-        cond: the conditions now (a dict, or a function giving one), kept with a ratio this pass proves."""
+    def _back(self, s_now):
+        """The cornering cells from BACK metres before lap distance s_now up to it."""
+        d = (s_now - self.s + self.length / 2.0) % self.length - self.length / 2.0
+        return sorted({int(k) for k in self.cell[self.corner & (d >= 0.0) & (d <= BACK)]})
+
+    def _take_down(self, s_now):
+        """Trouble at s_now: the cells that brought the car there go a step below what was asked in them. True when a ceiling was lowered."""
+        lowered = False
+        for k in self._back(s_now):
+            if self.troubled[k] == self.npass[k] or self.held[k]:
+                continue      # once a pass
+            top = self._current() if k == self.at else self.top[k]
+            top = top if np.isfinite(top) else self.c[k]
+            if self.troubled[k] >= 0:
+                self.held[k] = True      # twice: this place is at its limit
+            self.troubled[k] = self.npass[k]
+            new = min(self.c[k], max(top / (1.0 + self.step), self.start / (1.0 + self.step) ** 2))
+            lowered = lowered or new < self.c[k] - 1e-9
+            self.contradicted[k] = self.contradicted[k] or bool(self.proven[k] >= top - 1e-6)      # a certified speed has now failed
+            self.c[k] = new
+        return lowered
+
+    def sample(self, s_now, speed, plan, cond=None, trouble=False):
+        """One loop at lap distance s_now: the car's speed and the speed asked of it. True when the ceiling changed.
+        cond: the conditions now (a dict, or a function giving one), kept with a ratio this pass certifies."""
         i = self.index(s_now)
-        j, changed = int(self.rid[i]), False
-        if j != self.reg:
+        k, changed = int(self.cell[i]), False
+        if k != self.at:
             changed = self._close(cond)
-            self.reg, self.count, self.asked, self.spoilt = j, 0, 0.0, False
-            self.top[j] = np.nan
+            self.at, self.buf = k, []
         if self.corner[i] and self.corner[(i + 1) % len(self.s)]:      # between two capped points: towards an uncapped one the plan rises to the full speed
-            q = plan / float(np.interp(s_now % self.length, self.s, self.v0, period=self.length))      # v0 at the same place, as plan_at reads the plan
-            self.top[j] = np.fmax(self.top[j], q)
-            if speed >= FOLLOW * plan:
-                self.asked = max(self.asked, min(q, float(self.r[j])))      # never past its own ceiling: a raised neighbour's blend is not this corner's
-                self.count += 1
+            base = float(np.interp(s_now % self.length, self.s, self.v0, period=self.length))      # v0 at the same place, as plan_at reads the plan
+            self.buf.append((min(plan / base, float(self.c[k])), speed / base, i))      # never past the cell's own ceiling
+        if trouble:
+            changed = self._take_down(s_now % self.length) or changed
         return changed
 
     def off(self, s_off):
-        """An off-track: its region (and the one before, near the start) goes a step below what was asked there, and is held. True when lowered."""
+        """An off-track: the cells of its corner region (and of the one before, near the start) go a step below what was asked there, and are held.
+        True when a ceiling was lowered."""
         lowered = False
-        for j in {int(self.rid[self.index(s_off)]), int(self.rid[self.index(s_off - BACK)])}:
-            top = self.top[j] if np.isfinite(self.top[j]) else self.r[j]
-            new = float(np.fmin(np.fmin(self.proven[j], top / (1.0 + self.step)), self.r[j]))
-            lowered = lowered or new < self.r[j] - 1e-9
-            self.r[j] = self.proven[j] = new
-            self.held[j] = True
-            if j == self.reg:
-                self.spoilt = True
+        regions = {int(self.rid[self.index(s_off)]), int(self.rid[self.index(s_off - BACK)])}
+        now = self._current()
+        for k in sorted({int(x) for x in self.cell[self.corner & np.isin(self.rid, list(regions))]}):
+            top = now if k == self.at and np.isfinite(now) else self.top[k]
+            top = top if np.isfinite(top) else self.c[k]
+            new = float(min(self.c[k], top / (1.0 + self.step)))
+            if np.isfinite(self.proven[k]):
+                new = min(new, float(self.proven[k]))
+                self.contradicted[k] = self.contradicted[k] or bool(self.proven[k] >= top - 1e-6)
+            lowered = lowered or new < self.c[k] - 1e-9
+            self.c[k], self.held[k] = new, True
+        if self.at is not None and self.held[self.at]:
+            self.buf = []
         return lowered
+
+    def demonstrated(self):
+        """Per cell: None where no pass has certified anything, else the certified ratio, what the car did, the conditions of that pass and whether an
+        incident has since spoken against it."""
+        return [None if not np.isfinite(p) else dict(self.when[k] or {}, ratio=round(float(p), 4), achieved=round(float(self.achieved[k]), 4),
+                                                       contradicted=bool(self.contradicted[k])) for k, p in enumerate(self.proven)]

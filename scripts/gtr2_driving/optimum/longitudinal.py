@@ -297,16 +297,19 @@ class LearnedGain:
         self.before = np.ones(n)        # the gain before the latest raise
         self.keep = np.ones(n)          # what the incidents leave
 
-    def incidents(self, bad):
+    def incidents(self, bad, hold=None):
         bad = np.asarray(bad, bool)
         self.gain = np.where(bad, np.minimum(self.gain, self.before), self.gain)
-        self.keep = np.where(bad, np.maximum(self.keep * (1.0 - self.CUT), self.FLOOR), 1.0 - (1.0 - self.keep) * (1.0 - self.BACK))
+        back = 1.0 - (1.0 - self.keep) * (1.0 - self.BACK)
+        if hold is not None:      # a lap held back did not drive the cut speed: it gives nothing back (event 20: the held keep rose unseen, then arrived at once)
+            back = np.where(np.asarray(hold, bool), self.keep, back)
+        self.keep = np.where(bad, np.maximum(self.keep * (1.0 - self.CUT), self.FLOOR), back)
 
     def learn(self, plan, bad, step, hold=None):
         """plan: the grip plan's factors now; step(factors) -> the factors after this lap's evidence. Returns the factors to drive.
-        hold: sections this lap says nothing upward about (--optimum-approach held them back); no incident, only no raise."""
+        hold: sections this lap says nothing upward about (--optimum-approach held them back); no incident, only no raise and no cut given back."""
         plan = np.asarray(plan, float)
-        self.incidents(bad)
+        self.incidents(bad, hold)
         base = plan * self.gain
         new = np.asarray(step(base), float)
         new = np.where(np.asarray(bad, bool), np.minimum(new, base), new)      # no raise on a lap with an incident
@@ -569,7 +572,18 @@ class Longitudinal:
     @v.setter
     def v(self, value):
         self._raw = value
-        self._v = value if self.ceil is None else np.minimum(value, self.ceil)
+        self._v = value if self.ceil is None else np.minimum(value, self.ceil / max(getattr(self, "_scale", 1.0), 1e-3))      # the ceiling is on the speed asked: v x scale
+
+    @property
+    def scale(self):
+        return self._scale
+
+    @scale.setter
+    def scale(self, x):
+        changed = abs(x - getattr(self, "_scale", x)) > 1e-9
+        self._scale = x
+        if changed and getattr(self, "ceil", None) is not None:
+            self.v = self._raw
 
     @property
     def raw(self):

@@ -1,6 +1,6 @@
 # Plan Passport: does the driver travel?
 
-**Status: stage 2 closed 2026-12-25 (user: "Close stage 2"): the driver does not yet travel to a new track. Stages 3 to 6 are on hold. The next step below ("After stage 2") failed, was fixed and retested: 2 of 3 practices completed, so its test is still failed (2026-12-26). The review proposals R1 to R5 are done; the one open question is the stacking found before lap 10 (below).** Written 2026-12-24; executed from 2026-12-25; record in the ledger.
+**Status: stage 2 closed 2026-12-25 (user: "Close stage 2"): the driver does not yet travel to a new track. Stages 3 to 6 are on hold. The next step below ("After stage 2") failed, was fixed and retested: 2 of 3 practices completed, so its test is still failed (2026-12-26). The review proposals R1 to R5 are done. Change 7 (one limit on the speed asked) is built and in its test (2026-12-26).** Written 2026-12-24; executed from 2026-12-25; record in the ledger.
 It replaces plan M and its rapid experiments (archived the same day: `docs/plan-m-rapid-experiments.md`, `docs/optimum-implementation-plan-13.md`). Record of what was built and tried: `docs/plan-passport-ledger.md`.
 **Read first: `docs/postmortem-imola-mc12.md`,** the lessons of the Imola work. This plan leans on its sections 7 (the car in numbers), 8 (how to measure), 10 (our mistakes and their guards), 11 (which settings belong to the car, to Imola or to neither) and 12 (order of work on a new track or car).
 
@@ -167,6 +167,31 @@ The user's review was written against `86dc98e`. Its central point holds: change
 | R5 | Gear cache refreshed when the plan changes; the unwind gate in a matched pair | two events | Both are built; each is one controlled comparison |
 
 Not taken up now: a Gaussian process or MPC (no evidence yet that a simple rule cannot do it), a corner correction table (forbidden), the line work (Stage 3, held), Brno (closed). Measures to report with every event, as the review asks: laps completed, first and last lap time, deficit to the real time, rules changed, exceptions (none), and whether an Imola check exercised the rule or only showed it does nothing there.
+
+## Change 7: one limit on the speed finally asked (user's second review of 2026-12-26, Phases A and B)
+
+**What event 20 did (from its log).** The factor of 1250 to 1500 m went from 0.927 to 1.014 in one update (9.4 %). While the holdback rule held the factor, the incident cut was still being given back inside the learner (4.8 % stored unseen); on the first free lap that came out together with half the cut (2.3 %), a sustained-grip step (1.5 %) and a change of the grip plan (0.6 %). So the holdback rule (R1) had a hole of its own.
+
+**But the jump was not the whole cause.** In events 17 to 20 the car left its path or slid between 1360 and 1450 m from lap 4 or 5 on, at speeds it went on to certify, and two of the offs came within one 1.5 % step of a speed driven cleanly before. A limit on the rise alone, replayed, still allowed them. What it needs is for that trouble to take speed off where it is set, upstream.
+
+**The rule** (the same option, `--optimum-approach 0.93 0.015`; it replaces change 6's one ceiling per corner):
+1. The lap in 25 m cells. The speed **finally asked** in a cell is at most the first plan times the cell's ratio, 0.93 at first. Grip learner, corner learner, a cut given back, blending and a released scale all pass through this one limit.
+2. A clean pass certifies what was asked, but at most 3 % over what the car did; the ratio may then be 1.5 % over that. A slow car never lowers it.
+3. Trouble (the learners' own measures: a slide of 0.2 s, or off the path near an edge) takes the cells from 100 m before it 1.5 % under what was asked there, at once; on a second pass in trouble a cell is held.
+4. After leaving the road: as before (the corner's cells go 1.5 % under and stay).
+5. In the learners: an incident cut is not given back on a lap that was held back; a point where the car was over 3 % under even the limited ask does not count as held.
+
+Kept per cell, apart: the limit, what a pass certified, what the car itself did, that pass's tyre temperature and fuel, and whether trouble has since spoken against it.
+
+**Replay of events 17 to 20** (what the rule would have allowed, not what would then have happened): at 1340 m on laps 7 to 10 at most 50.5 m/s, where the asks that went off were 53.3 and 53.6; on the car's own speeds it costs about 0.25 to 0.3 s a lap, the same on lap 10 as on lap 1; 11 to 13 of 70 cornering cells end held.
+
+**What it does not show.** 25 m, 3 %, 100 m and "twice" were chosen knowing these events: only a track not yet driven judges them. **Imola:** not run; the option is off there and nothing is held there, so its learners are as before (offline test).
+
+**Prediction (written before the first lap):** all three practices complete 10 laps and none ends at a barrier; no off-track at the 1380 m bend and at most one elsewhere in a practice; from lap 6 the speed asked at 1340 m is 52 m/s or less; attempts clean, best laps 1:27.1 to 1:27.9, no faster than events 17 and 18 (the qualifying driver's extra raises now stop one step over what practice drove); "Learns" (1:25.2) stays missed.
+
+**Test (as for change 6):** three practices, each with two `optimum-q2` and two `optimum-m1` attempts. **Pass:** all three complete their 10 laps and none ends at a barrier.
+
+**The rest of that review, in its order:** validating the unwind option, the high-speed envelope (speed, sideways, braking and drive accelerations actually used against the car book), a check before a corner that the request is justified, and spending practice laps where they tell most come after this test. Stage 3 and Brno stay held and closed.
 
 ### Stage 3: the line
 

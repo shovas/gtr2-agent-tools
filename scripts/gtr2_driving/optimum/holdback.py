@@ -6,17 +6,18 @@ grip. In control terms this is integrator wind-up: the surplus builds up unseen 
 change 6, events 15 and 16).
 
     h = Holdback(s, v0, kappa, rid)
-    h.note(s_now, lon.raw[i], lon.v[i] * lon.scale)        # every loop: the learners' plan and what is asked, at i = h.index(s_now)
+    h.note(s_now, lon.raw[i], lon.v[i] * lon.scale, speed)   # every loop: the learners' plan, what is asked and the car, at i = h.index(s_now)
     held_corners = h.take_corners()                        # when the corner learner judges a lap
     held_sections = h.take_sections(n)                     # when the section learner does
     f = settle(f_new, f_driven, held_sections)             # nothing raised where held
 
-One comparison covers every limit, whatever set it. The off cap is a limit on a section factor itself: corners_in() gives the corner regions it
+One comparison covers every limit, whatever set it. Where the car was well under even the limited ask (approach.SLACK), the ask is not what holds it, and
+nothing is counted: the limit there may stall for good (it rises only where followed), and would keep the whole section from learning. The off cap is a limit on a section factor itself: corners_in() gives the corner regions it
 reaches, so that the corner learner does not raise them around it. Nothing here names a track, and nothing outlives the event.
 """
 import numpy as np
 
-from gtr2_driving.optimum.approach import LAT
+from gtr2_driving.optimum.approach import LAT, SLACK
 
 HOLD = 1.001      # the learners' plan over what is asked by more than this: held back
 REACH = 50.0      # m: a section's factor counts this far into the next (--optimum-factor-blend 100)
@@ -40,10 +41,10 @@ class Holdback:
     def index(self, s_now):
         return max(0, int(np.searchsorted(self.s, (s_now - self.s[0]) % self.length + self.s[0], "right")) - 1)
 
-    def note(self, s_now, learned, asked):
-        """learned: the learners' plan at index(s_now); asked: the speed finally asked of the car there."""
+    def note(self, s_now, learned, asked, speed=None):
+        """learned: the learners' plan at index(s_now); asked: the speed finally asked of the car there; speed: the car's."""
         i = self.index(s_now)
-        if self.corner[i] and learned > asked * HOLD:
+        if self.corner[i] and learned > asked * HOLD and (speed is None or speed >= asked * (1.0 - SLACK)):
             self.back_corner[int(self.rid[i])] = True
             self.back_at.add(float(self.s[i]))
 

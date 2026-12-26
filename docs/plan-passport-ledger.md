@@ -274,6 +274,18 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 
 **[T] Unwind gate, second comparison (laps B A B A B):** A 1:27.46 to 1:27.49, B 1:27.31 to 1:27.43. Both orders favour `--optimum-unwind-ahead 1.0`: 0.17 s (event 18) and 0.12 s (event 20) a lap; at 400 to 650 m every B lap's place time is under every A lap's, by 0.03 to 0.04 s; off-path distance there 0.33 m less; no off-track. **A screen that passed, not a proof:** no scatter file for this track, so the pass rule was not applied. Not adopted.
 
+### Change 7: the speed finally asked is limited by cell (2026-12-26, offline; no game)
+
+**[T] Event 20's jump** (log of `run_20261226_021212`): section 1250 m, 0.9266 to 1.0136. Parts: the held factor was 4.8 % under the learner's own state (the incident cut given back while held), grip plan +0.6 %, sustained step +1.5 %, keep recovery +2.3 %.
+
+**[T] The car follows the ask closely in corners** (events 17 to 20, 2461 passes of 25 m): achieved/asked median 0.990, 25 % 0.968, 5 % 0.911. 11 of 73 cells follow under 0.95 (450 to 550 m, 1425 to 1475 m, 1650 m).
+
+**[T] Replay of events 17 to 20 through the new rule** (open loop). A limit on the rise alone would have allowed the asks that went off (laps 4 and 5 had certified about the same speed). With trouble reaching 100 m back: at 1340 m laps 7 to 10 at most 50.5 m/s against 53.3 to 53.6 driven on the off laps.
+
+**Faults found on the way:** cells with one or two cornering points never reached the sample count (now sampled with their neighbour, and coverage is counted by plan points); the off log line paired cells with corner numbers.
+
+**Tests:** `test_optimum.py` 211 checks, 0 failed, including stacked learners (the ask never rises over one step a lap), a released scale, partial following, an entry not followed before a followed exit, a braking zone over the start line, a corner held on one lap of a mirrored pair. `test_block.py`, `test_tracks.py` pass.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).

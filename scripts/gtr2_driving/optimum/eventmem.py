@@ -27,7 +27,7 @@ def save(path, k, factors, laps, rear=None, grip=None):
 
 
 def add_approach(path, ratios, demonstrated=None):
-    """--optimum-approach: each corner region's ceiling at practice's end, plan / first plan, and what was demonstrated there and in which conditions
+    """--optimum-approach: each 25 m cell's ceiling at practice's end, asked speed / first plan, and what was demonstrated there and in which conditions
     (a record, nothing drives by it). No memory there: nothing is written."""
     try:
         m = json.loads(path.read_text(encoding="utf-8"))
@@ -41,7 +41,7 @@ def add_approach(path, ratios, demonstrated=None):
 
 
 def load_approach(path, n):
-    """The ceilings by corner region, or None (none saved, or not plausible)."""
+    """The ceilings by cell, or None (none saved, or not plausible: n cells wanted)."""
     try:
         r = [float(x) for x in json.loads(path.read_text(encoding="utf-8"))["approach"]]
     except (OSError, ValueError, KeyError, TypeError):

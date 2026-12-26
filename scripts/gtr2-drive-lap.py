@@ -1429,11 +1429,11 @@ def main():
                     from gtr2_driving.optimum import linetrial as olt_, approach as oap_
                     at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
                     rid_ = olt_.regions(at_, d_["v"])[0]
-                    saved_ = oem_.load_approach(runs_ / args.optimum_event_load, len(at_)) if args.optimum_event_load else None
+                    saved_ = oem_.load_approach(runs_ / args.optimum_event_load, oap_.Approach.cells(d_["s"])) if args.optimum_event_load else None
                     if saved_ or args.optimum_approach and not args.optimum_event_load:
                         ap_ = oap_.Approach(d_["s"], opt_["v_first"], d_["kappa"], rid_, args.optimum_brake_decel or 10.5, *(args.optimum_approach or (1.0, 0.0)))
                         if saved_:
-                            ap_.r = np_.array(saved_)
+                            ap_.load(saved_)
                             print("approach: practice's ceilings by corner " + " ".join("%.3f" % q_ for q_ in ap_.r), flush=True)
                         else:
                             opt_["appr"] = ap_
@@ -2860,11 +2860,13 @@ def main():
                             g2_ = min(sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (0, 1)) / max(_w[0]["load"] + _w[1]["load"], 1.0), sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (2, 3)) / max(_w[2]["load"] + _w[3]["load"], 1.0))      # axle means: one wheel on a kerb or in the air is not a slide (5.1d)
                         if opt_.get("widen"):      # a wide lift holds the section
                             opt_["hold"][sec_] = True
+                        opt_["sliding"] = False
                         if args.optimum_slide_time > 0.0 and tel.get("wheels"):      # plan L K38: one slide of this many seconds, not loops added up
                             _w = tel["wheels"]
                             ga_ = [sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in p_) / max(sum(max(_w[i_]["load"], 0.0) for i_ in p_), 1.0) for p_ in ((0, 1), (2, 3))]
                             if opt_.setdefault("slide", olo_.SlideTimer()).step(now, sec_, ga_[0], ga_[1], (shared.get("out") or (0.0, 0.0, 0.0))[1] > 0.5, shared["brake"] >= 0.05) >= args.optimum_slide_time:
                                 opt_["nlow"][sec_] = 10
+                                opt_["sliding"] = True      # this loop, for the ceiling (--optimum-approach)
                         elif g2_ < 0.5 and shared["brake"] < 0.05:
                             opt_["nlow"][sec_] += 1
                         fl_ = True
@@ -2935,7 +2937,7 @@ def main():
                                         q_[np_.isfinite(opt_["fcap"])] = np_.nan
                                 oem_.save(runs_ / args.optimum_event_save, oem_.key(Path(args.aiw).stem, args.car_key, args), opt_["f"], args.optimum_learn_laps, rear=rx_, grip=[float(np_.mean(q_[np_.isfinite(q_)])) if np_.isfinite(q_).any() else float("nan") for q_ in np_.array(opt_["sgrip"][-3:]).T] if opt_.get("sgrip") else None)
                                 if "appr" in opt_:
-                                    oem_.add_approach(runs_ / args.optimum_event_save, opt_["appr"].r, opt_["appr"].demonstrated())
+                                    oem_.add_approach(runs_ / args.optimum_event_save, opt_["appr"].c, opt_["appr"].demonstrated())
                                 print("event memory: saved to %s" % args.optimum_event_save, flush=True)
                             if args.optimum_env_plan > 0.0 and "env" in opt_:      # plan L: the plan from the measured envelope
                                 ev_ = opt_["env"]
@@ -3145,7 +3147,7 @@ def main():
                     if "hb" in opt_ and opt_.get("s_now") is not None and chain is track.main:      # the learners' plan against the speed finally asked
                         L_ = opt_["lon"]
                         i_ = opt_["hb"].index(opt_["s_now"])
-                        opt_["hb"].note(opt_["s_now"], L_.raw[i_], L_.v[i_] * L_.scale)
+                        opt_["hb"].note(opt_["s_now"], L_.raw[i_], L_.v[i_] * L_.scale, speed)
                     if "appr" in opt_ and opt_.get("s_now") is not None and chain is track.main:      # plan Passport: practice works up from below
                         ap_, new_ = opt_["appr"], False
                         for e_ in limit_events:
@@ -3155,16 +3157,17 @@ def main():
                                 so_ = float(s_[int(np_.argmin(np_.hypot(x_ - e_["x"], z_ - e_["z"])))])
                                 ap_.off(so_)
                                 new_ = True
-                                live_event("OPTIMUM", now - t0, x, z, speed, "approach: off at %.0f m, held corners " % so_ + " ".join("%d (%.3f)" % (i_ + 1, ap_.r[i_]) for i_ in np_.flatnonzero(ap_.held)))
+                                live_event("OPTIMUM", now - t0, x, z, speed, "approach: off at %.0f m, cells held from " % so_ + (" ".join("%d" % (25 * i_) for i_ in np_.flatnonzero(ap_.held)) or "none") + " m")
                         cond_ = lambda: {"rear_c": round(sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][2:4]) / 2.0 - 273.15, 1) if tel.get("wheels") else None, "fuel_l": _gw.fuel()}
-                        if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"]), cond_):
+                        wide_ = "e_now" in opt_ and abs(opt_["e_now"]) > args.optimum_learn_err and (args.optimum_learn_err_room <= 0.0 or olo_.edge_room(opt_["e_now"], opt_["i_now"], opt_.get("sides")) < args.optimum_learn_err_room)
+                        if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"]), cond_, opt_.get("sliding", False) or wide_):
                             new_ = True
                         if new_:
                             opt_["lon"].set_ceiling(ap_.ceiling())
                         if tel["lap"] != opt_.get("appr_lap"):
                             opt_["appr_lap"] = tel["lap"]
                             live_event("OPTIMUM", now - t0, x, z, speed, "approach ceilings " + " ".join("%.3f" % q_ for q_ in ap_.r))
-                            live_event("OPTIMUM", now - t0, x, z, speed, "demonstrated (ratio at rear C) " + " ".join("-" if d_q is None else "%.3f@%s" % (d_q["ratio"], "?" if d_q.get("rear_c") is None else "%.0f" % d_q["rear_c"]) for d_q in ap_.demonstrated()))
+                            live_event("OPTIMUM", now - t0, x, z, speed, "demonstrated: %d of %d cornering cells certified, %d since contradicted, %d in trouble once or more, %d held" % (int(np_.isfinite(ap_.proven).sum()), int((ap_.pairs > 0).sum()), int(ap_.contradicted.sum()), int((ap_.troubled >= 0).sum()), int(ap_.held.sum())))
                     if opt_.get("lon") is not None and args.optimum_cold and tel.get("wheels"):      # plan H C11: cold front tyres, a smaller plan speed
                         tf_ = sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][:2]) / 2.0 - 273.15
                         cf_, c0_, c1_ = args.optimum_cold
@@ -3445,6 +3448,7 @@ def main():
                         shared["thr"] = stg_ + [opd_]      # law, K9 cap, K43 allowance, after governor/grade, after ease, final (before overlap and blip)
                         opt_["brk_own"] = shared["brake"]
                         opt_["s_now"] = oi_["s"]      # plan H C2a: where the car is on the plan
+                        opt_["e_now"], opt_["i_now"] = oi_["e"], oi_["i"]
                         if opt_.get("blip_until", 0.0) > now:      # plan H C1: heel-and-toe, the brake held
                             shared["duty"] = max(shared["duty"], args.optimum_blip_level)
                         if args.optimum_learn:      # --optimum-learn-part: count this loop after the pedal law has set the throttle (5.22: counted before, it read designed's command)

@@ -1352,6 +1352,19 @@ def t_off_cap():
           np.isfinite(a).tolist() == [False, False, True, False] and abs(a[2] - 1.08 * 0.97) < 1e-9 and abs(b[2] - 1.08 * 0.97 ** 2) < 1e-9 and abs(b[1] - 1.06 * 0.97) < 1e-9)
 
 
+def lap_of(app, follow=1.0, raw=None, scale=1.0, cond=None, trouble=None, step=0.7):
+    """One lap over app's plan: asked = the learners' plan (raw, default far above) under the ceiling, x scale; the car at follow x asked."""
+    raw = app.v0 * 2.0 if raw is None else raw
+    asked = np.minimum(raw * scale, app.ceiling())
+    for q in np.arange(0.0, app.length + 30.0, step):
+        x = q % app.length
+        p = float(np.interp(x, app.s, asked, period=app.length))
+        f = follow(x) if callable(follow) else follow
+        app.sample(float(x), f * p, p, cond, bool(trouble and trouble(x)))
+    app.at, app.buf = None, []      # the pass under way at the end is dropped, not closed
+    return asked
+
+
 def t_approach():
     from gtr2_driving.optimum import approach as AP, longitudinal as LO
     s = np.arange(0.0, 2000.0, 5.0)
@@ -1359,72 +1372,113 @@ def t_approach():
     for a_, b_ in ((500.0, 600.0), (1500.0, 1600.0)):
         m = (s >= a_) & (s < b_)
         kappa[m], v0[m] = 0.02, 30.0      # 18 m/s2: two corners, one in each region
-    a = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
+
+    def new(**kw):
+        return AP.Approach(s, kw.get("v0", v0), kw.get("kappa", kappa), kw.get("rid", rid), 10.0, 0.93, 0.015)
+
+    a = new()
     cap = a.ceiling()
+    k0, k1 = int(a.cell[105]), int(a.cell[110])      # two cells inside the first corner
     check("approach: corners capped at START of the plan, braking into them, the far straight free",
-          abs(cap[110] - 0.93 * 30.0) < 1e-9 and cap[95] > cap[99] >= cap[100] and cap[95] <= np.sqrt(cap[100] ** 2 + 2 * 10.0 * 25.0) + 1e-9 and np.isinf(cap[399]) == False and cap[250] > 45.0)
+          abs(cap[110] - 0.93 * 30.0) < 1e-9 and cap[95] > cap[99] >= cap[100] and cap[95] <= np.sqrt(cap[100] ** 2 + 2 * 10.0 * 25.0) + 1e-9 and cap[250] > 45.0)
+    lap_of(a)
+    check("approach: a followed pass raises a cell one step over what was asked; an undriven one stays", abs(a.c[k0] - 0.93 * 1.015) < 1e-9 and a.c[int(a.cell[250])] == 0.93)
+    lap_of(a)
+    lap_of(a)
+    check("approach: one step a lap, sampled between points, whatever is asked above", abs(a.c[k0] - 0.93 * 1.015 ** 3) < 1e-4)
 
-    def drive(app, region_from, ratio):
-        changed = False
-        for i in np.flatnonzero(rid == region_from):
-            changed = app.sample(float(s[i]), ratio * v0[i] * 0.99, ratio * v0[i]) or changed
-        return changed
+    a = new()
+    lap_of(a, follow=0.90)
+    check("approach: a car well under the ask certifies only its own speed: no raise, and no fall", a.c[k0] == 0.93 and abs(a.proven[k0] - 0.90 * 1.03 * 0.93) < 1e-4 and abs(a.achieved[k0] - 0.837) < 1e-3)
+    a = new()
+    lap_of(a, follow=0.98)
+    check("approach: the usual tracking deficit (within SLACK) counts as driven", abs(a.c[k0] - 0.93 * 1.015) < 1e-9)
+    a = new()
+    lap_of(a, follow=lambda x: 0.85 if x < 550.0 else 1.0)
+    check("approach: a followed exit certifies its own cells, not the poorly followed entry", a.c[int(a.cell[102])] == 0.93 and abs(a.c[int(a.cell[117])] - 0.93 * 1.015) < 1e-9)
 
-    drive(a, 0, 0.93)
-    drive(a, 1, 0.93)      # entering region 1 closes region 0
-    check("approach: a clean pass raises that corner one step over what was asked", abs(a.r[0] - 0.93 * 1.015) < 1e-9 and a.r[1] == 0.93)
-    drive(a, 0, 0.90)      # closes region 1; asked less than before here
-    drive(a, 1, 0.5)
-    check("approach: the ceiling stays a step over the fastest driven, not the latest", abs(a.r[0] - 0.93 * 1.015) < 1e-9)
-    drive(a, 0, 0.944)
+    a = new()
+    for lap in range(3):
+        lap_of(a)
+    before = float(a.proven[k1])
+    a.at, a.buf = int(a.cell[105]), [(float(a.c[k0]), 1.0, 105)] * 12
     a.off(550.0)
-    drive(a, 1, 0.93)
-    check("approach: an off-track takes its corner a step below what was asked, and that pass proves nothing",
-          a.held[0] and abs(a.r[0] - 0.93) < 1e-9 and not a.held[1])
-    drive(a, 0, 0.93)
-    drive(a, 1, 0.93)
-    check("approach: a held corner is not raised again", abs(a.r[0] - 0.93) < 1e-9)
-    a2 = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
-    for i in np.flatnonzero(rid == 0):
-        a2.sample(float(s[i]), 10.0, 0.93 * v0[i])      # a crawl: the plan not followed
-    a2.sample(1200.0, 60.0, 65.0)
-    check("approach: a crawl through a corner proves nothing", a2.r[0] == 0.93 and np.isnan(a2.proven[0]))
-    # a corner whose speed rises through it, then an uncapped exit; the car sampled between the plan's points, as in the game
+    check("approach: an off-track takes its corner's cells a step below what was asked and holds them; the other corner is untouched",
+          a.held[k1] and abs(a.c[k0] - min(float(a.proven[k0]), 0.93 * 1.015 ** 3 / 1.015)) < 1e-6 and not a.held[int(a.cell[310])])
+    check("approach: a lowered ceiling is not evidence: what was certified stays on record, marked contradicted", a.proven[k1] == before and a.contradicted[k1])
+    c_ = a.c.copy()
+    lap_of(a)
+    check("approach: a held cell is not raised again", a.c[k1] == c_[k1])
+
+    a = new()
+    for lap in range(3):
+        lap_of(a)
+    top = float(a.c[k0])
+    lap_of(a, trouble=lambda x: 540.0 <= x < 550.0)
+    check("approach: a slide takes the cells that brought the car there a step below what was asked in them, at once; the rest climb on",
+          abs(a.c[k0] - top / 1.015) < 1e-6 and abs(a.c[int(a.cell[100])] - top / 1.015) < 1e-6 and a.c[int(a.cell[117])] > top and not a.contradicted[k0] and not a.held[k0])
+    down = float(a.c[k0])
+    lap_of(a)
+    check("approach: after a slide the cell climbs back one step a clean lap, not to the old value at once", abs(a.c[k0] - down * 1.015) < 1e-6)
+    lap_of(a, trouble=lambda x: 540.0 <= x < 550.0)
+    down = float(a.c[k0])
+    lap_of(a)
+    check("approach: a place in trouble on two laps is held a step under what it was asked then", a.held[k0] and a.c[k0] == down)
+
+    a = new()
+    lap_of(a, cond={"rear_c": 60.0})
+    a.c[k0] = 0.90
+    lap_of(a, cond={"rear_c": 80.0})
+    got = a.demonstrated()
+    check("approach: what is demonstrated keeps the conditions of the pass that certified it; an undriven cell is unknown",
+          got[k0]["rear_c"] == 60.0 and abs(got[k0]["ratio"] - 0.93) < 1e-4 and got[int(a.cell[250])] is None)
+
+    # a braking requirement across the start-finish line
     k2, w0 = np.zeros(len(s)), np.full(len(s), 70.0)
-    m = (s >= 500.0) & (s < 600.0)
-    k2[m], w0[m] = 0.02, np.linspace(25.0, 45.0, int(m.sum()))
-    a3 = AP.Approach(s, w0, k2, np.zeros(len(s), int) + (s >= 1000.0), 10.0, 0.93, 0.015)
-    for lap in range(3):
-        v_ = np.minimum(w0 * 1.05, a3.ceiling())      # a learner asking for more than the ceiling
-        for q in np.arange(0.0, 2000.0, 0.7):
-            p_ = float(np.interp(q, s, v_, period=a3.length))
-            a3.sample(float(q), p_, p_)
-    check("approach: one step a lap, also sampled between points and at the corner's exit", abs(a3.r[0] - 0.93 * 1.015 ** 3) < 1e-4)
-    # two corners that run into each other: the first one's raise must not count as driven in the second
-    k4 = np.where((s >= 400.0) & (s < 700.0), 0.02, 0.0)
-    a4 = AP.Approach(s, np.full(len(s), 30.0), k4, (s >= 550.0).astype(int), 10.0, 0.93, 0.015)
-    for lap in range(3):
-        v_ = np.minimum(31.5, a4.ceiling())
-        for q in np.arange(0.0, 2000.0, 0.7):
-            p_ = float(np.interp(q, s, v_, period=a4.length))
-            if a4.sample(float(q), p_, p_):
-                v_ = np.minimum(31.5, a4.ceiling())
-    a4.sample(1.0, 30.0, 30.0)
-    check("approach: corners that run into each other each climb one step a lap", float(a4.r.max()) <= 0.93 * 1.015 ** 3 + 1e-9 and float(a4.r.min()) >= 0.93 * 1.015 ** 2 - 1e-9)
-    a6 = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
-    for ratio, temp in ((0.93, 60.0), (0.92, 80.0)):
-        for i in np.flatnonzero(rid == 0):
-            a6.sample(float(s[i]), ratio * v0[i], ratio * v0[i], {"rear_c": temp})
-        a6.sample(1200.0, 60.0, 60.0, {"rear_c": temp})
-    got = a6.demonstrated()
-    check("approach: what is demonstrated keeps the conditions of the fastest pass; an undriven corner is unknown", got[0] == {"rear_c": 60.0, "ratio": 0.93} and got[1] is None)
+    k2[:10], w0[:10] = 0.02, 30.0
+    cap = new(kappa=k2, v0=w0, rid=np.zeros(len(s), int)).ceiling()
+    check("approach: the braking for a corner just after the line starts before it", cap[-1] < 70.0 and cap[-1] <= np.sqrt(cap[0] ** 2 + 2 * 10.0 * 5.0) + 1e-9)
+
     lon = LO.Longitudinal.__new__(LO.Longitudinal)
     lon.ceil, lon.scale = None, 1.0
     lon.v = v0.copy()
-    lon.set_ceiling(cap)
+    lon.set_ceiling(new().ceiling())
     held = lon.v[110]
     lon.v = v0 * 1.2
     check("approach: the speed plan stays under the ceiling, whatever sets it", abs(held - 27.9) < 1e-9 and abs(lon.v[110] - 27.9) < 1e-9 and lon.v[200] > 70.0)
+    lon.scale = 1.10
+    up = lon.v[110] * lon.scale
+    lon.scale = 0.90
+    check("approach: the ceiling is on the speed asked: a plan scale above 1 cannot pass it, one below 1 still lowers", abs(up - 27.9) < 1e-9 and abs(lon.v[110] * lon.scale - 27.9 * 1.0) < 2.8 and lon.v[110] * lon.scale <= 27.9 + 1e-9)
+
+
+def t_stack():
+    """Several learners and a release raising the ask at once, in the driver's order: the ask stays within a step of the last lap's (events 17 to 20)."""
+    from gtr2_driving.optimum import approach as AP, longitudinal as LO
+    s = np.arange(0.0, 2000.0, 5.0)
+    kappa, v0, rid = np.zeros(len(s)), np.full(len(s), 60.0), (s >= 1000.0).astype(int)
+    m = (s >= 700.0) & (s < 800.0)
+    kappa[m], v0[m] = 0.02, 30.0
+    c0 = int(np.flatnonzero(m)[10])
+    a = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
+    gain = LO.LearnedGain(8)
+    asks = []
+    for lap in range(12):
+        f = gain.learn(np.full(8, 1.0 + (0.055 if lap > 6 else 0.0)), np.arange(8) == 2 if lap in (2, 3, 4) else np.zeros(8, bool), lambda x: x + 0.015)      # grip plan's jump, sustained step, incidents and their return
+        mult = 1.0 + (0.02 if lap > 6 else 0.0)      # the corner learner
+        fac = LO.section_factors(s, f, 100.0)      # the blend of neighbouring sections
+        raw = v0 * mult * fac * (1.01 if lap > 6 else 1.0)      # and a temperature release
+        asks.append(float(lap_of(a, raw=raw)[c0] / v0[c0]))
+    r = np.array(asks[1:]) / np.array(asks[:-1])
+    check("stacked learners: the ask never rises more than one step a lap, whatever composes it", float(r.max()) <= 1.015 + 1e-6 and asks[-1] > asks[0] * 1.03)
+    g = LO.LearnedGain(8)
+    bad = np.arange(8) == 2
+    g.learn(np.ones(8), bad, lambda x: x)
+    cut = float(g.keep[2])
+    g.learn(np.ones(8), np.zeros(8, bool), lambda x: x, hold=bad)
+    held = float(g.keep[2])
+    g.learn(np.ones(8), np.zeros(8, bool), lambda x: x)
+    check("stacked learners: a section held back gives none of its incident cut back; a lap driven does", abs(held - cut) < 1e-12 and g.keep[2] > held)
 
 
 def t_holdback():
@@ -1451,7 +1505,9 @@ def t_holdback():
             for i in range(len(s)):
                 h.note(float(s[i]), raw[i], asked[i])
                 if app:
-                    app.sample(float(s[i]), asked[i], min(raw[i], cap[i]))
+                    for q in np.arange(float(s[i]), float(s[i]) + 5.0, 0.7):
+                        p = float(np.interp(q, s, asked, period=app.length))
+                        app.sample(float(q), p, p)
             out.append((float(raw[c0] / v0[c0]), float(asked[c0] / v0[c0])))
             back_c, back_s = h.take_corners(), h.take_sections(8)
             if not contract:
@@ -1478,6 +1534,7 @@ def t_holdback():
     check("holdback: a section reaches the corners it counts in", list(h.corners_in(np.arange(8) == 2)) == [True, False] and not h.corners_in(np.arange(8) == 4).any())
     h.note(float(s[c0]), 31.0, 31.0)
     h.note(50.0, 90.0, 30.0)      # a straight says nothing about grip
+    h.note(float(s[c0]), 33.0, 31.0, 28.0)      # the car far under the ask: the ask is not what holds it
     check("holdback: a plan asked as learned is not held back, nor is a straight", not h.take_corners().any() and not h.take_sections(8).any())
     res = []
     for noraise in (None, np.array([True, False])):
@@ -1488,6 +1545,15 @@ def t_holdback():
             tl.lap_end(k, None, noraise)
         res.append((tl.m.copy(), tl.hist[-1][1].copy()))
     check("holdback: a corner under an off cap is not raised, now or by a later fit; the other still is", res[0][0][0] > 1.0 and res[1][0][0] == 1.0 and res[1][0][1] > 1.0 and np.isnan(res[1][1][0]))
+    res = []
+    for half in (0, 1):      # held on either lap of the mirrored pair only
+        tl = TL.CornerTimeLearner([0.0, 1000.0, 1995.0], 0.01, 0.01)
+        for k in (0, 1):
+            d = 20.0 / tl.multipliers(k)
+            tl.cross = [0.0, d[0], d[0] + d[1]]
+            tl.lap_end(k, np.array([k == half, False]))
+        res.append(tl.m.copy())
+    check("holdback: a corner held back on either lap of a pair is not judged by it", all(m[0] == 1.0 and m[1] > 1.0 for m in res))
     tl = TL.CornerTimeLearner([0.0, 1000.0, 1995.0], 0.01, 0.01)
     g = tl.probe(0)
     tl.cross, tl.peak = [0.0, 20.0, 40.0], np.where(g < 0, 20.0, 0.0)      # a slide on whichever side was probed slower
@@ -1514,6 +1580,7 @@ def main():
     t_classify()
     t_off_cap()
     t_approach()
+    t_stack()
     t_holdback()
     t_corridor()
     t_carbook()
