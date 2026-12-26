@@ -192,6 +192,16 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 3. **[T] A long turn of nearly constant radius** holds the throttle near a quarter (the unwind option's case).
 4. **[I] Gears:** a second change down is refused while turning, leaving 4th gear in a 97 km/h turn.
 
+### Change 5: a cold-tyre margin in practice (2026-12-25)
+
+**[T]** On the 0.92 line, flying lap 1 left the road at the 1380 m bend in 7 of 7 practices (planned 54.9 m/s at 1320 m, front tyres 49 °C, rear 61 °C). Where the car ended against the barrier (events 8, 10, 11, 12) it stayed there; the restarts were not the cause.
+
+**[T]** Temperature alone is not the cause: in event 6, warm laps (rear 74 to 85 °C) planned at 53.2 m/s or more at 1320 m also left the road; in events 7 and 9, warm laps planned at 52.7 or less stayed on. Those warm offs were survivable.
+
+**Change 5 of five, label rule:** `--optimum-cold 0.93 50 65` (built in plan H, unused since) in practice: the plan's speed times 0.93 while the front tyres are at or under 50 °C, rising to 1.0 at 65 °C. It holds anywhere: the first plan on a new track has not been driven, and the tyres are cold. **The three numbers were chosen knowing this data**, so this event is not an independent test of them. The attempts are unchanged. A warm lap that runs wide is left to the off cap.
+
+**Prediction (before the event):** flying lap 1 planned about 51 m/s at 1320 m and stays on the road; no practice ends at the barrier; at most 2 off-tracks at the bend on later laps, held by the off cap; 10 laps completed. Attempts about as event 9 without the unwind option (1:27.0 to 1:27.5). "Learns" stays missed.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
@@ -205,4 +215,8 @@ Left as it is, not place-named: the steering table's file has Imola in its name 
 
 ## Rules amended (the count is a result)
 
-None yet.
+1. `--optimum-cold-scale`: the speeds practice learned are applied only as far as the tyres are warm.
+2. `--optimum-cold-factors`: the same for the section factors.
+3. `--optimum-learn-off-cap 0.03`: a section where the car left the road is held below the speed it left with.
+4. The slip governor's speed cap is also released under 20 m/s (a defect).
+5. `--optimum-cold 0.93 50 65` in practice: a speed margin while the front tyres are cold.
