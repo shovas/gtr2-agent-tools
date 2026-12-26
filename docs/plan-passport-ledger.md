@@ -232,6 +232,14 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 
 **[T]** After one lap the ceilings stood at 0.98 to 1.04 instead of 0.944: a corner's proof was read from plan points that rise toward the uncapped straight, between plan points. Stopped by a stop request on lap 2 (by then off at the 1380 m bend, as that speed would). The unit tests sampled only on plan points. Fixed: proof only between two capped points, against the first plan at the same place, and never past the corner's own ceiling (a raised neighbour's blend was leaking in); two tests added. A simulated 10 laps on the line climbs exactly 1.5 % a lap. The prediction stands for the next event.
 
+### Events 15 and 16, change 6 as fixed (blocks `20261225_223841`, `20261225_225814`)
+
+**[T]** Both practices drove nine clean-enough flying laps and stopped on lap 10 at six off-tracks: the rear let go at the slow corner at 455 m, at the same spot and speed (x 546, 23 m/s) in both; the recovery then left the road again and again. The 1380 m bend: no off in event 15, one in event 16 (lap 7, recovered, held). No attempts. **The test failed** (all three practices had to complete); the third was not run, as it could not change that.
+
+**Why [T]:** the section factor of 250 to 500 m rose 1.05, 1.06, 1.07, 1.08 over laps 1 to 4, where events 7 and 9 stayed at 1.02: the learners saw spare grip on laps the ceiling held slow and kept raising. When the ceiling reached the factor, the corner was planned at 29.6 to 30.1 m/s against 28.7 to 29.0 in earlier practices. The same fault as change 5: a learner raising while something else holds the speed down.
+
+**Prediction:** wrong. The bend held as expected; a corner not expected failed.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
@@ -250,6 +258,6 @@ Left as it is, not place-named: the steering table's file has Imola in its name 
 3. `--optimum-learn-off-cap 0.03`: a section where the car left the road is held below the speed it left with.
 4. The slip governor's speed cap is also released under 20 m/s (a defect).
 5. `--optimum-cold 0.93 50 65` in practice: a speed margin while the front tyres are cold. **Tried and not adopted** (event 13).
-6. `--optimum-approach 0.93 0.015` in practice: corner speeds work up from below. Under test.
+6. `--optimum-approach 0.93 0.015` in practice: corner speeds work up from below. **Failed its test** (events 15, 16); off unless asked for.
 
 **The budget of five is used (2026-12-25).** "Arrives" is met in some events but not dependably and "Learns" is missed, so the plan returns to the user with the causes above (plan, stage 2).
