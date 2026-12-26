@@ -246,6 +246,14 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 
 **Prediction (before the events):** the learners start about flying lap 6, when the ceiling passes the first plan; the factor at 250 to 500 m ends near 1.02 and the 455 m corner does not stop a practice. All three practices complete 10 laps, none ends at a barrier, one or two off-tracks a practice. With less time to learn, best `q2` lap 1:26.5 to 1:28.5; "Learns" stays missed.
 
+### Review proposals, offline results (2026-12-26, user's goal "continue plans until all steps finished or blocked", taken as the go-ahead for R1 to R5)
+
+**R3, warnings before an off-track [T].** 1768 clean and 32 failed corner passes of 23 Oschersleben runs; eleven signals, each alone, as an excess over the session's earlier clean passes of the same corner, and all together (fitted with the scored session left out). With 1 s or more of warning and 5 % of clean passes firing, the best catch is 10 of 32 (sideslip), 9 of 20 (steering used, as an excess) and 7 of 20 (all together). The clean pass *before* an off shows nothing reliable either: the best is total acceleration, 11 of 22 against a base of 10 %. **No signal warns reliably**; none is used. **[I]** Many of the failures are a first lap planned too fast, which no earlier pass can foretell.
+
+**R4, the 1380 m bend [T].** The first plan asks 21.3 to 21.8 m/s2 from 1300 to 1340 m; clean passes reach 18.0 to 18.2 there (90th percentile), turning 0.88 to 0.94 as tightly as the path and then 1.05 at 1380 m (turn-in late, caught up after). Steering is at 0.1 to 0.2 of full, the grip readings are as at the slow corners. At Imola's flying laps the car never passed about 16 m/s2 above 47 m/s, with the tyres reading well spare. **So the car book's speed-dependent (downforce) grip was never tested there**; "right at Imola" holds only below about 47 m/s. **Unknown:** whether the book or the tracking is at fault; a long fast bend driven at rising speed would tell.
+
+**R5, the stale gear cache [T].** Gear at each corner's slowest point, event 17: practice laps 8 to 10 (cache from the capped first lap) against the three attempts that had a cache from the learned plan: the same within the lap-to-lap mix except 300 m (3rd in two practice laps, 4th in every attempt). Not worth a run of its own. The unwind option is compared lap by lap inside events 18 and 19.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
