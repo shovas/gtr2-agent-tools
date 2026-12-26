@@ -1352,6 +1352,52 @@ def t_off_cap():
           np.isfinite(a).tolist() == [False, False, True, False] and abs(a[2] - 1.08 * 0.97) < 1e-9 and abs(b[2] - 1.08 * 0.97 ** 2) < 1e-9 and abs(b[1] - 1.06 * 0.97) < 1e-9)
 
 
+def t_approach():
+    from gtr2_driving.optimum import approach as AP, longitudinal as LO
+    s = np.arange(0.0, 2000.0, 5.0)
+    kappa, v0, rid = np.zeros(len(s)), np.full(len(s), 70.0), (s >= 1000.0).astype(int)
+    for a_, b_ in ((500.0, 600.0), (1500.0, 1600.0)):
+        m = (s >= a_) & (s < b_)
+        kappa[m], v0[m] = 0.02, 30.0      # 18 m/s2: two corners, one in each region
+    a = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
+    cap = a.ceiling()
+    check("approach: corners capped at START of the plan, braking into them, the far straight free",
+          abs(cap[110] - 0.93 * 30.0) < 1e-9 and cap[95] > cap[99] >= cap[100] and cap[95] <= np.sqrt(cap[100] ** 2 + 2 * 10.0 * 25.0) + 1e-9 and np.isinf(cap[399]) == False and cap[250] > 45.0)
+
+    def drive(app, region_from, ratio):
+        changed = False
+        for i in np.flatnonzero(rid == region_from):
+            changed = app.sample(float(s[i]), ratio * v0[i] * 0.99, ratio * v0[i]) or changed
+        return changed
+
+    drive(a, 0, 0.93)
+    drive(a, 1, 0.93)      # entering region 1 closes region 0
+    check("approach: a clean pass raises that corner one step over what was asked", abs(a.r[0] - 0.93 * 1.015) < 1e-9 and a.r[1] == 0.93)
+    drive(a, 0, 0.90)      # closes region 1; asked less than before here
+    drive(a, 1, 0.5)
+    check("approach: the ceiling stays a step over the fastest driven, not the latest", abs(a.r[0] - 0.93 * 1.015) < 1e-9)
+    drive(a, 0, 0.944)
+    a.off(550.0)
+    drive(a, 1, 0.93)
+    check("approach: an off-track takes its corner a step below what was asked, and that pass proves nothing",
+          a.held[0] and abs(a.r[0] - 0.93) < 1e-9 and not a.held[1])
+    drive(a, 0, 0.93)
+    drive(a, 1, 0.93)
+    check("approach: a held corner is not raised again", abs(a.r[0] - 0.93) < 1e-9)
+    a2 = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
+    for i in np.flatnonzero(rid == 0):
+        a2.sample(float(s[i]), 10.0, 0.93 * v0[i])      # a crawl: the plan not followed
+    a2.sample(1200.0, 60.0, 65.0)
+    check("approach: a crawl through a corner proves nothing", a2.r[0] == 0.93 and np.isnan(a2.proven[0]))
+    lon = LO.Longitudinal.__new__(LO.Longitudinal)
+    lon.ceil, lon.scale = None, 1.0
+    lon.v = v0.copy()
+    lon.set_ceiling(cap)
+    held = lon.v[110]
+    lon.v = v0 * 1.2
+    check("approach: the speed plan stays under the ceiling, whatever sets it", abs(held - 27.9) < 1e-9 and abs(lon.v[110] - 27.9) < 1e-9 and lon.v[200] > 70.0)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -1370,6 +1416,7 @@ def main():
     t_chicane()
     t_classify()
     t_off_cap()
+    t_approach()
     t_corridor()
     t_carbook()
     t_tracker_interp()

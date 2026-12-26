@@ -427,6 +427,7 @@ def main():
     ap.add_argument("--optimum-speed-pattern", nargs=3, default=None, metavar=("PATTERN", "AMP", "FIRST"), help="plan M, confirmation of a speed trial, not a driving model: after --optimum-learn-laps laps alternate between the planned speed with the per-corner PATTERN (one letter a corner: u = 1+AMP, d = 1-AMP, 0 = unchanged) and the flat plan; FIRST 0 starts with the pattern, 1 with the flat lap")
     ap.add_argument("--optimum-time-learn", type=float, nargs=2, default=None, metavar=("DELTA", "STEP"), help="plan M: learn each corner's planned speed from its time: after --optimum-learn-laps laps come in mirrored pairs at multiplier x (1 +- DELTA), and each corner steps STEP towards the faster side (0.96..1.04); the multipliers go into the event memory and qualifying starts with them")
     ap.add_argument("--optimum-time-alt", type=float, default=0.0, metavar="ADD", help="plan M diagnostic, qualifying only (with --optimum-event-load): on half of the flying laps (order ABBA from lap 2), plan ADD faster (0.01 = 1 %%) in the corners whose practice multiplier reached the most the lap pairs allow; which lap starts is drawn with the seed; off by default")
+    ap.add_argument("--optimum-approach", type=float, nargs=2, default=None, metavar=("START", "STEP"), help="plan Passport, for a speed plan never driven: practice plans every corner at most START of the plan, then at most 1+STEP times the fastest it has driven there cleanly; after an off-track one STEP lower and held. The ceilings go to the event memory and hold in its later sessions")
     ap.add_argument("--optimum-cold-factors", action="store_true", help="plan Passport, with --optimum-cold-scale and --optimum-event-load: the speed increases practice learned by section (grip factors, and any raise of unfinished sections) are also applied only as far as the rear tyres have warmed")
     ap.add_argument("--optimum-cold-scale", action="store_true", help="plan M, with --optimum-time-learn in an event: in qualifying or race apply the learned speed increases only as far as the rear tyres have warmed, from their temperature at practice's first flying lap (0) to the lowest at its learning laps (1); off by default")
     ap.add_argument("--optimum-time-bold", type=float, default=0.0, metavar="SECONDS", help="plan M time learner: a lap pair that says a corner's faster or slower speed by more than this many seconds (per probe) moves it two steps, still under its cap; 0 = one step always (default)")
@@ -1313,6 +1314,7 @@ def main():
                 opt_["lon"].guard_envelope = args.optimum_brake_envelope
                 opt_["lon"].kappa = d_["kappa"]
                 opt_["vbase"] = opt_["lon"].v.copy()
+                opt_["v_first"] = opt_["vbase"]      # the plan before anything learned (--optimum-approach's ratios are to it)
                 if args.optimum_line_trial and not args.optimum_line_shift:      # plan L K39
                     from gtr2_driving.optimum import linetrial as olt_
                     t_ = opt_["trk"].p
@@ -1419,6 +1421,20 @@ def main():
                     if args.optimum_rear_cap > 0.0:      # plan M M3
                         opt_["rmem"] = oem_.load_rear(runs_ / args.optimum_event_load)
                         print("event memory: rear capability " + (("%.3f, rear-limited sections %s" % (opt_["rmem"]["mu"], [i_ for i_, v_ in enumerate(opt_["rmem"]["share"]) if v_ >= 0.5])) if opt_["rmem"] else "none saved"), flush=True)
+                if args.optimum_approach or args.optimum_event_load:      # plan Passport: the ceiling of a plan never driven (in later sessions: the one practice saved)
+                    from gtr2_driving.optimum import linetrial as olt_, approach as oap_
+                    at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
+                    rid_ = olt_.regions(at_, d_["v"])[0]
+                    saved_ = oem_.load_approach(runs_ / args.optimum_event_load, len(at_)) if args.optimum_event_load else None
+                    if saved_ or args.optimum_approach and not args.optimum_event_load:
+                        ap_ = oap_.Approach(d_["s"], opt_["v_first"], d_["kappa"], rid_, args.optimum_brake_decel or 10.5, *(args.optimum_approach or (1.0, 0.0)))
+                        if saved_:
+                            ap_.r = np_.array(saved_)
+                            print("approach: practice's ceilings by corner " + " ".join("%.3f" % q_ for q_ in ap_.r), flush=True)
+                        else:
+                            opt_["appr"] = ap_
+                            print("approach: corners at most %g of the plan at first, then %g over what was driven; corners at " % (args.optimum_approach[0], args.optimum_approach[1]) + " ".join("%.0f" % d_["s"][i_] for i_ in at_) + " m", flush=True)
+                        opt_["lon"].set_ceiling(ap_.ceiling())
                 opt_["bad"] = np_.zeros_like(opt_["f"], dtype=bool)
                 opt_["hold"] = np_.zeros_like(opt_["f"], dtype=bool)
                 opt_["nlow"] = np_.zeros(len(opt_["f"]), dtype=int)
@@ -2914,6 +2930,8 @@ def main():
                                     for q_ in opt_.get("sgrip", []):
                                         q_[np_.isfinite(opt_["fcap"])] = np_.nan
                                 oem_.save(runs_ / args.optimum_event_save, oem_.key(Path(args.aiw).stem, args.car_key, args), opt_["f"], args.optimum_learn_laps, rear=rx_, grip=[float(np_.mean(q_[np_.isfinite(q_)])) if np_.isfinite(q_).any() else float("nan") for q_ in np_.array(opt_["sgrip"][-3:]).T] if opt_.get("sgrip") else None)
+                                if "appr" in opt_:
+                                    oem_.add_approach(runs_ / args.optimum_event_save, opt_["appr"].r)
                                 print("event memory: saved to %s" % args.optimum_event_save, flush=True)
                             if args.optimum_env_plan > 0.0 and "env" in opt_:      # plan L: the plan from the measured envelope
                                 ev_ = opt_["env"]
@@ -3112,6 +3130,23 @@ def main():
                                 G_.v = olo_.later_braking(G_.s, G_.v, args.optimum_brake_decel, lambda u_: float(np_.interp(u_, G_.gv, G_.drive)), kappa=opt_.get("kappa"), lat_max=args.optimum_lat_max, min_gain=args.optimum_brake_min_gain)
                             live_event("OPTIMUM", now - t0, x, z, speed, "learned factors " + " ".join("%.4f" % f_ for f_ in opt_["f"]))
                         opt_["lap"] = tel["lap"]
+                    if "appr" in opt_ and opt_.get("s_now") is not None and chain is track.main:      # plan Passport: practice works up from below
+                        ap_, new_ = opt_["appr"], False
+                        for e_ in limit_events:
+                            if e_["seconds"] >= 0.06 and not e_.get("approached"):
+                                e_["approached"] = True
+                                x_, z_, s_ = opt_["path_s"]
+                                so_ = float(s_[int(np_.argmin(np_.hypot(x_ - e_["x"], z_ - e_["z"])))])
+                                ap_.off(so_)
+                                new_ = True
+                                live_event("OPTIMUM", now - t0, x, z, speed, "approach: off at %.0f m, held corners " % so_ + " ".join("%d (%.3f)" % (i_ + 1, ap_.r[i_]) for i_ in np_.flatnonzero(ap_.held)))
+                        if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"])):
+                            new_ = True
+                        if new_:
+                            opt_["lon"].set_ceiling(ap_.ceiling())
+                        if tel["lap"] != opt_.get("appr_lap"):
+                            opt_["appr_lap"] = tel["lap"]
+                            live_event("OPTIMUM", now - t0, x, z, speed, "approach ceilings " + " ".join("%.3f" % q_ for q_ in ap_.r))
                     if opt_.get("lon") is not None and args.optimum_cold and tel.get("wheels"):      # plan H C11: cold front tyres, a smaller plan speed
                         tf_ = sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][:2]) / 2.0 - 273.15
                         cf_, c0_, c1_ = args.optimum_cold

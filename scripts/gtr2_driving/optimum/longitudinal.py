@@ -468,6 +468,7 @@ class TailSwing:
 class Longitudinal:
     def __init__(self, s_plan, v_plan, book, tau=TAU_P, kv=K_V, ki=K_I):
         self.s = np.asarray(s_plan, float)
+        self.ceil = None      # --optimum-approach: the most the plan may be at each point; whatever sets v, it is held under this
         self.v = np.asarray(v_plan, float)
         self.ds = float(np.mean(np.diff(self.s)))
         G = book.ggv(grip=1.0)
@@ -557,6 +558,19 @@ class Longitudinal:
         short_ = self.v[i_] * self.scale - umin_      # the plan's minimum minus what the car reached (positive: the car undershot)
         if umin_ > 5.0:
             self.min_bias[i_] = float(np.clip(self.min_bias.get(i_, 0.0) + self.min_learn * short_, 0.0, self.min_learn_cap))
+
+    @property
+    def v(self):
+        return self._v
+
+    @v.setter
+    def v(self, value):
+        self._raw = value
+        self._v = value if self.ceil is None else np.minimum(value, self.ceil)
+
+    def set_ceiling(self, ceil):
+        self.ceil = ceil
+        self.v = self._raw
 
     def plan_at(self, s):
         return float(np.interp(s % self.length, self.s, self.v, period=self.length)) * self.scale      # scale: plan H C11 (cold tyres)

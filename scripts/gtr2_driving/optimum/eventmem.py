@@ -26,6 +26,26 @@ def save(path, k, factors, laps, rear=None, grip=None):
     path.write_text(json.dumps(m), encoding="utf-8")
 
 
+def add_approach(path, ratios):
+    """--optimum-approach: each corner region's ceiling at practice's end, plan / first plan. No memory there: nothing is written."""
+    try:
+        m = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    m["approach"] = [round(float(x), 5) for x in ratios]
+    path.write_text(json.dumps(m), encoding="utf-8")
+    return True
+
+
+def load_approach(path, n):
+    """The ceilings by corner region, or None (none saved, or not plausible)."""
+    try:
+        r = [float(x) for x in json.loads(path.read_text(encoding="utf-8"))["approach"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return r if len(r) == n and all(0.5 <= x <= 1.5 for x in r) else None
+
+
 def load_grip(path, n):
     """The sustained grip left at practice's end by section (nan: none read), or None (none saved, or not plausible)."""
     try:

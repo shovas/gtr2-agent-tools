@@ -222,6 +222,12 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 
 **Answer to the plan's question: the driver does not yet travel.** At Oschersleben it can drive clean laps (best 1:26.65, mark 1:25.2), but practice does not dependably survive: 4 of 13 events finished it. The main cause is that practice learns a corner's limit only by leaving the road, and there a first try can end at a barrier. Rule changes 1 to 4 stay (Imola check passed); change 5 is not adopted. Stages 3 to 6 are on hold. A proposed next step is in the plan, "After stage 2".
 
+### Change 6: practice works up from below (2026-12-25, user: "Build and test it")
+
+`--optimum-approach 0.93 0.015` in practice (`gtr2_driving/optimum/approach.py`; the rule is in the plan, "After stage 2"). Label: rule. It is past the budget of five, on the user's word. The proposed stop on a front-grip reading was dropped before building (the plan says why). Offline: unit tests; on the Oschersleben line the ceiling lets a plan at 1.04 climb to the full value in about six clean laps.
+
+**Prediction (before the events):** all three practices complete 10 laps and none ends at a barrier. In each, the 1380 m bend has its first off-track between flying laps 4 and 7, then holds; one or two off-tracks a practice. Attempts clean, best `q2` lap 1:26.5 to 1:28; "Learns" stays missed.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
@@ -240,5 +246,6 @@ Left as it is, not place-named: the steering table's file has Imola in its name 
 3. `--optimum-learn-off-cap 0.03`: a section where the car left the road is held below the speed it left with.
 4. The slip governor's speed cap is also released under 20 m/s (a defect).
 5. `--optimum-cold 0.93 50 65` in practice: a speed margin while the front tyres are cold. **Tried and not adopted** (event 13).
+6. `--optimum-approach 0.93 0.015` in practice: corner speeds work up from below. Under test.
 
 **The budget of five is used (2026-12-25).** "Arrives" is met in some events but not dependably and "Learns" is missed, so the plan returns to the user with the causes above (plan, stage 2).
