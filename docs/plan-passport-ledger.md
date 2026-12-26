@@ -321,6 +321,8 @@ This gives the track its own noise figure (between screens; within one arm the s
 
 One Imola practice of plain `optimum-m1`, then two touches of seven laps with `optimum-q2`, the option off (A) and on (B) over the whole lap, A B A B A and B A B A B. **Pass:** B minus A, both together, no more than +0.03 s, and no off-track in a B lap that the A laps do not have. It was built at Imola and did nothing on Imola's line then, so about nothing is expected.
 
+**Result (block 20261226_154611): passed.** Practice 10 laps, all clean (1:45.96 best). Whole lap, B minus A: -0.111 s (A B A B A) and +0.080 s (B A B A B), error 0.080 each; together -0.016 s (error about 0.057). One off-track, on lap 1 of the second session, before the option switches on (cold tyres). Best laps of the sessions on 28 L: 1:45.10 and 1:45.01, under the 1:45.593 pole. So the check can rule out a loss of about 0.1 s, not of 0.03. **Adopted for Passport attempts** (`--optimum-unwind-ahead 1.0`; practice as before). At Imola it changes nothing that can be measured, so it is not added to the Imola drivers.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).

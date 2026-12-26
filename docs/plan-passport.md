@@ -279,6 +279,8 @@ Up to 40 m/s the car has slid at about the book's figure. **Above 40 m/s the lim
 
 The prediction held: the bend was flagged first on lap 4 in all three, its room recovering each time (0.4 m, then 0.7; 0.3 m on lap 7, then 0.9). One miss in its favour: event 22's q2 attempt (1:27.17) was 0.03 s under the predicted range. **What it does not show:** the margin numbers were chosen at this same bend, so this is no proof for another circuit; and the pace is still short of the 1:25.2 mark.
 
+**Unwind option (2026-12-26):** about 0.1 s a lap at Oschersleben over six screens, nothing measurable at Imola (-0.016 s, error 0.057): adopted for Passport attempts.
+
 ### Stage 3: the line
 
 Imola's line came from a model optimum used only where driving measured a gain (plan 12, section 39). The same procedure, written as a tool without Imola distances, is run here once. If all attempts of the last event are already under the pole, stage 4 comes first, and stage 3 only if its proof fails.
