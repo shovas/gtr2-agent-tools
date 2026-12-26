@@ -1,6 +1,6 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-**Passport stage 2 (2026-12-25, evening; tested):** Oschersleben attempts clean, best 1:26.65 (mark 1:25.2); practice finished in 4 of 12 events, mostly stuck on lap 1 at the 1380 m bend. Four of five rule changes used, Imola check passed. Waiting on the user for how to spend the rest. Details: `docs/plan-passport-ledger.md`, "Where stage 2 stands".
+**Passport stage 2 (2026-12-25, evening; tested):** Oschersleben attempts clean, best 1:26.65 (mark 1:25.2); practice finished in 4 of 13 events, mostly stuck at the barrier after the 1380 m bend. All five rule changes used; the fifth (cold-tyre margin in practice) failed in event 13 and is not adopted, the first four passed the Imola check. The plan is back with the user: no further change without their OK. Details: `docs/plan-passport-ledger.md`, "Where stage 2 stands".
 
 Updated 2026-12-24, 12:30. **The plan is now Passport (`docs/plan-passport.md`: other tracks, then other cars), in execution since 2026-12-25 (user: "Execute new plan"); record in `docs/plan-passport-ledger.md`.** Plan M is archived; its lessons are in `docs/postmortem-imola-mc12.md`; what follows is where it left Imola
 (`docs/plan-m-lever-ledger.md`, "Where plan M stopped").

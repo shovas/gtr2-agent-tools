@@ -202,6 +202,22 @@ Rule changes: four of five (cold-scale, cold-factors, off cap, speed-cap release
 
 **Prediction (before the event):** flying lap 1 planned about 51 m/s at 1320 m and stays on the road; no practice ends at the barrier; at most 2 off-tracks at the bend on later laps, held by the off cap; 10 laps completed. Attempts about as event 9 without the unwind option (1:27.0 to 1:27.5). "Learns" stays missed.
 
+### Event 13, with change 5 (block `20261225_211739`, practice `run_20261225_211820`)
+
+**[T]** Practice ended on lap 3, the car against the barrier after the 1380 m bend; no attempts.
+
+| Flying lap | Front tyres at 1250 m | Planned at 1320 m | At the bend | Lap time |
+|---|---|---|---|---|
+| 1 | 46 °C | 51.0 m/s | stayed on | 1:32.4 |
+| 2 | 56 °C | 53.9 m/s | off, recovered; off cap held the section at 0.992 | 1:31.9 |
+| 3 | 65 °C | 53.8 m/s | off into the barrier; ten tries to get out failed | |
+
+**Prediction:** right for lap 1, wrong for the rest.
+
+**Why [T]:** learning raised the factors while the margin hid the speed (the bend's section 1.00 to 1.02 after lap 1), so lap 2 planned nearly the full speed. After the off, the learner and the cap brought it to 0.98, still above what the warm car holds there (52.7 m/s or less at 1320 m, from events 7 and 9). The margin also cost about 4 to 5 s a lap on laps 1 and 2.
+
+**Change 5 is not adopted.** It was a run option only, so nothing in the code changes, and no Imola check is owed. A warm off at this bend can end at the barrier too, so the earlier reading that only the cold lap does was wrong.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
@@ -219,4 +235,6 @@ Left as it is, not place-named: the steering table's file has Imola in its name 
 2. `--optimum-cold-factors`: the same for the section factors.
 3. `--optimum-learn-off-cap 0.03`: a section where the car left the road is held below the speed it left with.
 4. The slip governor's speed cap is also released under 20 m/s (a defect).
-5. `--optimum-cold 0.93 50 65` in practice: a speed margin while the front tyres are cold.
+5. `--optimum-cold 0.93 50 65` in practice: a speed margin while the front tyres are cold. **Tried and not adopted** (event 13).
+
+**The budget of five is used (2026-12-25).** "Arrives" is met in some events but not dependably and "Learns" is missed, so the plan returns to the user with the causes above (plan, stage 2).
