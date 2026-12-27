@@ -253,6 +253,17 @@ Not read: the five research sources named with this second guidance.
 
 **Test, written before driving.** One event first (practice with the option, two `optimum-q2` and two `m1` attempts). Today's `q2` best laps take 13.24 to 13.30 s from 2,950 to 3,450 m (six attempts, events 22 to 24). **Screen passes** if the practice completes ten laps, nothing goes off at 2,950 to 3,450 m, and the `q2` stretch is at least 0.2 s quicker. Then two more events, for the same reliability rule as before (all complete, none ends at a barrier). **It fails** on an off-track there or a gain under 0.2 s.
 
+**Result (2026-12-26): passed.** Screen and both reliability events: every practice completed ten laps, no off-track anywhere, and all twelve attempts were clean. **Adopted** for Passport practice and attempts.
+
+| Event | Practice, 10 laps: best | q2 attempts, best | m1 attempts, best | q2, 2,950 to 3,450 m | Off-tracks |
+|---|---|---|---|---|---|
+| 22 to 24, without it | 1:27.51 to 1:27.83 | 1:27.17 to 1:27.55 | 1:27.36 to 1:27.77 | 13.24 to 13.30 s | 0 |
+| 25 | 1:26.95 | 1:26.54, 1:26.56 | 1:26.73, 1:26.76 | 12.79, 12.78 s | 0 |
+| 26 | 1:27.37 | 1:26.80, 1:26.76 | 1:26.89, 1:26.89 | 12.65, 12.61 s | 0 |
+| 27 | 1:27.31 | 1:26.99, 1:27.00 | 1:27.13, 1:27.10 | 12.82, 12.83 s | 0 |
+
+The stretch is 0.5 s quicker in all three. Best attempts differ by 0.4 s between events (1:26.54 to 1:26.97), more than between attempts in one event: what practice learned still decides the pace. These attempts also carry the unwind option (about 0.1 s). Still short of the 1:25.2 mark by 1.3 s at best. Not used at Imola.
+
 ## The high-speed envelope, from logs (user's review items 4 and 5; 2026-12-26, offline)
 
 Data: 14 long sessions at Imola (2026-12-24 and 25) and 14 at Oschersleben (today). Measured by the game's own channels; "sliding" means an axle's grip reading under 0.6.

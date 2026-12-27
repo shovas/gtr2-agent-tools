@@ -323,6 +323,17 @@ One Imola practice of plain `optimum-m1`, then two touches of seven laps with `o
 
 **Result (block 20261226_154611): passed.** Practice 10 laps, all clean (1:45.96 best). Whole lap, B minus A: -0.111 s (A B A B A) and +0.080 s (B A B A B), error 0.080 each; together -0.016 s (error about 0.057). One off-track, on lap 1 of the second session, before the option switches on (cold tyres). Best laps of the sessions on 28 L: 1:45.10 and 1:45.01, under the 1:45.593 pole. So the check can rule out a loss of about 0.1 s, not of 0.03. **Adopted for Passport attempts** (`--optimum-unwind-ahead 1.0`; practice as before). At Imola it changes nothing that can be measured, so it is not added to the Imola drivers.
 
+### Change 9's test, events 25 to 27 (2026-12-26)
+
+| Event | Practice, 10 laps: best | q2 attempts, best | m1 attempts, best | q2, 2,950 to 3,450 m | Off-tracks |
+|---|---|---|---|---|---|
+| 22 to 24, without it | 1:27.51 to 1:27.83 | 1:27.17 to 1:27.55 | 1:27.36 to 1:27.77 | 13.24 to 13.30 s | 0 |
+| 25 | 1:26.95 | 1:26.54, 1:26.56 | 1:26.73, 1:26.76 | 12.79, 12.78 s | 0 |
+| 26 | 1:27.37 | 1:26.80, 1:26.76 | 1:26.89, 1:26.89 | 12.65, 12.61 s | 0 |
+| 27 | 1:27.31 | 1:26.99, 1:27.00 | 1:27.13, 1:27.10 | 12.82, 12.83 s | 0 |
+
+- Blocks 20261226_164249, _173515, _182716. No incident cut in the 3,000 m section in event 25's practice (factor 1.0 at the end; 0.95 in event 22). The longest slide there had been 0.11 s in events 22 to 24.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
