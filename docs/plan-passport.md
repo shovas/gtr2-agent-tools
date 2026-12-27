@@ -326,6 +326,17 @@ A fixed reading does not work: under 0.6 it warns of 5, under 0.5 of 3 (front).
 
 **Test, written before driving.** As change 11's: practice with changes 10 and 11 on (with (b)), attempts unchanged but for (a). **Screen (one event):** ten practice laps with no off-track, attempts clean, mean `q2` best under 1:26.55. **Then two more. Pass:** all three practices complete ten laps, at most one off-track in the three, all attempts clean, mean of the three `q2` means at least 0.2 s under 1:26.77. **Fail** otherwise.
 
+**Result (2026-12-27): passed.** All three practices completed ten laps with no off-track and all twelve attempts were clean; the mean of the three `q2` means is 1:26.45, 0.32 s under the 1:26.77 of events 25 to 27. **Adopted** for Passport: practice with changes 10, 11 and 12, attempts held to what was driven.
+
+| Event | Practice, 10 laps: best | Warnings | q2 attempts, best | m1 attempts, best | Off-tracks |
+|---|---|---|---|---|---|
+| 25 to 27, before | 1:26.95 to 1:27.37 | - | 1:26.54 to 1:27.00 | 1:26.73 to 1:27.13 | 0 |
+| 30 | 1:26.72 | 8 | 1:26.41, 1:26.36 | 1:26.47, 1:26.49 | 0 |
+| 31 | 1:26.81 | 6 | 1:26.48, 1:26.50 | 1:26.59, 1:26.59 | 0 |
+| 32 | 1:26.74 | 6 | 1:26.44, 1:26.50 | 1:26.60, 1:26.54 | 0 |
+
+The events also agree better: their `q2` means lie within 0.11 s, against 0.44 s before. The released block still lets section factors run to 1.19; what holds the car is the ceiling, the warning and, in attempts, the driven limit. One track and car; the numbers 0.15, 100 m and the rest were chosen on Oschersleben logs, so this is a prospective test there, not transfer. Still 1.16 s short of the 1:25.2 mark at best. Not used at Imola.
+
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 
 **Taken up.** A new circuit is a test of the driver's understanding: what fails there is a counterexample, and the work is to learn the principle behind it, not to patch the place. The counterexamples and what they should predict elsewhere are kept in `docs/driving-counterexamples.md`. A change is challenged in a different situation before it counts as general; on one circuit it stays a hypothesis, which is where changes 8 and 9 stand. Held stages and Brno are unchanged.
@@ -359,6 +370,7 @@ A fixed reading does not work: under 0.6 it warns of 5, under 0.5 of 3 (front).
 | Up to event 21 (changes 1 to 7) | the reference | 4 of 15, then 3 of 4, with offs | 1:26.66 | - |
 | With changes 7 and 8, downshift fix (22 to 24) | not exercised (rules off) | 3 of 3, no offs | 1:27.17 | 9 |
 | With change 9 and unwind (25 to 27) | unwind only: no measurable change | 3 of 3, no offs | 1:26.54 | 11 |
+| With changes 10 to 12 (30 to 32) | not exercised (rules off) | 3 of 3, no offs | 1:26.36 | 14 |
 
 **Proposed next, after change 10 (not run yet):** the stronger comparison. A fresh, automatically made line and speed plan for Imola, none of its own preparation, then the same practice as at Oschersleben, with the frozen Imola driver and with today's. It exercises the approach limit and the new rules where the Imola regression cannot, and it says how much of each gain is the driver and how much the preparation. About two hours of driving; the Imola driver itself is not touched. It is not an unseen-track test.
 

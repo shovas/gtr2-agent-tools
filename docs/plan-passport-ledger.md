@@ -334,6 +334,19 @@ One Imola practice of plain `optimum-m1`, then two touches of seven laps with `o
 
 - Blocks 20261226_164249, _173515, _182716. No incident cut in the 3,000 m section in event 25's practice (factor 1.0 at the end; 0.95 in event 22). The longest slide there had been 0.11 s in events 22 to 24.
 
+### Changes 10 to 12, events 28 to 32 (2026-12-26 and 27)
+
+- Event 28 (change 10 alone): failed, off in practice and attempt. Event 29 (10 and 11): practice clean, attempts off asking one ceiling step over practice.
+
+| Event | Practice, 10 laps: best | Warnings | q2 attempts, best | m1 attempts, best | Off-tracks |
+|---|---|---|---|---|---|
+| 25 to 27, before | 1:26.95 to 1:27.37 | - | 1:26.54 to 1:27.00 | 1:26.73 to 1:27.13 | 0 |
+| 30 | 1:26.72 | 8 | 1:26.41, 1:26.36 | 1:26.47, 1:26.49 | 0 |
+| 31 | 1:26.81 | 6 | 1:26.48, 1:26.50 | 1:26.59, 1:26.59 | 0 |
+| 32 | 1:26.74 | 6 | 1:26.44, 1:26.50 | 1:26.60, 1:26.54 | 0 |
+
+- Blocks 20261226_220503, _225716, _234904.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
