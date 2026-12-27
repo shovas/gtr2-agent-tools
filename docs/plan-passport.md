@@ -412,7 +412,7 @@ Guidance to weigh, not a list to carry out. It reads the Imola comparison as the
 | B4 | A gear decision judged over the corner, its exit and the run to the next braking | part of A2 |
 | C1 | Screen offline on both circuits, then drive targeted tests; keep the mature Imola champion and the change-12 baseline; Brno unseen | standing |
 | C2 | Report completion (how often an attempt finishes) beside pace given completion; never drop failed runs | for every comparison from now |
-| C3 | A common baseline, the old driver with the stuck-speed mend only, to price the new learning and supervision by themselves | when a comparison is next driven |
+| C3 | A common baseline, the old driver with the stuck-speed mend only, to price the new learning and supervision by themselves | done 2026-12-27: ours 0.16 (`q2`) and 0.25 s (`m1`) slower on the fresh Imola line, both clean (below) |
 | C4 | Attribute time lost on the straights to the exit, gear or throttle that caused it | done offline 2026-12-27: 0.56 of 0.74 s is inherited from the speed the stretch starts with (below) |
 
 Stitching laps together gets no more work (the audit found no fault), and anti-windup waits until piled-up requests are seen to cost something.
@@ -515,6 +515,12 @@ All three practices 10 of 10 laps clean (best 1:26.32 to 1:26.34, before 1:26.72
 | Oschersleben, 3 events | practice and attempts clean as in events 30 to 32; `q2` mean within 0.1 s of 1:26.45 or faster | any off-track the earlier events did not have, or a slower mean |
 
 Adopted for Passport only if both rows hold. If one change can be blamed from the logs, the other is retried alone.
+
+### C3: the common baseline (2026-12-27, two events)
+
+The old driver (`89bd068`) with only the stuck-speed mend (`0126c18`), same fresh Imola line, same protocol: blocks 20261227_170357 and 175919. Both practices 10 of 10 clean (best 1:49.38 and 1:49.45, first flying lap 1:50.92), all eight attempts clean: `q2` 1:48.63, 1:48.58, 1:48.81, 1:48.66 (mean **1:48.67**), `m1` 1:48.75, 1:48.82, 1:49.26, 1:49.25 (mean **1:49.02**).
+
+Against ours with changes 13 and 14 (1:48.83 and 1:49.27): **ours is still 0.16 and 0.25 s slower here.** On this familiar track the old driver, mended, was also safe: eight of eight attempts finished, so the price of the new learning and supervision shows and its benefit does not. Its benefit so far rests on Oschersleben, where the old driver's practices mostly did not finish. Where ours loses: it starts 7 % under the plan (first flying lap about 1:54.6 against 1:50.9) and many corners are still climbing when practice ends, which change 15 aims at.
 
 ## B2 and B3 studied, and change 15 (2026-12-27)
 
