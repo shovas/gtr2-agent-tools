@@ -138,7 +138,7 @@ def t_gain():
     d = [step * i for i in range(n)]
     kap = [0.03 if i < 20 else 0.0 for i in range(n)]
     def run(brake_at):      # out of a 22 m/s corner; a plan that rises slowly, then braking at brake_at m
-        return [22.0 if i == 0 else (min(60.0, (22.0 ** 2 + 2 * 3.0 * step * i) ** 0.5) if step * i < brake_at else 18.0) for i in range(n)]
+        return [22.0 if i == 0 else (min(60.0, (22.0 ** 2 + 2 * 3.0 * step * i) ** 0.5) if step * i < brake_at else 15.0) for i in range(n)]
     drv = ([0.0, 100.0], [10.0, 10.0])
     far, short = [exit_gain(CAR, 3, 2, 28.5, 2.0, (d, run(x), kap, 800.0, 0.0), drv) for x in (350.0, 16.0)]
     held = corner_gain(CAR, 3, 2, 28.5, 2.0, (d, run(350.0), 800.0, 0.0))

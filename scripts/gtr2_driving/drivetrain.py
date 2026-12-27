@@ -195,7 +195,7 @@ def drive_stay(car, gear, roll, loss, plan, v_top, dt=0.05, horizon=8.0, mass=12
     return 99.0
 
 
-def exit_gain(car, high, low, roll, loss, path, drive, lat_max=24.0, decel=13.0, neutral=0.09, dt=0.02, mass=1265.0, reach=900.0):
+def exit_gain(car, high, low, roll, loss, path, drive, lat_max=24.0, decel=13.0, neutral=0.09, dt=0.02, mass=1265.0, reach=900.0, braking=6.0):
     """Seconds gained by leaving a corner in gear `low` instead of `high`, over the whole run to the next braking point.
 
     corner_gain holds both cars at the speed plan, which was saved early (under --optimum-approach's ceiling) and rises no faster than it was
@@ -203,7 +203,8 @@ def exit_gain(car, high, low, roll, loss, path, drive, lat_max=24.0, decel=13.0,
     the plan says only where the run ends and what must not be exceeded there; the cars accelerate as their gear and the grip left allow.
 
     path: (distances, speeds, curvature, lap length, the slowest point's distance, or one shortly before it). drive: (speeds, the car's largest
-    forward acceleration at them). The run ends where the plan first falls 1 m/s under its own maximum (at most `reach` m); within it the plan's
+    forward acceleration at them). The run ends where the plan first falls `braking` m/s under its own maximum (at most `reach` m; a small dip in a curve is
+    not braking: at 1 m/s one run ended after 25 m, before a straight of 650); within it the plan's
     speed, a corner's lateral limit (the slowest point's own lateral acceleration) and the braking into the end are the most either car may do."""
     ps, pv, kap, length, s0 = path
     n, step = len(pv), length / len(pv)
@@ -213,10 +214,12 @@ def exit_gain(car, high, low, roll, loss, path, drive, lat_max=24.0, decel=13.0,
         j += 1
     i0 = min(range(i0, j), key=lambda i: pv[i % n]) % n
     top, m = pv[i0], 1
-    while m * step < reach and pv[(i0 + m) % n] >= top - 1.0:
+    while m * step < reach and pv[(i0 + m) % n] >= top - braking:
         top = max(top, pv[(i0 + m) % n])
         m += 1
     lat = max(pv[i0] ** 2 * abs(kap[i0]), 8.0)
+    while m > 1 and pv[(i0 + m - 1) % n] < top - 1.0:      # the run ends where the braking began, not where it had taken `braking` off
+        m -= 1
     cap = [max(pv[(i0 + i) % n], math.sqrt(lat / max(abs(kap[(i0 + i) % n]), 1e-6))) for i in range(m)]
     cap[-1] = pv[(i0 + m - 1) % n]
     for i in range(m - 2, -1, -1):

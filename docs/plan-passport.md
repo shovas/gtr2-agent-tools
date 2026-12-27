@@ -469,6 +469,10 @@ Of all passes, 64 and 75 % gave a full step; 22 and 17 % gave less because the c
 
 **Change 14 (`--optimum-gear-to-brake 0.08`).** Candidate 2. The lower gear is judged by the time to the next braking point, on the plan as it now stands, limited by the corner's lateral limit and the grip it leaves. Checked against every logged lap first: at equal corner speed 2nd measured 0.27, 0.42 and 0.24 s better at Imola's 460, 1,455 and 2,605 m and no different at Oschersleben's 2,735 m; the old forecast said 0.00 to 0.02, the new one 0.00 to 0.04, 0.12 to 0.25, 0.11 to 0.22 and 0.00 to 0.04. It misses 460 m. Its near-zero values scatter by about 0.07, hence the 0.08: a threshold chosen on these logs, so Oschersleben in the game is the transfer test.
 
+**Event 1 on Imola (2026-12-27, first form: braking from a 1 m/s dip, threshold 0.08): clean, prediction failed.** Practice 10 clean laps, best 1:50.10; the chicane cells were given back in practice (region 0.979, stuck at 0.955 before). Attempts: `q2` 1:49.49 and 1:49.53, `m1` 1:49.96 and 1:49.86, against 1:49.45 and 1:49.94. By corner: the chicane gained 0.22 s in `q2` and 2nd at 1,480 m gained 0.35 s in `m1`, but the car now stayed in 3rd at 465, 3,880 and 4,525 m where it had used 2nd, losing about as much. The forecast's run ended at a 1 m/s dip in the plan (after 25 m before a 620 m straight at 4,525 m), and 0.08 refused small real gains.
+
+**Second form, before event 2:** braking is a drop of 6 m/s, and the threshold is the driver's own 0.012 s. Forecasts now: 2nd at 1,455, 2,605, 3,135, 3,870 and 4,525 m on Imola and at 3,215 m on Oschersleben. Predictions unchanged.
+
 **Predictions, written before driving.** Both options in practice and attempts, everything else as events 30 to 32.
 
 | Where | Prediction | Refuted if |
