@@ -278,6 +278,44 @@ The stretch is 0.5 s quicker in all three. Best attempts differ by 0.4 s between
 
 **Test, written before driving.** Events as 25 to 27 (same practice options plus this one; attempts unchanged). **Screen (one event):** the practice completes ten laps with no off-track, the attempts are clean, and the mean `q2` best is under 1:26.55 (events 25 to 27: 1:26.55, 1:26.78, 1:26.99; mean 1:26.77). **Then two more. Pass:** all three practices complete ten laps, none ends at a barrier, at most one off-track in the three, all attempts clean, and the mean of the three `q2` means is at least 0.2 s under 1:26.77. **Fail** otherwise; an off-track that ends a practice stops the test there.
 
+## Contradiction and synthesis (the user's guidance, 2026-12-26)
+
+**Taken up.** A new circuit is a test of the driver's understanding: what fails there is a counterexample, and the work is to learn the principle behind it, not to patch the place. The counterexamples and what they should predict elsewhere are kept in `docs/driving-counterexamples.md`. A change is challenged in a different situation before it counts as general; on one circuit it stays a hypothesis, which is where changes 8 and 9 stand. Held stages and Brno are unchanged.
+
+**The five speeds, as the code has them now.**
+
+| Speed | Where it is | What it is not |
+|---|---|---|
+| Proposed by the learners | plan x section and corner factors (`lon.raw`) | driven; it may stand above everything below |
+| Achieved | car speed / first plan, by 25 m cell (`achieved`) | a limit of the car |
+| Certified | min(asked, achieved x 1.03), by cell (`proven`) | demonstrated: up to 3 % of it was never driven |
+| Allowed (the ceiling) | certified x 1.015, lowered by trouble | demonstrated: attempts may ask about 4.5 % over what the car did in a cell |
+| Asked | the lower of proposed and allowed, then any scale | what the car then does |
+
+**What this says about change 10.** R1 was needed because a proposal grew unseen while something held the car (wind-up). Since change 7 the asked speed is bounded cell by cell, so such a proposal cannot be driven at once where a ceiling stands; it still can at points with no ceiling (under 8 m/s2 of cornering). Change 10's screen goes on, as agreed. **Added before its result was seen:** before any reliability event, check in event 28's practice how far the section factors ran ahead of the certified ratios, and whether an uncapped point was asked faster than driven before. If the proposals ran far ahead, the next form is not the old hold but a bound: a proposal may rise, never more than one step above what its section has certified (tracking anti-windup). Not built.
+
+**What the fixed numbers stand for** (kept unless a counterexample says otherwise):
+
+| Number | Meaning | Transfers? |
+|---|---|---|
+| 25 m cell | sampling length: 0.4 s at 65 m/s, 1.1 s at 23 m/s | likely; only needs a few samples |
+| 100 m reach back from trouble | where the speed could still be decided; braking 70 to 40 m/s takes about 127 m, 45 to 25 m/s about 54 m | doubtful across speeds: the braking distance would be the general form |
+| 250 m section | none; arbitrary | no: it joins unrelated corners |
+| 0.5 m room left, 0.4 m less than before | lateral margin of the car's scale | partly: time to the edge at the present drift would be the general form |
+| +1.5 % a pass, +2 % a learner step, 3 % certificate slack | learning gain; 1.5 % of speed is about 3 % of sideways acceleration at any speed | the relative form does; the sizes are choices |
+
+**Evidence of transfer, so far.**
+
+| Driver | Imola (MC12) | Oschersleben practices | Best attempt there | Changes made for it (failed ones included) |
+|---|---|---|---|---|
+| Up to event 21 (changes 1 to 7) | the reference | 4 of 15, then 3 of 4, with offs | 1:26.66 | - |
+| With changes 7 and 8, downshift fix (22 to 24) | not exercised (rules off) | 3 of 3, no offs | 1:27.17 | 9 |
+| With change 9 and unwind (25 to 27) | unwind only: no measurable change | 3 of 3, no offs | 1:26.54 | 11 |
+
+**Proposed next, after change 10 (not run yet):** the stronger comparison. A fresh, automatically made line and speed plan for Imola, none of its own preparation, then the same practice as at Oschersleben, with the frozen Imola driver and with today's. It exercises the approach limit and the new rules where the Imola regression cannot, and it says how much of each gain is the driver and how much the preparation. About two hours of driving; the Imola driver itself is not touched. It is not an unseen-track test.
+
+Not read for this: the six works linked with the guidance.
+
 ## The high-speed envelope, from logs (user's review items 4 and 5; 2026-12-26, offline)
 
 Data: 14 long sessions at Imola (2026-12-24 and 25) and 14 at Oschersleben (today). Measured by the game's own channels; "sliding" means an axle's grip reading under 0.6.

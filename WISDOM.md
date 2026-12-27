@@ -36,6 +36,9 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Failed runs are evidence. Keep them, and look for what worked inside them (2026-12-16).
 - Two or three failures of one idea call for new evidence, not another variation (2026-12-16).
 - A closed idea is closed for the form that was tested. Reopen it when the formulation is really different *(agent, 2026-12-16: a whole-lap line gained 0.46 s after several one-corner line tests had failed)*.
+- Treat each new circuit as a test of the driver's understanding: what fails there is a counterexample. Learn the principle, say where else it should help, and challenge it there; one circuit is a hypothesis (2026-12-26; `docs/driving-counterexamples.md`).
+- Speeds proposed, achieved, certified, allowed and asked are different things; keep them apart (2026-12-26).
+- Development circuits and evaluation circuits are separate: an evaluation circuit measures a frozen driver (2026-12-26).
 
 ## Models and tools
 
