@@ -407,8 +407,8 @@ Guidance to weigh, not a list to carry out. It reads the Imola comparison as the
 | A2 | The gear decision that stayed in 3rd | read from the logs (below); candidate not built |
 | A3 | What keeps practice from converging in ten laps | counted (below) |
 | B1 | Holds that are looked at again when their evidence changes | candidate from A1 |
-| B2 | A rise per pass that follows the evidence (line followed, road left, grip healthy) rather than a fixed 1.5 %; no warning seen is not evidence of grip in hand | to study offline against A3 |
-| B3 | What is learned in one corner predicting another (speed, curvature, combined demand, road width, tyres): leave whole corners and events out, never random rows | offline experiment, not started |
+| B2 | A rise per pass that follows the evidence (line followed, road left, grip healthy) rather than a fixed 1.5 %; no warning seen is not evidence of grip in hand | studied offline: the evidence separates (below); built as change 15, under test |
+| B3 | What is learned in one corner predicting another (speed, curvature, combined demand, road width, tyres): leave whole corners and events out, never random rows | done offline 2026-12-27: no transfer between the two tracks; not built (below) |
 | B4 | A gear decision judged over the corner, its exit and the run to the next braking | part of A2 |
 | C1 | Screen offline on both circuits, then drive targeted tests; keep the mature Imola champion and the change-12 baseline; Brno unseen | standing |
 | C2 | Report completion (how often an attempt finishes) beside pace given completion; never drop failed runs | for every comparison from now |
@@ -515,6 +515,23 @@ All three practices 10 of 10 laps clean (best 1:26.32 to 1:26.34, before 1:26.72
 | Oschersleben, 3 events | practice and attempts clean as in events 30 to 32; `q2` mean within 0.1 s of 1:26.45 or faster | any off-track the earlier events did not have, or a slower mean |
 
 Adopted for Passport only if both rows hold. If one change can be blamed from the logs, the other is retried alone.
+
+## B2 and B3 studied, and change 15 (2026-12-27)
+
+**B2, offline (tested on five practices' logs).** A cell pass that kept within 1 m of the line, left over 1 m of road and had no slide was followed by a faster pass with trouble signs (error over 2 m with little room, a slide, under 0.5 m of road) **0 times in 999**; after weaker passes, 13.5 % of 1,432. The faster passes were 1.5 % steps, so this says nothing measured about a larger step, only that the evidence separates safe from unsafe places.
+
+**B3, offline (tested): no transfer.** A corner's ability (90th percentile of its slowest driven speed over the plan's, over clean laps) predicted from the other corners' speed, curvature, tightening and width: mean error 0.019 (ridge) against 0.025 (the mean) on the same track, one corner held out; **0.023 against 0.023 across the two tracks.** Not built. The quantity is also confounded by what the limits of the day allowed to be driven.
+
+**Change 15 (`--optimum-approach-faster 0.03`, built, off by default).** A cell climbs 3 % over what was driven instead of 1.5 % when its last pass showed the B2 evidence, followed what was asked (within 3 %), read no front grip fallen by half the warning's drop, and the cell was never in trouble. The same warnings and holds apply as before; attempts still ask only what practice drove.
+
+**Predictions, written before driving.** Practice adds the option; everything else is the adopted protocol.
+
+| Where | Prediction | Refuted if |
+|---|---|---|
+| Oschersleben, 3 events (against events with changes 13 and 14: practice best 1:26.32 to 1:26.34, `q2` 1:25.86, `m1` 1:25.95) | practice and attempts clean; practice best at least 0.1 s faster; attempts no slower | any off-track, or a `q2` mean over 1:25.91 |
+| Imola fresh line, 2 events, only if the first holds (practice best 1:49.52 and 1:49.55, `q2` 1:48.83, `m1` 1:49.27) | clean; attempts at least as fast | any off-track, or a `q2` mean over 1:48.93 |
+
+Adopted only if clean everywhere and at least 0.1 s faster in practice or attempts on one track. A grip warning that fires is not an off-track, but more of them with no gain would count against it.
 
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 
