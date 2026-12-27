@@ -1421,6 +1421,37 @@ def t_warning_way_in():
         check("event memory: held to what was driven, never raised by it; the ceilings as saved without it", EM.load_approach(f, 3, True) == [1.01, 0.97, 1.05] and EM.load_approach(f, 3) == [1.03, 0.97, 1.05])
 
 
+def t_faster():
+    """A cell climbs faster only on the evidence of its last pass: line followed, road left, the ask driven, no trouble."""
+    from gtr2_driving.optimum import approach as AP
+    s = np.arange(0.0, 2000.0, 5.0)
+    kappa, v0, rid = np.zeros(len(s)), np.full(len(s), 70.0), np.zeros(len(s), int)
+    m = (s >= 500.0) & (s < 600.0)
+    kappa[m], v0[m] = 0.02, 30.0
+
+    def drive(app, laps, err=0.3, room=3.0, share=1.0):
+        for _ in range(laps):
+            cap = app.ceiling()
+            for q in np.arange(0.0, app.length + 30.0, 0.7):
+                x = q % app.length
+                p = float(np.interp(x, app.s, np.minimum(app.v0 * 2.0, cap), period=app.length))
+                app.sample(float(x), p * share, p, None, False, room, err=err)
+            app.at, app.buf = None, []
+        return float(app.c[app.cell[s >= 550.0][0]])
+
+    make = lambda **k: AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015, **k)
+    plain, quick = drive(make(), 4), drive(make(faster=0.03), 4)
+    check("a followed line with road to spare climbs twice as fast", abs(plain - 0.93 * 1.015 ** 4) < 1e-6 and abs(quick - 0.93 * 1.03 ** 4) < 1e-6, "%.3f %.3f" % (plain, quick))
+    check("off the line by over 1 m, short of 1 m of road, or behind the ask: the usual step",
+          all(abs(drive(make(faster=0.03), 4, **k) - plain) < 1e-6 for k in ({"err": 1.4}, {"room": 0.8}, {"err": None}, {"room": None})) and drive(make(faster=0.03), 4, share=0.95) <= plain)
+    hit = make(faster=0.03)
+    drive(hit, 1)
+    k = int(hit.cell[s >= 550.0][0])
+    hit.troubled[k] = 0
+    was = float(hit.c[k])
+    check("a cell that was ever in trouble keeps the usual step", abs(drive(hit, 1) - was * 1.015) < 1e-6, "%.3f" % float(hit.c[k]))
+
+
 def t_recheck():
     """A hold that rests on a path error alone is withdrawn when the error stays the same although the car was slower."""
     from gtr2_driving.optimum import approach as AP
@@ -1726,6 +1757,7 @@ def main():
     t_grip_warning()
     t_warning_way_in()
     t_recheck()
+    t_faster()
     t_holdback_release()
     t_off_line()
     t_room()
