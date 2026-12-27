@@ -463,6 +463,21 @@ Of all passes, 64 and 75 % gave a full step; 22 and 17 % gave less because the c
 1. **A step down that changes nothing is withdrawn.** If the symptom is still there, no smaller, at the lower speed, lift the hold and count it again only if it grows. Predicts: the chicane climbs like its neighbours with the same 2.1 m error. Refuted if the error grows with the speed. The room rule is left as it is.
 2. **The gear forecast judges the run to the next braking point,** on the plan as it now stands and not as a ceiling on the car's acceleration. Predicts: 2nd at 1,480 m, about 0.3 s. Refuted if it then takes a 2nd that only spins the rear (what the rule was built to stop). First replayed on every close corner of both circuits.
 
+## Changes 13 and 14: a hold looked at again, a gear judged to the next braking (2026-12-27, built on the user's goal)
+
+**Change 13 (`--optimum-approach-recheck`).** Candidate 1. A hold that rests on the path error alone is withdrawn when two later passes, at least 1 % slower at the spot, are off the line by the same amount (within 0.1 m smaller, 0.2 m larger); only a larger error counts there again. Holds from a slide, a shortage of room, a grip warning or an off-track stay. Replayed on the five practices: the two chicane cells are given back on lap 4 or 5 in both Imola ones, nothing at Oschersleben.
+
+**Change 14 (`--optimum-gear-to-brake 0.08`).** Candidate 2. The lower gear is judged by the time to the next braking point, on the plan as it now stands, limited by the corner's lateral limit and the grip it leaves. Checked against every logged lap first: at equal corner speed 2nd measured 0.27, 0.42 and 0.24 s better at Imola's 460, 1,455 and 2,605 m and no different at Oschersleben's 2,735 m; the old forecast said 0.00 to 0.02, the new one 0.00 to 0.04, 0.12 to 0.25, 0.11 to 0.22 and 0.00 to 0.04. It misses 460 m. Its near-zero values scatter by about 0.07, hence the 0.08: a threshold chosen on these logs, so Oschersleben in the game is the transfer test.
+
+**Predictions, written before driving.** Both options in practice and attempts, everything else as events 30 to 32.
+
+| Where | Prediction | Refuted if |
+|---|---|---|
+| Imola fresh line, 2 events | practice clean; chicane cells given back by lap 6 and climbing past 0.95; 2nd used at 1,455 and 2,605 m; `q2` best laps at least 0.2 s under the 1:49.45 mean of the two new-driver events, `m1` 0.3 s under 1:49.94 | an off-track at the chicane or where 2nd is newly taken, or laps no faster |
+| Oschersleben, 3 events | practice and attempts clean as in events 30 to 32; `q2` mean within 0.1 s of 1:26.45 or faster | any off-track the earlier events did not have, or a slower mean |
+
+Adopted for Passport only if both rows hold. If one change can be blamed from the logs, the other is retried alone.
+
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 
 **Taken up.** A new circuit is a test of the driver's understanding: what fails there is a counterexample, and the work is to learn the principle behind it, not to patch the place. The counterexamples and what they should predict elsewhere are kept in `docs/driving-counterexamples.md`. A change is challenged in a different situation before it counts as general; on one circuit it stays a hypothesis, which is where changes 8 and 9 stand. Held stages and Brno are unchanged.
