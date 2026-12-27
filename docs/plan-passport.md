@@ -264,6 +264,12 @@ Not read: the five research sources named with this second guidance.
 
 The stretch is 0.5 s quicker in all three. Best attempts differ by 0.4 s between events (1:26.54 to 1:26.97), more than between attempts in one event: what practice learned still decides the pace. These attempts also carry the unwind option (about 0.1 s). Still short of the 1:25.2 mark by 1.3 s at best. Not used at Imola.
 
+## What limits the pace now (2026-12-26, after events 25 to 27)
+
+- In the three practices the section learner was held back in most of the lap on almost every lap (about 11 to 13 of 15 sections): one corner point under its ceiling holds its whole 250 m section (R1). The learner therefore rarely raises anything in ten laps.
+- The three events' best attempts differ by 0.48 s (1:26.54 to 1:26.97). In event 25 the sections at 750 and 1,750 m were raised to 1.045; in the other two they stayed at 1.0. Those two places hold 0.36 s of the difference.
+- **Candidates, neither built nor agreed:** (a) let the section learner raise a held section now that the ceiling bounds the speed finally asked (change 7), which reverses R1 and needs its own test, since events 15 and 16 spun after learners raised under an older ceiling; (b) a longer practice, which changes the ten-lap objective; (c) narrower sections for the hold.
+
 ## The high-speed envelope, from logs (user's review items 4 and 5; 2026-12-26, offline)
 
 Data: 14 long sessions at Imola (2026-12-24 and 25) and 14 at Oschersleben (today). Measured by the game's own channels; "sliding" means an axle's grip reading under 0.6.
