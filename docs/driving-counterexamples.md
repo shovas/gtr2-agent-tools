@@ -12,5 +12,6 @@ Lightweight aid (user's guidance, 2026-12-26): for each failure that matters, th
 | The follower holds any line the car has grip for | 1,300 to 1,330 m: the car turns 12 to 16 % less than the line, drifts out in the fast tightening bend with front grip 0.73 to 0.87 | Open. Candidates: curvature anticipation, or speed given up when the predicted error meets the road edge | Any bend that tightens above 40 m/s | open |
 | A speed once demonstrated stays good | Cold and worn tyres change it; cold margins were added by hand | A demonstrated speed carries its conditions | Race stints, weather, fuel | partial (`--optimum-cold-scale`) |
 | After a disturbance another driver can take over | Events ending at the barrier after an off | Open. Recovery is part of driving | Every circuit | open |
+| A rate limit with trouble detection is enough to raise speed safely | The front grip reading fell lap by lap before 7 of 8 practice off-tracks, median 4 laps ahead, and nothing read it | Watch grip against what the same place read before, and back off a step when it has fallen (0.15 in the replay) | A new circuit's first practice: the limit is approached with a warning, not found by leaving the road | open (replay only) |
 
 The high-speed limit of the car book is neither confirmed nor refuted above 40 m/s: nothing has slid there (`plan-passport.md`, "The high-speed envelope").

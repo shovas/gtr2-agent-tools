@@ -285,6 +285,23 @@ The stretch is 0.5 s quicker in all three. Best attempts differ by 0.4 s between
 - **The time is there:** before the second off, the attempt's lap 2 was 1:26.25, against 1:26.54 for the best clean lap before (a single lap, from a session that failed).
 - **Next form, not built:** a proposal never more than one step above what its section has certified. It bounds the run-ahead; it does not by itself say when the climb should stop, which needs evidence taken at the speed driven.
 
+## Falling grip as a warning, replayed (2026-12-26, offline; nothing built)
+
+The user's question after change 10: are speeds raised in steps without noticing grip fall with each step? The ceiling is: it reads no grip. Replayed over every Oschersleben practice on record (8 that went off, 6 clean; 64 cornering cells of 25 m): the load-weighted front grip reading, off the brake, median by cell and lap, against the mean of that cell's first two readings in the same practice, counted only once the speed there is up 0.5 %.
+
+| Drop that warns | Off-tracks warned (of 8) | Warning ahead, median | Clean practices: cells warned, cost of holding them |
+|---|---|---|---|
+| 0.05 | 8 | 5 laps | 18, 0.21 s a lap |
+| 0.10 | 7 | 4 laps | 7, 0.03 s |
+| 0.15 | 7 | 4 laps | 1, 0.00 s |
+| 0.20 | 7 | 4 laps | 0, 0.00 s |
+
+A fixed reading does not work: under 0.6 it warns of 5, under 0.5 of 3 (front).
+
+- **Stopping the climb is not enough.** At the 1,380 m bend the warning came on lap 5 with the speed already what it was on the lap before the off (46.8 to 47.5 m/s; clean practices 46.2). The rule would have to step back about one step (1.5 %) as well. At 460 m the earliest warning at 0.15 came at 28.1 m/s, against 28.4 before the off and 27.5 in clean practices.
+- **Missed:** event 21's off (1,395 m, lap 8).
+- **What this is not:** the threshold was chosen on these same logs (0.10 to 0.20 give the same seven); one track and car; the grip reading is the game's; tyre temperature is mixed into it; a replay cannot show what the car would do after backing off.
+
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 
 **Taken up.** A new circuit is a test of the driver's understanding: what fails there is a counterexample, and the work is to learn the principle behind it, not to patch the place. The counterexamples and what they should predict elsewhere are kept in `docs/driving-counterexamples.md`. A change is challenged in a different situation before it counts as general; on one circuit it stays a hypothesis, which is where changes 8 and 9 stand. Held stages and Brno are unchanged.
