@@ -430,6 +430,7 @@ def main():
     ap.add_argument("--optimum-time-learn", type=float, nargs=2, default=None, metavar=("DELTA", "STEP"), help="plan M: learn each corner's planned speed from its time: after --optimum-learn-laps laps come in mirrored pairs at multiplier x (1 +- DELTA), and each corner steps STEP towards the faster side (0.96..1.04); the multipliers go into the event memory and qualifying starts with them")
     ap.add_argument("--optimum-time-alt", type=float, default=0.0, metavar="ADD", help="plan M diagnostic, qualifying only (with --optimum-event-load): on half of the flying laps (order ABBA from lap 2), plan ADD faster (0.01 = 1 %%) in the corners whose practice multiplier reached the most the lap pairs allow; which lap starts is drawn with the seed; off by default")
     ap.add_argument("--optimum-approach", type=float, nargs=2, default=None, metavar=("START", "STEP"), help="plan Passport, for a speed plan never driven: practice plans every corner at most START of the plan, then at most 1+STEP times the fastest it has driven there cleanly; after an off-track one STEP lower and held. The ceilings go to the event memory and hold in its later sessions")
+    ap.add_argument("--optimum-holdback-release", action="store_true", help="plan Passport change 10 (with --optimum-approach and --optimum-learn): the section learner may raise a section the approach ceiling holds, since the ceiling bounds the speed asked by itself; a section held by a plan scale (cold tyres) still may not rise")
     ap.add_argument("--optimum-approach-room", type=float, nargs=2, default=None, metavar=("ROOM", "LOSS"), help="with --optimum-approach: a pass with under ROOM m of track beside the car, LOSS m or more less than an earlier pass of the place kept, counts as trouble (0.5 0.4)")
     ap.add_argument("--optimum-cold-factors", action="store_true", help="plan Passport, with --optimum-cold-scale and --optimum-event-load: the speed increases practice learned by section (grip factors, and any raise of unfinished sections) are also applied only as far as the rear tyres have warmed")
     ap.add_argument("--optimum-cold-scale", action="store_true", help="plan M, with --optimum-time-learn in an event: in qualifying or race apply the learned speed increases only as far as the rear tyres have warmed, from their temperature at practice's first flying lap (0) to the lowest at its learning laps (1); off by default")
@@ -1428,6 +1429,8 @@ def main():
                     from gtr2_driving.optimum import linetrial as olt_, holdback as ohb_
                     at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
                     opt_["hb"] = ohb_.Holdback(d_["s"], opt_["v_first"], d_["kappa"], olt_.regions(at_, d_["v"])[0])
+                    if args.optimum_holdback_release:      # plan Passport change 10: a second count for the section learner, without the ceiling's holds
+                        opt_["hbs"] = ohb_.Holdback(d_["s"], opt_["v_first"], d_["kappa"], olt_.regions(at_, d_["v"])[0])
                 if args.optimum_approach or args.optimum_event_load:      # plan Passport: the ceiling of a plan never driven (in later sessions: the one practice saved)
                     from gtr2_driving.optimum import linetrial as olt_, approach as oap_
                     at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
@@ -3045,7 +3048,8 @@ def main():
                         if opt_["lap"] is not None and tel["lap"] != opt_["lap"] and not frozen_:      # a lap ended: +2 % where settled, -3 % where not
                             was_ = np_.array(opt_["f"], float)      # the factors this lap was driven with, and where the plan was held back
                             hb_ = opt_["hb"].take_sections(len(was_)) if "hb" in opt_ else np_.zeros(len(was_), bool)
-                            nr_ = hb_ | (np_.isfinite(opt_["fcap"]) if "fcap" in opt_ else False)      # and where nothing may rise
+                            hr_ = opt_["hbs"].take_sections(len(was_)) if "hbs" in opt_ else hb_      # where nothing may be raised (--optimum-holdback-release: not for the ceiling)
+                            nr_ = hr_ | (np_.isfinite(opt_["fcap"]) if "fcap" in opt_ else False)      # and where nothing may rise
                             if args.optimum_learn_time > 0.0:      # plan M: the factors the finished lap was driven on
                                 lt_ = opt_.setdefault("lt", {"drv": opt_["f"].copy(), "pdrv": None, "ptimes": None, "blk": np_.zeros(len(opt_["f"]))})
                                 sp_ = opt_.get("st_prev", {})
@@ -3116,9 +3120,11 @@ def main():
                                 opt_["lt"]["drv"] = opt_["f"].copy()
                             if "fcap" in opt_:      # --optimum-learn-off-cap
                                 opt_["f"] = np_.minimum(opt_["f"], opt_["fcap"])
-                            if hb_.any():      # nothing raised where the plan was held back
-                                opt_["f"] = ohb_.settle(opt_["f"], was_, hb_)
-                                live_event("OPTIMUM", now - t0, x, z, speed, "held back, not raised: sections " + " ".join("%d" % (250 * i_) for i_ in np_.flatnonzero(hb_)))
+                            if hr_.any():      # nothing raised where the plan was held back
+                                opt_["f"] = ohb_.settle(opt_["f"], was_, hr_)
+                                live_event("OPTIMUM", now - t0, x, z, speed, "held back, not raised: sections " + " ".join("%d" % (250 * i_) for i_ in np_.flatnonzero(hr_)))
+                            if "hbs" in opt_ and (hb_ & ~hr_).any():
+                                live_event("OPTIMUM", now - t0, x, z, speed, "under the ceiling, free to rise: sections " + " ".join("%d" % (250 * i_) for i_ in np_.flatnonzero(hb_ & ~hr_)))
                             drive_ = opt_["f"]
                             if args.optimum_time_hold and opt_.get("tlearn") is not None and "k" in opt_["tlearn"]:      # plan M: the pair keeps the factors of its start
                                 st4_ = opt_["tlearn"]
@@ -3152,6 +3158,8 @@ def main():
                         L_ = opt_["lon"]
                         i_ = opt_["hb"].index(opt_["s_now"])
                         opt_["hb"].note(opt_["s_now"], L_.raw[i_], L_.v[i_] * L_.scale, speed)
+                        if "hbs" in opt_:      # the plan under the ceiling against the speed asked: only a plan scale (cold tyres) holds here
+                            opt_["hbs"].note(opt_["s_now"], L_.v[i_], L_.v[i_] * L_.scale, speed)
                     if "appr" in opt_ and opt_.get("s_now") is not None and chain is track.main:      # plan Passport: practice works up from below
                         ap_, new_ = opt_["appr"], False
                         for e_ in limit_events:

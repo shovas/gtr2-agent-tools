@@ -270,6 +270,14 @@ The stretch is 0.5 s quicker in all three. Best attempts differ by 0.4 s between
 - The three events' best attempts differ by 0.48 s (1:26.54 to 1:26.97). In event 25 the sections at 750 and 1,750 m were raised to 1.045; in the other two they stayed at 1.0. Those two places hold 0.36 s of the difference.
 - **Candidates, neither built nor agreed:** (a) let the section learner raise a held section now that the ceiling bounds the speed finally asked (change 7), which reverses R1 and needs its own test, since events 15 and 16 spun after learners raised under an older ceiling; (b) a longer practice, which changes the ten-lap objective; (c) narrower sections for the hold.
 
+## Change 10: the learner may raise under the ceiling (2026-12-26, agreed: "Test it")
+
+**Rule (`--optimum-holdback-release`, practice only, Oschersleben only):** a section the approach ceiling holds is no longer barred from rising; the ceiling bounds the speed finally asked by itself (change 7) and still climbs at most 1.5 % a certified pass. A section held by a plan scale (cold tyres) still may not rise (the failure of event 13). Off-track cuts, incident cuts, the corner learner's hold and the ceiling itself are unchanged. This reverses part of R1.
+
+**Risk.** Events 15 and 16 spun on lap 10 after learners raised under an older ceiling that did not bound the speed finally asked. A factor that rose unseen also meets the speed where the ceiling later climbs, and at points with no ceiling (under 8 m/s2 of cornering).
+
+**Test, written before driving.** Events as 25 to 27 (same practice options plus this one; attempts unchanged). **Screen (one event):** the practice completes ten laps with no off-track, the attempts are clean, and the mean `q2` best is under 1:26.55 (events 25 to 27: 1:26.55, 1:26.78, 1:26.99; mean 1:26.77). **Then two more. Pass:** all three practices complete ten laps, none ends at a barrier, at most one off-track in the three, all attempts clean, and the mean of the three `q2` means is at least 0.2 s under 1:26.77. **Fail** otherwise; an off-track that ends a practice stops the test there.
+
 ## The high-speed envelope, from logs (user's review items 4 and 5; 2026-12-26, offline)
 
 Data: 14 long sessions at Imola (2026-12-24 and 25) and 14 at Oschersleben (today). Measured by the game's own channels; "sliding" means an axle's grip reading under 0.6.

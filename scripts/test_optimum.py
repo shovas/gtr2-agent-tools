@@ -1377,6 +1377,20 @@ def lap_of(app, follow=1.0, raw=None, scale=1.0, cond=None, trouble=None, step=0
     return asked
 
 
+def t_holdback_release():
+    """Noted with the plan under the ceiling, a ceiling holds nothing and a plan scale still does."""
+    from gtr2_driving.optimum.holdback import Holdback
+    s = np.arange(0.0, 2000.0, 5.0)
+    kappa, v0, rid = np.where((s >= 500.0) & (s < 600.0), 0.02, 0.0), np.full(len(s), 30.0), np.zeros(len(s))
+    def held(learned, asked):
+        h = Holdback(s, v0, kappa, rid)
+        h.note(550.0, learned, asked, asked)
+        return bool(h.take_sections(8).any())
+    raw, capped = 30.0, 28.0
+    check("holdback release: the ceiling holds in the full count, not when noted under it; a scale holds in both",
+          held(raw, capped) and not held(capped, capped) and held(capped, capped * 0.97))
+
+
 def t_off_line():
     """A path error inside the turn is no excursion when only the outside counts; outside, on a straight, or without the option it is."""
     from gtr2_driving.optimum.longitudinal import off_line
@@ -1627,6 +1641,7 @@ def main():
     t_classify()
     t_off_cap()
     t_approach()
+    t_holdback_release()
     t_off_line()
     t_room()
     t_stack()
