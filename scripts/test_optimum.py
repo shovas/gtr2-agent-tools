@@ -1400,6 +1400,27 @@ def t_grip_warning():
     check("grip warning: off unless asked for", not plain.warned.any() and not plain.held.any())
 
 
+def t_warning_way_in():
+    """A warning also holds the way into its spot, and a later session can be held to what was driven."""
+    import json, tempfile, pathlib
+    from gtr2_driving.optimum import approach as AP, eventmem as EM
+    s = np.arange(0.0, 2000.0, 5.0)
+    kappa, v0, rid = np.zeros(len(s)), np.full(len(s), 70.0), np.zeros(len(s), int)
+    m = (s >= 500.0) & (s < 600.0)
+    kappa[m], v0[m] = 0.02, 30.0
+    app = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015, grip=0.15)
+    for _ in range(4):
+        lap_of(app, grip=lambda x: 0.8)
+    before = app.c.copy()
+    lap_of(app, grip=lambda x: 0.55 if 575.0 <= x < 600.0 else 0.8)      # only the corner's end reads low
+    cells = [int(app.cell[(s >= x) & (s < x + 25.0)][0]) for x in (500.0, 525.0, 550.0, 575.0)]
+    check("grip warning: the way into the spot goes back too", app.warned[cells[3]] and all(app.held[c] and app.c[c] < before[c] + 1e-9 for c in cells), str([round(float(app.c[c]), 3) for c in cells]))
+    with tempfile.TemporaryDirectory() as d:
+        f = pathlib.Path(d) / "m.json"
+        f.write_text(json.dumps({"approach": [1.03, 0.97, 1.05], "demonstrated": [{"ratio": 1.01}, {"ratio": 0.99}, None]}))
+        check("event memory: held to what was driven, never raised by it; the ceilings as saved without it", EM.load_approach(f, 3, True) == [1.01, 0.97, 1.05] and EM.load_approach(f, 3) == [1.03, 0.97, 1.05])
+
+
 def t_holdback_release():
     """Noted with the plan under the ceiling, a ceiling holds nothing and a plan scale still does."""
     from gtr2_driving.optimum.holdback import Holdback
@@ -1665,6 +1686,7 @@ def main():
     t_off_cap()
     t_approach()
     t_grip_warning()
+    t_warning_way_in()
     t_holdback_release()
     t_off_line()
     t_room()

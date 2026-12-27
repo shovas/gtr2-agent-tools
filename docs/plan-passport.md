@@ -320,6 +320,12 @@ A fixed reading does not work: under 0.6 it warns of 5, under 0.5 of 3 (front).
 
 **Next form, not built:** attempts load what practice last asked and drove cleanly, not one step over it; and a warning holds the cells before it too (as trouble does, 100 m).
 
+## Change 12: attempts ask only what was driven; a warning holds the way in (2026-12-26, agreed: "Build and retest")
+
+**Rules.** (a) `--optimum-approach-driven` (attempts): in any 25 m cell no more than practice asked there and drove cleanly (`proven`), not the step over it that the saved ceiling allows. (b) With `--optimum-approach-grip`, a warning also steps back and holds the cornering cells from 100 m before the warned cell.
+
+**Test, written before driving.** As change 11's: practice with changes 10 and 11 on (with (b)), attempts unchanged but for (a). **Screen (one event):** ten practice laps with no off-track, attempts clean, mean `q2` best under 1:26.55. **Then two more. Pass:** all three practices complete ten laps, at most one off-track in the three, all attempts clean, mean of the three `q2` means at least 0.2 s under 1:26.77. **Fail** otherwise.
+
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 
 **Taken up.** A new circuit is a test of the driver's understanding: what fails there is a counterexample, and the work is to learn the principle behind it, not to patch the place. The counterexamples and what they should predict elsewhere are kept in `docs/driving-counterexamples.md`. A change is challenged in a different situation before it counts as general; on one circuit it stays a hypothesis, which is where changes 8 and 9 stand. Held stages and Brno are unchanged.

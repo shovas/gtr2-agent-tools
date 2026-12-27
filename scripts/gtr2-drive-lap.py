@@ -432,6 +432,7 @@ def main():
     ap.add_argument("--optimum-approach", type=float, nargs=2, default=None, metavar=("START", "STEP"), help="plan Passport, for a speed plan never driven: practice plans every corner at most START of the plan, then at most 1+STEP times the fastest it has driven there cleanly; after an off-track one STEP lower and held. The ceilings go to the event memory and hold in its later sessions")
     ap.add_argument("--optimum-holdback-release", action="store_true", help="plan Passport change 10 (with --optimum-approach and --optimum-learn): the section learner may raise a section the approach ceiling holds, since the ceiling bounds the speed asked by itself; a section held by a plan scale (cold tyres) still may not rise")
     ap.add_argument("--optimum-approach-grip", type=float, default=0.0, metavar="DROP", help="plan Passport change 11 (with --optimum-approach): where the front grip reading has fallen DROP under what the same 25 m read on its second and third flying passes, with the car faster there, the ceiling goes a step back and holds (0.15; 0 = off)")
+    ap.add_argument("--optimum-approach-driven", action="store_true", help="plan Passport change 12 (with --optimum-event-load, after a practice with --optimum-approach): ask no more in any 25 m than practice asked there and drove cleanly, not the step over it that the saved ceiling allows")
     ap.add_argument("--optimum-approach-room", type=float, nargs=2, default=None, metavar=("ROOM", "LOSS"), help="with --optimum-approach: a pass with under ROOM m of track beside the car, LOSS m or more less than an earlier pass of the place kept, counts as trouble (0.5 0.4)")
     ap.add_argument("--optimum-cold-factors", action="store_true", help="plan Passport, with --optimum-cold-scale and --optimum-event-load: the speed increases practice learned by section (grip factors, and any raise of unfinished sections) are also applied only as far as the rear tyres have warmed")
     ap.add_argument("--optimum-cold-scale", action="store_true", help="plan M, with --optimum-time-learn in an event: in qualifying or race apply the learned speed increases only as far as the rear tyres have warmed, from their temperature at practice's first flying lap (0) to the lowest at its learning laps (1); off by default")
@@ -1436,7 +1437,7 @@ def main():
                     from gtr2_driving.optimum import linetrial as olt_, approach as oap_
                     at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
                     rid_ = olt_.regions(at_, d_["v"])[0]
-                    saved_ = oem_.load_approach(runs_ / args.optimum_event_load, oap_.Approach.cells(d_["s"])) if args.optimum_event_load else None
+                    saved_ = oem_.load_approach(runs_ / args.optimum_event_load, oap_.Approach.cells(d_["s"]), args.optimum_approach_driven) if args.optimum_event_load else None
                     if saved_ or args.optimum_approach and not args.optimum_event_load:
                         ap_ = oap_.Approach(d_["s"], opt_["v_first"], d_["kappa"], rid_, args.optimum_brake_decel or 10.5, *(args.optimum_approach or (1.0, 0.0)), room=args.optimum_approach_room, grip=args.optimum_approach_grip or None)
                         if saved_:

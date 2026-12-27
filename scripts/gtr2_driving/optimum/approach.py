@@ -20,7 +20,8 @@ always takes close to the edge is not flagged, having never had more.
 
 With `grip` = DROP, a falling front grip reading is a warning before trouble (change 11): a cell's reading is the median load-weighted front grip off
 the brake; the mean of its second and third flying passes is its reference; a later pass with the car at least FASTER over the reference speed and a
-reading DROP under the reference takes the cell a step below what was asked there, and holds it.
+reading DROP under the reference takes the cell, and the cornering cells from BACK metres before it (the way into it), a step below what was
+asked in them, and holds them (change 12).
 
 Kept apart per cell: the operational ceiling (`c`), what was certified (`proven`, the highest so far, NaN: never), what the car did (`achieved`, the
 highest share of v0), the conditions of the certifying pass, and whether a later incident speaks against it (`contradicted`). A lowered ceiling is not
@@ -152,6 +153,14 @@ class Approach:
         lowered = new < self.c[k] - 1e-9
         self.c[k], self.held[k], self.warned[k] = new, True, True
         self.warning = (int(k), float(ref), g)
+        for j in self._back(float(self.s[0]) + CELL * k):      # the way into it: the car must arrive slower too
+            if j == k or self.held[j]:
+                continue
+            was = self.top[j] if np.isfinite(self.top[j]) else self.c[j]
+            less = float(min(self.c[j], max(was / (1.0 + self.step), self.start / (1.0 + self.step) ** 2)))
+            self.contradicted[j] = self.contradicted[j] or bool(self.proven[j] >= was - 1e-6)
+            lowered = lowered or less < self.c[j] - 1e-9
+            self.c[j], self.held[j] = less, True
         return lowered
 
     def _current(self):
