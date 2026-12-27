@@ -362,6 +362,25 @@ The gap to the real pole at the best validated lap is **2.8 s** (1:26.36 against
 
 **Prediction.** Old: at least one off-track (at Oschersleben practice finished in 4 of 15 events at first). New: a practice without one; slower first laps (it starts 7 % under the plan); attempts not slower than the old driver's by more than 0.3 s. **The claim of a generally better driver stands** if the new one has fewer off-tracks and is within 0.3 s on the `q2` mean, or is 0.3 s quicker with no more off-tracks. Imola is familiar to the project: a controlled transfer and regression check, not an unseen track.
 
+### Result (2026-12-27): safer, not faster
+
+| | Old, pair 1 | New, pair 1 | New, pair 2 | Old, pair 2 |
+|---|---|---|---|---|
+| Practice: clean laps, best | 10, 1:49.49 (one off on the out lap) | 10, 1:49.78 | 10, 1:49.88 | 10, 1:49.27 |
+| First flying lap | 1:51.13 | 1:55.04 | 1:54.97 | 1:50.98 |
+| `q2` best laps | 1:49.02, 1:49.00 | 1:49.21, 1:49.26 | 1:49.66, 1:49.66 | **both stuck near 19 m/s from lap 2** |
+| `m1` best laps | 1:49.17, 1:49.21 | 1:49.82, 1:49.97 | 1:49.94, 1:50.01 | 1:48.56, 1:48.69 |
+
+**Verdict: the claim of a generally better driver does not stand.** On the attempts that finished, the new driver is 0.44 s slower on `q2` (1:49.45 against 1:49.01) and about 1.0 s slower on `m1`. It never failed: no off-track on any timed lap and no stuck run, where the old one stalled both `q2` attempts of pair 2 and went off once on an out lap. The prediction held for practice and the first laps, and was wrong on pace; the rule did not foresee a failure that is not an off-track.
+
+**What the comparison shows** (times by the speed logs, means of the fast laps):
+
+- **The old driver's failure is one already mended.** Its speed target stayed at 18.1 m/s for 91 s while the plan asked 38: the slip governor's cap set just under 20 m/s, fixed 2026-12-25 from an Oschersleben run. A fix that travelled.
+- **The ceiling costs pace in ten laps.** It starts at 0.93 of the plan and climbs 1.5 % a clean pass: the first flying lap is 4 s slower, and at corners the new driver ends asked 1.033 of the plan against the old one's 1.040 to 1.048.
+- **One corner region never rose** (0.955 while the others reached 1.00 to 1.07); at the chicane, 3,000 to 3,200 m, the new `q2` is asked 2 to 4 m/s less and loses about 0.6 s. Which rule holds it is not yet read.
+- **A gear rule's forecast was wrong by far.** In `m1` it gave 0.010 s for 2nd in two slow corners, under its 0.012 threshold, so the car stayed in 3rd and lost about 0.5 s. The flat-stretch mend of change 8 lowers the corner speed the forecast sees (21.9 against 23.9 m/s), so it falls under the threshold.
+- **Practices differ.** The new driver's `q2` moved 0.4 s between its two, the old one's `m1` 0.6 s, on the same line: one event is not a measure.
+
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 
 **Taken up.** A new circuit is a test of the driver's understanding: what fails there is a counterexample, and the work is to learn the principle behind it, not to patch the place. The counterexamples and what they should predict elsewhere are kept in `docs/driving-counterexamples.md`. A change is challenged in a different situation before it counts as general; on one circuit it stays a hypothesis, which is where changes 8 and 9 stand. Held stages and Brno are unchanged.

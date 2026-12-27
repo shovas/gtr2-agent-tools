@@ -347,6 +347,17 @@ One Imola practice of plain `optimum-m1`, then two touches of seven laps with `o
 
 - Blocks 20261226_220503, _225716, _234904.
 
+### Imola, old against new on a fresh line (2026-12-27)
+
+| | Old, pair 1 | New, pair 1 | New, pair 2 | Old, pair 2 |
+|---|---|---|---|---|
+| Practice: clean laps, best | 10, 1:49.49 (one off on the out lap) | 10, 1:49.78 | 10, 1:49.88 | 10, 1:49.27 |
+| First flying lap | 1:51.13 | 1:55.04 | 1:54.97 | 1:50.98 |
+| `q2` best laps | 1:49.02, 1:49.00 | 1:49.21, 1:49.26 | 1:49.66, 1:49.66 | **both stuck near 19 m/s from lap 2** |
+| `m1` best laps | 1:49.17, 1:49.21 | 1:49.82, 1:49.97 | 1:49.94, 1:50.01 | 1:48.56, 1:48.69 |
+
+- New: blocks 20261227_020947, _030551. Old (commit 89bd068, logs copied to runs/compare_old_89bd068): blocks 20261227_011425, _040123. Three earlier starts of the old copy drove nothing (game folder path, missing local model files).
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
