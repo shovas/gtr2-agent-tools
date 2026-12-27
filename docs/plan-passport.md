@@ -449,7 +449,16 @@ Ten clean passes from 0.93 at 1.5 % a pass could reach 1.079.
 
 Of all passes, 64 and 75 % gave a full step; 22 and 17 % gave less because the car was more than 3 % under what was asked; the rest were held or in trouble. **Both halves of the guidance's suspicion are true:** most corners simply run out of passes, and the lowest corners are held by two flags. In the plan's own lap time (arithmetic on the plan, not measured in the game), raising the trouble holds to 1.032 gives back 0.43 s at Oschersleben and 0.30 s at Imola, the warning holds 0.18 and 0.06 s, the still-climbing cells 0.53 and 0.35 s. Every corner at 1.079 would be 2.1 and 1.5 s; nobody has shown the car can drive that.
 
-### Candidates (driving-rule changes: none built, each needs the user's OK)
+### The four papers (read 2026-12-27, the user's goal)
+
+| Paper | Read | What it says | What the plan takes |
+|---|---|---|---|
+| Wischnewski, Betz and Lohmann 2019, approaching the handling limit | abstract only (publisher and university repository refuse automated access) | One scale factor on the planner's largest accelerations is adapted on line; the limit found belongs to the planner and controller together, not to the tyre | Our ratios are that idea per 25 m of lap. A vehicle-wide ratio that informs cells not yet proven is part of B3 |
+| Sui and others 2018, StageOpt | full text | Safety and gain are separate functions; the safe set is grown from a safe seed through confidence bounds that only narrow; points near the edge of the set are probed where least certain | Keeps our signals (slide, room, path error) apart from lap time. **Their bounds only narrow because their world does not change; ours does (cold tyres, fuel, a cell judged on two laps), so a hold must be open to later evidence** (candidate 1) |
+| Benciolini and others 2023, exploring in iterative Gaussian process regression | full text of the method, results in part by summary | The learned residual takes sideslip, yaw rate and steering, not a place on the track; exploration is weighted to where the model is uncertain, early, then switched off | Inputs for B3 free of place; no evidence that it transfers, so B3 stays an experiment with whole corners held out |
+| Duhr and others 2021, time-optimal gearshift | full text | The best gear depends on what the speed is worth down the whole straight, not on a rule at one point; a tuned engine-speed threshold comes close, but 2 % off it costs about 50 ms | Candidate 2 as planned: judge the gear by the time to the next braking point |
+
+### Candidates (driving-rule changes: built on the user's goal of 2026-12-27)
 
 1. **A step down that changes nothing is withdrawn.** If the symptom is still there, no smaller, at the lower speed, lift the hold and count it again only if it grows. Predicts: the chicane climbs like its neighbours with the same 2.1 m error. Refuted if the error grows with the speed. The room rule is left as it is.
 2. **The gear forecast judges the run to the next braking point,** on the plan as it now stands and not as a ceiling on the car's acceleration. Predicts: 2nd at 1,480 m, about 0.3 s. Refuted if it then takes a 2nd that only spins the rear (what the rule was built to stop). First replayed on every close corner of both circuits.
