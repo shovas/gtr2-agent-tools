@@ -413,7 +413,7 @@ Guidance to weigh, not a list to carry out. It reads the Imola comparison as the
 | C1 | Screen offline on both circuits, then drive targeted tests; keep the mature Imola champion and the change-12 baseline; Brno unseen | standing |
 | C2 | Report completion (how often an attempt finishes) beside pace given completion; never drop failed runs | for every comparison from now |
 | C3 | A common baseline, the old driver with the stuck-speed mend only, to price the new learning and supervision by themselves | when a comparison is next driven |
-| C4 | Attribute time lost on the straights to the exit, gear or throttle that caused it | offline, not started |
+| C4 | Attribute time lost on the straights to the exit, gear or throttle that caused it | done offline 2026-12-27: 0.56 of 0.74 s is inherited from the speed the stretch starts with (below) |
 
 Stitching laps together gets no more work (the audit found no fault), and anti-windup waits until piled-up requests are seen to cost something.
 
@@ -462,6 +462,20 @@ Of all passes, 64 and 75 % gave a full step; 22 and 17 % gave less because the c
 
 1. **A step down that changes nothing is withdrawn.** If the symptom is still there, no smaller, at the lower speed, lift the hold and count it again only if it grows. Predicts: the chicane climbs like its neighbours with the same 2.1 m error. Refuted if the error grows with the speed. The room rule is left as it is.
 2. **The gear forecast judges the run to the next braking point,** on the plan as it now stands and not as a ceiling on the car's acceleration. Predicts: 2nd at 1,480 m, about 0.3 s. Refuted if it then takes a 2nd that only spins the rear (what the rule was built to stop). First replayed on every close corner of both circuits.
+
+### C4: where the time lost on straights starts (2026-12-27, offline)
+
+The seven full-power stretches of Oschersleben, 18 `q2` attempt laps with changes 13 and 14, against the car book. Each stretch's loss is split in three: what follows from the speed it starts with (the car's own measured acceleration, run from the book's start speed and from ours), what the lap did against that acceleration, and how far the car's acceleration is below the book's.
+
+| Stretch | From the starting speed | Own acceleration | Car below book | Starts at (book) |
+|---|---|---|---|---|
+| 570 to 735 m | +0.11 s | +0.02 | 0.00 | 36.0 (38.3) m/s |
+| 2095 to 2475 m | **+0.25 s** | +0.03 | +0.04 | 38.7 (42.5) |
+| 3260 to 3605 m | +0.09 s | -0.03 | +0.06 | 30.3 (31.5) |
+| Four others | +0.11 s | +0.03 | +0.03 | |
+| **All** | **+0.56 s** | +0.05 | +0.13 | |
+
+So the loss on the straights is mostly **inherited from the corner before them**, not made by throttle or gear on the straight: the exit onto 2095 m alone is a quarter of a second. It is credited there, to the corner's exit speed. Limits: the book is a model (its start speed may not be reachable), and only full-power stretches are counted.
 
 ## Changes 13 and 14: a hold looked at again, a gear judged to the next braking (2026-12-27, built on the user's goal)
 
