@@ -1421,6 +1421,44 @@ def t_warning_way_in():
         check("event memory: held to what was driven, never raised by it; the ceilings as saved without it", EM.load_approach(f, 3, True) == [1.01, 0.97, 1.05] and EM.load_approach(f, 3) == [1.03, 0.97, 1.05])
 
 
+def t_recheck():
+    """A hold that rests on a path error alone is withdrawn when the error stays the same although the car was slower."""
+    from gtr2_driving.optimum import approach as AP
+    s = np.arange(0.0, 2000.0, 5.0)
+    kappa, v0, rid = np.zeros(len(s)), np.full(len(s), 70.0), np.zeros(len(s), int)
+    m = (s >= 500.0) & (s < 600.0)
+    kappa[m], v0[m] = 0.02, 30.0
+
+    def drive(app, laps, err, slide=False):
+        for _ in range(laps):
+            cap = app.ceiling()
+            for q in np.arange(0.0, app.length + 30.0, 0.7):
+                x = q % app.length
+                p = float(np.interp(x, app.s, np.minimum(app.v0 * 2.0, cap), period=app.length))
+                e = err(app, x)
+                wide = e > 2.0 and 540.0 <= x < 575.0
+                app.sample(float(x), p, p, None, wide or slide and wide, err=e, lone=wide and not slide)
+            app.at, app.buf = None, []
+    bend = lambda app, x: 2.1 if 540.0 <= x < 575.0 else 0.3      # the same error at any speed
+    k = lambda app: int(app.cell[(s >= 550.0)][0])
+
+    old = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
+    drive(old, 8, bend)
+    check("path error, no recheck: two passes hold the spot for good", old.held[k(old)] and old.c[k(old)] < 0.93)
+    new = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015, recheck=True)
+    drive(new, 2, bend)
+    held = bool(new.held[k(new)])
+    drive(new, 8, bend)
+    check("path error unchanged on slower passes: the hold is withdrawn and the spot climbs", held and not new.held[k(new)] and new.c[k(new)] > 0.99, "%.3f" % new.c[k(new)])
+    fast = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015, recheck=True)
+    grows = lambda app, x: (2.1 + 30.0 * max(app.c[k(app)] - 0.905, 0.0)) if 540.0 <= x < 575.0 else 0.3      # this one is the speed's
+    drive(fast, 10, grows)
+    check("path error that shrinks as the car slows stays held", fast.held[k(fast)] or fast.c[k(fast)] < 0.93, "%.3f" % fast.c[k(fast)])
+    slid = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015, recheck=True)
+    drive(slid, 10, bend, slide=True)
+    check("a slide at the spot is never withdrawn", slid.held[k(slid)])
+
+
 def t_holdback_release():
     """Noted with the plan under the ceiling, a ceiling holds nothing and a plan scale still does."""
     from gtr2_driving.optimum.holdback import Holdback
@@ -1687,6 +1725,7 @@ def main():
     t_approach()
     t_grip_warning()
     t_warning_way_in()
+    t_recheck()
     t_holdback_release()
     t_off_line()
     t_room()

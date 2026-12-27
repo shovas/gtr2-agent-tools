@@ -133,10 +133,27 @@ def t_gain():
     ds = [2.0 * i for i in range(400)]
     a, b = corner_gain(CAR, 3, 2, 28.5, 2.0, (ds, pv, 800.0, 0.0)), corner_gain(CAR, 3, 2, 28.5, 2.0, (ds, pw, 800.0, 0.0))
     check("corner gear: 2nd gains nothing where 3rd follows the plan, and gains out of a slow corner", a < 0.005 < b, "%.3f %.3f" % (a, b))
+    from drivetrain import exit_gain
+    n, step = 400, 2.0
+    d = [step * i for i in range(n)]
+    kap = [0.03 if i < 20 else 0.0 for i in range(n)]
+    def run(brake_at):      # out of a 22 m/s corner; a plan that rises slowly, then braking at brake_at m
+        return [22.0 if i == 0 else (min(60.0, (22.0 ** 2 + 2 * 3.0 * step * i) ** 0.5) if step * i < brake_at else 18.0) for i in range(n)]
+    drv = ([0.0, 100.0], [10.0, 10.0])
+    far, short = [exit_gain(CAR, 3, 2, 28.5, 2.0, (d, run(x), kap, 800.0, 0.0), drv) for x in (350.0, 16.0)]
+    held = corner_gain(CAR, 3, 2, 28.5, 2.0, (d, run(350.0), 800.0, 0.0))
+    check("corner gear to the next braking: the early plan no longer hides 2nd's pull; nothing to gain where braking follows at once", far > 0.15 > held and short < 0.05, "%.3f against %.3f, %.3f" % (far, held, short))
+    check("the same where the tyres have nothing left to give: no gain", exit_gain(CAR, 3, 2, 28.5, 2.0, (d, run(350.0), kap, 800.0, 0.0), ([0.0, 100.0], [2.0, 2.0])) < 0.01)
+    import time
+    t0 = time.perf_counter()
+    for _ in range(10):
+        exit_gain(CAR, 3, 2, 28.5, 2.0, (d, run(700.0), kap, 800.0, 0.0), drv)
+    ms = (time.perf_counter() - t0) * 100.0
+    check("cost of one forecast to the next braking (once a corner a lap)", ms < 20.0, "%.1f ms" % ms)
     import re
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gtr2-drive-lap.py"), encoding="utf-8").read()
     gear, rest = [set(re.findall(r'opt_\["(\w+)"\] = ', x)) for x in (lambda i, j: (src[i:j], src[:i] + src[j:]))(src.index("gat_ = None      # plan H C2a"), src.index("if args.debug_stop and args.debug_stop[0] <= now"))]
-    check("the gear code shares no stored value with the rest of the driver (K35 once overwrote K32's learner)", not gear & rest, str(sorted(gear & rest)))
+    check("the gear code shares no stored value with the rest of the driver (K35 once overwrote K32's learner)", not (gear & rest) - {"mins"}, str(sorted(gear & rest)))      # mins: the cache is emptied on purpose after a factor update (plan M item 7)
     import time
     t0 = time.perf_counter()
     for _ in range(50):

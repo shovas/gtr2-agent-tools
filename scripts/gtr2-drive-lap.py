@@ -434,6 +434,8 @@ def main():
     ap.add_argument("--optimum-approach-grip", type=float, default=0.0, metavar="DROP", help="plan Passport change 11 (with --optimum-approach): where the front grip reading has fallen DROP under what the same 25 m read on its second and third flying passes, with the car faster there, the ceiling goes a step back and holds (0.15; 0 = off)")
     ap.add_argument("--optimum-approach-driven", action="store_true", help="plan Passport change 12 (with --optimum-event-load, after a practice with --optimum-approach): ask no more in any 25 m than practice asked there and drove cleanly, not the step over it that the saved ceiling allows")
     ap.add_argument("--optimum-approach-room", type=float, nargs=2, default=None, metavar=("ROOM", "LOSS"), help="with --optimum-approach: a pass with under ROOM m of track beside the car, LOSS m or more less than an earlier pass of the place kept, counts as trouble (0.5 0.4)")
+    ap.add_argument("--optimum-approach-recheck", action="store_true", help="plan Passport change 13 (with --optimum-approach): a hold that rests on the path error alone is withdrawn when two later passes, slower at the spot, were off the line by the same amount (the speed was not the cause); a larger error still counts")
+    ap.add_argument("--optimum-gear-to-brake", type=float, default=0.0, metavar="S", help="plan Passport change 14 (with --optimum-gear-ahead): take the lower of two gears for a corner only if it gains S seconds over the run to the next braking point, on the plan as it now stands (replaces --optimum-gear-corner-predict's forecast, which stops after 3 s and holds both cars at a plan saved on the first flying lap)")
     ap.add_argument("--optimum-cold-factors", action="store_true", help="plan Passport, with --optimum-cold-scale and --optimum-event-load: the speed increases practice learned by section (grip factors, and any raise of unfinished sections) are also applied only as far as the rear tyres have warmed")
     ap.add_argument("--optimum-cold-scale", action="store_true", help="plan M, with --optimum-time-learn in an event: in qualifying or race apply the learned speed increases only as far as the rear tyres have warmed, from their temperature at practice's first flying lap (0) to the lowest at its learning laps (1); off by default")
     ap.add_argument("--optimum-time-bold", type=float, default=0.0, metavar="SECONDS", help="plan M time learner: a lap pair that says a corner's faster or slower speed by more than this many seconds (per probe) moves it two steps, still under its cap; 0 = one step always (default)")
@@ -1439,7 +1441,7 @@ def main():
                     rid_ = olt_.regions(at_, d_["v"])[0]
                     saved_ = oem_.load_approach(runs_ / args.optimum_event_load, oap_.Approach.cells(d_["s"]), args.optimum_approach_driven) if args.optimum_event_load else None
                     if saved_ or args.optimum_approach and not args.optimum_event_load:
-                        ap_ = oap_.Approach(d_["s"], opt_["v_first"], d_["kappa"], rid_, args.optimum_brake_decel or 10.5, *(args.optimum_approach or (1.0, 0.0)), room=args.optimum_approach_room, grip=args.optimum_approach_grip or None)
+                        ap_ = oap_.Approach(d_["s"], opt_["v_first"], d_["kappa"], rid_, args.optimum_brake_decel or 10.5, *(args.optimum_approach or (1.0, 0.0)), room=args.optimum_approach_room, grip=args.optimum_approach_grip or None, recheck=args.optimum_approach_recheck)
                         if saved_:
                             ap_.load(saved_)
                             print("approach: practice's ceilings by corner " + " ".join("%.3f" % q_ for q_ in ap_.r), flush=True)
@@ -2521,13 +2523,16 @@ def main():
                             if cargears.torque(gearcar, r_) * g_[n_ - 1] >= args.optimum_gear_force_frac * best_[1]:
                                 best_ = (n_, best_[1])
                                 break
-                    if best_ is not None and args.optimum_gear_corner_predict > 0.0 and best_[0] < min(gear_, len(g_)) and (opt_.get("pull") or opt_.get("roll")):      # K36: the lower gear only if it lets the car leave the corner faster; a 2nd that gains nothing only loads the rear tyres
+                    if best_ is not None and (args.optimum_gear_corner_predict > 0.0 or args.optimum_gear_to_brake > 0.0) and best_[0] < min(gear_, len(g_)) and (opt_.get("pull") or opt_.get("roll")):      # K36: the lower gear only if it lets the car leave the corner faster; a 2nd that gains nothing only loads the rear tyres
                         ck_ = (round(dmin_[0] + opt_["s_now"]) // 10 % int(lo_.length // 10 + 1), best_[0], tel["lap"])
                         cg_ = opt_.setdefault("corner_gain", {})
                         if ck_ not in cg_:
-                            cg_[ck_] = drivetrain.corner_gain(gearcar, best_[0] + 1, best_[0], opt_.get("pull") or opt_["roll"], opt_.get("loss") or 2.0, (opt_["plan_s"], opt_["plan_v"], lo_.length, dmin_[0] + opt_["s_now"]))
+                            if args.optimum_gear_to_brake > 0.0:      # change 14
+                                cg_[ck_] = drivetrain.exit_gain(gearcar, best_[0] + 1, best_[0], opt_.get("pull") or opt_["roll"], opt_.get("loss") or 2.0, (lo_.s.tolist(), (lo_.v * lo_.scale).tolist(), lo_.kappa.tolist(), lo_.length, dmin_[0] + opt_["s_now"]), (lo_.gv, lo_.drive), lat_max=args.optimum_lat_max or 24.0, decel=args.optimum_brake_decel or 10.5)
+                            else:
+                                cg_[ck_] = drivetrain.corner_gain(gearcar, best_[0] + 1, best_[0], opt_.get("pull") or opt_["roll"], opt_.get("loss") or 2.0, (opt_["plan_s"], opt_["plan_v"], lo_.length, dmin_[0] + opt_["s_now"]))
                             live_event("GEAR", now - t0, x, z, speed, "corner at %.1f m/s: gear %d instead of %d gains %.3f s" % (dmin_[1], best_[0], best_[0] + 1, cg_[ck_]))
-                        if cg_[ck_] < args.optimum_gear_corner_predict:
+                        if cg_[ck_] < (args.optimum_gear_to_brake or args.optimum_gear_corner_predict):
                             best_ = (best_[0] + 1, best_[1])
                     gat_ = best_[0] if best_ is not None else gear_
             pwr_, brk_, up_ok = shared["duty"], shared["brake"], None      # up_ok: K29 True or False, None = the old rules
@@ -3180,8 +3185,11 @@ def main():
                             _w = tel["wheels"]
                             grip_ = sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (0, 1)) / max(max(_w[0]["load"], 0.0) + max(_w[1]["load"], 0.0), 1.0)
                         warn_ = ap_.warning
-                        if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"]), cond_, opt_.get("sliding", False) or wide_, room_, grip_):
+                        if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"]), cond_, opt_.get("sliding", False) or wide_, room_, grip_, abs(opt_["e_now"]) if "e_now" in opt_ else None, bool(wide_ and not opt_.get("sliding", False))):
                             new_ = True
+                        if ap_.released:
+                            live_event("OPTIMUM", now - t0, x, z, speed, "approach: path error unchanged on slower passes: holds withdrawn at " + " ".join("%d" % (25 * i_) for i_ in ap_.released) + " m")
+                            ap_.released = []
                         if ap_.warning is not warn_:
                             live_event("OPTIMUM", now - t0, x, z, speed, "approach: grip warning at %d m, front grip %.2f from %.2f: a step back, held" % (25 * ap_.warning[0], ap_.warning[2], ap_.warning[1]))
                         if new_:

@@ -23,6 +23,10 @@ the brake; the mean of its second and third flying passes is its reference; a la
 reading DROP under the reference takes the cell, and the cornering cells from BACK metres before it (the way into it), a step below what was
 asked in them, and holds them (change 12).
 
+With `recheck` = True a hold that rests on the path error alone is looked at again (change 13): where the car later passed the same spot slower and
+was off its line by the same amount, the speed was not the cause. Two such passes and the cells that error took down get their ceiling back, and only
+a larger error counts there again. A slide, a shortage of room, a grip warning or an off-track on a cell keeps its hold for good.
+
 Kept apart per cell: the operational ceiling (`c`), what was certified (`proven`, the highest so far, NaN: never), what the car did (`achieved`, the
 highest share of v0), the conditions of the certifying pass, and whether a later incident speaks against it (`contradicted`). A lowered ceiling is not
 evidence: `proven` only ever comes from a pass. Nothing here names a track or a corner, and nothing is kept beyond the event.
@@ -37,10 +41,14 @@ SLACK = 0.03      # a pass certifies at most this over the car's own speed (in c
 BACK = 100.0      # m: an off-track this close after a corner region's start is also the region before it; trouble reaches this far back
 FASTER = 1.005    # a grip warning needs the car this much faster there than on the reference passes
 GRIPS = 3         # grip readings that make a pass's reading
+SLOWER = 0.01     # recheck: a later pass this much slower at the spot has tried the step down
+SAME = 0.1        # recheck: m the path error may be smaller and still be the same error
+GROWN = 0.2       # recheck: m it may be larger; past this it is a new trouble
+AGAIN = 2         # recheck: such passes before a hold is withdrawn
 
 
 class Approach:
-    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None):
+    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None, recheck=False):
         self.s, self.v0 = np.asarray(s, float), np.asarray(v0, float)
         self.rid = np.asarray(rid, int)
         self.corner = self.v0 ** 2 * np.abs(np.asarray(kappa, float)) > LAT
@@ -76,6 +84,14 @@ class Approach:
         self.greads = [[] for _ in range(n)]  # the reference readings of each cell
         self.warned = np.zeros(n, bool)       # cells a falling grip reading stepped back
         self.warning = None                   # the latest: (cell, reference reading, reading)
+        self.recheck = bool(recheck)
+        self.cause = [None] * n               # why a cell was taken down: "path" (the path error alone) or "other"
+        self.before = np.full(n, np.nan)      # its ceiling before the first step down from a path error
+        self.source = np.full(n, -1)          # the cell where that path error was
+        self.spot = {}                        # by that cell: the error and the car's share of v0 on its first pass, and the passes that agree
+        self.tol = np.zeros(n)                # m of path error a place is known to have (0: none)
+        self.peak, self.pace = 0.0, []        # the pass under way: its largest path error, the car's share of v0
+        self.released = []                    # cells whose error was found not to be the speed's, for the log
 
     @staticmethod
     def cells(s):
@@ -151,7 +167,7 @@ class Approach:
         new = float(min(self.c[k], max(top / (1.0 + self.step), self.start / (1.0 + self.step) ** 2)))
         self.contradicted[k] = self.contradicted[k] or bool(self.proven[k] >= top - 1e-6)
         lowered = new < self.c[k] - 1e-9
-        self.c[k], self.held[k], self.warned[k] = new, True, True
+        self.c[k], self.held[k], self.warned[k], self.cause[k] = new, True, True, "other"
         self.warning = (int(k), float(ref), g)
         for j in self._back(float(self.s[0]) + CELL * k):      # the way into it: the car must arrive slower too
             if j == k or self.held[j]:
@@ -160,7 +176,7 @@ class Approach:
             less = float(min(self.c[j], max(was / (1.0 + self.step), self.start / (1.0 + self.step) ** 2)))
             self.contradicted[j] = self.contradicted[j] or bool(self.proven[j] >= was - 1e-6)
             lowered = lowered or less < self.c[j] - 1e-9
-            self.c[j], self.held[j] = less, True
+            self.c[j], self.held[j], self.cause[j] = less, True, "other"
         return lowered
 
     def _current(self):
@@ -172,10 +188,17 @@ class Approach:
         d = (s_now - self.s + self.length / 2.0) % self.length - self.length / 2.0
         return sorted({int(k) for k in self.cell[self.corner & (d >= 0.0) & (d <= BACK)]})
 
-    def _take_down(self, s_now):
-        """Trouble at s_now: the cells that brought the car there go a step below what was asked in them. True when a ceiling was lowered."""
+    def _take_down(self, s_now, at=None):
+        """Trouble at s_now: the cells that brought the car there go a step below what was asked in them. True when a ceiling was lowered.
+        at: the cell of a path error that is the only trouble (recheck), else None."""
         lowered = False
+        if at is not None and at not in self.spot:
+            self.spot[at] = {"err": None, "pace": None, "ok": 0, "done": False}
         for k in self._back(s_now):
+            if at is None:
+                self.cause[k] = "other"      # a slide or a shortage of room here: nothing gives this back
+            elif self.cause[k] is None:
+                self.cause[k], self.before[k], self.source[k] = "path", self.c[k], at
             if self.troubled[k] == self.npass[k] or self.held[k]:
                 continue      # once a pass
             top = self._current() if k == self.at else self.top[k]
@@ -189,14 +212,42 @@ class Approach:
             self.c[k] = new
         return lowered
 
-    def sample(self, s_now, speed, plan, cond=None, trouble=False, room=None, grip=None):
+    def _again(self, k):
+        """The path error's spot, just passed: still there although the car was slower? Then give back what it took."""
+        rec = self.spot.get(k)
+        if rec is None or rec["done"] or not self.pace:
+            return False
+        pace = float(np.median(self.pace))
+        if rec["err"] is None:      # the pass of the first flag
+            rec["err"], rec["pace"] = self.peak, pace
+            return False
+        if not rec["err"] - SAME <= self.peak <= rec["err"] + GROWN:
+            rec["ok"] = 0
+        elif pace <= rec["pace"] * (1.0 - SLOWER):
+            rec["ok"] += 1
+        if rec["ok"] < AGAIN:
+            return False
+        rec["done"] = True
+        for j in (k - 1, k, k + 1):
+            self.tol[j % len(self.c)] = rec["err"] + GROWN
+        back = [int(j) for j in np.flatnonzero(self.source == k) if self.cause[j] == "path"]
+        for j in back:
+            self.c[j], self.held[j] = max(self.c[j], self.before[j]), False
+        self.released = back
+        return bool(back)
+
+    def sample(self, s_now, speed, plan, cond=None, trouble=False, room=None, grip=None, err=None, lone=False):
         """One loop at lap distance s_now: the car's speed and the speed asked of it. True when the ceiling changed.
         cond: the conditions now (a dict, or a function giving one), kept with a ratio this pass certifies. room: metres of track beside the car.
-        grip: the load-weighted front grip reading, off the brake (None: braking, or not read)."""
+        grip: the load-weighted front grip reading, off the brake (None: braking, or not read).
+        err: the path error, m, either side. lone: the path error is the only trouble now (`trouble` then comes from it)."""
         i = self.index(s_now)
         k, changed = int(self.cell[i]), False
         if k != self.at:
-            changed = self._close(cond)
+            if self.recheck and self.at is not None:
+                changed = self._again(self.at)
+            changed = self._close(cond) or changed
+            self.peak, self.pace = 0.0, []
             if self.at is not None and np.isfinite(self.low):
                 self.roomy[self.at] = np.fmax(self.roomy[self.at], self.low)
             self.at, self.buf, self.low, self.gbuf = k, [], np.inf, []
@@ -205,12 +256,19 @@ class Approach:
             self.buf.append((min(plan / base, float(self.c[k])), speed / base, i))      # never past the cell's own ceiling
         if self.drop is not None and grip is not None:
             self.gbuf.append((float(grip), speed / float(np.interp(s_now % self.length, self.s, self.v0, period=self.length))))
+        if self.recheck:
+            self.pace.append(speed / float(np.interp(s_now % self.length, self.s, self.v0, period=self.length)))
+            if err is not None:
+                self.peak = max(self.peak, float(err))
+                if lone and err <= self.tol[k]:      # the error this place is known to have: not the speed's
+                    trouble = False
         if self.room is not None and room is not None:
             self.low = min(self.low, float(room))
             if self.pairs[k] and room < self.room[0] and self.roomy[k] - room > self.room[1]:      # (NaN on a first pass: never)
                 self.tight[k] = trouble = True
+                lone = False
         if trouble:
-            changed = self._take_down(s_now % self.length) or changed
+            changed = self._take_down(s_now % self.length, k if lone and self.recheck else None) or changed
         return changed
 
     def off(self, s_off):
@@ -227,7 +285,7 @@ class Approach:
                 new = min(new, float(self.proven[k]))
                 self.contradicted[k] = self.contradicted[k] or bool(self.proven[k] >= top - 1e-6)
             lowered = lowered or new < self.c[k] - 1e-9
-            self.c[k], self.held[k] = new, True
+            self.c[k], self.held[k], self.cause[k] = new, True, "other"
         if self.at is not None and self.held[self.at]:
             self.buf = []
         return lowered

@@ -4,6 +4,10 @@ PedalOwner   one writer at a time on the clutch pedal; a later taker wins and th
 LiveClutch   anti-stall: pedal position from wheel speed, gear, brake and spin (K34).
 change_gain  seconds a gear change gains over keeping the gear, by driving both forward against the plan's next braking (K35).
 """
+import math
+
+import numpy as np
+
 try:
     import cargears      # the driver has this folder on its path
 except ImportError:
@@ -189,3 +193,49 @@ def drive_stay(car, gear, roll, loss, plan, v_top, dt=0.05, horizon=8.0, mass=12
         top = max(top, v1)
         s, v, t = s + 0.5 * (v + v1) * dt, v1, t + dt
     return 99.0
+
+
+def exit_gain(car, high, low, roll, loss, path, drive, lat_max=24.0, decel=13.0, neutral=0.09, dt=0.02, mass=1265.0, reach=900.0):
+    """Seconds gained by leaving a corner in gear `low` instead of `high`, over the whole run to the next braking point.
+
+    corner_gain holds both cars at the speed plan, which was saved early (under --optimum-approach's ceiling) and rises no faster than it was
+    asked to, and it stops after 3 s and drops the speed gained. At Imola it gave 0.04 s for a 2nd that measured 0.24 to 0.42 s better. Here
+    the plan says only where the run ends and what must not be exceeded there; the cars accelerate as their gear and the grip left allow.
+
+    path: (distances, speeds, curvature, lap length, the slowest point's distance, or one shortly before it). drive: (speeds, the car's largest
+    forward acceleration at them). The run ends where the plan first falls 1 m/s under its own maximum (at most `reach` m); within it the plan's
+    speed, a corner's lateral limit (the slowest point's own lateral acceleration) and the braking into the end are the most either car may do."""
+    ps, pv, kap, length, s0 = path
+    n, step = len(pv), length / len(pv)
+    i0 = int((s0 % length) / step)
+    j = i0
+    while (j - i0) * step <= 100.0 and pv[j % n] <= pv[i0 % n] + 1.0:      # a flat stretch is named by where it begins: its lowest point, before the speed rises again
+        j += 1
+    i0 = min(range(i0, j), key=lambda i: pv[i % n]) % n
+    top, m = pv[i0], 1
+    while m * step < reach and pv[(i0 + m) % n] >= top - 1.0:
+        top = max(top, pv[(i0 + m) % n])
+        m += 1
+    lat = max(pv[i0] ** 2 * abs(kap[i0]), 8.0)
+    cap = [max(pv[(i0 + i) % n], math.sqrt(lat / max(abs(kap[(i0 + i) % n]), 1e-6))) for i in range(m)]
+    cap[-1] = pv[(i0 + m - 1) % n]
+    for i in range(m - 2, -1, -1):
+        cap[i] = min(cap[i], math.sqrt(cap[i + 1] ** 2 + 2.0 * decel * step))
+    end, times = (m - 1) * step, []
+    for g in (high, low):
+        v, s, t, off = pv[i0], 0.0, 0.0, 0.0
+        while s < end and t < 30.0:
+            r = roll * v * car["gears"][g - 1]
+            i = min(int(s / step), m - 1)
+            if off > 0.0:
+                a, off = -loss, off - dt
+            elif r >= 0.985 * car["limit"] and g < len(car["gears"]):
+                a, g, off = -loss, g + 1, neutral - dt
+            else:
+                used = v * v * abs(kap[(i0 + i) % n]) / lat_max
+                grip = float(np.interp(v, drive[0], drive[1])) * math.sqrt(max(1.0 - used * used, 0.09))      # a low gear cannot use more than the tyres have left
+                a = min(cargears.torque(car, r) * car["gears"][g - 1] * roll / RPM / mass - loss, grip)
+            v1 = min(v + a * dt, cap[min(int((s + v * dt) / step), m - 1)])
+            s, v, t = s + 0.5 * (v + v1) * dt, v1, t + dt
+        times.append(t - (s - end) / max(v, 5.0))      # both timed to the same place
+    return times[0] - times[1]
