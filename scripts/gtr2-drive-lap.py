@@ -431,6 +431,7 @@ def main():
     ap.add_argument("--optimum-time-alt", type=float, default=0.0, metavar="ADD", help="plan M diagnostic, qualifying only (with --optimum-event-load): on half of the flying laps (order ABBA from lap 2), plan ADD faster (0.01 = 1 %%) in the corners whose practice multiplier reached the most the lap pairs allow; which lap starts is drawn with the seed; off by default")
     ap.add_argument("--optimum-approach", type=float, nargs=2, default=None, metavar=("START", "STEP"), help="plan Passport, for a speed plan never driven: practice plans every corner at most START of the plan, then at most 1+STEP times the fastest it has driven there cleanly; after an off-track one STEP lower and held. The ceilings go to the event memory and hold in its later sessions")
     ap.add_argument("--optimum-holdback-release", action="store_true", help="plan Passport change 10 (with --optimum-approach and --optimum-learn): the section learner may raise a section the approach ceiling holds, since the ceiling bounds the speed asked by itself; a section held by a plan scale (cold tyres) still may not rise")
+    ap.add_argument("--optimum-approach-grip", type=float, default=0.0, metavar="DROP", help="plan Passport change 11 (with --optimum-approach): where the front grip reading has fallen DROP under what the same 25 m read on its second and third flying passes, with the car faster there, the ceiling goes a step back and holds (0.15; 0 = off)")
     ap.add_argument("--optimum-approach-room", type=float, nargs=2, default=None, metavar=("ROOM", "LOSS"), help="with --optimum-approach: a pass with under ROOM m of track beside the car, LOSS m or more less than an earlier pass of the place kept, counts as trouble (0.5 0.4)")
     ap.add_argument("--optimum-cold-factors", action="store_true", help="plan Passport, with --optimum-cold-scale and --optimum-event-load: the speed increases practice learned by section (grip factors, and any raise of unfinished sections) are also applied only as far as the rear tyres have warmed")
     ap.add_argument("--optimum-cold-scale", action="store_true", help="plan M, with --optimum-time-learn in an event: in qualifying or race apply the learned speed increases only as far as the rear tyres have warmed, from their temperature at practice's first flying lap (0) to the lowest at its learning laps (1); off by default")
@@ -1437,7 +1438,7 @@ def main():
                     rid_ = olt_.regions(at_, d_["v"])[0]
                     saved_ = oem_.load_approach(runs_ / args.optimum_event_load, oap_.Approach.cells(d_["s"])) if args.optimum_event_load else None
                     if saved_ or args.optimum_approach and not args.optimum_event_load:
-                        ap_ = oap_.Approach(d_["s"], opt_["v_first"], d_["kappa"], rid_, args.optimum_brake_decel or 10.5, *(args.optimum_approach or (1.0, 0.0)), room=args.optimum_approach_room)
+                        ap_ = oap_.Approach(d_["s"], opt_["v_first"], d_["kappa"], rid_, args.optimum_brake_decel or 10.5, *(args.optimum_approach or (1.0, 0.0)), room=args.optimum_approach_room, grip=args.optimum_approach_grip or None)
                         if saved_:
                             ap_.load(saved_)
                             print("approach: practice's ceilings by corner " + " ".join("%.3f" % q_ for q_ in ap_.r), flush=True)
@@ -3173,8 +3174,15 @@ def main():
                         cond_ = lambda: {"rear_c": round(sum(sum(w_["temps"]) / 3.0 for w_ in tel["wheels"][2:4]) / 2.0 - 273.15, 1) if tel.get("wheels") else None, "fuel_l": _gw.fuel()}
                         wide_ = "e_now" in opt_ and olo_.off_line(opt_["e_now"], opt_["turn_now"], opt_["i_now"], opt_.get("sides"), args.optimum_learn_err, args.optimum_learn_err_room, args.optimum_learn_err_outside)
                         room_ = olo_.edge_room(opt_["e_now"], opt_["i_now"], opt_["sides"]) if "e_now" in opt_ and opt_.get("sides") is not None else None
-                        if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"]), cond_, opt_.get("sliding", False) or wide_, room_):
+                        grip_ = None
+                        if args.optimum_approach_grip > 0.0 and tel.get("wheels") and tel["inputs"][1] < 0.05:      # front grip off the brake, weighted by wheel load
+                            _w = tel["wheels"]
+                            grip_ = sum(_w[i_]["grip"] * max(_w[i_]["load"], 0.0) for i_ in (0, 1)) / max(max(_w[0]["load"], 0.0) + max(_w[1]["load"], 0.0), 1.0)
+                        warn_ = ap_.warning
+                        if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"]), cond_, opt_.get("sliding", False) or wide_, room_, grip_):
                             new_ = True
+                        if ap_.warning is not warn_:
+                            live_event("OPTIMUM", now - t0, x, z, speed, "approach: grip warning at %d m, front grip %.2f from %.2f: a step back, held" % (25 * ap_.warning[0], ap_.warning[2], ap_.warning[1]))
                         if new_:
                             opt_["lon"].set_ceiling(ap_.ceiling())
                         if tel["lap"] != opt_.get("appr_lap"):

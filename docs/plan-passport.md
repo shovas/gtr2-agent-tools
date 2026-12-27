@@ -302,6 +302,16 @@ A fixed reading does not work: under 0.6 it warns of 5, under 0.5 of 3 (front).
 - **Missed:** event 21's off (1,395 m, lap 8).
 - **What this is not:** the threshold was chosen on these same logs (0.10 to 0.20 give the same seven); one track and car; the grip reading is the game's; tyre temperature is mixed into it; a replay cannot show what the car would do after backing off.
 
+## Change 11: a falling grip reading steps back (2026-12-26, agreed: "Build and test")
+
+**Rule (`--optimum-approach-grip 0.15`, practice):** each 25 m cell's front grip reading (load-weighted, off the brake, median of a pass) on its second and third flying passes is its reference. A later pass with the car at least 0.5 % faster there and a reading 0.15 lower takes the cell's ceiling a step below what was asked, and holds it. It names no track or corner.
+
+**Replay of the built code over the 14 practices:** the same as the analysis: 7 of 8 off-tracks warned at the same places and laps, clean practices warned in 0 to 2 cells, on laps 9 and 10.
+
+**What the test must show.** Alone, on today's adopted setup, the rule would almost never act (clean practices stay under it), so it could show no benefit. It is tested where it is needed: **with change 10 on** (`--optimum-holdback-release`), the setup that went off in event 28.
+
+**Test, written before driving.** Events as 25 to 27 with both options in practice; attempts unchanged. **Screen (one event):** ten practice laps with no off-track, attempts clean, mean `q2` best under 1:26.55. **Then two more. Pass:** all three practices complete ten laps, at most one off-track in the three, all attempts clean, mean of the three `q2` means at least 0.2 s under 1:26.77. **Fail** otherwise. **Expected:** warnings at 375 to 425 m around lap 8 and at the 1,380 m bend; the practice more likely than not to stay on; the attempts at risk, since the released factors reach them and the rule does not act there (event 28's attempt went off at 2,055 m, which no warning in practice would have covered).
+
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 
 **Taken up.** A new circuit is a test of the driver's understanding: what fails there is a counterexample, and the work is to learn the principle behind it, not to patch the place. The counterexamples and what they should predict elsewhere are kept in `docs/driving-counterexamples.md`. A change is challenged in a different situation before it counts as general; on one circuit it stays a hypothesis, which is where changes 8 and 9 stand. Held stages and Brno are unchanged.

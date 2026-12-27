@@ -18,6 +18,10 @@ With `room` = (R, L), lack of room is trouble too: a cell passed with under R me
 it kept on an earlier pass. The distance from the planned line says nothing about this where the line itself runs near the edge. A place the line
 always takes close to the edge is not flagged, having never had more.
 
+With `grip` = DROP, a falling front grip reading is a warning before trouble (change 11): a cell's reading is the median load-weighted front grip off
+the brake; the mean of its second and third flying passes is its reference; a later pass with the car at least FASTER over the reference speed and a
+reading DROP under the reference takes the cell a step below what was asked there, and holds it.
+
 Kept apart per cell: the operational ceiling (`c`), what was certified (`proven`, the highest so far, NaN: never), what the car did (`achieved`, the
 highest share of v0), the conditions of the certifying pass, and whether a later incident speaks against it (`contradicted`). A lowered ceiling is not
 evidence: `proven` only ever comes from a pass. Nothing here names a track or a corner, and nothing is kept beyond the event.
@@ -30,10 +34,12 @@ CELL = 25.0       # m: the length of lap over which speed is certified and limit
 NEED = 3          # cornering samples that make a pass of a cell, and they must come from at least half its cornering points
 SLACK = 0.03      # a pass certifies at most this over the car's own speed (in corners the car runs at 0.99 of the ask, events 17 to 20)
 BACK = 100.0      # m: an off-track this close after a corner region's start is also the region before it; trouble reaches this far back
+FASTER = 1.005    # a grip warning needs the car this much faster there than on the reference passes
+GRIPS = 3         # grip readings that make a pass's reading
 
 
 class Approach:
-    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None):
+    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None):
         self.s, self.v0 = np.asarray(s, float), np.asarray(v0, float)
         self.rid = np.asarray(rid, int)
         self.corner = self.v0 ** 2 * np.abs(np.asarray(kappa, float)) > LAT
@@ -64,6 +70,11 @@ class Approach:
         self.roomy = np.full(n, np.nan)       # the most track an earlier pass kept beside the car at its tightest, m
         self.low = np.inf                     # the same on the pass under way
         self.tight = np.zeros(n, bool)        # cells once short of room
+        self.drop = None if grip is None else float(grip)
+        self.gbuf = []                        # (front grip, share of v0) on the pass under way
+        self.greads = [[] for _ in range(n)]  # the reference readings of each cell
+        self.warned = np.zeros(n, bool)       # cells a falling grip reading stepped back
+        self.warning = None                   # the latest: (cell, reference reading, reading)
 
     @staticmethod
     def cells(s):
@@ -110,6 +121,8 @@ class Approach:
         self.top[k] = float(np.median(q))
         trouble = self.troubled[k] == self.npass[k]
         self.npass[k] += 1
+        if self.drop is not None and not self.held[k] and self._warns(k):
+            return True
         if self.held[k] or trouble:
             return False
         was = self.c[k]
@@ -120,6 +133,26 @@ class Approach:
         self.achieved[k] = np.fmax(self.achieved[k], float(np.median(a)))
         self.c[k] = max(was, cert * (1.0 + self.step))
         return abs(self.c[k] - was) > 1e-9
+
+    def _warns(self, k):
+        """The grip reading of the pass just left, kept or judged. True when it stepped the cell back."""
+        if len(self.gbuf) < GRIPS or self.npass[k] < 2:      # the first flying pass says nothing: cold
+            return False
+        g, a = np.array(self.gbuf, float).T
+        g, a = float(np.median(g)), float(np.mean(a))
+        if len(self.greads[k]) < 2:
+            self.greads[k].append((g, a))
+            return False
+        ref, at = np.mean(np.array(self.greads[k], float), axis=0)
+        if a < at * FASTER or ref - g <= self.drop:
+            return False
+        top = self.top[k]
+        new = float(min(self.c[k], max(top / (1.0 + self.step), self.start / (1.0 + self.step) ** 2)))
+        self.contradicted[k] = self.contradicted[k] or bool(self.proven[k] >= top - 1e-6)
+        lowered = new < self.c[k] - 1e-9
+        self.c[k], self.held[k], self.warned[k] = new, True, True
+        self.warning = (int(k), float(ref), g)
+        return lowered
 
     def _current(self):
         """The ratio asked so far on the pass under way (NaN: none)."""
@@ -147,19 +180,22 @@ class Approach:
             self.c[k] = new
         return lowered
 
-    def sample(self, s_now, speed, plan, cond=None, trouble=False, room=None):
+    def sample(self, s_now, speed, plan, cond=None, trouble=False, room=None, grip=None):
         """One loop at lap distance s_now: the car's speed and the speed asked of it. True when the ceiling changed.
-        cond: the conditions now (a dict, or a function giving one), kept with a ratio this pass certifies. room: metres of track beside the car."""
+        cond: the conditions now (a dict, or a function giving one), kept with a ratio this pass certifies. room: metres of track beside the car.
+        grip: the load-weighted front grip reading, off the brake (None: braking, or not read)."""
         i = self.index(s_now)
         k, changed = int(self.cell[i]), False
         if k != self.at:
             changed = self._close(cond)
             if self.at is not None and np.isfinite(self.low):
                 self.roomy[self.at] = np.fmax(self.roomy[self.at], self.low)
-            self.at, self.buf, self.low = k, [], np.inf
+            self.at, self.buf, self.low, self.gbuf = k, [], np.inf, []
         if self.corner[i] and self.corner[(i + 1) % len(self.s)]:      # between two capped points: towards an uncapped one the plan rises to the full speed
             base = float(np.interp(s_now % self.length, self.s, self.v0, period=self.length))      # v0 at the same place, as plan_at reads the plan
             self.buf.append((min(plan / base, float(self.c[k])), speed / base, i))      # never past the cell's own ceiling
+        if self.drop is not None and grip is not None:
+            self.gbuf.append((float(grip), speed / float(np.interp(s_now % self.length, self.s, self.v0, period=self.length))))
         if self.room is not None and room is not None:
             self.low = min(self.low, float(room))
             if self.pairs[k] and room < self.room[0] and self.roomy[k] - room > self.room[1]:      # (NaN on a first pass: never)

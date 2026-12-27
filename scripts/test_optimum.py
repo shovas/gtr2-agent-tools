@@ -1364,7 +1364,7 @@ def t_off_cap():
           np.isfinite(a).tolist() == [False, False, True, False] and abs(a[2] - 1.08 * 0.97) < 1e-9 and abs(b[2] - 1.08 * 0.97 ** 2) < 1e-9 and abs(b[1] - 1.06 * 0.97) < 1e-9)
 
 
-def lap_of(app, follow=1.0, raw=None, scale=1.0, cond=None, trouble=None, step=0.7, room=None):
+def lap_of(app, follow=1.0, raw=None, scale=1.0, cond=None, trouble=None, step=0.7, room=None, grip=None):
     """One lap over app's plan: asked = the learners' plan (raw, default far above) under the ceiling, x scale; the car at follow x asked."""
     raw = app.v0 * 2.0 if raw is None else raw
     asked = np.minimum(raw * scale, app.ceiling())
@@ -1372,9 +1372,32 @@ def lap_of(app, follow=1.0, raw=None, scale=1.0, cond=None, trouble=None, step=0
         x = q % app.length
         p = float(np.interp(x, app.s, asked, period=app.length))
         f = follow(x) if callable(follow) else follow
-        app.sample(float(x), f * p, p, cond, bool(trouble and trouble(x)), room(x) if room else None)
+        app.sample(float(x), f * p, p, cond, bool(trouble and trouble(x)), room(x) if room else None, grip(x) if grip else None)
     app.at, app.buf = None, []      # the pass under way at the end is dropped, not closed
     return asked
+
+
+def t_grip_warning():
+    """A corner whose grip reading falls while it is driven faster goes a step back and is held; one that reads steady keeps climbing."""
+    from gtr2_driving.optimum import approach as AP
+    s = np.arange(0.0, 2000.0, 5.0)
+    kappa, v0, rid = np.zeros(len(s)), np.full(len(s), 70.0), (s >= 1000.0).astype(int)
+    for a_, b_ in ((500.0, 600.0), (1500.0, 1600.0)):
+        m = (s >= a_) & (s < b_)
+        kappa[m], v0[m] = 0.02, 30.0
+    app = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015, grip=0.15)
+    steady = lambda x: 0.8
+    for _ in range(4):      # the first flying lap (not read), two reference laps, one judged
+        lap_of(app, grip=steady)
+    before = app.c.copy()
+    lap_of(app, grip=lambda x: 0.6 if 500.0 <= x < 600.0 else 0.7)      # first corner 0.2 down, the second 0.1
+    first, second = app.cell[(s >= 525.0) & (s < 550.0)][0], app.cell[(s >= 1525.0) & (s < 1550.0)][0]
+    check("grip warning: a 0.2 fall steps the corner back and holds it, a 0.1 fall does not", app.warned[first] and app.held[first] and app.c[first] < before[first]
+          and not app.warned[second] and app.c[second] > before[second], "%.3f %.3f, %.3f %.3f" % (before[first], app.c[first], before[second], app.c[second]))
+    plain = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
+    for g_ in (0.8, 0.8, 0.8, 0.8, 0.3):
+        lap_of(plain, grip=lambda x, g=g_: g)
+    check("grip warning: off unless asked for", not plain.warned.any() and not plain.held.any())
 
 
 def t_holdback_release():
@@ -1641,6 +1664,7 @@ def main():
     t_classify()
     t_off_cap()
     t_approach()
+    t_grip_warning()
     t_holdback_release()
     t_off_line()
     t_room()
