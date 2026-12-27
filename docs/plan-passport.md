@@ -278,6 +278,13 @@ The stretch is 0.5 s quicker in all three. Best attempts differ by 0.4 s between
 
 **Test, written before driving.** Events as 25 to 27 (same practice options plus this one; attempts unchanged). **Screen (one event):** the practice completes ten laps with no off-track, the attempts are clean, and the mean `q2` best is under 1:26.55 (events 25 to 27: 1:26.55, 1:26.78, 1:26.99; mean 1:26.77). **Then two more. Pass:** all three practices complete ten laps, none ends at a barrier, at most one off-track in the three, all attempts clean, and the mean of the three `q2` means is at least 0.2 s under 1:26.77. **Fail** otherwise; an off-track that ends a practice stops the test there.
 
+**Result (2026-12-26): failed; not adopted.** Event 28 (block 20261226_200032): the practice went off on lap 10 at 460 m, and its first qualifying attempt went off twice at 2,055 m, which ended the test (the other three attempts were cancelled, the decision being clear).
+
+- **How far proposals ran ahead** (the check added above): section factors climbed every lap, to 1.19 at 1,750 m and 1.14 to 1.17 in four others, against ceilings of 1.0 to 1.08 by corner.
+- **Why the ceiling did not hold it:** it is a rate limit, not a limit. With proposals far above it, it rose 1.5 % on every clean pass, with nothing that judges grip; and the learner judged grip from a speed the ceiling held, so it kept reading spare grip. That is R1's wind-up again.
+- **The time is there:** before the second off, the attempt's lap 2 was 1:26.25, against 1:26.54 for the best clean lap before (a single lap, from a session that failed).
+- **Next form, not built:** a proposal never more than one step above what its section has certified. It bounds the run-ahead; it does not by itself say when the climb should stop, which needs evidence taken at the speed driven.
+
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 
 **Taken up.** A new circuit is a test of the driver's understanding: what fails there is a counterexample, and the work is to learn the principle behind it, not to patch the place. The counterexamples and what they should predict elsewhere are kept in `docs/driving-counterexamples.md`. A change is challenged in a different situation before it counts as general; on one circuit it stays a hypothesis, which is where changes 8 and 9 stand. Held stages and Brno are unchanged.
