@@ -473,6 +473,15 @@ Of all passes, 64 and 75 % gave a full step; 22 and 17 % gave less because the c
 
 **Second form, before event 2:** braking is a drop of 6 m/s, and the threshold is the driver's own 0.012 s. Forecasts now: 2nd at 1,455, 2,605, 3,135, 3,870 and 4,525 m on Imola and at 3,215 m on Oschersleben. Predictions unchanged.
 
+**Imola with the second form, events 2 and 3 (2026-12-27): both predictions met.**
+
+| Fresh line, mean best lap (four laps each) | New driver before (events 020947, 030551) | With changes 13 and 14 (events 2 and 3) | Old driver |
+|---|---|---|---|
+| `q2` | 1:49.45 | **1:48.83** (-0.62 s) | 1:49.01 |
+| `m1` | 1:49.94 | **1:49.27** (-0.67 s) | 1:48.91 |
+
+Both practices 10 of 10 laps clean (best 1:49.55 and 1:49.52), all eight attempts clean, the chicane cells given back in practice, 2nd used at 1,480, 2,605, 3,875 and 4,525 m. By corner against the earlier new-driver attempts: about 0.35 s at 1,480 m in `m1`, 0.2 at the chicane in `q2`, 0.1 to 0.2 around 2,500 to 2,750 m; 3rd at 460 m, where the old forecast took 2nd, cost nothing measurable. The newer driver is now faster than the older one with `q2` on this line, still slower with `m1`.
+
 **Predictions, written before driving.** Both options in practice and attempts, everything else as events 30 to 32.
 
 | Where | Prediction | Refuted if |
