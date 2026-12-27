@@ -312,6 +312,14 @@ A fixed reading does not work: under 0.6 it warns of 5, under 0.5 of 3 (front).
 
 **Test, written before driving.** Events as 25 to 27 with both options in practice; attempts unchanged. **Screen (one event):** ten practice laps with no off-track, attempts clean, mean `q2` best under 1:26.55. **Then two more. Pass:** all three practices complete ten laps, at most one off-track in the three, all attempts clean, mean of the three `q2` means at least 0.2 s under 1:26.77. **Fail** otherwise. **Expected:** warnings at 375 to 425 m around lap 8 and at the 1,380 m bend; the practice more likely than not to stay on; the attempts at risk, since the released factors reach them and the rule does not act there (event 28's attempt went off at 2,055 m, which no warning in practice would have covered).
 
+**Result (2026-12-26, event 29, block 20261226_212958): the screen failed in the attempts; the practice passed.**
+
+- **Practice: ten laps, no off-track, best 1:26.28**, with change 10 on (which went off in event 28). Seven warnings, from lap 9 on: 425, 3,200, 400, 875, 1,600, 2,625 and 2,650 m. Factors still ran to 1.19.
+- **Attempts: both went off** on lap 2 at 430 m and again on lap 3 (q2 and m1, so the qualifying extras are not the cause). Before the off they asked 1.5 to 3 % more than practice ever asked there (360 m: 35.6 against 35.1 m/s). The saved ceiling stands one step above the last clean pass, and attempts ask that step, which was never driven. The warning had lowered the cells at 400 and 425 m, not the approach to them.
+- **So:** with proposals high, the ceiling is what sets the speed, and attempts must ask no more than practice asked. This is the certified-against-demonstrated gap of the guidance. Under R1 the plan's factors kept the step out of reach.
+
+**Next form, not built:** attempts load what practice last asked and drove cleanly, not one step over it; and a warning holds the cells before it too (as trouble does, 100 m).
+
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 
 **Taken up.** A new circuit is a test of the driver's understanding: what fails there is a counterexample, and the work is to learn the principle behind it, not to patch the place. The counterexamples and what they should predict elsewhere are kept in `docs/driving-counterexamples.md`. A change is challenged in a different situation before it counts as general; on one circuit it stays a hypothesis, which is where changes 8 and 9 stand. Held stages and Brno are unchanged.
