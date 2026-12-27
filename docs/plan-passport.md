@@ -381,6 +381,19 @@ The gap to the real pole at the best validated lap is **2.8 s** (1:26.36 against
 - **A gear rule's forecast was wrong by far.** In `m1` it gave 0.010 s for 2nd in two slow corners, under its 0.012 threshold, so the car stayed in 3rd and lost about 0.5 s. The flat-stretch mend of change 8 lowers the corner speed the forecast sees (21.9 against 23.9 m/s), so it falls under the threshold.
 - **Practices differ.** The new driver's `q2` moved 0.4 s between its two, the old one's `m1` 0.6 s, on the same line: one event is not a measure.
 
+## Lap-time targets at Oschersleben: a ladder (the user, 2026-12-27)
+
+As at Imola: our car's own real times (the #33 AF Corse MC12, winner of the 2004 race) and then the overall pole, taken one rung at a time. Sources: `knowledge/topics/real-life-reference-times.md`.
+
+| Rung | Time | What | Ours on 2026-12-27 | To go |
+|---|---|---|---|---|
+| 1 | 1:31.758 | race average lap of #33 (3:00:27.405 over 118 laps, pit stops included) | every lap but the first of a 50 L practice is under it (about 1:27 to 1:30); no race stint with a stop driven here | not like for like yet |
+| 2 | 1:25.683 | #33's best race lap | 1:26.72, best lap on race fuel (50 L, event 30) | 1.04 s |
+| 3 | 1:23.728 | #33's qualifying | 1:26.36, best clean attempt on 15 L (event 30) | 2.63 s |
+| 4 | 1:23.543 | overall pole (#4 Saleen S7-R; the game's track record) | the same 1:26.36 | 2.82 s |
+
+Race rungs are judged on race fuel, qualifying rungs by the best clean lap of the attempts (the user, 2026-12-23). The overall fastest race lap, 1:24.701 (car #5), is noted and is no rung, as at Imola. The plan's own mark of 1:25.2 (within 2 % of the pole, "Learns") and its stage criteria stay as agreed.
+
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 
 **Taken up.** A new circuit is a test of the driver's understanding: what fails there is a counterexample, and the work is to learn the principle behind it, not to patch the place. The counterexamples and what they should predict elsewhere are kept in `docs/driving-counterexamples.md`. A change is challenged in a different situation before it counts as general; on one circuit it stays a hypothesis, which is where changes 8 and 9 stand. Held stages and Brno are unchanged.
