@@ -379,6 +379,7 @@ The gap to the real pole at the best validated lap is **2.8 s** (1:26.36 against
 - **The ceiling costs pace in ten laps.** It starts at 0.93 of the plan and climbs 1.5 % a clean pass: the first flying lap is 4 s slower, and at corners the new driver ends asked 1.033 of the plan against the old one's 1.040 to 1.048.
 - **One corner region never rose** (0.955 while the others reached 1.00 to 1.07); at the chicane, 3,000 to 3,200 m, the new `q2` is asked 2 to 4 m/s less and loses about 0.6 s. Which rule holds it is not yet read.
 - **A gear rule's forecast was wrong by far.** In `m1` it gave 0.010 s for 2nd in two slow corners, under its 0.012 threshold, so the car stayed in 3rd and lost about 0.5 s. The flat-stretch mend of change 8 lowers the corner speed the forecast sees (21.9 against 23.9 m/s), so it falls under the threshold.
+- **Read since (same day):** the holds and the gear forecast are traced under "Generalizing without giving up pace"; the 0.5 s above is withdrawn there.
 - **Practices differ.** The new driver's `q2` moved 0.4 s between its two, the old one's `m1` 0.6 s, on the same line: one event is not a measure.
 
 ## Lap-time targets at Oschersleben: a ladder (the user, 2026-12-27)
@@ -393,6 +394,65 @@ As at Imola: our car's own real times (the #33 AF Corse MC12, winner of the 2004
 | 4 | 1:23.543 | overall pole (#4 Saleen S7-R; the game's track record) | the same 1:26.36 | 2.82 s |
 
 Race rungs are judged on race fuel, qualifying rungs by the best clean lap of the attempts (the user, 2026-12-23). The overall fastest race lap, 1:24.701 (car #5), is noted and is no rung, as at Imola. The plan's own mark of 1:25.2 (within 2 % of the pole, "Learns") and its stage criteria stay as agreed.
+
+## Generalizing without giving up pace (the user's guidance, 2026-12-27)
+
+Guidance to weigh, not a list to carry out. It reads the Imola comparison as the next counterexample: the old driver is fast, it is not dependable when the line or the circumstances change, and the synthesis keeps Passport's dependability while winning the pace back and then going past it. No going back to the old driver, and no compromise made per circuit. The lap-time ladder, the stage gates and Brno are unchanged, and nothing in the guidance conflicts with them.
+
+**Taken into the plan**, in this order:
+
+| Order | Item | State |
+|---|---|---|
+| A1 | Why the Imola chicane stays held | read from the logs (below); candidate not built |
+| A2 | The gear decision that stayed in 3rd | read from the logs (below); candidate not built |
+| A3 | What keeps practice from converging in ten laps | counted (below) |
+| B1 | Holds that are looked at again when their evidence changes | candidate from A1 |
+| B2 | A rise per pass that follows the evidence (line followed, road left, grip healthy) rather than a fixed 1.5 %; no warning seen is not evidence of grip in hand | to study offline against A3 |
+| B3 | What is learned in one corner predicting another (speed, curvature, combined demand, road width, tyres): leave whole corners and events out, never random rows | offline experiment, not started |
+| B4 | A gear decision judged over the corner, its exit and the run to the next braking | part of A2 |
+| C1 | Screen offline on both circuits, then drive targeted tests; keep the mature Imola champion and the change-12 baseline; Brno unseen | standing |
+| C2 | Report completion (how often an attempt finishes) beside pace given completion; never drop failed runs | for every comparison from now |
+| C3 | A common baseline, the old driver with the stuck-speed mend only, to price the new learning and supervision by themselves | when a comparison is next driven |
+| C4 | Attribute time lost on the straights to the exit, gear or throttle that caused it | offline, not started |
+
+Stitching laps together gets no more work (the audit found no fault), and anti-windup waits until piled-up requests are seen to cost something.
+
+### A1: what holds the chicane (tested: the limit replayed over both practices, matching the logged ceilings)
+
+The two cells at 3,075 and 3,100 m end practice at 0.903 of the plan. On flying laps 1 and 2 the car was 2.04 to 2.07 m off its line at 3,109 m, just over the 2.0 m that counts as trouble with little road left, and two flags hold a cell for good. On laps 3 to 10 the error was 2.07 to 2.10 m again, with the speed down from 20.6 to 19.8 m/s and the front tyres up from 54 to 66 °C. The old `m1`, at 20.4 m/s there, had the same 2.10 m. **The step down did not change the symptom, so speed was not its cause, and no rule reads that.** The 3,100 m cell never certified any speed.
+
+What it costs is less certain than first said: from 2,975 to 3,200 m the new attempts took 7.63 to 7.67 s, the old `m1` 7.50 s and the old `q2` 6.99 s (4 laps). So 0.1 to 0.7 s, depending on which old run is the measure.
+
+Oschersleben has a hold that looks like it and is not the same. 1,250 to 1,450 m ends at 0.90 to 0.97 in all three practices of events 30 to 32. Read lap by lap in one of them, the flags are single passes with 0.29 to 0.44 m of road left, where the most any earlier pass kept was about 0.85 m; other passes, many at the same or higher speed, kept 0.6 to 1.2 m. So it is scatter near the 0.5 m line, measured against the best pass so far, which only rises: the more laps, the likelier a flag. **That same rule is what stopped the offs at the 1,380 m bend (change 8), so it is not to be loosened without off-tracks as the first test.**
+
+### A2: the gear (tested on logs; the forecast rerun is not exact)
+
+At 1,480 m `m1` stayed in 3rd and took 7.82 s to 300 m past the corner, `q2` in 2nd 7.54 s: **0.28 s**, not isolated (the two drivers differ in other options; the old driver used 2nd there and took 7.40 to 7.44 s). At 2,605 m the earlier claim does not hold up: `q2`'s own laps give 2nd 0.30 s, `m1`'s show none (one lap in 2nd). **So the "about 0.5 s at two corners" written above is withdrawn.**
+
+The forecast said 0.010 s. Two things make it small (rerun from the logs: 0.04 s as coded, so the rerun is not the game's own number):
+
+- **It forbids the car to go faster than a plan saved on the first flying lap**, under the 0.93 ceiling, and never refreshed. Both gears run into it, and come out equal. Without that cap the same 3 s gives 0.31 s.
+- **It stops after 3 s and drops the speed it has gained.** Carried to the next braking point it gives 0.14 s even under the saved plan.
+
+One part of the driver's own restraint is read as the car's ability.
+
+### A3: what stops ten laps (tested: replay of five practices, events 30 to 32 and the two new Imola ones)
+
+Ten clean passes from 0.93 at 1.5 % a pass could reach 1.079.
+
+| Where each cornering cell ends | Oschersleben (204) | Imola fresh line (152) |
+|---|---|---|
+| Never held, still climbing when practice ended | 51 %, at 1.025 (median) | 64 %, at 1.039 |
+| Held on the way into a grip warning | 24 %, at 1.017 | 22 %, at 1.032 |
+| Held by a grip warning itself | 10 %, at 1.032 | 8 %, at 1.032 |
+| Held after trouble twice | 15 %, at 0.93 to 0.96 | 6 %, at 0.90 to 1.02 |
+
+Of all passes, 64 and 75 % gave a full step; 22 and 17 % gave less because the car was more than 3 % under what was asked; the rest were held or in trouble. **Both halves of the guidance's suspicion are true:** most corners simply run out of passes, and the lowest corners are held by two flags. In the plan's own lap time (arithmetic on the plan, not measured in the game), raising the trouble holds to 1.032 gives back 0.43 s at Oschersleben and 0.30 s at Imola, the warning holds 0.18 and 0.06 s, the still-climbing cells 0.53 and 0.35 s. Every corner at 1.079 would be 2.1 and 1.5 s; nobody has shown the car can drive that.
+
+### Candidates (driving-rule changes: none built, each needs the user's OK)
+
+1. **A step down that changes nothing is withdrawn.** If the symptom is still there, no smaller, at the lower speed, lift the hold and count it again only if it grows. Predicts: the chicane climbs like its neighbours with the same 2.1 m error. Refuted if the error grows with the speed. The room rule is left as it is.
+2. **The gear forecast judges the run to the next braking point,** on the plan as it now stands and not as a ceiling on the car's acceleration. Predicts: 2nd at 1,480 m, about 0.3 s. Refuted if it then takes a 2nd that only spins the rear (what the rule was built to stop). First replayed on every close corner of both circuits.
 
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 

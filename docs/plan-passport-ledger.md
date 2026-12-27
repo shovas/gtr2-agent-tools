@@ -358,6 +358,10 @@ One Imola practice of plain `optimum-m1`, then two touches of seven laps with `o
 
 - New: blocks 20261227_020947, _030551. Old (commit 89bd068, logs copied to runs/compare_old_89bd068): blocks 20261227_011425, _040123. Three earlier starts of the old copy drove nothing (game folder path, missing local model files).
 
+### What holds the limits, read offline (2026-12-27, the user's guidance on generalizing)
+
+No driving. Method: `optimum/approach.py` fed from the full logs of five practices (events 30 to 32: runs 20261226_220543, 225736, 234925; Imola: 20261227_021007, 030611) with each run's own options and plan; it matched the logged ceilings by corner to 0.003 on average (worst 0.022). Results and tables: plan, "Generalizing without giving up pace". In short: chicane held by a 2.1 m path error that speed does not change; 1,250 to 1,450 m at Oschersleben held by scattered passes under 0.5 m of road; 36 to 49 % of cornering cells end held; the gear forecast is capped by a plan saved on the first flying lap. Nothing built.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).

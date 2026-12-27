@@ -7,6 +7,8 @@ Source: `docs/driving-theory.md`, all 146 lines (read 2026-11-28). Paraphrased; 
 - Not readable: a Bentley PDF (no text layer); Beckman (403); the Pacejka book was read from the user's supplied copy.
 - Reference books (user-supplied, 2026-11-23): Korf, *You Suck at Racing* (`ysar.pdf`); IRDC HPDE Driver Training Manual 2018 (`2018-IRDC-Driving-Manualr1-1.pdf`); Pacejka, *Tyre and Vehicle Dynamics*, 2nd edition (`epdf.pub_tyre-and-vehicle-dynamics-second-edition.pdf`). Read with `scripts/gtr2-pdf-text.py` (standard library; output to a scratch folder).
 
+Named by the user's guidance of 2026-12-27, **not read**: Wischnewski, Betz and Lohmann, a model-free algorithm to approach the handling limit (ieeexplore 8965218); Sui et al., stagewise safe Bayesian optimization (PMLR v80); Benciolini et al., active exploration in iterative Gaussian process regression (arXiv 2311.01993); Duhr et al., time-optimal gearshift and energy management (doi 10.1016/j.apenergy.2020.115980).
+
 ## Principles extracted (paraphrased)
 - Korf, apex: the optimal line has a late apex; the more power, the later; "when in doubt, drive a late apex". Corner speed is sqrt(grip × radius).
 - Korf, braking: threshold braking (peak quickly, then a gradual release); trail braking is release while turning in, done at the end of the zone; braking mid-corner is "fail-braking"; entry speed sets mid-corner speed and exit speed.
