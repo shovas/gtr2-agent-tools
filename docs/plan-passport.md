@@ -322,7 +322,7 @@ A fixed reading does not work: under 0.6 it warns of 5, under 0.5 of 3 (front).
 
 ## Change 12: attempts ask only what was driven; a warning holds the way in (2026-12-26, agreed: "Build and retest")
 
-**Rules.** (a) `--optimum-approach-driven` (attempts): in any 25 m cell no more than practice asked there and drove cleanly (`proven`), not the step over it that the saved ceiling allows. (b) With `--optimum-approach-grip`, a warning also steps back and holds the cornering cells from 100 m before the warned cell.
+**Rules.** (a) `--optimum-approach-driven` (attempts): in any 25 m cell no more than practice asked there and drove cleanly (`proven`: the ask, where the car came within 3 % of it), not the step over it that the saved ceiling allows. (b) With `--optimum-approach-grip`, a warning also steps back and holds the cornering cells from 100 m before the warned cell.
 
 **Test, written before driving.** As change 11's: practice with changes 10 and 11 on (with (b)), attempts unchanged but for (a). **Screen (one event):** ten practice laps with no off-track, attempts clean, mean `q2` best under 1:26.55. **Then two more. Pass:** all three practices complete ten laps, at most one off-track in the three, all attempts clean, mean of the three `q2` means at least 0.2 s under 1:26.77. **Fail** otherwise.
 
@@ -336,6 +336,31 @@ A fixed reading does not work: under 0.6 it warns of 5, under 0.5 of 3 (front).
 | 32 | 1:26.74 | 6 | 1:26.44, 1:26.50 | 1:26.60, 1:26.54 | 0 |
 
 The events also agree better: their `q2` means lie within 0.11 s, against 0.44 s before. The released block still lets section factors run to 1.19; what holds the car is the ceiling, the warning and, in attempts, the driven limit. One track and car; the numbers 0.15, 100 m and the rest were chosen on Oschersleben logs, so this is a prospective test there, not transfer. Still 1.16 s short of the 1:25.2 mark at best. Not used at Imola.
+
+## Learning to drive, not track speeds (the user's guidance, 2026-12-27)
+
+**Baseline kept:** practice with changes 10 to 12, attempts held as in events 30 to 32. **Order taken:** (1) offline audit of events 28 to 32, (2) the Imola comparison below, (3) a predictive check or anti-windup only for a weakness shown, (4) where the Oschersleben time is. Held stages and Brno are unchanged; a learned-trajectory method (LMPC), a reference governor and regime models are ideas for later, none built. The linked works were not read for this.
+
+**The audit (events 28 to 32, logs only; cornering points = more than 8 m/s2 of the first plan).**
+
+| Question | Finding |
+|---|---|
+| Do proposals pile up unasked? | **Yes.** The section learner proposed about 13 % (median) more than was asked on laps 3 to 7 and 10 % on lap 10, on almost every point; factors reach 1.19. The ceiling alone set the speeds: the learner's part is idle. Harm so far: none seen; it could surge where no ceiling stands |
+| Do pieces from different laps fit together? | **No fault found at this stage.** Twelve fast attempt laps of an event differ by under 0.3 m/s at the corners; the best speed of each place joined is 0.15 s under the best lap and brakes nowhere harder than a driven lap. Way in against way out: the spread is too small to say |
+| What does "demonstrated" mean? | **A correction.** The certificate is the asked speed where the car came within 3 % of it. Attempts held to it ask what practice *asked*, not what the car did: the car runs a median 1.4 % under the ask, over 3 % under on a fifth of cornering points. The words in change 12, "what practice drove", claim more than the rule does |
+| Where is the time? (car book on this line at grip 1.0 against the q2 bests, same integration; approximate) | Of 3.5 s: cornering 1.9, full power (mostly slower exits carried on) 1.2, braking 0.45 |
+
+The gap to the real pole at the best validated lap is **2.8 s** (1:26.36 against 1:23.543).
+
+**Candidate from the audit, not built (a driving rule; needs the user's word):** anti-windup: a section's factor may not stand more than one step above what was last asked there. No lap-time gain expected; it keeps the learner's state true.
+
+## Imola comparison on a fresh line (written before driving, 2026-12-27)
+
+**Arms.** *Old:* the code of commit `89bd068` (before any change made from Oschersleben driving), in `.reference/at-89bd068`, with the Imola practice options (`optimum-m1`), attempts `q2` and `m1` as they were at Imola. *New:* today's code with Passport's practice options and attempt options. **Both:** the same line and speed plan made by `gtr2-optimum-plan.py --track imola-book --book 0.92` (the tool used for Oschersleben; nothing from Imola's mature line), an empty event memory, one practice of 10 flying laps on 50 L, then `q2`, `q2`, `m1`, `m1` of three laps on 15 L. Old first. A second pair in the opposite order if the attempt means differ by under 0.3 s or a practice ends early.
+
+**Reported for each:** laps to the first off-track, off-tracks, first flying lap, rate of improvement, best practice lap, attempt bests and means, grip warnings.
+
+**Prediction.** Old: at least one off-track (at Oschersleben practice finished in 4 of 15 events at first). New: a practice without one; slower first laps (it starts 7 % under the plan); attempts not slower than the old driver's by more than 0.3 s. **The claim of a generally better driver stands** if the new one has fewer off-tracks and is within 0.3 s on the `q2` mean, or is 0.3 s quicker with no more off-tracks. Imola is familiar to the project: a controlled transfer and regression check, not an unseen track.
 
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 
