@@ -460,3 +460,7 @@ Events 20261227_225438 (current line: practice 10/10 clean; attempts 1:26.55 and
 | Change 14, Imola | 045159, 063430 | +0.05 s by the stated rule, +0.12 on clean attempts; same gears on timed laps |
 
 **2026-12-28: change 14 reinstated in Passport's attempt settings on the user's word** ("add change 14"), after the morning's tests: -0.25 s at Oschersleben, +0.05 s by the stated rule at Imola (thin: +0.12 on clean attempts only; same gears on timed laps). Settings in the plan.
+
+## Test 4: steering on the direction of travel (2026-12-28, event `steer1`)
+
+Block `20261228_105421`, practice `run_20261228_105502`, attempts `_111219`, `_112041`, `_112907`, `_113732`; options `--optimum-track-sideslip 1.0 0.004 --optimum-track-no-ahead --optimum-ff 1.6`. **[T] Rejected:** all clean, line error 0.65 m against 0.94, best laps 1:25.34 to 1:25.40 (mean 1:25.38) against a mean of 1:24.87. Practice best 1:25.75 against 1:25.23. Details and the confound (the line was fitted with the old steering) in `docs/plan-passport.md`.

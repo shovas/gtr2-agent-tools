@@ -785,6 +785,18 @@ With these the best Oschersleben attempt on `line_kept2.npz` is **1:24.81** (eve
 
 **Research portfolio (user briefs of 2026-12-28):** ideas, what was measured offline and the order of next steps are in `docs/research-portfolio.md`.
 
+**Test 4, result (2026-12-28, event `steer1`): rejected.** All four attempts and the practice were clean.
+
+| | Before (4 attempts) | With the change | Predicted |
+|---|---|---|---|
+| Line error in corners, attempts | 0.94 m rms | 0.65 to 0.66 m | 0.80 m or less |
+| Best lap per attempt, mean | 1:24.87 | **1:25.38** | 1:24.5 to 1:24.9 |
+| Laps 2 on, mean | 1:24.91 | 1:25.39 | |
+| Throttle cut at 1,375 to 1,450 m | every lap | attempts: fading, none from lap 5; practice: returned as the ceilings climbed | gone on most practice laps |
+
+The car follows the line better and laps 0.5 s slower. Where the time went (laps 2 on): about 6 m more driven a lap (3,621 to 3,627 m: the car no longer cuts inside), and lower speeds asked at 1,750 to 2,000 and 2,750 to 3,250 m, where this practice learned less. **Confounded:** `line_kept2` was fitted by driving with the old steering, so the line carries that steering's habits. Shown: the sideslip term and the smaller feedforward follow a line much better. Not shown: that a line refitted with them is as fast. `line_kept2` and the settings stay.
+
+
 ## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |

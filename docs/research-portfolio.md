@@ -69,6 +69,10 @@ The car book's point mass on the kept line, against the car's own logs (9 runs):
 - Local dips to 0.43 and peaks to 1.32 sit a few metres apart (kerbs near some); height does not explain those.
 - The planned speeds use gradient at most, never vertical load.
 
+### A live result that bears on several ideas [T]
+
+The sideslip steering change (test 4, `docs/plan-passport.md`) cut the line error from 0.94 to 0.65 m and lost 0.5 s a lap. **Following the reference better is not the objective:** the present line was fitted by driving with the old steering and is co-adapted to it. So the repeatable-error correction below must be judged by lap time on a line refitted with it, never by line error.
+
 ## Learning curve (idea A1): Oschersleben so far [T]
 
 162 runs, 828 laps, 31 laps beyond the limits.
@@ -101,7 +105,8 @@ by the driver itself within an event: about 4 s from lap 1 to lap 10. The pre-Os
 
 ## Next, in order
 
-1. **Repeatable-error correction** learned in the event's own practice (no stored map): harness first, then a practice with it on and off.
+1. **Repeatable-error correction** learned in the event's own practice (no stored map): harness first; judged by lap time with the line fitted to
+   the same driver, since test 4 showed that a better-followed line can be slower.
 2. **Learner cells:** two grids offset by half a cell, replayed offline, then driven; keeps one arbitrary boundary from holding a corner.
 3. **Vertical load from track height** in the planned speed: transferable to every track; backtest against where the car has held more or
    less than planned before driving.

@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-28, noon (tested):** sideslip steering (`--optimum-track-sideslip`, ff 1.6) follows the line better (0.65 m against 0.94) and is 0.5 s slower: rejected; `line_kept2` is co-adapted to the old steering. Current settings unchanged. Research portfolio and next steps: `docs/research-portfolio.md`.
+
 **Passport, 2026-12-28, later:** the user reinstated change 14 (`--optimum-gear-to-brake 0.012`) in ATTEMPTS only (full settings in `docs/plan-passport.md`). Protocol best at Oschersleben now **1:24.81** (1.08 s from the quali rung, 1:23.728).
 
 **Passport, 2026-12-28 09:00 (tested):** Imola check of change 14 done (14 attempts a version): +0.05 s by the stated rule (passes), +0.12 on clean attempts only; same gears on timed laps. Two change-14 attempts ended on cold laps, so "every attempt clean" read strictly fails it. **Waiting for the user: in or out.** Out meanwhile. Next possible work: the out-lap's late braking at Imola's first corner (6 of 28 attempts lost).
