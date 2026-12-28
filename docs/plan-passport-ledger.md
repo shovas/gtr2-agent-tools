@@ -464,3 +464,11 @@ Events 20261227_225438 (current line: practice 10/10 clean; attempts 1:26.55 and
 ## Test 4: steering on the direction of travel (2026-12-28, event `steer1`)
 
 Block `20261228_105421`, practice `run_20261228_105502`, attempts `_111219`, `_112041`, `_112907`, `_113732`; options `--optimum-track-sideslip 1.0 0.004 --optimum-track-no-ahead --optimum-ff 1.6`. **[T] Rejected:** all clean, line error 0.65 m against 0.94, best laps 1:25.34 to 1:25.40 (mean 1:25.38) against a mean of 1:24.87. Practice best 1:25.75 against 1:25.23. Details and the confound (the line was fitted with the old steering) in `docs/plan-passport.md`.
+
+## Parked qualifying options at Oschersleben (2026-12-28, 16:00, under the user's /goal)
+
+Block `20261228_154328`: practice `run_20261228_154348` (10 of 10 clean, best 1:25.35), attempts current, options, options, current
+(`_160103`, `_160926`, `_161748`, `_162612`). Options: the third challenger of plan M, parked unproved there (0.23 s ahead on the practice it was
+built on at Imola): `--optimum-wide-back 0.01 --optimum-finish-from 2 --optimum-bump-hold 0.15 --optimum-bump-slip 4.7 --optimum-bump-after 0.05`.
+All 16 attempt laps clean. Best laps 1:24.86 and 1:24.85 current, 1:24.88 and 1:24.82 with them (mean -0.008 s; laps 2 to 4: -0.03 s). Both
+rules acted (throttle held over bumps 13 to 18 loops a lap; corners 3 and 9 taken 1 % slower). **Dropped for this track.**
