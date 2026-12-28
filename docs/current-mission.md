@@ -7,6 +7,8 @@
 
 **Read `docs/plan-passport.md`,** and `docs/postmortem-imola-mc12.md` for what the Imola work taught (a report, not a plan). In short: the MC12 with its driver frozen goes to Oschersleben 2004 first (pole 1:23.543), then to a second track nobody has touched, then a new car at Imola. The user lifted the limit to Imola and the MC12 (2026-12-14) for this on 2026-12-24.
 
+**Where it stands (2026-12-27):** Oschersleben best attempt 1:25.81 (15 L) and best practice lap 1:26.32 (50 L), with Passport's protocol including `--optimum-approach-recheck` (practice) and `--optimum-gear-to-brake 0.012`; next rung 1:25.683, #33's best race lap. Stages 3 to 6 are on hold (user, 2026-12-25). Open: on a fresh Imola line the old driver with the stuck-speed mend is still 0.16 to 0.25 s faster than ours; change 15 (bigger approach step) was rejected.
+
 **What stands from plan M:** practice `optimum-m1`; qualifying `optimum-q2` (1:44.930 on average over its proof's six best laps, best lap of any driver 1:44.527, pole 1:45.593); race `optimum-m1-race`. "Standing rules" below and "Before any game test" stay in force.
 
 ## Record: rapid experiments and one-lap qualifying (plan of 2026-12-23, archived 2026-12-24)
