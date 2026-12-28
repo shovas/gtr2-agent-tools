@@ -783,6 +783,8 @@ With these the best Oschersleben attempt on `line_kept2.npz` is **1:24.81** (eve
 - Lap: mean of the four 1:24.5 to 1:24.9. Practice 10 laps; the places to watch for an off-track are 2,700 m and 1,300 to 1,450 m.
 - **Adopted** for Passport if all four are clean, their mean is at least 0.1 s faster than 1:24.87 and the line error holds; within 0.1 s either way, a second event decides; slower, or an off-track, rejected. Before it goes into the settings it needs the Imola check (rule 4). `line_kept2` and the current settings stay as they are meanwhile.
 
+**Research portfolio (user briefs of 2026-12-28):** ideas, what was measured offline and the order of next steps are in `docs/research-portfolio.md`.
+
 ## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |
