@@ -7,6 +7,7 @@ sections to take from the new line. gtr2-line-build.py --new calls it.
 Usage: sections(s, kappa, v) -> [(from_m, to_m)]; times(t, s, lap, length, cuts) -> {(lap, k): seconds}; pick(old, new, gain) -> [k]."""
 import numpy as np
 
+from gtr2_driving.horizon.lappath import curvature
 from gtr2_driving.optimum import linetrial
 
 SHORTEST = 150.0      # m; a shorter section (the two halves of a chicane) is one with the section after it
@@ -32,6 +33,21 @@ def sections(s, kappa, v, shortest=SHORTEST):
         else:
             i += 1
     return [(a, b) for a, b in zip(cuts, cuts[1:] + cuts[:1])]
+
+
+def respaced(path, step=5.0):
+    """The same line with its points evenly spaced along itself, and s and the curvature measured on the ground.
+    A line shifted off another keeps that line's distances, so its curvature reads too gentle where it runs inside and its points bunch up:
+    both the speed planner (s, kappa) and the steering (the mean spacing) then misjudge the bend."""
+    x, z = path["x"], path["z"]
+    far = np.concatenate([[0.0], np.cumsum(np.hypot(np.roll(x, -1) - x, np.roll(z, -1) - z))])
+    length = far[-1]
+    n = int(round(length / step))
+    s = np.arange(n) * length / n
+    out = {k: np.interp(s, far, np.append(v, v[0])) for k, v in path.items() if k not in ("s", "kappa")}
+    out["s"] = s
+    out["kappa"] = curvature(s, out["x"], out["z"])
+    return out
 
 
 def times(t, s, lap, length, cuts):

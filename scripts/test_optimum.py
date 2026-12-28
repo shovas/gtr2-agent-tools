@@ -1752,6 +1752,13 @@ def t_linepick():
     keep, diff = linepick.pick([{0: 50.0, 1: 40.0}, {0: 50.0, 1: 40.0}], [{0: 49.9, 1: 39.9}, {0: 49.95, 1: 40.05}], 2)
     check("linepick: taken only where every new session is faster", keep == [0] and abs(diff[1] + 0.025) < 1e-9, "%s %s" % (keep, diff))
     check("linepick: a small gain is not taken", linepick.pick([{0: 50.0}], [{0: 49.99}], 1)[0] == [])
+    # a circle of radius 45 m carrying the distances of the 50 m circle it was shifted off
+    a = np.arange(63) * 2 * np.pi / 63
+    inner = {"s": a * 50.0, "x": 45.0 * np.cos(a), "z": 45.0 * np.sin(a), "kappa": np.full(63, 1 / 50.0), "v": np.full(63, 20.0)}
+    even = linepick.respaced(inner)
+    d = np.hypot(np.diff(even["x"]), np.diff(even["z"]))
+    check("linepick: a respaced line has distances and curvature of the ground", abs(even["s"][-1] + even["s"][1] - 2 * np.pi * 45.0) < 0.5 and np.ptp(d) < 0.05
+          and np.abs(np.abs(even["kappa"]) - 1 / 45.0).max() < 3e-4 and np.abs(even["v"] - 20.0).max() < 1e-9, "length %.1f, kappa %.4f" % (even["s"][-1] + even["s"][1], np.abs(even["kappa"]).mean()))
 
 
 def main():

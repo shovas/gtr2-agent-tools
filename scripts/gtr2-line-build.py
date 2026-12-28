@@ -10,6 +10,7 @@ Adds to the standard library: numpy, scipy, numba (pinned in requirements.txt). 
 Usage:   scripts\.venv\Scripts\python.exe -I scripts\gtr2-line-build.py --log LOG.csv --base BASE.npz --out LINE.npz [--keep A-B ...] [--check OLD.npz]
 Example (L.66): ... --log scripts\gtr2_ui\runs\full_20261216_101738.csv --base scripts\gtr2_ui\runs\optimum\optimum_path.npz
              --keep 3270-620 970-1930 --out line.npz --check scripts\gtr2_ui\runs\optimum\optimum_path_l66.npz
+Distances and curvature on the ground (a shifted line keeps the base line's otherwise): ... --base LINE.npz --respace --out EVEN.npz
 Keep what driving measured: ... --base BASE.npz --new LINE.npz --old-runs STAMP STAMP --new-runs STAMP STAMP --out KEPT.npz
              (STAMP: a session's run_STAMP.json in scripts\gtr2_ui\runs, which names its logs; a stretch where the new line left the road is not taken)
 """
@@ -212,7 +213,7 @@ def measured(args, base):
         print("no section measured faster: the base path stays, nothing written")
         return 1
     line = keep_only(base, new, [cuts[k] for k in kept])
-    np.savez(args.out, **line)
+    np.savez(args.out, **(linepick.respaced(line) if args.respace else line))
     print("written %s: %d of %d sections from the new line" % (Path(args.out).name, len(kept), len(cuts)))
     return 0
 
@@ -232,6 +233,8 @@ def main():
     ap.add_argument("--old-runs", nargs="+", metavar="STAMP", help="--new: sessions driven on the base path")
     ap.add_argument("--new-runs", nargs="+", metavar="STAMP", help="--new: sessions driven on the new line")
     ap.add_argument("--gain", type=float, default=linepick.GAIN, help="--new: the least gain of a section, s")
+    ap.add_argument("--respace", action="store_true", help="space the line's points evenly along itself and measure its distances and curvature on the ground "
+                    "(linepick.respaced); alone (no --log, no --new) it does that to --base")
     ap.add_argument("--check", help="compare with this path file; exit 1 if any value differs by more than 1e-6")
     args = ap.parse_args()
     if args.new:
@@ -239,6 +242,10 @@ def main():
             ap.error("--new needs --old-runs and --new-runs")
         return measured(args, dict(np.load(args.base)))
     if not args.log:
+        if args.respace:
+            np.savez(args.out, **linepick.respaced(dict(np.load(args.base))))
+            print("written %s: %s respaced" % (Path(args.out).name, Path(args.base).name))
+            return 0
         ap.error("--log is needed to build a line")
     spec = importlib.util.spec_from_file_location("mintime", HERE / "gtr2-mintime.py")
     mt = importlib.util.module_from_spec(spec)
@@ -249,6 +256,8 @@ def main():
     line = whole_line(base, *optimise(base, env, args.margin, args.smooth, args.knots))
     if args.keep:
         line = keep_only(base, line, [tuple(float(v) for v in k.split("-")) for k in args.keep])
+    if args.respace:
+        line = linepick.respaced(line)
     np.savez(args.out, **line)
     print("written %s: least room left %.2f m, right %.2f m" % (Path(args.out).name, line["room_l"].min(), line["room_r"].min()))
     if args.check:
