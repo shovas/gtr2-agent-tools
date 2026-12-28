@@ -105,9 +105,10 @@ by the driver itself within an event: about 4 s from lap 1 to lap 10. The pre-Os
 
 ## Next, in order
 
-1. **Repeatable-error correction** learned in the event's own practice (no stored map): harness first; judged by lap time with the line fitted to
-   the same driver, since test 4 showed that a better-followed line can be slower.
-2. **Learner cells:** two grids offset by half a cell, replayed offline, then driven; keeps one arbitrary boundary from holding a corner.
+1. **Learner cells:** two grids offset by half a cell, replayed offline, then driven; keeps one arbitrary boundary from holding a corner.
+   First because it is a plain defect, shows on every practice, and needs no new line.
+2. **Repeatable-error correction** learned in the event's own practice (no stored map): harness first; judged by lap time with the line
+   fitted to the same driver, since test 4 showed that a better-followed line can be slower.
 3. **Vertical load from track height** in the planned speed: transferable to every track; backtest against where the car has held more or
    less than planned before driving.
 4. Natural experiments on the existing logs, matched by entry state.
