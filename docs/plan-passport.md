@@ -386,12 +386,12 @@ The gap to the real pole at the best validated lap is **2.8 s** (1:26.36 against
 
 As at Imola: our car's own real times (the #33 AF Corse MC12, winner of the 2004 race) and then the overall pole, taken one rung at a time. Sources: `knowledge/topics/real-life-reference-times.md`.
 
-| Rung | Time | What | Ours on 2026-12-27, after changes 13 and 14 | To go |
+| Rung | Time | What | Ours on 2026-12-27, protocol as it stands (with change 14, withdrawn) | To go |
 |---|---|---|---|---|
 | 1 | 1:31.758 | race average lap of #33 (3:00:27.405 over 118 laps, pit stops included) | every lap but the first of a 50 L practice is under it (about 1:27 to 1:30); no race stint with a stop driven here | not like for like yet |
-| 2 | 1:25.683 | #33's best race lap | 1:26.32, best lap on race fuel (50 L, practice) | 0.64 s |
-| 3 | 1:23.728 | #33's qualifying | 1:25.81, best clean attempt on 15 L | 2.08 s |
-| 4 | 1:23.543 | overall pole (#4 Saleen S7-R; the game's track record) | the same 1:25.81 | 2.27 s |
+| 2 | 1:25.683 | #33's best race lap | 1:26.72 (1:26.32), best lap on race fuel (50 L, practice) | 1.04 s |
+| 3 | 1:23.728 | #33's qualifying | 1:26.36 (1:25.81), best clean attempt on 15 L | 2.63 s |
+| 4 | 1:23.543 | overall pole (#4 Saleen S7-R; the game's track record) | the same 1:26.36 (1:25.81) | 2.82 s |
 
 Race rungs are judged on race fuel, qualifying rungs by the best clean lap of the attempts (the user, 2026-12-23). The overall fastest race lap, 1:24.701 (car #5), is noted and is no rung, as at Imola. The plan's own mark of 1:25.2 (within 2 % of the pole, "Learns") and its stage criteria stay as agreed.
 
@@ -496,7 +496,7 @@ So the loss on the straights is mostly **inherited from the corner before them**
 
 Both practices 10 of 10 laps clean (best 1:49.55 and 1:49.52), all eight attempts clean, the chicane cells given back in practice, 2nd used at 1,480, 2,605, 3,875 and 4,525 m. By corner against the earlier new-driver attempts: about 0.35 s at 1,480 m in `m1`, 0.2 at the chicane in `q2`, 0.1 to 0.2 around 2,500 to 2,750 m; 3rd at 460 m, where the old forecast took 2nd, cost nothing measurable. The newer driver is now faster than the older one with `q2` on this line, still slower with `m1`.
 
-**Oschersleben, three events (2026-12-27): the prediction was met. Both changes are adopted for Passport.**
+**Oschersleben, three events (2026-12-27): the prediction was met. Change 13 is adopted for Passport; change 14 was, and was withdrawn the same day: the Imola check did not clear it (ledger).**
 
 | Mean best clean lap (six attempts each) | Events 30 to 32 | With changes 13 and 14 |
 |---|---|---|
@@ -505,7 +505,7 @@ Both practices 10 of 10 laps clean (best 1:49.55 and 1:49.52), all eight attempt
 
 All three practices 10 of 10 laps clean (best 1:26.32 to 1:26.34, before 1:26.72 to 1:26.81), all twelve attempts clean. The whole gain is between 500 and 1,750 m, where the car now takes 2nd at 450, 905 and 1,625 m (before: hardly ever). That is change 14; the offline forecast on the saved line had not named those three corners, so the gain there was not predicted corner by corner. Change 13 has nothing to withdraw on this track.
 
-**Passport's protocol from here:** practice adds `--optimum-approach-recheck --optimum-gear-to-brake 0.012`, attempts add `--optimum-gear-to-brake 0.012`. Both stay off by default. The mature Imola champion does not use them and has not been driven with them.
+**Passport's protocol from here:** practice adds `--optimum-approach-recheck`; `--optimum-gear-to-brake` is out (Imola check, ledger) unless the user puts it back. Both stay off by default. The mature Imola champion does not use them and has not been driven with them.
 
 **Predictions, written before driving.** Both options in practice and attempts, everything else as events 30 to 32.
 

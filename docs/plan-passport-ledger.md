@@ -401,6 +401,8 @@ Rule 4 was not yet applied to change 14, which was adopted on the fresh Imola li
 
 **Event C, the suspects alone (written before driving).** Old practice; `q2` attempts in the order old, cold, gear, gear, cold, old, where *cold* adds `--optimum-cold-scale --optimum-cold-factors` and *gear* adds `--optimum-gear-to-brake 0.012`. An arm passes if it is at most 0.08 s slower than old on the mean best lap, clean and under 1:45.593. Change 14 stays in Passport's protocol if *gear* passes.
 
+**Result of event C (block 20261227_213825): change 14 does not pass, and is withdrawn from Passport's protocol.** Practice 10 of 10 clean, all six attempts clean and under the pole. Best laps: old 1:45.04 and 1:45.04; cold 1:44.82 and 1:44.78 (**-0.24 s**, passes: the suspicion of the cold scaling was wrong here); gear 1:45.10 and 1:45.16 (**+0.09 s**, over 0.08 by 0.01). The logs show that in events B and C change 14 altered **no gear on any corner or lap**, so event C's 0.09 s is not its doing (it sits at 3,140 m, a slower pass for the same ask); in event A, where the whole set failed, it did take 2nd at 475 m instead of 3rd. Not cleared at Imola, so it comes out. The option stays in the code, off. **For the user:** withdrawing it costs about 0.6 s a lap at Oschersleben; the 0.08 s limit was proposed, never agreed, and reinstating it is their call.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
