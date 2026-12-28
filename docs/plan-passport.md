@@ -632,6 +632,8 @@ Imola's line came from a model optimum used only where driving measured a gain (
 
 **Result (2026-12-28, 00:45): proved and adopted.** The kept line (the new line in 5 of 10 sections) in its own event: practice 10 of 10 clean, both attempts clean on all eight laps, best 1:25.42 and 1:25.45, mean 1:25.44 against the current line's 1:26.57: **1.13 s faster**. It is Oschersleben's line from here (`tracks.json`: `"line": "line_kept.npz"`). No distance of the track was typed in anywhere. Stage 3 has run once, as the plan says; stages 4 to 6 stay on hold.
 
+**Where the plan stands (2026-12-28).** Complete: the four papers (one by its abstract only), both candidate fixes (change 13 adopted, change 14 withdrawn), items A1 to C4 of the review, and stage 3. **A second round of the line step is not run:** the plan runs it once, and a second would be a change of strategy, which is the user's to decide. **Blocked:** stages 4 to 6 are on hold by the user (2026-12-25); stage 4 would also not pass today, as it asks for the pole (1:23.543) in five of six attempts and the best is 1:25.42.
+
 ### Stage 4: prove it at Oschersleben
 
 - Driver frozen again. Three new practices, two attempts each. **Pass: the pole beaten in at least five of six attempts.** After a failed proof, one more is run only with a new change behind it.
