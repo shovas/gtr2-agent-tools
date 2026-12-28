@@ -3,15 +3,19 @@ r"""Build the whole-lap racing line of an accepted `optimum` model again, from t
 Point-mass lap time over the lap, with the car's own envelope measured on the log's laps (`gtr2-mintime.py`); the line is a smooth offset from
 the base path, kept inside the road by a margin. The plan's speeds change with the line. With --keep only the named stretches of the new line
 are used and the rest stays on the base path (model `optimum-l66`: the stretches that measured faster; docs/optimum-implementation-plan-12.md,
-sections 39 and 44). Curvature is smoothed over about 30 m, so gains at a tight chicane are overstated (section 41).
+sections 39 and 44). With --new, the stretches are not typed in: the line built before is timed against the base path section by section on laps
+driven on both, and the sections that measured faster are taken (gtr2_driving/optimum/linepick.py, plan Passport stage 3). Curvature is smoothed over about 30 m, so gains at a tight chicane are overstated (section 41).
 Adds to the standard library: numpy, scipy, numba (pinned in requirements.txt). The run takes a few seconds.
 
 Usage:   scripts\.venv\Scripts\python.exe -I scripts\gtr2-line-build.py --log LOG.csv --base BASE.npz --out LINE.npz [--keep A-B ...] [--check OLD.npz]
 Example (L.66): ... --log scripts\gtr2_ui\runs\full_20261216_101738.csv --base scripts\gtr2_ui\runs\optimum\optimum_path.npz
              --keep 3270-620 970-1930 --out line.npz --check scripts\gtr2_ui\runs\optimum\optimum_path_l66.npz
+Keep what driving measured: ... --base BASE.npz --new LINE.npz --old-runs STAMP STAMP --new-runs STAMP STAMP --out KEPT.npz
+             (STAMP: a session's run_STAMP.json and full_STAMP.csv in scripts\gtr2_ui\runs; its clean laps after the warm-up lap are timed)
 """
 import argparse
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -23,6 +27,9 @@ from scipy.optimize import minimize
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE / "gtr2_ui"), str(HERE / "gtr2_driving")]
 from gtr2_driving.horizon.lappath import curvature  # noqa: E402
+from gtr2_driving.optimum import linepick  # noqa: E402
+
+RUNS = HERE / "gtr2_ui" / "runs"
 
 VMAX = 85.0
 
@@ -156,9 +163,51 @@ def keep_only(p, new, stretches):
     return c
 
 
+def session(stamp, length, cuts, runs=RUNS):
+    """{section: median seconds} of a session's clean flying laps (the first lap, on cold tyres, is timed too: both lines have it)."""
+    laps = json.loads((runs / ("run_%s.json" % stamp)).read_text(encoding="utf-8"))["laps"]
+    clean = {i + 1 for i, q in enumerate(laps) if q["clean"]}
+    with open(runs / ("full_%s.csv" % stamp), encoding="utf-8") as f:
+        f.readline()
+        names = f.readline().strip().split(",")
+        cols = [names.index(c) for c in ("t", "opt_s", "lap")]
+        rows = []
+        for line in f:
+            p = line.split(",")
+            try:
+                rows.append([float(p[i]) for i in cols])
+            except (ValueError, IndexError):
+                pass
+    got = linepick.times(*np.array(rows).T, length, cuts)
+    print("session %s: clean laps %s of %d" % (stamp, sorted(clean), len(laps)))
+    return {k: float(np.median([v for (lap, j), v in got.items() if j == k and lap in clean])) for k in range(len(cuts)) if any(j == k and lap in clean for lap, j in got)}
+
+
+def measured(args, base):
+    """The line of --new in the sections where driving it was faster than the base path."""
+    new = dict(np.load(args.new))
+    s = base["s"]
+    length = s[-1] + (s[1] - s[0])
+    cuts = linepick.sections(s, base["kappa"], base["v"])
+    old, fresh = ([session(q, length, cuts) for q in runs] for runs in (args.old_runs, args.new_runs))
+    kept, diff = linepick.pick(old, fresh, len(cuts), args.gain)
+    tx, tz, tn = normals(base)
+    offset = (new["x"] - base["x"]) * -tz / tn + (new["z"] - base["z"]) * tx / tn
+    for k, (a, b) in enumerate(cuts):
+        inside = (s - a) % length < (b - a) % length
+        print("section %5.0f to %5.0f m: new line %s s, offset to %.1f m%s" % (a, b, "  --  " if diff[k] is None else "%+.3f" % diff[k], np.abs(offset[inside]).max(), ", taken" if k in kept else ""))
+    if not kept:
+        print("no section measured faster: the base path stays, nothing written")
+        return 1
+    line = keep_only(base, new, [cuts[k] for k in kept])
+    np.savez(args.out, **line)
+    print("written %s: %d of %d sections from the new line" % (Path(args.out).name, len(kept), len(cuts)))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--log", required=True, help="full telemetry log (full_*.csv) the car's envelope is measured on")
+    ap.add_argument("--log", help="full telemetry log (full_*.csv) the car's envelope is measured on")
     ap.add_argument("--laps", type=int, nargs=2, default=(3, 6), help="first and last lap used")
     ap.add_argument("--percentile", type=int, default=90, help="envelope percentile")
     ap.add_argument("--base", required=True, help="base optimum_path.npz")
@@ -167,8 +216,18 @@ def main():
     ap.add_argument("--knots", type=int, default=80, help="spline knots round the lap")
     ap.add_argument("--keep", nargs="*", default=[], help="stretches A-B (metres) of the new line to use; default the whole line")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--new", help="a line built before: keep it only where driving measured a gain (with --old-runs and --new-runs)")
+    ap.add_argument("--old-runs", nargs="+", metavar="STAMP", help="--new: sessions driven on the base path")
+    ap.add_argument("--new-runs", nargs="+", metavar="STAMP", help="--new: sessions driven on the new line")
+    ap.add_argument("--gain", type=float, default=linepick.GAIN, help="--new: the least gain of a section, s")
     ap.add_argument("--check", help="compare with this path file; exit 1 if any value differs by more than 1e-6")
     args = ap.parse_args()
+    if args.new:
+        if not (args.old_runs and args.new_runs):
+            ap.error("--new needs --old-runs and --new-runs")
+        return measured(args, dict(np.load(args.base)))
+    if not args.log:
+        ap.error("--log is needed to build a line")
     spec = importlib.util.spec_from_file_location("mintime", HERE / "gtr2-mintime.py")
     mt = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mt)

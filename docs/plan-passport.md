@@ -622,6 +622,12 @@ The prediction held: the bend was flagged first on lap 4 in all three, its room 
 
 Imola's line came from a model optimum used only where driving measured a gain (plan 12, section 39). The same procedure, written as a tool without Imola distances, is run here once. If all attempts of the last event are already under the pole, stage 4 comes first, and stage 3 only if its proof fails.
 
+**The procedure as a tool (2026-12-27).** `gtr2-line-build.py` builds a line from the track's current path and one practice log (the car's measured envelope, 0.5 m margin, as at Imola). Its new `--new` mode cuts the lap into one section for each corner of the speed plan, times each on laps of both lines, and takes a section from the new line only if it is at least 0.02 s faster and every new-line session is faster there on its own (`gtr2_driving/optimum/linepick.py`). No distance of any track is typed in. Its label under rule 2 is *input*.
+
+**Predictions, written before the screen.** The candidate (`line_candidate.npz`, from practice 20261227_160605, laps 5 to 9) moves up to 6 m from the current line (between 725 and 1,240 m); the point mass says 1.9 s a lap, which is not believed (Imola's screens gave a small part of such figures). Screen: one practice on the current line, then `optimum-q2` attempts in the order current, candidate, candidate, current. Expected: the whole candidate between 0.5 s faster and 0.3 s slower; 2 to 5 of the 10 sections taken, worth 0.1 to 0.4 s together; an off-track on the candidate is likely enough (0.5 m margin at fast corners), most likely between 725 and 1,240 m.
+
+**Proof, fixed now.** A second event with practice on the kept line and attempts kept, current, current, kept. The kept line is adopted only if its mean best lap is at least 0.1 s faster, every kept-line attempt is clean and its practice has no track limit.
+
 ### Stage 4: prove it at Oschersleben
 
 - Driver frozen again. Three new practices, two attempts each. **Pass: the pole beaten in at least five of six attempts.** After a failed proof, one more is run only with a new change behind it.

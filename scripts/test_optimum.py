@@ -1735,6 +1735,25 @@ def t_holdback():
     check("holdback: a slide on the slower side does not speed up a corner that may not rise", float(tl.m.max()) <= 1.0)
 
 
+def t_linepick():
+    """Plan Passport stage 3: sections from the plan's corners, their times from a log, and which to take from a new line."""
+    from gtr2_driving.optimum import linepick
+    s = np.arange(0.0, 2000.0, 5.0)
+    u = s / 2000.0 * 2 * np.pi
+    v = 50.0 - 20.0 * np.cos(2 * (u - 0.5))      # two corners, two fastest points
+    kappa = np.where(v < 40.0, 0.03, 0.0)
+    cuts = linepick.sections(s, kappa, v)
+    check("linepick: one section for each corner", len(cuts) == 2 and abs((cuts[0][1] - cuts[0][0]) % 2000.0 - 1000.0) <= 10.0, str(cuts))
+    t = np.arange(0.0, 260.0, 0.05)      # 20 m/s from 300 m before the line, three laps and a part
+    far = 1700.0 + 20.0 * t
+    got = linepick.times(t, far % 2000.0, (far // 2000.0).astype(int), 2000.0, cuts)
+    first = [v_ for (lap, k), v_ in got.items() if lap == 2]
+    check("linepick: a lap's sections add up to the lap, over the start line too", len(first) == 2 and abs(sum(first) - 100.0) < 1e-6, str(first))
+    keep, diff = linepick.pick([{0: 50.0, 1: 40.0}, {0: 50.0, 1: 40.0}], [{0: 49.9, 1: 39.9}, {0: 49.95, 1: 40.05}], 2)
+    check("linepick: taken only where every new session is faster", keep == [0] and abs(diff[1] + 0.025) < 1e-9, "%s %s" % (keep, diff))
+    check("linepick: a small gain is not taken", linepick.pick([{0: 50.0}], [{0: 49.99}], 1)[0] == [])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -1758,6 +1777,7 @@ def main():
     t_warning_way_in()
     t_recheck()
     t_faster()
+    t_linepick()
     t_holdback_release()
     t_off_line()
     t_room()
