@@ -729,6 +729,8 @@ The driver does not brake early: at the five clear braking points it starts 5 to
 
 **Proof rule, stated before driving:** since test 1 failed, the line to beat is the accepted one (mean best 1:25.44, the stricter reading of "the line of test 1"): adopted only with a mean best of 1:25.34 or better, every attempt clean and practice without a track limit.
 
+**Test 2 result: adopted** (event 023336). Practice 10 of 10 clean; all 8 attempt laps clean; best 1:25.09 and 1:25.16, mean **1:25.13, 0.31 s under the accepted line** (the rule asked 0.10). By section it gains from 1,425 to 2,665 m and 2,885 to 3,060 m. Prediction was 0.1 to 0.6 s on the kept sections; the two off-track places (850 to 950 m, 2,725 m) were not the ones the tracking model named, so it is not fit to screen lines yet. `tracks.json` now uses `line_kept2.npz`; `line_kept.npz` stays for rollback. New best attempt lap **1:25.09**: 1.36 s from the MC12's real qualifying lap, 1.55 s from pole.
+
 ## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |
