@@ -251,6 +251,28 @@ def t_tracker_invariance():
     check("tracker invariance: half the point spacing moves the command under 0.012 without `ahead`, over twice that with it", fine[False] < 0.012 and fine[True] > 2 * fine[False], "without %.4f with %.4f" % (fine[False], fine[True]))
 
 
+def t_fit_to_driver():
+    """gtr2-optimum-plan.py --driven-error: the corridor's limits hold for the planned line plus the driver's error."""
+    import importlib.util
+    from types import SimpleNamespace as NS
+    spec = importlib.util.spec_from_file_location("optimum_plan_cli", Path(__file__).resolve().parent / "gtr2-optimum-plan.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    cor = NS(left=np.array([4.0, 4.0, 0.5]), right=np.array([3.0, 3.0, 0.5]))
+    err = np.array([1.0, -0.5, 2.0])
+    m.fit_to_driver(cor, err)
+    lo, hi = -cor.right[:2], cor.left[:2]
+    check("fit to driver: at each limit the planned line plus the error is at the old limit",
+          np.allclose(hi + err[:2], [4.0, 4.0]) and np.allclose(lo + err[:2], [-3.0, -3.0]), "%s %s" % (lo, hi))
+    check("fit to driver: an error moves the band, it does not narrow it", np.allclose(cor.left[:2] + cor.right[:2], 7.0))
+    cor = NS(left=np.array([1.0]), right=np.array([-2.0]))
+    m.fit_to_driver(cor, np.array([0.0]))
+    check("fit to driver: crossed limits collapse to their middle", np.allclose(cor.left, 1.5) and np.allclose(cor.right, -1.5), "%s %s" % (cor.left, cor.right))
+    cor = NS(left=np.array([2.0]), right=np.array([2.0]))
+    m.fit_to_driver(cor, None)
+    check("fit to driver: without an error nothing changes", cor.left[0] == 2.0 and cor.right[0] == 2.0)
+
+
 def t_brake_map():
     """Plan H M1: with the measured map the braking feedforward is the table's pedal (11.49 m/s2 at 0.75; beyond the table at most 0.85);
     without it the book's linear cap applies, as before."""
@@ -1904,6 +1926,7 @@ def main():
     t_speed_trial()
     t_section_factors()
     t_tail_swing()
+    t_fit_to_driver()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))

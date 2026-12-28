@@ -258,6 +258,17 @@ def dry_run(path_file, aim=AIM, log=print):
     return done and float(res["margin"][worst]) >= 0.0
 
 
+def fit_to_driver(cor, err):
+    """--driven-error: the corridor's limits then hold for where the car goes (planned line plus `err`, m, left positive) instead of for the planned
+    line. Where the two sides cross, the middle. The room the path file records stays the planned line's own, so the driver's room is unchanged."""
+    if err is None:
+        return
+    cor.left, cor.right = cor.left - err, cor.right + err
+    bad = cor.left + cor.right < 0
+    mid = 0.5 * (cor.left[bad] - cor.right[bad])
+    cor.left[bad], cor.right[bad] = mid, -mid
+
+
 def book_mode(a):
     """Cards 0.4 and 0.5: line and speed plans from the game's track and car files alone."""
     track = tracks.get(a.track)
@@ -287,6 +298,11 @@ def book_mode(a):
     cut = [np.where(c < raw, c, np.inf) for c, raw in zip(cut, (cor.raw_left, cor.raw_right))]
     cor.raw_left, cor.raw_right = np.minimum(cor.raw_left, cut[0]), np.minimum(cor.raw_right, cut[1])
     cor.set_margin(a.margin)
+    err = None
+    if a.driven_error:
+        d = json.loads(Path(a.driven_error).read_text(encoding="utf-8"))
+        err = np.interp(dist, d["dist"], d["error"], period=tr.lap_length)
+        fit_to_driver(cor, err)
     grip, rate = a.book[0], steering_rate()
     ph = T.BookPhysics(book, grip, elevation=el)
     lo, hi = cor.bounds()
@@ -302,6 +318,7 @@ def book_mode(a):
     bad = cor.left + cor.right < 0
     mid = 0.5 * (cor.raw_left[bad] - cor.raw_right[bad])
     cor.left[bad], cor.right[bad] = mid, -mid
+    fit_to_driver(cor, err)
     lo, hi = cor.bounds()
     res = T.stage_a(c0p, r0, lo, hi, ph, iters=8, kappa_rate=rate, log=lambda s: None)
     o = np.clip(res["offsets"], lo, hi)
@@ -360,6 +377,7 @@ def main():
     ap.add_argument("--out-dir", default=None, help="--book: where to write (default: the track's plan_dir)")
     ap.add_argument("--inside", type=float, default=1.0, help="--book: the most extra margin on the inside of corners the car cuts, m")
     ap.add_argument("--fast-margin", type=float, default=1.5, metavar="M", help="--book: the margin where the car is fast (from --margin at 35 m/s to M at 45 m/s; default 1.5)")
+    ap.add_argument("--driven-error", default=None, metavar="JSON", help="--book: fit the line to the driver: {\"dist\": [lap metres], \"error\": [m the car runs left of the line it is given]}; the margins then hold for line plus error")
     ap.add_argument("--aim", type=float, default=AIM, help="--book: what the driver multiplies v_lam by (--optimum-pedals)")
     ap.add_argument("--export", default=None, help="write the phase 3 files into this folder (e.g. scripts/gtr2_ui/runs/optimum)")
     a = ap.parse_args()

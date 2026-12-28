@@ -74,6 +74,7 @@ def main():
     p.add_argument("--track", choices=tracks.names(), default=tracks.DEFAULT, help="the track (gtr2_driving/tracks.json)")
     p.add_argument("--grip", type=float, default=None, help="a track with its own speed plans: the aimed grip of the one to drive")
     p.add_argument("--path", default="", metavar="FILE", help="drive this path file instead of the track's own, in practice and every session (a new line on trial): a session's memory is of one path")
+    p.add_argument("--plan", default="", metavar="FILE", help="with --path: the speed plan that belongs to that path (gtr2-optimum-plan.py writes plan_*.json beside path_*.npz); without it the track's own plan is kept")
     p.add_argument("--run-timeout", type=int, default=0, help="seconds one driver run may take (default: the practice's; raise it for a race stint)")
     p.add_argument("--practice-options", default="", help="for the practice only; must not change the driving (except to provoke an incident on purpose, when what practice learns from one is the question)")
     p.add_argument("--run", action="store_true", help="start the game")
@@ -102,10 +103,16 @@ def main():
         own = tracks.driver_options(tracks.get(a.track), a.grip)      # "" at Imola
         if own:
             cmd[-1:-1] = ["--track", a.track] + (["--grip", "%g" % a.grip] if a.grip else [])
+        if a.plan and not a.path:
+            raise SystemExit("--plan goes with --path")
         if a.path:
             if not (HERE.parent / a.path).exists():
                 raise SystemExit("--path: no file %s" % a.path)
             put = "--optimum-path " + Path(a.path).as_posix()
+            if a.plan:
+                if not (HERE.parent / a.plan).exists():
+                    raise SystemExit("--plan: no file %s" % a.plan)
+                put += " --plan-file " + Path(a.plan).as_posix()
             cmd[-1:-1] = ["--event-alt=" + put, "--event-order", "B"]      # explore adds it to the practice after the track's own path
             own = (own + " " + put).strip()
         if a.run_timeout:
