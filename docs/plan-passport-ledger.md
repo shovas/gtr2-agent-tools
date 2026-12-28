@@ -397,6 +397,10 @@ Rule 4 was not yet applied to change 14, which was adopted on the fresh Imola li
 
 **Event A (old practice), 2026-12-27: the check fails on it.** `q2` old 1:45.34 and 1:45.37, new 1:45.50 and 1:45.79 (+0.29 s on the mean; one new attempt over 1:45.593); the practice left the road once, on lap 9, with no amendment on. The new attempts ask 0.1 to 0.5 m/s less at every corner and their logs show practice's learned gains applied at 0.74 to 1.00 of full during the timed lap (cold-tyre scaling, change 1); change 14 moved one corner (475 m, 3rd to 2nd). The suspect is therefore change 1, not 14 (inferred, not yet tried alone). Change 14 stays provisional until event B and a test of it alone.
 
+**Event B (amended practice): passes on its own, the check as a whole does not.** Practice 10 of 10 clean; `q2` old 1:45.09 (its warm-up lap left the road) and 1:44.83, new 1:45.01 and 1:44.92 (+0.005 s). Over both events new is **0.15 s slower** (limit 0.08) and one new attempt missed 1:45.593. In B both drivers used 3rd at 475 m, the one corner where event A's new driver had taken 2nd; the new driver still asked a little less at every corner.
+
+**Event C, the suspects alone (written before driving).** Old practice; `q2` attempts in the order old, cold, gear, gear, cold, old, where *cold* adds `--optimum-cold-scale --optimum-cold-factors` and *gear* adds `--optimum-gear-to-brake 0.012`. An arm passes if it is at most 0.08 s slower than old on the mean best lap, clean and under 1:45.593. Change 14 stays in Passport's protocol if *gear* passes.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
