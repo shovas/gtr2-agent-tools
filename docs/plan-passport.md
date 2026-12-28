@@ -725,6 +725,10 @@ The driver does not brake early: at the five clear braking points it starts 5 to
 
 **Test 2, first screen: the raw candidate left the road on the practice's second lap** (event 015117): at 850 to 950 m it runs up to 2.3 m tighter to the inside than the accepted line (0.6 m of room at 900 m), the car ran up to 0.7 m past that room, a front wheel came off the load and it spun on the throttle; it stuck against the barrier and the run ended itself. The tracking model did **not** predict this place. By the procedure's rule the section 715 to 1,220 m is rejected: `line_round2b.npz` is the accepted line there and the candidate elsewhere, and is screened again.
 
+**Test 2, second screen** (`line_round2b.npz`, event 015911): practice 10 of 10 clean; each attempt clean for three laps (best 1:25.69 and 1:25.47, against 1:25.42 and 1:25.45 on the accepted line) and off on the fourth at the 2,725 m corner. Against the accepted line's two attempts, section by section, four sections measured faster and are kept in `line_round2c.npz` (85 to 330, 1,450 to 1,830, 2,915 to 3,090, 3,090 to 85 m: -0.24 s together); 2,695 to 2,915 m is rejected (left the road).
+
+**Proof rule, stated before driving:** since test 1 failed, the line to beat is the accepted one (mean best 1:25.44, the stricter reading of "the line of test 1"): adopted only with a mean best of 1:25.34 or better, every attempt clean and practice without a track limit.
+
 ## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |
