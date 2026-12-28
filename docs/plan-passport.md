@@ -1,6 +1,6 @@
 # Plan Passport: does the driver travel?
 
-**Status: stage 2 closed 2026-12-25 (user: "Close stage 2"): the driver does not yet travel to a new track. Stages 3 to 6 are on hold. The next step below ("After stage 2") failed, was fixed and retested: 2 of 3 practices completed, so its test is still failed (2026-12-26). The review proposals R1 to R5 are done. Change 7 (one limit on the speed asked) failed at the 1380 m bend in its first event; change 8 (short of room is trouble) then passed its test, three clean ten-lap practices (events 22 to 24, 2026-12-26).** Written 2026-12-24; executed from 2026-12-25; record in the ledger.
+**Status: stage 2 closed 2026-12-25 (user: "Close stage 2"): the driver does not yet travel to a new track. Stages 3 to 6 were put on hold; stage 3 was opened on 2026-12-27 (to start after the Imola check), 4 to 6 stay held. The next step below ("After stage 2") failed, was fixed and retested: 2 of 3 practices completed, so its test is still failed (2026-12-26). The review proposals R1 to R5 are done. Change 7 (one limit on the speed asked) failed at the 1380 m bend in its first event; change 8 (short of room is trouble) then passed its test, three clean ten-lap practices (events 22 to 24, 2026-12-26).** Written 2026-12-24; executed from 2026-12-25; record in the ledger.
 It replaces plan M and its rapid experiments (archived the same day: `docs/plan-m-rapid-experiments.md`, `docs/optimum-implementation-plan-13.md`). Record of what was built and tried: `docs/plan-passport-ledger.md`.
 **Read first: `docs/postmortem-imola-mc12.md`,** the lessons of the Imola work. This plan leans on its sections 7 (the car in numbers), 8 (how to measure), 10 (our mistakes and their guards), 11 (which settings belong to the car, to Imola or to neither) and 12 (order of work on a new track or car).
 
@@ -617,6 +617,8 @@ The prediction held: the bend was flagged first on lap 4 in all three, its room 
 **Unwind option (2026-12-26):** about 0.1 s a lap at Oschersleben over six screens, nothing measurable at Imola (-0.016 s, error 0.057): adopted for Passport attempts.
 
 ### Stage 3: the line
+
+**Opened by the user on 2026-12-27** ("Yes, start stage 3 after the Imola check"). Stages 4 to 6 stay on hold. It starts once the Imola check of changes 1 to 14 is settled.
 
 Imola's line came from a model optimum used only where driving measured a gain (plan 12, section 39). The same procedure, written as a tool without Imola distances, is run here once. If all attempts of the last event are already under the pole, stage 4 comes first, and stage 3 only if its proof fails.
 
