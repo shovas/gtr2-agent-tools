@@ -626,7 +626,9 @@ Imola's line came from a model optimum used only where driving measured a gain (
 
 **Predictions, written before the screen.** The candidate (`line_candidate.npz`, from practice 20261227_160605, laps 5 to 9) moves up to 6 m from the current line (between 725 and 1,240 m); the point mass says 1.9 s a lap, which is not believed (Imola's screens gave a small part of such figures). Screen: one practice on the current line, then `optimum-q2` attempts in the order current, candidate, candidate, current. Expected: the whole candidate between 0.5 s faster and 0.3 s slower; 2 to 5 of the 10 sections taken, worth 0.1 to 0.4 s together; an off-track on the candidate is likely enough (0.5 m margin at fast corners), most likely between 725 and 1,240 m.
 
-**Proof, fixed now.** A second event with practice on the kept line and attempts kept, current, current, kept. The kept line is adopted only if its mean best lap is at least 0.1 s faster, every kept-line attempt is clean and its practice has no track limit.
+**Screen, first part (2026-12-27 night).** Practice on the current line 10 of 10 clean; current-line attempts 1:26.55 and 1:26.59. The two candidate attempts never drove: the driver refuses corner factors learned on another line, as it should. So each line gets its own practice: a second event practises on the candidate (`gtr2-block.py start --path`) with two attempts. The predictions above are unchanged.
+
+**Proof, fixed before the screen's second part.** A second event with practice on the kept line and two attempts, set against the current line's event of the same night. The kept line is adopted only if its mean best lap is at least 0.1 s faster than the current line's mean, every kept-line attempt is clean and its practice has no track limit.
 
 ### Stage 4: prove it at Oschersleben
 
