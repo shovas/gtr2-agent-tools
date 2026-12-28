@@ -11,11 +11,12 @@ Usage:   scripts\.venv\Scripts\python.exe -I scripts\gtr2-line-build.py --log LO
 Example (L.66): ... --log scripts\gtr2_ui\runs\full_20261216_101738.csv --base scripts\gtr2_ui\runs\optimum\optimum_path.npz
              --keep 3270-620 970-1930 --out line.npz --check scripts\gtr2_ui\runs\optimum\optimum_path_l66.npz
 Keep what driving measured: ... --base BASE.npz --new LINE.npz --old-runs STAMP STAMP --new-runs STAMP STAMP --out KEPT.npz
-             (STAMP: a session's run_STAMP.json and full_STAMP.csv in scripts\gtr2_ui\runs; its clean laps after the warm-up lap are timed)
+             (STAMP: a session's run_STAMP.json in scripts\gtr2_ui\runs, which names its logs; a stretch where the new line left the road is not taken)
 """
 import argparse
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -163,24 +164,32 @@ def keep_only(p, new, stretches):
     return c
 
 
-def session(stamp, length, cuts, runs=RUNS):
-    """{section: median seconds} of a session's clean flying laps (the first lap, on cold tyres, is timed too: both lines have it)."""
-    laps = json.loads((runs / ("run_%s.json" % stamp)).read_text(encoding="utf-8"))["laps"]
-    clean = {i + 1 for i, q in enumerate(laps) if q["clean"]}
-    with open(runs / ("full_%s.csv" % stamp), encoding="utf-8") as f:
+def session(stamp, line, cuts, runs=RUNS):
+    """({section: median seconds} of a session's flying laps, {sections where it left the road}); line: the path it drove.
+    A lap that left the road is not timed in that section or the one after it (the way back)."""
+    run = json.loads((runs / ("run_%s.json" % stamp)).read_text(encoding="utf-8"))
+    length = line["s"][-1] + (line["s"][1] - line["s"][0])
+    off = []      # (lap, section)
+    events = runs / run["files"]["events"]
+    for m in re.finditer(r"OFFTRACK x=(-?[\d.]+) z=(-?[\d.]+) .*?lap=(\d+)", events.read_text(encoding="utf-8", errors="replace")):
+        at = line["s"][int(np.argmin((line["x"] - float(m[1])) ** 2 + (line["z"] - float(m[2])) ** 2))]
+        off.append((int(m[3]), next(k for k, (a, b) in enumerate(cuts) if (at - a) % length < ((b - a) % length or length))))
+    with open(runs / run["files"]["full"], encoding="utf-8") as f:
         f.readline()
         names = f.readline().strip().split(",")
         cols = [names.index(c) for c in ("t", "opt_s", "lap")]
         rows = []
-        for line in f:
-            p = line.split(",")
+        for row in f:
+            p = row.split(",")
             try:
                 rows.append([float(p[i]) for i in cols])
             except (ValueError, IndexError):
                 pass
     got = linepick.times(*np.array(rows).T, length, cuts)
-    print("session %s: clean laps %s of %d" % (stamp, sorted(clean), len(laps)))
-    return {k: float(np.median([v for (lap, j), v in got.items() if j == k and lap in clean])) for k in range(len(cuts)) if any(j == k and lap in clean for lap, j in got)}
+    unused = {(lap, (k + j) % len(cuts)) for lap, k in off for j in (0, 1)}
+    used = {(lap, k): v for (lap, k), v in got.items() if 1 <= lap <= len(run["laps"]) and (lap, k) not in unused}
+    print("session %s: %d laps, off the road at sections %s" % (stamp, len(run["laps"]), sorted({k for _, k in off}) or "none"))
+    return {k: float(np.median([v for (_, j), v in used.items() if j == k])) for k in range(len(cuts)) if any(j == k for _, j in used)}, {k for _, k in off}
 
 
 def measured(args, base):
@@ -189,13 +198,16 @@ def measured(args, base):
     s = base["s"]
     length = s[-1] + (s[1] - s[0])
     cuts = linepick.sections(s, base["kappa"], base["v"])
-    old, fresh = ([session(q, length, cuts) for q in runs] for runs in (args.old_runs, args.new_runs))
-    kept, diff = linepick.pick(old, fresh, len(cuts), args.gain)
+    old = [session(q, base, cuts)[0] for q in args.old_runs]
+    fresh = [session(q, new, cuts) for q in args.new_runs]
+    left = set().union(*(q[1] for q in fresh))
+    kept, diff = linepick.pick(old, [q[0] for q in fresh], len(cuts), args.gain)
+    kept = [k for k in kept if k not in left]
     tx, tz, tn = normals(base)
     offset = (new["x"] - base["x"]) * -tz / tn + (new["z"] - base["z"]) * tx / tn
     for k, (a, b) in enumerate(cuts):
         inside = (s - a) % length < (b - a) % length
-        print("section %5.0f to %5.0f m: new line %s s, offset to %.1f m%s" % (a, b, "  --  " if diff[k] is None else "%+.3f" % diff[k], np.abs(offset[inside]).max(), ", taken" if k in kept else ""))
+        print("section %5.0f to %5.0f m: new line %s s, offset to %.1f m%s" % (a, b, "  --  " if diff[k] is None else "%+.3f" % diff[k], np.abs(offset[inside]).max(), ", taken" if k in kept else ", left the road" if k in left else ""))
     if not kept:
         print("no section measured faster: the base path stays, nothing written")
         return 1

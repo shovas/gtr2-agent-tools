@@ -424,3 +424,24 @@ Left as it is, not place-named: the steering table's file has Imola in its name 
 6. `--optimum-approach 0.93 0.015` in practice: corner speeds work up from below. **Failed its test** (events 15, 16); off unless asked for.
 
 **The budget of five is used (2026-12-25).** "Arrives" is met in some events but not dependably and "Learns" is missed, so the plan returns to the user with the causes above (plan, stage 2).
+
+## Stage 3: the screen of a new line (2026-12-27 night)
+
+Events 20261227_225438 (current line: practice 10/10 clean; attempts 1:26.55 and 1:26.59) and 20261227_233118 (candidate line: practice 9 of 10 clean, best 1:25.55; attempts 1:25.73 and 1:25.31, each off the road on its first lap).
+
+| Section | New line minus current | Offset up to | Taken |
+|---|---|---|---|
+| 85 to 330 m | -0.055 s | 1.5 m | no (one session not under) |
+| 330 to 725 m | -0.444 s | 5.4 m | yes |
+| 725 to 1,240 m | -0.195 s | 6.1 m | yes |
+| 1,240 to 1,460 m | -0.099 s | 1.0 m | yes |
+| 1,460 to 1,830 m | -0.341 s | 4.2 m | yes |
+| 1,830 to 2,450 m | -0.144 s | 1.8 m | no: left the road here (about 1,935 m) |
+| 2,450 to 2,695 m | +0.071 s | 1.6 m | no |
+| 2,695 to 2,915 m | -0.127 s | 1.6 m | no (one session not under) |
+| 2,915 to 3,095 m | -0.087 s | 0.9 m | yes |
+| 3,095 to 85 m | +0.151 s | 1.6 m | no |
+
+**Against the predictions.** Sections taken: 5 (predicted 2 to 5). Their gain: about 1.2 s (predicted 0.1 to 0.4: far too low). Whole candidate: about 1.2 s faster (predicted between 0.5 faster and 0.3 slower: wrong). An off-track was predicted likely, and came, but at 1,935 m, not between 725 and 1,240 m. Why the gain is larger than Imola's (inference): the Oschersleben line came from the car book alone and had never been optimised against the measured car.
+
+**Kept line** (`line_kept.npz`): the candidate from 330 to 1,830 m and from 2,915 to 3,095 m, the current line elsewhere. Its proof is one event of its own, terms in the plan.
