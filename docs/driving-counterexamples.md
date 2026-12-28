@@ -21,3 +21,4 @@ Lightweight aid (user's guidance, 2026-12-26): for each failure that matters, th
 | A safe start below the plan is repaid within one practice | Imola fresh line: ten laps from 0.93 ended below the old driver at the corners; one region never left 0.955 | The climb must be fast where nothing warns, and a held corner needs a way back | First practice on any new circuit | open |
 
 The high-speed limit of the car book is neither confirmed nor refuted above 40 m/s: nothing has slid there (`plan-passport.md`, "The high-speed envelope").
+| A shifted line may keep the old line's distances | Accepted Oschersleben line: stored curvature up to 17 % too gentle in one bend, 95th percentile 11 % (2026-12-28) | Whatever is computed from a path is computed on the ground it covers | Any line made by offsetting another, any circuit | mended in the tool (`--respace`), not yet driven |

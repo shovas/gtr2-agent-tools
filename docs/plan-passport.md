@@ -652,6 +652,67 @@ One event at the second track, with the driver as stage 4 left it and stage 0's 
 
 A tool that measures a car's steering, brakes and drive in a few laps is needed first; it is the main work of this stage.
 
+## The achievable trajectory (the user's guidance, 2026-12-28; offline)
+
+Baseline kept unchanged: `line_kept.npz` at commit dbdc362, best attempt 1:25.42. Nothing below was driven.
+
+### Change 14: withdrawn under rule 4, not shown to be harmful
+
+- **In event C it did nothing different.** Old against change 14, the asked speeds differ by 0.007 m/s and speed, pedals, gear and shift places on the timed laps no more than between two runs of the same settings (gear differs on 2.0 % of samples both ways, for the pair without a slow lap). The gear taken at every corner of those laps was the same; on lap 1 both old attempts stayed in 3rd at 2,620 m where both change-14 attempts (and both cold-scaling ones) took 2nd.
+- **The variation alone is as large as the limit.** Attempts with identical settings in one event (our A/A runs): pooled standard deviation of the best lap 0.083 s at Imola (48 degrees of freedom), 0.058 s at Oschersleben (40). Two attempts against two then has a standard error of 0.083 s; the 90 % interval of event C's +0.09 s is about -0.05 to +0.23 s. Neither "worse" nor "no more than 0.08 s worse" is established (Lakens' undetermined case).
+- **What it would take:** about 14 attempts for each version at Imola (90 % one-sided, 80 % power, limit 0.08), about 7 at Oschersleben. The limit is not changed here.
+- **It would act on the new line:** there the present rule finds the lower gear worth under its 0.008 s threshold at five places, which change 14 may judge otherwise. What that is worth is unknown; the 0.6 s measured on the old line is not carried over.
+
+### The accepted line: one real defect, and no case for a new speed plan
+
+- **Curvature and distances are wrong where the line was moved.** The line tool kept the old line's distances. Stored curvature against the same measure on the ground, in bends: median 3 %, 95th percentile 11 %, at most **17 % too gentle** (885 m); the old line 0.5 %, 2 %, 5 %. The speed planner reads this curvature; the steering takes the mean point spacing, which is off by 14 % locally. Imola's `optimum-l66` line carries the same construction (95th percentile 9 % against 6 % for its base). `gtr2-line-build.py --respace` now mends it; the accepted line is not rebuilt, as that changes what the car is asked and needs driving.
+- **The speed plan:** a fresh point-mass solve on the exact geometry is 0.2 s or 1.4 s a lap faster than the exported plan, depending on which log the envelope comes from, and the old line shows the same gap. The envelope's own uncertainty is larger than anything the export loses. The clip of the speed ratio bound on 6 % of the lap (worth perhaps 0.05 s); more solver passes change nothing; recomputed room is at least 0.42 m (stored values within 0.12 m).
+
+### Where the remaining time is (six clean attempt laps)
+
+Against the car book at full grip on the accepted line (a bound the real cars did not reach by 1.0 s, so read as shares): 3.4 s, of which 2.2 where the book accelerates, mostly inherited from the speed the straight starts with.
+
+| Section | Lost | What the logs show |
+|---|---|---|
+| 330 to 715 m | 0.65 s | corner 2 m/s under the book |
+| 1,425 to 1,800 m | 0.57 s | corner 1.6 m/s under |
+| 1,800 to 2,415 m | 0.57 s | corner 2 m/s under, then the long straight |
+| 1,220 to 1,425 m | 0.41 s | **driven 42.5 m/s where the plan says 49**: the old 1,380 m bend, still held; path error 2.0 m (95th percentile) |
+| 2,885 to 3,060 m | 0.34 s | driven as planned, the plan itself 4 m/s under the book |
+| 3,060 to 85 m | 0.38 s | corner 2 m/s under |
+
+The driver does not brake early: at the five clear braking points it starts 5 to 25 m after the book.
+
+### Can the driver follow it? (screens, not rules)
+
+- A linear model of the distance off the line (sideways demand, how fast it changes, braking or drive in the bend; here, 20 and 40 m back), fitted on the current and accepted lines, was applied to the first candidate, which it had not seen (correlation 0.59). Its **smallest predicted room is at 1,901 m, the one place the candidate left the road** (1,935 m). One case only.
+- Moving the accepted line 0.75 m round one corner changes the model lap by 0.02 to 0.07 s. Most at 2,965, 2,625, 2,715 and 2,000 m, least at 440, 885 and 1,390 m. Each corner still has a side that gains in the model.
+- **A second round candidate** (built from the accepted line's own practice, respaced) moves 0.6 m at the median and 2.4 m at most; point mass 1.3 s (the first round's point mass said 1.9 and gave about 1.2). The tracking model finds no room to spare at 2,610 and 1,285 m. Not driven.
+
+### Taken from the other points
+
+- **Downstream consequences (change 15):** a faster step is judged over everything it feeds up to the next braking that can still absorb it. Subosits and Gerdes keep a speed profile computed backwards, the fastest from which the rest can still be driven, and put a price on the speed at the end of the horizon; both fit our planner without a new controller. Not built.
+- **Cross-corner learning (B3):** the target was a speed that the learner's own holds had shaped. The next try predicts things the car shows directly (yaw response, path error, acceleration, braking), with speeds below the limit read as lower bounds. Not built.
+- **A corridor of lines** rather than one: the compliance probe above is the first step.
+
+### Sources for this section
+
+| Source | Read | Taken |
+|---|---|---|
+| Lakens 2017, equivalence tests | most of the full text | three outcomes, not two; sample size from the margin |
+| Kapania, Subosits, Gerdes, two-step trajectories | most of the text | path and speed solved in turn, repeated while the gain exceeds 0.1 s; four or five rounds |
+| Nam et al. 2026, track-centric iterative learning | about half | drive, update the vehicle model, re-optimise the line; low-dimensional changes to the path |
+| Xue et al., error-dynamics regression | about three quarters | learn the model's error, not the outcome |
+| Subosits and Gerdes, replanning | full text extracted, method passages read | backward-safe speed profile, price on end speed |
+| Aggarwal and Gerdes, lateral compliance | search summary only (publisher error) | the idea of a tube of near-equal lines |
+| Heilmeier et al., minimum curvature | not read (the fetch was refused by this session's permission check) | nothing |
+
+### For the user to authorize (in this order)
+
+1. **Drive the respaced accepted line** (one event): the mend changes what the planner is asked.
+2. **Screen the second-round line** (one event, then its proof if it gains).
+3. **Settle change 14** on the accepted line: two events, practice without and with it, the attempt order reversed between them. At Imola the 0.08 s limit needs about 28 attempts, or a rule that equal commands count as equal drivers; the second is a change of rule 4 and is the user's to make.
+
 ## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |
