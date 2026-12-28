@@ -370,6 +370,16 @@ Both are **Rule** changes by the plan's labels (general, off unless asked for). 
 
 A **Rule** change, off unless asked for: a larger approach step on the evidence of a cell's last pass (`--optimum-approach-faster 0.03`). Oschersleben, event passport15_osch1: off-track on lap 3 of the practice at the 1,380 m bend; the replay shows the larger step put 3 % more speed on the way in. Plan, "B2 and B3 studied, and change 15".
 
+### Imola check of the amendments since the last one (written before it was run, 2026-12-27)
+
+Rule 4 was not yet applied to change 14, which was adopted on the fresh Imola line only, nor to change 9 and the downshift fix. Mature Imola line, plain `optimum-m1` practice (cold-scale records temperatures) and `optimum-q2` attempts.
+
+- **Event A, old practice. Event B, amended practice** (adds `--optimum-learn-off-cap 0.03 --optimum-learn-err-outside --optimum-gear-to-brake 0.012`; the approach rules need a never-driven plan and stay off at Imola).
+- **Attempts:** old = `q2` as frozen; new = `q2` with every Passport attempt amendment (cold-scale, cold-factors, gear-flat 1.5, unwind-ahead 1.0, learn-err-outside, approach-driven, gear-to-brake 0.012). Event A: old, new, new, old. Event B: new, old, old, new.
+- **Pass:** new at most 0.08 s slower than old on the mean best lap over both events, every attempt clean and under 1:45.593, and both practices clean.
+- **Prediction:** passes; the gear rule may move a few corners to another gear on this line, for under 0.1 s either way.
+- **If it fails:** change 14 is withdrawn from Passport's protocol unless the logs show another amendment is the cause, which is then tried alone.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
