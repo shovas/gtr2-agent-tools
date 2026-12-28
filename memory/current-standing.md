@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-28, later:** the user reinstated change 14 (`--optimum-gear-to-brake 0.012`) in ATTEMPTS only (full settings in `docs/plan-passport.md`). Protocol best at Oschersleben now **1:24.81** (1.08 s from the quali rung, 1:23.728).
+
 **Passport, 2026-12-28 09:00 (tested):** Imola check of change 14 done (14 attempts a version): +0.05 s by the stated rule (passes), +0.12 on clean attempts only; same gears on timed laps. Two change-14 attempts ended on cold laps, so "every attempt clean" read strictly fails it. **Waiting for the user: in or out.** Out meanwhile. Next possible work: the out-lap's late braking at Imola's first corner (6 of 28 attempts lost).
 
 **Passport, 2026-12-28 morning (tested):** the user's OK given ("Run all three"). Mended line: 0.27 s slower, not adopted. Second line round: **adopted, `line_kept2.npz`, attempts 1:25.09 / 1:25.16** (two candidate off-tracks on inside-cuts, 900 and 2,725 m, not foreseen by the tracking model). Change 14 on that line: -0.25 s over two events (best 1:24.81); Imola check running (6 then up to 14 attempts a version).

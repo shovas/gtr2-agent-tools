@@ -747,6 +747,19 @@ The driver does not brake early: at the five clear braking points it starts 5 to
 
 **Where the plan stands (2026-12-28, morning).** The three tests are done. Oschersleben's line is the second-round line (`line_kept2.npz`); the protocol's best attempt on it is **1:25.03** (1:24.81 with change 14), against #33's real qualifying 1:23.728 and pole 1:23.543. Stages 4 to 6 stay on hold.
 
+**Change 14 is back in, on the user's word (2026-12-28: "add change 14"), in attempts only.** That is the form tested on the accepted line and at Imola that morning; on 27 December it had also been in practice, and with it in practice the Oschersleben attempts were no different (1:24.88 against 1:24.85). The settings from here, so that they stand somewhere other than a session's scripts (`q2` through `gtr2-block.py`, base `passport_m1.txt`):
+
+```
+practice:  --optimum-cold-scale --optimum-learn-off-cap 0.03 --optimum-approach 0.93 0.015 --optimum-approach-room 0.5 0.4
+           --optimum-learn-err-outside --optimum-holdback-release --optimum-approach-grip 0.15 --optimum-approach-recheck
+attempts:  --optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7 --optimum-brake-keep-turn 20
+           --optimum-finish 0.10 --optimum-corner-gain 0.01 --optimum-corner-gain-to 1.025 --optimum-cold-scale --optimum-cold-factors
+           --optimum-gear-flat 1.5 --optimum-unwind-ahead 1.0 --optimum-learn-err-outside --optimum-approach-driven
+           --optimum-gear-to-brake 0.012
+```
+
+With these the best Oschersleben attempt on `line_kept2.npz` is **1:24.81** (event 030841, both attempts with change 14 clean: 1:24.89, 1:24.81), 1.08 s from #33's qualifying lap and 1.27 s from pole. The mature Imola champion (`optimum-q2`) is unchanged and does not use it.
+
 ## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |

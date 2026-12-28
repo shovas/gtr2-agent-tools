@@ -458,3 +458,5 @@ Events 20261227_225438 (current line: practice 10/10 clean; attempts 1:26.55 and
 | Four sections kept from it | 023336 | 1:25.09, 1:25.16, all clean: adopted as `line_kept2.npz` |
 | Change 14, Oschersleben | 030841, 035948 | -0.25 s (best 1:24.81) |
 | Change 14, Imola | 045159, 063430 | +0.05 s by the stated rule, +0.12 on clean attempts; same gears on timed laps |
+
+**2026-12-28: change 14 reinstated in Passport's attempt settings on the user's word** ("add change 14"), after the morning's tests: -0.25 s at Oschersleben, +0.05 s by the stated rule at Imola (thin: +0.12 on clean attempts only; same gears on timed laps). Settings in the plan.
