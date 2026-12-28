@@ -395,6 +395,8 @@ Rule 4 was not yet applied to change 14, which was adopted on the fresh Imola li
 - **Prediction:** passes; the gear rule may move a few corners to another gear on this line, for under 0.1 s either way.
 - **If it fails:** change 14 is withdrawn from Passport's protocol unless the logs show another amendment is the cause, which is then tried alone.
 
+**Event A (old practice), 2026-12-27: the check fails on it.** `q2` old 1:45.34 and 1:45.37, new 1:45.50 and 1:45.79 (+0.29 s on the mean; one new attempt over 1:45.593); the practice left the road once, on lap 9, with no amendment on. The new attempts ask 0.1 to 0.5 m/s less at every corner and their logs show practice's learned gains applied at 0.74 to 1.00 of full during the timed lap (cold-tyre scaling, change 1); change 14 moved one corner (475 m, 3rd to 2nd). The suspect is therefore change 1, not 14 (inferred, not yet tried alone). Change 14 stays provisional until event B and a test of it alone.
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).
