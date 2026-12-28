@@ -209,6 +209,48 @@ def t_tracker_interp():
         check("tracker F2: numba and plain agree", all(abs(p - q) < 1e-9 for p, q in zip(x, y)), str(x[0]))
 
 
+def t_tracker_invariance():
+    """Research portfolio, invariance audit: the command does not depend on where the path starts, where it lies, which way it is turned or
+    on its handedness; without `ahead`, hardly on its point spacing (`ahead` reads half a sample on, so it does)."""
+    import math
+    from gtr2_driving.optimum import tracker as TK
+    gv, g = np.array([15, 25, 35, 45, 55, 70, 90.0]), np.full(7, 0.17)
+
+    def shape(n):
+        a = np.linspace(0, 2 * math.pi, n, endpoint=False)
+        r = 80.0 + 18.0 * np.sin(2 * a) + 7.0 * np.cos(3 * a)
+        return r * np.sin(a), r * np.cos(a)
+    X, Y = shape(120)
+    base = TK.Path(X, Y)
+    states = []
+    for k in range(0, 120, 3):
+        h = base.psi[k]
+        e = 0.6 * math.sin(k / 9.0)
+        mx, my = 0.6 * X[k] + 0.4 * X[(k + 1) % 120], 0.6 * Y[k] + 0.4 * Y[(k + 1) % 120]      # between points: on a point the two segments tie
+        states.append((mx + e * math.cos(h), my - e * math.sin(h), h + 0.03 * math.sin(k / 7.0), 30.0, 30.0 * base.kappa[k]))
+
+    def run(px, py, move=lambda s: s, **kw):
+        out = []
+        for s in states:
+            s = move(s)
+            trk = TK.Tracker(TK.Path(px, py), gv, g, interp=True, use_numba=False, **kw)
+            trk.i = int(np.argmin((trk.p.X - s[0]) ** 2 + (trk.p.Y - s[1]) ** 2))
+            out.append(trk.step(*s)[0])
+        return np.array(out)
+    for ahead in (False, True):
+        a = run(X, Y, ahead=ahead)
+        same = {"start": run(np.roll(X, -37), np.roll(Y, -37), ahead=ahead),
+                "shift": run(X + 900.0, Y - 400.0, lambda s: (s[0] + 900.0, s[1] - 400.0) + s[2:], ahead=ahead),
+                "turn": run(X * math.cos(0.7) + Y * math.sin(0.7), -X * math.sin(0.7) + Y * math.cos(0.7),
+                            lambda s: (s[0] * math.cos(0.7) + s[1] * math.sin(0.7), -s[0] * math.sin(0.7) + s[1] * math.cos(0.7), s[2] + 0.7) + s[3:], ahead=ahead),
+                "mirror": -run(-X, Y, lambda s: (-s[0], s[1], -s[2], s[3], -s[4]), ahead=ahead)}
+        worst = {k: float(np.abs(a - b).max()) for k, b in same.items()}
+        check("tracker invariance (ahead %s): start, place, turn and mirror leave the command" % ahead, max(worst.values()) < 2e-3,
+              " ".join("%s %.5f" % kv for kv in worst.items()))
+    fine = {ahead: float(np.sqrt(np.mean((run(X, Y, ahead=ahead) - run(*shape(240), ahead=ahead)) ** 2))) for ahead in (False, True)}
+    check("tracker invariance: half the point spacing moves the command under 0.012 without `ahead`, over twice that with it", fine[False] < 0.012 and fine[True] > 2 * fine[False], "without %.4f with %.4f" % (fine[False], fine[True]))
+
+
 def t_brake_map():
     """Plan H M1: with the measured map the braking feedforward is the table's pedal (11.49 m/s2 at 0.75; beyond the table at most 0.85);
     without it the book's linear cap applies, as before."""
@@ -1807,6 +1849,7 @@ def main():
     t_corridor()
     t_carbook()
     t_tracker_interp()
+    t_tracker_invariance()
     t_brake_map()
     t_brake_guard()
     t_brake_live()
