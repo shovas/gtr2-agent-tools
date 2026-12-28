@@ -370,6 +370,21 @@ Both are **Rule** changes by the plan's labels (general, off unless asked for). 
 
 A **Rule** change, off unless asked for: a larger approach step on the evidence of a cell's last pass (`--optimum-approach-faster 0.03`). Oschersleben, event passport15_osch1: off-track on lap 3 of the practice at the 1,380 m bend; the replay shows the larger step put 3 % more speed on the way in. Plan, "B2 and B3 studied, and change 15".
 
+### Learning rate of the 2026-12-27 events (the measures the plan reports with every event)
+
+| Practice | Clean laps | First flying lap | Tenth | Best | Within 1 s of best from lap | Best attempt (15 L) against the real pole |
+|---|---|---|---|---|---|---|
+| Oschersleben, events 30 to 32 (before) | 30 of 30 | 1:31.05 to 1:31.16 | 1:26.74 to 1:26.81 | 1:26.72 to 1:26.81 | 6 or 7 | 1:26.36, +2.82 s |
+| Oschersleben, changes 13 and 14 (3 events) | 30 of 30 | 1:30.96 to 1:30.97 | 1:26.34 to 1:26.41 | 1:26.32 to 1:26.34 | 6 | 1:25.81, **+2.27 s** |
+| Oschersleben, with change 15 (1 event) | 9 of 10 | 1:30.91 | 1:26.91 | 1:26.58 | 6 | 1:26.40, +2.86 s |
+| Imola fresh line, newer driver before (2) | 20 of 20 | 1:54.97 to 1:55.04 | 1:49.95 to 1:50.01 | 1:49.78 to 1:49.88 | 7 | - |
+| Imola fresh line, changes 13 and 14 (2 and 3) | 20 of 20 | 1:54.65 to 1:54.69 | 1:49.58 to 1:49.62 | 1:49.52 to 1:49.55 | 7 | 1:48.73, +3.14 s |
+
+- **Learning rate barely moved:** the gain is in the level (about 0.4 s in practice at Oschersleben), not in how soon practice gets there. Change 15 was the attempt to speed the climb and failed.
+- **Attempts finished** (the guidance's completion measure): 20 of 20 in the five events with changes 13 and 14 in their second form, 4 of 4 in the first form, 4 of 4 after change 15's off.
+- **Rules changed so far:** changes 1 to 15, plus the unwind option and the downshift fix; 5 and 15 not adopted, 6 failed as first built and serves in its later form (7 and 8). Exceptions for a place: none.
+- **Imola check:** changes 1 to 4 and the unwind option passed it; 9, the downshift fix and 14 are under it now (below); 6 to 8 and 10 to 13 work on a never-driven plan only and are off at Imola.
+
 ### Imola check of the amendments since the last one (written before it was run, 2026-12-27)
 
 Rule 4 was not yet applied to change 14, which was adopted on the fresh Imola line only, nor to change 9 and the downshift fix. Mature Imola line, plain `optimum-m1` practice (cold-scale records temperatures) and `optimum-q2` attempts.
