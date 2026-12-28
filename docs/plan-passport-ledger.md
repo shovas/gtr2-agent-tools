@@ -445,3 +445,5 @@ Events 20261227_225438 (current line: practice 10/10 clean; attempts 1:26.55 and
 **Against the predictions.** Sections taken: 5 (predicted 2 to 5). Their gain: about 1.2 s (predicted 0.1 to 0.4: far too low). Whole candidate: about 1.2 s faster (predicted between 0.5 faster and 0.3 slower: wrong). An off-track was predicted likely, and came, but at 1,935 m, not between 725 and 1,240 m. Why the gain is larger than Imola's (inference): the Oschersleben line came from the car book alone and had never been optimised against the measured car.
 
 **Kept line** (`line_kept.npz`): the candidate from 330 to 1,830 m and from 2,915 to 3,095 m, the current line elsewhere. Its proof is one event of its own, terms in the plan.
+
+**Proof (events 20261228_0006xx): passed.** Practice on the kept line 10 of 10 clean (last lap 1:25.50 on race fuel); attempts 1:26.18, 1:25.46, 1:25.42, 1:25.44 and 1:26.06, 1:25.54, 1:25.45, 1:25.48, all clean. Mean best 1:25.44 against 1:26.57: -1.13 s (the terms asked at least -0.1 s). The kept line is adopted.

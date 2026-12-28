@@ -386,12 +386,12 @@ The gap to the real pole at the best validated lap is **2.8 s** (1:26.36 against
 
 As at Imola: our car's own real times (the #33 AF Corse MC12, winner of the 2004 race) and then the overall pole, taken one rung at a time. Sources: `knowledge/topics/real-life-reference-times.md`.
 
-| Rung | Time | What | Ours on 2026-12-27, protocol as it stands (with change 14, withdrawn) | To go |
+| Rung | Time | What | Ours on 2026-12-28, with the kept line (stage 3) | To go |
 |---|---|---|---|---|
 | 1 | 1:31.758 | race average lap of #33 (3:00:27.405 over 118 laps, pit stops included) | every lap but the first of a 50 L practice is under it (about 1:27 to 1:30); no race stint with a stop driven here | not like for like yet |
-| 2 | 1:25.683 | #33's best race lap | 1:26.72 (1:26.32), best lap on race fuel (50 L, practice) | 1.04 s |
-| 3 | 1:23.728 | #33's qualifying | 1:26.36 (1:25.81), best clean attempt on 15 L | 2.63 s |
-| 4 | 1:23.543 | overall pole (#4 Saleen S7-R; the game's track record) | the same 1:26.36 (1:25.81) | 2.82 s |
+| 2 | 1:25.683 | #33's best race lap | **reached:** 1:25.50, a clean practice lap on race fuel (50 L) | done |
+| 3 | 1:23.728 | #33's qualifying | 1:25.42, best clean attempt on 15 L | 1.69 s |
+| 4 | 1:23.543 | overall pole (#4 Saleen S7-R; the game's track record) | the same 1:25.42 | 1.88 s |
 
 Race rungs are judged on race fuel, qualifying rungs by the best clean lap of the attempts (the user, 2026-12-23). The overall fastest race lap, 1:24.701 (car #5), is noted and is no rung, as at Imola. The plan's own mark of 1:25.2 (within 2 % of the pole, "Learns") and its stage criteria stay as agreed.
 
@@ -629,6 +629,8 @@ Imola's line came from a model optimum used only where driving measured a gain (
 **Screen, first part (2026-12-27 night).** Practice on the current line 10 of 10 clean; current-line attempts 1:26.55 and 1:26.59. The two candidate attempts never drove: the driver refuses corner factors learned on another line, as it should. So each line gets its own practice: a second event practises on the candidate (`gtr2-block.py start --path`) with two attempts. The predictions above are unchanged.
 
 **Proof, fixed before the screen's second part.** A second event with practice on the kept line and two attempts, set against the current line's event of the same night. The kept line is adopted only if its mean best lap is at least 0.1 s faster than the current line's mean, every kept-line attempt is clean and its practice has no track limit.
+
+**Result (2026-12-28, 00:45): proved and adopted.** The kept line (the new line in 5 of 10 sections) in its own event: practice 10 of 10 clean, both attempts clean on all eight laps, best 1:25.42 and 1:25.45, mean 1:25.44 against the current line's 1:26.57: **1.13 s faster**. It is Oschersleben's line from here (`tracks.json`: `"line": "line_kept.npz"`). No distance of the track was typed in anywhere. Stage 3 has run once, as the plan says; stages 4 to 6 stay on hold.
 
 ### Stage 4: prove it at Oschersleben
 

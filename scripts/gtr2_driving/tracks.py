@@ -33,13 +33,15 @@ def by_stem(stem):
 
 
 def files(track, grip=None):
-    """(path file, plan file), relative to the repository, of a track's own line at an aimed grip; None for Imola."""
+    """(path file, plan file), relative to the repository, of a track's own line at an aimed grip; None for Imola.
+    "line": a path file driven instead of the car book's at the table's grip (a line proved by driving, plan Passport stage 3)."""
     if not track.get("plan_dir"):
         if grip is not None:
             raise SystemExit("--grip goes with a track that has its own speed plans, not %s" % track["name"])
         return None
     tag = "%03d" % round(100 * (grip or track["grip"]))
-    return ("%s/path_%s.npz" % (track["plan_dir"], tag), "%s/plan_%s.json" % (track["plan_dir"], tag))
+    path = track["line"] if track.get("line") and tag == "%03d" % round(100 * track["grip"]) else "path_%s.npz" % tag
+    return ("%s/%s" % (track["plan_dir"], path), "%s/plan_%s.json" % (track["plan_dir"], tag))
 
 
 def driver_options(track, grip=None, check=True):

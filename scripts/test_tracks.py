@@ -67,6 +67,7 @@ def main():
     check("Imola adds no driver options", tracks.driver_options(imola) == "")
     own = tracks.driver_options(osc).split()
     check("the other track names its own line and plan", "oschersleben" in last(own, "--optimum-path") and "oschersleben" in last(own, "--plan-file"), own)
+    check("a proved line replaces the car book's at the table's grip only", tracks.files(osc)[0].endswith("line_kept.npz") and tracks.files(osc, 0.85)[0].endswith("path_085.npz"), (tracks.files(osc), tracks.files(osc, 0.85)))
     check("stored maps are per track", tracks.memory_file(osc) != tracks.memory_file(imola) and tracks.memory_file(imola).name == "4imol_gt_maserati_mc12.json")
 
     check("Imola's fuel per lap is unchanged", fuelbudget.lap_litres("4Imol") == fuelbudget.LAP)
