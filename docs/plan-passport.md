@@ -719,6 +719,10 @@ The driver does not brake early: at the five clear braking points it starts 5 to
 2. **A second round of the line step** from the practice of test 1, same procedure (0.5 m margin, sections picked by measurement, a section with an off-track rejected). Screen: practice on the candidate, two attempts. Proof: the kept line's own event, two attempts. Expected: 0.1 to 0.6 s gained on the kept sections; an off-track on the raw candidate is likely (the tracking model finds least room near 2,610 and 1,285 m on the offline candidate). **Adopted** if the mean best is at least 0.1 s under the line of test 1, every attempt clean and practice without a track limit.
 3. **Change 14 on the accepted line:** two events, practice without it (attempts old, new, new, old) and with it (attempts new, old, old, new). Expected: it takes 2nd at some of the five places and gains 0 to 0.4 s. It **gains** if the mean best over both events is at least 0.1 s faster with it, with every attempt clean. Only then is the Imola check of rule 4 run again, with more attempts, because two against two cannot resolve 0.08 s there.
 
+**Test 1, the mended line: failed, the accepted line stays.** Practice 10 of 10 clean, both attempts clean, best 1:25.70 and 1:25.72: **0.27 s slower** (within the predicted -0.1 to +0.3). All of it is at the 440 m corner (+0.35 s, the rest within 0.06): with its true curvature the plan asks 24.6 m/s where it asked 26.6, the car drives exactly that, and ten laps of learning did not win it back. So the understated curvature had raised a speed the car can in fact carry. The geometry is right and the plan there is too careful; mending one without the other loses time.
+
+**Test 2 candidate** (`line_round2.npz`, built from test 1's practice on the accepted line): moves 0.6 m at the median, 2.4 m at most; point mass 1.3 s. The tracking model finds least room at 1,890 m (-0.14 m), 1,285 m (-0.11 m) and 2,950 m (-0.06 m): off-tracks are predicted there first.
+
 ## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |
