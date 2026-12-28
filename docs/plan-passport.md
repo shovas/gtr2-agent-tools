@@ -731,6 +731,10 @@ The driver does not brake early: at the five clear braking points it starts 5 to
 
 **Test 2 result: adopted** (event 023336). Practice 10 of 10 clean; all 8 attempt laps clean; best 1:25.09 and 1:25.16, mean **1:25.13, 0.31 s under the accepted line** (the rule asked 0.10). By section it gains from 1,425 to 2,665 m and 2,885 to 3,060 m. Prediction was 0.1 to 0.6 s on the kept sections; the two off-track places (850 to 950 m, 2,725 m) were not the ones the tracking model named, so it is not fit to screen lines yet. `tracks.json` now uses `line_kept2.npz`; `line_kept.npz` stays for rollback. New best attempt lap **1:25.09**: 1.36 s from the MC12's real qualifying lap, 1.55 s from pole.
 
+**Test 3 result: change 14 gains on the accepted line** (events 030841 and 035948; every lap and both practices clean). Without it 1:25.03, 1:25.03 and 1:25.18, 1:25.22; with it 1:24.89, 1:24.81 and 1:24.90, 1:24.86: **-0.18 s with practice without it, -0.32 s with practice with it, -0.25 s overall** (predicted 0 to 0.4). It takes 2nd instead of 3rd from 335 to 580 m and 800 to 1,010 m. Best lap with it **1:24.81**; without it 1:25.03.
+
+**The Imola check, stated before driving.** Event C's two arms (frozen `q2`, and `q2` with change 14 alone), one practice per event with cold scaling, attempts in the order old, gear, gear, old, gear, old, old, gear, old, gear, gear, old. Rule 4 is not changed: the mean best lap with change 14 may be at most 0.08 s slower, every one of its attempts clean and under 1:45.593. What changes is the number of attempts: 6 a version, then up to 14. It stops at 6 only if the 98 % interval of the difference lies wholly on one side of +0.08 (standard deviation taken as no less than the A/A 0.083 s), or a change-14 attempt fails to be clean. At 14 the rule is applied to the mean, and the interval is reported with it, so that "passed" and "shown to be within 0.08 s" are not confused.
+
 ## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |
