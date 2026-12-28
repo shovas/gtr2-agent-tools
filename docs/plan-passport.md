@@ -713,6 +713,12 @@ The driver does not brake early: at the five clear braking points it starts 5 to
 2. **Screen the second-round line** (one event, then its proof if it gains).
 3. **Settle change 14** on the accepted line: two events, practice without and with it, the attempt order reversed between them. At Imola the 0.08 s limit needs about 28 attempts, or a rule that equal commands count as equal drivers; the second is a change of rule 4 and is the user's to make.
 
+### The three live tests (the user: "Run all three", 2026-12-28): predictions and rules, written before driving
+
+1. **The mended accepted line** (`line_kept_even.npz`): one event, two attempts. Expected: all clean, lap between 0.1 s faster and 0.3 s slower, with earlier braking or less throttle near 885 m. **It replaces the accepted line** if practice has no track limit, both attempts are clean and their mean best is at most 1:25.52 (0.08 s over the accepted line's 1:25.44).
+2. **A second round of the line step** from the practice of test 1, same procedure (0.5 m margin, sections picked by measurement, a section with an off-track rejected). Screen: practice on the candidate, two attempts. Proof: the kept line's own event, two attempts. Expected: 0.1 to 0.6 s gained on the kept sections; an off-track on the raw candidate is likely (the tracking model finds least room near 2,610 and 1,285 m on the offline candidate). **Adopted** if the mean best is at least 0.1 s under the line of test 1, every attempt clean and practice without a track limit.
+3. **Change 14 on the accepted line:** two events, practice without it (attempts old, new, new, old) and with it (attempts new, old, old, new). Expected: it takes 2nd at some of the five places and gains 0 to 0.4 s. It **gains** if the mean best over both events is at least 0.1 s faster with it, with every attempt clean. Only then is the Imola check of rule 4 run again, with more attempts, because two against two cannot resolve 0.08 s there.
+
 ## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |
