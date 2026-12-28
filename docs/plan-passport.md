@@ -723,6 +723,8 @@ The driver does not brake early: at the five clear braking points it starts 5 to
 
 **Test 2 candidate** (`line_round2.npz`, built from test 1's practice on the accepted line): moves 0.6 m at the median, 2.4 m at most; point mass 1.3 s. The tracking model finds least room at 1,890 m (-0.14 m), 1,285 m (-0.11 m) and 2,950 m (-0.06 m): off-tracks are predicted there first.
 
+**Test 2, first screen: the raw candidate left the road on the practice's second lap** (event 015117): at 850 to 950 m it runs up to 2.3 m tighter to the inside than the accepted line (0.6 m of room at 900 m), the car ran up to 0.7 m past that room, a front wheel came off the load and it spun on the throttle; it stuck against the barrier and the run ended itself. The tracking model did **not** predict this place. By the procedure's rule the section 715 to 1,220 m is rejected: `line_round2b.npz` is the accepted line there and the candidate elsewhere, and is screened again.
+
 ## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |
