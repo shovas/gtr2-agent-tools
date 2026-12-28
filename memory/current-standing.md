@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Research, 2026-12-28, 15:45 (tested):** `--low-step 0.2` (a step under 0.2 m is not a wall) on the automatic Imola line: chicane 0.76 s faster, lap only 0.06 s (1:48.76 against 1:48.83; this practice learned less elsewhere), all laps clean, one event. Off by default. Under the user's /goal (work autonomously, no decision questions) the work goes on to Oschersleben: parked qualifying options, then a third line round.
+
 **Research, 2026-12-28, 13:30 (tested):** automatic Imola line fitted to the driver's measured error (`--driven-error`, margin 0.7): attempts 1:48.95 / 1:49.43 against 1:48.83 mean, one practice off at 2595 m: not adopted; the error does not carry over where the line changes. Untested lead: the builder treats the chicane's apex kerb block as a wall (2.1 s of the 4.3 s gap to the champion is there). `docs/research-portfolio.md`.
 
 **Passport, 2026-12-28, noon (tested):** sideslip steering (`--optimum-track-sideslip`, ff 1.6) follows the line better (0.65 m against 0.94) and is 0.5 s slower: rejected; `line_kept2` is co-adapted to the old steering. Current settings unchanged. Research portfolio and next steps: `docs/research-portfolio.md`.

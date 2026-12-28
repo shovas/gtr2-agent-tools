@@ -142,6 +142,21 @@ from a 25 m to a 41 m tightest radius (margin 1.0 flat: 29 to 55; the champion's
 at the chicane is the apex kerb block, which the champion's underbody strikes on most laps and stays clean. The builder treats it as a wall.
 Telling a low kerb from a wall by height would be a general rule; untested, and ignoring every structure would not be safe.
 
+**The height rule, built and driven (2026-12-28, user: "Build and test") [T].** `--low-step M`: a steep face is no wall when it has ground at its
+foot and its top is under M above the ground. At Imola the structures inside the road separate cleanly: the chicane kerb's steps 0.13 to 0.17 m,
+the barriers and pit walls 0.9 to 1.5 m. Built at M = 0.2; one face of 0.17 m, which neither driver had ever crossed, decides whether the chicane
+is 37 or 46 m in radius. Offline: chicane 28 to 46 m, lap 1.1 s shorter.
+
+One practice (10 of 10 clean, no impact) and two `q2` attempts (all clean, event 150319), against the same four `q2` attempts as above:
+
+- **The chicane (3,000 to 3,200 m): 0.76 s faster**, lowest speed 21.9 against 18.0 m/s, and 0.09 s more in the 200 m after it. The line changes
+  only there (up to 2.5 m; 1.2 m just before the start line).
+- **The lap: only 0.06 s faster** (mean best 1:48.76 against 1:48.83). About 0.65 s was lost where the line is identical, at 1,500, 2,700,
+  3,900 and 4,500 to 4,700 m: this practice learned lower speeds there. Practices of one driver have differed by 0.4 s before.
+- One underbody strike on the start/finish kerb (lap 1 of an attempt), the usual one; none at the changed chicane.
+
+So the rule does what it was built for, at the place it acts; one event does not show what it is worth on the lap. Off by default.
+
 ### 2. Which curvature tells what the car will drive [T on logs]
 
 63 Oschersleben and 54 Imola laps. Error of the lateral acceleration predicted in bends, m/s2:
