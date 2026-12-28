@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-28 morning (tested):** the user's OK given ("Run all three"). Mended line: 0.27 s slower, not adopted. Second line round: **adopted, `line_kept2.npz`, attempts 1:25.09 / 1:25.16** (two candidate off-tracks on inside-cuts, 900 and 2,725 m, not foreseen by the tracking model). Change 14 on that line: -0.25 s over two events (best 1:24.81); Imola check running (6 then up to 14 attempts a version).
+
 **Passport, 2026-12-28 later (offline):** change 14's rejection is inconclusive (identical-settings SD 0.083 s at Imola, 0.058 s Oschersleben; event C commands equal). The accepted line has a curvature defect (old distances; up to 17 %); `--respace` mends it, not driven. Speed-plan export: no case. Tracking-error model flagged the candidate's one off place (n=1). Waiting for the user's OK: drive the respaced line, screen a second line round, settle change 14 (`docs/plan-passport.md`, "The achievable trajectory").
 
 **Passport, 2026-12-28 (tested):** stage 3 done: Oschersleben's line is now `line_kept.npz` (new line in 5 of 10 sections, picked from measured section times by `gtr2-line-build.py --new`): 1.13 s a lap, attempts clean at 1:25.42, 50 L practice lap 1:25.50; rung 2 (1:25.683) reached, next 1:23.728. Lessons: a line from the car book alone, never optimised against the measured car, has far more to give than Imola's had; a session's learned factors belong to one path, so each line needs its own practice. Stages 4-6 held.
