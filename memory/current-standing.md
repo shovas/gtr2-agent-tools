@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-28 09:00 (tested):** Imola check of change 14 done (14 attempts a version): +0.05 s by the stated rule (passes), +0.12 on clean attempts only; same gears on timed laps. Two change-14 attempts ended on cold laps, so "every attempt clean" read strictly fails it. **Waiting for the user: in or out.** Out meanwhile. Next possible work: the out-lap's late braking at Imola's first corner (6 of 28 attempts lost).
+
 **Passport, 2026-12-28 morning (tested):** the user's OK given ("Run all three"). Mended line: 0.27 s slower, not adopted. Second line round: **adopted, `line_kept2.npz`, attempts 1:25.09 / 1:25.16** (two candidate off-tracks on inside-cuts, 900 and 2,725 m, not foreseen by the tracking model). Change 14 on that line: -0.25 s over two events (best 1:24.81); Imola check running (6 then up to 14 attempts a version).
 
 **Passport, 2026-12-28 later (offline):** change 14's rejection is inconclusive (identical-settings SD 0.083 s at Imola, 0.058 s Oschersleben; event C commands equal). The accepted line has a curvature defect (old distances; up to 17 %); `--respace` mends it, not driven. Speed-plan export: no case. Tracking-error model flagged the candidate's one off place (n=1). Waiting for the user's OK: drive the respaced line, screen a second line round, settle change 14 (`docs/plan-passport.md`, "The achievable trajectory").

@@ -447,3 +447,14 @@ Events 20261227_225438 (current line: practice 10/10 clean; attempts 1:26.55 and
 **Kept line** (`line_kept.npz`): the candidate from 330 to 1,830 m and from 2,915 to 3,095 m, the current line elsewhere. Its proof is one event of its own, terms in the plan.
 
 **Proof (events 20261228_0006xx): passed.** Practice on the kept line 10 of 10 clean (last lap 1:25.50 on race fuel); attempts 1:26.18, 1:25.46, 1:25.42, 1:25.44 and 1:26.06, 1:25.54, 1:25.45, 1:25.48, all clean. Mean best 1:25.44 against 1:26.57: -1.13 s (the terms asked at least -0.1 s). The kept line is adopted.
+
+## The three live tests (2026-12-28, 01:15 to 09:00)
+
+| Test | Events | Result |
+|---|---|---|
+| Mended line (true curvature) | 011517 | 0.27 s slower, all at 440 m; not adopted |
+| Second-round line, raw | 015117 | spun on the second lap at 900 m (inside cut, 0.6 m of room) |
+| Same, that section put back | 015911 | off on the fourth lap of both attempts at 2,725 m |
+| Four sections kept from it | 023336 | 1:25.09, 1:25.16, all clean: adopted as `line_kept2.npz` |
+| Change 14, Oschersleben | 030841, 035948 | -0.25 s (best 1:24.81) |
+| Change 14, Imola | 045159, 063430 | +0.05 s by the stated rule, +0.12 on clean attempts; same gears on timed laps |

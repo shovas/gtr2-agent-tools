@@ -737,6 +737,16 @@ The driver does not brake early: at the five clear braking points it starts 5 to
 
 **Imola check, first stage** (event 045159, 12 attempts): measured attempts 4 a version, difference -0.03 s (98 % interval -0.50 to +0.44; +0.14 without the current driver's attempt that left the road on a flying lap): unsettled, so the second stage of 8 a version is driven. Five attempts left the road: both of change 14's (gear-3, gear-8) and two of the current driver's (old-4, old-9) on the cold laps only, and one of the current driver's (old-7) on a flying lap. The cold-lap cause is in neither version: on the out-lap the first corner's braking starts at 224 to 245 (the track's x) in some runs against 260 in most, about 2 m/s fast on 43 C tyres. By the user's standing rule (an out-lap off-track does not disqualify a change), and as the earlier check treated a warm-up lap, these do not fail change 14; this corrects the wording above, "every one of its attempts clean", for the two cold laps.
 
+**Imola check result** (events 045159 and 063430, 14 attempts a version, 2026-12-28 morning). Measured attempts 11 of the current driver and 12 of change 14.
+
+- **By the rule as stated before driving: mean best lap +0.05 s (limit 0.08), so it passes**, 90 % interval -0.07 to +0.18: within the limit, not shown to be within it. Every measured change-14 attempt was clean on its timed laps and under 1:45.593.
+- **It is thin.** One current-driver attempt left the road on a timed lap and its remaining best (1:45.63) holds the old mean up; counting only attempts clean on every timed lap, change 14 is +0.12 s. The median difference of whole laps is +0.07 s.
+- **No mechanism for a difference:** the two differ in one setting and a random seed, and on timed laps took the same gear at every place (at the one extra decision logged, both took 2nd on every lap). So the spread is run-to-run variation.
+- **One wording was changed after seeing data.** "Every one of its attempts clean" was written before driving; two change-14 attempts (and three of the current driver's) ended on their cold laps. By the user's standing rule an out-lap off-track does not disqualify, and the earlier check counted a warm-up lap the same way. **Read strictly as written that morning, change 14 fails.** Which reading holds is the user's to say; until then change 14 stays out of the protocol.
+- **Cold laps, a fault of neither version:** 6 of 28 attempts ended on the out-lap or warm-up lap. In some runs the first corner's braking starts late on the out-lap (at 224 to 245 along the track's x, against 260), about 2 m/s fast on 43 C tyres. Yesterday's event C had none.
+
+**Where the plan stands (2026-12-28, morning).** The three tests are done. Oschersleben's line is the second-round line (`line_kept2.npz`); the protocol's best attempt on it is **1:25.03** (1:24.81 with change 14), against #33's real qualifying 1:23.728 and pole 1:23.543. Stages 4 to 6 stay on hold.
+
 ## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |
