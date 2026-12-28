@@ -103,6 +103,62 @@ by the driver itself within an event: about 4 s from lap 1 to lap 10. The pre-Os
 | Setup (B11) | plan I: no setup adopted; setup stays fixed |
 | Objectives, control effort, qualifying strategy, contextual optimization (B10, B13, A12, A13) | not started |
 
+## The open-ended brief of 2026-12-28 (18 items): first investigations
+
+Its own programme: rediscover the champion; planned against driven curvature; needless corrections; whether past changes reached the car;
+artificial manoeuvre combinations; then the best demonstrated opportunity. Official benchmarks, champions and held stages are unchanged.
+
+### 1. Why the automatic Imola line is slower than the champion's [T offline]
+
+Champion `optimum-q2` on `optimum_path_l66.npz` against the line builder's `imola_book/path_092.npz`, 34 and 8 clean laps.
+
+- **Where (position, speed and time only):** 4.34 s of place differences; eight stretches hold 4.04 s, the chicane (2,985 to 3,275 m) 2.14 s
+  (lowest speed 26.3 against 18.0 m/s; tightest radius of the line 45 against 25 m).
+- **Representation is not the limit:** offsets at the track file's waypoints reproduce the champion's line to 0.01 m (median), 0.18 m at most.
+- **Evaluation is not the limit:** the car book already puts the champion's line 3.7 s ahead of the builder's.
+- **Search is not the limit:** seven different starts (centre, champion's line, four random) give the same book time within 0.1 s.
+- **The corridor is:** the champion's line lies outside the builder's corridor over 26 % of the lap (up to 3.3 m), outside the unmargined
+  edges over 1 % (at the chicane: 1.3 m past a structure cut, where the champion's underbody strikes the apex kerb most laps). Book time of the
+  builder's optimiser at margin 1.0 (with its extras) 106.5 s, at 1.0 flat 104.5, at 0.5 103.1, at 0 101.4 (champion's line 102.9).
+- **What the margin covers is measurable.** The driver on the automatic line stays 0.19 m (median) off it, 2.1 m at most, and repeats its own
+  path to 0.05 m (median sd; 99th percentile 0.22 m). The margin is mostly paying for a repeatable error.
+
+**Built:** `--driven-error` holds the margins for the planned line plus the driver's measured error (off by default). No champion information
+is used. Its own offline check still refuses the fitted line at 2,610 m at every margin tried (0.5 to 1.3 m), where that simulator is 2 m off
+what the car did on the unfitted line; the game result is below.
+
+### 2. Which curvature tells what the car will drive [T on logs]
+
+63 Oschersleben and 54 Imola laps. Error of the lateral acceleration predicted in bends, m/s2:
+
+| Predictor, 0.6 s ahead | Oschersleben | Imola |
+|---|---|---|
+| The path's own curvature | 2.51 | 3.43 |
+| The steering request held as an offset | 8.8 | 16.7 |
+| Path plus a fit on the car's present error and heading, trained on the other track | 1.96 | 2.48 |
+
+The request is a steering signal, not a path. The present state explains about half of the departure 0.3 to 0.6 s ahead and carries over between
+the tracks, but 6 to 21 % at 1 to 1.5 s, which is too short notice for braking. **Not built:** it could only trim mid-corner or exit speed, and is
+wrong in 30 to 40 % of its calls.
+
+### 3. Corrections that were not needed [T on logs]
+
+Nearly none. Offset and direction errors do not cancel by themselves across laps (spread of natural against re-paired values: ratio 1.00).
+Corrections made while the car was already closing on the path, or pushing away from where it was heading to miss, are 2 to 4 % of corrective
+lateral demand each. **Not pursued.** (Using the direction of travel in the controller was already tried live: better on the line, 0.5 s slower.)
+
+### 4. Whether a change reached the car [O]
+
+`gtr2-gear-replay.py` no longer ran on the current driver; mended. It reproduces an older session (6 of 6 laps) but not the newest (8 of 32 at
+Oschersleben), so its difference between rule on and off is not evidence there. The recorded-event comparison stays the proof; a driver that logs
+the other rule's would-be decision while driving is the clean way, not built.
+
+### The other items of that brief
+
+Not started: unfamiliar manoeuvre combinations (to use the line builder's geometry; Brno untouched), practice-to-qualifying transfer,
+information-seeking practice, a comparison model for choosing changes, frequency response, tyre forces from conservation laws, future tyre
+condition, learning from the project's own experiment records, and the search for unknown limits.
+
 ## Next, in order
 
 1. **Learner cells:** two grids offset by half a cell, replayed offline, then driven; keeps one arbitrary boundary from holding a corner.
