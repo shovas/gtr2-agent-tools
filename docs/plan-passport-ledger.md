@@ -472,3 +472,16 @@ Block `20261228_154328`: practice `run_20261228_154348` (10 of 10 clean, best 1:
 built on at Imola): `--optimum-wide-back 0.01 --optimum-finish-from 2 --optimum-bump-hold 0.15 --optimum-bump-slip 4.7 --optimum-bump-after 0.05`.
 All 16 attempt laps clean. Best laps 1:24.86 and 1:24.85 current, 1:24.88 and 1:24.82 with them (mean -0.008 s; laps 2 to 4: -0.03 s). Both
 rules acted (throttle held over bumps 13 to 18 loops a lap; corners 3 and 9 taken 1 % slower). **Dropped for this track.**
+
+## Third line round at Oschersleben (2026-12-28, 16:35 to 17:23): nothing measured faster
+
+Built with `gtr2-line-build.py` from the practice of block `20261228_154328` on `line_kept2.npz` (point mass 1.0 s, at least 0.36 m of room).
+
+| Screen | Block | Result |
+|---|---|---|
+| The candidate (`line_round3.npz`) | 163619 | practice stopped at 6 off-tracks by lap 3, five of them at 955 to 985 m (the inside cut that failed in round 2), one at 2,770 m |
+| Current line at 715 to 1,220 and 2,695 to 2,915 m, candidate elsewhere (`line_round3b.npz`) | 165027 | practice off on lap 10 at 2,705 m; both attempts off twice at 2,700 to 2,735 m; clean laps 1:25.9 to 1:26.8 against 1:24.85 |
+| Sections picked by measurement (`--new`) | - | no section measured faster; `line_kept2.npz` stays |
+
+The candidate asks 0.5 to 0.7 m/s more between 1,500 and 3,000 m, and its practices learned less than usual (87.2 s on lap 8 against 85.4).
+**The line-building procedure has given what it can here** (1.13 s, 0.31 s, nothing).
