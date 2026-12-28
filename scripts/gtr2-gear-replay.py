@@ -14,6 +14,7 @@ import numpy as np, polars as pl
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "gtr2_driving"))
 import cargears, drivetrain
+from optimum import carbook
 
 COLS = ["t", "lap", "gear", "rpm", "speed_field", "pos_duty", "pos_brake", "g_clutch", "rot_lr", "rot_rr", "ax", "az", "opt_s", "opt_vplan"]
 ROLL, MASS, LOSS, TOP = 28.7, 1265.0, 2.8, 7433.0      # revs per (m/s x ratio); kg; m/s2 at speed; the recorded limiter (MC12)
@@ -25,7 +26,7 @@ def cut(a, b):
     return textwrap.dedent(src[i:src.index(b, i)])
 
 
-BLOCK = compile(cut("            gat_ = None      # plan H C2a", "            if args.debug_stop and args.debug_stop[0] <= now"), "gear block", "exec")
+BLOCK = compile(cut("            glat_ = abs(tel[\"accel\"][0])", "            if args.debug_stop and args.debug_stop[0] <= now"), "gear block", "exec")
 
 
 def options(text):
@@ -48,10 +49,21 @@ def plan_of(z):
     return x, np.interp(x, x[c > 0], np.bincount(b, v, n)[c > 0] / c[c > 0]), x[-1] + 1
 
 
+def planner(args, s, v, length):
+    """the part of the driver's pedal planner the gear block reads: the speed plan, the path's curvature on it and the car's drive table"""
+    lon = types.SimpleNamespace(s=s, v=v, length=length, ds=2.0, kappa=None, scale=1.0)
+    if args.optimum_path:
+        with np.load(os.path.join(os.path.dirname(HERE), args.optimum_path)) as p:
+            lon.kappa = np.interp(s, p["s"], p["kappa"], period=float(p["s"][-1]))
+        g = carbook.CarBook("gt/maserati_mc12").ggv(grip=1.0)
+        lon.gv, lon.drive = g["v"], g["ax_drive"]
+    return lon
+
+
 def replay(z, args, car, no_clutch=False, scale=1.0, jitter=0.0, start=60.0):
     g_, rng, why, cmd = car["gears"], np.random.default_rng(0), [], []
     s, v, length = plan_of(z)
-    shared, opt = {"duty": 0, "brake": 0, "out": None}, {"lon": types.SimpleNamespace(s=s, v=v, length=length, ds=2.0, kappa=None), "s_now": None}
+    shared, opt = {"duty": 0, "brake": 0, "out": None}, {"lon": planner(args, s, v, length), "s_now": None}
     ns = dict(args=args, gearcar=car, cargears=cargears, drivetrain=drivetrain, np_=np, collections=collections, math=math, opt_=opt, shared=shared, rec={"phase": None}, kerb_until=0, track=types.SimpleNamespace(main=1, pit=2), chain=1,
               in_lane=False, off4=False, start_lap=0, last_shift=-9.0, t0=0.0, x=0.0, z=0.0, live_event=lambda *a: None, w=types.SimpleNamespace(dist=0.0), shift=lambda up, r="?": cmd.append((up, r)), threading=None)
     t, rg, wheel = z["t"], z["gear"].astype(int), (abs(z["rot_lr"]) + abs(z["rot_rr"])) / 2
@@ -82,7 +94,7 @@ def replay(z, args, car, no_clutch=False, scale=1.0, jitter=0.0, start=60.0):
         d, b = float(z["pos_duty"][i]), float(z["pos_brake"][i])
         shared.update(duty=d, brake=b, out=(0, d, b) if lap >= 1 else None)
         opt["s_now"] = float(z["opt_s"][i]) if lap >= 1 else None
-        ns.update(now=now, speed=sp, tel=dict(gear=0 if neutral else gear, rpm=r, lap=lap, accel=[float(z["ax"][i]), 0, az], wheels=[{"rot": 0}, {"rot": 0}, {"rot": ws}, {"rot": ws}]))
+        ns.update(now=now, dt=dt, speed=sp, tel=dict(gear=0 if neutral else gear, rpm=r, lap=lap, accel=[float(z["ax"][i]), 0, az], wheels=[{"rot": 0}, {"rot": 0}, {"rot": ws}, {"rot": ws}]))
         exec(BLOCK, ns)
         if cmd:
             if pend is None:
