@@ -366,6 +366,10 @@ No driving. Method: `optimum/approach.py` fed from the full logs of five practic
 
 Both are **Rule** changes by the plan's labels (general, off unless asked for). Six events, all clean. Imola fresh line: event 1 (block 20261227_113515, first form of change 14) failed its prediction; events 2 and 3 (blocks 123202, 132736) met it, `q2` 1:48.83 and `m1` 1:49.27 against 1:49.45 and 1:49.94. Oschersleben (blocks 142308, 151427, 160544): `q2` 1:25.86, `m1` 1:25.95 against 1:26.45 and 1:26.55. Adopted for Passport; plan, "Changes 13 and 14".
 
+### Change 15 driven and rejected (2026-12-27)
+
+A **Rule** change, off unless asked for: a larger approach step on the evidence of a cell's last pass (`--optimum-approach-faster 0.03`). Oschersleben, event passport15_osch1: off-track on lap 3 of the practice at the 1,380 m bend; the replay shows the larger step put 3 % more speed on the way in. Plan, "B2 and B3 studied, and change 15".
+
 ## Disguises removed (the count is a result)
 
 1. The session tools start Imola (`gtr2-explore.py`, `gtr2-block.py`).

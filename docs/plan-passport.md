@@ -407,7 +407,7 @@ Guidance to weigh, not a list to carry out. It reads the Imola comparison as the
 | A2 | The gear decision that stayed in 3rd | read from the logs (below); candidate not built |
 | A3 | What keeps practice from converging in ten laps | counted (below) |
 | B1 | Holds that are looked at again when their evidence changes | candidate from A1 |
-| B2 | A rise per pass that follows the evidence (line followed, road left, grip healthy) rather than a fixed 1.5 %; no warning seen is not evidence of grip in hand | studied offline: the evidence separates (below); built as change 15, under test |
+| B2 | A rise per pass that follows the evidence (line followed, road left, grip healthy) rather than a fixed 1.5 %; no warning seen is not evidence of grip in hand | studied, built as change 15, tested and rejected (below) |
 | B3 | What is learned in one corner predicting another (speed, curvature, combined demand, road width, tyres): leave whole corners and events out, never random rows | done offline 2026-12-27: no transfer between the two tracks; not built (below) |
 | B4 | A gear decision judged over the corner, its exit and the run to the next braking | part of A2 |
 | C1 | Screen offline on both circuits, then drive targeted tests; keep the mature Imola champion and the change-12 baseline; Brno unseen | standing |
@@ -538,6 +538,8 @@ Against ours with changes 13 and 14 (1:48.83 and 1:49.27): **ours is still 0.16 
 | Imola fresh line, 2 events, only if the first holds (practice best 1:49.52 and 1:49.55, `q2` 1:48.83, `m1` 1:49.27) | clean; attempts at least as fast | any off-track, or a `q2` mean over 1:48.93 |
 
 Adopted only if clean everywhere and at least 0.1 s faster in practice or attempts on one track. A grip warning that fires is not an off-track, but more of them with no gain would count against it.
+
+**Result (2026-12-27): refuted in the first Oschersleben practice, and not adopted.** An off-track on lap 3 at the 1,380 m bend. Replay of that practice's log with and without the option (tested): on the way into the bend (1,225 to 1,350 m) lap 3 asked 0.987 of the plan in three cells, against 0.958 without it; the three events with changes 13 and 14 did not leave the road there. **Why the offline screen missed it:** B2 looked at the next pass of the *same* 25 m. A cell can have room to spare and still be the approach to a place that has none; the larger step raises the speed brought there. Evidence for a bigger step would have to come from the whole run down to the next braking, and on lap 2 the bend's own cells still looked clean. No second form was tried: tuning it on this one bend would be a fix for a corner.
 
 ## Contradiction and synthesis (the user's guidance, 2026-12-26)
 
