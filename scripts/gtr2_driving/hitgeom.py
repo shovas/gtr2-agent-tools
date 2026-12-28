@@ -2,6 +2,7 @@
 buildings), instead of judging by how hard the jolt was (a seam in the road mesh and a wall can read the same acceleration).
 
     idx = WallIndex(trk_path)                 # loads the collision meshes once (seconds on a big track); keeps near-vertical faces only
+    idx = WallIndex(trk_path, low=0.15)       # also leaves out the steps a car drives over (low_faces): for line planning, not for hit judging
     gap, name = idx.clearance(x, y, z, yaw)   # smallest gap in metres between the car and a face at the car's height (negative: overlapping), the instance name
 
 Pure Python (uses garage.py, gmt.py, mas.py). Used by gtr2-drive-lap.py (--hit-geometry) and gtr2-hit-locate.py.
@@ -16,12 +17,51 @@ from gmt import GmtError, parse  # noqa: E402
 
 CELL = 20.0
 ROAD_STEP = 0.4      # steep faces of road/terrain meshes lower than this are kerb and edge steps, not walls
+FOOT = 0.05          # low_faces: a step has ground at its foot, at most this far above the face's lowest corner
+SAMPLE = 0.1         # low_faces: the ground is read at each corner and this far around it
+GCELL = 5.0
+
+
+def _heights(cells, x, z):
+    """Heights of the near-flat triangles of `cells` over the point."""
+    for (x1, y1, z1), (x2, y2, z2), (x3, y3, z3) in cells.get((int(x // GCELL), int(z // GCELL)), ()):
+        d = (z2 - z3) * (x1 - x3) + (x3 - x2) * (z1 - z3)
+        if abs(d) < 1e-12:
+            continue
+        a = ((z2 - z3) * (x - x3) + (x3 - x2) * (z - z3)) / d
+        b = ((z3 - z1) * (x - x3) + (x1 - x3) * (z - z3)) / d
+        if a >= -1e-6 and b >= -1e-6 and a + b <= 1 + 1e-6:
+            yield a * y1 + b * y2 + (1 - a - b) * y3
+
+
+def low_faces(faces, ground, height):
+    """The faces [(corners (x, z), instance, lowest y, highest y)] a car drives over: ground at the foot, and the top less than `height` m above
+    the lowest ground at the corners. `ground`: near-flat triangles [((x, y, z) x3)]. A face with no ground at its foot is not low."""
+    cand = [f for f in faces if f[3] - f[2] < height]
+    if not cand:
+        return []
+    cells = {}
+    for tri in ground:
+        xs, zs = [p[0] for p in tri], [p[2] for p in tri]
+        for cx in range(int(min(xs) // GCELL), int(max(xs) // GCELL) + 1):
+            for cz in range(int(min(zs) // GCELL), int(max(zs) // GCELL) + 1):
+                cells.setdefault((cx, cz), []).append(tri)
+    out = []
+    for f in cand:
+        poly, _, lo, hi = f
+        found = [y for px, pz in poly for dx, dz in ((0, 0), (SAMPLE, 0), (-SAMPLE, 0), (0, SAMPLE), (0, -SAMPLE))
+                 for y in _heights(cells, px + dx, pz + dz) if y >= lo - 1.5]      # deeper ground is another level (a tunnel, a bridge)
+        if found and min(found) <= lo + FOOT and hi - min(lo, min(found)) < height:
+            out.append(f)
+    return out
 
 
 class WallIndex:
-    def __init__(self, trk, ignore=garage.IGNORE_PREFIXES):
+    def __init__(self, trk, ignore=garage.IGNORE_PREFIXES, low=0.0):
         self.cells = {}
         self.count = 0
+        self.low = {}      # instance name -> faces left out as drivable steps (low > 0)
+        faces, ground = [], []
         arcs = [garage._mas(p) for p in garage.archives(trk)]
         for inst, mesh_name in garage.collision_meshes(trk):
             if inst.upper().startswith(ignore):
@@ -39,16 +79,26 @@ class WallIndex:
                 for i, j, k in mesh["triangles"]:
                     tri = (v[i], v[j], v[k])
                     if not garage.steep(tri):
+                        if low > 0:
+                            ground.append(tri)
                         continue
                     ys = [p[1] for p in tri]
                     if max(ys) - min(ys) < ROAD_STEP and inst.upper().startswith(("TRACK", "TERRAIN")):
                         continue      # the road's own kerb and edge steps (Spa Track55: 0.13 to 0.23 m high), not a structure
-                    item =([(p[0], p[2]) for p in tri], inst, min(ys), max(ys))
-                    xs, zs = [p[0] for p in tri], [p[2] for p in tri]
-                    for cx in range(int(min(xs) // CELL), int(max(xs) // CELL) + 1):
-                        for cz in range(int(min(zs) // CELL), int(max(zs) // CELL) + 1):
-                            self.cells.setdefault((cx, cz), []).append(item)
-                    self.count += 1
+                    faces.append(([(p[0], p[2]) for p in tri], inst, min(ys), max(ys)))
+        skip = set()
+        if low > 0:
+            for f in low_faces(faces, ground, low):
+                skip.add(id(f))
+                self.low[f[1]] = self.low.get(f[1], 0) + 1
+        for item in faces:
+            if id(item) in skip:
+                continue
+            xs, zs = [p[0] for p in item[0]], [p[1] for p in item[0]]
+            for cx in range(int(min(xs) // CELL), int(max(xs) // CELL) + 1):
+                for cz in range(int(min(zs) // CELL), int(max(zs) // CELL) + 1):
+                    self.cells.setdefault((cx, cz), []).append(item)
+            self.count += 1
 
     def point_gap(self, x, y, z, below=0.15, above=1.0, reach=4.0):
         """Distance from the point to the nearest wall face meeting the height band [y - below, y + above] (None when none within `reach`)."""

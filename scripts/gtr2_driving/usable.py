@@ -9,6 +9,7 @@ The track-limit judging (limits.py) does not use these: it keeps the road edges 
 steps from the centre line, left = positive as Track.lateral) at which the car's outline stays `gap` metres clear of every near-vertical face
 (hitgeom.WallIndex.clearance); the usable half width is that plus the side margin the callers subtract (1.6 m), so the line keeps `gap` m off the face.
 Computed once per track (about 2 s per 100 m) and cached in line_cache/ (git-ignored, per machine).
+With `low` > 0 a step the car drives over (hitgeom.low_faces: its top less than `low` m above the ground) is no structure.
 """
 import hashlib
 import json
@@ -36,22 +37,26 @@ def _free(idx, w, sign, gap):
     return last
 
 
-def _key(track, trk_path, gap):
+def _key(track, trk_path, gap, low=0.0):
     h = hashlib.sha1()
     h.update(("v1|%.2f|%d|%d|" % (gap, len(track.main), Path(trk_path).stat().st_size)).encode())
+    if low:
+        h.update(("low=%.2f|" % low).encode())
     for w in track.main[:: max(1, len(track.main) // 40)]:
         h.update(("%.1f,%.1f;" % (w.x, w.z)).encode())
     return h.hexdigest()[:16]
 
 
-def usable_widths(track, trk_path, aiw_stem, gap=0.3, log=print):
+def usable_widths(track, trk_path, aiw_stem, gap=0.3, log=print, low=0.0):
     """(left list, right list) of usable half widths for track.main; cached."""
     CACHE.mkdir(exist_ok=True)
-    f = CACHE / ("%s_usable_%s.json" % (aiw_stem.lower(), _key(track, trk_path, gap)))
+    f = CACHE / ("%s_usable_%s.json" % (aiw_stem.lower(), _key(track, trk_path, gap, low)))
     if f.exists():
         d = json.loads(f.read_text())
         return d["left"], d["right"]
-    idx = hitgeom.WallIndex(trk_path)
+    idx = hitgeom.WallIndex(trk_path, low=low)
+    if idx.low:
+        log("usable widths: steps under %.2f m left out as drivable: %s" % (low, ", ".join("%s (%d faces)" % kv for kv in sorted(idx.low.items()))))
     log("usable widths: probing %d waypoints against %d wall faces (once per track)" % (len(track.main), idx.count))
     left, right = [], []
     for w in track.main:

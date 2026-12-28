@@ -15,7 +15,7 @@ What it does (only reads; writes nothing unless --out is given):
      corridor's raw edge, boundary plus overhang or paved edge minus half width, margin 0), and speed plans for --plan-file at 0.85 and 0.90:
      optimum_plan_085.json on the new path, control_plan_085.json on the control's own driven line (session 3.1).
   --book GRIP [GRIP...] (plan Passport, cards 0.4 and 0.5): a line and speed plans for any track of tracks.json with no recorded laps.
-     The line: stage A on the corridor at the first grip, margin --margin, up to --inside more on the inside of corners the car cuts, ending at structures inside the road (usable.py), starting at the start line. For each grip: path_<grip>.npz, whose v_lam is the
+     The line: stage A on the corridor at the first grip, margin --margin, up to --inside more on the inside of corners the car cuts, ending at structures inside the road (usable.py; with --low-step, steps lower than that are driven over), starting at the start line. For each grip: path_<grip>.npz, whose v_lam is the
      car book's speed at that grip divided by --aim (the driver aims at v_lam times 1.06), and plan_<grip>.json with the same speeds for
      --plan-file. Also line.png, the line between its limits, and a dry run on the offline plant (card 0.6). Imola only into a named --out: its own files are not remade.
 Modes: quick uses 6 logs and 4 stage A iterations; normal 12 logs, 8 iterations; full 20 logs, 8 iterations. Prints its mode and time.
@@ -290,7 +290,7 @@ def book_mode(a):
     sm = surface.SurfaceMap(loc / (track["stem"] + ".trk"))
     cor = corridor.Corridor(ch, sm, margin=a.margin)
     import usable
-    ul, ur = usable.usable_widths(tr, loc / (track["stem"] + ".trk"), track["stem"])
+    ul, ur = usable.usable_widths(tr, loc / (track["stem"] + ".trk"), track["stem"], low=a.low_step)
     ul, ur = (np.array(u[start:] + u[:start]) for u in (ul, ur))
     # a free width at the probe's full reach is no structure, and one of nearly nothing is a thing over the road (a gantry, a bridge), not in it
     real = lambda free: (free > usable.STEP) & (free < usable.REACH - usable.STEP)
@@ -378,6 +378,7 @@ def main():
     ap.add_argument("--inside", type=float, default=1.0, help="--book: the most extra margin on the inside of corners the car cuts, m")
     ap.add_argument("--fast-margin", type=float, default=1.5, metavar="M", help="--book: the margin where the car is fast (from --margin at 35 m/s to M at 45 m/s; default 1.5)")
     ap.add_argument("--driven-error", default=None, metavar="JSON", help="--book: fit the line to the driver: {\"dist\": [lap metres], \"error\": [m the car runs left of the line it is given]}; the margins then hold for line plus error")
+    ap.add_argument("--low-step", type=float, default=0.0, metavar="M", help="--book: a step of the track's collision meshes whose top is less than M above the ground is driven over, not a wall (a low apex kerb; track limits still apply; default 0: every near-vertical face is a wall)")
     ap.add_argument("--aim", type=float, default=AIM, help="--book: what the driver multiplies v_lam by (--optimum-pedals)")
     ap.add_argument("--export", default=None, help="write the phase 3 files into this folder (e.g. scripts/gtr2_ui/runs/optimum)")
     a = ap.parse_args()

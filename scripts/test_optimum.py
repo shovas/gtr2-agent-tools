@@ -273,6 +273,21 @@ def t_fit_to_driver():
     check("fit to driver: without an error nothing changes", cor.left[0] == 2.0 and cor.right[0] == 2.0)
 
 
+def t_low_step():
+    """hitgeom.low_faces (gtr2-optimum-plan.py --low-step): which steep faces a car drives over."""
+    from gtr2_driving import hitgeom
+    road = [((-5.0, 0.0, -5.0), (5.0, 0.0, -5.0), (5.0, 0.0, 5.0)), ((-5.0, 0.0, -5.0), (5.0, 0.0, 5.0), (-5.0, 0.0, 5.0))]
+    face = lambda lo, hi, x=0.0: ([(x, 0.0), (x, 1.0), (x, 1.0)], "f", lo, hi)
+    low = lambda f, ground=road, h=0.15: len(hitgeom.low_faces([f], ground, h)) == 1
+    check("low step: a 0.13 m kerb step on the road is driven over", low(face(0.0, 0.13)))
+    check("low step: a wall is not, nor a step above the height", not low(face(0.0, 1.5)) and not low(face(0.0, 0.2)))
+    check("low step: the upper strip of a stacked wall stands high over the road", not low(face(1.0, 1.1)))
+    check("low step: without ground under it a face stays", not low(face(0.0, 0.13, 20.0)) and not low(face(0.0, 0.13), ground=[]))
+    top = [((-1.0, 1.1, -1.0), (1.0, 1.1, -1.0), (1.0, 1.1, 2.0))]
+    check("low step: ground only above the foot (the face's own top) does not count", not low(face(1.0, 1.1), ground=top))
+    check("low step: height 0 takes nothing", not low(face(0.0, 0.0), h=0.0))
+
+
 def t_brake_map():
     """Plan H M1: with the measured map the braking feedforward is the table's pedal (11.49 m/s2 at 0.75; beyond the table at most 0.85);
     without it the book's linear cap applies, as before."""
@@ -1927,6 +1942,7 @@ def main():
     t_section_factors()
     t_tail_swing()
     t_fit_to_driver()
+    t_low_step()
     t_tracker((30.0,) if a.mode == "quick" else (15.0, 30.0, 45.0))
     bad = [n for n, ok in RESULTS if not ok]
     print("%d checks, %d failed, %.1f s" % (len(RESULTS), len(bad), time.time() - t0))
