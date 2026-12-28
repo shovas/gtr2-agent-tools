@@ -124,8 +124,23 @@ Champion `optimum-q2` on `optimum_path_l66.npz` against the line builder's `imol
   path to 0.05 m (median sd; 99th percentile 0.22 m). The margin is mostly paying for a repeatable error.
 
 **Built:** `--driven-error` holds the margins for the planned line plus the driver's measured error (off by default). No champion information
-is used. Its own offline check still refuses the fitted line at 2,610 m at every margin tried (0.5 to 1.3 m), where that simulator is 2 m off
-what the car did on the unfitted line; the game result is below.
+is used. Its own offline check refused the fitted line at 2,610 m at every margin tried (0.5 to 1.3 m).
+
+**Game result: slower, not adopted [T].** Margin 0.7 m, one practice and two `q2` attempts (event 124212), against four `q2` attempts on the
+builder's line (27 December):
+
+- Practice 9 of 10 laps clean; lap 10 left the road at 2,595 m, where the offline check had warned.
+- Attempts all clean, bests 1:48.95 and 1:49.43 (mean 1:49.19) against 1:48.73 to 1:48.97 (mean 1:48.83): about 0.36 s slower; the car model had
+  expected 0.6 s quicker.
+- Gained 0.24 s at 400 to 600 m, lost 0.5 s at 4,600 to 4,800 m (lowest speed 21.5 to 23.9 m/s against 26.9) on every lap.
+- **Why:** the error measured on one line does not carry over where the line changes. At 4,625 m the car ran 1.6 m right of the new line against
+  0.6 assumed, at 2,619 m 0.8 against none; the simulator foresaw neither. Refitting from the new line's own laps might converge, at an event a
+  round; not done.
+
+**The chicane, where 2.1 s of the gap lies, did not move.** Offline, the builder's line without its cuts for structures inside the road goes there
+from a 25 m to a 41 m tightest radius (margin 1.0 flat: 29 to 55; the champion's line 46) and 1.3 s quicker a lap in the car book. The structure
+at the chicane is the apex kerb block, which the champion's underbody strikes on most laps and stays clean. The builder treats it as a wall.
+Telling a low kerb from a wall by height would be a general rule; untested, and ignoring every structure would not be safe.
 
 ### 2. Which curvature tells what the car will drive [T on logs]
 
