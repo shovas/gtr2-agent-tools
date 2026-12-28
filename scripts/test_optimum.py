@@ -1512,6 +1512,8 @@ def t_warning_way_in():
         f = pathlib.Path(d) / "m.json"
         f.write_text(json.dumps({"approach": [1.03, 0.97, 1.05], "demonstrated": [{"ratio": 1.01}, {"ratio": 0.99}, None]}))
         check("event memory: held to what was driven, never raised by it; the ceilings as saved without it", EM.load_approach(f, 3, True) == [1.01, 0.97, 1.05] and EM.load_approach(f, 3) == [1.03, 0.97, 1.05])
+        over = EM.load_approach(f, 3, True, 0.007)
+        check("event memory: a share over what was driven, never above the saved ceiling", np.allclose(over, [1.01 * 1.007, 0.97, 1.05]) and np.allclose(EM.load_approach(f, 3, True, 0.05), [1.03, 0.97, 1.05]), str(over))
 
 
 def t_faster():

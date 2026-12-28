@@ -40,9 +40,10 @@ def add_approach(path, ratios, demonstrated=None):
     return True
 
 
-def load_approach(path, n, driven=False):
+def load_approach(path, n, driven=False, over=0.0):
     """The ceilings by cell, or None (none saved, or not plausible: n cells wanted). driven: no cell above what practice asked and drove cleanly
-    there (the ceiling itself stands a step over that, a step no lap has tried); a cell never certified keeps its ceiling."""
+    there (the ceiling itself stands a step over that, a step no lap has tried); a cell never certified keeps its ceiling. over: with driven, this
+    share over what was driven (0.007), still never above the saved ceiling, so a held cell stays where it was held."""
     try:
         m = json.loads(path.read_text(encoding="utf-8"))
         r = [float(x) for x in m["approach"]]
@@ -50,7 +51,7 @@ def load_approach(path, n, driven=False):
             d = m["demonstrated"]
             if len(d) != len(r):
                 return None
-            r = [min(x, float(q["ratio"])) if q else x for x, q in zip(r, d)]
+            r = [min(x, float(q["ratio"]) * (1.0 + over)) if q else x for x, q in zip(r, d)]
     except (OSError, ValueError, KeyError, TypeError):
         return None
     return r if len(r) == n and all(0.5 <= x <= 1.5 for x in r) else None

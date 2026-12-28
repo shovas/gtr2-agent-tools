@@ -435,6 +435,7 @@ def main():
     ap.add_argument("--optimum-holdback-release", action="store_true", help="plan Passport change 10 (with --optimum-approach and --optimum-learn): the section learner may raise a section the approach ceiling holds, since the ceiling bounds the speed asked by itself; a section held by a plan scale (cold tyres) still may not rise")
     ap.add_argument("--optimum-approach-grip", type=float, default=0.0, metavar="DROP", help="plan Passport change 11 (with --optimum-approach): where the front grip reading has fallen DROP under what the same 25 m read on its second and third flying passes, with the car faster there, the ceiling goes a step back and holds (0.15; 0 = off)")
     ap.add_argument("--optimum-approach-driven", action="store_true", help="plan Passport change 12 (with --optimum-event-load, after a practice with --optimum-approach): ask no more in any 25 m than practice asked there and drove cleanly, not the step over it that the saved ceiling allows")
+    ap.add_argument("--optimum-approach-driven-over", type=float, default=0.0, metavar="X", help="with --optimum-approach-driven: ask up to this share over what practice drove cleanly (0.007: half the approach's own step), never above the ceiling practice saved, so a held place stays held; 0 = as driven")
     ap.add_argument("--optimum-approach-room", type=float, nargs=2, default=None, metavar=("ROOM", "LOSS"), help="with --optimum-approach: a pass with under ROOM m of track beside the car, LOSS m or more less than an earlier pass of the place kept, counts as trouble (0.5 0.4)")
     ap.add_argument("--optimum-approach-faster", type=float, default=0.0, metavar="STEP", help="plan Passport change 15 (with --optimum-approach): a 25 m cell whose last pass kept within 1 m of the line with over 1 m of road, followed the ask, lost no grip and was never in trouble climbs STEP over it instead of the approach's own step (0.03)")
     ap.add_argument("--optimum-approach-recheck", action="store_true", help="plan Passport change 13 (with --optimum-approach): a hold that rests on the path error alone is withdrawn when two later passes, slower at the spot, were off the line by the same amount (the speed was not the cause); a larger error still counts")
@@ -1442,7 +1443,7 @@ def main():
                     from gtr2_driving.optimum import linetrial as olt_, approach as oap_
                     at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
                     rid_ = olt_.regions(at_, d_["v"])[0]
-                    saved_ = oem_.load_approach(runs_ / args.optimum_event_load, oap_.Approach.cells(d_["s"]), args.optimum_approach_driven) if args.optimum_event_load else None
+                    saved_ = oem_.load_approach(runs_ / args.optimum_event_load, oap_.Approach.cells(d_["s"]), args.optimum_approach_driven, args.optimum_approach_driven_over) if args.optimum_event_load else None
                     if saved_ or args.optimum_approach and not args.optimum_event_load:
                         ap_ = oap_.Approach(d_["s"], opt_["v_first"], d_["kappa"], rid_, args.optimum_brake_decel or 10.5, *(args.optimum_approach or (1.0, 0.0)), room=args.optimum_approach_room, grip=args.optimum_approach_grip or None, recheck=args.optimum_approach_recheck, faster=args.optimum_approach_faster or None)
                         if saved_:
