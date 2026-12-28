@@ -770,6 +770,10 @@ With these the best Oschersleben attempt on `line_kept2.npz` is **1:24.81** (eve
 
 **Where the time is now** (12 attempt laps with change 14 on `line_kept2`): 3.3 s to the car book on grip 1.0 (a bound, read as shares). The plan asks less than the book mainly at 1,220 to 1,425 m (0.35 s) and 2,880 to 3,055 m (0.26 s), the two steering-fault bends, and at 85 to 715 m (0.27 s). 2.5 s is lost at full throttle below the asked speed (the car's drive against the book, and slower exits carried down the straights), 0.6 s at part throttle (unwind gate 0.24 s).
 
+**The design had the term.** Plan G section 6.4 asked for "sideslip in the heading term at the limit, as in Kapania and Gerdes"; the built tracker compares the body's heading only. Their paper puts the predicted steady-turn sideslip into the feedforward, because feeding back the measured one loses stability margin; test 4 does the former.
+
+**The cold lap (Imola, the 28 attempts of the change-14 check).** The out lap is driven by the base driver, not by `optimum`. Its braking for the first corner is a pulsed command, and the first real pulse came 16 to 36 m late in 7 of 28 attempts (from x 224 to 248 against x 258 to 263), from the same entry speed and tyre temperature (41 C); the base driver was on the throttle (0.4 to 0.5) where the others braked. 4 of those 7 left the road on the cold laps, against 1 of the other 21. So the trigger is the base driver's timing, with no margin for cold tyres in the braking point (its out-lap speed scale of 0.97 is a corner speed). Not changed: the out-lap routine is the protocol's, and changing it needs the user's word.
+
 ### Test 4: the steering change (written before driving)
 
 `--optimum-track-sideslip 1.0 0.004 --optimum-track-no-ahead --optimum-ff 1.6`, in practice and attempts, on `line_kept2`, otherwise the current settings. One event: practice, four attempts. Baseline: the four attempts with change 14 (mean 1:24.87, RMS line error in corners 0.95 m). Offline: line error 36 % less, lap 0.2 s slower (the offline car has no throttle easing, which is where the game loses).
