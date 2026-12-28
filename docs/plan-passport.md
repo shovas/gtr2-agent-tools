@@ -760,6 +760,25 @@ attempts:  --optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optim
 
 With these the best Oschersleben attempt on `line_kept2.npz` is **1:24.81** (event 030841, both attempts with change 14 clean: 1:24.89, 1:24.81), 1.08 s from #33's qualifying lap and 1.27 s from pole. The mature Imola champion (`optimum-q2`) is unchanged and does not use it.
 
+## What the driver misjudged (the user's guidance "exploiting the vehicle's capabilities", 2026-12-28)
+
+**The 440 m contradiction was the practice learner, not the curvature.** The planner's cornering speeds come from the line file's measured speeds (`v_lam` x 1.06), not from its curvature, and both lines started the corner at the same ratio. On the mended line the car left the corner 0.43 to 0.44 m from the **inside** edge; the room rule (`--optimum-approach-room 0.5 0.4`) took that for a shortage, lowered the 425 to 525 m cells to their floor and held them, by about 1 cm of margin. Driving slower did not change the room (0.14 m on the later laps). A replay of the rule on the practice's own log reproduces the live ceilings with the threshold set 2 cm lower (0.38 for 0.40), and none with the threshold as set (the replay's own reading of the room differs by that much).
+
+**The held bends are a steering fault.** At 1,375 to 1,450 m (and, less, near 3,000 m) the car runs wide and the running-wide easing cuts all throttle; the learner has held the 1,380 m bend at its floor on every practice. There the feedforward asks about twice the lock the car needs (`--optimum-ff 1.9` on wheelbase x curvature), the front tyres are at or past their peak, and the feedback does not correct: the tracker compares the **body's** heading with the path, and at 47 m/s the MC12 moves about 3 to 4 degrees outward of where it points. The sideslip fits path curvature x (1.0 - 0.004 x speed squared), at Oschersleben and Imola alike (R2 0.84, 0.015 rad left over). Three things stood in for the missing term: the large feedforward, the heading read half a sample ahead (`--optimum-track-smooth`, added against "wide" running), and the learner's caution.
+
+**An offline check that agrees with the game.** The closed-loop harness with the fitted single-track car (`yaw="horizon"`) reproduces the game's line error: correlation 0.83 by 100 m at Oschersleben, 0.94 at Imola. It also shows what history showed (less feedforward alone runs wider and slower). Compared lap-wide against the accepted line it flags both places where second-round candidates left the road (about 880 m and 2,725 m), one place where nothing happened (300 m), and nothing on the clean kept line. Retrospective: a screen for the next line round, not yet a tested predictor. Wheel unloading alone does **not** separate the 880 m spin from clean passes (a front wheel reads 0 N there on clean laps too).
+
+**Where the time is now** (12 attempt laps with change 14 on `line_kept2`): 3.3 s to the car book on grip 1.0 (a bound, read as shares). The plan asks less than the book mainly at 1,220 to 1,425 m (0.35 s) and 2,880 to 3,055 m (0.26 s), the two steering-fault bends, and at 85 to 715 m (0.27 s). 2.5 s is lost at full throttle below the asked speed (the car's drive against the book, and slower exits carried down the straights), 0.6 s at part throttle (unwind gate 0.24 s).
+
+### Test 4: the steering change (written before driving)
+
+`--optimum-track-sideslip 1.0 0.004 --optimum-track-no-ahead --optimum-ff 1.6`, in practice and attempts, on `line_kept2`, otherwise the current settings. One event: practice, four attempts. Baseline: the four attempts with change 14 (mean 1:24.87, RMS line error in corners 0.95 m). Offline: line error 36 % less, lap 0.2 s slower (the offline car has no throttle easing, which is where the game loses).
+
+- Line error in corners on attempt laps: 0.80 m RMS or less.
+- 1,375 to 1,450 m: no running-wide throttle cut on most practice laps, and the ceiling there above its floor.
+- Lap: mean of the four 1:24.5 to 1:24.9. Practice 10 laps; the places to watch for an off-track are 2,700 m and 1,300 to 1,450 m.
+- **Adopted** for Passport if all four are clean, their mean is at least 0.1 s faster than 1:24.87 and the line error holds; within 0.1 s either way, a second event decides; slower, or an off-track, rejected. Before it goes into the settings it needs the Imola check (rule 4). `line_kept2` and the current settings stay as they are meanwhile.
+
 ## Time (estimates from the sessions of 2026-12-24)
 
 | Stage | Driving |
