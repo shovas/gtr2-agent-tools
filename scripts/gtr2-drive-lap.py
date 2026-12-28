@@ -154,6 +154,8 @@ def main():
     ap.add_argument("--optimum-gear-calm-down", action="store_true", help="plan L K40: on flying laps the general braking and thrust rules change gear only if the peak |lateral| over --optimum-gear-lat-win was under 8 m/s2, not just the current sample (L.83: a dip of one sample let a 3>2 through at 16 m/s2 in mid-corner, and the rear slid)")
     ap.add_argument("--optimum-gear-lat-win", type=float, default=0.0, help="plan H C2a: the lateral guard uses the peak |lateral| over this many seconds (0 = the current sample, as H.11)")
     ap.add_argument("--optimum-gear-brake-only", action="store_true", help="plan H C2a: corner-ahead downshifts only while braking (heel-and-toe), never on a lift (H.12, H.13: a lift-only 3>2 at x -545 went off)")
+    ap.add_argument("--optimum-track-sideslip", type=float, nargs=2, default=None, metavar=("A", "C"), help="plan Passport: the tracker's lookahead error belongs to the direction of travel, not to the body's heading: in a steady turn the car moves path curvature x (A - C x speed^2) rad to the right of where it points (the MC12, measured at Oschersleben and Imola: 1.0 0.004). Use with --optimum-track-no-ahead and a smaller --optimum-ff: the half-sample heading and the large feedforward both stood in for this term (default: off)")
+    ap.add_argument("--optimum-track-no-ahead", action="store_true", help="plan Passport: with --optimum-track-smooth, read the path heading at the car, not half a path sample ahead (see --optimum-track-sideslip)")
     ap.add_argument("--optimum-track-smooth", action="store_true", help="plan L K19: --optimum-track-interp with the heading read half a path sample (2.5 m) ahead, as the stepped tracker does on average, so the average steering stays the same and only the 5 m zigzag goes")
     ap.add_argument("--optimum-settle", type=float, default=0.0, help="plan L K21: when the rear axle's slip angle swings past this many degrees on alternate sides twice, each within 1 s, hold the throttle to 0.3 at most until the swings have died away (0 = off; 5 fired only in the two runaway fishtails of 8 logs)")
     ap.add_argument("--optimum-bump-hold", type=float, default=0.0, help="plan L K20 (with --optimum-slip-axle): a slide that starts while that axle is light over a bump or kerb (under 0.7 of its own recent load) reaches the slip governor, or --optimum-ease, only if it lasts longer than this many seconds (0.15); 0 = off")
@@ -1281,7 +1283,7 @@ def main():
             d_ = np_.load(args.optimum_path)
             P_ = json.loads(Path(args.shadow_model).read_text())
             P_ = P_.get("params", P_)
-            opt_ = {"trk": otk_.Tracker(otk_.Path(-d_["x"], -d_["z"]), ohm_.GAIN_V, P_["gain"], wn=args.optimum_wn, interp=args.optimum_track_interp or args.optimum_track_smooth, ahead=args.optimum_track_smooth), "on": False, "n": 0, "back": 0,
+            opt_ = {"trk": otk_.Tracker(otk_.Path(-d_["x"], -d_["z"]), ohm_.GAIN_V, P_["gain"], wn=args.optimum_wn, interp=args.optimum_track_interp or args.optimum_track_smooth, ahead=args.optimum_track_smooth and not args.optimum_track_no_ahead, sideslip=args.optimum_track_sideslip), "on": False, "n": 0, "back": 0,
                     "gv": np_.asarray(ohm_.GAIN_V, float), "g": np_.asarray(P_["gain"], float), "log": open(runs_ / ("optimum_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "w", encoding="utf-8", newline="")}
             if args.optimum_pedals > 0.0:
                 from gtr2_driving.optimum import carbook as ocb_, longitudinal as olo_, capability as ocap_

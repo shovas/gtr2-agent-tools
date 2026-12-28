@@ -55,8 +55,9 @@ def qualifying_lon(lon, kappa):
 
 
 class Harness:
-    def __init__(self, path_npz, v_s, v, dt=0.01, brake_rate=8.0, throttle_rate=8.0, overlap=True, yaw=False, rack=False, ff=1.0):
+    def __init__(self, path_npz, v_s, v, dt=0.01, brake_rate=8.0, throttle_rate=8.0, overlap=True, yaw=False, rack=False, ff=1.0, sideslip=None, ahead=True):
         P = np.load(path_npz)
+        self.sideslip, self.ahead = sideslip, ahead      # the driver's --optimum-track-sideslip and, inverted, --optimum-track-no-ahead
         self.s, self.x, self.z, self.k = P["s"], P["x"], P["z"], P["kappa"]
         self.room = (P["room_l"], P["room_r"]) if "room_l" in P else None
         self.length = float(self.s[-1] + np.mean(np.diff(self.s)))
@@ -84,7 +85,7 @@ class Harness:
         nrm = np.array([-h[1], h[0]])      # left of travel in x, z; the tracker's e is positive right: e = -(p - path) . nrm
         p = np.array([self.x[i], self.z[i]]) - e0 * nrm
         vdir, u = h.copy(), float(u0)
-        trk = otk.Tracker(otk.Path(-self.x, -self.z), self.gv, self.g, wn=2.5, interp=True, ahead=True, use_numba=False)
+        trk = otk.Tracker(otk.Path(-self.x, -self.z), self.gv, self.g, wn=2.5, interp=True, ahead=self.ahead, use_numba=False, sideslip=self.sideslip)
         trk.i = i
         lon = self._lon()
         t, psi_prev, ped, brk_hist, thr_ = 0.0, None, 0.0, [], 0.0

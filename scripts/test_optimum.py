@@ -1304,6 +1304,20 @@ def t_track_smooth():
         out.append((np.mean(c), np.std(c)))
     (m0, s0), (m1, _), (m2, s2) = out
     check("smooth steering keeps the average", abs(m2 - m0) < 0.1 * abs(m1 - m0) and s2 < 0.1 * s0, "mean %.4f stepped, %.4f interpolated, %.4f smooth; ripple %.4f to %.4f" % (m0, m1, m2, s0, s2))
+    # plan Passport: the lookahead error taken on the direction of travel. A car on the line, travelling along it in a steady right turn with its
+    # nose pointed in (sideslip -s): without the term it reads a heading error and steers, with it the error is zero and only the feedforward steers
+    u, k = 45.0, 1.0 / R
+    s_ss = k * (1.0 - 0.004 * u * u)
+    b = 1.0
+    X, Y = R - R * np.cos(b), R * np.sin(b)
+    plain = tk.Tracker(path, [0.0, 80.0], [0.4, 0.4], interp=True)
+    slip = tk.Tracker(path, [0.0, 80.0], [0.4, 0.4], interp=True, sideslip=(1.0, 0.004))
+    i0 = plain.step(X, Y, b - s_ss, u, u / R)[1]
+    i1 = slip.step(X, Y, b - s_ss, u, u / R)[1]
+    check("sideslip term: the heading error is read on the direction of travel", abs(i1["dpsi"]) < 0.005 and abs(i0["dpsi"] + s_ss) < 0.005 and abs(i1["delta_fb"]) < 0.25 * abs(i0["delta_fb"]) + 1e-4,
+          "sideslip %.4f rad: heading error %.4f without, %.4f with; feedback %.5f and %.5f" % (s_ss, i0["dpsi"], i1["dpsi"], i0["delta_fb"], i1["delta_fb"]))
+    none = tk.Tracker(path, [0.0, 80.0], [0.4, 0.4], interp=True, sideslip=None)
+    check("sideslip term off: the command is unchanged", none.step(X, Y, b, u, u / R)[0] == tk.Tracker(path, [0.0, 80.0], [0.4, 0.4], interp=True).step(X, Y, b, u, u / R)[0])
 
 
 def t_learned_gain():

@@ -137,8 +137,11 @@ class Path:
 
 
 class Tracker:
-    def __init__(self, path, gain_v, gain, tau=TAU, wn=WN, kr=K_R, use_numba=True, xla=None, interp=False, ahead=False):
+    def __init__(self, path, gain_v, gain, tau=TAU, wn=WN, kr=K_R, use_numba=True, xla=None, interp=False, ahead=False, sideslip=None):
         self.p = path
+        # sideslip (a, c): the car's steady sideslip is path curvature x (a - c u^2), positive = it moves right of where it points
+        # (Kapania and Gerdes: the lookahead error belongs to the direction of travel, not to the body's heading)
+        self.sideslip = None if sideslip is None else (float(sideslip[0]), float(sideslip[1]))
         self.gv, self.g = np.asarray(gain_v, float), np.asarray(gain, float)
         self.tau, self.wn, self.kr = tau, wn, kr
         if interp:      # plan H F2
@@ -151,6 +154,8 @@ class Tracker:
 
     def step(self, X, Y, psi, u, r):
         p = self.p
+        if self.sideslip is not None:      # the heading the car will travel on in a steady turn here, in place of the body's
+            psi = psi + float(p.kappa[self.i]) * (self.sideslip[0] - self.sideslip[1] * u * u)
         cmd, self.i, e, dpsi, dff, dfb = self.core(X, Y, psi, u, r, self.i, p.X, p.Y, p.psi, p.kappa, p.ds, self.gv, self.g,
                                                    self.tau, self.xla[0], self.xla[1], self.wn, self.kr, WHEELBASE, *self.more)
         share = abs(dff) / max(abs(dff) + abs(dfb), 1e-9)
