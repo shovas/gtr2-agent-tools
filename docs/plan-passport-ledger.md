@@ -516,3 +516,24 @@ Two events, four attempts each, orders c o o c and o c c o, all laps clean.
 - A replay of that rule over the 16 laps agrees with the game on all 16. 2nd is worth 0.17 s there and was reached on 9.
 - Replayed: raising the limit to 19 or cutting the wait alone would not give 2nd on every raised lap; 17 with a 0.2 s wait would. **Not built:** the limit holds at every
   corner (16 went off on an older driver, plan H, H.48), and no corner at Oschersleben changes gear from lap to lap (18 laps checked).
+
+## A longer practice (written before driving, 2026-12-28, 21:25)
+
+The practice ceilings rose on every one of the ten laps (0.942 to about 1.01 to 1.07) and attempts ask only what was driven. One event with a
+15-lap practice (50 L, about 36 L used), four attempts with the current settings. Set against today's four attempts at the same settings after
+10-lap practices: best laps 1:24.61, 24.66, 24.81, 24.82 (mean 84.725), laps 2 to 4 mean 84.80. **Under 0.1 s faster: dropped.** Faster than that:
+two events of each length in turn before anything is said.
+
+**Result (21:20 to 22:19): dropped.** Practice 15 of 15 clean; the four attempts 1:25.08 to 1:25.28 best, laps 2 to 4 mean 85.29: **0.49 s slower**.
+- **What happened [T].** From practice lap 11 the car's rear slides at about 2,050 and 2,650 m and the throttle easing takes it away (up to 1.1 s a
+  lap at 2,600 m; none there on laps 2 to 10), and the practice itself got slower (29.3 against 37 m/s at 2,680 m). The approach learner kept the
+  raised ceilings: its "trouble" is the path error, the front grip off the brake and off-tracks. **A lift for a sliding rear is none of them**
+  (a slide reaches it only with `--optimum-slide-time`, which these settings do not use). Attempts then ask the raised speeds and slide on lap 2.
+- The learner defect stands whether or not practice is long; no rule for it is built yet.
+
+## Lifting for "wide" where the road goes on (written before driving, 2026-12-28, 22:35)
+
+Every attempt lap cuts the throttle for 0.5 to 1.0 s around 1,385 to 1,440 m and near 3,050 m because the car is over 1 m outside its line, with
+up to 4 m of road still outside it. `--optimum-wide-room 1.5` (K45: start the easing later where the edge is farther, keeping 1.5 m) in attempts
+only, current / option / option / current after one practice. **Kept for a second event if** both option attempts are clean and their laps 2 to 4
+are at least 0.05 s faster than the current ones; dropped at once on an off-track there.
