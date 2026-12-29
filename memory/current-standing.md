@@ -1,6 +1,8 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-**Passport, 2026-12-29, 19:00 (offline, inferred):** today's plan items are finished. Per-stretch bests of 560 clean laps add to 84.10, so 1:23.728 needs new speed, not steadier laps. Untried candidates to pick from: less-used front grip mid-corner (reading mostly 0.8-0.9), braking capability probe at Oschersleben, slide-easing shape. Event scripts copied to `scripts/gtr2_ui/runs/passport_scripts_20261229/` (untracked).
+**Passport, 2026-12-29, 18:42 (running, untested):** three events started (`--optimum-line-fix 0.6`, control, option; `osch_line1`, `osch_ctl7`, `osch_line2`, script `passport_scripts_20261229/linev.sh`), end about 21:15; prediction and rule in the ledger ("Aiming inside where the car runs wide"). Cause (measured offline): tracker leaves a sideslip offset, 1.5-1.8 m outside at ~1,410 and ~3,040 m, so the wide lift fires.
+
+**Passport, 2026-12-29, 18:25 (offline, inferred):** today's plan items are finished. Per-stretch bests of 560 clean laps add to 84.10, so 1:23.728 needs new speed, not steadier laps. Untried candidates to pick from: less-used front grip mid-corner (reading mostly 0.8-0.9), braking capability probe at Oschersleben, slide-easing shape. Event scripts copied to `scripts/gtr2_ui/runs/passport_scripts_20261229/` (untracked).
 
 **Passport, 2026-12-29, 18:20 (tested):** best lap now **1:24.43** (control event, unchanged settings). `--optimum-approach-lift 0.15` REJECTED: 84.73 and 84.63 against 84.45, all clean. It did cut the eased throttle (1.37 to 1.17 s a lap) and laps got slower, so eased seconds are NOT recoverable time; corner ceilings at control level are on the flat part, and 3,215 m is sensitive (-2.6 % cost 0.12 s). Do not build more step-back rules on eased throttle.
 
