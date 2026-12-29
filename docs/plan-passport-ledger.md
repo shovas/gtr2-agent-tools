@@ -582,3 +582,12 @@ practice stays valid and no attempt leaves the road. Stopped at a spin.
 Against the five controls (mean 84.743) the two 0.65 events (mean 84.544) are **0.20 s faster, 5 standard errors**, every attempt lap clean.
 New best **1:24.50**: 0.77 s from #33's qualifying lap, 0.96 s from pole. **Limits:** one track and car; 0.65 was chosen from readings seen at
 this track; two practices are not proof that the kept warnings catch every spin, though the 3,200 m one (reading 0.50 and 0.55) still fired.
+
+## The low-reading warning on the automatic Imola line (written before driving, 2026-12-29, 04:30)
+
+0.65 was chosen on Oschersleben readings; Imola is where it was not. Replayed on 9 past Imola practices: cells warned per practice fall from 4.4
+to 0.4; the one place a practice left the road was warned by neither form. Three events on the automatic line (`imola_book`): 0.65, control, 0.65,
+each a 10-lap practice and four attempts with the current Imola settings (no step-over). **Carries over if** both 0.65 events' mean best laps are
+under the control's, every attempt stays on the road and no practice stops. **Otherwise** the setting stays an Oschersleben setting. One control
+event is thin against about 0.1 s of noise between events; yesterday's control on this line (1:49.17) is reported beside it, not pooled.
+
