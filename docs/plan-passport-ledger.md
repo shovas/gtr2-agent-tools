@@ -635,3 +635,25 @@ failure to come back before the speed is made good. Off-tracks and grip warnings
 **Test.** Three events at the standard settings: retry, control, retry; four attempts each. Controls: the new one and the four earlier events of the
 same settings (84.52, 84.56, 84.48, 84.48). **Adopted if** both retry events average under the control mean, by at least 0.03 s and 3 standard
 errors, with no attempt leaving the road and no practice stopping.
+
+## Why the 0.95 start was slower (analysis, 2026-12-29, from the logs of the three events)
+
+**What qualifying inherits.** Practice hands over two things: the ceiling by 25 m cell (the approach learner) and a speed factor by 250 m section (the
+section learner). The ceilings by corner ended level. The section factors did not: both 0.95 practices ended lower in the same six sections, almost
+to the third decimal (the control one step or more higher):
+
+| Section from (m) | 250 | 500 | 750 | 2000 | 2500 | 3000 |
+|---|---|---|---|---|---|---|
+| 0.95, first | 1.086 | 1.037 | 1.128 | 1.076 | 1.145 | 1.040 |
+| 0.95, second | 1.086 | 1.037 | 1.129 | 1.075 | 1.136 | 1.040 |
+| control (0.93) | 1.105 | 1.055 | 1.153 | 1.097 | 1.167 | 1.055 |
+
+The attempts lost their time mostly in those places (600 to 800, 2100 to 2400, 3200 m); 1300 m is also slower and these factors do not explain it.
+
+**How it happens (replayed from the logged grip readings).** A section's factor rises while the lowest 0.3 s grip reading of the worse axle stays
+above 0.72, by 0.3 x the excess; there is no way back up once it stops. A faster start takes corners faster in the first laps, the reading is about
+0.02 lower, so it reaches 0.72 one or two laps sooner and the factor stays there for the rest of practice. Section 500 had one early front reading of
+0.82 in the single-value grip plan, kept in its mean for the whole practice.
+
+**So** the section factor depends on how fast another learner (the ceiling) happened to make the car go in the early laps: path dependence, not a
+difference in what the car can do (practice bests were level). The next test follows from this.
