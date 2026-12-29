@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-29, 18:20 (tested):** best lap now **1:24.43** (control event, unchanged settings). `--optimum-approach-lift 0.15` REJECTED: 84.73 and 84.63 against 84.45, all clean. It did cut the eased throttle (1.37 to 1.17 s a lap) and laps got slower, so eased seconds are NOT recoverable time; corner ceilings at control level are on the flat part, and 3,215 m is sensitive (-2.6 % cost 0.12 s). Do not build more step-back rules on eased throttle.
+
 **Passport, 2026-12-29, 16:00 (tested):** `--optimum-sustained-target 0.68` REJECTED (84.61, 84.52 against 84.50). The section-factor explanation of the 0.95 loss was WRONG. Cause (observed, both repeats): higher corner ceilings at 2,030 and 2,655 m, then rear slides on the exits that the throttle easing cut; the learner does not count rear slides under power. Attempt lap time goes with seconds of throttle cut (r 0.96, 108 laps). Testing `--optimum-approach-lift 0.15` (option, control, option).
 
 **Passport, 2026-12-29, 13:15 (tested):** `--optimum-approach-retry` REJECTED: attempts 84.57 and 84.52 against 84.52 (five control events), all laps clean. Holds are not what costs time at ten laps. Running: `--optimum-sustained-target 0.68` (option, control, option).

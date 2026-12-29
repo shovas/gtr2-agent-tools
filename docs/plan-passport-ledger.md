@@ -713,3 +713,23 @@ all the others at 2,030 and 2,745 m once and usually at 3,215 m twice (which hol
 **Predicted.** Attempts cut less throttle than the control's 1.4 to 1.6 s a lap and are 0.0 to 0.15 s faster. **Could fail by:** the holds at
 3,215 m costing more corner speed than the cleaner exit returns. Three events: option, control, option; **adopted** under the same rule as above
 (both option events under the control mean by 0.03 s and 3 standard errors, attempts clean).
+
+**Result (2026-12-29, 18:20): rejected.** Every practice and attempt lap clean.
+
+| Event | Mean of attempt bests | Throttle eased, s a lap | Step-backs in practice |
+|---|---|---|---|
+| Lift 0.15, first | 84.73 | 1.17 | 5 |
+| Control, same day | 84.45 | 1.37 | - |
+| Lift 0.15, second | 84.63 | 1.18 | 4 |
+
+**The first half of the prediction held, the second failed [O].** Easing fell (at 2,050 m 0.10 to 0.00 s, at 2,630 m 0.07 to 0.02 s), and laps
+were 0.18 and 0.27 s **slower**. By stretch, median of 12 flying laps against the control: 3,120 to 3,400 m **+0.12 s** in both (ceiling at
+3,215 m 1.013 to 0.987); 1,960 to 2,200 m +0.03 s and 2,200 to 2,500 m -0.02 to -0.03 s (slower corner, faster exit, nothing net).
+
+**What this changes.** Lap time goes with seconds of throttle eased (r 0.87 over 144 attempt laps), but that is **not a budget of time to be
+had**: easing forced down by 0.2 s a lap made laps slower. For the 0.95 events the 16:00 correction holds for **where** the time went (+0.35 and
++0.31 s from 1,960 to 2,900 m, where their ceilings were higher; one also +0.29 s at 3,215 m), not for the remedy of counting power slides as
+trouble. At 2,030 m a ceiling of 1.008 and of 1.020 give the same time and 1.035 is worse: the control already sits on the flat part.
+
+**Best lap.** The control's fourth attempt did **1:24.43** (84.426, game time, clean). Same settings as before, so this is variation, not a gain.
+The qualifying rung 1:23.728 is 0.70 s away.
