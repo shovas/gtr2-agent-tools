@@ -500,3 +500,19 @@ practice, current settings against the raised ones, orders c o o c and c o w w o
 **0.007: 0.11 s faster** on laps 2 to 4 (four paired attempts, 4.8 standard errors; every raised attempt beat its event's current mean) and on the
 best lap. The plan asked 0.06 to 0.08 m/s more over the lap and the car drove it. 0.015 asked twice that and drove less of it: not taken.
 **In Passport's attempt settings from here.** Best Oschersleben lap **1:24.61**, 0.88 s from #33's qualifying 1:23.728, 1.07 s from pole 1:23.543.
+
+## The same on the automatic Imola line (2026-12-28, 19:26 to 21:16): no gain, because of one gear
+
+Two events, four attempts each, orders c o o c and o c c o, all laps clean.
+
+| Event | Current: best laps | 0.007: best laps | Laps 2 and 3, mean: current / 0.007 |
+|---|---|---|---|
+| 192602 | 1:49.17, 1:49.12 | 1:48.91, 1:49.14 | 1:49.24 / 1:49.12 |
+| 202124 | 1:49.10, 1:49.05 | 1:49.24, 1:49.26 | 1:49.11 / 1:49.32 |
+
+**Mean +0.05 s (slower): not adopted at Imola.** The loss is one place, 2,500 to 3,000 m: the raised runs take the chicane in 3rd, the current ones in 2nd.
+- **Mechanism [T].** A corner-ahead downshift needs the peak sideways acceleration of the last 0.5 s under 15 m/s2 (`--optimum-gear-lat`). Braking into this corner is
+  done while turning (11 to 20 m/s2), so 4th to 3rd happens late and 3rd to 2nd can follow only 0.35 s later, just at turn-in. The raised speed adds 1 to 2 m/s2 there.
+- A replay of that rule over the 16 laps agrees with the game on all 16. 2nd is worth 0.17 s there and was reached on 9.
+- Replayed: raising the limit to 19 or cutting the wait alone would not give 2nd on every raised lap; 17 with a 0.2 s wait would. **Not built:** the limit holds at every
+  corner (16 went off on an older driver, plan H, H.48), and no corner at Oschersleben changes gear from lap to lap (18 laps checked).
