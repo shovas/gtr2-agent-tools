@@ -537,3 +537,8 @@ Every attempt lap cuts the throttle for 0.5 to 1.0 s around 1,385 to 1,440 m and
 up to 4 m of road still outside it. `--optimum-wide-room 1.5` (K45: start the easing later where the edge is farther, keeping 1.5 m) in attempts
 only, current / option / option / current after one practice. **Kept for a second event if** both option attempts are clean and their laps 2 to 4
 are at least 0.05 s faster than the current ones; dropped at once on an off-track there.
+
+**Result (22:39 to 23:11): dropped.** All 16 laps clean. Laps 2 to 4, mean: current 1:24.82, with the option 1:24.86 (+0.04 s); best laps 1:24.75 and
+1:24.70 against 1:24.71 and 1:24.75. It acted: the cut at 1,300 to 1,440 m went from about 0.9 to 0.35 s a lap, which saved 0.02 s there. **Those
+lifts cost almost nothing;** they are not where the missing time is.
+
