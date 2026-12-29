@@ -595,3 +595,12 @@ event is thin against about 0.1 s of noise between events; yesterday's control o
 and 1:48.97, the control between them 1:48.91 (yesterday's control on this line: 1:49.17). Cells warned 2 and 2 against 5. Second gear at the
 2,612 m chicane was no rarer with 0.65, so it is not the gear fault of the step-over check. Within about 0.1 s of noise between events, **no gain
 and no harm at Imola**; 0.65 stays an Oschersleben setting.
+
+## Screen: a later wide lift, and less fuel, in attempts (written before driving, 2026-12-29, 07:00)
+
+One Oschersleben event (practice with the 0.65 setting), then attempts in turn: standard, `--optimum-wide 1.5` (lift for running wide from 1.5 m,
+not 1.0), and lighter fuel (11 L, 3 laps with the warm-up, against 15 L and 4), twice each. Attempts within one practice differ by about 0.03 s,
+so this screens cheaply. **Wide** goes to a confirming event only if both its attempts stay on the road and their mean best is 0.05 s under the
+standard's; else dropped. **Fuel** is a measurement reported beside the standard protocol, which does not change; it is compared lap by lap on
+laps 2 and 3, the light runs having no lap 4.
+
