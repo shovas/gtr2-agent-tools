@@ -636,6 +636,12 @@ failure to come back before the speed is made good. Off-tracks and grip warnings
 same settings (84.52, 84.56, 84.48, 84.48). **Adopted if** both retry events average under the control mean, by at least 0.03 s and 3 standard
 errors, with no attempt leaving the road and no practice stopping.
 
+**Result (2026-12-29, 13:15): rejected.** All three practices ran ten clean laps and all twelve attempt laps were clean. Mean best attempt lap by
+event: retry **84.57** and **84.52**, control **84.57** (84.52 over the five control events), so no gain. The change did act: 6 and 4 troubles were
+made good and 23 cells ended held in both, against 26 in the control. Practice bests 85.35 and 85.15 against 85.21. So at ten laps the holds are not
+what costs time, which agrees with the section-factor analysis below. Easing near 2,050 and 2,650 m was about the same in all three practices. Which
+cells were forgiven, and whether the throttle controller had completed any of those passes, was not examined. Off by default.
+
 ## Why the 0.95 start was slower (analysis, 2026-12-29, from the logs of the three events)
 
 **What qualifying inherits.** Practice hands over two things: the ceiling by 25 m cell (the approach learner) and a speed factor by 250 m section (the
