@@ -1491,6 +1491,11 @@ def t_grip_warning():
     for g_ in (0.8, 0.8, 0.8, 0.8, 0.3):
         lap_of(plain, grip=lambda x, g=g_: g)
     check("grip warning: off unless asked for", not plain.warned.any() and not plain.held.any())
+    low = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015, grip=0.15, under=0.65)
+    for _ in range(4):
+        lap_of(low, grip=lambda x: 0.9)
+    lap_of(low, grip=lambda x: 0.55 if 500.0 <= x < 600.0 else 0.7)      # both fall by 0.2 or more, one of them to a low reading
+    check("grip warning: with a level, a fall that ends well above it does not count", bool(low.warned[first]) and not low.warned[second], "%s %s" % (low.warned[first], low.warned[second]))
 
 
 def t_warning_way_in():

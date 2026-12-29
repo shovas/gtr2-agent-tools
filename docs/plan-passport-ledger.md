@@ -561,3 +561,13 @@ rule earns its keep;** the first event's 0.09 s is not worth a spin.
 **The stuck car (8 minutes, never recovered).** It pushed against something in 1st, its speed jittering around 1 m/s and never under it for more
 than 0.4 s, so the recovery's test (under 1 m/s for 2 s) never held. `--recover` now also acts when the car stays within 3 m of a spot for 6 s
 (`gtr2_driving/stuck.py`). Replayed over 263 logged runs: it flags only real stops. **Not yet seen live.**
+
+## A warning only where the reading is low (written before driving, 2026-12-29, 01:55)
+
+`--optimum-approach-grip-under 0.65`: the warning's fall counts only where the reading is also under 0.65 (the tyre curve peaks near 0.6). The
+reading before the spin was 0.52; most warnings elsewhere read 0.69 to 0.76. Replayed on 40 past practices (23 places where one left the road): the
+rule as it is warned ahead of 5 and held 3.9 cells a practice; under 0.70, 5 and 2.5; under 0.65, 4 and 1.2.
+Three events: 0.65, control, 0.65, each 10 practice laps and four attempts. Against the controls (best laps by event 84.635, 84.815, 84.725, 84.735,
+and the new one). **Adopted if** both 0.65 events' best laps average under the control mean, by at least 0.03 s and 3 standard errors together, every
+practice stays valid and no attempt leaves the road. Stopped at a spin.
+

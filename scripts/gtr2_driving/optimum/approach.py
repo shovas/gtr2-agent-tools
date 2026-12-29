@@ -21,7 +21,8 @@ always takes close to the edge is not flagged, having never had more.
 With `grip` = DROP, a falling front grip reading is a warning before trouble (change 11): a cell's reading is the median load-weighted front grip off
 the brake; the mean of its second and third flying passes is its reference; a later pass with the car at least FASTER over the reference speed and a
 reading DROP under the reference takes the cell, and the cornering cells from BACK metres before it (the way into it), a step below what was
-asked in them, and holds them (change 12).
+asked in them, and holds them (change 12). With `under` = U the fall counts only where the reading is also below U: a front tyre that
+still reads well over the grip curve's peak has lost some margin, not the corner.
 
 With `recheck` = True a hold that rests on the path error alone is looked at again (change 13): where the car later passed the same spot slower and
 was off its line by the same amount, the speed was not the cause. Two such passes and the cells that error took down get their ceiling back, and only
@@ -54,7 +55,7 @@ MARGIN = 1.0      # faster: m of road beside the car over which there was room
 
 
 class Approach:
-    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None, recheck=False, faster=None):
+    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None, recheck=False, faster=None, under=None):
         self.s, self.v0 = np.asarray(s, float), np.asarray(v0, float)
         self.rid = np.asarray(rid, int)
         self.corner = self.v0 ** 2 * np.abs(np.asarray(kappa, float)) > LAT
@@ -86,6 +87,7 @@ class Approach:
         self.low = np.inf                     # the same on the pass under way
         self.tight = np.zeros(n, bool)        # cells once short of room
         self.drop = None if grip is None else float(grip)
+        self.under = None if not under else float(under)
         self.gbuf = []                        # (front grip, share of v0) on the pass under way
         self.greads = [[] for _ in range(n)]  # the reference readings of each cell
         self.warned = np.zeros(n, bool)       # cells a falling grip reading stepped back
@@ -184,7 +186,7 @@ class Approach:
             self.greads[k].append((g, a))
             return False
         ref, at = np.mean(np.array(self.greads[k], float), axis=0)
-        if a < at * FASTER or ref - g <= self.drop:
+        if a < at * FASTER or ref - g <= self.drop or self.under is not None and g >= self.under:
             return False
         top = self.top[k]
         new = float(min(self.c[k], max(top / (1.0 + self.step), self.start / (1.0 + self.step) ** 2)))
