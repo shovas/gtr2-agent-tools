@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-29, 07:55 (tested):** best now **1:24.47**; `--optimum-wide 1.5` in attempts 0.07 s slower (dropped); 3-lap light-fuel run refused by the fuel guard at 11 L (not measured). Testing practice start 0.95.
+
 **Passport, 2026-12-29, 06:55 (tested):** the low-reading warning does NOT carry over to the automatic Imola line (1:49.07, 1:48.97 vs control 1:48.91, all clean): keep it at Oschersleben only.
 
 **Passport, 2026-12-29, 04:05 (tested):** `--optimum-approach-grip-under 0.65` ADOPTED in Oschersleben practice (with `--optimum-approach-grip 0.15`): two events 0.20 s faster than five controls (5 SE), all clean, best **1:24.50** (quali rung 1:23.728, pole 1:23.543). Next levers: the learner not counting a lift for a sliding rear (matters for longer practice); downshift guard at Imola's automatic-line chicane.

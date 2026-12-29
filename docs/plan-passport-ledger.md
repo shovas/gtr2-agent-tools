@@ -604,3 +604,14 @@ so this screens cheaply. **Wide** goes to a confirming event only if both its at
 standard's; else dropped. **Fuel** is a measurement reported beside the standard protocol, which does not change; it is compared lap by lap on
 laps 2 and 3, the light runs having no lap 4.
 
+**Result (2026-12-29, 07:45).** Practice clean (the third with 0.65; 5 cells warned). Standard attempts best 1:24.49 and **1:24.47** (new best:
+0.74 s from #33's qualifying lap). **Wide at 1.5 m: dropped**, 1:24.56 and 1:24.55, 0.07 s slower, all laps on the road. **Fuel: not measured**:
+the fuel guard refused 3 laps on 11 L; 12 L would save only 3 L, about 0.03 s, less than these four attempts could tell apart, so no event was
+spent on it.
+
+## Practice starting at 0.95 of the plan (written before driving, 2026-12-29, 07:55)
+
+`--optimum-approach 0.95 0.015` in practice instead of 0.93: the same step, so the ceilings reach in ten laps what took eleven or twelve. Harder
+braking is not the next lever (five forms lost at Imola). Three events: 0.95, control, 0.95, four attempts each. Controls are the 0.65 events (mean
+best by event 84.52, 84.56, 84.48, and the new one). **Adopted if** both 0.95 events average under the control mean, by at least 0.03 s and 3
+standard errors, with no attempt leaving the road and no practice stopping. An off-track in practice does not alone reject it.
