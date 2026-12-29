@@ -1516,6 +1516,20 @@ def t_warning_way_in():
         check("event memory: a share over what was driven, never above the saved ceiling", np.allclose(over, [1.01 * 1.007, 0.97, 1.05]) and np.allclose(EM.load_approach(f, 3, True, 0.05), [1.03, 0.97, 1.05]), str(over))
 
 
+def t_stuck_watch():
+    """Stuck by position: a car jittering at 1 m/s against a wall is stuck, a crawling or driving one is not."""
+    from gtr2_driving.stuck import StuckWatch
+    w = StuckWatch()
+    hits = [t for t in np.arange(0.0, 10.0, 0.02) if w.step(t, 0.5 * np.sin(20.0 * t), 0.0)]
+    check("stuck: jittering on the spot is told after 6 s", bool(hits) and abs(hits[0] - 6.0) < 0.1, str(hits[:1]))
+    w = StuckWatch()
+    check("stuck: crawling at 0.6 m/s is not", not any([w.step(t, 0.6 * t, 0.0) for t in np.arange(0.0, 30.0, 0.02)]))
+    w = StuckWatch()
+    first = [w.step(t, 0.0, 0.0) for t in np.arange(0.0, 5.0, 0.02)]
+    after = [w.step(t, 0.0, 0.0) for t in np.arange(20.0, 25.0, 0.02)]
+    check("stuck: a break in the watching starts it again", not any(first) and not any(after))
+
+
 def t_faster():
     """A cell climbs faster only on the evidence of its last pass: line followed, road left, the ask driven, no trouble."""
     from gtr2_driving.optimum import approach as AP
@@ -1878,6 +1892,7 @@ def main():
     t_grip_warning()
     t_warning_way_in()
     t_recheck()
+    t_stuck_watch()
     t_faster()
     t_linepick()
     t_holdback_release()

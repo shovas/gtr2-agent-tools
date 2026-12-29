@@ -44,6 +44,7 @@ import tracks  # noqa: E402  (plan Passport: the car's settings on any track)
 import fuelbudget  # noqa: E402  (plan 12 section 59: one more lap at the line?)
 import runrecord  # noqa: E402  (one record per run: options, code version, events, fuel, laps)
 import wear as gamewear  # noqa: E402  (tyre wear and fuel from the game's memory, read only; plan I S0)
+from stuck import StuckWatch  # noqa: E402  (--recover: a car that goes nowhere)
 from horizon import choose, fulllog, provoke, shadow  # noqa: E402
 import telemetry  # noqa: E402
 import cpumon  # noqa: E402
@@ -2685,7 +2686,10 @@ def main():
                     rec["still"] = None
                 if rec["n"] and rec["phase"] is None and now - rec.get("t_last", 0.0) > 90.0:
                     rec["n"] = 0      # the attempts count within one trouble, not for the whole session
-                if rec["phase"] is None and rec["still"] is not None and now - rec["still"] > args.recover_after * (args.trap_patience if (args.trap_escape and off4) else 1.0) and now - t0 > 20.0 and rec["n"] < args.recover_max:
+                if rec.get("watch") is None:
+                    rec["watch"] = StuckWatch()
+                pinned = rec["phase"] is None and rec["watch"].step(now, x, z)      # pushing against something: the speed jitters around 1 m/s, the car goes nowhere
+                if rec["phase"] is None and (rec["still"] is not None and now - rec["still"] > args.recover_after * (args.trap_patience if (args.trap_escape and off4) else 1.0) or pinned) and now - t0 > 20.0 and rec["n"] < args.recover_max:
                     rec.update(phase="reverse", n=rec["n"] + 1, t=now, t_last=now, x=x, z=z, shift=0.0)
                     print("t=%5.1f stopped at (%.0f, %.0f): reversing out (attempt %d)" % (now - t0, x, z, rec["n"]), flush=True)
                     if args.ilc > 0.0 and ilc["corr"]:      # the learned aim shifts led here (or at least did not prevent it): forget them within 200 m of the incident, the line goes back to the baseline there
