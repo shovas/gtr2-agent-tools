@@ -553,3 +553,11 @@ four best laps average under 84.65, no attempt leaves the road and practice stay
 against 84.725); laps 2 to 4 mean 84.73 against 84.81. 21 cells held at the end of practice, not 38. Inside the spread between events, so: a second
 event at 0.25, then a control event at 0.15, before anything is said.
 
+**Result (2026-12-29, 01:21): rejected.** The second event at 0.25 never reached its attempts: the car spun at the exit of the last corner on
+practice lap 10 and stayed stuck until the time limit. That corner's ceiling had climbed to 1.036; at 0.15 a warning holds it near 1.016 (reading
+0.52 from 0.75, which 0.25 lets through). The control event at 0.15: best laps 1:24.72, 24.75, 24.75, 24.72 (mean 84.735), as before. **The warning
+rule earns its keep;** the first event's 0.09 s is not worth a spin.
+
+**The stuck car (8 minutes, never recovered).** It pushed against something in 1st, its speed jittering around 1 m/s and never under it for more
+than 0.4 s, so the recovery's test (under 1 m/s for 2 s) never held. `--recover` now also acts when the car stays within 3 m of a spot for 6 s
+(`gtr2_driving/stuck.py`). Replayed over 263 logged runs: it flags only real stops. **Not yet seen live.**

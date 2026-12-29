@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-29, 01:30 (tested):** after the 0.007 step-over: 15-lap practice 0.5 s slower (slides at 2050/2650 m the learner does not count), room-aware wide lift no gain, `--optimum-approach-grip 0.25` rejected (second practice spun, warnings earn their keep; a warning that also needs a low absolute reading is the untested refinement). Recovery now also triggers on position (car stuck 8 min jittering at 1 m/s). Best 1:24.61.
+
 **Passport, 2026-12-28, 19:30 (tested):** `--optimum-approach-driven-over 0.007` adopted in Oschersleben attempts: 0.11 s faster over two events (4.8 SE, 40 laps clean), best **1:24.61** (quali rung 1:23.728). 0.015 gives less. A third line round measured nothing faster. On the automatic Imola line no gain (+0.05 s over two events): the raised speed tips one chicane from 2nd to 3rd (downshift lateral guard, 15 m/s2; replay agrees on 16/16 laps). Next: does a 15-lap practice give faster attempts (ceilings still rising on lap 10).
 
 **Research, 2026-12-28, 15:45 (tested):** `--low-step 0.2` (a step under 0.2 m is not a wall) on the automatic Imola line: chicane 0.76 s faster, lap only 0.06 s (1:48.76 against 1:48.83; this practice learned less elsewhere), all laps clean, one event. Off by default. Under the user's /goal (work autonomously, no decision questions) the work goes on to Oschersleben: parked qualifying options, then a third line round.
