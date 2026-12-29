@@ -1904,6 +1904,49 @@ def t_linepick():
           and np.abs(np.abs(even["kappa"]) - 1 / 45.0).max() < 3e-4 and np.abs(even["v"] - 20.0).max() < 1e-9, "length %.1f, kappa %.4f" % (even["s"][-1] + even["s"][1], np.abs(even["kappa"]).mean()))
 
 
+def t_line_fix():
+    """--optimum-line-fix (linefix.py): a car that settles 1.7 m outside its target in one turn is aimed inside until it runs within the allowance."""
+    import json
+    import tempfile
+    from gtr2_driving.optimum import linefix as LF, eventmem as EM
+    n, ds, turn = 800, 5.0, 2.7 / 100.0      # a 100 m turn to the positive side of e
+    here = range(200, 240)
+    lf = LF.LineFix(n, ds, 0.6, 2.7)
+
+    def lap(err, side=turn):
+        sh = lf.points()
+        for i in range(n):
+            e = (err + sh[i]) if i in here else 0.0      # the car keeps its offset from wherever the target is
+            lf.sample(i, e, side if i in here else 0.0)
+        return lf.lap()
+
+    lap(-1.7)      # outside: e x turn < 0
+    check("line fix: the first wide lap moves the target inward (opposite the error)", lf.sh[lf.bin[220]] > 0.5, "%s" % lf.sh[lf.bin[220]])
+    for _ in range(8):
+        lap(-1.7)
+    true = -1.7 + lf.points()[220]
+    check("line fix: over the laps the true error falls to about the allowance", -0.75 < true < -0.45, "%.2f" % true)
+    check("line fix: nothing moves where there was no error", lf.points()[100] == 0.0 and lf.points()[600] == 0.0)
+    held = lf.sh.copy()
+    check("line fix: settled, no further move", not lap(-1.7) or np.abs(lf.sh - held).max() < 0.05)
+    for name, e, side in (("inside the turn", 1.7, turn), ("on a straight", -1.7, 2.7 / 2000.0), ("under the allowance", -0.5, turn), ("off the road", -4.0, turn)):
+        lf = LF.LineFix(n, ds, 0.6, 2.7)
+        lap(e, side)
+        check("line fix: %s, no move" % name, not lf.sh.any(), "%s" % np.abs(lf.sh).max())
+    lf = LF.LineFix(n, ds, 0.6, 2.7)
+    for _ in range(12):
+        lap(-2.9)
+    check("line fix: the move is capped", abs(np.abs(lf.sh).max() - LF.CAP) < 1e-9, "%s" % np.abs(lf.sh).max())
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "mem.json"
+        ok0 = EM.add_line(p, lf.sh)
+        p.write_text(json.dumps({"factors": [1.0]}), encoding="utf-8")
+        ok1 = EM.add_line(p, lf.sh)
+        back = EM.load_line(p, lf.M)
+        check("line fix: practice's moves go to the attempts through the event memory; none without one or for another line",
+              not ok0 and ok1 and back is not None and np.allclose(back, lf.sh, atol=1e-3) and EM.load_line(p, lf.M + 1) is None)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--mode", choices=("quick", "normal", "full"), default="quick")
@@ -1931,6 +1974,7 @@ def main():
     t_linepick()
     t_holdback_release()
     t_off_line()
+    t_line_fix()
     t_room()
     t_stack()
     t_holdback()

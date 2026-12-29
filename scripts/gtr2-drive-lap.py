@@ -399,6 +399,7 @@ def main():
     ap.add_argument("--optimum-learn-scale", type=float, default=0.0, help="plan K: the plan speed scale during the learning laps of --optimum-learn (the trial laps run at 1.0); the clean controller went off only in learning laps (K.14); 0 = off")
     ap.add_argument("--optimum-unwind-kappa", type=float, default=0.0, help="plan K K9: with --optimum-accel-law, throttle above maintenance (+0.15) only once the turn opens (|kappa| half a second ahead under 0.9 x here) wherever |kappa| >= this; K.15 lap 7 took 0.84 throttle at the 1940 m corner's apex while the turn still tightened and ran wide; 0 = off")
     ap.add_argument("--optimum-brake-hold", type=float, default=1.0, help="plan K K10: with --optimum-accel-law, once braking toward a corner keep braking while the needed deceleration is at least this fraction of the onset (K.17 lap 10: a 0.45 to 0.04 brake gap mid-S, then a snap); 1 = off")
+    ap.add_argument("--optimum-line-fix", type=float, default=0.0, metavar="M", help="with --optimum-path: where a practice lap ran over M metres outside the line in a turn, the tracker aims that much further inside on the next (10 m bins, gain 0.7, at most 1.5 m; the error is still judged against the intended line; event-scoped, attempts load it with --optimum-event-load) (0.6; 0 = off)")
     ap.add_argument("--optimum-learn-line", type=float, default=0.0, help="plan K K11: with --optimum-learn, the learning laps record the tracker's lateral error along the path (10 m bins); at the trial the path is moved by the 60 m-smoothed mean error, clipped to this many metres, so the tracker stops fighting a steady offset (K.15 to K.18: about -1.4 m on every lap at the S entry, the offs grow from it); event-scoped, 0 = off")
     ap.add_argument("--optimum-pedal-blend", type=float, default=0.0, help="plan L K16 (with --optimum-accel-law): brake and throttle are blended in and out over this speed band (m/s, 1.0) instead of switching at 0.3 m/s over or under the plan; ends the brake pulses inside braking zones (0 = switching, the base)")
     ap.add_argument("--optimum-unwind-entry", type=float, default=0.15, help="plan L K15 (with --optimum-unwind-kappa): the throttle the unwind gate allows over the maintenance throttle while the turn still tightens (the path's curvature has not peaked within half a second ahead): 0 = maintenance only, negative = less (down to no throttle); 0.15 = the same as after the peak (the base)")
@@ -1290,6 +1291,9 @@ def main():
             P_ = P_.get("params", P_)
             opt_ = {"trk": otk_.Tracker(otk_.Path(-d_["x"], -d_["z"]), ohm_.GAIN_V, P_["gain"], wn=args.optimum_wn, interp=args.optimum_track_interp or args.optimum_track_smooth, ahead=args.optimum_track_smooth and not args.optimum_track_no_ahead, sideslip=args.optimum_track_sideslip), "on": False, "n": 0, "back": 0,
                     "gv": np_.asarray(ohm_.GAIN_V, float), "g": np_.asarray(P_["gain"], float), "log": open(runs_ / ("optimum_%s.csv" % time.strftime("%Y%m%d_%H%M%S")), "w", encoding="utf-8", newline="")}
+            if args.optimum_line_fix > 0.0:      # where the car keeps running wide, the tracker aims inside (linefix.py)
+                from gtr2_driving.optimum import linefix as olf_
+                opt_["lf"] = olf_.LineFix(len(d_["x"]), opt_["trk"].p.ds, args.optimum_line_fix, otk_.WHEELBASE)
             if args.optimum_pedals > 0.0:
                 from gtr2_driving.optimum import carbook as ocb_, longitudinal as olo_, capability as ocap_
                 opt_["s"] = d_["s"]
@@ -2780,7 +2784,24 @@ def main():
                         hz["on"] = False
                         live_event("HORIZON", now - t0, x, z, speed, "handed back: " + why_)
             if opt_ is not None and chain is track.main and speed > 5.0:      # --optimum-path: the fourth model's tracker, every loop
+                if "lf" in opt_ and tel["lap"] != opt_.get("lflap"):      # --optimum-line-fix: once a lap the target moves; attempts take practice's
+                    lf_, first_, opt_["lflap"] = opt_["lf"], "lflap" not in opt_, tel["lap"]
+                    if args.optimum_event_load:
+                        saved_ = oem_.load_line(runs_ / args.optimum_event_load, lf_.M) if first_ else None
+                        if saved_:
+                            lf_.load(saved_)
+                        move_ = bool(saved_)
+                    else:
+                        move_ = not opt_.get("froze") and lf_.lap()
+                    if move_:
+                        p0_, sh_ = opt_.setdefault("p0", opt_["trk"].p), lf_.points()
+                        p1_ = otk_.Path(p0_.X + sh_ * np_.cos(p0_.psi), p0_.Y - sh_ * np_.sin(p0_.psi))
+                        p1_.psi, p1_.kappa, p1_.ds = p0_.psi, p0_.kappa, p0_.ds      # only the target's place moves
+                        opt_["trk"].p = p1_
+                        live_event("OPTIMUM", now - t0, x, z, speed, "line fix: target moved up to %.2f m, over %.0f m of the line" % (float(np_.abs(sh_).max()), float((np_.abs(sh_) > 0.1).sum()) * p0_.ds))
                 ocmd_, oi_ = opt_["trk"].step(-x, -z, math.radians(tel["yaw"]), max(-tel["vel"][2], 1.0), tel["rot"][1])
+                if "lf" in opt_:      # the error from the intended line, not from the moved target: all that judges the car reads this
+                    oi_["e"] += float(opt_["lf"].applied[oi_["i"]])
                 oi_["s"] = float(opt_["s"][min(oi_["i"], len(opt_["s"]) - 1)])
                 if args.optimum_s_cont:      # plan H F9 (revision 5): the car's arc length projected onto the segment, not the nearest point's
                     P_, j_ = opt_["trk"].p, oi_["i"]
@@ -2817,6 +2838,8 @@ def main():
                 obeta_ = abs(math.degrees(math.atan2(-tel["vel"][0], -tel["vel"][2])))
                 ouse_ = (args.optimum_steer and rec["phase"] is None and tel["lap"] - start_lap >= 1 and speed > 12.0 and abs(oi_["e"]) < args.horizon_off
                          and obeta_ < args.horizon_beta)
+                if "lf" in opt_ and ouse_ and not in_lane and not args.optimum_event_load and not opt_.get("froze"):
+                    opt_["lf"].sample(oi_["i"], oi_["e"], oi_["delta_ff"])
                 if args.optimum_lock_grip > 0.0 and tel.get("wheels"):      # plan H H.113: the lock limit at the front axle's peak (the 1940 m corner's wide runs: more lock, r +0.87)
                     gf_ = 0.5 * (tel["wheels"][0]["grip"] + tel["wheels"][1]["grip"])
                     if gf_ < args.optimum_lock_grip:      # the fronts are past their peak: the hands stop adding lock (hold the lock at which they went past it)
@@ -2963,6 +2986,8 @@ def main():
                                 oem_.save(runs_ / args.optimum_event_save, oem_.key(Path(args.aiw).stem, args.car_key, args), opt_["f"], args.optimum_learn_laps, rear=rx_, grip=[float(np_.mean(q_[np_.isfinite(q_)])) if np_.isfinite(q_).any() else float("nan") for q_ in np_.array(opt_["sgrip"][-3:]).T] if opt_.get("sgrip") else None)
                                 if "appr" in opt_:
                                     oem_.add_approach(runs_ / args.optimum_event_save, opt_["appr"].c, opt_["appr"].demonstrated())
+                                if "lf" in opt_:
+                                    oem_.add_line(runs_ / args.optimum_event_save, opt_["lf"].sh)
                                 print("event memory: saved to %s" % args.optimum_event_save, flush=True)
                             if args.optimum_env_plan > 0.0 and "env" in opt_:      # plan L: the plan from the measured envelope
                                 ev_ = opt_["env"]

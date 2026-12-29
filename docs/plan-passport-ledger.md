@@ -759,3 +759,21 @@ the tyre curve the front is, not of grip lost: under 0.65 there is about 3 % mor
 | Conditional | `--optimum-approach-grip-under 0.65` (helped here, level on the automatic Imola line); approach start 0.93 (0.95 tried here only) | check before carrying |
 
 No corner or place is named in any option.
+
+## Aiming inside where the car runs wide (written before driving, 2026-12-29, 18:40)
+
+**Cause [measured offline].** In fast turns the car settles outside its line with the front tyres under their peak: 1.8 m at about 1,410 m and
+1.5 m at about 3,040 m (front reading 0.7 to 0.9, little steering). The tracker reads its lookahead error from the body's heading, so sideslip times
+a lookahead that grows with speed leaves a steady offset. The wide lift then takes the throttle: of about 1.3 s of full throttle eased a lap in
+the control attempts, 0.8 s is this lift (1,300 to 1,500 m 0.26, 2,000 to 2,100 m 0.14, 3,000 to 3,100 m 0.37). Correcting the heading
+everywhere was tried (`--optimum-track-sideslip`) and lost: it also took away the inside cuts in slow turns.
+
+**Change.** `--optimum-line-fix 0.6` (`linefix.py`): after each practice lap, a 10 m stretch whose mean error outside the line in a turn was over
+0.6 m has the tracker's target moved inward by 0.7 of the excess (at most 1.5 m, smoothed over 50 m). Only the target moves; heading, curvature,
+speed plan, the wide lift and the learners still judge the intended line. Attempts load practice's moves. No place is named.
+
+**Replayed [O]** on the day's control practice: it acts at 1,345 to 1,480 m (up to about 1 m), 3,010 to 3,085 m (up to 0.5 m), once at 2,060 m.
+
+**Predicted.** Eased throttle in attempts falls from about 1.4 to about 0.9 s a lap; attempts 0.10 to 0.30 s faster than the same-day control.
+**Could fail by:** the tighter path costing corner speed, or practice's lower ceiling at 1,410 m (0.972) staying in the plan. Three events: option,
+control, option; **adopted** if both option events are under the control mean by 0.03 s and 3 standard errors, attempts clean.

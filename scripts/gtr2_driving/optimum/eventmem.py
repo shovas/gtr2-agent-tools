@@ -40,6 +40,26 @@ def add_approach(path, ratios, demonstrated=None):
     return True
 
 
+def add_line(path, moves):
+    """--optimum-line-fix: the tracker target's move by 10 m bin at practice's end, m. No memory there: nothing is written."""
+    try:
+        m = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    m["line"] = [round(float(x), 3) for x in moves]
+    path.write_text(json.dumps(m), encoding="utf-8")
+    return True
+
+
+def load_line(path, n):
+    """The moves by bin, or None (none saved, or not plausible: n bins wanted)."""
+    try:
+        r = [float(x) for x in json.loads(path.read_text(encoding="utf-8"))["line"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return r if len(r) == n and all(abs(x) <= 1.5 for x in r) else None
+
+
 def load_approach(path, n, driven=False, over=0.0):
     """The ceilings by cell, or None (none saved, or not plausible: n cells wanted). driven: no cell above what practice asked and drove cleanly
     there (the ceiling itself stands a step over that, a step no lap has tried); a cell never certified keeps its ceiling. over: with driven, this
