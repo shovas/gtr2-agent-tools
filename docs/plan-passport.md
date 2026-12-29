@@ -751,7 +751,7 @@ The driver does not brake early: at the five clear braking points it starts 5 to
 
 ```
 practice:  --optimum-cold-scale --optimum-learn-off-cap 0.03 --optimum-approach 0.93 0.015 --optimum-approach-room 0.5 0.4
-           --optimum-learn-err-outside --optimum-holdback-release --optimum-approach-grip 0.15 --optimum-approach-recheck
+           --optimum-learn-err-outside --optimum-holdback-release --optimum-approach-grip 0.15 --optimum-approach-grip-under 0.65 --optimum-approach-recheck
 attempts:  --optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optimum-brake-keep-lat 0.7 --optimum-brake-keep-turn 20
            --optimum-finish 0.10 --optimum-corner-gain 0.01 --optimum-corner-gain-to 1.025 --optimum-cold-scale --optimum-cold-factors
            --optimum-gear-flat 1.5 --optimum-unwind-ahead 1.0 --optimum-learn-err-outside --optimum-approach-driven
@@ -760,6 +760,8 @@ attempts:  --optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optim
 
 `--optimum-approach-driven-over 0.007` was added on the evening of 2026-12-28 (0.11 s faster over two events, all clean; ledger). Best attempt with it:
 **1:24.61**, 0.88 s from #33's qualifying lap and 1.07 s from pole (before it: 1:24.81, event 030841). The mature Imola champion (`optimum-q2`) is unchanged and does not use it.
+
+`--optimum-approach-grip-under 0.65` was added on 2026-12-29 (practice): a falling front grip reading counts only where it also ends under 0.65, which halves the cells held (5 and 6 against 12). Two events, 0.20 s faster than the five before them (5 SE), all clean. Best attempt **1:24.50**, 0.77 s from #33's qualifying lap and 0.96 s from pole. One track; the level was chosen from its own readings.
 
 ## What the driver misjudged (the user's guidance "exploiting the vehicle's capabilities", 2026-12-28)
 

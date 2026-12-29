@@ -571,3 +571,14 @@ Three events: 0.65, control, 0.65, each 10 practice laps and four attempts. Agai
 and the new one). **Adopted if** both 0.65 events' best laps average under the control mean, by at least 0.03 s and 3 standard errors together, every
 practice stays valid and no attempt leaves the road. Stopped at a spin.
 
+**Result (2026-12-29, 04:05): passed, adopted.**
+
+| Event | Practice, 10 laps | Cells warned | Attempts, best laps | Mean best |
+|---|---|---|---|---|
+| 0.65, first (012927) | clean, best 1:25.20 | 5 | 84.53, 84.51, 84.55, 84.50 | 84.52 |
+| control (022044) | clean, best 1:25.39 | 12 | 84.81, 84.78, 84.81, 84.81 | 84.80 |
+| 0.65, second (031220) | clean, best 1:25.18 | 6 | 84.57, 84.56, 84.57, 84.56 | 84.56 |
+
+Against the five controls (mean 84.743) the two 0.65 events (mean 84.544) are **0.20 s faster, 5 standard errors**, every attempt lap clean.
+New best **1:24.50**: 0.77 s from #33's qualifying lap, 0.96 s from pole. **Limits:** one track and car; 0.65 was chosen from readings seen at
+this track; two practices are not proof that the kept warnings catch every spin, though the 3,200 m one (reading 0.50 and 0.55) still fired.
