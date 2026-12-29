@@ -1713,6 +1713,18 @@ def t_approach():
     lap_of(a)
     check("approach: a place in trouble on two laps is held a step under what it was asked then", a.held[k0] and a.c[k0] == down)
 
+    spot = lambda x: 540.0 <= x < 550.0
+    for retry, clean, held in ((False, 3, True), (True, 3, False), (True, 1, True)):
+        a = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015, retry=retry)
+        for lap in range(3):
+            lap_of(a)
+        lap_of(a, trouble=spot)
+        for lap in range(clean):
+            lap_of(a)
+        lap_of(a, trouble=spot)
+        check("approach retry %s, %d clean laps between two troubles: %s" % ("on" if retry else "off", clean, "held" if held else "not held, the speed was made good"),
+              bool(a.held[k0]) == held, "%s %s %s" % (a.held[k0], a.c[k0], a.failed[k0]))
+
     a = new()
     lap_of(a, cond={"rear_c": 60.0})
     a.c[k0] = 0.90

@@ -619,3 +619,19 @@ standard errors, with no attempt leaving the road and no practice stopping. An o
 **Result (2026-12-29, 10:25): rejected.** All three practices ran ten clean laps and all twelve attempt laps were clean. Mean best attempt lap by
 event: 0.95 **84.93** and **85.13**, control **84.48**, so 0.95 is 0.4 to 0.6 s slower. Practice bests were level (85.09, 85.21 against 85.17) and
 the grip warning marked a few more cells (6 and 7 against 5). Why the attempts lose so much was not examined. Practice stays at 0.93.
+
+## A hold only for a failure that comes back (written before driving, 2026-12-29)
+
+**Seen in the logs of the three 0.95 events and their control.** The attempts of the 0.95 events were slower in a few places (600 to 800 m, 1300 m,
+2100 to 2400 m on planned speed; 2600 m and 3200 m on driven speed), not everywhere. Held cells grow through practice, mostly from lap 6 on, to
+26 (control) and 37 and 32 (0.95) of the cornering cells after lap 10 (the control practice had 2 held after lap 5). A cell is held after any two
+troubles, however many clean laps lie between, so every further lap at the limit adds holds. That is a likely part of why 0.95 and the 15-lap
+practice were slower (inference; the cells were not saved, so which holds cost the time is unknown). A first idea, forgiving troubles in the
+opening laps, was dropped before building: holds mostly come late.
+
+**Change.** `--optimum-approach-retry`: a clean pass that certifies the speed that failed (within 0.5 %) wipes that trouble. A hold then needs the
+failure to come back before the speed is made good. Off-tracks and grip warnings still hold at once.
+
+**Test.** Three events at the standard settings: retry, control, retry; four attempts each. Controls: the new one and the four earlier events of the
+same settings (84.52, 84.56, 84.48, 84.48). **Adopted if** both retry events average under the control mean, by at least 0.03 s and 3 standard
+errors, with no attempt leaving the road and no practice stopping.

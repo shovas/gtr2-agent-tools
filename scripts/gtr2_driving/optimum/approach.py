@@ -24,6 +24,10 @@ reading DROP under the reference takes the cell, and the cornering cells from BA
 asked in them, and holds them (change 12). With `under` = U the fall counts only where the reading is also below U: a front tyre that
 still reads well over the grip curve's peak has lost some margin, not the corner.
 
+A cell in trouble twice is held for good, however many clean laps lie between. With `retry` = True a clean pass that certifies the speed that
+failed (within RETRY) wipes that trouble: it was not the place's limit, so a hold needs a failure that comes back before the speed is made good.
+An off-track and a grip warning still hold at once.
+
 With `recheck` = True a hold that rests on the path error alone is looked at again (change 13): where the car later passed the same spot slower and
 was off its line by the same amount, the speed was not the cause. Two such passes and the cells that error took down get their ceiling back, and only
 a larger error counts there again. A slide, a shortage of room, a grip warning or an off-track on a cell keeps its hold for good.
@@ -50,12 +54,13 @@ SLOWER = 0.01     # recheck: a later pass this much slower at the spot has tried
 SAME = 0.1        # recheck: m the path error may be smaller and still be the same error
 GROWN = 0.2       # recheck: m it may be larger; past this it is a new trouble
 AGAIN = 2         # recheck: such passes before a hold is withdrawn
+RETRY = 0.005     # retry: a pass certifying this close under the speed that failed has made it good
 CLOSE = 1.0       # faster: m of path error, either side, under which the line was followed
 MARGIN = 1.0      # faster: m of road beside the car over which there was room
 
 
 class Approach:
-    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None, recheck=False, faster=None, under=None):
+    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None, recheck=False, faster=None, under=None, retry=False):
         self.s, self.v0 = np.asarray(s, float), np.asarray(v0, float)
         self.rid = np.asarray(rid, int)
         self.corner = self.v0 ** 2 * np.abs(np.asarray(kappa, float)) > LAT
@@ -81,6 +86,9 @@ class Approach:
         self.contradicted = np.zeros(n, bool)
         self.npass = np.zeros(n, int)         # passes of each cell so far
         self.troubled = np.full(n, -1)        # the pass of its last trouble
+        self.retry = bool(retry)
+        self.failed = np.full(n, np.nan)      # retry: the ratio asked on that pass
+        self.redeemed = 0                     # retry: troubles wiped by a later clean pass, for the log
         self.at, self.buf = None, []
         self.room = None if room is None else (float(room[0]), float(room[1]))
         self.roomy = np.full(n, np.nan)       # the most track an earlier pass kept beside the car at its tightest, m
@@ -159,6 +167,8 @@ class Approach:
             self.proven[k], self.when[k] = cert, cond() if callable(cond) else cond
             self.contradicted[k] = False
         self.achieved[k] = np.fmax(self.achieved[k], float(np.median(a)))
+        if self.retry and self.troubled[k] >= 0 and cert >= self.failed[k] * (1.0 - RETRY):
+            self.troubled[k], self.redeemed = -1, self.redeemed + 1
         step = self.step
         if self.faster is not None and self._clear(k, q, a):
             step, self.bigger = self.faster, self.bigger + 1
@@ -230,7 +240,7 @@ class Approach:
             top = top if np.isfinite(top) else self.c[k]
             if self.troubled[k] >= 0:
                 self.held[k] = True      # twice: this place is at its limit
-            self.troubled[k] = self.npass[k]
+            self.troubled[k], self.failed[k] = self.npass[k], top
             new = min(self.c[k], max(top / (1.0 + self.step), self.start / (1.0 + self.step) ** 2))
             lowered = lowered or new < self.c[k] - 1e-9
             self.contradicted[k] = self.contradicted[k] or bool(self.proven[k] >= top - 1e-6)      # a certified speed has now failed
