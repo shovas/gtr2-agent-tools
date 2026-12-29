@@ -485,3 +485,18 @@ Built with `gtr2-line-build.py` from the practice of block `20261228_154328` on 
 
 The candidate asks 0.5 to 0.7 m/s more between 1,500 and 3,000 m, and its practices learned less than usual (87.2 s on lap 8 against 85.4).
 **The line-building procedure has given what it can here** (1.13 s, 0.31 s, nothing).
+
+## Asking a little over what practice drove (2026-12-28, 17:25 to 19:24): adopted for Oschersleben attempts
+
+`--optimum-approach-driven` holds an attempt to the speed factor practice asked and drove cleanly in each cell. The new
+`--optimum-approach-driven-over X` asks up to X over that, never above the ceiling practice saved (so a held place stays held). Attempts on one
+practice, current settings against the raised ones, orders c o o c and c o w w o c (o: 0.007, w: 0.015). All 40 laps clean.
+
+| Block | Current: best laps | 0.007: best laps | 0.015: best laps | Laps 2 to 4, mean: current / 0.007 / 0.015 |
+|---|---|---|---|---|
+| 172519 | 1:24.74, 1:24.75 | **1:24.61**, 1:24.66 | - | 84.79 / 84.71 / - |
+| 181632 | 1:24.92, 1:24.94 | 1:24.81, 1:24.82 | 1:24.85, 1:24.92 | 85.03 / 84.89 / 84.95 |
+
+**0.007: 0.11 s faster** on laps 2 to 4 (four paired attempts, 4.8 standard errors; every raised attempt beat its event's current mean) and on the
+best lap. The plan asked 0.06 to 0.08 m/s more over the lap and the car drove it. 0.015 asked twice that and drove less of it: not taken.
+**In Passport's attempt settings from here.** Best Oschersleben lap **1:24.61**, 0.88 s from #33's qualifying 1:23.728, 1.07 s from pole 1:23.543.
