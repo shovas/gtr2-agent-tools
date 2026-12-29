@@ -657,3 +657,21 @@ above 0.72, by 0.3 x the excess; there is no way back up once it stops. A faster
 
 **So** the section factor depends on how fast another learner (the ceiling) happened to make the car go in the early laps: path dependence, not a
 difference in what the car can do (practice bests were level). The next test follows from this.
+
+## Corrected passes, and a correction (2026-12-29)
+
+**Correction** to the 15-lap entry above: `--optimum-slide-time 0.2` IS in the base settings. It does not count those lifts because it takes the
+rear only off the power (under half throttle), and the rear slides at 2,050 and 2,650 m are under power.
+
+**Measured [O].** Full-throttle time removed by the slide easing, by 100 m: at 2,600 m none until lap 7 in any practice, then 0.05 to 0.42 s on laps
+8 and 9 of the ten-lap practices, and 0.22 rising to 1.04 s a lap from lap 10 of the 15-lap one; at 2,000 m 0.1 to 0.36 s on laps 5 to 7 in several.
+So a pass can be certified that the throttle controller completed. The candidate rule, not built yet: a pass that needed much more easing than that
+cell's own earlier passes certifies nothing (and steps back if it repeats). No places in the rule.
+
+## A lower grip target for the section factors (written before driving, 2026-12-29)
+
+`--optimum-sustained-target 0.68` in practice instead of 0.72 (the tyres' side force peaks near 0.6; 0.72 was set at Imola). The control practice's
+readings say the sections at 250, 750, 2,500 m and others would get one or two more raises; the corners stay under the ceiling, which is evidence-
+based and steps back. **Predicted:** factors 0.01 to 0.02 higher in those sections, attempts 0.1 to 0.3 s faster. **Could fail by:** a practice
+spin or off at a section exit (the rear-under-power rule at 0.70 still blocks raises there). Three events after the retry test: option, control,
+option; **adopted** under the same rule as above; an off-track in an attempt drops it at once.
