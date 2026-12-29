@@ -733,3 +733,29 @@ trouble. At 2,030 m a ceiling of 1.008 and of 1.020 give the same time and 1.035
 
 **Best lap.** The control's fourth attempt did **1:24.43** (84.426, game time, clean). Same settings as before, so this is variation, not a gain.
 The qualifying rung 1:23.728 is 0.70 s away.
+
+## Where the remaining time is (2026-12-29, evening; offline, from the day's logs)
+
+**Gap.** Best lap 1:24.43; next rung 1:23.728 (0.70 s), pole 1:23.543 (0.89 s).
+
+**Not in consistency alone [measured].** The best time seen on each of 12 stretches, over 560 clean laps of 28 and 29 December on `line_kept2`
+(mixed settings), adds to **84.10** (0.32 s under the best lap; with each stretch's 1st percentile, 84.28). Best-of-stretches can borrow from a
+neighbouring stretch, so it flatters. The next rung is **0.38 s under even that**: it needs speed no lap has shown, so a new mechanism, not more
+attempts or steadier ones.
+
+**What the front grip reading goes with [observed, 667,000 cornering samples off the brake].** Cornering force per front load rises as the reading
+falls: 1.09 at 0.90-0.98, 1.31 at 0.80-0.90, 1.44 at 0.72-0.80, 1.50 at 0.65-0.72, 1.56 at 0.55-0.65, 1.59-1.61 below. It is a gauge of how far up
+the tyre curve the front is, not of grip lost: under 0.65 there is about 3 % more force to be had, which fits ignoring a fall that ends **above**
+0.65. Caveats: it rests on what was asked of the car (entries and exits mixed in), and load sensitivity and speed are not separated.
+
+**Settings by where they come from** (Passport as it stands).
+
+| Class | What | Moving to a new track |
+|---|---|---|
+| Car | steering and pedal gains, tyre delay, shift rpm, braking and lateral capability, slide easing | carried unchanged |
+| Generated from the track | plan speeds, corner and section layout | built by tool |
+| Developed on the track | the line (`line_kept2.npz`: sections kept where driving measured them faster) | **costs events**; the largest per-track work |
+| Learned in the event | section factors, corner ceilings, holds and warnings, gear times | learned again, never carried |
+| Conditional | `--optimum-approach-grip-under 0.65` (helped here, level on the automatic Imola line); approach start 0.93 (0.95 tried here only) | check before carrying |
+
+No corner or place is named in any option.
