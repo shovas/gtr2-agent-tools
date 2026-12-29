@@ -542,3 +542,14 @@ are at least 0.05 s faster than the current ones; dropped at once on an off-trac
 1:24.70 against 1:24.71 and 1:24.75. It acted: the cut at 1,300 to 1,440 m went from about 0.9 to 0.35 s a lap, which saved 0.02 s there. **Those
 lifts cost almost nothing;** they are not where the missing time is.
 
+## Fewer front-grip warnings in practice (written before driving, 2026-12-28, 23:15)
+
+By practice lap 10, 38 of 73 cornering cells are held, mostly by the front-grip warning (a reading 0.15 under the cell's reference steps it
+back and freezes it), at readings of 0.52 to 0.76. One event with `--optimum-approach-grip 0.25` in practice, four attempts at the current
+settings, against today's three events at 0.15 (attempts' best laps by event: 84.635, 84.815, 84.725, mean 84.725). **A second event only if** the
+four best laps average under 84.65, no attempt leaves the road and practice stays valid.
+
+**First event (23:13 to 00:04): goes on.** Practice 10 of 10 clean, 16 attempt laps clean. Best laps 1:24.63, 24.66, 24.66, 24.62 (mean 84.643,
+against 84.725); laps 2 to 4 mean 84.73 against 84.81. 21 cells held at the end of practice, not 38. Inside the spread between events, so: a second
+event at 0.25, then a control event at 0.15, before anything is said.
+
