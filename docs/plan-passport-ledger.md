@@ -615,3 +615,7 @@ spent on it.
 braking is not the next lever (five forms lost at Imola). Three events: 0.95, control, 0.95, four attempts each. Controls are the 0.65 events (mean
 best by event 84.52, 84.56, 84.48, and the new one). **Adopted if** both 0.95 events average under the control mean, by at least 0.03 s and 3
 standard errors, with no attempt leaving the road and no practice stopping. An off-track in practice does not alone reject it.
+
+**Result (2026-12-29, 10:25): rejected.** All three practices ran ten clean laps and all twelve attempt laps were clean. Mean best attempt lap by
+event: 0.95 **84.93** and **85.13**, control **84.48**, so 0.95 is 0.4 to 0.6 s slower. Practice bests were level (85.09, 85.21 against 85.17) and
+the grip warning marked a few more cells (6 and 7 against 5). Why the attempts lose so much was not examined. Practice stays at 0.93.

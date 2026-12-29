@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-29, 10:25 (tested):** practice starting at 0.95 of the plan REJECTED: attempts 0.4 to 0.6 s slower in both events (all laps clean). Keep 0.93. Best stays **1:24.47**.
+
 **Passport, 2026-12-29, 07:55 (tested):** best now **1:24.47**; `--optimum-wide 1.5` in attempts 0.07 s slower (dropped); 3-lap light-fuel run refused by the fuel guard at 11 L (not measured). Testing practice start 0.95.
 
 **Passport, 2026-12-29, 06:55 (tested):** the low-reading warning does NOT carry over to the automatic Imola line (1:49.07, 1:48.97 vs control 1:48.91, all clean): keep it at Oschersleben only.
