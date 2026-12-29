@@ -642,7 +642,7 @@ made good and 23 cells ended held in both, against 26 in the control. Practice b
 what costs time, which agrees with the section-factor analysis below. Easing near 2,050 and 2,650 m was about the same in all three practices. Which
 cells were forgiven, and whether the throttle controller had completed any of those passes, was not examined. Off by default.
 
-## Why the 0.95 start was slower (analysis, 2026-12-29, from the logs of the three events)
+## Why the 0.95 start was slower (analysis, 2026-12-29, from the logs of the three events) - WRONG, see the correction below
 
 **What qualifying inherits.** Practice hands over two things: the ceiling by 25 m cell (the approach learner) and a speed factor by 250 m section (the
 section learner). The ceilings by corner ended level. The section factors did not: both 0.95 practices ended lower in the same six sections, almost
@@ -681,3 +681,35 @@ readings say the sections at 250, 750, 2,500 m and others would get one or two m
 based and steps back. **Predicted:** factors 0.01 to 0.02 higher in those sections, attempts 0.1 to 0.3 s faster. **Could fail by:** a practice
 spin or off at a section exit (the rear-under-power rule at 0.70 still blocks raises there). Three events after the retry test: option, control,
 option; **adopted** under the same rule as above; an off-track in an attempt drops it at once.
+
+**Result of the 0.68 test (2026-12-29, 15:35): rejected.** All three practices ran ten clean laps and all attempt laps were clean. Mean best attempt
+lap: option **84.61** and **84.52**, control **84.50** (84.52 over six control events). The option did act: the attempts inherited factors 0.02 to
+0.03 higher in the sections at 750 and 2,000 m. They were no faster: the corners there sit under the ceiling, and the plan rose only where the car
+was already flat out. 0.72 stays.
+
+## Correction: why the 0.95 start was slower (2026-12-29, 16:00, from the logs)
+
+The section factors were not the cause, and the sentence "the ceilings by corner ended level" was wrong.
+
+**Measured [O].** Both 0.95 practices handed attempts a ceiling 1.5 % higher at the corner at 2,030 m (1.035 against 1.020 in the control) and 1.2 %
+higher at 2,655 m (1.075 against 1.063); the other corners agree within about 1 %. In both, the attempts then lost about 0.5 s of full throttle at
+each of those two places to the slide easing (0.43 and 0.56 s against 0.11 and 0.10), and the lowest speed at 2,630 m was 1.3 m/s lower, not
+higher. Over all 108 attempt laps of the day, lap time goes with the full-throttle seconds the easing took (correlation 0.96; 0.94 without the 0.95
+events; also within events; about 0.6 s of lap per second). Part of that is by construction, less throttle is slower; the evidence for the cause is
+that the higher ceiling and the cuts are at the same two places in both repeats.
+
+**So [I].** A corner speed was certified that the car only got through because the throttle controller cut the power on the way out. The learner
+counts a rear slide only off the power, so it could not see this.
+
+## A step back for a corner the throttle controller completed (written before driving, 2026-12-29)
+
+**Change.** `--optimum-approach-lift 0.15` in practice: per corner region and lap, add up the full-throttle time the slide easing takes. A pass that
+loses 0.15 s more than the region's median so far counts as trouble: its cornering cells go a step below what was asked, and are held if it happens
+twice. No place or corner is named; the same places are cut on every lap (about 1,375, 1,900, 3,045, 3,210 m), so only the excess counts.
+
+**Replayed on today's nine practices [O].** It fires 2 to 6 times a practice: at 2,030 m and 2,655 m earlier and more often in the 0.95 ones, and in
+all the others at 2,030 and 2,745 m once and usually at 3,215 m twice (which holds it). What that does to speed cannot be replayed.
+
+**Predicted.** Attempts cut less throttle than the control's 1.4 to 1.6 s a lap and are 0.0 to 0.15 s faster. **Could fail by:** the holds at
+3,215 m costing more corner speed than the cleaner exit returns. Three events: option, control, option; **adopted** under the same rule as above
+(both option events under the control mean by 0.03 s and 3 standard errors, attempts clean).

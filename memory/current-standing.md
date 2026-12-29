@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-29, 16:00 (tested):** `--optimum-sustained-target 0.68` REJECTED (84.61, 84.52 against 84.50). The section-factor explanation of the 0.95 loss was WRONG. Cause (observed, both repeats): higher corner ceilings at 2,030 and 2,655 m, then rear slides on the exits that the throttle easing cut; the learner does not count rear slides under power. Attempt lap time goes with seconds of throttle cut (r 0.96, 108 laps). Testing `--optimum-approach-lift 0.15` (option, control, option).
+
 **Passport, 2026-12-29, 13:15 (tested):** `--optimum-approach-retry` REJECTED: attempts 84.57 and 84.52 against 84.52 (five control events), all laps clean. Holds are not what costs time at ten laps. Running: `--optimum-sustained-target 0.68` (option, control, option).
 
 **Passport, 2026-12-29, 11:30 (observed, replayed):** why 0.95 lost: the 250 m section factors froze lower (same six sections in both events), because the section learner stops raising at a grip reading of 0.72 and a faster start reaches it sooner; no way back. Running: `--optimum-approach-retry` events. Next candidate: `--optimum-sustained-target` below 0.72 in practice.

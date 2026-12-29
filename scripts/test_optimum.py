@@ -1725,6 +1725,23 @@ def t_approach():
         check("approach retry %s, %d clean laps between two troubles: %s" % ("on" if retry else "off", clean, "held" if held else "not held, the speed was made good"),
               bool(a.held[k0]) == held, "%s %s %s" % (a.held[k0], a.c[k0], a.failed[k0]))
 
+    def cut_lap(a, cut):
+        """A lap, `cut` s of full throttle taken on the way out of the first corner (none in the other region)."""
+        for x in (560.0, 1100.0):      # one loop in each region: the region's total, as the driver adds it up
+            a.throttle(x, cut if x < 1000.0 else 0.0)
+        lap_of(a)
+
+    for lift, cuts, down, held in ((None, (0.3, 0.3, 0.9), False, False), (0.15, (0.3, 0.3, 0.4), False, False), (0.15, (0.9, 0.3), False, False),
+                                   (0.15, (0.3, 0.3, 0.6), True, False), (0.15, (0.3, 0.3, 0.6, 0.3, 0.6), True, True)):
+        a = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015, lift=lift)
+        for c_ in cuts[:-1]:
+            cut_lap(a, c_)
+        before, top = float(a.c[k0]), None
+        lowered = a.throttle(560.0, cuts[-1])
+        check("approach lift %s, throttle cuts %s: %s" % (lift, " ".join("%g" % c_ for c_ in cuts), ("a step back" + (" and held" if held else "")) if down else "no step"),
+              lowered == down and bool(a.held[k0]) == held and (a.c[k0] < before if down else a.c[k0] == before) and not a.held[int(a.cell[310])],
+              "%s %s %s %s" % (lowered, a.held[k0], before, a.c[k0]))
+
     a = new()
     lap_of(a, cond={"rear_c": 60.0})
     a.c[k0] = 0.90

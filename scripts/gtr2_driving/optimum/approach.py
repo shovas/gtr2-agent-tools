@@ -55,12 +55,13 @@ SAME = 0.1        # recheck: m the path error may be smaller and still be the sa
 GROWN = 0.2       # recheck: m it may be larger; past this it is a new trouble
 AGAIN = 2         # recheck: such passes before a hold is withdrawn
 RETRY = 0.005     # retry: a pass certifying this close under the speed that failed has made it good
+USUAL = 2         # lift: passes of a corner region before its usual throttle cut is known
 CLOSE = 1.0       # faster: m of path error, either side, under which the line was followed
 MARGIN = 1.0      # faster: m of road beside the car over which there was room
 
 
 class Approach:
-    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None, recheck=False, faster=None, under=None, retry=False):
+    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None, recheck=False, faster=None, under=None, retry=False, lift=None):
         self.s, self.v0 = np.asarray(s, float), np.asarray(v0, float)
         self.rid = np.asarray(rid, int)
         self.corner = self.v0 ** 2 * np.abs(np.asarray(kappa, float)) > LAT
@@ -89,6 +90,11 @@ class Approach:
         self.retry = bool(retry)
         self.failed = np.full(n, np.nan)      # retry: the ratio asked on that pass
         self.redeemed = 0                     # retry: troubles wiped by a later clean pass, for the log
+        self.lift = None if not lift else float(lift)      # s of full throttle
+        self.region, self.cut, self.fired = None, 0.0, False      # lift, the region under way: throttle cut so far, stepped back
+        self.cuts = [[] for _ in range(int(self.rid.max()) + 1)]      # lift: what each earlier pass of a region lost
+        self.closed = set()                   # lift: the cells already passed in this region
+        self.lifted = 0                       # lift: passes stepped back, for the log
         self.at, self.buf = None, []
         self.room = None if room is None else (float(room[0]), float(room[1]))
         self.roomy = np.full(n, np.nan)       # the most track an earlier pass kept beside the car at its tightest, m
@@ -155,6 +161,7 @@ class Approach:
             return False
         q, a = np.array(b, float).T[:2]
         self.top[k] = float(np.median(q))
+        self.closed.add(k)
         trouble = self.troubled[k] == self.npass[k]
         self.npass[k] += 1
         if self.drop is not None and not self.held[k] and self._warns(k):
@@ -223,24 +230,42 @@ class Approach:
         d = (s_now - self.s + self.length / 2.0) % self.length - self.length / 2.0
         return sorted({int(k) for k in self.cell[self.corner & (d >= 0.0) & (d <= BACK)]})
 
-    def _take_down(self, s_now, at=None):
+    def throttle(self, s_now, seconds):
+        """lift: `seconds` of full throttle the slide easing took in this loop at lap distance s_now. A pass of a corner region that loses `lift`
+        more than that region usually does was completed by the throttle controller, not by the speed: its cornering cells count as trouble.
+        True when a ceiling was lowered."""
+        if self.lift is None:
+            return False
+        r = int(self.rid[self.index(s_now)])
+        if r != self.region:
+            if self.region is not None:
+                self.cuts[self.region].append(self.cut)
+            self.region, self.cut, self.fired, self.closed = r, 0.0, False, set()
+        self.cut += float(seconds)
+        if self.fired or len(self.cuts[r]) < USUAL or self.cut - float(np.median(self.cuts[r])) <= self.lift:
+            return False
+        self.fired, self.lifted = True, self.lifted + 1
+        return self._take_down(s_now, cells=sorted({int(k) for k in self.cell[self.corner & (self.rid == r)]}))
+
+    def _take_down(self, s_now, at=None, cells=None):
         """Trouble at s_now: the cells that brought the car there go a step below what was asked in them. True when a ceiling was lowered.
-        at: the cell of a path error that is the only trouble (recheck), else None."""
+        at: the cell of a path error that is the only trouble (recheck), else None. cells: these cells instead of the ones just behind (lift)."""
         lowered = False
         if at is not None and at not in self.spot:
             self.spot[at] = {"err": None, "pace": None, "ok": 0, "done": False}
-        for k in self._back(s_now):
+        for k in self._back(s_now) if cells is None else cells:
             if at is None:
                 self.cause[k] = "other"      # a slide or a shortage of room here: nothing gives this back
             elif self.cause[k] is None:
                 self.cause[k], self.before[k], self.source[k] = "path", self.c[k], at
-            if self.troubled[k] == self.npass[k] or self.held[k]:
+            now = self.npass[k] - (1 if cells is not None and k in self.closed else 0)      # the pass of this cell that is in trouble
+            if self.troubled[k] == now or self.held[k]:
                 continue      # once a pass
             top = self._current() if k == self.at else self.top[k]
             top = top if np.isfinite(top) else self.c[k]
             if self.troubled[k] >= 0:
                 self.held[k] = True      # twice: this place is at its limit
-            self.troubled[k], self.failed[k] = self.npass[k], top
+            self.troubled[k], self.failed[k] = now, top
             new = min(self.c[k], max(top / (1.0 + self.step), self.start / (1.0 + self.step) ** 2))
             lowered = lowered or new < self.c[k] - 1e-9
             self.contradicted[k] = self.contradicted[k] or bool(self.proven[k] >= top - 1e-6)      # a certified speed has now failed
