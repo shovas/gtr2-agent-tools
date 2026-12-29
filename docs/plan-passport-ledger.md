@@ -591,3 +591,7 @@ each a 10-lap practice and four attempts with the current Imola settings (no ste
 under the control's, every attempt stays on the road and no practice stops. **Otherwise** the setting stays an Oschersleben setting. One control
 event is thin against about 0.1 s of noise between events; yesterday's control on this line (1:49.17) is reported beside it, not pooled.
 
+**Result (2026-12-29, 06:55): does not carry over.** Practices 10 of 10 laps and all 36 attempt laps clean. Mean best lap: 0.65 events 1:49.07
+and 1:48.97, the control between them 1:48.91 (yesterday's control on this line: 1:49.17). Cells warned 2 and 2 against 5. Second gear at the
+2,612 m chicane was no rarer with 0.65, so it is not the gear fault of the step-over check. Within about 0.1 s of noise between events, **no gain
+and no harm at Imola**; 0.65 stays an Oschersleben setting.
