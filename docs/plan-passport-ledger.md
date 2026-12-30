@@ -915,3 +915,19 @@ added to the Imola drivers,** where it costs. Best Oschersleben lap driven with 
 - **Line:** the third line round measured nothing faster. **Braking limit:** above 13.0 m/s2 was rejected three times at Imola.
 
 **So:** no untried change with evidence behind it that could close the 0.66 s to #33's 1:23.728. Closing it needs a new mechanism, not a setting.
+
+## Line probe with three levels (written before driving, 2026-12-30, 04:46)
+
+**Why.** The line at Oschersleben came from the car model and from swapping whole sections; no one has asked whether a corner's entry, apex or
+exit would be faster 0.4 m to one side. The Imola trials (K39) drove only mirrored shifts, inward or outward, could not see what leaving the
+line costs, and their chosen set was 0.3 s slower. This probe drives three levels, the line itself among them, so each place's time is fitted as
+a curve; and a chosen set is driven against the line before anything is believed.
+
+**Design.** One practice (current settings), then seven sessions of 8 flying laps with the adopted attempt settings and `--optimum-line-trial
+101..107 --optimum-line-trial-three 0.4`: ten corners, three places each, every three laps each level once, laps 3 to 8 used (42), laps with an
+off-track left out. A place is shifted only if a level is faster than the line by at least 2.5 standard errors (60 such tests: under one false
+pick expected). **Then, if any is chosen:** a block with the line and the line with the chosen shifts (`--optimum-line-shift`), five attempts
+each; the shifted line is kept only if at least 0.03 s and 3 standard errors faster, every lap clean.
+
+**Predicted.** None to three places chosen; the chosen set 0.00 to 0.10 s faster; most likely nothing. **Could fail by:** an off-track where a
+shift meets the inside of a corner (about 955 m gave trouble with other lines), or shifts that pay alone and not together.

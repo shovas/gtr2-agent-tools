@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-30, 04:46 (running next):** line probe `osch_probe1` (script `passport_scripts_20261229/probe_line.sh`): practice and 7 sessions of 8 laps, `--optimum-line-trial 101..107 --optimum-line-trial-three 0.4`; starts about 04:58, ends about 07:00. Fit: `gtr2-line-trial.py --three 0.4 --path line_kept2.npz --min-t 2.5 SEED:LOG ...`; design and prediction in the ledger.
+
 **Passport, 2026-12-30, 04:37 (current plans finished):** no untried, evidence-backed change left for the 0.66 s to 1:23.728 (ledger, "What is left after the early-throttle learner"). Stages 4 to 6 on hold; nothing pushed. Scripts of the night's judging are in `scripts/gtr2_ui/runs/passport_scripts_20261229/`.
 
 **Passport, 2026-12-30, 04:35 (adopted):** `--optimum-early-throttle 0.75` is in the Passport attempt settings (`docs/plan-passport.md`). Imola check passed by 0.004 s: +0.076 s on the best lap, +0.51 s on the first fast lap (learning cost), all clean; not used by the Imola drivers. Best lap under settings in force 1:24.39 (target 1:23.728). Open idea: the learner sees only eased throttle, so it misses losses under 0.2 s a pass and losses that show in speed only.
