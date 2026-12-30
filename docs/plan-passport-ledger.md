@@ -1149,3 +1149,11 @@ published). A four-constant physics model (steering gain, understeer, grip limit
   the bank helps as little.
 - **Nothing to build into the driver from this.** A better prediction needs better inputs or a better physical term, not more learning on these.
 - Limits: one car, linear residual, yaw rate only (not path error or speed), steering of the next 0.3 s taken as known.
+
+## Do some practices teach the driver limits that others do not? (2026-12-30, 16:09; offline)
+
+The last lap of each of the 8 latest Oschersleben practices, corner by corner: the lowest speed asked is within 1 % between practices almost
+everywhere (worst single case 3 %, at 2,655 m in today's last practice). Over a lap the asked speeds differ by 0.14 to 0.42 s on a simple
+forward simulation (`passport_scripts_20261229/holds.py`). That goes with the attempts' times (correlation 0.8), but settings were changed
+between those events, so it is not evidence of cause. **So** no sign that one practice's chance teaches a false corner speed that another
+avoids. A limit every practice shares cannot be seen this way; only driving faster there can show it.
