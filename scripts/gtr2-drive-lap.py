@@ -1339,11 +1339,7 @@ def main():
                 opt_["lon"].kappa = d_["kappa"]
                 opt_["vbase"] = opt_["lon"].v.copy()
                 opt_["v_first"] = opt_["vbase"]      # the plan before anything learned (--optimum-approach's ratios are to it)
-                if args.optimum_line_trial and not args.optimum_line_shift:      # plan L K39
-                    from gtr2_driving.optimum import linetrial as olt_
-                    t_ = opt_["trk"].p
-                    opt_["trial"] = olt_.LineTrial(d_["s"], t_.X, t_.Y, t_.psi, d_["kappa"], d_["v"], d_["room_l"], d_["room_r"], args.optimum_line_trial, args.optimum_line_trial_three or 0.25, args.optimum_line_trial_three > 0.0)
-                    opt_["vtrial"] = opt_["vbase"].copy()
+                moved_ = 0.0      # m the line was shifted at each point, + = more room on the left
                 if args.optimum_line_shift:      # plan L K39: the shifts that measured faster
                     from gtr2_driving.optimum import linetrial as olt_
                     t_ = opt_["trk"].p
@@ -1351,7 +1347,13 @@ def main():
                     X_, Y_, tf_, tm_ = olt_.LineTrial(d_["s"], t_.X, t_.Y, t_.psi, d_["kappa"], d_["v"], d_["room_l"], d_["room_r"], 0, am_).shifted(sh_)
                     opt_["trk"].p = otk_.Path(X_, Y_)
                     opt_["lon"].v = opt_["vbase"] = opt_["vbase"] * (tf_ if sp_ else 1.0)
+                    moved_ = tm_
                     print("optimum: line shifted by up to %.2f m (%s)" % (float(np_.abs(tm_).max()), args.optimum_line_shift), flush=True)
+                if args.optimum_line_trial:      # plan L K39; after --optimum-line-shift, a trial moves from the shifted line
+                    from gtr2_driving.optimum import linetrial as olt_
+                    t_ = opt_["trk"].p
+                    opt_["trial"] = olt_.LineTrial(d_["s"], t_.X, t_.Y, t_.psi, d_["kappa"], d_["v"], d_["room_l"] + moved_, d_["room_r"] - moved_, args.optimum_line_trial, args.optimum_line_trial_three or 0.25, args.optimum_line_trial_three > 0.0)
+                    opt_["vtrial"] = opt_["vbase"].copy()
                 if args.optimum_speed_trial:      # plan M: a randomised speed screen, corner by corner
                     from gtr2_driving.optimum import linetrial as olt_
                     at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])

@@ -1019,6 +1019,22 @@ def t_line_trial_three():
     c1, _ = R.fit_three(T, P, ses, num)
     c2, _ = R.fit_three(T, P, ses, num, robust=True)
     check("line probe: two slow laps of their own bend the plain fit, not the robust one", np.abs(c1 - want).max() > 0.03 and np.abs(c2 - want).max() < 0.015, "plain %.3f robust %.3f" % (np.abs(c1 - want).max(), np.abs(c2 - want).max()))
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        f = Path(tmp) / "old.json"
+        LT.save(f, "x/line.npz", [1.0, -1.0, 0.0], 0.4, speeds=False)
+        both, amp = LT.combine(f, "y/line.npz", [1.0, 1.0, 0.0], 0.4)
+        try:
+            LT.combine(f, "y/line.npz", [0.0, 0.0, 0.0], 0.4, speeds=True)
+            mixed = "taken"
+        except ValueError:
+            mixed = "refused"
+    check("line probe: old and new moves written as one set, a set with scaled speeds refused", amp == 0.8 and both == [1.0, 0.0, 0.0] and mixed == "refused", "%s %s %s" % (both, amp, mixed))
+    wide = LT.LineTrial(s, X, Y, a + 0.5 * np.pi, np.full(len(a), 0.002), v, np.full(len(a), 0.9), np.full(len(a), 0.9), 9, 0.4, True)
+    X1, Y1, _, m1 = wide.shifted([0.0, 1.0, 0.0])
+    on = LT.LineTrial(s, X1, Y1, a + 0.5 * np.pi, np.full(len(a), 0.002), v, 0.9 + m1, 0.9 - m1, 9, 0.4, True)
+    m2 = on.shifted([0.0, 1.0, 0.0])[3]
+    check("line probe: a trial on a shifted line stops at the same edge margin", abs(np.abs(m1).max() - 0.4) < 0.01 and abs(np.abs(m1 + m2).max() - 0.6) < 0.01, "%.3f %.3f" % (np.abs(m1).max(), np.abs(m1 + m2).max()))
 
 
 def t_early_throttle_below():

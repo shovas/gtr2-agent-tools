@@ -6,7 +6,8 @@ between them. One least-squares fit a corner (two corners closer than 200 m toge
 Needs numpy and polars (scripts/.venv). Usage, from the tools repo:
     scripts\\.venv\\Scripts\\python.exe -I scripts\\gtr2-line-trial.py --path optimum_path.npz 1:full_A.csv 2:full_B.csv     (SEED:LOG)
         [--shifts NEW.json --min-t 2.0]    writes every shift that was faster by at least this many standard errors, for --optimum-line-shift
-The shifts are applied by the driver, not written into a new line file.
+The shifts are applied by the driver, not written into a new line file. A second round drives --optimum-line-shift OLD.json with the trial:
+give --on OLD.json (both sets written as one) and --robust (choose by the fit that counts odd slow laps for little).
 Limits: a mirrored pair shows only effects that change sign with the shift. The cost of leaving the line either way cancels, so compare the
 trial laps with unshifted laps too, and confirm a chosen set by itself: the first one (L.82, L.83) was slower (plan 12 section 51).
 Output: per corner and place the time a 0.25 m shift to the INSIDE costs (+) or saves (-), its standard error and t."""
@@ -115,6 +116,8 @@ def main():
     ap.add_argument("--min-t", type=float, default=2.0, help="--shifts: use a shift only if its effect is at least this many standard errors (2)")
     ap.add_argument("--three", type=float, default=0.0, metavar="M", help="the sessions were driven with --optimum-line-trial-three M: fit a level of -M, 0 or +M at each place, laps from the third")
     ap.add_argument("--skip", nargs="*", default=[], metavar="SEED:LAP", help="--three: laps to leave out (off the road, or an incident)")
+    ap.add_argument("--robust", action="store_true", help="--three: choose the shifts by the fit in which laps far off the others count for little")
+    ap.add_argument("--on", metavar="OLD.json", help="--three: the sessions were driven with --optimum-line-shift OLD.json; --shifts writes the old and the new moves together")
     a = ap.parse_args()
     d = np.load(a.path)
     i_ = lt.corners(d["s"], d["kappa"], d["v"])
@@ -142,12 +145,17 @@ def main():
             print("%5.0f to %5.0f m:" % win[j])
             for k, c_, e_, c2_, e2_ in zip(cols, c, e, c2, e2):
                 print("      corner %d %-5s in %+.3f (%.3f)  out %+.3f (%.3f)   without the odd laps' pull: in %+.3f (%.3f)  out %+.3f (%.3f)" % (k // 3, NAMES[k % 3], c_[0], e_[0], c_[1], e_[1], c2_[0], e2_[0], c2_[1], e2_[1]))
-                best = int(np.argmin(c_))
-                if np.isfinite(e_[best]) and c_[best] <= -a.min_t * e_[best]:
-                    use[k], gain = (1.0, -1.0)[best], gain - c_[best]
+                pc, pe = (c2_, e2_) if a.robust else (c_, e_)
+                best = int(np.argmin(pc))
+                if np.isfinite(pe[best]) and pc[best] <= -a.min_t * pe[best]:
+                    use[k], gain = (1.0, -1.0)[best], gain - pc[best]
         print("%d of %d places shifted, %.3f s a lap if the effects add up" % (np.count_nonzero(use), len(use), gain))
         if a.shifts:
-            lt.save(a.shifts, a.path, use, a.three, speeds=False)
+            if a.on:
+                both, amp = lt.combine(a.on, a.path, use, a.three)
+                lt.save(a.shifts, a.path, both, amp, speeds=False)
+            else:
+                lt.save(a.shifts, a.path, use, a.three, speeds=False)
             print("written:", a.shifts)
         return
     D, X = [], []

@@ -52,6 +52,18 @@ def load(path, line):
     return m["shifts"], float(m.get("amp", 0.25)), bool(m.get("speeds", True))
 
 
+def combine(old, line, use, amp, speeds=False):
+    """The shifts of `old` (a shift file the sessions were driven with) plus `use` at `amp` m, as one set: (shifts, amp) for save().
+    speeds: whether the new picks were measured with scaled speeds; both sets must agree."""
+    sh, am, sp = load(old, line)
+    if sp != bool(speeds):
+        raise ValueError("the shifts in %s and the new ones treat the planned speeds differently" % Path(old).name)
+    if len(sh) != len(use):
+        raise ValueError("%d shifts in %s, %d new ones" % (len(sh), Path(old).name, len(use)))
+    total = am + float(amp)
+    return [(am * a + float(amp) * float(b)) / total for a, b in zip(sh, use)], total
+
+
 class LineTrial:
     def __init__(self, s, X, Y, psi, kappa, v, room_l, room_r, seed, amp=0.25, three=False):
         self.s, self.X, self.Y, self.psi, self.k, self.seed = [np.asarray(a, float) for a in (s, X, Y, psi, kappa)] + [seed]
