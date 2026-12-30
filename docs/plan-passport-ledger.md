@@ -936,3 +936,27 @@ shift meets the inside of a corner (about 955 m gave trouble with other lines), 
 second session failed in the menus (the step to the main menu was not recognised), so the runner stopped with the game open. The game was
 closed by the navigator's own exit and the game folder restored. Seeds 103 to 107 follow in a second event; each session has its own offset in
 the fit, so the split costs nothing but the second practice.
+
+**Result (07:30).** Seeds 103 to 107 driven (block 20261230_055607). 40 laps in the fit: laps 3 to 8 of seven sessions, without the two laps
+that left the road (seeds 103 and 105, lap 8; the first ended its session). Nine places chosen, summed 0.370 s if the effects add up:
+
+| Corner (about, m) | Place and side | Against the line, s (standard error) |
+|---|---|---|
+| 905 | entry inside, apex inside | -0.011 (0.002), -0.014 (0.002) |
+| 1410 | entry inside, apex inside, exit outside | -0.008 (0.002), -0.011 (0.001), -0.007 (0.002) |
+| 1625 | entry inside, apex inside | -0.020 (0.007), -0.029 (0.007) |
+| 2030 | exit inside | -0.241 (0.080) |
+| 3000 | apex inside | -0.028 (0.007) |
+
+The prediction (none to three places) was wrong in the number. The 2030 m exit is not believable at its size: the 1780 to 2545 m stretch has
+slow outliers (two last laps, both on the line's own level there, 0.4 and 0.7 s slow), which inflate both of its sides against the line; inside
+against outside differs by about 0.06 s. Without it the other eight sum to 0.128 s. The set is confirmed or refused whole, as written.
+
+**A fault found before the confirmation:** `--optimum-line-shift` also scaled the planned speeds by the shifted line's curvature, which the
+probe never did. The shift file now records that its speeds are left alone (commit 2390866).
+
+**Confirmation (written before driving, 07:30).** One practice, then ten attempts of 4 laps, line (A) and nine shifts (B) in the order
+A B B A A B B A A B, adopted attempt settings, `--optimum-line-shift shifts_three_20261230.json` for B. Judged on each attempt's best clean
+lap: B is kept only if at least 0.03 s and 3 standard errors faster and every B lap is clean. **Predicted:** B 0.05 to 0.20 s faster, under the
+0.370 s of the fit (places chosen because they measured fast overstate). **Could fail by:** an off-track (the probe had two in 49 trial laps),
+or shifts that pay alone and not together.
