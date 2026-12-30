@@ -974,7 +974,7 @@ def t_line_trial():
     with tempfile.TemporaryDirectory() as tmp:
         f = Path(tmp) / "shift.json"
         LT.save(f, "x/line.npz", [0.0, -1.0, 0.0])
-        Xn, Yn, _, m = t.shifted(LT.load(f, "y/line.npz"))
+        Xn, Yn, _, m = t.shifted(LT.load(f, "y/line.npz")[0])
         try:
             other = bool(LT.load(f, "other.npz"))
         except ValueError:
@@ -985,6 +985,32 @@ def t_line_trial():
     P = np.array([LT.signs(k, n, 3) for k in range(6) for n in (2, 4, 6)])
     c, e = R.fit(2.0 * P @ true + 0.05 + rng.normal(0.0, 0.03, len(P)), P)
     check("line trial: effects recovered within three standard errors", (abs(c - true) < 3.0 * e).all() and e.max() < 0.01, "%s +- %s" % (np.round(c, 3), np.round(e, 3)))
+
+
+def t_line_trial_three():
+    """Three-level line probe: balanced levels, the speeds left alone, and a curved effect recovered from made-up lap times."""
+    import importlib.util
+    from gtr2_driving.optimum import linetrial as LT
+    spec = importlib.util.spec_from_file_location("lt_read3", Path(__file__).resolve().parent / "gtr2-line-trial.py")
+    R = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(R)
+    L = np.array([LT.levels(9, n, 30) for n in range(3, 9)])
+    check("line probe: each three laps give each shift each level once", all(sorted(L[k:k + 3, j]) == [-1.0, 0.0, 1.0] for k in (0, 3) for j in range(30)) and not np.array_equal(L[:3], L[3:]))
+    a = np.arange(0.0, 2.0 * np.pi, 0.01)
+    s, X, Y = 500.0 * a, 500.0 * np.sin(a), 500.0 * np.cos(a)
+    v = 70.0 - 5.0 * np.cos((s - 1500.0) / 500.0)
+    t = LT.LineTrial(s, X, Y, a + 0.5 * np.pi, np.full(len(a), 0.002), v, np.full(len(a), 9.0), np.full(len(a), 9.0), 9, 0.4, True)
+    X3, Y3, f, g = t.lap(3)
+    check("line probe: the planned speeds are left alone, the line moves by the level", np.allclose(f, 1.0) and len(g) == 3 and abs(np.abs(np.hypot(X3, Y3) - 500.0).max() - 0.4 * float(np.abs(g).max())) < 0.2)
+    rng = np.random.default_rng(2)
+    P = np.array([LT.levels(k, n, 3) for k in range(8) for n in range(3, 9)])
+    ses = np.repeat(np.arange(8), 6)
+    lin, cur = np.array([0.03, 0.0, -0.02]), np.array([0.01, 0.02, 0.0])
+    num = np.tile(np.arange(3, 9), 8)
+    T = 10.0 + 0.1 * ses - 0.02 * num + P @ lin + (P ** 2) @ cur + rng.normal(0.0, 0.01, len(P))
+    c, e = R.fit_three(T, P, ses, num)
+    want = np.c_[lin + cur, -lin + cur]
+    check("line probe: the time at each level recovered within three standard errors, session offsets and lap trend taken out", (np.abs(c - want) < 3.0 * e).all() and e.max() < 0.01, "%s +- %s" % (np.round(c, 3).tolist(), np.round(e, 3).tolist()))
 
 
 def t_event_memory():
@@ -1997,6 +2023,7 @@ def main():
     t_off_line()
     t_line_fix()
     t_early_throttle()
+    t_line_trial_three()
     t_room()
     t_stack()
     t_holdback()

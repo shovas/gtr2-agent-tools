@@ -430,6 +430,7 @@ def main():
     ap.add_argument("--optimum-brake-lead-alt", action="store_true", help="with --optimum-brake-lead: on only on even flying laps after --optimum-learn-laps (a paired diagnostic within one session); logged per lap")
     ap.add_argument("--optimum-throttle-dither", type=float, default=0.0, help="plan M (2026-12-21), an identification instrument, not a driving model: from flying lap 1, random holds of 0.3-0.6 s trim the throttle by this fraction (half of the holds, seeded per session) while the steering command is over 0.10 and the car is on the throttle, to measure what trimming buys in path error and costs in speed at lock; logged as the full-log columns thr_dither and thr_hold. A negative value adds that much throttle (capped at full) in those holds instead. 0 = off")
     ap.add_argument("--optimum-steer-dither", type=float, default=0.0, help="plan M (review 2026-12-21 evening), an identification instrument, not a driving model: from flying lap 1 a random piecewise-constant steering offset of -AMP, 0 or +AMP (each held 0.15-0.40 s, seeded per session) is added to the tracker's command, so the response to steering can be measured free of the feedback loop (logged as the full-log column dither). 0 = off")
+    ap.add_argument("--optimum-line-trial-three", type=float, default=0.0, metavar="M", help="with --optimum-line-trial: each flying lap from the second shifts each place by -M, 0 or +M metres (every three laps each once) and leaves the planned speeds alone; gtr2-line-trial.py --three reads it (0 = the mirrored 0.25 m pattern)")
     ap.add_argument("--optimum-speed-pattern", nargs=3, default=None, metavar=("PATTERN", "AMP", "FIRST"), help="plan M, confirmation of a speed trial, not a driving model: after --optimum-learn-laps laps alternate between the planned speed with the per-corner PATTERN (one letter a corner: u = 1+AMP, d = 1-AMP, 0 = unchanged) and the flat plan; FIRST 0 starts with the pattern, 1 with the flat lap")
     ap.add_argument("--optimum-time-learn", type=float, nargs=2, default=None, metavar=("DELTA", "STEP"), help="plan M: learn each corner's planned speed from its time: after --optimum-learn-laps laps come in mirrored pairs at multiplier x (1 +- DELTA), and each corner steps STEP towards the faster side (0.96..1.04); the multipliers go into the event memory and qualifying starts with them")
     ap.add_argument("--optimum-time-alt", type=float, default=0.0, metavar="ADD", help="plan M diagnostic, qualifying only (with --optimum-event-load): on half of the flying laps (order ABBA from lap 2), plan ADD faster (0.01 = 1 %%) in the corners whose practice multiplier reached the most the lap pairs allow; which lap starts is drawn with the seed; off by default")
@@ -1340,12 +1341,13 @@ def main():
                 if args.optimum_line_trial and not args.optimum_line_shift:      # plan L K39
                     from gtr2_driving.optimum import linetrial as olt_
                     t_ = opt_["trk"].p
-                    opt_["trial"] = olt_.LineTrial(d_["s"], t_.X, t_.Y, t_.psi, d_["kappa"], d_["v"], d_["room_l"], d_["room_r"], args.optimum_line_trial)
+                    opt_["trial"] = olt_.LineTrial(d_["s"], t_.X, t_.Y, t_.psi, d_["kappa"], d_["v"], d_["room_l"], d_["room_r"], args.optimum_line_trial, args.optimum_line_trial_three or 0.25, args.optimum_line_trial_three > 0.0)
                     opt_["vtrial"] = opt_["vbase"].copy()
                 if args.optimum_line_shift:      # plan L K39: the shifts that measured faster
                     from gtr2_driving.optimum import linetrial as olt_
                     t_ = opt_["trk"].p
-                    X_, Y_, tf_, tm_ = olt_.LineTrial(d_["s"], t_.X, t_.Y, t_.psi, d_["kappa"], d_["v"], d_["room_l"], d_["room_r"], 0).shifted(olt_.load(args.optimum_line_shift, args.optimum_path))
+                    sh_, am_ = olt_.load(args.optimum_line_shift, args.optimum_path)
+                    X_, Y_, tf_, tm_ = olt_.LineTrial(d_["s"], t_.X, t_.Y, t_.psi, d_["kappa"], d_["v"], d_["room_l"], d_["room_r"], 0, am_).shifted(sh_)
                     opt_["trk"].p = otk_.Path(X_, Y_)
                     opt_["lon"].v = opt_["vbase"] = opt_["vbase"] * tf_
                     print("optimum: line shifted by up to %.2f m (%s)" % (float(np_.abs(tm_).max()), args.optimum_line_shift), flush=True)
@@ -3014,7 +3016,8 @@ def main():
                         if opt_.get("trial") is not None and tel["lap"] != opt_["lap"]:      # plan L K39: this lap's line, changed on the straight
                             X_, Y_, tf_, tg_ = opt_["trial"].lap(tel["lap"] - start_lap)
                             opt_["trk"].p = otk_.Path(X_, Y_)
-                            opt_["vbase"] = opt_["vtrial"] * tf_
+                            if not opt_["trial"].three:
+                                opt_["vbase"] = opt_["vtrial"] * tf_
                             live_event("OPTIMUM", now - t0, x, z, speed, "line trial: seed %d lap %d pattern %s" % (args.optimum_line_trial, tel["lap"] - start_lap, "".join("+" if g_ > 0 else "-" if g_ < 0 else "0" for g_ in tg_)))
                         if opt_.get("strial") is not None and tel["lap"] != opt_["lap"] and args.optimum_learn_laps > 0 and tel["lap"] - start_lap > args.optimum_learn_laps:      # plan M speed trial: this lap's pattern
                             st2_ = opt_["strial"]

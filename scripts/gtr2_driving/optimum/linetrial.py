@@ -29,23 +29,32 @@ def signs(seed, lap, n):
     return np.random.default_rng((int(seed), int(pair))).choice((-1.0, 1.0), size=n) * (-1.0 if second else 1.0)
 
 
-def save(path, line, use):
-    Path(path).write_text(json.dumps({"line": Path(line).name, "shifts": [float(x) for x in use]}) + "\n", encoding="utf-8")
+def levels(seed, lap, n):
+    """The three-level pattern of flying lap `lap` (2, 3, ...): +1, 0 (the line itself) or -1 for each shift. Every three laps from lap 3 give each
+    shift each level once, so what changes slowly (fuel, tyres) cancels; lap 2, which a learner in the session may spend learning, stands apart."""
+    block, i = divmod(int(lap) - 3, 3)
+    rng = np.random.default_rng((int(seed), block + 1000, 11))
+    return rng.permuted(np.tile([-1.0, 0.0, 1.0], (n, 1)), axis=1)[:, i]
+
+
+def save(path, line, use, amp=0.25):
+    Path(path).write_text(json.dumps({"line": Path(line).name, "shifts": [float(x) for x in use], "amp": float(amp)}) + "\n", encoding="utf-8")
 
 
 def load(path, line):
-    """The shifts of a file written by save(); ValueError if they were measured on another line."""
+    """(shifts, their size in m) from a file written by save(); ValueError if they were measured on another line."""
     m = json.loads(Path(path).read_text(encoding="utf-8"))
     if m["line"] != Path(line).name:
         raise ValueError("the shifts in %s belong to %s, not to %s" % (Path(path).name, m["line"], Path(line).name))
     if not all(abs(x) <= 1.0 for x in m["shifts"]):
         raise ValueError("a shift larger than the one driven in the trials")
-    return m["shifts"]
+    return m["shifts"], float(m.get("amp", 0.25))
 
 
 class LineTrial:
-    def __init__(self, s, X, Y, psi, kappa, v, room_l, room_r, seed, amp=0.25):
+    def __init__(self, s, X, Y, psi, kappa, v, room_l, room_r, seed, amp=0.25, three=False):
         self.s, self.X, self.Y, self.psi, self.k, self.seed = [np.asarray(a, float) for a in (s, X, Y, psi, kappa)] + [seed]
+        self.three = bool(three)      # levels() instead of mirrored signs(), and the planned speeds are left as they are
         self.rl, self.rr = np.asarray(room_l, float), np.asarray(room_r, float)
         self.at = corners(self.s, self.k, np.asarray(v, float))
         self.length = self.s[-1] + (self.s[1] - self.s[0])
@@ -61,9 +70,9 @@ class LineTrial:
         """Flying lap n: the shifted line, the speed factor that keeps its cornering as planned, and the pattern. Lap 1 is the line itself."""
         if n < 2:
             return self.X, self.Y, np.ones(len(self.s)), np.zeros(len(self.rows))
-        g = signs(self.seed, n, len(self.rows))
+        g = (levels if self.three else signs)(self.seed, n, len(self.rows))
         X, Y, f, _ = self.shifted(g)
-        return X, Y, f, g
+        return X, Y, np.ones(len(self.s)) if self.three else f, g
 
     def shifted(self, g):
         """The line with each shift g (1 = its full size to the inside), the speed factor, and the metres moved (+ = more room on the left)."""

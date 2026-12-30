@@ -48,6 +48,29 @@ def fit(diff, pattern):
     return c[:-1], np.sqrt(np.diag(np.linalg.inv(A.T @ A))[:-1] * (r @ r) / dof)
 
 
+def fit_three(T, levels, session, lap):
+    """T: one stretch's time per lap; levels: that stretch's shifts per lap (-1, 0, 1); session: an integer per lap, each with its own offset;
+    lap: the lap number, for one straight trend (fuel, tyres) common to the sessions.
+    Returns, per shift, the time of level +1 and of level -1 against the line itself (laps x 2 columns) and their standard errors."""
+    L = np.asarray(levels, float)
+    k = L.shape[1]
+    ids = np.unique(session)
+    A = np.c_[L, L ** 2, np.asarray(lap, float) - np.mean(lap), (np.asarray(session)[:, None] == ids[None, :]).astype(float)]
+    c, _, rank, _ = np.linalg.lstsq(A, T, rcond=None)
+    dof = len(T) - rank
+    if rank < A.shape[1] or dof < 1:
+        return np.zeros((k, 2)), np.full((k, 2), np.inf)
+    r = T - A @ c
+    C = np.linalg.inv(A.T @ A) * (r @ r) / dof
+    out, se = np.zeros((k, 2)), np.zeros((k, 2))
+    for j in range(k):
+        for col, sign in enumerate((1.0, -1.0)):
+            w = np.zeros(A.shape[1])
+            w[j], w[k + j] = sign, 1.0
+            out[j, col], se[j, col] = w @ c, np.sqrt(w @ C @ w)
+    return out, se
+
+
 def lap_times(log, win, last=7):
     import polars as pl
     b = Path(log).read_bytes()
@@ -75,12 +98,42 @@ def main():
     ap.add_argument("--path", required=True, help="the line the sessions were driven on (.npz)")
     ap.add_argument("--shifts", metavar="NEW.json", help="write the shifts that measured faster, each at the size it was driven with")
     ap.add_argument("--min-t", type=float, default=2.0, help="--shifts: use a shift only if its effect is at least this many standard errors (2)")
+    ap.add_argument("--three", type=float, default=0.0, metavar="M", help="the sessions were driven with --optimum-line-trial-three M: fit a level of -M, 0 or +M at each place, laps from the third")
+    ap.add_argument("--skip", nargs="*", default=[], metavar="SEED:LAP", help="--three: laps to leave out (off the road, or an incident)")
     a = ap.parse_args()
     d = np.load(a.path)
     i_ = lt.corners(d["s"], d["kappa"], d["v"])
     at = [float(d["s"][i]) for i in i_]
     g = groups(at)
     win = windows(at, g, float(d["s"][-1]))
+    if a.three:
+        rows, pats, ses, num, skip = [], [], [], [], set(a.skip)
+        for x in a.sessions:
+            seed, log = x.split(":", 1)
+            T = lap_times(log, win, last=40)
+            for n in sorted(T):
+                if n >= 3 and "%s:%d" % (seed, n) not in skip:
+                    rows.append(T[n])
+                    pats.append(lt.levels(int(seed), n, 3 * len(at)))
+                    ses.append(int(seed))
+                    num.append(n)
+        T, P = np.array(rows), np.array(pats)
+        print("%d laps; time of a shift to the inside (+) and to the outside (-) against the line, s (+ slower), with standard errors" % len(T))
+        use, gain = np.zeros(3 * len(at)), 0.0
+        for j, x in enumerate(g):
+            cols = [3 * i + w for i in x for w in range(3)]
+            c, e = fit_three(T[:, j], P[:, cols], np.array(ses), np.array(num))
+            print("%5.0f to %5.0f m:" % win[j])
+            for k, c_, e_ in zip(cols, c, e):
+                print("      corner %d %-5s in %+.3f (%.3f)  out %+.3f (%.3f)" % (k // 3, NAMES[k % 3], c_[0], e_[0], c_[1], e_[1]))
+                best = int(np.argmin(c_))
+                if np.isfinite(e_[best]) and c_[best] <= -a.min_t * e_[best]:
+                    use[k], gain = (1.0, -1.0)[best], gain - c_[best]
+        print("%d of %d places shifted, %.3f s a lap if the effects add up" % (np.count_nonzero(use), len(use), gain))
+        if a.shifts:
+            lt.save(a.shifts, a.path, use, a.three)
+            print("written:", a.shifts)
+        return
     D, X = [], []
     for x in a.sessions:
         seed, log = x.split(":", 1)
