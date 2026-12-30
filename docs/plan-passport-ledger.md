@@ -1060,3 +1060,24 @@ Block 20261230_121626: one plain m1 practice, 12 q2 attempts of 3 flying laps, f
 
 **Next, written before driving:** Oschersleben, B against C, four each, order B C C B C B B C, the adopted line shifts in both arms.
 Predicted: best laps within 0.03 s; C takes back fewer corners; C's second lap not slower. Adopted by the rule above.
+
+## Early throttle below 29 m/s: Oschersleben, and not adopted (2026-12-30, 15:57; tested)
+
+Block 20261230_142951: one m1 practice, 8 attempts of 4 flying laps, four per arm, the line shifts in both; all 32 attempt laps clean.
+
+| Oschersleben | Early throttle (B) | Early below 29 (C) |
+|---|---|---|
+| Best lap, mean of 4 | 1:24.28 | 1:24.32 |
+| Second flying lap (first with early throttle) | 1:24.55 | 1:24.47 |
+| Corners taken back | regions 2, 5 and 8, in all four | none |
+
+- C against B: best lap **+0.042 s slower** (error 0.013, 3.1 standard errors); second lap -0.079 s (error 0.056, 1.4).
+- Predictions: best laps within 0.03 s, **missed**; fewer corners taken back, held; second lap not slower, held.
+- **Not adopted** (the rule allowed 0.03 s on the best lap). The option stays off and experimental.
+- All of the best-lap difference is between 1,960 and 2,350 m, the 2,030 m corner and its exit. Both arms ask the same speeds there and both
+  end up without early throttle, yet on later laps B opens the throttle a little sooner (0.84 against 0.80 at 2,060 m) and carries 0.3 m/s more
+  down the straight. Why is not established: it follows from B having tried early throttle there on its second lap, or from something this
+  event's learners took from that try.
+- The corners the rule gives up that B kept (regions 4, 6 and 7) showed no time difference either way.
+- What stays: corner speed predicts which corners take early throttle back (three of three at each track), but refusing them beforehand saves
+  only part of one lap (0.08 to 0.18 s) and can cost on the best lap.
