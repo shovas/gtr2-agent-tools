@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-30, 16:07 (offline, tested on logs):** yaw rate 0.3 s ahead: a 4-constant physics model carries across tracks; a learned linear residual does not; an online bank adds 1 to 2 %. No driver change from it. Ledger.
+
 **Passport, 2026-12-30, 16:05 (running next):** second line probe from the adopted moves, block `osch_probe_r2` (script `passport_scripts_20261229/probe_line_round2.sh`): practice and seeds 201 to 207, about 16:20 to 18:35; choose with `--robust --on`, confirm line+9 against both; rule in the ledger.
 
 **Passport, 2026-12-30, 16:01 (offline, tested on logs):** first practice laps lose their time to the speed asked (6.2 of 6.1 s on lap 1 at Oschersleben), climbing evenly; a cornering envelope from the other track predicts worse than the line's own speeds, so no better-start rule. Faster learning must come from evidence on the laps driven. Ledger, "Why the first practice laps are slow".

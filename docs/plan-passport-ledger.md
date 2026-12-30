@@ -1127,3 +1127,25 @@ shifts_three_20261230.json --shifts shifts_round2_20261230.json`. **Then, if any
 
 **Predicted.** One to five places; most of the first nine show no further gain. The confirmed set 0.00 to 0.08 s faster. **Could fail by:** an
 off-track where 0.8 m inside meets a kerb (about 905 to 955 m, 1,625 m), or nothing left to find.
+
+## Does a model of the car's steering response carry from one track to the other? (2026-12-30, 16:07; offline)
+
+From the user's guidance (a model bank or residual prediction, offline first). Target: yaw rate 0.3 s ahead, from the state now and the steering
+over those 0.3 s. Data: today's attempt laps, 36 at Imola and 32 at Oschersleben. Script `passport_scripts_20261229/resp_model.py` (not
+published). A four-constant physics model (steering gain, understeer, grip limit, lag); a linear residual on 15 measured quantities; a bank of
+27 variants of the physics model weighted by their recent error.
+
+| Root-mean-square error, rad/s | Imola to Oschersleben | Oschersleben to Imola | Same track, other laps (Osch / Imola) |
+|---|---|---|---|
+| Hold the present rate | 0.138 | 0.154 | 0.137 / 0.156 |
+| Physics model | 0.074 | 0.085 | 0.074 / 0.085 |
+| with learned residual | 0.075 | 0.088 | 0.069 / 0.083 |
+| Model bank | 0.073 | 0.083 | 0.072 / 0.085 |
+| Bank with residual | 0.072 | 0.087 | 0.069 / 0.083 |
+
+- **The plain physics model carries over completely**: trained on the other track it is as good as on its own.
+- **The learned residual does not**: it helps 3 to 7 % on its own track and is nil or harmful (up to 4 % worse) on the other.
+- **The bank adds 1 to 2 %** on the other track. Near the limit (cornering hard with the front grip reading low) errors are 0.09 to 0.14 rad/s and
+  the bank helps as little.
+- **Nothing to build into the driver from this.** A better prediction needs better inputs or a better physical term, not more learning on these.
+- Limits: one car, linear residual, yaw rate only (not path error or speed), steering of the next 0.3 s taken as known.
