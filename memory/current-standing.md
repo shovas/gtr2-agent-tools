@@ -1,6 +1,6 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-**Passport, 2026-12-29, 21:25 (running, untested):** block `osch_ugin1` (script `passport_scripts_20261229/screen_ugin.sh`): ten attempts, five each with and without `--optimum-unwind-grip-inside 0.75` on one practice; starts about 21:35, ends about 23:20; rule in the ledger.
+**Passport, 2026-12-29, 21:25 (running, untested):** block `osch_ugin1` (script `passport_scripts_20261229/screen_ugin.sh`): ten attempts, five each with and without `--optimum-unwind-grip-inside 0.75` on one practice; starts about 21:20, ends about 23:10; rule in the ledger.
 
 **Passport, 2026-12-29, 21:05 (tested):** `--optimum-unwind-grip` 0.85 / 0.75 passed nothing (-0.17 s at 1.4 SE, -0.05 s): faster out of slow corners (every lap), slower in fast turns where the car already runs 1-2 m wide. Best stays **1:24.43**.
 
