@@ -858,3 +858,17 @@ three fast turns cost once, on the second flying lap, and nothing after). **Coul
 later lap that the learner does not see in time, or region returns that differ from the replay in the car. One block: one practice, ten
 attempts, five each, in the order off on on off off on on off off on. **Confirming block** if the five with it average at least 0.03 s and 3
 standard errors under the five without, every lap clean; adopted only if the confirmation agrees.
+
+**Result [M]** (block 20261229_231634, all ten attempts completed, every lap clean, no impacts, no track-limit counts). Best laps without:
+1:24.778, 1:24.799, 1:24.797, 1:24.742, 1:24.784 (mean 1:24.780). With: 1:24.506, 1:24.586, 1:24.636, 1:24.641, 1:24.504 (mean 1:24.575).
+**-0.205 s, standard error 0.032 (6.5 SE): the screen passes.** In all five attempts with it the car returned the three regions of the replay
+(about 1,400, 2,030 and 3,050 m), on the second flying lap, and no other. Gain by stretch over flying laps 2-4: 300-650 m -0.12 s, 1550-1800 m
+-0.11 s; 3120-3400 m still +0.07 s (the easing there stays 0.09 s a lap higher than without).
+
+**Read with care.** The arm without it was 0.15 to 0.25 s slower in this event than in the two earlier events of the same day (1:24.53,
+1:24.62), so the arm with it (1:24.58) is level with those events' arm without. The code path without the option is unchanged; the difference
+is between events. The comparison inside the block is the one that counts, and the confirming block repeats it in a new event.
+
+**Confirming block (written before driving, 2026-12-30, about 01:05).** Same options, a new practice, ten attempts, order reversed (with first).
+Adopted only if the five with it again average at least 0.03 s and 3 standard errors under the five without, every lap clean. **Predicted:**
+-0.10 to -0.20 s. **Could fail by:** this event's slow baseline having made the gain look larger than it is.
