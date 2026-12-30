@@ -931,3 +931,8 @@ each; the shifted line is kept only if at least 0.03 s and 3 standard errors fas
 
 **Predicted.** None to three places chosen; the chosen set 0.00 to 0.10 s faster; most likely nothing. **Could fail by:** an off-track where a
 shift meets the inside of a corner (about 955 m gave trouble with other lines), or shifts that pay alone and not together.
+
+**Run note (05:45).** The first event (block 20261230_045529) drove the practice and seeds 101 and 102, every lap counted clean; leaving the
+second session failed in the menus (the step to the main menu was not recognised), so the runner stopped with the game open. The game was
+closed by the navigator's own exit and the game folder restored. Seeds 103 to 107 follow in a second event; each session has its own offset in
+the fit, so the split costs nothing but the second practice.

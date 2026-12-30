@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-30, 05:45:** probe `osch_probe1` drove seeds 101 and 102 (leaving the second session failed in the menus, game left open; closed with `gtr2-nav.py exit`, game folder reverted). Seeds 103 to 107 in `osch_probe2` (`probe_line2.sh`), about 05:57 to 07:30.
+
 **Passport, 2026-12-30, 04:46 (running next):** line probe `osch_probe1` (script `passport_scripts_20261229/probe_line.sh`): practice and 7 sessions of 8 laps, `--optimum-line-trial 101..107 --optimum-line-trial-three 0.4`; starts about 04:58, ends about 07:00. Fit: `gtr2-line-trial.py --three 0.4 --path line_kept2.npz --min-t 2.5 SEED:LOG ...`; design and prediction in the ledger.
 
 **Passport, 2026-12-30, 04:37 (current plans finished):** no untried, evidence-backed change left for the 0.66 s to 1:23.728 (ledger, "What is left after the early-throttle learner"). Stages 4 to 6 on hold; nothing pushed. Scripts of the night's judging are in `scripts/gtr2_ui/runs/passport_scripts_20261229/`.
