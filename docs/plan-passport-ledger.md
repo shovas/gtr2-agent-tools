@@ -892,3 +892,14 @@ practice), then `optimum-q2` attempts, old (A) and old plus `--optimum-early-thr
 rule asks two of each; four narrow the judgement). **Pass:** B's mean best lap at most 0.08 s slower than A's, every B attempt clean and
 under 1:45.593. **Predicted:** -0.15 to 0.00 s. **Could fail by:** `--optimum-unwind-grip 0.85` everywhere (L.74) lost 0.5 s at Imola, mostly
 in one slow corner; if the loss there does not show as eased throttle, the learner will not take that corner back.
+
+**Result [M]** (block 20261230_030456, 03:05 to 04:32; all eight completed, every lap clean, no track-limit counts; impacts counted in both
+arms). Best laps (game time) without: 1:44.916, 1:44.831, 1:44.833, 1:44.984 (mean 1:44.891). With: 1:44.958, 1:44.991, 1:44.977, 1:44.942
+(mean 1:44.967). **+0.076 s, standard error 0.038: passes the rule (limit 0.08), by 0.004 s**, so within the limit and not shown to be within
+it. The prediction (-0.15 to 0.00) missed. **The learning costs on the first fast lap:** 1:45.624 against 1:45.115 (+0.51 s); in every attempt
+the car returned four corner regions on that lap, after the easing had taken back 0.2 to 0.7 s in each (1.5 s in one). The second fast lap
+still loses 0.09 s between 3,000 and 3,500 m and 0.03 s between 500 and 1,000 m, where less is taken back than the 0.2 s that returns a region.
+
+**Adopted for Passport attempts** (rule 4): `--optimum-early-throttle 0.75` joins the attempt settings in the plan; practice unchanged. **Not
+added to the Imola drivers,** where it costs. Best Oschersleben lap driven with it: **1:24.39** (20261230_020136), 0.67 s from #33's qualifying
+1:23.728. It is not general evidence of speed: one track gains 0.2 to 0.3 s, the other loses 0.08.
