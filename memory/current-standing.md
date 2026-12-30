@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-30, 04:37 (current plans finished):** no untried, evidence-backed change left for the 0.66 s to 1:23.728 (ledger, "What is left after the early-throttle learner"). Stages 4 to 6 on hold; nothing pushed. Scripts of the night's judging are in `scripts/gtr2_ui/runs/passport_scripts_20261229/`.
+
 **Passport, 2026-12-30, 04:35 (adopted):** `--optimum-early-throttle 0.75` is in the Passport attempt settings (`docs/plan-passport.md`). Imola check passed by 0.004 s: +0.076 s on the best lap, +0.51 s on the first fast lap (learning cost), all clean; not used by the Imola drivers. Best lap under settings in force 1:24.39 (target 1:23.728). Open idea: the learner sees only eased throttle, so it misses losses under 0.2 s a pass and losses that show in speed only.
 
 **Passport, 2026-12-30, 02:55 (early throttle confirmed; Imola check next):** `--optimum-early-throttle 0.75` confirmed at Oschersleben: -0.205 s (6.5 SE) and -0.299 s (8.8 SE), 20 attempts all clean. Not in the settings until the Imola check (rule 4): block `imola_early` (script `passport_scripts_20261229/check_early.sh`), q2 with and without, A B B A B A A B; rule in the ledger. Note: each practice draws its own random speed trials, so attempt times differ 0.25 s between events; compare only inside one event.

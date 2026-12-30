@@ -903,3 +903,15 @@ still loses 0.09 s between 3,000 and 3,500 m and 0.03 s between 500 and 1,000 m,
 **Adopted for Passport attempts** (rule 4): `--optimum-early-throttle 0.75` joins the attempt settings in the plan; practice unchanged. **Not
 added to the Imola drivers,** where it costs. Best Oschersleben lap driven with it: **1:24.39** (20261230_020136), 0.67 s from #33's qualifying
 1:23.728. It is not general evidence of speed: one track gains 0.2 to 0.3 s, the other loses 0.08.
+
+## What is left after the early-throttle learner (2026-12-30, 04:37; offline, 30 flying laps with it)
+
+- **Braking is not idle [measured].** The brake is on 21.2 s of a 84.6 s lap, but the speed falls with it (3.4 m/s2 at a light pedal to 12.9 at
+  a full one); only 0.7 s a lap has the brake on with the speed falling by under 3 m/s2.
+- **Neither pedal, 2.8 s a lap [measured]:** at 1,300 to 1,500 and 3,000 to 3,100 m the running-wide lift holds the throttle at zero while the
+  car is under its planned speed. Known; aiming inside (0.63 s slower) and a later lift (0.07 s slower) did not turn it into time.
+- **Gate still binding:** about 400 m (0.5 s a lap of full throttle, front grip reading 0.67) and 900 m. A lower level would gain little here and
+  probably fail the Imola check, which 0.75 passed by 0.004 s.
+- **Line:** the third line round measured nothing faster. **Braking limit:** above 13.0 m/s2 was rejected three times at Imola.
+
+**So:** no untried change with evidence behind it that could close the 0.66 s to #33's 1:23.728. Closing it needs a new mechanism, not a setting.
