@@ -777,3 +777,16 @@ speed plan, the wide lift and the learners still judge the intended line. Attemp
 **Predicted.** Eased throttle in attempts falls from about 1.4 to about 0.9 s a lap; attempts 0.10 to 0.30 s faster than the same-day control.
 **Could fail by:** the tighter path costing corner speed, or practice's lower ceiling at 1,410 m (0.972) staying in the plan. Three events: option,
 control, option; **adopted** if both option events are under the control mean by 0.03 s and 3 standard errors, attempts clean.
+
+**Result (2026-12-29, 19:30): rejected.** Attempts **1:25.08** (85.115, 85.064, 85.094, 85.047) against 1:24.45 in the same day's control: **0.63 s
+slower** in all four, every practice and attempt lap clean. The second option event was cancelled and the second control stopped after its
+practice: a gap this size in every attempt decides it (the written rule asked for both option events under the control).
+
+**What happened [measured].** The target moved 1.50 m (the cap) at 1,325 to 1,480 m, 1.43 m at 3,000 to 3,095 m, and 0.3 to 0.5 m on either side
+of the 2,030 m corner. The car did run less wide (at about 1,410 m, mean 0.97 to 0.46 m outside), so the first turn's lowest speed rose (37.7 to
+38.9 m/s). But full throttle eased for slides rose from 0.46 to 0.98 s a lap, and the laps lost 0.19 s from 1,960 to 2,200 m, 0.10 s on the
+straight after, and 0.23 s from 3,120 m to the line. The wide lift still cost 0.76 s (0.81 without).
+
+**What it teaches.** Running wide on the way out is how this car keeps its rear: asking for more lock there, on the throttle, trades a lift for a
+slide. The offset is not free error to be steered away. And the response is weak where the front is busy braking and turning. The option stays
+off.
