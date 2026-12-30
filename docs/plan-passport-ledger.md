@@ -1081,3 +1081,34 @@ Block 20261230_142951: one m1 practice, 8 attempts of 4 flying laps, four per ar
 - The corners the rule gives up that B kept (regions 4, 6 and 7) showed no time difference either way.
 - What stays: corner speed predicts which corners take early throttle back (three of three at each track), but refusing them beforehand saves
   only part of one lap (0.08 to 0.18 s) and can cost on the best lap.
+
+## Why the first practice laps are slow, and whether another track's limits can help (2026-12-30, 16:01; offline)
+
+Question (from the user's 2026-12-30 guidance): learning speed on an unfamiliar track. Method: per lap, time lost to the event's best attempt
+lap, split by running a simple forward simulation (the car's drive fitted on that attempt lap) on the speeds the plan asked on each lap.
+Scripts: `passport_scripts_20261229/gap_split.py` and `env_fit.py` (not published). Oschersleben: 8 events on `line_kept2`; Imola: 4 events on
+the built line. Medians, seconds:
+
+| Practice lap | Oschersleben: gap | of it, lower speeds asked | Imola: gap | of it, lower speeds asked |
+|---|---|---|---|---|
+| 1 | 6.1 | 6.2 | 3.6 | 4.0 |
+| 3 | 4.5 | 4.2 | 2.0 | 2.4 |
+| 5 | 2.7 | 2.6 | 1.6 | 1.8 |
+| 10 | 1.0 | -0.1 | 1.5 | 1.5 |
+
+- **The first laps' loss is the speed asked**, not the drive or the car's following of it (no longer only inferred). At Oschersleben every
+  corner starts at 0.87 to 0.94 of what attempts later ask (one fast bend at 1.04) and climbs evenly by about the 1.5 % step; all are within
+  2 % by lap 10. What is left at lap 10 is not asked speed (practice carries more fuel).
+- At Imola the built line starts nearer (0.94 to 0.99) except two corners (1,480 m 0.91; the 3,140 m chicane 0.80, held all practice).
+- The simulation is faster than the car (0.6 s a lap at Oschersleben, 2.9 s at Imola), so only differences between laps are used.
+
+**Can limits measured on the other track give a better start?** A cornering envelope, lateral acceleration = a + b x speed squared, fitted on one
+track's ten corners and applied to the other's line curvature:
+
+- It is right on average (predicted over demonstrated 1.02 and 0.97) but scatters more than the line file's own speeds (0.069 and 0.066
+  against 0.044 and 0.055), and overshoots badly where the limit is not cornering (1.22 at 1,410 m, 1.15 at the 3,140 m chicane).
+- Start rules tried offline: raising a corner towards that envelope changes little at Oschersleben and nothing at Imola; raising every corner's
+  start to 0.95 puts two Imola corners over what was ever driven, 0.97 puts six.
+- **No rule to build.** How far a corner can climb differs by track (about 9 % at Oschersleben, 4 % at Imola) and neither the line nor another
+  track's envelope says it beforehand. Faster learning has to come from better evidence on the laps being driven, not a higher start.
+- Limits: ten corners a track, one car, curvature from the line rather than the driven path, no grade or camber.

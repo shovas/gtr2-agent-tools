@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-30, 16:01 (offline, tested on logs):** first practice laps lose their time to the speed asked (6.2 of 6.1 s on lap 1 at Oschersleben), climbing evenly; a cornering envelope from the other track predicts worse than the line's own speeds, so no better-start rule. Faster learning must come from evidence on the laps driven. Ledger, "Why the first practice laps are slow".
+
 **Passport, 2026-12-30, 15:57 (tested, not adopted):** early throttle below 29 m/s at Oschersleben: best lap +0.042 s slower (3.1 SE, all at the 2,030 m exit; cause unknown), second lap -0.08 s, 32 laps clean; Imola was fine. Stays off. Nothing is driving. Next: offline work from the 2026-12-30 guidance (transferable prediction from physical variables).
 
 **Passport, 2026-12-30, 14:19 (running next):** Imola test of early throttle below 29 m/s: second flying lap 0.18 s faster than plain early throttle (1.8 SE, just short of the 0.2 predicted), best lap +0.02, no corner taken back, 36 laps clean. Next block `osch_below` (script `passport_scripts_20261229/osch_below.sh`): early against early-below, four each, line shifts in both; rule in the ledger.
