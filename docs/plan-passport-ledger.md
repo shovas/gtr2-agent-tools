@@ -961,7 +961,7 @@ lap: B is kept only if at least 0.03 s and 3 standard errors faster and every B 
 0.370 s of the fit (places chosen because they measured fast overstate). **Could fail by:** an off-track (the probe had two in 49 trial laps),
 or shifts that pay alone and not together.
 
-**Confirmation, first event (09:24; block 20261230_073929).** All 40 laps clean. Best clean lap of each attempt:
+**Confirmation, first event (09:22; block 20261230_073929).** All 40 laps clean. Best clean lap of each attempt:
 
 | Arm | Attempts, s | Mean |
 |---|---|---|

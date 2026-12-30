@@ -1,6 +1,6 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-**Passport, 2026-12-30, 09:24 (extension running next):** line confirmation undecided: nine shifts -0.114 s (2.0 SE), 40 laps clean, best 1:24.13 (not adopted). Second event `osch_line_confirm2` (script `confirm_line2.sh`, 8 attempts a side), about 09:36 to 12:10; rule in the ledger.
+**Passport, 2026-12-30, 09:22 (extension running next):** line confirmation undecided: nine shifts -0.114 s (2.0 SE), 40 laps clean, best 1:24.13 (not adopted). Second event `osch_line_confirm2` (script `confirm_line2.sh`, 8 attempts a side), about 09:33 to 12:10; rule in the ledger.
 
 **Passport, 2026-12-30, 07:30 (confirming next):** probe done (40 laps used): 9 places chosen, 0.370 s summed, of it 0.241 the noisy 2030 m exit (inferred inflated by two slow laps). `--optimum-line-shift` also scaled speeds; fixed (shift file says `speeds: false`). Block `osch_line_confirm` (script `passport_scripts_20261229/confirm_line.sh`): line vs shifts, 5 attempts each, starts about 07:45, ends about 09:30; rule in the ledger.
 
