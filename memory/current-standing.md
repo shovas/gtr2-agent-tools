@@ -1,6 +1,6 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-**Passport, 2026-12-29, 23:45 (running, untested):** block `osch_early1` (script `passport_scripts_20261229/screen_early.sh`): ten attempts, five each with and without `--optimum-early-throttle 0.75` (per-corner learner, learns in the attempt) on one practice; starts about 23:55, ends about 01:40; rule in the ledger.
+**Passport, 2026-12-29, 23:05 (running, untested):** block `osch_early1` (script `passport_scripts_20261229/screen_early.sh`): ten attempts, five each with and without `--optimum-early-throttle 0.75` (per-corner learner, learns in the attempt) on one practice; starts about 23:17, ends about 01:00; rule in the ledger.
 
 **Passport, 2026-12-29, 23:00 (tested):** `--optimum-unwind-grip-inside 0.75` did not pass (-0.06 s at 1.1 SE; flying laps -0.09 s, all clean). Slow exits gained every lap, 2,030 m lost it back (drifts out after the early throttle). New best lap **1:24.30** (with the rule). Lesson: which corner takes early throttle shows in stretch times, not in the car's present state.
 

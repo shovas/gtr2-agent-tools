@@ -842,7 +842,7 @@ but the failure written down happened: at about 2,030 m the car is inside its li
 back (0.12 to 0.40 s a lap), so 1,960 to 2,500 m lost 0.13 s. There the gate's cap is the better throttle. What the car does now does not say
 which corner takes early throttle; the stretch times do, and clearly (a slow exit's six laps at one setting do not overlap the six at the other).
 
-### Early exit throttle, kept only where the car does not take it back (written before driving, 2026-12-29, 23:45)
+### Early exit throttle, kept only where the car does not take it back (written before driving, 2026-12-29, 23:05)
 
 **Change.** `--optimum-early-throttle 0.75` (`EarlyThrottle`): from the second flying lap every corner region starts with all the spare exit
 throttle already at a grip reading of 0.75. After a pass of a region in which this added more than 0.1 full-throttle seconds and the easing
