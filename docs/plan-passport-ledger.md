@@ -960,3 +960,18 @@ A B B A A B B A A B, adopted attempt settings, `--optimum-line-shift shifts_thre
 lap: B is kept only if at least 0.03 s and 3 standard errors faster and every B lap is clean. **Predicted:** B 0.05 to 0.20 s faster, under the
 0.370 s of the fit (places chosen because they measured fast overstate). **Could fail by:** an off-track (the probe had two in 49 trial laps),
 or shifts that pay alone and not together.
+
+**Confirmation, first event (09:24; block 20261230_073929).** All 40 laps clean. Best clean lap of each attempt:
+
+| Arm | Attempts, s | Mean |
+|---|---|---|
+| A, the line | 84.308, 84.283, 84.535, 84.254, 84.324 | 84.341 |
+| B, nine shifts | 84.201, 84.249, 84.280, 84.130, 84.275 | 84.227 |
+
+B is 0.114 s faster, standard error 0.057 (2.0): more than 0.03 s, short of 3 standard errors. Every B attempt beat A's mean, and B's 84.130 is
+the fastest lap driven at this track so far (1:24.13; 0.40 s from the 1:23.728 target), under settings not adopted.
+
+**Extension (written before driving).** The pass rule of 2026-12-18 calls 1 to 3 standard errors undecided: add pairs. A second event, eight
+attempts each, A B B A four times. Judged on both events together, each event's own mean taken out, since two practices differ: B is adopted if
+the pooled difference is at least 0.03 s and 3 standard errors and every B lap of both events is clean; rejected under 1 standard error.
+**Predicted:** pooled 0.05 to 0.12 s. **Could fail by:** the first event having flattered B, or an off-track.
