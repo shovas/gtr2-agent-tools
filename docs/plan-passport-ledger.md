@@ -1098,7 +1098,7 @@ the built line. Medians, seconds:
 
 - **The first laps' loss is the speed asked**, not the drive or the car's following of it (no longer only inferred). At Oschersleben every
   corner starts at 0.87 to 0.94 of what attempts later ask (one fast bend at 1.04) and climbs evenly by about the 1.5 % step; all are within
-  2 % by lap 10. What is left at lap 10 is not asked speed (practice carries more fuel).
+  2.3 % by lap 10. What is left at lap 10 is not asked speed (practice carries more fuel).
 - At Imola the built line starts nearer (0.94 to 0.99) except two corners (1,480 m 0.91; the 3,140 m chicane 0.80, held all practice).
 - The simulation is faster than the car (0.6 s a lap at Oschersleben, 2.9 s at Imola), so only differences between laps are used.
 
