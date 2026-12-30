@@ -1157,3 +1157,26 @@ everywhere (worst single case 3 %, at 2,655 m in today's last practice). Over a 
 forward simulation (`passport_scripts_20261229/holds.py`). That goes with the attempts' times (correlation 0.8), but settings were changed
 between those events, so it is not evidence of cause. **So** no sign that one practice's chance teaches a false corner speed that another
 avoids. A limit every practice shares cannot be seen this way; only driving faster there can show it.
+
+## Second line probe: the result, and its confirmation (written before driving, 2026-12-30, 18:12)
+
+**Result** (block 20261230_161523). Practice and seeds 201 to 207 driven; all 56 flying laps of the probe clean; 42 laps in the fit (laps 3 to 8),
+none left out. Seven places chosen, 0.095 s a lap if the effects add up:
+
+| Corner (about, m) | Place and side | Against the adopted line, s (standard error) | With the move, m inside |
+|---|---|---|---|
+| 445 | exit inside | -0.018 (0.004) | 0.4 (new) |
+| 905 | entry inside, apex inside | -0.013 (0.002), -0.012 (0.002) | 0.8 |
+| 1410 | entry inside | -0.009 (0.001) | 0.8 |
+| 1625 | entry inside, apex inside | -0.012 (0.003), -0.016 (0.003) | 0.8 |
+| 3000 | apex inside | -0.015 (0.005) | 0.8 |
+
+The prediction (one to five places, most of the first nine with nothing more) was wrong: seven places, six of them places already moved once, so
+those were not yet at their best. The 2,030 m exit, adopted on a doubtful reading, showed nothing more either way (its stretch is still too noisy
+to read).
+
+**Confirmation.** One practice, then sixteen attempts of 4 laps, the adopted line (A, `shifts_three_20261230.json`) against both probes together
+(B, `shifts_round2_20261230.json`), A B B A four times, adopted attempt settings. Script `passport_scripts_20261229/confirm_round2.sh`. Judged on
+each attempt's best clean lap: B is adopted if at least 0.03 s and 3 standard errors faster and every B lap is clean; 1 to 3 standard errors:
+add pairs; under 1: rejected. **Predicted:** B 0.02 to 0.08 s faster. **Could fail by:** shifts that pay alone and not together, or an off-track
+where 0.8 m inside meets a kerb (the probe drove each of these places there, singly and in mixtures, without one).
