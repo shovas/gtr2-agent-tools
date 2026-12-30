@@ -11,6 +11,7 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Be a general racing driver that happens to know Imola well: skill and knowledge of the car carry over, so that each new circuit is easier than the last. Learning a track is no weakness; having to relearn the car at every track is (2026-12-26).
 - Match, then beat, real-world lap times with human-like inputs and no driving aids (2026-11-22, 2026-12-16).
 - Keep finding better ways to drive the car, rather than more precise ways to drive the same lap (2026-12-16).
+- Priorities, in order (2026-12-30): competent on an unfamiliar track with very little practice; using the car's abilities by observing, predicting and adapting; clean and competitive across conditions; real lap times. A track target met by specialised tuning is worth less than what makes the next circuit's target easier. Ask: if another circuit came tomorrow, how much of today's work would help at once?
 
 ## Driving
 
@@ -24,6 +25,8 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Meet an unfamiliar demand with less confidence than a familiar one: keep apart what a model predicts, what the car has done, what similar situations suggest and what is untested (2026-12-26).
 - Conservative driving is not evidence that the tyres are at their limit. Keep apart what was shown possible, what was shown to saturate, and what nobody has tested; missing evidence never shows spare grip (2026-12-16).
 - Judge robustness beside lap time: other fuel loads, worn tyres, less grip, small disturbances (2026-12-14).
+- Keep the physical model and learn only where the car differs from it, with a stated uncertainty (2026-12-30).
+- Layers must not teach each other false limits: for each limitation know what was asked, what was commanded, what changed it, how the car answered and whether the learner's conclusion follows (2026-12-30).
 
 ## Experiments
 

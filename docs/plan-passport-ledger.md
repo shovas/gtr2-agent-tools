@@ -975,3 +975,52 @@ the fastest lap driven at this track so far (1:24.13; 0.40 s from the 1:23.728 t
 attempts each, A B B A four times. Judged on both events together, each event's own mean taken out, since two practices differ: B is adopted if
 the pooled difference is at least 0.03 s and 3 standard errors and every B lap of both events is clean; rejected under 1 standard error.
 **Predicted:** pooled 0.05 to 0.12 s. **Could fail by:** the first event having flattered B, or an off-track.
+
+## How fast the driver learns, from the records (2026-12-30, 11:02; offline)
+
+`scripts/gtr2-learning-curve.py` (new): lap time by lap number, practices (50 L, ten laps) apart from attempts (15 L, after that practice).
+Settings are pooled as driven, so this describes and compares nothing exactly. Medians, seconds:
+
+| Line | Practice lap 1 | lap 3 | lap 5 | lap 10 | Attempt lap 1 | lap 2 | lap 3 |
+|---|---|---|---|---|---|---|---|
+| Oschersleben, line_kept2 (37 practices, 164 attempts) | 89.87 | 88.31 | 86.77 | 85.21 | 85.70 | 84.85 | 84.71 |
+| Oschersleben, automatic line as first brought (29, 81) | 91.08 | 89.50 | 88.31 | 86.91 | 87.55 | 87.08 | 86.94 |
+| Imola, automatic line with the approach ceiling (12, 44) | 114.99 | 113.15 | 111.68 | 110.04 | 109.82 | 109.22 | 109.22 |
+| Imola, the built line, no ceiling (88, 211) | 108.33 | 106.67 | 106.47 | 106.20 | 106.91 | 105.67 | 105.54 |
+
+- **On a line never driven, the first lap is 4 to 5 s off what the same settings do after practice, and ten laps do not finish the climb.**
+  The approach ceiling sets that pace (every corner starts at 0.93 of the plan and climbs 1.5 % a clean lap); with a known plan (the last row)
+  the loss is about 1.5 s and gone by lap 3. Learning speed on an unfamiliar track is mostly the ceiling's caution.
+- Earlier attempts to hurry it failed for their own reasons (start 0.95: the section factors froze lower; a larger step on one pass's
+  evidence, change 15: off at 1,380 m). What neither had is a reason to believe a corner has margin before driving it faster.
+
+## Which corners take early throttle: a rule tried across tracks (2026-12-30, 11:02; offline)
+
+From 28 attempts (20 at Oschersleben, 8 at Imola, half with `--optimum-early-throttle 0.75`): each corner's state on the laps without it,
+against whether the learner took it back on the laps with it. 18 corners; no track name, distance or learned factor among the measures.
+
+- **Corner speed and gear separate them on both tracks** (rank correlation with the share of attempts that revoked: speed +0.82 and +0.68,
+  gear +0.85 and +0.75). Grip readings, sideslip, steering unwind and the curvature ahead do not.
+- At Oschersleben the gain sits in two slow corners (445 and 1,625 m, planned 26 and 25 m/s, 0.12 s each); the corners that took it back
+  gained nothing. At Imola three corners take it back (planned 44, 33 and 35 m/s), costing 0.07, 0.07 and 0.16 s on the first pass with it.
+- **Rule chosen on Oschersleben alone:** no early throttle in a corner whose planned minimum is 29 m/s or more (between the fastest corner
+  that gained, 26.1, and the slowest that took it back, 30.1). Applied unchanged to Imola it blocks all three revoked corners above, and
+  gives up one corner that gained 0.02 s. It misses one Imola corner (the last, 23 m/s, revoked), and the 3,140 m chicane loses 0.12 s with
+  early throttle without being revoked, by this rule or the learner.
+- **Limits.** One car, two tracks, 18 corners; both tracks were looked at before the threshold was written down, so the Imola figures are not
+  an independent test. Why speed matters is not shown (inferred: at speed the exit is front-limited and the car runs wide).
+
+**Test (written before the option is built).** `--optimum-early-throttle-below 29`: corners with a planned minimum of 29 m/s or more start as
+taken back; the learner acts on the rest as now. Imola first, plain m1 practice, q2 attempts off (A), early throttle (B), early throttle
+below 29 (C), four of each. **Predicted:** C's first early lap (the second flying lap) 0.2 s or more faster than B's and within 0.1 s of A's;
+best laps of C within 0.05 s of B's. Then Oschersleben, B against C: same best lap, fewer revocations. **Adopted** as the attempts' setting
+if C is not slower than B on the best lap by more than 0.03 s and its second lap is faster; all laps clean.
+
+## What the line probe's picks have in common (2026-12-30, 11:02; offline)
+
+- Eight of the nine moves are towards the inside at a corner's entry or apex, with the speeds unchanged: a shorter path at the same speed. A
+  0.4 m move through a slow corner saves about 0.6 m of road, 0.02 s, which is the size measured. So the builder left road unused where the
+  car was not at its limit; it says nothing yet about a tighter line at higher speeds.
+- The reader now also fits each stretch with laps far off the rest counted for little (`gtr2-line-trial.py`, printed beside the plain fit).
+  The 2,030 m exit falls from -0.241 (0.080) to -0.127 (0.056), under the 2.5 standard errors a pick needs; the other eight picks do not
+  change. The confirmation under way keeps the nine as written; the robust reading is the one to use next time.
