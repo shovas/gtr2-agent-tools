@@ -988,9 +988,10 @@ Settings are pooled as driven, so this describes and compares nothing exactly. M
 | Imola, automatic line with the approach ceiling (12, 44) | 114.99 | 113.15 | 111.68 | 110.04 | 109.82 | 109.22 | 109.22 |
 | Imola, the built line, no ceiling (88, 211) | 108.33 | 106.67 | 106.47 | 106.20 | 106.91 | 105.67 | 105.54 |
 
-- **On a line never driven, the first lap is 4 to 5 s off what the same settings do after practice, and ten laps do not finish the climb.**
-  The approach ceiling sets that pace (every corner starts at 0.93 of the plan and climbs 1.5 % a clean lap); with a known plan (the last row)
-  the loss is about 1.5 s and gone by lap 3. Learning speed on an unfamiliar track is mostly the ceiling's caution.
+- **On a line never driven, the first practice lap is 3.5 to 5 s slower than the first lap of an attempt after practice, and ten laps do not
+  finish the climb.** With a known plan (the last row) the same gap is about 1.4 s, so that much is fuel and cold tyres, and gone by lap 3; the
+  rest is the approach ceiling (every corner starts at 0.93 of the plan and climbs 1.5 % a clean lap). Learning speed on an unfamiliar track is
+  mostly the ceiling's caution (inferred: no practice without the ceiling was compared here).
 - Earlier attempts to hurry it failed for their own reasons (start 0.95: the section factors froze lower; a larger step on one pass's
   evidence, change 15: off at 1,380 m). What neither had is a reason to believe a corner has margin before driving it faster.
 
