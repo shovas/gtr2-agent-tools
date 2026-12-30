@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-29, 19:50 (running, untested):** block `osch_ug1` (script `passport_scripts_20261229/screen_ug.sh`): attempts with `--optimum-unwind-grip` 1.0, 0.85, 0.75, 0.75, 0.85, 1.0 on one practice; starts about 20:00, ends about 21:10; rule in the ledger. The unwind gate takes 4.4 s of full throttle a lap (easing 1.2).
+
 **Passport, 2026-12-29, 19:30 (tested):** `--optimum-line-fix` REJECTED: 1:25.08 against 1:24.45 (all clean). Aiming inside where the car runs wide halved the error at ~1,410 m but doubled the slide-eased throttle; do not steer the exit offset away. Remaining events cancelled. Best stays **1:24.43**.
 
 **Passport, 2026-12-29, 18:42 (superseded):** three events started (`--optimum-line-fix 0.6`, control, option; `osch_line1`, `osch_ctl7`, `osch_line2`, script `passport_scripts_20261229/linev.sh`), end about 21:15; prediction and rule in the ledger ("Aiming inside where the car runs wide"). Cause (measured offline): tracker leaves a sideslip offset, 1.5-1.8 m outside at ~1,410 and ~3,040 m, so the wide lift fires.

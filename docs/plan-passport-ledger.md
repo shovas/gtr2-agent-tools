@@ -790,3 +790,18 @@ straight after, and 0.23 s from 3,120 m to the line. The wide lift still cost 0.
 **What it teaches.** Running wide on the way out is how this car keeps its rear: asking for more lock there, on the throttle, trades a lift for a
 slide. The offset is not free error to be steered away. And the response is weak where the front is busy braking and turning. The option stays
 off.
+
+## More throttle out of slow corners where the tyres have it spare (written before driving, 2026-12-29, 19:50)
+
+**Measured offline** over the day's 40 control attempt laps, full-throttle seconds a lap taken by each limit: **the unwind gate 4.39**, the slide
+easing 1.24, the governor 0.24. At the slow exits it holds 0.27 to 0.75 throttle with the front reading 0.7 to 0.86 and the rear 0.8 to 0.93,
+and the car runs about 1 m/s under its plan there. Its allowance for spare grip (`--optimum-unwind-grip`, K25) is none at a reading of 0.6
+and all at **1.0**, a value set at Imola, where adding the allowance was worth 0.22 s. A reading of 0.85 already leaves the tyre well short of
+its peak (cornering force per load 1.31 of 1.6).
+
+**Change.** `--optimum-unwind-grip 0.85`, and 0.75 as the second point, in attempts only: the same practice for all.
+
+**Predicted.** 0.85 is 0.05 to 0.20 s faster than 1.0; 0.75 is faster still or shows the limit (slides, the slide easing taking it back, or a
+wide lift). **Could fail by:** the extra throttle unloading the front and running wide, or rear slides that the easing then cuts. One block: one
+practice, six attempts (1.0, 0.85, 0.75, 0.75, 0.85, 1.0). A value goes to a **confirming block** if its two attempts average at least 0.03 s
+and 3 standard errors under the two at 1.0 with every lap clean; adopted only if the confirmation says the same.
