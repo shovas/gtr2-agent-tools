@@ -48,7 +48,19 @@ def fit(diff, pattern):
     return c[:-1], np.sqrt(np.diag(np.linalg.inv(A.T @ A))[:-1] * (r @ r) / dof)
 
 
-def fit_three(T, levels, session, lap):
+def huber(A, T, k=1.345, rounds=20):
+    """Weights (0..1) of a Huber fit of T on A: a lap far off the others counts for little instead of bending every shift of its stretch."""
+    w = np.ones(len(T))
+    for _ in range(rounds):
+        sw = np.sqrt(w)
+        c = np.linalg.lstsq(A * sw[:, None], T * sw, rcond=None)[0]
+        r = T - A @ c
+        s = 1.4826 * np.median(np.abs(r - np.median(r)))
+        w = np.minimum(1.0, k * max(s, 1e-6) / np.maximum(np.abs(r), 1e-9))
+    return w
+
+
+def fit_three(T, levels, session, lap, robust=False):
     """T: one stretch's time per lap; levels: that stretch's shifts per lap (-1, 0, 1); session: an integer per lap, each with its own offset;
     lap: the lap number, for one straight trend (fuel, tyres) common to the sessions.
     Returns, per shift, the time of level +1 and of level -1 against the line itself (laps x 2 columns) and their standard errors."""
@@ -56,6 +68,9 @@ def fit_three(T, levels, session, lap):
     k = L.shape[1]
     ids = np.unique(session)
     A = np.c_[L, L ** 2, np.asarray(lap, float) - np.mean(lap), (np.asarray(session)[:, None] == ids[None, :]).astype(float)]
+    if robust:      # the same least squares on weighted rows; the standard errors are then approximate
+        sw = np.sqrt(huber(A, T))
+        A, T = A * sw[:, None], T * sw
     c, _, rank, _ = np.linalg.lstsq(A, T, rcond=None)
     dof = len(T) - rank
     if rank < A.shape[1] or dof < 1:
@@ -123,9 +138,10 @@ def main():
         for j, x in enumerate(g):
             cols = [3 * i + w for i in x for w in range(3)]
             c, e = fit_three(T[:, j], P[:, cols], np.array(ses), np.array(num))
+            c2, e2 = fit_three(T[:, j], P[:, cols], np.array(ses), np.array(num), robust=True)
             print("%5.0f to %5.0f m:" % win[j])
-            for k, c_, e_ in zip(cols, c, e):
-                print("      corner %d %-5s in %+.3f (%.3f)  out %+.3f (%.3f)" % (k // 3, NAMES[k % 3], c_[0], e_[0], c_[1], e_[1]))
+            for k, c_, e_, c2_, e2_ in zip(cols, c, e, c2, e2):
+                print("      corner %d %-5s in %+.3f (%.3f)  out %+.3f (%.3f)   without the odd laps' pull: in %+.3f (%.3f)  out %+.3f (%.3f)" % (k // 3, NAMES[k % 3], c_[0], e_[0], c_[1], e_[1], c2_[0], e2_[0], c2_[1], e2_[1]))
                 best = int(np.argmin(c_))
                 if np.isfinite(e_[best]) and c_[best] <= -a.min_t * e_[best]:
                     use[k], gain = (1.0, -1.0)[best], gain - c_[best]

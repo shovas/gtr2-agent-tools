@@ -1015,6 +1015,10 @@ def t_line_trial_three():
     c, e = R.fit_three(T, P, ses, num)
     want = np.c_[lin + cur, -lin + cur]
     check("line probe: the time at each level recovered within three standard errors, session offsets and lap trend taken out", (np.abs(c - want) < 3.0 * e).all() and e.max() < 0.01, "%s +- %s" % (np.round(c, 3).tolist(), np.round(e, 3).tolist()))
+    T[[5, 17]] += 0.8      # two laps that lost most of a second for reasons of their own
+    c1, _ = R.fit_three(T, P, ses, num)
+    c2, _ = R.fit_three(T, P, ses, num, robust=True)
+    check("line probe: two slow laps of their own bend the plain fit, not the robust one", np.abs(c1 - want).max() > 0.03 and np.abs(c2 - want).max() < 0.015, "plain %.3f robust %.3f" % (np.abs(c1 - want).max(), np.abs(c2 - want).max()))
 
 
 def t_event_memory():

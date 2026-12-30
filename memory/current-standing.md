@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-30, 12:04 (tested, adopted):** nine 0.4 m line moves (`shifts_three_20261230.json`) in Passport attempts at Oschersleben: -0.111 s over two events (4.3 SE), 72 laps clean, best **1:24.07** (target 1:23.728). Offline: corner speed separates the corners that take early throttle back; `--optimum-early-throttle-below 29` to build and test, Imola first. Do not label attempts by their position: read each record's options.
+
 **Passport, 2026-12-30, 09:22 (extension running next):** line confirmation undecided: nine shifts -0.114 s (2.0 SE), 40 laps clean, best 1:24.13 (not adopted). Second event `osch_line_confirm2` (script `confirm_line2.sh`, 8 attempts a side), about 09:33 to 12:10; rule in the ledger.
 
 **Passport, 2026-12-30, 07:30 (confirming next):** probe done (40 laps used): 9 places chosen, 0.370 s summed, of it 0.241 the noisy 2030 m exit (inferred inflated by two slow laps). `--optimum-line-shift` also scaled speeds; fixed (shift file says `speeds: false`). Block `osch_line_confirm` (script `passport_scripts_20261229/confirm_line.sh`): line vs shifts, 5 attempts each, starts about 07:45, ends about 09:30; rule in the ledger.

@@ -1025,3 +1025,18 @@ if C is not slower than B on the best lap by more than 0.03 s and its second lap
 - The reader now also fits each stretch with laps far off the rest counted for little (`gtr2-line-trial.py`, printed beside the plain fit).
   The 2,030 m exit falls from -0.241 (0.080) to -0.127 (0.056), under the 2.5 standard errors a pick needs; the other eight picks do not
   change. The confirmation under way keeps the nine as written; the robust reading is the one to use next time.
+
+## Line shifts adopted (2026-12-30, 12:04)
+
+The extension (block 20261230_093151): 16 attempts, all 64 laps clean.
+
+| Best clean lap, s | Line (A) | Nine shifts (B) | B - A | standard errors |
+|---|---|---|---|---|
+| First event, 5 attempts a side | 84.341 | 84.227 | -0.114 | 2.0 |
+| Second event, 8 attempts a side | 84.275 | 84.167 | -0.109 | 4.4 |
+| Both, each event's own mean taken out | | | **-0.111** | **4.3** (error 0.026) |
+
+Passes the rule written before driving (at least 0.03 s, 3 standard errors, every B lap clean): **adopted** for Passport attempts on
+Oschersleben. Predicted 0.05 to 0.12 pooled. All 8 B attempts of the second event were under the A mean. Fastest lap **1:24.07** (84.072), 0.34 s
+from the 1:23.728 target and 0.53 s from pole. Which of the nine moves earn the time is not measured: the set was tested whole, and the
+2,030 m exit is doubtful on the robust fit.
