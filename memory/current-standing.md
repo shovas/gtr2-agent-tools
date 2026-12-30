@@ -1,5 +1,9 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-29, 21:25 (running, untested):** block `osch_ugin1` (script `passport_scripts_20261229/screen_ugin.sh`): ten attempts, five each with and without `--optimum-unwind-grip-inside 0.75` on one practice; starts about 21:35, ends about 23:20; rule in the ledger.
+
+**Passport, 2026-12-29, 21:05 (tested):** `--optimum-unwind-grip` 0.85 / 0.75 passed nothing (-0.17 s at 1.4 SE, -0.05 s): faster out of slow corners (every lap), slower in fast turns where the car already runs 1-2 m wide. Best stays **1:24.43**.
+
 **Passport, 2026-12-29, 19:50 (running, untested):** block `osch_ug1` (script `passport_scripts_20261229/screen_ug.sh`): attempts with `--optimum-unwind-grip` 1.0, 0.85, 0.75, 0.75, 0.85, 1.0 on one practice; starts about 20:00, ends about 21:10; rule in the ledger. The unwind gate takes 4.4 s of full throttle a lap (easing 1.2).
 
 **Passport, 2026-12-29, 19:30 (tested):** `--optimum-line-fix` REJECTED: 1:25.08 against 1:24.45 (all clean). Aiming inside where the car runs wide halved the error at ~1,410 m but doubled the slide-eased throttle; do not steer the exit offset away. Remaining events cancelled. Best stays **1:24.43**.
