@@ -1021,6 +1021,15 @@ def t_line_trial_three():
     check("line probe: two slow laps of their own bend the plain fit, not the robust one", np.abs(c1 - want).max() > 0.03 and np.abs(c2 - want).max() < 0.015, "plain %.3f robust %.3f" % (np.abs(c1 - want).max(), np.abs(c2 - want).max()))
 
 
+def t_early_throttle_below():
+    """A blocked region starts as taken back and stays so; the others are tried and can be taken back as before."""
+    from gtr2_driving.optimum import longitudinal as LO
+    e = LO.EarlyThrottle(3, [False, True, False])
+    first = [e.step(j, 0.2, 0.3)[0] for j in (0, 1, 2)]
+    again = e.step(0, 0.0, 0.0)[0]
+    check("early throttle: a blocked corner gets none from the start, the others until taken back", first == [False, True, False] and again is True and LO.EarlyThrottle(3).revoked == [False] * 3, "%s %s" % (first, again))
+
+
 def t_event_memory():
     """Q-min: practice's factors come back exactly for the same track, car, path and plan, and are refused for anything else, damaged or gone."""
     import argparse, tempfile
@@ -2032,6 +2041,7 @@ def main():
     t_line_fix()
     t_early_throttle()
     t_line_trial_three()
+    t_early_throttle_below()
     t_room()
     t_stack()
     t_holdback()

@@ -468,6 +468,7 @@ def main():
     ap.add_argument("--optimum-light-wheel", action="store_true", help="plan L K44: with a driven wheel off the ground the throttle may only rise slowly, until both carry load again")
     ap.add_argument("--optimum-unwind-grip", type=float, default=0.0, help="plan L K25: past the turn's tightest point the K9 unwind gate also allows the throttle the tyres have left: none when the worse axle's load-weighted grip is at 0.6 (the measured peak of the tyre curve), all of it at this level; never under the K9 cap; not on the out-lap (0 = off)")
     ap.add_argument("--optimum-early-throttle", type=float, default=0.0, metavar="G", help="with --optimum-unwind-grip: from the second flying lap every corner region starts with all the spare exit throttle already at grip reading G; a region whose pass had more than 0.2 s of that pass's throttle taken back by the easing goes back to the usual level for the rest of the session (0.75; 0 = off)")
+    ap.add_argument("--optimum-early-throttle-below", type=float, default=0.0, metavar="V", help="with --optimum-early-throttle: a corner whose planned minimum speed is V m/s or more gets no early throttle (2026-12-30; 0 = every corner is tried). Read off one car on two tracks, experimental")
     ap.add_argument("--optimum-unwind-grip-inside", type=float, default=0.0, metavar="G", help="with --optimum-unwind-grip: while the car is on or inside its line, all of the spare throttle is allowed already at grip reading G, rising back to --optimum-unwind-grip as the car is, or in 0.5 s would be, 0.5 m outside it (0 = off)")
     ap.add_argument("--optimum-unwind-under", type=float, default=0.0, help="plan L K9e: with --optimum-unwind-ellipse, the extra throttle applies only while the car is at least this far (m/s) under the plan's speed here; the plan is the feasible speed on the line, so the release cannot carry the car over it (0 = off)")
     ap.add_argument("--optimum-min-learn", type=float, default=0.0, help="plan L K12: event-scoped brake-target learner (with --optimum-accel-law): after each pass of a plan corner minimum, the braking target there rises by this gain x (plan minimum - the car's lowest speed within 80 m after it), 0 to 2.5 m/s, lowered again when the car overshoots; nothing is kept after the run (0 = off)")
@@ -1367,7 +1368,11 @@ def main():
                     from gtr2_driving.optimum import linetrial as olt_
                     at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
                     rid_, starts_ = olt_.regions(at_, d_["v"])
-                    opt_["early"] = {"l": olo_.EarlyThrottle(len(starts_)), "rid": rid_}
+                    below_ = args.optimum_early_throttle_below      # a corner planned at this speed or more gets no early throttle at all
+                    fast_ = [bool(d_["v"][i_] >= below_) for i_ in at_] if below_ > 0.0 else []
+                    opt_["early"] = {"l": olo_.EarlyThrottle(len(starts_), fast_), "rid": rid_}
+                    if fast_:
+                        print("optimum early throttle: none in corners planned at %g m/s or more: " % below_ + " ".join("%.0f" % d_["s"][i_] for i_, f_ in zip(at_, fast_) if f_) + " m", flush=True)
                     print("optimum early throttle: level %g until a corner takes it back; regions from " % args.optimum_early_throttle + " ".join("%.0f" % d_["s"][i_] for i_ in starts_) + " m", flush=True)
                 if args.optimum_time_learn:      # plan M: each corner's planned speed learned from its time
                     from gtr2_driving.optimum import linetrial as olt_, timelearn as otl_

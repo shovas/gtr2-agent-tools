@@ -142,11 +142,12 @@ class EarlyThrottle:
     when a pass in which that level added more than ADDED full-throttle seconds also had more than CUT seconds taken back by the throttle
     easing, the region goes back to the usual level for the rest of the session. Measured before building: the regions where early throttle
     gains (slow exits) have no easing at all; where it loses (a turn the car leaves wide) the easing takes 0.3 to 0.8 s of the same pass.
-    The caller starts it on the second flying lap: cold tyres are eased on the first whatever the throttle level."""
+    The caller starts it on the second flying lap: cold tyres are eased on the first whatever the throttle level.
+    blocked: regions that start as taken back (--optimum-early-throttle-below), one flag a region."""
     ADDED = 0.1
     CUT = 0.2
-    def __init__(self, n):
-        self.revoked, self.region, self.added, self.cut = [False] * n, None, 0.0, 0.0
+    def __init__(self, n, blocked=()):
+        self.revoked, self.region, self.added, self.cut = [bool(x) for x in blocked] or [False] * n, None, 0.0, 0.0
 
     def step(self, region, added, cut):
         """region: the corner region the car is in; added, cut: this loop's seconds. Returns (this region is revoked, what was just revoked:
