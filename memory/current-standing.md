@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-30, 12:07 (running next):** Imola test of `--optimum-early-throttle-below 29` (block `imola_below`, script `passport_scripts_20261229/imola_below.sh`): plain m1 practice, q2 attempts off/early/early-below, four each, about 12:18 to 14:40; rule in the ledger. Then Oschersleben, early against early-below.
+
 **Passport, 2026-12-30, 12:04 (tested, adopted):** nine 0.4 m line moves (`shifts_three_20261230.json`) in Passport attempts at Oschersleben: -0.111 s over two events (4.3 SE), 72 laps clean, best **1:24.07** (target 1:23.728). Offline: corner speed separates the corners that take early throttle back; `--optimum-early-throttle-below 29` to build and test, Imola first. Do not label attempts by their position: read each record's options.
 
 **Passport, 2026-12-30, 09:22 (extension running next):** line confirmation undecided: nine shifts -0.114 s (2.0 SE), 40 laps clean, best 1:24.13 (not adopted). Second event `osch_line_confirm2` (script `confirm_line2.sh`, 8 attempts a side), about 09:33 to 12:10; rule in the ledger.
