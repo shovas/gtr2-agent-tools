@@ -872,3 +872,23 @@ is between events. The comparison inside the block is the one that counts, and t
 **Confirming block (written before driving, 2026-12-30, about 01:05).** Same options, a new practice, ten attempts, order reversed (with first).
 Adopted only if the five with it again average at least 0.03 s and 3 standard errors under the five without, every lap clean. **Predicted:**
 -0.10 to -0.20 s. **Could fail by:** this event's slow baseline having made the gain look larger than it is.
+
+**Confirming block [M]** (20261230_011003, new practice, order reversed; all ten completed, every lap clean, no impacts, no track-limit
+counts). Without: 1:24.751, 1:24.798, 1:24.764, 1:24.781, 1:24.785 (mean 1:24.776). With: 1:24.422, 1:24.499, 1:24.393, 1:24.581, 1:24.488
+(mean 1:24.477). **-0.299 s, standard error 0.034 (8.8 SE): confirmed.** The car returned regions 1,400 and 3,050 m in all five and the
+2,700 m region in four; **not the 2,030 m one**, which this practice's speeds did not send wide (no easing there). So the learner followed
+the car, not the replay's list.
+
+**The slower arm without it, explained as far as it can be.** Its code path is unchanged apart from a flag being stored. Each practice draws
+its own random speed trials, so the learned factors differ between events (here two sections ended 0.01 to 0.03 higher than in the two
+earlier events); the arm without it lost a few hundredths in several stretches against the on-line block's. Within an event the comparison
+holds (0.20 and 0.30 s); across events the arm with it (1:24.58, 1:24.48) is only 0.05 to 0.15 s under the best earlier arms without it
+(1:24.53, 1:24.62).
+
+### Imola check of the early-throttle learner (written before driving, 2026-12-30, about 03:05)
+
+Rule 4: the change stays in the settings only if it also holds at Imola. One practice of plain `optimum-m1` (the change does not act in
+practice), then `optimum-q2` attempts, old (A) and old plus `--optimum-early-throttle 0.75` (B), four each in the order A B B A B A A B (the
+rule asks two of each; four narrow the judgement). **Pass:** B's mean best lap at most 0.08 s slower than A's, every B attempt clean and
+under 1:45.593. **Predicted:** -0.15 to 0.00 s. **Could fail by:** `--optimum-unwind-grip 0.85` everywhere (L.74) lost 0.5 s at Imola, mostly
+in one slow corner; if the loss there does not show as eased throttle, the learner will not take that corner back.
