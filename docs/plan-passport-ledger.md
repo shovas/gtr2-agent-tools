@@ -832,3 +832,12 @@ own state; no place and no speed is named. Attempts only.
 the car crosses its line. One block: one practice, ten attempts, five each, in the order off on on off off on on off off on. The spread between
 two attempts of one setting was about 0.11 s in the screen, so five each can show a gain of about 0.2 s, not less. **Confirming block** if the
 five with it average at least 0.03 s and 3 standard errors under the five without, every lap clean; adopted only if the confirmation agrees.
+
+**Result (block 20261229_211849, 23:00): does not pass.** Attempt bests: without 84.506, 84.511, 84.544, 84.539, 84.540 (mean **84.528**);
+with it 84.458, 84.549, 84.588, **84.300**, 84.459 (**84.471**): -0.06 s at 1.1 standard errors. Every lap clean. Over all flying laps (15 a
+side) 84.677 against 84.584. The 84.30 is the best lap of the mission so far (20261229_222657 lap 4, with the rule).
+
+**Why [measured].** The slow exits gained as predicted (300 to 650 m -0.06 s, 1,550 to 1,800 m -0.10 s, every lap) and 3,050 m was left alone,
+but the failure written down happened: at about 2,030 m the car is inside its line when the throttle comes, drifts out, and the easing takes it
+back (0.12 to 0.40 s a lap), so 1,960 to 2,500 m lost 0.13 s. There the gate's cap is the better throttle. What the car does now does not say
+which corner takes early throttle; the stretch times do, and clearly (a slow exit's six laps at one setting do not overlap the six at the other).
