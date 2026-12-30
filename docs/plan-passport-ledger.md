@@ -1040,3 +1040,23 @@ Passes the rule written before driving (at least 0.03 s, 3 standard errors, ever
 Oschersleben. Predicted 0.05 to 0.12 pooled. All 8 B attempts of the second event were under the A mean. Fastest lap **1:24.07** (84.072), 0.34 s
 from the 1:23.728 target and 0.53 s from pole. Which of the nine moves earn the time is not measured: the set was tested whole, and the
 2,030 m exit is doubtful on the robust fit.
+
+## Early throttle below 29 m/s: the Imola test (2026-12-30, 14:19; tested)
+
+Block 20261230_121626: one plain m1 practice, 12 q2 attempts of 3 flying laps, four per arm, all 36 attempt laps clean.
+
+| Imola | Off (A) | Early throttle (B) | Early below 29 (C) |
+|---|---|---|---|
+| Best lap, mean of 4 | 1:44.99 | 1:44.95 | 1:44.97 |
+| Second flying lap (first with early throttle) | 1:45.83 (1:45.22 without one slide) | 1:45.41 | 1:45.23 |
+| Corners taken back | - | regions 1, 2 and 4, in all four | none |
+
+- C against B: best lap +0.017 s (error 0.054); second lap -0.179 s (error 0.098, 1.8 standard errors).
+- Predictions: second lap 0.2 s faster than B's, **just missed** (0.18); within 0.1 s of A's, held (0.02 without the slide lap); best lap within
+  0.05 s of B's, held.
+- The rule's blocked corners are the three the learner took back, so nothing was left to take back.
+- Early throttle itself showed no gain or loss on the best lap at Imola here (B against A -0.03 s, 0.3 standard errors).
+- One A lap (run 132716, lap 2) slid at the 3,140 m chicane and lost 2.8 s; early throttle was not on in that arm.
+
+**Next, written before driving:** Oschersleben, B against C, four each, order B C C B C B B C, the adopted line shifts in both arms.
+Predicted: best laps within 0.03 s; C takes back fewer corners; C's second lap not slower. Adopted by the rule above.
