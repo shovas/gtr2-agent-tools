@@ -37,18 +37,19 @@ def levels(seed, lap, n):
     return rng.permuted(np.tile([-1.0, 0.0, 1.0], (n, 1)), axis=1)[:, i]
 
 
-def save(path, line, use, amp=0.25):
-    Path(path).write_text(json.dumps({"line": Path(line).name, "shifts": [float(x) for x in use], "amp": float(amp)}) + "\n", encoding="utf-8")
+def save(path, line, use, amp=0.25, speeds=True):
+    """speeds=False: measured with the planned speeds left alone (the three-level probe), so the driver leaves them alone too."""
+    Path(path).write_text(json.dumps({"line": Path(line).name, "shifts": [float(x) for x in use], "amp": float(amp), "speeds": bool(speeds)}) + "\n", encoding="utf-8")
 
 
 def load(path, line):
-    """(shifts, their size in m) from a file written by save(); ValueError if they were measured on another line."""
+    """(shifts, their size in m, whether the speed factor applies) from a file written by save(); ValueError if measured on another line."""
     m = json.loads(Path(path).read_text(encoding="utf-8"))
     if m["line"] != Path(line).name:
         raise ValueError("the shifts in %s belong to %s, not to %s" % (Path(path).name, m["line"], Path(line).name))
     if not all(abs(x) <= 1.0 for x in m["shifts"]):
         raise ValueError("a shift larger than the one driven in the trials")
-    return m["shifts"], float(m.get("amp", 0.25))
+    return m["shifts"], float(m.get("amp", 0.25)), bool(m.get("speeds", True))
 
 
 class LineTrial:

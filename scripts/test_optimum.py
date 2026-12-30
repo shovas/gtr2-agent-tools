@@ -975,6 +975,10 @@ def t_line_trial():
         f = Path(tmp) / "shift.json"
         LT.save(f, "x/line.npz", [0.0, -1.0, 0.0])
         Xn, Yn, _, m = t.shifted(LT.load(f, "y/line.npz")[0])
+        keeps = LT.load(f, "y/line.npz")[2]
+        LT.save(Path(tmp) / "three.json", "x/line.npz", [1.0, 0.0, 0.0], 0.4, speeds=False)
+        three = LT.load(Path(tmp) / "three.json", "y/line.npz")
+        check("line shifts: the file says whether the speed factor applies, and keeps its size", keeps is True and three[2] is False and three[1] == 0.4, str(three))
         try:
             other = bool(LT.load(f, "other.npz"))
         except ValueError:

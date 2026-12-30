@@ -1346,10 +1346,10 @@ def main():
                 if args.optimum_line_shift:      # plan L K39: the shifts that measured faster
                     from gtr2_driving.optimum import linetrial as olt_
                     t_ = opt_["trk"].p
-                    sh_, am_ = olt_.load(args.optimum_line_shift, args.optimum_path)
+                    sh_, am_, sp_ = olt_.load(args.optimum_line_shift, args.optimum_path)
                     X_, Y_, tf_, tm_ = olt_.LineTrial(d_["s"], t_.X, t_.Y, t_.psi, d_["kappa"], d_["v"], d_["room_l"], d_["room_r"], 0, am_).shifted(sh_)
                     opt_["trk"].p = otk_.Path(X_, Y_)
-                    opt_["lon"].v = opt_["vbase"] = opt_["vbase"] * tf_
+                    opt_["lon"].v = opt_["vbase"] = opt_["vbase"] * (tf_ if sp_ else 1.0)
                     print("optimum: line shifted by up to %.2f m (%s)" % (float(np_.abs(tm_).max()), args.optimum_line_shift), flush=True)
                 if args.optimum_speed_trial:      # plan M: a randomised speed screen, corner by corner
                     from gtr2_driving.optimum import linetrial as olt_

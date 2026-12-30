@@ -131,7 +131,7 @@ def main():
                     use[k], gain = (1.0, -1.0)[best], gain - c_[best]
         print("%d of %d places shifted, %.3f s a lap if the effects add up" % (np.count_nonzero(use), len(use), gain))
         if a.shifts:
-            lt.save(a.shifts, a.path, use, a.three)
+            lt.save(a.shifts, a.path, use, a.three, speeds=False)
             print("written:", a.shifts)
         return
     D, X = [], []
