@@ -1909,6 +1909,22 @@ def t_linepick():
           and np.abs(np.abs(even["kappa"]) - 1 / 45.0).max() < 3e-4 and np.abs(even["v"] - 20.0).max() < 1e-9, "length %.1f, kappa %.4f" % (even["s"][-1] + even["s"][1], np.abs(even["kappa"]).mean()))
 
 
+def t_early_throttle():
+    """Early exit throttle stays where it is not taken back."""
+    from gtr2_driving.optimum import longitudinal as LO
+    e = LO.EarlyThrottle(3)
+    def lap():
+        said = []
+        for region, added, cut in ((0, 0.5, 0.05), (1, 0.4, 0.3), (2, 0.05, 0.5)):
+            for _ in range(10):
+                gone, new = e.step(region, added / 10.0, cut / 10.0)
+                if new:
+                    said.append(new[0])
+        return said
+    a, b, c = lap(), lap(), lap()
+    check("early throttle: revoked only where it was added and then taken back", a == [1] and b == [] and c == [] and e.revoked == [False, True, False], "%s %s %s" % (a, b, e.revoked))
+
+
 def t_line_fix():
     """--optimum-line-fix (linefix.py): a car that settles 1.7 m outside its target in one turn is aimed inside until it runs within the allowance."""
     import json
@@ -1980,6 +1996,7 @@ def main():
     t_holdback_release()
     t_off_line()
     t_line_fix()
+    t_early_throttle()
     t_room()
     t_stack()
     t_holdback()

@@ -841,3 +841,20 @@ side) 84.677 against 84.584. The 84.30 is the best lap of the mission so far (20
 but the failure written down happened: at about 2,030 m the car is inside its line when the throttle comes, drifts out, and the easing takes it
 back (0.12 to 0.40 s a lap), so 1,960 to 2,500 m lost 0.13 s. There the gate's cap is the better throttle. What the car does now does not say
 which corner takes early throttle; the stretch times do, and clearly (a slow exit's six laps at one setting do not overlap the six at the other).
+
+### Early exit throttle, kept only where the car does not take it back (written before driving, 2026-12-29, 23:45)
+
+**Change.** `--optimum-early-throttle 0.75` (`EarlyThrottle`): from the second flying lap every corner region starts with all the spare exit
+throttle already at a grip reading of 0.75. After a pass of a region in which this added more than 0.1 full-throttle seconds and the easing
+took back more than 0.2, the region returns to the usual level (1.0) for the rest of the session. Regions come from the plan's corners; no
+place, speed or track value is named. It learns in the attempt itself, so practice is unchanged. It replaces the on-line rule above (not used).
+
+**Replayed [O]** on nine logged runs driven with a lower level: from lap 2 it returns the same three regions in every run (about 1,400, 2,030
+and 3,050 m, the three fast turns, on lap 2) and never a slow corner. (Judged from the warm-up lap it also returned the first region, where
+cold tyres are eased anyway.)
+
+**Predicted.** 0.10 to 0.20 s faster than without it on the best lap (the slow-exit gain, -0.17 to -0.21 s by stretch in the runs above; the
+three fast turns cost once, on the second flying lap, and nothing after). **Could fail by:** the gain at a slow exit turning into a slide on a
+later lap that the learner does not see in time, or region returns that differ from the replay in the car. One block: one practice, ten
+attempts, five each, in the order off on on off off on on off off on. **Confirming block** if the five with it average at least 0.03 s and 3
+standard errors under the five without, every lap clean; adopted only if the confirmation agrees.

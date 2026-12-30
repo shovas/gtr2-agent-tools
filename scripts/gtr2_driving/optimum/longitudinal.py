@@ -137,6 +137,31 @@ class UnwindGrip:
         return self.share
 
 
+class EarlyThrottle:
+    """Early exit throttle, kept only where it is not taken back (2026-12-29). Every corner region starts with the lower UnwindGrip level;
+    when a pass in which that level added more than ADDED full-throttle seconds also had more than CUT seconds taken back by the throttle
+    easing, the region goes back to the usual level for the rest of the session. Measured before building: the regions where early throttle
+    gains (slow exits) have no easing at all; where it loses (a turn the car leaves wide) the easing takes 0.3 to 0.8 s of the same pass.
+    The caller starts it on the second flying lap: cold tyres are eased on the first whatever the throttle level."""
+    ADDED = 0.1
+    CUT = 0.2
+    def __init__(self, n):
+        self.revoked, self.region, self.added, self.cut = [False] * n, None, 0.0, 0.0
+
+    def step(self, region, added, cut):
+        """region: the corner region the car is in; added, cut: this loop's seconds. Returns (this region is revoked, what was just revoked:
+        (region, added, cut) or None)."""
+        new = None
+        if region != self.region:
+            r = self.region
+            if r is not None and not self.revoked[r] and self.added > self.ADDED and self.cut > self.CUT:
+                self.revoked[r], new = True, (r, self.added, self.cut)
+            self.region, self.added, self.cut = region, 0.0, 0.0
+        self.added += added
+        self.cut += cut
+        return self.revoked[region], new
+
+
 class Traction:
     """Plan L K43: the throttle both axles can take now, from forces instead of grip thresholds. The rear axle carries its side force and the drive
     within one friction circle; driving harder also takes load off the front axle, which must still carry its own side force, or the car runs
@@ -533,6 +558,7 @@ class Longitudinal:
         self.unwind_entry = 0.15      # plan L K15: the gate's throttle over maintenance while the turn still tightens (0.15 = as after its tightest point)
         self.unwind_share = 0.0      # plan L K25: 0..1, the share of the drive throttle over maintenance that the tyres have left (UnwindGrip, set by the caller); after the turn's tightest point only
         self.unwind_ahead = 0.0      # plan L K37: > 0 = the K25 share also applies before the tightest point while the plan stays this far (m/s) over the car's speed for the next half second
+        self.unwind_open = False      # K25 applied its share in the last step (past the tightest point, or well under the plan)
         self.unwind_drive = 0.0      # plan L K43: the throttle both axles can take now (Traction, set by the caller); after the turn's tightest point
         self.unwind_under = 0.0      # plan L K9e: > 0 = the K9c extra applies only while the car is this far (m/s) under the plan here
         self.unwind_room = 1.0      # plan L K9d: 0..1, the share of the K9c extra throttle the predicted room to the outside edge allows (set by the caller)
@@ -686,7 +712,7 @@ class Longitudinal:
             pedal = 1.0 if u < vnow - 0.3 else (float(np.clip(ff + self.kv * (vnow - u), hold_, 1.0)) if a >= 0.0 else hold_)
             if self.pedal_blend > 0.0 and a < 0.0:      # K16: in the plan's braking zones the throttle grows with the speed under the plan, from where the brake has faded out
                 pedal = hold_ + (1.0 - hold_) * min(1.0, max(0.0, (v0 + 0.3 - 0.5 * self.pedal_blend - u) / (2.0 * self.pedal_blend)))
-            self.law, self.unwind_cap = pedal, 1.0      # plan 12 section 58: the pedal law's own request and the K9 family's cap, logged
+            self.law, self.unwind_cap, self.unwind_open = pedal, 1.0, False      # plan 12 section 58: the pedal law's own request and the K9 family's cap, logged
             if self.unwind_kappa > 0.0 and self.kappa is not None:      # K9: throttle from the steering unwind
                 k0_ = abs(float(np.interp(s % self.length, self.s, self.kappa, period=self.length)))
                 k1_ = abs(float(np.interp((s + 0.5 * u) % self.length, self.s, self.kappa, period=self.length)))
@@ -704,6 +730,7 @@ class Longitudinal:
                         sa_ = s + np.linspace(0.0, 0.5 * u, 6)
                         if float(np.abs(np.interp(sa_ % self.length, self.s, self.kappa, period=self.length)).max()) <= 1.02 * k0_ or (
                                 self.unwind_ahead > 0.0 and u + self.unwind_ahead < self.scale * float(np.interp(sa_ % self.length, self.s, self.v, period=self.length).min())):
+                            self.unwind_open = True
                             cap_ = max(cap_, hold_ + (1.0 - hold_) * self.unwind_share, self.unwind_drive)
                     self.unwind_cap = cap_
                     pedal = min(pedal, cap_)
