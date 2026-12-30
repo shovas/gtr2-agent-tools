@@ -805,3 +805,30 @@ its peak (cornering force per load 1.31 of 1.6).
 wide lift). **Could fail by:** the extra throttle unloading the front and running wide, or rear slides that the easing then cuts. One block: one
 practice, six attempts (1.0, 0.85, 0.75, 0.75, 0.85, 1.0). A value goes to a **confirming block** if its two attempts average at least 0.03 s
 and 3 standard errors under the two at 1.0 with every lap clean; adopted only if the confirmation says the same.
+
+**Result (block 20261229_195541, 21:05): no value passes.** Attempt bests: 1.0 84.737 and 84.507 (mean **84.622**), 0.85 84.408 and 84.493
+(**84.451**, -0.17 s, 1.4 standard errors), 0.75 84.525 and 84.627 (**84.576**, -0.05 s, 0.4). All practice and attempt laps clean, no wall touch.
+Neither value goes to a confirming block.
+
+**By stretch [measured]** (6 flying attempt laps a setting): the gain is real where it was predicted and is given back elsewhere.
+
+- Slow exits: from 300 to 650 m and from 1,550 to 1,800 m every 0.85 and 0.75 lap is faster than every 1.0 lap (-0.07 and -0.08 s at 0.85,
+  -0.11 and -0.10 s at 0.75). The car is on or inside its line there, and no throttle is eased.
+- Fast turns: at about 2,030 and 3,050 m (37 and 45 m/s) the car is already 1 to 2 m outside its line; more throttle takes it further out
+  (most outside 1.00 to 1.30 m and 1.50 to 1.93 m, 1.0 to 0.75), and the easing takes the throttle back (eased 0.09 to 0.36 s and 0.46 to
+  0.77 s a lap).
+
+### The lower level only while the car is on its line (written before driving, 2026-12-29, 21:20)
+
+**Change.** `--optimum-unwind-grip-inside 0.75`, with `--optimum-unwind-grip` left at 1.0: all the spare throttle is allowed at a grip reading
+of 0.75 while the car is on or inside its line, rising back to 1.0 as it is, or in half a second would be, 0.5 m outside it. A rule on the car's
+own state; no place and no speed is named. Attempts only.
+
+**Replayed [O]** on 16 logged control laps (mean share of the spare throttle while the gate binds, 1.0 alone against the new rule): 400 m 0.38 to
+0.74, 900 m 0.51 to 0.85, 1,600 m 0.52 to 0.91; 1,300 to 1,400 m 0.35 to 0.44 and 0.59 to 0.65; 3,000 m 0.42 both. About 2,000 m it also rises
+(0.42 to 0.79), where the reduced levels lost: the car starts inside there and drifts out.
+
+**Predicted.** 0.10 to 0.20 s faster than without it. **Could fail by:** 2,030 m running wide before the rule reacts, or a throttle drop when
+the car crosses its line. One block: one practice, ten attempts, five each, in the order off on on off off on on off off on. The spread between
+two attempts of one setting was about 0.11 s in the screen, so five each can show a gain of about 0.2 s, not less. **Confirming block** if the
+five with it average at least 0.03 s and 3 standard errors under the five without, every lap clean; adopted only if the confirmation agrees.

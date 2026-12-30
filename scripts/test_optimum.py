@@ -834,6 +834,11 @@ def t_unwind_grip():
     g = LO.UnwindGrip(1.0)
     r = [g.step(1.0, 0.8, 0.05) for _ in range(5)] + [g.step(0.7, 0.9, 0.05), g.step(0.5, 1.0, 0.05), g.step(1.0, 1.0, 0.05)]
     check("unwind share from the worse axle, up slowly, down at once", np.allclose(r, [0.2, 0.4, 0.5, 0.5, 0.5, 0.25, 0.0, 0.2]), str(np.round(r, 2)))
+    def settled(out, inside=0.75):
+        g = LO.UnwindGrip(1.0, inside)
+        return [g.step(0.75, 0.9, 0.1, out) for _ in range(6)][-1]
+    r = [settled(0.0), settled(0.25), settled(0.5), settled(3.0), settled(0.0, 0.0)]
+    check("unwind share: the lower level on the line only, back to the top half a metre outside", np.allclose(r, [1.0, 0.15 / 0.275, 0.375, 0.375, 0.375]), str(np.round(r, 3)))
     x = np.arange(0.0, 1000.0, 5.0)
     k = np.interp(x, (0, 400, 500, 620, 1000), (0.0, 0.004, 0.014, 0.0125, 0.0))
     def pedal(s, share):

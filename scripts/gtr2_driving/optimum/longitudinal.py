@@ -116,14 +116,23 @@ class ThrottleEase:
 class UnwindGrip:
     """Plan L K25: the share of the drive throttle (0 to 1) the tyres have left while the car turns, for the unwind gate. The measured tyre
     curve (plan 12 section 27) has its largest side force at a grip fraction of 0.5 to 0.6 on both axles, so 0 at PEAK and 1 at `top`, from
-    the worse axle: a sliding front runs wide, a sliding rear spins. Falls at once, rises at RATE a second."""
+    the worse axle: a sliding front runs wide, a sliding rear spins. Falls at once, rises at RATE a second.
+    With `inside` set, that lower level serves as `top` while the car is on or inside its line, rising back to `top` as the car gets
+    SPAN metres outside it (measured 2026-12-29: at slow exits, where the car has room, the throttle is free; in fast turns, where it
+    already runs wide, it pushes further out and the wide lift takes it back)."""
     PEAK = 0.6
     RATE = 4.0
-    def __init__(self, top):
+    SPAN = 0.5
+    def __init__(self, top, inside=0.0):
         self.top, self.share = max(top, self.PEAK + 0.05), 0.0
+        self.inside = max(inside, self.PEAK + 0.05) if inside > 0.0 else 0.0
 
-    def step(self, front, rear, dt):
-        s = max(0.0, min(1.0, (min(front, rear) - self.PEAK) / (self.top - self.PEAK)))
+    def step(self, front, rear, dt, out=0.0):
+        """out: metres outside the line, now or about to be (0 on or inside it)."""
+        top = self.top
+        if self.inside > 0.0:
+            top = self.inside + (self.top - self.inside) * max(0.0, min(1.0, out / self.SPAN))
+        s = max(0.0, min(1.0, (min(front, rear) - self.PEAK) / (top - self.PEAK)))
         self.share = min(s, self.share + self.RATE * max(0.0, min(dt, 0.1)))
         return self.share
 

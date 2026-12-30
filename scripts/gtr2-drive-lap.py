@@ -466,6 +466,7 @@ def main():
     ap.add_argument("--optimum-room-power", type=float, default=None, metavar="M", help="plan L K46: limit --optimum-traction to the acceleration with which the car still fits on the track over the next second, keeping M metres between its centre and the edge (0 is a valid value; without it, off)")
     ap.add_argument("--optimum-light-wheel", action="store_true", help="plan L K44: with a driven wheel off the ground the throttle may only rise slowly, until both carry load again")
     ap.add_argument("--optimum-unwind-grip", type=float, default=0.0, help="plan L K25: past the turn's tightest point the K9 unwind gate also allows the throttle the tyres have left: none when the worse axle's load-weighted grip is at 0.6 (the measured peak of the tyre curve), all of it at this level; never under the K9 cap; not on the out-lap (0 = off)")
+    ap.add_argument("--optimum-unwind-grip-inside", type=float, default=0.0, metavar="G", help="with --optimum-unwind-grip: while the car is on or inside its line, all of the spare throttle is allowed already at grip reading G, rising back to --optimum-unwind-grip as the car is, or in 0.5 s would be, 0.5 m outside it (0 = off)")
     ap.add_argument("--optimum-unwind-under", type=float, default=0.0, help="plan L K9e: with --optimum-unwind-ellipse, the extra throttle applies only while the car is at least this far (m/s) under the plan's speed here; the plan is the feasible speed on the line, so the release cannot carry the car over it (0 = off)")
     ap.add_argument("--optimum-min-learn", type=float, default=0.0, help="plan L K12: event-scoped brake-target learner (with --optimum-accel-law): after each pass of a plan corner minimum, the braking target there rises by this gain x (plan minimum - the car's lowest speed within 80 m after it), 0 to 2.5 m/s, lowered again when the car overshoots; nothing is kept after the run (0 = off)")
     ap.add_argument("--optimum-brake-live", type=float, default=0.0, help="plan L K13 (with --optimum-accel-law): the threshold deceleration behind the brake map and the braking onset is the car's own, measured this run at a held threshold pedal, x this margin (0.97), 11 to 15 m/s2; it follows fuel and tyres and is not kept after the run (0 = the fixed map, 12.52)")
@@ -3331,10 +3332,15 @@ def main():
                         opt_["lon"].unwind_under = args.optimum_unwind_under      # plan L K9e
                         if args.optimum_unwind_grip > 0.0 and tel.get("wheels") and tel["lap"] - start_lap >= 1:      # plan L K25
                             if opt_.get("ugrip") is None:
-                                opt_["ugrip"] = olo_.UnwindGrip(args.optimum_unwind_grip)
+                                opt_["ugrip"] = olo_.UnwindGrip(args.optimum_unwind_grip, args.optimum_unwind_grip_inside)
+                            out25_ = 0.0
+                            if args.optimum_unwind_grip_inside > 0.0:
+                                if opt_.get("ugwide") is None:
+                                    opt_["ugwide"] = olo_.WideAhead(0.5)
+                                out25_ = opt_["ugwide"].step(oi_["e"], oi_["delta_ff"], ldt_ or 0.0)
                             w25_ = tel["wheels"]
                             gx_ = [sum(w25_[i_]["grip"] * max(w25_[i_]["load"], 0.0) for i_ in p_) / max(sum(max(w25_[i_]["load"], 0.0) for i_ in p_), 1.0) for p_ in ((0, 1), (2, 3))]
-                            opt_["lon"].unwind_share = opt_["ugrip"].step(gx_[0], gx_[1], ldt_ or 0.0)
+                            opt_["lon"].unwind_share = opt_["ugrip"].step(gx_[0], gx_[1], ldt_ or 0.0, out25_)
                         else:
                             opt_["lon"].unwind_share = 0.0
                         if args.optimum_traction > 0.0 and gearcar is not None and tel.get("wheels") and tel["lap"] - start_lap >= 1 and 1 <= tel["gear"] <= len(gearcar["gears"]):      # plan L K43
