@@ -885,7 +885,7 @@ earlier events); the arm without it lost a few hundredths in several stretches a
 holds (0.20 and 0.30 s); across events the arm with it (1:24.58, 1:24.48) is only 0.05 to 0.15 s under the best earlier arms without it
 (1:24.53, 1:24.62).
 
-### Imola check of the early-throttle learner (written before driving, 2026-12-30, about 03:05)
+### Imola check of the early-throttle learner (written before driving, 2026-12-30, 02:55)
 
 Rule 4: the change stays in the settings only if it also holds at Imola. One practice of plain `optimum-m1` (the change does not act in
 practice), then `optimum-q2` attempts, old (A) and old plus `--optimum-early-throttle 0.75` (B), four each in the order A B B A B A A B (the
