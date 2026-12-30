@@ -1112,3 +1112,18 @@ track's ten corners and applied to the other's line curvature:
 - **No rule to build.** How far a corner can climb differs by track (about 9 % at Oschersleben, 4 % at Imola) and neither the line nor another
   track's envelope says it beforehand. Faster learning has to come from better evidence on the laps being driven, not a higher start.
 - Limits: ten corners a track, one car, curvature from the line rather than the driven path, no grade or camber.
+
+## Second line probe, from the adopted moves (written before driving, 2026-12-30, 16:05)
+
+**Why.** The one change of the day that made laps faster was the line probe (0.11 s). Eight of its nine picks moved inwards by the probe's whole
+step, so those places may have room left, and the other 21 places were probed once with 40 laps. 0.34 s is left to 1:23.728.
+
+**Design.** As the first probe (one practice, seven sessions of 8 flying laps, seeds 201 to 207, `--optimum-line-trial-three 0.4`), with the
+adopted `--optimum-line-shift` in the sessions, so every level is taken from the adopted line. A place already moved 0.4 m can reach 0.8 m; the
+0.3 m edge margin holds. Laps with an off-track left out. **A place is chosen from the robust fit** (`--robust`) at 2.5 standard errors or more
+(the reading the first probe said to use next time). Fit: `gtr2-line-trial.py --path line_kept2.npz --three 0.4 --min-t 2.5 --robust --on
+shifts_three_20261230.json --shifts shifts_round2_20261230.json`. **Then, if any is chosen:** the adopted line (A) against both sets together
+(B), judged as the first confirmation (B at least 0.03 s and 3 standard errors faster, every lap clean; 1 to 3 standard errors: add pairs).
+
+**Predicted.** One to five places; most of the first nine show no further gain. The confirmed set 0.00 to 0.08 s faster. **Could fail by:** an
+off-track where 0.8 m inside meets a kerb (about 905 to 955 m, 1,625 m), or nothing left to find.
