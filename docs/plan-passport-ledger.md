@@ -1625,3 +1625,25 @@ second event. Under 1, or any off-track or spin in B: rejected. Before it is ado
 **Predicted.** A stays in 3rd on 30 to 75 % of passes, B takes 2nd on nine in ten or more, B is 0.05 to 0.25 s a lap faster, no off-track.
 **Could fail by:** a slide or spin from engine braking while turning harder, here or at another corner the higher limit now lets through (the limit
 was raised from 8 to 15 on Imola, step by step, against spins).
+
+### Result: the limit of 18 passes at Imola (read 2026-12-31, 16:40)
+
+| 12 attempts, A B B A order, two flying laps each | A (15) | B (18) |
+|---|---|---|
+| Mean of the attempts' flying laps | 1:49.03 | 1:48.78 |
+| 2nd gear at 2,600 m, flying passes | 6 of 12 | 12 of 12 |
+| Stretch 2,400 to 3,000 m, median | 13.49 s | 13.33 s |
+| Peak sideslip of a lap, median (highest) | 7.4 deg (7.6) | 6.8 deg (7.5) |
+| Off-tracks, spins | none | none |
+
+B is 0.254 s a lap faster, standard error 0.082: 3.1 standard errors, just over the bar of 3. Every point of the rule is met, so the limit is
+**18 at Imola** from now on (an option of the attempts; the driver's default is unchanged). Block 20261231_143647.
+
+**Where the time is.** 0.16 s between 2,520 and 3,020 m, the rest in small pieces where the limit also lets a change through earlier (1,020 to
+1,520 m and after 3,770 m); no stretch of the lap lost more than 0.005 s. Three A attempts touched the pit-lane barrier at 4.7 m/s leaving the pits.
+
+**Predictions.** All held: 3rd on 6 of 12 A passes, 2nd on all of B's, no off-track; the gain, 0.25 s, is at the top of the range given.
+
+**What it does not show.** A's cost depends on how often the coin falls on 3rd, so 0.25 s is this event's figure, not a general one. It is one
+event at one corner. Before the higher limit is used anywhere else: four Oschersleben attempts without an off-track or a spin (no gain is
+expected there, since no change is missed there today).
