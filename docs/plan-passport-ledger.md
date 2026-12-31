@@ -1654,3 +1654,27 @@ Four `over` attempts with the limit at 18 after one normal practice (block 20261
 peak sideslip 8.2 to 8.4 deg. Best laps 1:24.28, 1:24.12, 1:24.34 and 1:24.08 (game time), mean 1:24.20 against 1:24.19 for the latest attempts
 at 15: no gain and no cost, as expected where no change was being missed. **The limit of 18 is used on both tracks from now on.** The day's best
 stays 1:24.07.
+
+## A scan for places where laps split in two (from records, 2026-12-31, 18:30)
+
+**Method** (`passport_scripts_20261229/coin_scan.py`): each flying lap's time over every 200 m stretch, against its own event's median; the
+stretches with the widest spread; then which signal (speed, gear, brake, throttle, sideways offset) differs first between the fastest and the
+slowest quarter. It needs no knowledge of the track. 138 laps at Oschersleben, 115 at Imola, current lines.
+
+**It finds the known case by itself:** Imola 2,615 to 2,815 m, two groups 0.27 s apart, the gear differing from 2,595 m (the downshift limit).
+
+**The other splits are not blocked actions.**
+
+| Place | Gap between the groups | What differs | Slow laps |
+|---|---|---|---|
+| Oschersleben 2,070 m | 0.12 s | throttle lifted almost fully on the exit | 25 of 34 are the first flying lap |
+| Imola 700 m | 0.08 s | the same | 21 of 29 are the first flying lap |
+| Oschersleben 3,230 m | 0.20 s | planned braking speed about 1 % lower, 0.6 m/s less at the slowest point | no lap number stands out |
+
+**The lift at the first two is the running-wide rule, not grip.** Rear grip reads 0.75 to 0.95 at every one of 208 cuts (the grip term takes
+throttle only under 0.55), so the other term, more than about 0.75 m outside the line and drifting out, sets it off. Raw samples show the wheel
+load dipping over bumps at Imola with grip unaffected. At Imola the edge is 1.6 to 2.4 m from the line there; at Oschersleben the road narrows
+from 5 m to 1.5 m over the next 30 m. Judging this lift by the road left (`--optimum-wide-room`) was tried at Oschersleben on 2026-12-28 and
+saved 0.02 s, so it is not screened again. The bump-hold option does not apply: no cut came with a lost grip reading.
+
+**Read.** No second case like the downshift was found. The splits that remain are mostly the first flying lap, on colder tyres, arriving wider.
