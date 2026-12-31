@@ -1200,3 +1200,24 @@ a changed place gain 0.080 s together, each by 4 standard errors or more: 335-79
 0.45 m/s faster at 3105 m and leaves that corner 0.2 m/s slower. So the lap-time verdict is noisy mostly because of one corner, and the deeper
 3000 m apex may cost there (the probe's laps cannot tell: ±0.06 s). The rule above is unchanged. **If the loss at 3200-3350 m repeats** in the
 extension (B slower there by 0.02 s or more), the next thing tested is B without the 3000 m apex move.
+
+## Line shifts, second round, adopted (23:36; tested)
+
+The extension (block 20261230_210437): 16 attempts, all 64 laps clean.
+
+| Best clean lap, s | Adopted line (A) | Both probes (B) | B - A | standard errors |
+|---|---|---|---|---|
+| First event, 8 attempts a side | 84.334 | 84.279 | -0.055 | 1.8 |
+| Second event, 8 attempts a side | 84.283 | 84.189 | -0.094 | 3.0 |
+| Both, each event's own mean taken out | | | **-0.075** | **3.5** (error 0.021) |
+
+Passes the rule written before driving (at least 0.03 s, 3 standard errors, every B lap of both events clean): **adopted** for Passport attempts
+on Oschersleben (`shifts_round2_20261230.json`). Predicted 0.02 to 0.07 pooled and more likely undecided: wrong on both counts, by a little.
+
+- **The loss at the last slow corner did not repeat** (3200-3350 m: B -0.009 in the extension, +0.038 in the first event), so the 3000 m apex move
+  stays and the test noted for it is not run. The changed stretches gain 0.076 s in the extension, 0.080 in the first event; B again arrives
+  faster at 3105 m (+0.26 m/s).
+- Fastest lap of these two events 1:24.12; the day's best stays 1:24.07.
+- **The stretch times show a line change far more sharply than the best lap does**: each changed stretch was clear at 4 standard errors or more
+  after eight attempts a side, the whole lap not after sixteen, because the last slow corner alone varies by 0.02 s (standard error of the
+  difference). The pass rule stays on the lap; the stretches are for choosing what to test.

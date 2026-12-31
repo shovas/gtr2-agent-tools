@@ -1,8 +1,10 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-30, 23:36 (tested, adopted):** second-round line (`shifts_round2_20261230.json`) replaces the first set: -0.075 s pooled (3.5 SE), 128 laps clean. The first event's loss at the last corner did not repeat. Best lap still **1:24.07** (target 1:23.728, 0.34 s). Stretch times resolve line changes far sharper than best laps do.
+
 **Passport, 2026-12-30, 20:54 (running next):** line probe round 2, first event: B 0.055 s faster (1.8 SE), 64 laps clean: undecided. Extension block `osch_line_r2b` (same script), about 2.5 h; pooled 3 SE adopts, else drop (no third event).
 
-**Passport, 2026-12-30, 18:12 (running next):** second line probe done (56 laps clean): seven places chosen, six at 0.8 m inside, 0.095 s if they add up. Confirming now: block `osch_line_r2` (script `passport_scripts_20261229/confirm_round2.sh`), practice and 16 attempts A B B A (A = shifts_three, B = shifts_round2), about 2.5 h; pass rule; rule in the ledger.
+**Passport, 2026-12-30, 18:12 (done, see above):** second line probe done (56 laps clean): seven places chosen, six at 0.8 m inside, 0.095 s if they add up. Confirming now: block `osch_line_r2` (script `passport_scripts_20261229/confirm_round2.sh`), practice and 16 attempts A B B A (A = shifts_three, B = shifts_round2), about 2.5 h; pass rule; rule in the ledger.
 
 **Passport, 2026-12-30, 16:07 (offline, tested on logs):** yaw rate 0.3 s ahead: a 4-constant physics model carries across tracks; a learned linear residual does not; an online bank adds 1 to 2 %. No driver change from it. Ledger.
 

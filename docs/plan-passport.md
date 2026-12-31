@@ -756,7 +756,7 @@ attempts:  --optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optim
            --optimum-finish 0.10 --optimum-corner-gain 0.01 --optimum-corner-gain-to 1.025 --optimum-cold-scale --optimum-cold-factors
            --optimum-gear-flat 1.5 --optimum-unwind-ahead 1.0 --optimum-learn-err-outside --optimum-approach-driven
            --optimum-gear-to-brake 0.012 --optimum-approach-driven-over 0.007 --optimum-early-throttle 0.75
-           --optimum-line-shift scripts/gtr2_ui/runs/optimum/oschersleben/shifts_three_20261230.json      (Oschersleben only)
+           --optimum-line-shift scripts/gtr2_ui/runs/optimum/oschersleben/shifts_round2_20261230.json     (Oschersleben only)
 ```
 
 `--optimum-approach-driven-over 0.007` was added on the evening of 2026-12-28 (0.11 s faster over two events, all clean; ledger). Best attempt with it:
@@ -769,9 +769,13 @@ lap with it **1:24.39**.
 
 `--optimum-line-shift` was added on 2026-12-30 (attempts, Oschersleben): the three-level line probe's nine moves of 0.4 m, speeds unchanged:
 entry and apex to the inside at about 905, 1,410 and 1,625 m, the exit at 1,410 m to the outside, the exit at 2,030 m and the apex at 3,000 m
-to the inside. 0.11 s faster over two events (4.3 standard errors), 72 laps clean. The file is per machine (under `runs/`); to make it again,
-run `gtr2-line-trial.py --three 0.4 --min-t 2.5 --shifts` on seven probe sessions, or write these moves. Best Oschersleben lap with it
-**1:24.07**.
+to the inside. 0.11 s faster over two events (4.3 standard errors), 72 laps clean. Best Oschersleben lap with it **1:24.07**.
+
+A second probe from those moves (later on 2026-12-30) added seven of 0.4 m, all to the inside: the exit at about 445 m, entry and apex at 905 m,
+the entry at 1,410 m, entry and apex at 1,625 m and the apex at 3,000 m (the last six then 0.8 m from the line). 0.075 s faster again over two
+events (3.5 standard errors), 128 laps clean. That set (`shifts_round2_20261230.json`) is the one in force. The files are per machine (under
+`runs/`); to make them again, run `gtr2-line-trial.py --three 0.4 --min-t 2.5 --shifts` on seven probe sessions, then for the second round the
+same with `--robust --on` on seven sessions driven with the first set, or write these moves.
 
 `--optimum-approach-grip-under 0.65` was added on 2026-12-29 (practice): a falling front grip reading counts only where it also ends under 0.65, which halves the cells held (5 and 6 against 12). Two events, 0.20 s faster than the five before them (5 SE), all clean. Best attempt **1:24.47** (1:24.50 in the two test events, 1:24.47 in the next), 0.74 s from #33's qualifying lap and 0.93 s from pole. One track; the level was chosen from its own readings. On the automatic Imola line the same setting gave no gain (mean best 1:49.07 and 1:48.97 against a control's 1:48.91, all clean), so it is not used there.
 
