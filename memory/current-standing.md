@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-31, 00:20 (user guidance "Learning More From Every Lap"):** order: finish the speed probe; fix the approach-ceiling / time-learner conflict if it shows room (keep anti-windup; keep apart desired, shown and permitted speed; reference governor); practice as chosen experiments; test on both circuits; grip used against grip available; better automatic line from the two probes; Oschersleben gains only where they transfer. Report learning speed and useful readings. Brno stays untouched; acceptance unchanged.
+
 **Passport, 2026-12-30, 23:42 (tested on logs; running next):** the time learner gets 3 to 4 % of its readings wherever the approach ceiling is on (holds void the pairs): it can lower a corner on a slide but almost never raise one. New `--optimum-speed-probe` to find each corner's room; block `osch_speed` (script `passport_scripts_20261229/probe_speed.sh`, seeds 301 to 307); rule in the ledger.
 
 **Passport, 2026-12-30, 23:36 (tested, adopted):** second-round line (`shifts_round2_20261230.json`) replaces the first set: -0.075 s pooled (3.5 SE), 128 laps clean. The first event's loss at the last corner did not repeat. Best lap still **1:24.07** (target 1:23.728, 0.34 s). Stretch times resolve line changes far sharper than best laps do.

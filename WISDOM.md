@@ -27,6 +27,8 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Judge robustness beside lap time: other fuel loads, worn tyres, less grip, small disturbances (2026-12-14).
 - Keep the physical model and learn only where the car differs from it, with a stated uncertainty (2026-12-30).
 - Layers must not teach each other false limits: for each limitation know what was asked, what was commanded, what changed it, how the car answered and whether the learner's conclusion follows (2026-12-30).
+- A belief that faster would be better does not by itself widen what may be tried, and not being allowed to try it is no evidence against it (2026-12-31).
+- Practise like a racer: choose what to learn, spending laps where the gain, the doubt and the chance of a readable answer are largest and the risk is bearable (2026-12-31).
 
 ## Experiments
 
@@ -42,6 +44,8 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Treat each new circuit as a test of the driver's understanding: what fails there is a counterexample. Learn the principle, say where else it should help, and challenge it there; one circuit is a hypothesis (2026-12-26; `docs/driving-counterexamples.md`).
 - Speeds proposed, achieved, certified, allowed and asked are different things; keep them apart (2026-12-26).
 - Development circuits and evaluation circuits are separate: an evaluation circuit measures a frozen driver (2026-12-26).
+
+- Judge a change to learning by how fast it learns (first flying lap, first three, fifth, laps to within 2 % and 1 %, clean rate) as well as by the pace reached, and count useful readings, not readings (2026-12-31).
 
 ## Models and tools
 
