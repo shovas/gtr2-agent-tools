@@ -455,7 +455,7 @@ def main():
     ap.add_argument("--optimum-time-hold", action="store_true", help="plan M time learner: both laps of a pair drive the section factors of its start, while the learner goes on updating them; a cut after an incident applies at once and the corners it touches are not timed in that pair; off by default (without it the factors change within a pair)")
     ap.add_argument("--optimum-time-seed", type=int, default=None, metavar="N", help="plan M: the seed of the time learner's probe signs; default: drawn per run and recorded in the run file (give it to repeat a run)")
     ap.add_argument("--optimum-time-learn-from", type=int, default=0, metavar="LAPS", help="plan M: the time learner's pairs start after this many flying laps (default: after --optimum-learn-laps); earlier than that, the section factors keep learning beside it")
-    ap.add_argument("--optimum-speed-test", type=float, nargs=3, default=None, metavar=("AMP", "FIRST", "TAU"), help="plan Passport, practice (with --optimum-event-save): for six flying laps from lap FIRST each corner region is asked AMP less, as planned or AMP more, after every ceiling; a region keeps the level that was quicker than as planned by more than TAU seconds (speedtest.py)")
+    ap.add_argument("--optimum-speed-test", type=float, nargs=3, default=None, metavar=("AMP", "FIRST", "TAU"), help="plan Passport, practice (with --optimum-event-save) or a test session after it (with --optimum-event-load): for six flying laps from lap FIRST each corner region is asked AMP less, as planned or AMP more, after every ceiling; a region keeps the level that was quicker than as planned by more than TAU seconds, added to the event's memory (speedtest.py)")
     ap.add_argument("--optimum-speed-trim", action="store_true", help="plan Passport, attempts (with --optimum-event-load): ask each corner region what practice's speed test kept for it")
     ap.add_argument("--optimum-speed-probe", type=float, nargs=2, default=None, metavar=("SEED", "AMP"), help="plan Passport, an experiment on the speed asked, not a driving model: from the third flying lap each corner region's speed, after every ceiling, is multiplied by 1-AMP, 1 or 1+AMP, every three laps each once; scripts/gtr2-line-trial.py --speed AMP reads what each corner's speed is worth")
     ap.add_argument("--optimum-speed-trial", type=float, nargs=2, default=None, metavar=("SEED", "AMP"), help="plan M, an experiment for practice, not a driving model: after --optimum-learn-laps every corner of the plan is driven with its planned speed times 1+AMP or 1-AMP, drawn from SEED, in laps mirrored in pairs; the learned factors stay fixed, so the time each corner gains or loses is measured causally")
@@ -719,8 +719,8 @@ def main():
         from gtr2_driving.optimum import eventmem as oem_
         if args.optimum_event_save and args.optimum_event_load or not args.optimum_learn or not args.optimum_learn_laps or args.optimum_learn_line or args.optimum_env_plan or args.optimum_grip_feasible or args.optimum_grip_rebrake:
             ap.error("--optimum-event-save or --optimum-event-load (not both) goes with --optimum-learn and --optimum-learn-laps, without the learned line, envelope plan, --optimum-grip-feasible or --optimum-grip-rebrake")
-        if args.optimum_speed_test and (not args.optimum_event_save or args.optimum_speed_probe or args.optimum_speed_trim):
-            ap.error("--optimum-speed-test goes with --optimum-event-save, not with --optimum-speed-probe or --optimum-speed-trim")
+        if args.optimum_speed_test and (args.optimum_speed_probe or args.optimum_speed_trim):
+            ap.error("--optimum-speed-test goes with --optimum-event-save or --optimum-event-load, not with --optimum-speed-probe or --optimum-speed-trim")
         if args.optimum_speed_trim and (not args.optimum_event_load or args.optimum_speed_probe):
             ap.error("--optimum-speed-trim goes with --optimum-event-load, not with --optimum-speed-probe")
         if args.optimum_event_load:      # refused before anything else is loaded or started
@@ -3066,7 +3066,7 @@ def main():
                                 t_.lap_end(was_)
                                 if was_ == ost_.LAPS - 1:
                                     trim_ = t_.trim()
-                                    kept_ = oem_.add_trim(runs_ / args.optimum_event_save, trim_)
+                                    kept_ = oem_.add_trim(runs_ / (args.optimum_event_save or args.optimum_event_load), trim_)      # after practice: into the memory the attempts load
                                     live_event("OPTIMUM", now - t0, x, z, speed, "speed test: kept " + " ".join("%.3f" % q_ for q_ in trim_) + ("" if kept_ else " (not saved: no event memory)"))
                             else:
                                 t_.lap_drop()

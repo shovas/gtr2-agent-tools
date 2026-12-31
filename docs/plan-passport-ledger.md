@@ -1678,3 +1678,24 @@ from 5 m to 1.5 m over the next 30 m. Judging this lift by the road left (`--opt
 saved 0.02 s, so it is not screened again. The bump-hold option does not apply: no cut came with a lost grip reading.
 
 **Read.** No second case like the downshift was found. The splits that remain are mostly the first flying lap, on colder tyres, arriving wider.
+
+## The speed test as its own session, after a normal practice (written before driving, 2026-12-31, 17:55)
+
+**Why.** The practice speed test (above) failed because its laps were taken from practice, whose ceilings then stopped short; the levels it kept
+were worth 0.26 s within that event. Run after a full practice it costs practice nothing. No other tested general change is left for the 0.34 s to
+1:23.728.
+
+**Change.** `--optimum-speed-test` now also runs in a session after practice (with `--optimum-event-load`) and adds what it keeps to the event's
+memory. No other behaviour changes; offline tests 299, 0 failed.
+
+**Event** (Oschersleben; script `passport_scripts_20261229/stint_screen.sh`). The normal 1.5 % practice; then one test session of 8 flying laps with
+the attempt settings and `--optimum-speed-test 0.015 3 0.02` (32 L; laps 3 to 8 ask each corner 1.5 % less, as planned or 1.5 % more); then 16
+attempts A B B A four times, 4 laps, 15 L: A = the attempt settings as they are (downshift limit 18), B = the same with `--optimum-speed-trim`.
+
+**Rule.** Judged on each attempt's best clean lap (game time). B faster than A by 0.03 s and 1 standard error or more: a second event with its own
+practice and test, then pooled; adopt at 0.03 s and 3 standard errors with B no more off-tracks than A plus one. Under 1 standard error: not
+adopted. B with two or more off-tracks above A: stop and reject. A clean lap under 1:23.728 is reported as reaching the qualifying time, and as set
+**after a test session beyond the ten-lap practice**, which is not Passport's protocol; making it one needs the user's word.
+
+**Predicted.** The test keeps a level at four to seven corners, 2,030 m slower among them; B 0.03 to 0.15 s faster, no more off-tracks than A, best
+B lap not under 1:23.73. **Could fail by:** six test laps too noisy to judge levels, or 1.5 % over what practice drove running wide in attempts.

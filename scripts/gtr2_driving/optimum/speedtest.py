@@ -5,7 +5,8 @@ either direction. A probe in attempts (2026-12-31) found corners that were quick
 the same question asked inside one practice: for `LAPS` flying laps every corner region is asked (1 - amp), 1 or (1 + amp) times the speed, after
 every ceiling; in each three laps every region gets each level once. A region keeps the level whose laps were quicker than as-planned by more
 than `tau` seconds, over its own stretch and the next. The faster level is refused where one of its laps slid or left the track. The result is
-one factor per corner region, kept for the event and nothing longer; nothing here names a track or a corner.
+one factor per corner region, kept for the event and nothing longer; nothing here names a track or a corner. The test laps are practice's own, or those
+of a test session after practice, which costs practice no laps (the factors are then added to the memory the attempts load).
 
 Usage (from gtr2-drive-lap.py): t = SpeedTest(bounds, amp, tau, seed); t.tick(s, time) every loop; t.levels_for(k) for test lap k (0, 1, ...);
 t.bad(region) when a lap slid or left the track there; t.lap_end(k) when it ends; t.trim() after the last."""

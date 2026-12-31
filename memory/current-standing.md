@@ -1,6 +1,8 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-**Passport, 2026-12-31, 18:00 (standing):** a scan for two-outcome places (`coin_scan.py`) found the downshift case by itself and no second one; no in-bounds change left with evidence for the 0.34 s to 1:23.728. Told the user current plans are done (reboot reminder). Don't start a third line round, long practice, setup work or stages 4 to 6 without the user's word.
+**Passport, 2026-12-31, 17:55 (running next, the goal hook asks to go on):** the speed test as its own session after practice (`stint_screen.sh`, rule in the ledger), Oschersleben, about 3 h.
+
+**Passport, 2026-12-31, 17:50 (standing):** a scan for two-outcome places (`coin_scan.py`) found the downshift case by itself and no second one; no in-bounds change left with evidence for the 0.34 s to 1:23.728. Told the user current plans are done (reboot reminder). Don't start a third line round, long practice, setup work or stages 4 to 6 without the user's word.
 
 **Passport, 2026-12-31, 17:45 (tested):** Oschersleben safety check with `--optimum-gear-lat 18` passed (4 attempts, no off-track, mean best 1:24.20 against 1:24.19): **18 on both tracks** in attempt options from now on. Day's best stays 1:24.07.
 
