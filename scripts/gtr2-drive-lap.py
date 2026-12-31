@@ -453,6 +453,8 @@ def main():
     ap.add_argument("--optimum-time-hold", action="store_true", help="plan M time learner: both laps of a pair drive the section factors of its start, while the learner goes on updating them; a cut after an incident applies at once and the corners it touches are not timed in that pair; off by default (without it the factors change within a pair)")
     ap.add_argument("--optimum-time-seed", type=int, default=None, metavar="N", help="plan M: the seed of the time learner's probe signs; default: drawn per run and recorded in the run file (give it to repeat a run)")
     ap.add_argument("--optimum-time-learn-from", type=int, default=0, metavar="LAPS", help="plan M: the time learner's pairs start after this many flying laps (default: after --optimum-learn-laps); earlier than that, the section factors keep learning beside it")
+    ap.add_argument("--optimum-speed-test", type=float, nargs=3, default=None, metavar=("AMP", "FIRST", "TAU"), help="plan Passport, practice (with --optimum-event-save): for six flying laps from lap FIRST each corner region is asked AMP less, as planned or AMP more, after every ceiling; a region keeps the level that was quicker than as planned by more than TAU seconds (speedtest.py)")
+    ap.add_argument("--optimum-speed-trim", action="store_true", help="plan Passport, attempts (with --optimum-event-load): ask each corner region what practice's speed test kept for it")
     ap.add_argument("--optimum-speed-probe", type=float, nargs=2, default=None, metavar=("SEED", "AMP"), help="plan Passport, an experiment on the speed asked, not a driving model: from the third flying lap each corner region's speed, after every ceiling, is multiplied by 1-AMP, 1 or 1+AMP, every three laps each once; scripts/gtr2-line-trial.py --speed AMP reads what each corner's speed is worth")
     ap.add_argument("--optimum-speed-trial", type=float, nargs=2, default=None, metavar=("SEED", "AMP"), help="plan M, an experiment for practice, not a driving model: after --optimum-learn-laps every corner of the plan is driven with its planned speed times 1+AMP or 1-AMP, drawn from SEED, in laps mirrored in pairs; the learned factors stay fixed, so the time each corner gains or loses is measured causally")
     ap.add_argument("--optimum-factorial", type=float, nargs=3, default=None, metavar=("S", "AMP", "DV"), help="plan M (brief 2026-12-21 day), an experiment for practice, not a driving model: after --optimum-learn-laps the flying laps cycle ABCDDCBA at the corner nearest S m: A the base, B the line (entry AMP m to the inside, apex AMP m to the outside), C the speed shape (entry x(1-DV), apex and exit x(1+DV)), D both; the learned factors stay fixed")
@@ -715,6 +717,10 @@ def main():
         from gtr2_driving.optimum import eventmem as oem_
         if args.optimum_event_save and args.optimum_event_load or not args.optimum_learn or not args.optimum_learn_laps or args.optimum_learn_line or args.optimum_env_plan or args.optimum_grip_feasible or args.optimum_grip_rebrake:
             ap.error("--optimum-event-save or --optimum-event-load (not both) goes with --optimum-learn and --optimum-learn-laps, without the learned line, envelope plan, --optimum-grip-feasible or --optimum-grip-rebrake")
+        if args.optimum_speed_test and (not args.optimum_event_save or args.optimum_speed_probe or args.optimum_speed_trim):
+            ap.error("--optimum-speed-test goes with --optimum-event-save, not with --optimum-speed-probe or --optimum-speed-trim")
+        if args.optimum_speed_trim and (not args.optimum_event_load or args.optimum_speed_probe):
+            ap.error("--optimum-speed-trim goes with --optimum-event-load, not with --optimum-speed-probe")
         if args.optimum_event_load:      # refused before anything else is loaded or started
             try:
                 oem_.load(Path(__file__).resolve().parent / "gtr2_ui" / "runs" / args.optimum_event_load, oem_.key(Path(args.aiw).stem, args.car_key, args))
@@ -1361,6 +1367,24 @@ def main():
                     rid_, starts_ = olt_.regions(at_, d_["v"])
                     opt_["sprobe"] = {"rid": rid_, "n": len(at_)}
                     print("optimum speed probe: corners at " + " ".join("%.0f" % d_["s"][i_] for i_ in at_) + " m, regions from " + " ".join("%.0f" % d_["s"][i_] for i_ in starts_) + " m", flush=True)
+                if args.optimum_speed_test or args.optimum_speed_trim:      # each corner a little slower and faster in practice, the quicker kept
+                    from gtr2_driving.optimum import linetrial as olt_, speedtest as ost_
+                    at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
+                    rid_, starts_ = olt_.regions(at_, d_["v"])
+                    ds_ = float(d_["s"][1] - d_["s"][0])
+                    if args.optimum_speed_test:
+                        amp_, first_, tau_ = args.optimum_speed_test
+                        seed_ = int(time.time()) % 1000000
+                        opt_["stest"] = {"t": ost_.SpeedTest([float(d_["s"][i_]) for i_ in starts_] + [float(d_["s"][-1]) - 20.0], amp_, tau_, seed_), "rid": rid_, "first": int(first_), "ds": ds_}
+                        print("optimum speed test: seed %d, %g of the speed, flying laps %d to %d, kept from %g s; corners at " % (seed_, amp_, int(first_), int(first_) + ost_.LAPS - 1, tau_) + " ".join("%.0f" % d_["s"][i_] for i_ in at_) + " m", flush=True)
+                    else:
+                        from gtr2_driving.optimum import eventmem as oem_
+                        trim_ = oem_.load_trim(Path(__file__).resolve().parent / "gtr2_ui" / "runs" / args.optimum_event_load, len(at_))
+                        if trim_ is None:
+                            print("optimum speed trim: practice kept nothing (no speed test there)", flush=True)
+                        else:
+                            opt_["trim"] = olt_.speed_shape(rid_, np_.asarray(trim_) - 1.0, 1.0, ds_)
+                            print("optimum speed trim: " + " ".join("%.3f" % q_ for q_ in trim_), flush=True)
                 if args.optimum_speed_trial:      # plan M: a randomised speed screen, corner by corner
                     from gtr2_driving.optimum import linetrial as olt_
                     at_ = olt_.corners(d_["s"], d_["kappa"], d_["v"])
@@ -3033,6 +3057,22 @@ def main():
                             if not opt_["trial"].three:
                                 opt_["vbase"] = opt_["vtrial"] * tf_
                             live_event("OPTIMUM", now - t0, x, z, speed, "line trial: seed %d lap %d pattern %s" % (args.optimum_line_trial, tel["lap"] - start_lap, "".join("+" if g_ > 0 else "-" if g_ < 0 else "0" for g_ in tg_)))
+                        if opt_.get("stest") is not None and tel["lap"] != opt_["lap"]:      # practice's speed test: judge the lap ended, set the lap begun
+                            st6_, n_ = opt_["stest"], tel["lap"] - start_lap
+                            t_, was_, now_ = st6_["t"], n_ - 1 - st6_["first"], n_ - st6_["first"]
+                            if opt_["lap"] is not None and 0 <= was_ < ost_.LAPS:
+                                t_.lap_end(was_)
+                                if was_ == ost_.LAPS - 1:
+                                    trim_ = t_.trim()
+                                    kept_ = oem_.add_trim(runs_ / args.optimum_event_save, trim_)
+                                    live_event("OPTIMUM", now - t0, x, z, speed, "speed test: kept " + " ".join("%.3f" % q_ for q_ in trim_) + ("" if kept_ else " (not saved: no event memory)"))
+                            else:
+                                t_.lap_drop()
+                            g_ = t_.levels_for(now_) if 0 <= now_ < ost_.LAPS else np_.zeros(t_.n, int)
+                            st6_["k"] = now_
+                            opt_["lon"].set_probe(olt_.speed_shape(st6_["rid"], g_, t_.amp, st6_["ds"]))
+                            if 0 <= now_ < ost_.LAPS:
+                                live_event("OPTIMUM", now - t0, x, z, speed, "speed test: lap %d pattern %s" % (n_, "".join("+" if q_ > 0 else "-" if q_ < 0 else "0" for q_ in g_)))
                         if opt_.get("sprobe") is not None and tel["lap"] != opt_["lap"]:      # this lap's speeds, changed on the straight
                             st5_, n_ = opt_["sprobe"], tel["lap"] - start_lap
                             g_ = olt_.levels(args.optimum_speed_probe[0], n_, st5_["n"]) if n_ >= 3 else np_.zeros(st5_["n"])
@@ -3074,6 +3114,8 @@ def main():
                                 st3_["k"] = k_
                                 open_ = (tl_.up.copy(), tl_.down.copy())
                                 held_ = opt_["hb"].take_corners() if "hb" in opt_ else None
+                                if opt_.get("stest") is not None and 0 <= tel["lap"] - start_lap - 1 - opt_["stest"]["first"] < ost_.LAPS:
+                                    held_ = np_.ones(tl_.n, bool)      # a speed-test lap asked other speeds: it teaches the time learner nothing
                                 off_ = opt_["hb"].corners_in(np_.isfinite(opt_["fcap"])) if "hb" in opt_ and "fcap" in opt_ else None
                                 if k_ > 0:
                                     e_ = tl_.lap_end(k_ - 1, held_, off_)
@@ -3233,6 +3275,24 @@ def main():
                         opt_["hb"].note(opt_["s_now"], L_.raw[i_], L_.v[i_] * L_.scale, speed)
                         if "hbs" in opt_:      # the plan under the ceiling against the speed asked: only a plan scale (cold tyres) holds here
                             opt_["hbs"].note(opt_["s_now"], L_.v[i_], L_.v[i_] * L_.scale, speed)
+                    if "trim" in opt_ and not opt_.get("trim_on"):
+                        opt_["lon"].set_probe(opt_["trim"])
+                        opt_["trim_on"] = True
+                    if opt_.get("stest") is not None and opt_.get("s_now") is not None and chain is track.main:      # region times, and where a test lap slid or left
+                        st6_ = opt_["stest"]
+                        t_, k_ = st6_["t"], st6_.get("k", -1)
+                        if tel["lap"] == opt_["lap"]:
+                            t_.tick(float(opt_["s_now"]), now)
+                        i_ = int(np_.searchsorted(opt_["lon"].s, opt_["s_now"] % opt_["lon"].s[-1], "right")) - 1
+                        if speed > 10.0 and abs(math.degrees(math.atan2(tel["vel"][0], -tel["vel"][2]))) > 9.0:
+                            t_.bad(int(st6_["rid"][max(i_, 0)]), k_)
+                        for e_ in limit_events:
+                            if e_["seconds"] >= 0.06 and not e_.get("tested"):
+                                e_["tested"] = True
+                                x_, z_, s_ = opt_["path_s"]
+                                so_ = float(s_[int(np_.argmin(np_.hypot(x_ - e_["x"], z_ - e_["z"])))])
+                                for q_ in (so_, (so_ - 100.0) % float(s_[-1])):      # the region it left in, and the one before near its start
+                                    t_.bad(int(st6_["rid"][max(int(np_.searchsorted(s_, q_, "right")) - 1, 0)]), k_)
                     if "appr" in opt_ and opt_.get("s_now") is not None and chain is track.main:      # plan Passport: practice works up from below
                         ap_, new_ = opt_["appr"], False
                         for e_ in limit_events:

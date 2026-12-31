@@ -40,6 +40,26 @@ def add_approach(path, ratios, demonstrated=None):
     return True
 
 
+def add_trim(path, factors):
+    """--optimum-speed-test: each corner region's factor on the asked speed, kept by practice's test. No memory there: nothing is written."""
+    try:
+        m = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    m["trim"] = [round(float(x), 5) for x in factors]
+    path.write_text(json.dumps(m), encoding="utf-8")
+    return True
+
+
+def load_trim(path, n):
+    """The factors by corner region, or None (none saved, or not plausible: n regions wanted)."""
+    try:
+        r = [float(x) for x in json.loads(path.read_text(encoding="utf-8"))["trim"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return r if len(r) == n and all(0.95 <= x <= 1.05 for x in r) else None
+
+
 def add_line(path, moves):
     """--optimum-line-fix: the tracker target's move by 10 m bin at practice's end, m. No memory there: nothing is written."""
     try:

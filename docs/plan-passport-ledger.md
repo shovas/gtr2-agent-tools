@@ -1303,7 +1303,7 @@ whether it can serve as a reference governor (admit a faster request when the pr
 - **Judged against the probe:** sign and size of the time per corner; whether the four refused corners show wide running, easing or off-tracks
   at +1.5 %.
 
-## Speed probe: result (read 2026-12-31, 02:45; tested in attempts)
+## Speed probe: result (read 2026-12-31, 02:30; tested in attempts)
 
 **Runs.** Seeds 301 to 307 (two events; the first stopped on a menu failure after 302). 41 whole flying laps in the fit. One incident: seed 305,
 lap 8, two off-tracks at the 445 m corner with that corner asked +1.5 %; the run stopped there and that lap is left out. Every other lap clean.
@@ -1347,3 +1347,25 @@ held by the ceiling, and a held corner gives the time learner no reading in eith
 each, keeping the faster level if it beats planned by 0.02 s: about -0.23 to -0.25 s a lap with the next corner's interference, hardly ever
 worse than now. **Optimistic:** the "truth" is taken from the same laps, and the 3,215 m value is noise. It does say the laps of one practice can
 carry such a test.
+
+## Practice speed test (built and written before driving, 2026-12-31, 02:45)
+
+**Change (driver).** `--optimum-speed-test 0.015 5 0.02` (practice): flying laps 5 to 10 ask each corner region 1.5 % less, as planned or 1.5 % more,
+after every ceiling, each level once in three laps. A region keeps a level that was quicker than as planned by more than 0.02 s over its own
+stretch and the next, the lap's trend taken out; the faster level is refused where one of its laps slid (over 9 degrees) or left the track.
+`--optimum-speed-trim` (attempts) applies what practice kept. The time learner takes nothing from test laps. Nothing names a track or a corner and
+nothing outlives the event.
+
+**Back-test (`backtest_test.py`, 11 real practices, the probe's effects added to their stretch times).** -0.20 s a lap if the effects are as
+measured, -0.06 s if half (worse than now in 10 %). Fitting the neighbours' levels too gives the same. **The truth used is the probe's, so this is
+optimistic.** (A first back-test drew a new pattern each lap and read a third of this; fixed.)
+
+**Cost.** The time learner has only lap 4 before the test starts; at Oschersleben it was almost silent anyway (holds), elsewhere it is not.
+
+**Event.** One practice with the test, then 16 attempts A B B A four times, 4 laps, 15 L: A = the adopted settings and line, B = the same with
+`--optimum-speed-trim`. Both arms load the same practice, so the difference is the kept levels.
+
+**Rule.** Judged on each attempt's best clean lap (game time). B faster than A by 0.03 s and 1 standard error or more: a second event with its own
+practice, then pooled; adopt at 0.03 s and 3 standard errors with B no more off-tracks than A plus one. Under 1 standard error: not adopted, and
+the levels kept are recorded to see why. B with two or more off-tracks above A: stop and reject. **Predicted:** practice keeps a level at four to
+seven corners, 2,030 m slower among them in most events; B about 0.1 s faster.

@@ -834,6 +834,45 @@ def t_speed_probe():
     check("speed probe: taken off, the plan and ceiling as before", np.allclose(L.v, 25.0) and abs(L.plan_at(100.0) - 25.0) < 1e-9)
 
 
+def t_speed_test():
+    """Plan Passport: practice's speed test keeps the quicker level of each corner region, and the event memory carries it."""
+    import tempfile
+    from pathlib import Path
+    from gtr2_driving.optimum import speedtest as ST, eventmem as EM
+    n = 4
+    st = ST.SpeedTest([10.0, 200.0, 400.0, 600.0, 800.0], 0.015, 0.02, 7)
+    check("speed test: every region gets each level once in three laps", all(sorted(st.L[b:b + 3, j]) == [-1, 0, 1] for b in (0, 3) for j in range(n)))
+    base = np.array([10.0, 8.0, 12.0, 9.0])
+    eff = np.zeros((n, 3))      # seconds by region at -, planned, +
+    eff[0, 2], eff[2, 0], eff[3, 2] = -0.15, -0.15, 0.2
+    lap = np.arange(ST.LAPS, dtype=float)[:, None] * base / base.sum() * -0.3      # fuel and tyres: every lap 0.3 s quicker
+    T = base + lap + eff[np.arange(n), st.L + 1]
+    keep = ST.judge(T, st.L, 0.02)
+    check("speed test: a region quicker asked faster keeps it, one quicker asked slower keeps that, a slower faster level is not kept", keep[0] == 1 and keep[2] == -1 and keep[3] != 1, str(keep))
+    check("speed test: a region that left the track on a faster lap may not be asked faster", ST.judge(T, st.L, 0.02, np.array([True, False, False, False]))[0] != 1)
+    check("speed test: nothing is kept without timed laps", not ST.judge(np.full((ST.LAPS, n), np.nan), st.L, 0.02).any())
+    st = ST.SpeedTest([10.0, 200.0, 400.0, 600.0, 800.0], 0.015, 0.02, 7)
+    for k in range(ST.LAPS):
+        now, s0 = 0.0, 0.0
+        times = T[k]
+        st.tick(5.0, 0.0)
+        for j in range(n):
+            a, b = st.bounds[j], st.bounds[j + 1]
+            st.tick(a + 0.001, now)
+            now += times[j]
+            st.tick(b - 0.001, now - 1e-6)
+        st.tick(800.001, now)
+        st.lap_end(k)
+    check("speed test: region times read from the crossings", np.allclose(st.T, T, atol=1e-2), str(np.abs(st.T - T).max()))
+    st.bad(0, int(np.flatnonzero(st.L[:, 0] == 1)[0]))
+    check("speed test: trim is one factor per region", st.trim()[0] != 1.015 and st.trim()[2] == 0.985)
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "m.json"
+        check("speed test: nothing written without a practice memory", not EM.add_trim(p, [1.0] * n) and EM.load_trim(p, n) is None)
+        EM.save(p, {"k": 1}, [1.0], 10)
+        check("speed test: trim round trip", EM.add_trim(p, [1.015, 1.0, 0.985, 1.0]) and EM.load_trim(p, n) == [1.015, 1.0, 0.985, 1.0] and EM.load_trim(p, 5) is None)
+
+
 def t_section_factors():
     """K24: off it is the old step; on, it keeps the sections' own values away from the boundaries and has no step."""
     from gtr2_driving.optimum.longitudinal import section_factors
@@ -2133,6 +2172,7 @@ def main():
     t_note_tyre()
     t_speed_trial()
     t_speed_probe()
+    t_speed_test()
     t_section_factors()
     t_tail_swing()
     t_fit_to_driver()
