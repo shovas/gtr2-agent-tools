@@ -29,6 +29,9 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Layers must not teach each other false limits: for each limitation know what was asked, what was commanded, what changed it, how the car answered and whether the learner's conclusion follows (2026-12-30).
 - A belief that faster would be better does not by itself widen what may be tried, and not being allowed to try it is no evidence against it (2026-12-31).
 - Practise like a racer: choose what to learn, spending laps where the gain, the doubt and the chance of a readable answer are largest and the risk is bearable (2026-12-31).
+- A good racer knows how to arrive at each part of a track in a state that makes the next manoeuvre succeed, not only how fast each part can be driven. Speeds seen one at a time are not yet a trajectory (2026-12-31).
+- Exploring in practice has a price: count what ordinary driving would have learned in the same laps (2026-12-31).
+- A finding that can only be said with a track position is either track knowledge or a gap in driving knowledge; say which (2026-12-31).
 
 ## Experiments
 
@@ -52,6 +55,7 @@ Principles, preferences, best practice and aspirations for every agent working h
 - Tools are a means. Choose the simplest that answers the question, and judge it by lap time, prediction accuracy, robustness or saved effort (2026-12-16).
 - Study proven prior work before inventing, and look at its actual formulation, not its description (2026-12-16).
 - Better fit to past data does not prove better prediction when the controls change. Test on sessions and corners the model has not seen (2026-12-16).
+- A predictive model earns its place by ranking alternative decisions rightly on sessions, and tracks, it has not seen (2026-12-31).
 - Check an optimiser's answer with an independent method before spending game time on it (2026-12-16).
 - Two checks that share the same inputs are one check. An independent method needs its own view of the geometry and data (2026-12-16).
 - An accepted result should be possible to regenerate, not only to keep (2026-12-16).

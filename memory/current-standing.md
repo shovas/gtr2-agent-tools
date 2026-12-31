@@ -1,5 +1,9 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-31, 11:40 (user guidance "Corners as Dynamically Connected Events"):** order: finish and interpret the approach-carry screen (no retuning first); test whether per-cell certification and export combine speeds never driven together (synthetic case and telemetry, defect not assumed); test whether the harness ranks past interventions rightly; a reachability or demonstrated-continuation prototype only if that supports it; then validate and transfer (learning curve on unseen or reserved tracks).
+
+**Passport, 2026-12-31, 11:50 (tested on records and a made-up corner):** per-cell certification does combine speeds no lap drove together (Oschersleben 2,600 m: entry from late laps, way out from early ones; attempts lost 0.22 s). The carry rule misses it. A corner-time rule (`--optimum-approach-window 0.05`, patch in the session, applied after the running job) replays well; next: a screen. Harness ranks probe corners no better than "faster is quicker". Ledger.
+
 **Passport, 2026-12-31, 10:30 (running next):** 2 % climb screen **rejected** (practice 2.2-2.4 s faster over laps 2-5; attempts spun at Imola, +0.27 s Osch). Cause (observed in records): a braking zone is certified by its own speed while the corner behind it gets slower. Mend `--optimum-approach-carry 0.04` built, tests pass; screen `carry_screen.sh` (2 % + carry), rule in the ledger.
 
 **Passport, 2026-12-31, 08:00 (tested):** line rule on Imola **not adopted**: entry+apex 0.4 m inward, driven as asked (4.0 m shorter), best laps 1:48.94 against 1:48.92 as built (-0.5 SE, 16 clean attempts). The inward step stays a lead on Oschersleben only. Nothing running.

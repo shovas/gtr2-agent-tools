@@ -90,3 +90,13 @@ Depth: `full` = every line read; `full (YYYY-MM-DD)` = every line read on that d
     weighing posterior variance against distance from what the plain controller would visit; no per-request safety test.
   - Active excitation regulation for tyre-road friction, https://doi.org/10.1016/j.conengprac.2026.107139: **not read** (the publisher gave no text).
 
+- Cited in the user's guidance of 2026-12-31 ("Corners as Dynamically Connected Events"), read as arXiv HTML by a fetch agent that day:
+  - Pham and Pham, time-optimal path parameterisation by reachability analysis, https://arxiv.org/abs/1707.07239: **partial** (abstract, sections I to
+    III and the start of IV as text; experiments a model's summary). State z = speed squared, z' = z + 2 a ds; a backward pass gives the states from
+    which the rest of the path can still be driven, a forward pass takes the most inside them. A mix of two feasible profiles is feasible when the
+    constraints are convex and one weight is used all along the path (our inference); per-place maxima have no such guarantee.
+  - Rosolia and Borrelli, learning how to autonomously race a car, https://arxiv.org/abs/1901.08184: **nearly full** (the end a model's summary). The
+    safe set stores whole states of completed laps with their successors and costs to go, mixed with one set of weights; feasibility is argued only
+    for locally linear dynamics.
+  - Kapania and Gerdes, iterative learning for path tracking, https://arxiv.org/abs/1902.00611: **full** (HTML). Steering only, on a fixed path with a
+    given speed profile; its guarantee is for a linear tyre model and it does not correct a saturated tyre.

@@ -1496,3 +1496,50 @@ Script `passport_scripts_20261229/carry_screen.sh`.
 least 0.5 s faster than the controls, best practice lap and the attempts' mean best no more than 0.1 s slower. **Predicted:** laps 2 to 5 as in the
 2 % screen (about 2 s faster), Imola attempts complete, both attempt means within 0.1 s of controls. **Could fail by:** the rule firing after the
 damage (it needs one lost pass), or the Oschersleben loss having a second cause.
+
+## Are speeds certified cell by cell ever driven together? (read 2026-12-31, 11:40 to 11:50; existing records and a made-up corner)
+
+**Question (the user's guidance).** The ceiling learner keeps the best of each 25 m cell from whichever lap gave it. Can attempts then be asked
+a corner that no lap drove?
+
+**Made-up corner, real learner** (`passport_scripts_20261229/stack_synth.py`): the exit gets 4 % slower for each 1 % the entry is over 1.02 of the
+plan. Without the carry rule the learner keeps entry 1.071 (from late laps) with exit 1.039 (from early laps); an attempt on them loses 0.23 s
+against the best practice lap (0.68 s at a 2 % step). The carry rule removes it there, because the loss is next to the entry and shows as speed.
+**So the defect exists in the method.** Whether it costs anything on the road depends on corners that trade entry against exit.
+
+**Telemetry** (`stack_check.py`; per corner, the most an attempt was asked and no lap drove, taking any lap for each cell, against one lap for all):
+
+| 2,575 to 2,800 m, Oschersleben | one lap for all | any lap per cell | attempts, corner time against the best practice lap |
+|---|---|---|---|
+| 1.5 % practice | 0.0 % | 0.0 % | +0.01 s |
+| 2 % | 3.1 % | 0.0 % | +0.23 s |
+| 2 % with the carry rule | 2.6 % | 0.0 % | +0.22 s |
+
+In the 2 % practices the entry cells climbed to lap 10 (2,600 m: 40.7 to 42.5 m/s asked from lap 8) while the car came out slower (2,675 m: 38.8 to
+32.3 m/s). Attempts asked 49.2, 42.7 and 38.3 m/s at 2,575 to 2,625 m and left the corner at 31 to 35; after the 1.5 % practice they asked 47.5,
+40.9 and 36.7 and left it at 38. **Each cell's speed had been driven; the corner had not.** Elsewhere the two columns agree within 1 %.
+
+**Why the carry rule missed it** (observed in the records): (1) the downstream cells had since been asked less (a step taken off for trouble), so
+"asked at least as much" failed; (2) it restores what was asked on the lap with the fastest *cell*, which there was already past the edge (lap 8);
+(3) it looks 100 m back, the entry is 125 m or more before the loss; (4) exit cells with little cornering are not watched.
+
+**A rule that judges a corner by its time (replayed on records, not driven; `window_replay.py`).** A window is a corner from 100 m before its
+first cornering cell to 150 m after its last. A lap that is 0.05 s or more slower through it than the best lap so far, though asked as much, says
+the speeds are not compatible: the window goes back to what the best lap was asked. It fires 1 to 3 times in each 1.5 % practice, 3 and 8 times in
+the two 2 % Oschersleben practices, 1 and 7 on Imola's (1.5 %, 2 %). In the failed cases it would have kept about the control level (Oschersleben
+2,600 m 40.7 m/s against 40.9; Imola 2,575 m 29.8 against 30.3). This is a prediction from replay, not a result.
+
+**A second finding, open.** Imola's attempts after the 1.5 % practice take 2,400 to 3,000 m in either 13.34 to 13.37 s or 13.66 to 13.72 s from the
+same entry speed (42.3 m/s at 2,550 m): 26.3 or 27.6 m/s at 2,625 m, 33.6 or 36.0 at 2,675. 0.3 s on about half the laps; cause not yet looked at.
+
+## Does the harness rank two speed requests rightly? (2026-12-31, 11:45; the speed probe as test set)
+
+The closed-loop harness's prediction of the probe (written before the data were read) against what was measured, ten corners:
+
+| asked | sign right | rank correlation | error, rms | error of predicting the mean |
+|---|---|---|---|---|
+| +1.5 % | 7 of 10 | 0.27 (p 0.46) | 0.047 s | 0.040 s |
+| -1.5 % | 9 of 10 | -0.13 (p 0.72) | 0.072 s | 0.070 s |
+
+The signs are exactly those of the rule "faster is quicker" (7 and 9 right). **It does not discriminate between corners.** Ten corners and one
+intervention set; its car model is Imola's; models with delays, gear state or a learned residual are untested.
