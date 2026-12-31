@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-31, 05:50 (running next):** line rule on the other track: Imola automatic line, entry+apex 0.4 m inward (`imola_book/shifts_inward_rule.json`); script `imola_inward.sh`, event `imola_inward`, 16 attempts, about 2.5 h; rule in the ledger. After it: judge, record, commit.
+
 **Passport, 2026-12-31, 05:30 (tested):** practice speed test **not adopted**: its test laps cost the approach ceiling its climb (normal practice still climbs at lap 10), so the attempts were 1:24.42 with kept levels, 1:24.68 without, against 1:24.18 after a normal practice. Judge in-practice experiments against a normal practice. Lower-gear forecast crash fixed (0677b7e). The climb rate is the binding limit on a 10-lap practice.
 
 **Passport, 2026-12-31, 02:45 (running next):** `--optimum-speed-test` built (practice tries each corner -/planned/+, `--optimum-speed-trim` applies it); event `osch_stest` (script `speed_test.sh`), 16 attempts, rule in the ledger.

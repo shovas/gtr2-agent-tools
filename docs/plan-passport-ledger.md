@@ -1394,3 +1394,20 @@ practice. The kept levels give most of it back and no more.
 **Kept from it.** In a ten-lap practice every lap the learner spends on something else costs a ceiling step: judge an experiment made during practice
 against a normal practice, not only against itself. The test may still fit a long practice, where the ceilings have converged (untested).
 **Predicted:** levels at four to seven corners and B about 0.1 s faster than A; got eight and 0.26 s, and did not foresee the cost.
+
+## A line rule carried to the other track: entry and apex inward (written before driving, 2026-12-31, 05:50)
+
+**Why.** Two line probes on Oschersleben agreed: every apex measured was faster 0.4 m further inside, and path length alone got the direction right
+at 26 of 29 places. That came from one track's data, so it is only a guess until it holds on another.
+
+**Change (line).** Every corner's entry and apex 0.4 m towards the inside, clipped where less than 0.3 m of room is left, on Imola's automatic line
+(`imola_book`). No speed is changed and nothing names a corner. Offline: 4.0 m shorter, 0.14 s at the planned speeds, no corner's peak curvature
+up by more than 0.5 %.
+
+**Event.** One practice on the line as built (10 laps, settings of the last automatic-line events), then 16 attempts A B B A four times, driver q2,
+3 laps, 14 L: A = the line as built, B = the same line moved. Script `passport_scripts_20261229/imola_inward.sh`.
+
+**Rule.** Judged on each attempt's best clean lap (game time). Adopted as a step of line building if B is faster by at least 0.03 s and 3 standard
+errors with no more off-tracks than A; between 1 and 3 standard errors, a second event, pooled; under 1, not adopted. B with two or more
+off-tracks above A: stop and reject. **Predicted:** B 0.05 to 0.12 s faster. **Could fail by:** the car already at its limit where the line
+tightens, so it runs wide or lifts at the entry.
