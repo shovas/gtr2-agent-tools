@@ -1302,3 +1302,48 @@ whether it can serve as a reference governor (admit a faster request when the pr
   would admit 445, 1,625, 1,890, 2,655, 2,745 and 3,215 m** and refuse the other four.
 - **Judged against the probe:** sign and size of the time per corner; whether the four refused corners show wide running, easing or off-tracks
   at +1.5 %.
+
+## Speed probe: result (read 2026-12-31, 02:45; tested in attempts)
+
+**Runs.** Seeds 301 to 307 (two events; the first stopped on a menu failure after 302). 41 whole flying laps in the fit. One incident: seed 305,
+lap 8, two off-tracks at the 445 m corner with that corner asked +1.5 %; the run stopped there and that lap is left out. Every other lap clean.
+
+**Errors of the reader.** Patterns that were never driven exceed 2.5 of its standard errors 6 % of the time (nominal 1.2 %), and several "far"
+effects are causally impossible (a later corner on an earlier region). So the judgement below uses a randomisation test as the probe was drawn
+(one corner's two labels swapped by chance within each three-lap block; `speed_rand.py`). No carry from the last corner into the next lap
+(+0.002 and +0.008 s, se 0.007).
+
+| Corner (m) | +1.5 %: own and next region, s (p) | -1.5 %, s (p) | lowest speed -/planned/+, m/s | asked at planned, m/s |
+|---|---|---|---|---|
+| 445 | **-0.064** (0.003) | +0.175 (0.001) | 25.99 / 26.02 / 25.77 | 26.62 |
+| 905 | -0.009 (0.53) | +0.115 (0.002) | 25.36 / 25.45 / 24.07 | 26.12 |
+| 1410 | **-0.041** (0.002) | +0.046 (0.004) | 42.81 / 43.18 / 43.24 | 43.71 |
+| 1625 | **-0.068** (0.003) | +0.105 (0.001) | 25.00 / 25.31 / 25.33 | 25.77 |
+| 1890 | +0.004 (0.85) | +0.141 (0.002) | 39.83 / 40.36 / 40.88 | 40.70 |
+| 2030 | +0.057 (0.011) | **-0.074** (0.003) | 35.18 / 35.69 / 36.15 | 36.42 |
+| 2655 | +0.008 (0.18) | +0.042 (0.004) | 33.39 / 34.08 / 33.80 | 34.57 |
+| 2745 | -0.010 (0.23) | +0.013 (0.029) | 31.38 / 31.84 / 32.17 | 32.48 |
+| 3000 | -0.018 (0.73) | +0.028 (0.64) | 44.60 / 44.07 / 43.64 | 46.10 |
+| 3215 | -0.081 (0.29) | +0.017 (0.53) | 23.42 / 23.46 / 23.51 | 24.93 |
+
+**By the rule.**
+
+- **Room (time):** 445, 1,410 and 1,625 m. **The second condition ("the car did go faster there") is weak or not met:** the lowest speed did not
+  rise at 445 (-0.25 m/s) and rose little at 1,410 (+0.06) and 1,625 (+0.02). The time comes from braking less or later (brake time -0.05 to
+  -0.28 s), not from a faster corner.
+- **Over:** 2,030 m. Asked 1.5 % less it is 0.074 s faster (exit +0.26 m/s): a slower way in, a faster way out.
+- **The car does not drive what is asked** at the slowest points: 0.4 to 1.5 m/s under. At 905 and 2,655 m, +1.5 % ran it wide and the throttle
+  easing took the gain back (eased 1.27 and 0.91 s).
+
+**Predictions.** Two to four corners with room: three; 445 and 1,410 named, 1,625 not. The car not driving what is asked: yes. **The simulator
+is not yet usable as a reference governor:** it predicted a gain at 2,030 m (measured a loss), would have refused 1,410 m (a clean gain) and
+admitted 2,655 m (ran wide).
+
+**Which learner held them.** The two practices' ceilings agree within 0.007 at every corner. The three corners with room are among the four
+lowest (1,410: 0.974; 445: 1.013; 1,625: 1.015; 3,215: 1.016). 445 and 1,625 m hold grip warnings; what holds 1,410 m is not logged. 2,030 m was
+held by the ceiling, and a held corner gives the time learner no reading in either direction, so nothing could lower it.
+
+**What a practice could make of this (offline estimate, `speed_value.py`).** Each corner tried at -1.5 %, planned and +1.5 % on 2 or 3 laps
+each, keeping the faster level if it beats planned by 0.02 s: about -0.23 to -0.25 s a lap with the next corner's interference, hardly ever
+worse than now. **Optimistic:** the "truth" is taken from the same laps, and the 3,215 m value is noise. It does say the laps of one practice can
+carry such a test.
