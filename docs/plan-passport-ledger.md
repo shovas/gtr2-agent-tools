@@ -1543,3 +1543,16 @@ The closed-loop harness's prediction of the probe (written before the data were 
 
 The signs are exactly those of the rule "faster is quicker" (7 and 9 right). **It does not discriminate between corners.** Ten corners and one
 intervention set; its car model is Imola's; models with delays, gear state or a learned residual are untested.
+
+## A braking zone answers for the corner behind it: the screen, rejected (read 2026-12-31, 12:02)
+
+| 2 % climb with the carry rule | practice laps 2 to 5 (control) | best practice lap (control) | attempts, mean best (control) | off-tracks |
+|---|---|---|---|---|
+| Oschersleben | 349.2 s (351.6) | 1:25.30 (1:25.21) | **1:24.56** (1:24.19) | none |
+| Imola | 449.0 s (451.3) | 1:49.87 (1:49.98) | 1:48.65 (1:48.92) | none |
+
+**Rejected** by Oschersleben's attempts, 0.37 s slower. **Predicted** right for Imola (attempts complete) and wrong for Oschersleben. Why it missed
+there is in the section above on speeds certified cell by cell.
+
+**Seen at Imola, not part of the rule:** its four attempts (sd 0.03) were 0.27 s faster than the eight after a 1.5 % practice (sd 0.10). One event
+each way; without the rule the same 2 % climb spun. It says the faster climb has something to give there if it can be made safe.
