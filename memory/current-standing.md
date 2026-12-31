@@ -1,6 +1,6 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-**Passport, 2026-12-31, 15:00 (running next):** Imola's two outcomes at 2,600 m explained (observed): the 3rd-to-2nd change is blocked when measured lateral tops `--optimum-gear-lat 15`; costs 0.3 to 0.44 s, and explains the carry attempts' apparent Imola gain. Screen 15 vs 18, `gear_lat_screen.sh`, 12 attempts ABBA, rule in the ledger.
+**Passport, 2026-12-31, 14:28 (running next):** Imola's two outcomes at 2,600 m explained (observed): the 3rd-to-2nd change is blocked when measured lateral tops `--optimum-gear-lat 15`; costs 0.3 to 0.44 s, and explains the carry attempts' apparent Imola gain. Screen 15 vs 18, `gear_lat_screen.sh`, 12 attempts ABBA, rule in the ledger.
 
 **Passport, 2026-12-31, 14:10 (tested):** corner-time window rule **rejected** (Oschersleben attempts 1:25.42 against 1:24.19; windows joined 16 to 27 s of driving, so a slow moment took speed far away). Both anti-stacking rules are out; baseline stays 1.5 % climb. Nothing running. Next, from records: Imola 2,400-3,000 m, two outcomes from one entry speed.
 

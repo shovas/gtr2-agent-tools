@@ -1597,7 +1597,7 @@ look at how long the stretches were. No retuning from this result; the option st
 it: one missed it, one took far more than it should. The generalized baseline stays the 1.5 % climb. No reachability or downstream-value
 integration is justified yet: the harness does not rank requests, and no rule here predicted its own result on Oschersleben.
 
-## The two outcomes at Imola 2,400 to 3,000 m: the 3rd-to-2nd change (from records, 2026-12-31, 15:00)
+## The two outcomes at Imola 2,400 to 3,000 m: the 3rd-to-2nd change (from records, 2026-12-31, 14:20)
 
 **Observed.** Over 170 passes of 29 to 31 December, the 97 that took 2nd through 2,600 to 2,680 m needed a median 13.23 s and the 73 that stayed
 in 3rd 13.66 s. In a slow and a fast lap of one run (20261231_135501, laps 2 and 3) the braking is the same to the metre and only the change
@@ -1613,7 +1613,7 @@ window attempts mostly did not: that, not the rules, is why the carry attempts l
 **Elsewhere.** No missed change at Oschersleben in 16 attempts. A first count reported many there and at Imola; it was wrong twice over (it
 stopped before the corner, then stopped at the first of two speed dips), and only the case confirmed by gear and time stands.
 
-### Screen: the lateral limit 18 against 15 (written before driving, 2026-12-31, 15:00)
+### Screen: the lateral limit 18 against 15 (written before driving, 2026-12-31, 14:25)
 
 **Change.** `--optimum-gear-lat 18` against 15, an option only, no code. One Imola event: the normal 1.5 % practice, then 12 attempts A B B A A B B A
 A B B A (A as now, B with 18), `q2`, 3 laps, 14 L. Script `passport_scripts_20261229/gear_lat_screen.sh`.
