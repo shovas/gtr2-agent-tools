@@ -1370,7 +1370,7 @@ practice, then pooled; adopt at 0.03 s and 3 standard errors with B no more off-
 the levels kept are recorded to see why. B with two or more off-tracks above A: stop and reject. **Predicted:** practice keeps a level at four to
 seven corners, 2,030 m slower among them in most events; B about 0.1 s faster.
 
-## Practice speed test: result, not adopted (read 2026-12-31, 05:30)
+## Practice speed test: result, not adopted (read 2026-12-31, 05:10)
 
 Event `osch_stest` (block 20261231_024734). The test kept a level at eight corners (+1.5 % at 445, 905, 1625, 2655, 2745, 3000 and 3215 m, -1.5 % at
 2030 m), no off-tracks in practice or attempts. Attempts 1 (A) and 14 (B) crashed in the lower-gear forecast on their first flying lap (fixed, commit
@@ -1395,7 +1395,7 @@ practice. The kept levels give most of it back and no more.
 against a normal practice, not only against itself. The test may still fit a long practice, where the ceilings have converged (untested).
 **Predicted:** levels at four to seven corners and B about 0.1 s faster than A; got eight and 0.26 s, and did not foresee the cost.
 
-## A line rule carried to the other track: entry and apex inward (written before driving, 2026-12-31, 05:50)
+## A line rule carried to the other track: entry and apex inward (written before driving, 2026-12-31, 05:14)
 
 **Why.** Two line probes on Oschersleben agreed: every apex measured was faster 0.4 m further inside, and path length alone got the direction right
 at 26 of 29 places. That came from one track's data, so it is only a guess until it holds on another.
