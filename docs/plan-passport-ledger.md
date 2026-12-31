@@ -1277,3 +1277,28 @@ Script `passport_scripts_20261229/geom_line.py`, `geom_line2.py` (not published)
 the second session failed in the menus (stopped at the confirmation back to the main menu, as in the first line probe), so the runner stopped with
 the game open. Closed by the navigator's own exit, game folder restored. The lap check now tries that one step again. Seeds 303 to 307 follow in a
 second event; each session has its own offset in the fit.
+
+## The simulator's prediction of the speed probe (written 2026-12-31, 00:44, before any probe data were read)
+
+The closed-loop harness (`yaw="horizon"`, feedforward 1.9, the line with both probes' shifts, the speed asked in a current attempt), each corner
+region asked 1.5 % more or less, one flying lap. It does not hold the driver's gates, easing or gears, and its car model is Imola's. A test of
+whether it can serve as a reference governor (admit a faster request when the predicted path error does not grow).
+
+| Corner (m) | +1.5 %: own and next region, s | -1.5 %, s | lowest speed +/-, m/s | +1.5 %: change of largest path error, m |
+|---|---|---|---|---|
+| 445 | -0.080 | +0.090 | +0.02 / -0.12 | +0.02 |
+| 905 | -0.030 | +0.030 | -0.05 / +0.01 | +0.66 |
+| 1410 | -0.020 | +0.040 | +0.37 / -0.42 | +1.02 |
+| 1625 | -0.060 | +0.070 | +0.07 / -0.13 | +0.00 |
+| 1890 | -0.030 | +0.040 | +0.59 / -0.51 | +0.04 |
+| 2030 | -0.050 | +0.070 | +0.48 / -0.45 | +0.48 |
+| 2655 | -0.070 | +0.060 | +0.53 / -0.48 | -0.08 |
+| 2745 | -0.050 | +0.050 | +0.48 / -0.49 | -0.03 |
+| 3000 | -0.030 | +0.040 | +0.59 / -0.57 | +0.48 |
+| 3215 | -0.070 | +0.080 | +0.41 / -0.22 | -0.03 |
+
+- **Time:** every corner is predicted faster at +1.5 % (0.02 to 0.08 s) and slower at -1.5 %.
+- **Path:** running clearly wider at +1.5 % is predicted at 905, 1,410, 2,030 and 3,000 m (+0.5 to +1.0 m); elsewhere none. **So the governor
+  would admit 445, 1,625, 1,890, 2,655, 2,745 and 3,215 m** and refuse the other four.
+- **Judged against the probe:** sign and size of the time per corner; whether the four refused corners show wide running, easing or off-tracks
+  at +1.5 %.
