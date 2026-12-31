@@ -1530,7 +1530,7 @@ the two 2 % Oschersleben practices, 1 and 7 on Imola's (1.5 %, 2 %). In the fail
 2,600 m 40.7 m/s against 40.9; Imola 2,575 m 29.8 against 30.3). This is a prediction from replay, not a result.
 
 **A second finding, open.** Imola's attempts after the 1.5 % practice take 2,400 to 3,000 m in either 13.34 to 13.37 s or 13.66 to 13.72 s from the
-same entry speed (42.3 m/s at 2,550 m): 26.3 or 27.6 m/s at 2,625 m, 33.6 or 36.0 at 2,675. 0.3 s on about half the laps; cause not yet looked at.
+same entry speed (42.3 m/s at 2,550 m): 26.3 or 27.6 m/s at 2,625 m, 33.6 or 36.0 at 2,675. 0.3 s on about half the laps; cause found the same day, below.
 
 ## Does the harness rank two speed requests rightly? (2026-12-31, 11:45; the speed probe as test set)
 
@@ -1596,3 +1596,32 @@ look at how long the stretches were. No retuning from this result; the option st
 **Where the two rules leave the question.** The stacking is real at a 2 % climb (section above), and neither rule that acts during practice mends
 it: one missed it, one took far more than it should. The generalized baseline stays the 1.5 % climb. No reachability or downstream-value
 integration is justified yet: the harness does not rank requests, and no rule here predicted its own result on Oschersleben.
+
+## The two outcomes at Imola 2,400 to 3,000 m: the 3rd-to-2nd change (from records, 2026-12-31, 15:00)
+
+**Observed.** Over 170 passes of 29 to 31 December, the 97 that took 2nd through 2,600 to 2,680 m needed a median 13.23 s and the 73 that stayed
+in 3rd 13.66 s. In a slow and a fast lap of one run (20261231_135501, laps 2 and 3) the braking is the same to the metre and only the change
+differs. The gear forecast wants 2nd on both (it predicts +0.10 to +0.15 s; the measured difference is 0.3 to 0.44 s).
+
+**Cause (read in the code, matched in the records).** A downshift toward the corner's gear is allowed only while the measured lateral acceleration,
+its peak over 0.5 s, is under 15 m/s² (`--optimum-gear-lat`). This braking zone is a curve, and its lateral is 14 to 17 m/s² just where the change
+is due. A small difference decides it, and once the brake is off, the change is never made. Today's carry attempts took 2nd on every pass and
+window attempts mostly did not: that, not the rules, is why the carry attempts looked 0.27 s faster at Imola.
+
+**What this does to measurements.** Imola is the second-track check of every screen, and this coin toss is its largest spread between attempts.
+
+**Elsewhere.** No missed change at Oschersleben in 16 attempts. A first count reported many there and at Imola; it was wrong twice over (it
+stopped before the corner, then stopped at the first of two speed dips), and only the case confirmed by gear and time stands.
+
+### Screen: the lateral limit 18 against 15 (written before driving, 2026-12-31, 15:00)
+
+**Change.** `--optimum-gear-lat 18` against 15, an option only, no code. One Imola event: the normal 1.5 % practice, then 12 attempts A B B A A B B A
+A B B A (A as now, B with 18), `q2`, 3 laps, 14 L. Script `passport_scripts_20261229/gear_lat_screen.sh`.
+
+**Rule.** Measure: each attempt's mean of its two flying laps. B passes if it is at least 0.03 s faster at 3 standard errors or more, with no
+off-track or spin in a B attempt, and B's flying passes take 2nd at 2,600 m nine times in ten or more (mechanism). From 1 to 3 standard errors: a
+second event. Under 1, or any off-track or spin in B: rejected. Before it is adopted anywhere else, four Oschersleben attempts without an off-track.
+
+**Predicted.** A stays in 3rd on 30 to 75 % of passes, B takes 2nd on nine in ten or more, B is 0.05 to 0.25 s a lap faster, no off-track.
+**Could fail by:** a slide or spin from engine braking while turning harder, here or at another corner the higher limit now lets through (the limit
+was raised from 8 to 15 on Imola, step by step, against spins).
