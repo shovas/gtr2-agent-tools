@@ -111,6 +111,41 @@ def lap_times(log, win, last=7, minima=False):
     return out
 
 
+DRIVEN = ("asked", "driven", "entry", "exit", "brake", "full", "eased")      # what --speed reports of each region, per lap
+
+
+def lap_detail(log, win, last=40):
+    """Per whole flying lap and stretch: the lowest speed asked and driven, the speed going in and out (m/s), and the seconds on the brake,
+    at full throttle and with the slide easing taking throttle away. Laps as in lap_times."""
+    import polars as pl
+    cols = ["t", "lap", "opt_s", "opt_vplan", "speed_field", "g_throttle", "g_brake", "thr_grade", "thr_ease"]
+    b = Path(log).read_bytes()
+    d = pl.read_csv(io.BytesIO(b[b.find(b"t,game_dt"):b.rfind(b"\n") + 1]), comment_prefix="#", infer_schema_length=0, truncate_ragged_lines=True,
+                    columns=cols).with_columns(pl.all().cast(pl.Float64, strict=False)).drop_nulls(["t", "lap", "opt_s", "speed_field"])
+    out = {}
+    for n in range(2, last + 1):
+        z = d.filter(pl.col("lap") == n)
+        if z.height < 1000:
+            continue
+        c = {k: z[k].fill_null(float("nan")).to_numpy() for k in cols if k != "lap"}
+        i = int(np.argmax(c["opt_s"] < 1000.0))
+        c = {k: v[i:] for k, v in c.items()}
+        keep = c["opt_s"] > np.r_[-1.0, np.maximum.accumulate(c["opt_s"])[:-1]]
+        c = {k: v[keep] for k, v in c.items()}
+        s = c["opt_s"]
+        if len(s) < 1000 or s[-1] < win[-1][1] or c["speed_field"].min() < 15.0:
+            continue
+        dt = np.r_[np.diff(c["t"]), 0.0]
+        rows = []
+        for p, q in win:
+            m = (s >= p) & (s < q)
+            eased = (c["thr_ease"] < c["thr_grade"] - 0.02) & m
+            rows.append([np.nanmin(c["opt_vplan"][m]), c["speed_field"][m].min(), np.interp(p, s, c["speed_field"]), np.interp(q, s, c["speed_field"]),
+                         dt[m & (c["g_brake"] > 0.1)].sum(), dt[m & (c["g_throttle"] > 0.95)].sum(), dt[eased].sum()])
+        out[n] = np.array(rows)
+    return out
+
+
 def speed_probe(a, d, i_):
     """Sessions driven with --optimum-speed-probe SEED AMP: per corner, the time of its own and the next region against its speed asked as planned,
     with AMP more and AMP less, and the lowest speed the car reached in the region at each (did it drive what was asked?)."""
@@ -119,17 +154,22 @@ def speed_probe(a, d, i_):
     if any(q <= p for p, q in zip(s0, s0[1:])):
         raise SystemExit("the regions of this line do not rise from the start of the lap")
     win = list(zip(s0, s0[1:] + [float(d["s"][-1]) - 20.0]))
-    T, V, P, ses, num, skip = [], [], [], [], [], set(a.skip)
+    T, V, P, W, ses, num, skip, out_ = [], [], [], [], [], [], set(a.skip), []
     for x in a.sessions:
         seed, log = x.split(":", 1)
-        for n, (t, v) in sorted(lap_times(log, win, last=40, minima=True).items()):
+        more = lap_detail(log, win)
+        whole = lap_times(log, win, last=40, minima=True)
+        out_ += ["%s:%d" % (seed, n) for n in range(3, max(whole, default=2) + 1) if n not in whole or "%s:%d" % (seed, n) in skip]
+        for n, (t, v) in sorted(whole.items()):
             if n >= 3 and "%s:%d" % (seed, n) not in skip:
+                W.append(more[n])
                 T.append(t)
                 V.append(v)
                 P.append(lt.levels(int(seed), n, len(i_)))
                 ses.append(int(seed))
                 num.append(n)
-    T, V, P, k = np.array(T), np.array(V), np.array(P), len(i_)
+    T, V, P, W, k = np.array(T), np.array(V), np.array(P), np.array(W), len(i_)
+    print("laps left out (not whole, or --skip): %s" % (" ".join(out_) or "none"))
     print("%d laps; the time of a corner's region and the next one against the speed asked as planned, s (- faster), with standard errors;" % len(T))
     print("then the lowest speed the car reached there at -, as planned, +, m/s")
     for j in range(k):
@@ -139,6 +179,11 @@ def speed_probe(a, d, i_):
         at_ = cols.index(j)
         v = [V[P[:, j] == q, j].mean() for q in (-1.0, 0.0, 1.0)]
         print("%5.0f m  +%g %+.3f (%.3f)   -%g %+.3f (%.3f)   speed %.2f %.2f %.2f" % (d["s"][i_[j]], a.speed, c[at_, 0], e[at_, 0], a.speed, c[at_, 1], e[at_, 1], *v))
+    print("\nwhat was asked and what was driven, means over the laps at each level (- / as planned / +): laps, then " + ", ".join(DRIVEN))
+    print("(speeds m/s; brake, full throttle and easing s in the corner's own region)")
+    for j in range(k):
+        at_ = [P[:, j] == q for q in (-1.0, 0.0, 1.0)]
+        print("%5.0f m  laps %d/%d/%d  " % (d["s"][i_[j]], *[m.sum() for m in at_]) + "  ".join("%s %s" % (name, "/".join("%.2f" % W[m, j, i].mean() for m in at_)) for i, name in enumerate(DRIVEN)))
 
 
 def main():
