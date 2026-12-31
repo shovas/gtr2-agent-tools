@@ -1647,3 +1647,10 @@ B is 0.254 s a lap faster, standard error 0.082: 3.1 standard errors, just over 
 **What it does not show.** A's cost depends on how often the coin falls on 3rd, so 0.25 s is this event's figure, not a general one. It is one
 event at one corner. Before the higher limit is used anywhere else: four Oschersleben attempts without an off-track or a spin (no gain is
 expected there, since no change is missed there today).
+
+### The Oschersleben safety check: passed (read 2026-12-31, 17:45)
+
+Four `over` attempts with the limit at 18 after one normal practice (block 20261231_165106): 26 laps with the practice, **no off-track, no spin**,
+peak sideslip 8.2 to 8.4 deg. Best laps 1:24.28, 1:24.12, 1:24.34 and 1:24.08 (game time), mean 1:24.20 against 1:24.19 for the latest attempts
+at 15: no gain and no cost, as expected where no change was being missed. **The limit of 18 is used on both tracks from now on.** The day's best
+stays 1:24.07.

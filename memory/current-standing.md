@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-31, 17:45 (tested):** Oschersleben safety check with `--optimum-gear-lat 18` passed (4 attempts, no off-track, mean best 1:24.20 against 1:24.19): **18 on both tracks** in attempt options from now on. Day's best stays 1:24.07.
+
 **Passport, 2026-12-31, 16:40 (tested):** `--optimum-gear-lat 18` **passes** at Imola (1:48.78 against 1:49.03, 3.1 SE, 2nd at 2,600 m 12/12 against 6/12, all clean): use it in Imola attempts. Next, running: four Oschersleben attempts with it as the safety check (`gear_lat_osch.sh`), rule in the ledger; before that it is not used there.
 
 **Passport, 2026-12-31, 14:28 (superseded):** Imola's two outcomes at 2,600 m explained (observed): the 3rd-to-2nd change is blocked when measured lateral tops `--optimum-gear-lat 15`; costs 0.3 to 0.44 s, and explains the carry attempts' apparent Imola gain. Screen 15 vs 18, `gear_lat_screen.sh`, 12 attempts ABBA, rule in the ledger.
