@@ -1640,6 +1640,43 @@ def t_carry():
     check("carry: what was held stays held", np.allclose(app.c[cells], before[cells]))
 
 
+def t_window():
+    """A corner judged whole: a quicker way in that costs more on the way out is sent back, although no cell of the corner reads slower."""
+    from gtr2_driving.optimum import approach as AP
+    s = np.arange(0.0, 2000.0, 5.0)
+    kappa, v0, rid = np.zeros(len(s)), np.full(len(s), 70.0), np.zeros(len(s), int)
+    m = (s >= 500.0) & (s < 600.0)
+    kappa[m], v0[m] = 0.02, 30.0
+
+    def drive(app, slow_exit=1.0):
+        asked, t = app.ceiling(), 0.0
+        for q in np.arange(0.0, app.length + 30.0, 0.7):
+            x = q % app.length
+            p = float(min(np.interp(x, app.s, asked, period=app.length), 70.0))
+            v = p * (slow_exit if 600.0 <= x < 740.0 else 1.0)      # the straight out of the corner
+            t += 0.7 / v
+            app.sample(float(x), v, p, t=t)
+        app.at, app.buf, app.clock = None, [], None
+
+    app = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015, window=0.05)
+    plain = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
+    for a in (app, plain):
+        for _ in range(4):
+            drive(a)
+    check("window: one window for one corner, and a corner that keeps its time climbs as before",
+          len(app.windows) == 1 and app.slow is None and np.allclose(app.c, plain.c), str((len(app.windows), app.slow)))
+    cells = app.windows[0][2]
+    good = app.wbest[0][1].copy()
+    for a in (app, plain):
+        drive(a, slow_exit=0.90)
+    check("window: a slower way out sends what was asked more back to the best pass, certified with it, not yet held",
+          app.slow is not None and not app.held.any() and np.all(app.c[cells] <= good + 0.005 + 1e-9) and np.all(app.proven[cells] <= good + 0.005 + 1e-9)
+          and np.all(plain.c[cells] > app.c[cells]), str((app.slow, [round(float(x), 4) for x in app.c[cells]], [round(float(x), 4) for x in good])))
+    for _ in range(2):      # it climbs again, and is slow again
+        drive(app, slow_exit=0.90)
+    check("window: slow a second time, held", app.held[cells].all(), str([bool(x) for x in app.held[cells]]))
+
+
 def t_warning_way_in():
     """A warning also holds the way into its spot, and a later session can be held to what was driven."""
     import json, tempfile, pathlib
@@ -2126,6 +2163,7 @@ def main():
     t_approach()
     t_grip_warning()
     t_carry()
+    t_window()
     t_warning_way_in()
     t_recheck()
     t_stuck_watch()

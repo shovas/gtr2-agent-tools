@@ -40,6 +40,12 @@ A pass certifies a cell by that cell's own speed, so a braking zone can be certi
 `carry` = X a cell the car gets X less out of than it once did, although asked at least as much, says the way into it is too fast: the cornering cells
 from BACK metres before it go back to what was asked in them on that best pass, and are held.
 
+Cells are certified one at a time, from whichever lap gave each most, so they can add up to a corner no lap ever drove: entry from one lap, a way
+out that only a slower entry allowed. With `window` = X a corner is also judged whole, by its time from BACK metres before its first cornering point
+to AFTER metres past its last (corners closer than that are one window). A pass X seconds or more slower than the best, with cells asked more than
+on that best pass, sends those cells (they, not the rest, are what changed) back to what the best pass was asked, and takes back what was certified
+over it. They may climb again; the same window slow a second time holds them.
+
 Kept apart per cell: the operational ceiling (`c`), what was certified (`proven`, the highest so far, NaN: never), what the car did (`achieved`, the
 highest share of v0), the conditions of the certifying pass, and whether a later incident speaks against it (`contradicted`). A lowered ceiling is not
 evidence: `proven` only ever comes from a pass. Nothing here names a track or a corner, and nothing is kept beyond the event.
@@ -51,6 +57,7 @@ LAT = 8.0         # m/s2: a point of the plan with less cornering than this is n
 CELL = 25.0       # m: the length of lap over which speed is certified and limited
 NEED = 3          # cornering samples that make a pass of a cell, and they must come from at least half its cornering points
 SLACK = 0.03      # a pass certifies at most this over the car's own speed (in corners the car runs at 0.99 of the ask, events 17 to 20)
+AFTER = 150.0     # window: m past a corner's last cornering point over which it is timed
 BACK = 100.0      # m: an off-track this close after a corner region's start is also the region before it; trouble reaches this far back
 FASTER = 1.005    # a grip warning needs the car this much faster there than on the reference passes
 GRIPS = 3         # grip readings that make a pass's reading
@@ -65,7 +72,7 @@ MARGIN = 1.0      # faster: m of road beside the car over which there was room
 
 
 class Approach:
-    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None, recheck=False, faster=None, under=None, retry=False, lift=None, carry=None):
+    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None, recheck=False, faster=None, under=None, retry=False, lift=None, carry=None, window=None):
         self.s, self.v0 = np.asarray(s, float), np.asarray(v0, float)
         self.rid = np.asarray(rid, int)
         self.corner = self.v0 ** 2 * np.abs(np.asarray(kappa, float)) > LAT
@@ -126,6 +133,71 @@ class Approach:
         self.best_ask = np.full(n, np.nan)    # carry: what was asked on that pass
         self.into = [[] for _ in range(n)]    # carry: and what was asked on the way into the cell then, by cell
         self.lost = None                      # carry, the latest step back: (cell, best share, share now)
+        self.window = None if not window else float(window)
+        self.windows = self._windows() if self.window else []      # (from, to, cornering cells)
+        self.entered = [None] * len(self.windows)                  # window: when the pass under way came in
+        self.wbest = [None] * len(self.windows)                    # window: (seconds, asked by cell) of the best pass
+        self.wpass = [0] * len(self.windows)
+        self.wfail = [0] * len(self.windows)                       # window: slow passes that sent something back
+        self.clock = None
+        self.slow = None                      # window, the latest step back: (from, seconds now, best seconds)
+
+    def _windows(self):
+        out = []
+        for i in np.flatnonzero(self.corner):
+            x, k = float(self.s[i]), int(self.cell[i])
+            if out and x - out[-1][1] <= AFTER:
+                out[-1][1] = x
+                out[-1][2].add(k)
+            else:
+                out.append([x, x, {k}])
+        return [(a - BACK, b + AFTER, np.array(sorted(c))) for a, b, c in out]
+
+    def _timed(self, s_now, t):
+        """Times the pass of each window from the loop's clock. True when a ceiling was lowered."""
+        lowered = False
+        broken = self.clock is None or not 0.0 <= t - self.clock < 1.0      # a gap in the laps sampled: nothing under way can be timed
+        self.clock = t
+        for i, (a, b, _) in enumerate(self.windows):
+            d = (s_now - a) % self.length
+            if broken:
+                self.entered[i] = None
+            if d < b - a:
+                if self.entered[i] is None and d < CELL:
+                    self.entered[i] = t
+            elif self.entered[i] is not None:
+                if d - (b - a) < CELL:
+                    lowered = self._whole(i, t - self.entered[i]) or lowered
+                self.entered[i] = None
+        return lowered
+
+    def _whole(self, i, seconds):
+        """A window just passed in `seconds`: keep it as the best, or send back what was asked more than on the best (held the second time).
+        True when a ceiling was lowered."""
+        a, _, cells = self.windows[i]
+        asked = self.top[cells]
+        self.wpass[i] += 1
+        best = self.wbest[i]
+        if best is None or seconds < best[0]:
+            self.wbest[i] = (seconds, asked.copy())
+            return False
+        if self.wpass[i] < 3 or seconds < best[0] + self.window:      # (under 3: the first flying laps, still warming)
+            return False
+        more = np.isfinite(asked) & np.isfinite(best[1]) & (asked > best[1] + RETRY)
+        lowered = False
+        if not more.any():
+            return False
+        self.wfail[i] += 1
+        for j, was in zip(cells[more], best[1][more]):
+            if self.proven[j] > was + 1e-6:      # certified cell by cell, not borne out by the corner
+                self.proven[j], self.contradicted[j] = float(was), True
+            if self.c[j] > was + 1e-9:
+                self.c[j], lowered = float(was), True
+            if self.wfail[i] >= 2:
+                self.held[j], self.cause[j] = True, "other"
+        if lowered:
+            self.slow = (float(a), float(seconds), float(best[0]))
+        return lowered
 
     @staticmethod
     def cells(s):
@@ -326,11 +398,12 @@ class Approach:
         self.released = back
         return bool(back)
 
-    def sample(self, s_now, speed, plan, cond=None, trouble=False, room=None, grip=None, err=None, lone=False):
+    def sample(self, s_now, speed, plan, cond=None, trouble=False, room=None, grip=None, err=None, lone=False, t=None):
         """One loop at lap distance s_now: the car's speed and the speed asked of it. True when the ceiling changed.
         cond: the conditions now (a dict, or a function giving one), kept with a ratio this pass certifies. room: metres of track beside the car.
         grip: the load-weighted front grip reading, off the brake (None: braking, or not read).
-        err: the path error, m, either side. lone: the path error is the only trouble now (`trouble` then comes from it)."""
+        err: the path error, m, either side. lone: the path error is the only trouble now (`trouble` then comes from it).
+        t: the loop's clock, s (window)."""
         i = self.index(s_now)
         k, changed = int(self.cell[i]), False
         if k != self.at:
@@ -362,6 +435,8 @@ class Approach:
                 lone = False
         if trouble:
             changed = self._take_down(s_now % self.length, k if lone and self.recheck else None) or changed
+        if self.windows and t is not None:      # after the cell just left is closed: its ask is on record
+            changed = self._timed(s_now % self.length, float(t)) or changed
         return changed
 
     def off(self, s_off):
