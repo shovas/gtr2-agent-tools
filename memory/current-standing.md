@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-31, 05:30 (tested):** practice speed test **not adopted**: its test laps cost the approach ceiling its climb (normal practice still climbs at lap 10), so the attempts were 1:24.42 with kept levels, 1:24.68 without, against 1:24.18 after a normal practice. Judge in-practice experiments against a normal practice. Lower-gear forecast crash fixed (0677b7e). The climb rate is the binding limit on a 10-lap practice.
+
 **Passport, 2026-12-31, 02:45 (running next):** `--optimum-speed-test` built (practice tries each corner -/planned/+, `--optimum-speed-trim` applies it); event `osch_stest` (script `speed_test.sh`), 16 attempts, rule in the ledger.
 
 **Passport, 2026-12-31, 02:30 (tested; offline estimate):** speed probe read: room at 445, 1,410, 1,625 m (0.04 to 0.07 s, braking not corner speed), 2,030 m over (0.07 s); ceiling held them and silenced the time learner. Reader's SEs understate (use randomisation). Next: an event-scoped three-level speed test in practice whose kept level applies after the ceiling; rule first, then one event.

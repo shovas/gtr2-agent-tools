@@ -1369,3 +1369,28 @@ optimistic.** (A first back-test drew a new pattern each lap and read a third of
 practice, then pooled; adopt at 0.03 s and 3 standard errors with B no more off-tracks than A plus one. Under 1 standard error: not adopted, and
 the levels kept are recorded to see why. B with two or more off-tracks above A: stop and reject. **Predicted:** practice keeps a level at four to
 seven corners, 2,030 m slower among them in most events; B about 0.1 s faster.
+
+## Practice speed test: result, not adopted (read 2026-12-31, 05:30)
+
+Event `osch_stest` (block 20261231_024734). The test kept a level at eight corners (+1.5 % at 445, 905, 1625, 2655, 2745, 3000 and 3215 m, -1.5 % at
+2030 m), no off-tracks in practice or attempts. Attempts 1 (A) and 14 (B) crashed in the lower-gear forecast on their first flying lap (fixed, commit
+0677b7e), which leaves seven a side.
+
+| Arm (best clean lap, game time) | mean | attempts |
+|---|---|---|
+| A, after the test practice, kept levels not applied | 1:24.68 | 7 |
+| B, after the test practice, kept levels applied | 1:24.42 | 7 |
+| The same driver after a normal practice (block 20261230_210437, arm B) | 1:24.18 | 8 |
+
+B against A is 0.26 s and about 8 standard errors, which the written rule would send to a second event. **That comparison was the wrong one, and the
+rule is mine:** A carries the test practice's cost. The test is not adopted and the second event is not run, since it would repeat the same
+comparison. Rejecting needs no further proof; adopting would have.
+
+**Why the practice is worse.** The approach ceiling certifies only what was driven, so on a lap where a corner is asked 1.5 % less it cannot rise. A
+normal practice is still raising ceilings on its last lap (to 1.072 at one corner), so those laps are lost steps: final ceilings ended up to 0.03
+under the three practices before it, which agree within 0.003. Arm A was asked 1.75 % less speed on average than the attempts of the last normal
+practice. The kept levels give most of it back and no more.
+
+**Kept from it.** In a ten-lap practice every lap the learner spends on something else costs a ceiling step: judge an experiment made during practice
+against a normal practice, not only against itself. The test may still fit a long practice, where the ceilings have converged (untested).
+**Predicted:** levels at four to seven corners and B about 0.1 s faster than A; got eight and 0.26 s, and did not foresee the cost.
