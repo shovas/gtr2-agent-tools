@@ -1411,3 +1411,23 @@ up by more than 0.5 %.
 errors with no more off-tracks than A; between 1 and 3 standard errors, a second event, pooled; under 1, not adopted. B with two or more
 off-tracks above A: stop and reject. **Predicted:** B 0.05 to 0.12 s faster. **Could fail by:** the car already at its limit where the line
 tightens, so it runs wide or lifts at the entry.
+
+## Line rule on Imola: result, not adopted (read 2026-12-31, 08:15)
+
+Block `block_20261231_052510`. Practice 10 clean laps, lap for lap the previous automatic-line practice. 16 attempts, all clean, no off-tracks.
+
+| | best clean lap, mean of 8 attempts |
+|---|---|
+| A, line as built | 1:48.92 (sd 0.10) |
+| B, entry and apex 0.4 m inward | 1:48.94 (sd 0.04) |
+
+B is 0.02 s slower, 0.5 standard errors. Under 1: **not adopted.** **Predicted** B 0.05 to 0.12 s faster; wrong.
+
+**The line was driven** (x/z of 24 flying laps per arm against the line file): B ran 0.2 to 0.5 m inside A at most entries and apexes (least at the
+2,610 m apex, 0.13 m) and 4.0 m less per lap, as computed. So the change reached the car; it did not turn into a quicker best lap.
+
+**Seen afterwards, not part of the rule.** Mean of all flying laps in the telemetry: B 0.04 s ahead. By lap: lap 2 A ahead 0.06 s, lap 3 B ahead
+0.15 s. The signs differ, so this is no ground for a second look. The first attempt's 1:49.11 (A) is high; without it B is further behind.
+
+**What it says.** The inward step that two Oschersleben probes agreed on does not carry to Imola as a blanket rule at this size. It remains a lead on
+Oschersleben. It does not show that no line change helps Imola, only that this one, with no speeds changed, is worth less than the event can see.
