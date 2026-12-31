@@ -1254,3 +1254,21 @@ read for which learner held it, and any change is a general, event-scoped rule w
 **Predicted.** Two to four corners with room, among those whose practice ceiling ended low (445, 1,410 and 3,215 m); in several corners the car
 will not drive what is asked. **Could fail by:** off-tracks at +1.5 % (those laps are left out; a session ends at three), or stretches too noisy
 to read (1,890 to 2,450 m was, in the line probes).
+
+## Does physics predict what the line probes measured? (2026-12-31, 00:25; offline)
+
+The user's question (guidance, section 9). For each of the 30 places, the time of a 0.4 m move inward minus outward, halved: measured by each
+probe (robust fit), against path length alone at the speed the car held. 42 of the 60 readings are read to better than 0.012 s.
+Script `passport_scripts_20261229/geom_line.py`, `geom_line2.py` (not published).
+
+- **The two probes agree** place by place (e.g. 905 m entry -0.0108 and -0.0101; 1,410 m exit +0.0054 and +0.0037).
+- **Path length gets the direction right at 26 of 29** places measured beyond two standard errors (correlation 0.50; the measured value is 0.8 of
+  the geometric one). Adding the change in cornering demand, on the throttle or off it, does not improve a fit that leaves one corner out.
+- **Apexes:** every apex reading is faster inward (14 of 14, -0.007 to -0.033 s). **Exits** gain less than their path length says (905 m: -0.002
+  against -0.012; 1,410 m: a loss).
+- **The line leaves road unused inside:** at the slowest point the inside room is 0.9 to 7 m on the Oschersleben line (7 m at 445 m, 5.5 m at
+  1,625 m), against 0.5 to 2 m at eight of the ten corners of Imola's line.
+- **So [inferred, not tested]:** an automatic line could be improved before anyone drives it by moving each corner's entry and apex about 0.4 m
+  inward where there is room. That is a rule learned on one track from data taken there; **it is not evidence until it is driven on another
+  one** (Imola's automatic line), with a rule written first. Whole-lap model lines have lost on the road before (L.69, L.71, L.76), so the move
+  stays small.
