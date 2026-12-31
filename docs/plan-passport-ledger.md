@@ -1655,7 +1655,7 @@ peak sideslip 8.2 to 8.4 deg. Best laps 1:24.28, 1:24.12, 1:24.34 and 1:24.08 (g
 at 15: no gain and no cost, as expected where no change was being missed. **The limit of 18 is used on both tracks from now on.** The day's best
 stays 1:24.07.
 
-## A scan for places where laps split in two (from records, 2026-12-31, 18:30)
+## A scan for places where laps split in two (from records, 2026-12-31, 17:50)
 
 **Method** (`passport_scripts_20261229/coin_scan.py`): each flying lap's time over every 200 m stretch, against its own event's median; the
 stretches with the widest spread; then which signal (speed, gear, brake, throttle, sideways offset) differs first between the fastest and the
