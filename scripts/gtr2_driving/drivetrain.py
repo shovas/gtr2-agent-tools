@@ -202,6 +202,8 @@ def exit_gain(car, high, low, roll, loss, path, drive, lat_max=24.0, decel=13.0,
     asked to, and it stops after 3 s and drops the speed gained. At Imola it gave 0.04 s for a 2nd that measured 0.24 to 0.42 s better. Here
     the plan says only where the run ends and what must not be exceeded there; the cars accelerate as their gear and the grip left allow.
 
+    A forecast car that falls under half its starting speed is not believed, and corner_gain answers instead.
+
     path: (distances, speeds, curvature, lap length, the slowest point's distance, or one shortly before it). drive: (speeds, the car's largest
     forward acceleration at them). The run ends where the plan first falls `braking` m/s under its own maximum (at most `reach` m; a small dip in a curve is
     not braking: at 1 m/s one run ended after 25 m, before a straight of 650); within it the plan's
@@ -239,6 +241,8 @@ def exit_gain(car, high, low, roll, loss, path, drive, lat_max=24.0, decel=13.0,
                 grip = float(np.interp(v, drive[0], drive[1])) * math.sqrt(max(1.0 - used * used, 0.09))      # a low gear cannot use more than the tyres have left
                 a = min(cargears.torque(car, r) * car["gears"][g - 1] * roll / RPM / mass - loss, grip)
             v1 = min(v + a * dt, cap[min(int((s + v * dt) / step), m - 1)])
+            if v1 < 0.5 * pv[i0]:      # no car at full throttle out of a corner slows to half: the loss (measured at speed, drag in it) is too much for this gear here
+                return corner_gain(car, high, low, roll, loss, (ps, pv, length, path[4]), neutral=neutral, mass=mass)
             s, v, t = s + 0.5 * (v + v1) * dt, v1, t + dt
         times.append(t - (s - end) / max(v, 5.0))      # both timed to the same place
     return times[0] - times[1]

@@ -144,6 +144,10 @@ def t_gain():
     held = corner_gain(CAR, 3, 2, 28.5, 2.0, (d, run(350.0), 800.0, 0.0))
     check("corner gear to the next braking: the early plan no longer hides 2nd's pull; nothing to gain where braking follows at once", far > 0.15 > held and short < 0.05, "%.3f against %.3f, %.3f" % (far, held, short))
     check("the same where the tyres have nothing left to give: no gain", exit_gain(CAR, 3, 2, 28.5, 2.0, (d, run(350.0), kap, 800.0, 0.0), ([0.0, 100.0], [2.0, 2.0])) < 0.01)
+    # a loss measured at speed holds the drag of that speed; applied out of a slow corner it can stall the forecast car (2026-12-31: two
+    # attempts ended with a traceback on their first forecast, the car rolled backwards off the start of the run)
+    stalled = exit_gain(CAR, 3, 2, 28.5, 20.0, (d, run(350.0), kap, 800.0, 0.0), drv)
+    check("a forecast car that would stall is not believed: the older forecast, held to the plan, answers", stalled == corner_gain(CAR, 3, 2, 28.5, 20.0, (d, run(350.0), 800.0, 0.0)), "%.3f" % stalled)
     import time
     t0 = time.perf_counter()
     for _ in range(10):
