@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-31, 14:10 (tested):** corner-time window rule **rejected** (Oschersleben attempts 1:25.42 against 1:24.19; windows joined 16 to 27 s of driving, so a slow moment took speed far away). Both anti-stacking rules are out; baseline stays 1.5 % climb. Nothing running. Next, from records: Imola 2,400-3,000 m, two outcomes from one entry speed.
+
 **Passport, 2026-12-31, 12:10 (running next):** carry screen **rejected** (Oschersleben attempts +0.37 s; Imola passed, -0.27 s). Now `--optimum-approach-window 0.05` (a corner judged whole) with the 2 % climb, script `passport_scripts_20261229/window_screen.sh`, about 12:20 to 14:05; rule in the ledger.
 
 **Passport, 2026-12-31, 11:40 (user guidance "Corners as Dynamically Connected Events"):** order: finish and interpret the approach-carry screen (no retuning first); test whether per-cell certification and export combine speeds never driven together (synthetic case and telemetry, defect not assumed); test whether the harness ranks past interventions rightly; a reachability or demonstrated-continuation prototype only if that supports it; then validate and transfer (learning curve on unseen or reserved tracks).

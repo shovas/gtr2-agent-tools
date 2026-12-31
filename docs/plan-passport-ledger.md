@@ -1576,3 +1576,23 @@ attempts' mean best no more than 0.1 s slower (1:24.19, 1:48.92). **Mechanism ch
 **Predicted.** Laps 2 to 5 about 2 s faster; Oschersleben attempts 1:24.15 to 1:24.35 (the upper part fails); Imola attempts complete, 1:48.6 to
 1:48.9. **Could fail by:** the rule seeing the loss only after the cells have been certified over it on two or three laps; windows that hold several
 corners sending back the wrong cells; a slow pass from an unrelated slide taking speed from a good corner.
+
+## A corner judged whole: the screen, rejected (read 2026-12-31, 14:10)
+
+| 2 % climb with the window rule | practice laps 2 to 5 (control) | best practice lap (control) | attempts, mean best (control) | off-tracks |
+|---|---|---|---|---|
+| Oschersleben | 350.2 s (351.6) | **1:26.16** (1:25.21) | **1:25.42** (1:24.19) | none |
+| Imola | 449.2 s (451.3) | 1:49.59 (1:49.98) | 1:49.00 (1:48.92) | none |
+
+**Rejected** by Oschersleben: best practice lap 0.95 s slower, attempts 1.23 s slower (predicted 1:24.15 to 1:24.35). Imola passes its own limits.
+**Mechanism check failed too:** 2,450 to 3,000 m took 12.34 s in flying laps 2 to 4 against 12.25 s (limit +0.05 s). The attempts lost 0.74 s at
+125 to 750 m and 0.31 s at 3,000 to 3,450 m, with a lower planned speed there.
+
+**Why (observed in the practice's events).** The "corners" were not corners. Joining cornering points closer than 150 m gave stretches of
+**16, 23 and 27 s** of driving. Over such a stretch 0.05 s is ordinary lap-to-lap variation, and a slow moment anywhere took speed from every part
+asked more since the best pass. Two stretches fired twice and were held. **My fault in the design:** the replays counted firings, and I did not
+look at how long the stretches were. No retuning from this result; the option stays off.
+
+**Where the two rules leave the question.** The stacking is real at a 2 % climb (section above), and neither rule that acts during practice mends
+it: one missed it, one took far more than it should. The generalized baseline stays the 1.5 % climb. No reachability or downstream-value
+integration is justified yet: the harness does not rank requests, and no rule here predicted its own result on Oschersleben.
