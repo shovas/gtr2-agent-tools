@@ -1616,6 +1616,30 @@ def t_grip_warning():
     check("grip warning: with a level, a fall that ends well above it does not count", bool(low.warned[first]) and not low.warned[second], "%s %s" % (low.warned[first], low.warned[second]))
 
 
+def t_carry():
+    """A braking zone certified by its own speed while the corner behind it gets slower goes back, with the corner, to the pass that worked."""
+    from gtr2_driving.optimum import approach as AP
+    s = np.arange(0.0, 2000.0, 5.0)
+    kappa, v0, rid = np.zeros(len(s)), np.full(len(s), 70.0), np.zeros(len(s), int)
+    m = (s >= 500.0) & (s < 600.0)
+    kappa[m], v0[m] = 0.02, 30.0
+    app = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015, carry=0.04)
+    plain = AP.Approach(s, v0, kappa, rid, 10.0, 0.93, 0.015)
+    for app_ in (app, plain):
+        for _ in range(4):
+            lap_of(app_)
+    cells = [int(app.cell[(s >= x) & (s < x + 25.0)][0]) for x in (500.0, 525.0, 550.0, 575.0)]
+    good = app.top.copy()
+    check("carry: a corner that holds its speed climbs as before", app.lost is None and np.allclose(app.c, plain.c), str(app.lost))
+    for app_ in (app, plain):
+        lap_of(app_, follow=lambda x: 0.90 if 550.0 <= x < 600.0 else 1.0)      # asked more than ever, the second half comes out 10 % down
+    check("carry: a corner that gets slower sends its way in back to the pass that worked, held", app.lost is not None and all(app.held[c] for c in cells)
+          and app.c[cells[0]] <= good[cells[0]] + 1e-9 and plain.c[cells[0]] > app.c[cells[0]] and not plain.held.any(), str([round(float(app.c[c]), 4) for c in cells]))
+    before = app.c.copy()
+    lap_of(app)
+    check("carry: what was held stays held", np.allclose(app.c[cells], before[cells]))
+
+
 def t_warning_way_in():
     """A warning also holds the way into its spot, and a later session can be held to what was driven."""
     import json, tempfile, pathlib
@@ -2101,6 +2125,7 @@ def main():
     t_off_cap()
     t_approach()
     t_grip_warning()
+    t_carry()
     t_warning_way_in()
     t_recheck()
     t_stuck_watch()

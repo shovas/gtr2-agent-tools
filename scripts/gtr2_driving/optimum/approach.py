@@ -36,6 +36,10 @@ With `faster` = STEP2 a cell climbs by the evidence (change 15): where the pass 
 MARGIN metres of road beside the car, followed what was asked (within SLACK), read no front grip fallen by half of DROP, and the cell has never been
 in trouble, the next ceiling is STEP2 over it instead of STEP. Anything less, or not measured, gives the usual step.
 
+A pass certifies a cell by that cell's own speed, so a braking zone can be certified faster and faster while the corner behind it gets slower. With
+`carry` = X a cell the car gets X less out of than it once did, although asked at least as much, says the way into it is too fast: the cornering cells
+from BACK metres before it go back to what was asked in them on that best pass, and are held.
+
 Kept apart per cell: the operational ceiling (`c`), what was certified (`proven`, the highest so far, NaN: never), what the car did (`achieved`, the
 highest share of v0), the conditions of the certifying pass, and whether a later incident speaks against it (`contradicted`). A lowered ceiling is not
 evidence: `proven` only ever comes from a pass. Nothing here names a track or a corner, and nothing is kept beyond the event.
@@ -61,7 +65,7 @@ MARGIN = 1.0      # faster: m of road beside the car over which there was room
 
 
 class Approach:
-    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None, recheck=False, faster=None, under=None, retry=False, lift=None):
+    def __init__(self, s, v0, kappa, rid, decel, start, step, room=None, grip=None, recheck=False, faster=None, under=None, retry=False, lift=None, carry=None):
         self.s, self.v0 = np.asarray(s, float), np.asarray(v0, float)
         self.rid = np.asarray(rid, int)
         self.corner = self.v0 ** 2 * np.abs(np.asarray(kappa, float)) > LAT
@@ -117,6 +121,11 @@ class Approach:
         self.faster = None if not faster else float(faster)
         self.kept, self.measured = np.inf, False      # faster, on the pass under way: the least road beside the car, was the path error read
         self.bigger = 0                       # passes that earned the larger step, for the log
+        self.carry = None if not carry else float(carry)
+        self.best = np.full(n, np.nan)        # carry: the most the car has got out of each cell (share of v0)
+        self.best_ask = np.full(n, np.nan)    # carry: what was asked on that pass
+        self.into = [[] for _ in range(n)]    # carry: and what was asked on the way into the cell then, by cell
+        self.lost = None                      # carry, the latest step back: (cell, best share, share now)
 
     @staticmethod
     def cells(s):
@@ -164,6 +173,8 @@ class Approach:
         self.closed.add(k)
         trouble = self.troubled[k] == self.npass[k]
         self.npass[k] += 1
+        if self.carry is not None and self._lost(k, float(self.top[k]), float(np.median(a))):
+            return True
         if self.drop is not None and not self.held[k] and self._warns(k):
             return True
         if self.held[k] or trouble:
@@ -192,6 +203,25 @@ class Approach:
             if float(np.median(np.array(self.gbuf, float)[:, 0])) < float(np.mean(np.array(self.greads[k], float)[:, 0])) - 0.5 * self.drop:
                 return False
         return True
+
+    def _lost(self, k, q, a):
+        """carry: the pass just left, asked q, got a out of the cell. Far less than the best pass got, asked as much: the way in goes back to what that
+        pass was asked, and is held. True when a ceiling was lowered."""
+        if not a <= self.best[k]:      # the best yet (or the first): keep how the way in was asked
+            self.best[k], self.best_ask[k] = a, q
+            self.into[k] = [(j, float(self.top[j])) for j in self._back(float(self.s[0]) + CELL * k) if np.isfinite(self.top[j])]
+            return False
+        if self.npass[k] < 3 or a >= self.best[k] * (1.0 - self.carry) or q < self.best_ask[k] * (1.0 - RETRY):
+            return False      # (npass under 3: the first flying laps, still warming)
+        lowered = False
+        for j, was in self.into[k]:
+            if self.c[j] > was + 1e-9:
+                self.contradicted[j] = self.contradicted[j] or bool(self.proven[j] > was + 1e-6)
+                self.c[j], lowered = was, True
+            self.held[j], self.cause[j] = True, "other"
+        if lowered:
+            self.lost = (int(k), float(self.best[k]), float(a))
+        return lowered
 
     def _warns(self, k):
         """The grip reading of the pass just left, kept or judged. True when it stepped the cell back."""

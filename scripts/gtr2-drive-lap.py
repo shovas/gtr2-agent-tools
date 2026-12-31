@@ -443,6 +443,7 @@ def main():
     ap.add_argument("--optimum-approach-room", type=float, nargs=2, default=None, metavar=("ROOM", "LOSS"), help="with --optimum-approach: a pass with under ROOM m of track beside the car, LOSS m or more less than an earlier pass of the place kept, counts as trouble (0.5 0.4)")
     ap.add_argument("--optimum-approach-faster", type=float, default=0.0, metavar="STEP", help="plan Passport change 15 (with --optimum-approach): a 25 m cell whose last pass kept within 1 m of the line with over 1 m of road, followed the ask, lost no grip and was never in trouble climbs STEP over it instead of the approach's own step (0.03)")
     ap.add_argument("--optimum-approach-retry", action="store_true", help="with --optimum-approach: a clean pass that makes good the speed that failed wipes that trouble, so a cell is held only when the failure comes back before that")
+    ap.add_argument("--optimum-approach-carry", type=float, default=0.0, metavar="X", help="with --optimum-approach: a 25 m cell the car gets this share less out of than it once did, though asked as much (0.04), sends the 100 m before it back to what was asked on that better pass, held: a braking zone is not certified by its own speed alone (0: off)")
     ap.add_argument("--optimum-approach-lift", type=float, default=0.0, metavar="S", help="with --optimum-approach: a pass of a corner on which the slide easing took S seconds of full throttle more than it usually does there counts as trouble: the car got through on the throttle controller, not on the speed (0: off)")
     ap.add_argument("--optimum-approach-recheck", action="store_true", help="plan Passport change 13 (with --optimum-approach): a hold that rests on the path error alone is withdrawn when two later passes, slower at the spot, were off the line by the same amount (the speed was not the cause); a larger error still counts")
     ap.add_argument("--optimum-gear-to-brake", type=float, default=0.0, metavar="S", help="plan Passport change 14 (with --optimum-gear-ahead): take the lower of two gears for a corner only if it gains S seconds over the run to the next braking point, on the plan as it now stands (replaces --optimum-gear-corner-predict's forecast, which stops after 3 s and holds both cars at a plan saved on the first flying lap)")
@@ -1501,7 +1502,7 @@ def main():
                     rid_ = olt_.regions(at_, d_["v"])[0]
                     saved_ = oem_.load_approach(runs_ / args.optimum_event_load, oap_.Approach.cells(d_["s"]), args.optimum_approach_driven, args.optimum_approach_driven_over) if args.optimum_event_load else None
                     if saved_ or args.optimum_approach and not args.optimum_event_load:
-                        ap_ = oap_.Approach(d_["s"], opt_["v_first"], d_["kappa"], rid_, args.optimum_brake_decel or 10.5, *(args.optimum_approach or (1.0, 0.0)), room=args.optimum_approach_room, grip=args.optimum_approach_grip or None, under=args.optimum_approach_grip_under or None, retry=args.optimum_approach_retry, lift=args.optimum_approach_lift or None, recheck=args.optimum_approach_recheck, faster=args.optimum_approach_faster or None)
+                        ap_ = oap_.Approach(d_["s"], opt_["v_first"], d_["kappa"], rid_, args.optimum_brake_decel or 10.5, *(args.optimum_approach or (1.0, 0.0)), room=args.optimum_approach_room, grip=args.optimum_approach_grip or None, under=args.optimum_approach_grip_under or None, retry=args.optimum_approach_retry, lift=args.optimum_approach_lift or None, recheck=args.optimum_approach_recheck, faster=args.optimum_approach_faster or None, carry=args.optimum_approach_carry or None)
                         if saved_:
                             ap_.load(saved_)
                             print("approach: practice's ceilings by corner " + " ".join("%.3f" % q_ for q_ in ap_.r), flush=True)
@@ -3317,7 +3318,7 @@ def main():
                             if ap_.throttle(opt_["s_now"], eased_):
                                 new_ = True
                                 live_event("OPTIMUM", now - t0, x, z, speed, "approach: %.2f s of throttle cut here, %.2f usual: a step back" % (ap_.cut, float(np_.median(ap_.cuts[ap_.region]))))
-                        warn_ = ap_.warning
+                        warn_, lost_ = ap_.warning, ap_.lost
                         if tel["lap"] - start_lap >= 1 and not in_lane and rec["phase"] is None and ap_.sample(opt_["s_now"], speed, opt_["lon"].plan_at(opt_["s_now"]), cond_, opt_.get("sliding", False) or wide_, room_, grip_, abs(opt_["e_now"]) if "e_now" in opt_ else None, bool(wide_ and not opt_.get("sliding", False))):
                             new_ = True
                         if ap_.released:
@@ -3325,6 +3326,8 @@ def main():
                             ap_.released = []
                         if ap_.warning is not warn_:
                             live_event("OPTIMUM", now - t0, x, z, speed, "approach: grip warning at %d m, front grip %.2f from %.2f: a step back, held" % (25 * ap_.warning[0], ap_.warning[2], ap_.warning[1]))
+                        if ap_.lost is not lost_:
+                            live_event("OPTIMUM", now - t0, x, z, speed, "approach: %d m driven at %.3f of the plan, once %.3f: the way in goes back and is held" % (25 * ap_.lost[0], ap_.lost[2], ap_.lost[1]))
                         if new_:
                             opt_["lon"].set_ceiling(ap_.ceiling())
                         if tel["lap"] != opt_.get("appr_lap"):
