@@ -75,3 +75,18 @@ Depth: `full` = every line read; `full (YYYY-MM-DD)` = every line read on that d
 - Cited in the user's brief of 2026-12-30: Liniger, Domahidi and Morari, model predictive contouring control, https://doi.org/10.1002/oca.2123 (open copy https://arxiv.org/abs/1711.07300): **partial** (abstract, introduction and model read as text, later sections only as a model's summary; the publisher refused). A bicycle model; progress along the path is a state and the cost weighs progress against distance from the centre line, 40 steps at 50 Hz, about 15 ms a solve on embedded hardware. Not used yet.
 - Jain et al., BayesRace, https://proceedings.mlr.press/v155/jain21b.html (same brief): **abstract only** (the PDF was too large for the fetch tool). Not used.
 - APEX, "Challenging F1 drivers in physical race cars with human-inspired online learning", https://doi.org/10.1109/TFR.2026.3734187 (same brief): **not read** (the publisher returned an empty page; no open copy looked for).
+- Cited in the user's brief of 2026-12-31 (read 2026-12-31):
+  - Garone, Di Cairano and Kolmanovsky, reference and command governors, https://doi.org/10.1016/j.automatica.2016.08.013 (open copy
+    https://merl.com/publications/docs/TR2016-102.pdf): **partial** (the scalar governor and the on-line-simulation passages read as extracted
+    text). Scalar governor: the command moves from the last admissible one towards the wanted one by the largest share in [0, 1] whose predicted
+    trajectory keeps the constraints; the last admissible one stays feasible; for nonlinear plants the share is found by simulating and bisecting.
+  - Sui et al., SafeOpt, https://proceedings.mlr.press/v37/sui15.html: **partial** (algorithm and its sets read as extracted text). Safe set: points
+    whose lower confidence bound, less a Lipschitz distance term, clears the threshold; sample the widest interval among points that may be best or
+    may enlarge the safe set.
+  - Koller et al., learning-based MPC for safe exploration, https://arxiv.org/abs/1803.08287: **partial** (sections I to IV-A as text, the rest a
+    model's summary). Admit by prediction with a confidence band and a known-safe fallback set; the bounds' constants cannot be estimated from ten laps.
+  - Benciolini et al., active exploration in iterative GP regression for autonomous racing, https://doi.org/10.1109/TCST.2024.3423630 (open copy
+    https://arxiv.org/abs/2311.01993): **partial** (abstract and first part as text, method and results a model's summary). Chooses what to drive by
+    weighing posterior variance against distance from what the plain controller would visit; no per-request safety test.
+  - Active excitation regulation for tyre-road friction, https://doi.org/10.1016/j.conengprac.2026.107139: **not read** (the publisher gave no text).
+
