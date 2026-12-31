@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-31, 12:10 (running next):** carry screen **rejected** (Oschersleben attempts +0.37 s; Imola passed, -0.27 s). Now `--optimum-approach-window 0.05` (a corner judged whole) with the 2 % climb, script `passport_scripts_20261229/window_screen.sh`, about 12:20 to 14:05; rule in the ledger.
+
 **Passport, 2026-12-31, 11:40 (user guidance "Corners as Dynamically Connected Events"):** order: finish and interpret the approach-carry screen (no retuning first); test whether per-cell certification and export combine speeds never driven together (synthetic case and telemetry, defect not assumed); test whether the harness ranks past interventions rightly; a reachability or demonstrated-continuation prototype only if that supports it; then validate and transfer (learning curve on unseen or reserved tracks).
 
 **Passport, 2026-12-31, 11:50 (tested on records and a made-up corner):** per-cell certification does combine speeds no lap drove together (Oschersleben 2,600 m: entry from late laps, way out from early ones; attempts lost 0.22 s). The carry rule misses it. A corner-time rule (`--optimum-approach-window 0.05`, patch in the session, applied after the running job) replays well; next: a screen. Harness ranks probe corners no better than "faster is quicker". Ledger.

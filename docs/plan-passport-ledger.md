@@ -1556,3 +1556,23 @@ there is in the section above on speeds certified cell by cell.
 
 **Seen at Imola, not part of the rule:** its four attempts (sd 0.03) were 0.27 s faster than the eight after a 1.5 % practice (sd 0.10). One event
 each way; without the rule the same 2 % climb spun. It says the faster climb has something to give there if it can be made safe.
+
+## A corner judged whole: screen (written before driving, 2026-12-31, 12:10)
+
+**Change (rule, general, `--optimum-approach-window 0.05`).** A corner, from 100 m before its first cornering point to 150 m past its last (corners
+closer than that are one), is timed every pass. A pass 0.05 s or more slower than the best, from the third pass on, with cells asked more than on the
+best pass, sends those cells back to what that pass was asked and takes back what was certified over it; the second such pass holds them. No place
+is named, nothing outlives the event. The 0.05 s was chosen from replays of past practices, so only a new event can judge it. In the replay it
+also fires on lap 3 at one Oschersleben corner (one step of climb lost there).
+
+**Event.** `--optimum-approach 0.93 0.02` with the rule and without the carry rule: one ten-lap practice and 4 attempts on each track, as the two
+screens before it, against the same controls. Script `passport_scripts_20261229/window_screen.sh`.
+
+**Rule (a screen).** Goes on to a matched confirmation only if on both tracks: no off-track in the practice or the attempts (out-laps aside),
+practice laps 2 to 5 at least 0.5 s faster than the controls (351.6 s and 451.3 s), best practice lap no more than 0.1 s slower (1:25.21, 1:49.98),
+attempts' mean best no more than 0.1 s slower (1:24.19, 1:48.92). **Mechanism check:** the rule fires, and the attempts take Oschersleben's 2,450 to
+3,000 m no more than 0.05 s slower than the control attempts did. If the laptimes pass without that, the pass is not credited to the rule.
+
+**Predicted.** Laps 2 to 5 about 2 s faster; Oschersleben attempts 1:24.15 to 1:24.35 (the upper part fails); Imola attempts complete, 1:48.6 to
+1:48.9. **Could fail by:** the rule seeing the loss only after the cells have been certified over it on two or three laps; windows that hold several
+corners sending back the wrong cells; a slow pass from an unrelated slide taking speed from a good corner.
