@@ -819,6 +819,21 @@ def t_speed_trial():
     check("speed trial: 1 +- AMP inside a region, no step at its edge", abs(f[0] - 1.02) < 1e-9 and abs(f[500] - 0.98) < 1e-9 and np.abs(np.diff(f)).max() < 0.004 and len(f) == len(s), "%.4f" % np.abs(np.diff(f)).max())
 
 
+def t_speed_probe():
+    """Plan Passport: the speed probe's factor lies on the speed asked, after the ceiling, and comes off again."""
+    from gtr2_driving.optimum import carbook as CB, longitudinal as LO
+    s = np.arange(0.0, 1000.0, 2.0)
+    L = LO.Longitudinal(s, np.full(len(s), 30.0), CB.CarBook("gt/maserati_mc12"))
+    L.set_ceiling(np.full(len(s), 29.0))
+    f = np.where(s < 500.0, 1.02, 0.98)
+    L.set_probe(f)
+    check("speed probe: the factor multiplies the speed asked after the ceiling", np.allclose(L.v, 29.0 * f) and np.allclose(L.raw, 30.0))
+    L.v = np.full(len(s), 25.0)
+    check("speed probe: it stays when the plan is set again", np.allclose(L.v, 25.0 * f))
+    L.set_probe(None)
+    check("speed probe: taken off, the plan and ceiling as before", np.allclose(L.v, 25.0) and abs(L.plan_at(100.0) - 25.0) < 1e-9)
+
+
 def t_section_factors():
     """K24: off it is the old step; on, it keeps the sections' own values away from the boundaries and has no step."""
     from gtr2_driving.optimum.longitudinal import section_factors
@@ -2117,6 +2132,7 @@ def main():
     t_time_bold()
     t_note_tyre()
     t_speed_trial()
+    t_speed_probe()
     t_section_factors()
     t_tail_swing()
     t_fit_to_driver()

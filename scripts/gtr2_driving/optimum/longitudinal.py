@@ -517,6 +517,7 @@ class Longitudinal:
     def __init__(self, s_plan, v_plan, book, tau=TAU_P, kv=K_V, ki=K_I):
         self.s = np.asarray(s_plan, float)
         self.ceil = None      # --optimum-approach: the most the plan may be at each point; whatever sets v, it is held under this
+        self.probe = None      # --optimum-speed-probe: a factor on the speed asked at each point, applied after the ceiling
         self.v = np.asarray(v_plan, float)
         self.ds = float(np.mean(np.diff(self.s)))
         G = book.ggv(grip=1.0)
@@ -616,6 +617,8 @@ class Longitudinal:
     def v(self, value):
         self._raw = value
         self._v = value if self.ceil is None else np.minimum(value, self.ceil / max(getattr(self, "_scale", 1.0), 1e-3))      # the ceiling is on the speed asked: v x scale
+        if getattr(self, "probe", None) is not None:
+            self._v = self._v * self.probe
 
     @property
     def scale(self):
@@ -635,6 +638,11 @@ class Longitudinal:
 
     def set_ceiling(self, ceil):
         self.ceil = ceil
+        self.v = self._raw
+
+    def set_probe(self, factor):
+        """An experiment (--optimum-speed-probe): the speed asked times factor at each point, after the ceiling; None takes it off."""
+        self.probe = None if factor is None else np.asarray(factor, float)
         self.v = self._raw
 
     def plan_at(self, s):

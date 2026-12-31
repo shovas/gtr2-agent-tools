@@ -5,6 +5,7 @@ pairs. The difference inside a pair holds twice the effect of the pattern and no
 between them. One least-squares fit a corner (two corners closer than 200 m together). Read-only.
 Needs numpy and polars (scripts/.venv). Usage, from the tools repo:
     scripts\\.venv\\Scripts\\python.exe -I scripts\\gtr2-line-trial.py --path optimum_path.npz 1:full_A.csv 2:full_B.csv     (SEED:LOG)
+        [--speed AMP]                      sessions driven with --optimum-speed-probe SEED AMP instead: what each corner's speed is worth
         [--shifts NEW.json --min-t 2.0]    writes every shift that was faster by at least this many standard errors, for --optimum-line-shift
 The shifts are applied by the driver, not written into a new line file. A second round drives --optimum-line-shift OLD.json with the trial:
 give --on OLD.json (both sets written as one) and --robust (choose by the fit that counts odd slow laps for little).
@@ -87,7 +88,7 @@ def fit_three(T, levels, session, lap, robust=False):
     return out, se
 
 
-def lap_times(log, win, last=7):
+def lap_times(log, win, last=7, minima=False):
     import polars as pl
     b = Path(log).read_bytes()
     d = pl.read_csv(io.BytesIO(b[b.find(b"t,game_dt"):b.rfind(b"\n") + 1]), comment_prefix="#", infer_schema_length=0, truncate_ragged_lines=True,
@@ -105,7 +106,39 @@ def lap_times(log, win, last=7):
         if len(s) < 1000 or s[-1] < win[-1][1] or v.min() < 15.0:      # not a whole lap, or an excursion
             continue
         out[n] = np.array([np.interp(q, s, t) - np.interp(p, s, t) for p, q in win])
+        if minima:      # and the lowest speed in each stretch, m/s
+            out[n] = (out[n], np.array([v[(s >= p) & (s < q)].min() for p, q in win]))
     return out
+
+
+def speed_probe(a, d, i_):
+    """Sessions driven with --optimum-speed-probe SEED AMP: per corner, the time of its own and the next region against its speed asked as planned,
+    with AMP more and AMP less, and the lowest speed the car reached in the region at each (did it drive what was asked?)."""
+    rid, starts = lt.regions(i_, d["v"])
+    s0 = [float(d["s"][i]) for i in starts]
+    if any(q <= p for p, q in zip(s0, s0[1:])):
+        raise SystemExit("the regions of this line do not rise from the start of the lap")
+    win = list(zip(s0, s0[1:] + [float(d["s"][-1]) - 20.0]))
+    T, V, P, ses, num, skip = [], [], [], [], [], set(a.skip)
+    for x in a.sessions:
+        seed, log = x.split(":", 1)
+        for n, (t, v) in sorted(lap_times(log, win, last=40, minima=True).items()):
+            if n >= 3 and "%s:%d" % (seed, n) not in skip:
+                T.append(t)
+                V.append(v)
+                P.append(lt.levels(int(seed), n, len(i_)))
+                ses.append(int(seed))
+                num.append(n)
+    T, V, P, k = np.array(T), np.array(V), np.array(P), len(i_)
+    print("%d laps; the time of a corner's region and the next one against the speed asked as planned, s (- faster), with standard errors;" % len(T))
+    print("then the lowest speed the car reached there at -, as planned, +, m/s")
+    for j in range(k):
+        cols = [c for c in (j - 1, j, j + 1) if 0 <= c < k]
+        y = T[:, j] + (T[:, j + 1] if j + 1 < k else 0.0)
+        c, e = fit_three(y, P[:, cols], np.array(ses), np.array(num), robust=a.robust)
+        at_ = cols.index(j)
+        v = [V[P[:, j] == q, j].mean() for q in (-1.0, 0.0, 1.0)]
+        print("%5.0f m  +%g %+.3f (%.3f)   -%g %+.3f (%.3f)   speed %.2f %.2f %.2f" % (d["s"][i_[j]], a.speed, c[at_, 0], e[at_, 0], a.speed, c[at_, 1], e[at_, 1], *v))
 
 
 def main():
@@ -115,12 +148,16 @@ def main():
     ap.add_argument("--shifts", metavar="NEW.json", help="write the shifts that measured faster, each at the size it was driven with")
     ap.add_argument("--min-t", type=float, default=2.0, help="--shifts: use a shift only if its effect is at least this many standard errors (2)")
     ap.add_argument("--three", type=float, default=0.0, metavar="M", help="the sessions were driven with --optimum-line-trial-three M: fit a level of -M, 0 or +M at each place, laps from the third")
-    ap.add_argument("--skip", nargs="*", default=[], metavar="SEED:LAP", help="--three: laps to leave out (off the road, or an incident)")
+    ap.add_argument("--skip", nargs="*", default=[], metavar="SEED:LAP", help="--three and --speed: laps to leave out (off the road, or an incident)")
+    ap.add_argument("--speed", type=float, default=0.0, metavar="AMP", help="the sessions were driven with --optimum-speed-probe SEED AMP: what each corner's speed is worth")
     ap.add_argument("--robust", action="store_true", help="--three: choose the shifts by the fit in which laps far off the others count for little")
     ap.add_argument("--on", metavar="OLD.json", help="--three: the sessions were driven with --optimum-line-shift OLD.json; --shifts writes the old and the new moves together")
     a = ap.parse_args()
     d = np.load(a.path)
     i_ = lt.corners(d["s"], d["kappa"], d["v"])
+    if a.speed:
+        speed_probe(a, d, i_)
+        return
     at = [float(d["s"][i]) for i in i_]
     g = groups(at)
     win = windows(at, g, float(d["s"][-1]))

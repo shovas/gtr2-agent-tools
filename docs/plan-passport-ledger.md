@@ -1221,3 +1221,36 @@ on Oschersleben (`shifts_round2_20261230.json`). Predicted 0.02 to 0.07 pooled a
 - **The stretch times show a line change far more sharply than the best lap does**: each changed stretch was clear at 4 standard errors or more
   after eight attempts a side, the whole lap not after sixteen, because the last slow corner alone varies by 0.02 s (standard error of the
   difference). The pass rule stays on the lap; the stretches are for choosing what to test.
+
+## The time learner is silent wherever the approach ceiling is on (2026-12-30, 23:42; offline, all logged practices)
+
+| Practices with the time learner | Corner readings got | Step-backs for a slide |
+|---|---|---|
+| Oschersleben, approach ceiling (70) | 71 of 2,218 (3 %) | 138 |
+| Imola, approach ceiling (12) | 13 of 360 (4 %) | 8 |
+| Oschersleben, no ceiling (8) | 174 of 225 (77 %) | 16 |
+| Imola, no ceiling (62) | 1,596 of 1,790 (89 %) | 97 |
+
+- **Cause [inferred from the code and these counts]:** a corner whose plan the ceiling holds back is "not driven as asked", so its pair is not
+  timed (`holdback.py`); the faster lap of a pair is by construction over what was last driven. A slide in such a corner still steps it down and
+  closes its faster side.
+- **So on a new track the one learner that judges by time almost never raises a corner**, and attempts ask at most 0.7 % over what practice
+  drove. The speed left in each corner is therefore not known from anything recorded: a limit every practice shares cannot be seen in practices.
+- The step-backs' effect on attempts is likely small (the ceiling binds there, not the multiplier: inferred). Not changed.
+
+## Speed probe: what is each corner's speed worth? (written before driving, 2026-12-30, 23:42)
+
+**Why.** 0.34 s to the 1:23.728 target, and line moves are giving less (0.11, then 0.075 s). Attempts are capped at what practice drove.
+
+**Design.** `--optimum-speed-probe SEED 0.015`: from the third flying lap each of the ten corner regions is asked 1.5 % less, as planned, or
+1.5 % more, after every ceiling; every three laps each level once, drawn from the seed. One practice (current settings), seven sessions of 8 flying
+laps, seeds 301 to 307, the adopted attempt settings and line (`shifts_round2_20261230.json`). Read with `gtr2-line-trial.py --speed 0.015
+--robust`: per corner, its own region's time and the next one's, and the lowest speed the car reached at each level.
+
+**Rule.** A corner **has room** if +1.5 % is faster by 2.5 standard errors or more and the car did go faster there; it is **over** if -1.5 % is.
+This is a diagnosis: no per-corner speed factors are stored or adopted (no stored speed maps). For a corner with room, the practice logs are then
+read for which learner held it, and any change is a general, event-scoped rule with its own test.
+
+**Predicted.** Two to four corners with room, among those whose practice ceiling ended low (445, 1,410 and 3,215 m); in several corners the car
+will not drive what is asked. **Could fail by:** off-tracks at +1.5 % (those laps are left out; a session ends at three), or stretches too noisy
+to read (1,890 to 2,450 m was, in the line probes).
