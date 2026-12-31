@@ -1,5 +1,7 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
+**Passport, 2026-12-30, 20:54 (running next):** line probe round 2, first event: B 0.055 s faster (1.8 SE), 64 laps clean: undecided. Extension block `osch_line_r2b` (same script), about 2.5 h; pooled 3 SE adopts, else drop (no third event).
+
 **Passport, 2026-12-30, 18:12 (running next):** second line probe done (56 laps clean): seven places chosen, six at 0.8 m inside, 0.095 s if they add up. Confirming now: block `osch_line_r2` (script `passport_scripts_20261229/confirm_round2.sh`), practice and 16 attempts A B B A (A = shifts_three, B = shifts_round2), about 2.5 h; pass rule; rule in the ledger.
 
 **Passport, 2026-12-30, 16:07 (offline, tested on logs):** yaw rate 0.3 s ahead: a 4-constant physics model carries across tracks; a learned linear residual does not; an online bank adds 1 to 2 %. No driver change from it. Ledger.

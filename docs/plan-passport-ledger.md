@@ -1180,3 +1180,16 @@ to read).
 each attempt's best clean lap: B is adopted if at least 0.03 s and 3 standard errors faster and every B lap is clean; 1 to 3 standard errors:
 add pairs; under 1: rejected. **Predicted:** B 0.02 to 0.08 s faster. **Could fail by:** shifts that pay alone and not together, or an off-track
 where 0.8 m inside meets a kerb (the probe drove each of these places there, singly and in mixtures, without one).
+
+**Confirmation, first event (20:54; block 20261230_182235).** All 64 laps of the 16 attempts clean.
+
+| Best clean lap, s | Adopted line (A) | Both probes (B) | B - A | standard errors |
+|---|---|---|---|---|
+| Mean of 8 attempts a side | 84.334 | 84.279 | -0.055 (error 0.031) | 1.8 |
+
+Undecided: more than 0.03 s, short of 3 standard errors. B's fastest lap 84.218, A's 84.274; neither beat the day's 84.072.
+
+**Extension (written before driving).** As after the first confirmation: a second event of the same design, A B B A four times, judged on both
+events together with each event's own mean taken out; B is adopted if the pooled difference is at least 0.03 s and 3 standard errors and every B
+lap of both events is clean; rejected under 1 standard error. Between 1 and 3 after this: **not adopted**, and no third event, since a gain that
+32 attempts cannot show is too small to matter beside 0.34 s. **Predicted:** pooled 0.02 to 0.07 s; more likely than not left undecided.
