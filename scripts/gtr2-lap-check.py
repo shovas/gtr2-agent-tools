@@ -262,6 +262,10 @@ def _session(aiw, car_key, fast, input_mode, drive_args):
     result = json.loads(line[-1][7:]) if line else {"outcome": "no result: " + (r.stderr or r.stdout)[-300:].replace("\n", " | ")}
     ok, out = run_path(["MONITOR_SINGLE | !LEAVEDRIVE | MONITOR_SINGLE", "MONITOR_SINGLE | LEAVE TRACK | CONFIRM_EXIT",
                         "CONFIRM_EXIT | APP_BUTTON_BACKTOMAIN | MAIN MENU"], "--session-step", "--drive-step")
+    if not ok and out.splitlines()[-1].startswith("stopped at: CONFIRM_EXIT"):      # seen twice in a day; the step presses only on its own page, so a second try is safe
+        print("leaving the session: trying the confirmation once more after 5 s", flush=True)
+        time.sleep(5)
+        ok, out = run_path(["CONFIRM_EXIT | APP_BUTTON_BACKTOMAIN | MAIN MENU"], "--session-step", "--drive-step")
     if not ok:
         message = "could not leave the session (the game is left open): " + out.splitlines()[-1]
         return result, message

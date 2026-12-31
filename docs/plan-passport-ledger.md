@@ -1272,3 +1272,8 @@ Script `passport_scripts_20261229/geom_line.py`, `geom_line2.py` (not published)
   inward where there is room. That is a rule learned on one track from data taken there; **it is not evidence until it is driven on another
   one** (Imola's automatic line), with a rule written first. Whole-lap model lines have lost on the road before (L.69, L.71, L.76), so the move
   stays small.
+
+**Run note (00:42).** The first event (block 20261230_235254) drove the practice and seeds 301 and 302, all 16 flying laps clean; leaving
+the second session failed in the menus (stopped at the confirmation back to the main menu, as in the first line probe), so the runner stopped with
+the game open. Closed by the navigator's own exit, game folder restored. The lap check now tries that one step again. Seeds 303 to 307 follow in a
+second event; each session has its own offset in the fit.
