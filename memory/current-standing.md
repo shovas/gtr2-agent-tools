@@ -1,6 +1,8 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-**Passport, 2026-12-31, 08:15 (tested):** line rule on Imola **not adopted**: entry+apex 0.4 m inward, driven as asked (4.0 m shorter), best laps 1:48.94 against 1:48.92 as built (-0.5 SE, 16 clean attempts). The inward step stays a lead on Oschersleben only. Nothing running.
+**Passport, 2026-12-31, 08:10 (running next):** screen of the practice climb step 2 % a lap (`--optimum-approach 0.93 0.02`), Oschersleben then Imola, script `step_screen.sh`, about 2 h; rule in the ledger. Also tested on records: lap-2 used grip does not predict a corner's later gain.
+
+**Passport, 2026-12-31, 08:00 (tested):** line rule on Imola **not adopted**: entry+apex 0.4 m inward, driven as asked (4.0 m shorter), best laps 1:48.94 against 1:48.92 as built (-0.5 SE, 16 clean attempts). The inward step stays a lead on Oschersleben only. Nothing running.
 **Passport, 2026-12-31, 05:14 (running next):** line rule on the other track: Imola automatic line, entry+apex 0.4 m inward (`imola_book/shifts_inward_rule.json`); script `imola_inward.sh`, event `imola_inward`, 16 attempts, about 2.5 h; rule in the ledger. After it: judge, record, commit.
 
 **Passport, 2026-12-31, 05:10 (tested):** practice speed test **not adopted**: its test laps cost the approach ceiling its climb (normal practice still climbs at lap 10), so the attempts were 1:24.42 with kept levels, 1:24.68 without, against 1:24.18 after a normal practice. Judge in-practice experiments against a normal practice. Lower-gear forecast crash fixed (0677b7e). The climb rate is the binding limit on a 10-lap practice.

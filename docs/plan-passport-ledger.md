@@ -1412,7 +1412,7 @@ errors with no more off-tracks than A; between 1 and 3 standard errors, a second
 off-tracks above A: stop and reject. **Predicted:** B 0.05 to 0.12 s faster. **Could fail by:** the car already at its limit where the line
 tightens, so it runs wide or lifts at the entry.
 
-## Line rule on Imola: result, not adopted (read 2026-12-31, 08:15)
+## Line rule on Imola: result, not adopted (read 2026-12-31, 08:00)
 
 Block `block_20261231_052510`. Practice 10 clean laps, lap for lap the previous automatic-line practice. 16 attempts, all clean, no off-tracks.
 
@@ -1431,3 +1431,36 @@ B is 0.02 s slower, 0.5 standard errors. Under 1: **not adopted.** **Predicted**
 
 **What it says.** The inward step that two Oschersleben probes agreed on does not carry to Imola as a blanket rule at this size. It remains a lead on
 Oschersleben. It does not show that no line change helps Imola, only that this one, with no speeds changed, is worth less than the event can see.
+
+## Grip used on an early lap does not say how much faster a corner gets (read 2026-12-31, 08:10; existing records)
+
+**Question.** The ceiling climbs 1.5 % a clean lap everywhere. Could an early reading of grip used against grip available size the step by corner?
+**Data.** 8 Oschersleben and 6 Imola ten-lap practices, 70 cornering cells of 25 m on each track. Gain = speed on laps 9-10 over speed on lap 2
+(median 1.067 and 1.086; some cells are still climbing at lap 10, so the top is cut off).
+
+| lap-2 reading against the gain (correlation) | Oschersleben | Imola |
+|---|---|---|
+| front lateral force over load | -0.20 | +0.12 |
+| combined acceleration against the car's envelope at that speed | -0.15 | +0.20 |
+| throttle | -0.36 | -0.65 |
+| brake | +0.46 | +0.49 |
+
+A linear fit of all readings on one track predicts the other with r 0.52 to 0.57, error 0.038 against 0.041 for a constant.
+
+**Says.** Used grip, early on, is not a margin estimate: it has no stable sign. What little carries over is the phase (cells taken on the brake gain
+more, cells on power less), not enough to size a step, and nothing here says where a larger step would fail. Tested on records; not a claim that no
+margin estimate exists. Scripts `passport_scripts_20261229/grip_early.py`, `grip_early_env.py`.
+
+## Climb step 2 % a lap: a screen (written before driving, 2026-12-31, 08:10)
+
+**Why.** Learning speed is the aim, and in ten laps the ceiling is what limits it: most corner cells end 6 to 11 % over lap 2, which at 1.5 % a lap
+takes until lap 6 to 10. A larger step only on evidence (change 15) went off at 1,380 m; a higher start (0.95) certified too much. A plain 2 % has
+not been driven.
+
+**Event.** `--optimum-approach 0.93 0.02`, nothing else changed. One ten-lap practice and 4 attempts on Oschersleben (`over`), then the same on Imola
+(`q2`). Controls, same options at 1.5 %: the practices of 2026-12-30 and -31 (Oschersleben lap sums 869.6 to 870.1 s; Imola `block_20261231_052510`)
+and their attempts (Oschersleben 1:24.18, Imola 1:48.92). Script `passport_scripts_20261229/step_screen.sh`.
+
+**Rule (a screen, not an adoption).** It goes on to a matched confirmation only if on both tracks: no off-track in practice, practice laps 2 to 5
+at least 0.5 s faster in total, the best practice lap and the attempts' mean best no more than 0.1 s slower. An off-track in either practice:
+rejected. **Predicted:** laps 3 to 6 each 0.2 to 0.5 s faster, attempts within 0.05 s. **Could fail by:** a cell certified above what the car holds.
