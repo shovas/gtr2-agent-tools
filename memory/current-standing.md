@@ -1,6 +1,6 @@
 # Current standing (Imola, Maserati MC12, Simulation mode, no aids)
 
-**Passport, 2026-12-31, 08:10 (running next):** screen of the practice climb step 2 % a lap (`--optimum-approach 0.93 0.02`), Oschersleben then Imola, script `step_screen.sh`, about 2 h; rule in the ledger. Also tested on records: lap-2 used grip does not predict a corner's later gain.
+**Passport, 2026-12-31, 10:30 (running next):** 2 % climb screen **rejected** (practice 2.2-2.4 s faster over laps 2-5; attempts spun at Imola, +0.27 s Osch). Cause (observed in records): a braking zone is certified by its own speed while the corner behind it gets slower. Mend `--optimum-approach-carry 0.04` built, tests pass; screen `carry_screen.sh` (2 % + carry), rule in the ledger.
 
 **Passport, 2026-12-31, 08:00 (tested):** line rule on Imola **not adopted**: entry+apex 0.4 m inward, driven as asked (4.0 m shorter), best laps 1:48.94 against 1:48.92 as built (-0.5 SE, 16 clean attempts). The inward step stays a lead on Oschersleben only. Nothing running.
 **Passport, 2026-12-31, 05:14 (running next):** line rule on the other track: Imola automatic line, entry+apex 0.4 m inward (`imola_book/shifts_inward_rule.json`); script `imola_inward.sh`, event `imola_inward`, 16 attempts, about 2.5 h; rule in the ledger. After it: judge, record, commit.

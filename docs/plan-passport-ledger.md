@@ -1464,3 +1464,35 @@ and their attempts (Oschersleben 1:24.18, Imola 1:48.92). Script `passport_scrip
 **Rule (a screen, not an adoption).** It goes on to a matched confirmation only if on both tracks: no off-track in practice, practice laps 2 to 5
 at least 0.5 s faster in total, the best practice lap and the attempts' mean best no more than 0.1 s slower. An off-track in either practice:
 rejected. **Predicted:** laps 3 to 6 each 0.2 to 0.5 s faster, attempts within 0.05 s. **Could fail by:** a cell certified above what the car holds.
+
+## Climb step 2 %: the screen, rejected; and why (read 2026-12-31, 10:05 to 10:30)
+
+| | practice, 10 laps (laps 2 to 5) | best practice lap | attempts, mean best |
+|---|---|---|---|
+| Oschersleben 1.5 % (controls) | 869.6 s (351.6) | 1:25.20 | 1:24.18 |
+| Oschersleben 2 % | 866.3 s (349.2) | 1:25.22 | **1:24.46** |
+| Imola 1.5 % | 1,118.5 s (451.3) | 1:49.98 | 1:48.92 |
+| Imola 2 % | 1,114.8 s (449.1) | 1:49.81 | **all four off on lap 2** (first laps 1.0 s slow) |
+
+No off-track in either practice. **Rejected** by the attempts. **Predicted** practice laps faster (yes, 2.2 to 2.4 s over laps 2 to 5) and attempts
+within 0.05 s (no).
+
+**Why: a braking zone is certified by its own speed.** Imola, the slow corner at 2,575 to 2,700 m: from lap 6 the entry kept climbing and being
+certified while the car came out of the cells behind it slower each lap (30.8 m/s to 25.9 at 2,625 m). The attempts took the certified entry and
+spun. Oschersleben, 2,600 m: the same, and 0.21 of the 0.27 s the attempts lost is there. The normal 1.5 % practice does it too, more weakly (Imola
+2,625 m loses 5 % by lap 9), and the 0.95 start, rejected earlier, lost 9 to 39 % at Oschersleben's 2,700 to 2,975 m.
+
+## A braking zone answers for the corner behind it (written before driving, 2026-12-31, 10:30)
+
+**Change (rule, general, `--optimum-approach-carry 0.04`).** A 25 m cell the car gets 4 % less out of than it once did, though asked at least as
+much, sends the cornering cells of the 100 m before it back to what was asked in them on that better pass, and holds them. No place is named. The
+4 % was chosen from the records above (at 3 % normal practices fire often on small drops, at 5 % the Imola case is late), so only a new event can
+judge it.
+
+**Event.** The screen again, `--optimum-approach 0.93 0.02` with the rule: one ten-lap practice and 4 attempts on each track. Controls as before.
+Script `passport_scripts_20261229/carry_screen.sh`.
+
+**Rule (a screen).** Goes on to a matched confirmation only if on both tracks: no off-track in the practice or the attempts, practice laps 2 to 5 at
+least 0.5 s faster than the controls, best practice lap and the attempts' mean best no more than 0.1 s slower. **Predicted:** laps 2 to 5 as in the
+2 % screen (about 2 s faster), Imola attempts complete, both attempt means within 0.1 s of controls. **Could fail by:** the rule firing after the
+damage (it needs one lost pass), or the Oschersleben loss having a second cause.
