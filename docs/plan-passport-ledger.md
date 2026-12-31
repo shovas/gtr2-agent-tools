@@ -1193,3 +1193,10 @@ Undecided: more than 0.03 s, short of 3 standard errors. B's fastest lap 84.218,
 events together with each event's own mean taken out; B is adopted if the pooled difference is at least 0.03 s and 3 standard errors and every B
 lap of both events is clean; rejected under 1 standard error. Between 1 and 3 after this: **not adopted**, and no third event, since a gain that
 32 attempts cannot show is too small to matter beside 0.34 s. **Predicted:** pooled 0.02 to 0.07 s; more likely than not left undecided.
+
+**Where the first event's difference lies** (flying laps 2 to 4, B - A by stretch, noted before the extension ran). The five stretches that hold
+a changed place gain 0.080 s together, each by 4 standard errors or more: 335-795 m -0.012, 795-1300 -0.021, 1300-1515 -0.007, 1515-1780 -0.028,
+2890-3105 -0.012. The last stretch, unchanged, loses 0.050 (error 0.025), nearly all at 3200-3350 m, the exit of the last slow corner; B arrives
+0.45 m/s faster at 3105 m and leaves that corner 0.2 m/s slower. So the lap-time verdict is noisy mostly because of one corner, and the deeper
+3000 m apex may cost there (the probe's laps cannot tell: ±0.06 s). The rule above is unchanged. **If the loss at 3200-3350 m repeats** in the
+extension (B slower there by 0.02 s or more), the next thing tested is B without the 3000 m apex move.
