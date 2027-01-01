@@ -1972,3 +1972,27 @@ A B B A B A A B: A = the q2 settings, B = the same with `--optimum-speed-trim`.
 **What a pass does not do:** the test session is driving beyond the ten-lap practice, so it stays out of the protocol unless the user counts it.
 **Predicted.** -0.10 to +0.10 s; the corner at 510 m is not raised; fewer than 2 of the 4 B attempts leave the road. **Could fail by:** eight laps
 being too few to tell 1.5 % apart, so that corners are raised by chance, as the Oschersleben choices (no better than a blanket margin) allow.
+
+### Result: the speed test passes at Imola (read 2027-01-01, 06:20)
+
+Block 20270101_042328: practice 10 laps, the test session (8 flying laps, one of them off the road), 8 attempts, all clean (game time).
+
+| | A | B (`--optimum-speed-trim`) |
+|---|---|---|
+| Best lap per attempt | 1:45.023, 1:44.969, 1:44.807, 1:44.910 | 1:44.789, 1:44.691, 1:44.928, 1:44.676 |
+| Mean best lap | 1:44.927 | 1:44.771 |
+| Laps 2 and 3, mean | 1:45.005 | 1:44.847 |
+| Attempts with a timed lap off the road | 0 of 4 | 0 of 4 |
+
+**Passes:** B is 0.156 s faster (standard error 0.074: 2.1 standard errors; the rule asked only that it not lose more than 0.08 s). Kept levels,
+corner by corner: 1.000 1.000 0.985 1.000 1.015 1.000 0.985 1.000 1.000 1.015: two corners raised, two lowered, six left, and the first (about
+470 m, where the margin ran off) not raised. **Predicted** -0.10 to +0.10 s: missed on the fast side; the other two predictions held.
+
+**What it shows.** Choosing by measurement carries to a second track; adding speed everywhere does not (+0.195 s in the event before, against
+-0.156 s here; two separate events, so the comparison between them is indirect). This is the form of the idea that separates unfinished learning
+from a limit: a corner gets more only if more was quicker there, and gets less if it was not. **Limits.** One event at Imola, under 3 standard
+errors; the test session is eight flying laps beyond the ten-lap practice and left the road once itself. **Not in Passport's protocol:** whether
+that session counts as preparation is the user's to say. Nothing was changed in the settings.
+
+**The assessment before the next track, updated.** The margin is decided (not adopted), so nothing is left to freeze on but the user's answer on
+the test session. If it counts, it belongs in the frozen driver: it is the only one of the late gains shown on both development tracks.
