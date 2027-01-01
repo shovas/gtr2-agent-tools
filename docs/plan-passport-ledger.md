@@ -1700,7 +1700,7 @@ adopted. B with two or more off-tracks above A: stop and reject. A clean lap und
 **Predicted.** The test keeps a level at four to seven corners, 2,030 m slower among them; B 0.03 to 0.15 s faster, no more off-tracks than A, best
 B lap not under 1:23.73. **Could fail by:** six test laps too noisy to judge levels, or 1.5 % over what practice drove running wide in attempts.
 
-### First event: B 0.49 s faster; a second event follows, with a control arm (2026-12-31, 20:55)
+### First event: B 0.49 s faster; a second event follows, with a control arm (2026-12-31, 20:52)
 
 Block `20261231_180459`. Practice 10 clean laps (1:29.97 to 1:25.55). The test session: 8 clean laps; it kept, over ten corner regions,
 +1.5 % in seven, as planned in two and -1.5 % in one (the region from about 2,000 to 2,400 m). 16 attempts, all 64 laps clean.
@@ -1718,7 +1718,7 @@ Against the prediction: eight corner regions took a level, not four to seven (th
 to 0.15; off-tracks and the best lap above 1:23.73 as predicted. This event's practice was slower than the safety check's (1:25.55 against
 1:25.19 on the last lap, A 1:24.44 against 1:24.20 for the same settings), so part of the gain may belong to this practice.
 
-### Second event (written before driving, 2026-12-31, 21:00)
+### Second event (written before driving, 2026-12-31, 20:53)
 
 **Question added.** Is it the test's choices that are worth the time, or only asking more than practice drove? New option
 `--optimum-speed-margin X` (attempts): 1+X on the planned speed everywhere, after every ceiling, with no test. It needs no session beyond

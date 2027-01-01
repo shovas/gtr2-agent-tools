@@ -167,4 +167,4 @@ Updated 2026-12-24, 12:30. **The plan is now Passport (`docs/plan-passport.md`: 
   ledger; then the first block ("Plan now").
 - Driving records exported through 2026-12-24, 12:01, the last run (`scripts/gtr2-records.py`); matched events with `scripts/gtr2-event-queue.py`.
 
-- 2026-12-31, 20:55 [tested] Speed test as its own session, first event at Oschersleben: attempts with kept levels 0.49 s faster (20 SE), 64 laps clean, best 1:23.87 (after a test session beyond practice; not protocol). Second event running next with a third arm, a blanket --optimum-speed-margin 0.015 (stint_screen2.sh, about 3.3 h).
+- 2026-12-31, 20:53 [tested] Speed test as its own session, first event at Oschersleben: attempts with kept levels 0.49 s faster (20 SE), 64 laps clean, best 1:23.87 (after a test session beyond practice; not protocol). Second event running next with a third arm, a blanket --optimum-speed-margin 0.015 (stint_screen2.sh, about 3.3 h).
