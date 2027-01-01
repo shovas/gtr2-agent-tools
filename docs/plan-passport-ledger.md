@@ -1973,7 +1973,7 @@ A B B A B A A B: A = the q2 settings, B = the same with `--optimum-speed-trim`.
 **Predicted.** -0.10 to +0.10 s; the corner at 510 m is not raised; fewer than 2 of the 4 B attempts leave the road. **Could fail by:** eight laps
 being too few to tell 1.5 % apart, so that corners are raised by chance, as the Oschersleben choices (no better than a blanket margin) allow.
 
-### Result: the speed test passes at Imola (read 2027-01-01, 06:20)
+### Result: the speed test passes at Imola (read 2027-01-01, 06:08)
 
 Block 20270101_042328: practice 10 laps, the test session (8 flying laps, one of them off the road), 8 attempts, all clean (game time).
 
@@ -1997,7 +1997,7 @@ that session counts as preparation is the user's to say. Nothing was changed in 
 **The assessment before the next track, updated.** The margin is decided (not adopted), so nothing is left to freeze on but the user's answer on
 the test session. If it counts, it belongs in the frozen driver: it is the only one of the late gains shown on both development tracks.
 
-## Third line probe, from the sixteen adopted moves (written before driving, 2027-01-01, 06:40)
+## Third line probe, from the sixteen adopted moves (written before driving, 2027-01-01, 06:12)
 
 **Why.** The line probe has paid twice (0.11 and 0.075 s, each confirmed over 32 attempts), and six of the second round's seven picks were places
 already moved once, so some may have room left. 0.34 s is left to #33's 1:23.728. It stays inside the user's limits: the development track, the
