@@ -2101,3 +2101,26 @@ Script `passport_scripts_20261229/maturity.sh`.
 more **and** is itself positive; refuted if the immature arm's gain is not above the mature one's by 1 standard error, or is negative; otherwise
 undecided. Nothing is adopted either way. **Predicted:** immature +0.03 to +0.08 s a corner, mature -0.05 to +0.01. **Could fail by:** Imola's
 mature line leaving the immature car held by the line or the gears and not by speed; or the practice still short after 10 laps, both arms alike.
+
+## The context learner: how little the offline test shows, and a first drive (written before driving, 2027-01-01, 09:26)
+
+**The user's decisions.** "Proceed with the recommendations you mentioned but also can we run a quick real test of the context learner?"
+
+**Limits of the held-out test above.** 20 corners (10 a circuit), 15 readings a corner. Root mean square noise of a measured +1.5 % effect:
+Oschersleben 0.042 s against effects of 0.074 s, Imola 0.076 s against 0.087 s. So at Oschersleben something predictable may remain above the
+noise, and the two across-track rows, which rest on one Imola session, decide little. It shows no support for a context learner, not that one
+cannot work.
+
+**The model driven.** `context_learner.py` (untracked, `passport_scripts_20261229/`): the same ridge fit and keep rule (0.02 s) as offline,
+trained on the 40 Oschersleben cases only, frozen before driving (`context_model.json`, SHA-256 starts ea1ad850696baa16). Inputs: the corner's shape and the
+event's practice; no speed test at Imola, no place or track. Preview on the earlier Imola practice (20270101_042349): nine corners as planned,
+one (660 m) slower. Imola's practice readings lie outside Oschersleben's range (another kind of learner), so this is a hard transfer.
+
+**Drive.** In the first mature event of the maturity experiment (so the order becomes M I I M; seeds as before): after the two probe sessions,
+attempts of 4 laps with the choice (B) and without (A), A B B A B A A B, `q2` settings. Script `context_and_maturity.sh`.
+**Lap-time rule** (best clean lap of each attempt): helps if B is faster by 2 standard errors or more with every B lap clean; hurts if slower
+by 2 or more, or B leaves the road where A does not; otherwise no detectable effect. **Predicted:** no detectable effect (one corner or few
+change, and four attempts a side see about 0.15 s).
+**Prediction rule** (`context_score.py`, the two mature events' probes, and the immature ones reported beside them): predicted against measured
+gain per corner, root mean square error; the model is promising only if it beats both "no effect" and the Oschersleben average for +1.5 % and
+for -1.5 % on the mature events. **Predicted:** it does not for +1.5 %. Nothing is adopted either way.

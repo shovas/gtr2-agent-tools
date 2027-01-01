@@ -850,3 +850,9 @@ The car follows the line better and laps 0.5 s slower. Where the time went (laps
 4. **Fuel:** 50 L and 15 L stay as agreed here. An attempt at Brno would need 16 L (rule 7): to be agreed before stage 5.
 
 The real MC12s at Oschersleben in 2004 (looked up 2026-12-25, one results site): qualifying 1:23.728 and 1:23.981, fastest race laps 1:25.683 and 1:25.856; car #33 won. Dubai's record in the game file is a copy of Brno's, so it is no target.
+
+**Driver frozen, 2027-01-01, on the user's word** ("proceed with the recommendations"): the settings above stay as the generalized driver; the
+third line probe's moves join them only if their running confirmation passes its written rule, and no further line round is run. The speed test
+(`--optimum-speed-test`) is an optional longer preparation, **outside the protocol**. Research on a context learner and on the practice learner
+runs beside the driver and enters it only on the user's word; records that change no driving are allowed. The unfamiliar-track assessment and
+stages 4 to 6 are still not released.
