@@ -2179,3 +2179,37 @@ On both full-practice events (mat_M1 and mat_M2; 20 corner cases, two probe sess
 **The context learner is not promising by the rule: it beats neither "no effect" in either direction.** With the drive's "no detectable effect",
 nothing here supports putting it in the driver. This is one form (ridge, these inputs), trained on another circuit under another learner; it does
 not show that no context learner can work.
+
+## How far practice got does not explain Imola: the maturity experiment's result (read 15:08)
+
+Gain from asking a corner 1.5 % more or less, mean over ten corners, s a corner (two events an arm, two probe sessions an event):
+
+| | +1.5 % | -1.5 % | events alone, +1.5 % |
+|---|---|---|---|
+| Immature (5-lap practice) | -0.003 (SE 0.020) | -0.041 (0.021) | -0.019, +0.013 |
+| Mature (10-lap practice) | -0.043 (0.018) | +0.005 (0.018) | -0.012, -0.075 |
+
+**By the written rule: refuted**, because the immature arm's gain from asking more is not positive. It is a narrow call: the immature arm is above
+the mature one by 0.040 s, 1.5 standard errors (support needed 2 and a positive gain), and the sign that decides is on a value indistinguishable
+from zero. Predicted: immature +0.03 to +0.08 (**wrong**), mature -0.05 to +0.01 (right).
+
+- **Off the road:** both immature events had one probe session stop with two off-tracks on its last lap, about 2.7 to 2.8 km, with the 2615 m corner
+  asked 1.5 % more (one also at 3.17 km, asked more). The mature probe laps had none there; their one off-track was on an out lap at 509 m, as
+  planned. Laps that left the road are left out of the measure, which favours the immature arm's +1.5 %.
+- **After the fact, not a test [I]:** +1.5 % minus -1.5 % differs between the arms by 0.09 s a corner (about 2.2 standard
+  errors). A short practice may leave the car where asking less costs, a long one where asking more costs. Neither arm gains by asking more.
+- **Deviations:** order M M I I (planned M I I M), so a drift over the day is not balanced; the short events needed a research option
+  (`--short-practice`) after the first try was refused.
+
+Circuit, line and kind of practice learner are still confounded as the reason Oschersleben answers a speed test and Imola hardly does.
+
+## Recommendation after these tests (15:08; decisions are the user's)
+
+1. **Keep the driver frozen** as it is: `optimum-m1` with the adopted line moves. Best Oschersleben lap 1:24.01.
+2. **Do not build the context learner in.** It did not beat changing nothing on Imola.
+3. **Keep the ten-lap practice.** A five-lap practice did not leave more to gain, and its probes left the road more.
+4. **The speed test stays an optional longer preparation, outside the protocol.**
+5. **Next: the unfamiliar-track assessment (stage 5, Brno 2004), with the frozen driver**, predictions written first, attempts on 16 L. Stage 4's
+   bar (the pole in five of six attempts at Oschersleben) is out of the frozen driver's reach (1:24.01 against 1:23.543), and the user asked for no
+   more local line rounds by default, so the recommendation is to go to stage 5 without it. That changes the plan, and a track can be
+   unseen only once: both need the user's word.
