@@ -92,6 +92,7 @@ def main():
     ap.add_argument("--event-sessions", type=int, default=5, help="--event: the number of qualifying sessions")
     ap.add_argument("--event-fuel", type=int, default=None, metavar="SETTING", help="--event: FuelSetting (litres - 1) of the qualifying sessions; default: as in practice")
     ap.add_argument("--event-feed", default="", metavar="FILE", help="--event: a block; after practice the sessions are the lines of this file, read as they are added (written by gtr2-block.py) instead of --event-sessions equal ones")
+    ap.add_argument("--short-practice", action="store_true", help="--event, research only (the maturity experiment), not the protocol: a practice of 3 to 9 flying laps; --extra must end the driver's learning on the same lap (--optimum-learn-laps), or nothing would be saved")
     ap.add_argument("--event-alt", default="", metavar="OPTIONS", help="--event: driver options the practice also gets and, of the qualifying sessions, only those marked B in --event-order: both arms load one practice's memory")
     ap.add_argument("--event-order", default="", metavar="ABA", help="--event-alt: one letter for each qualifying session, A without the options, B with them")
     ap.add_argument("--extra", default="", help="more driver arguments, appended last so they win (the rate options of docs/horizon-human-model-program.md, e.g. \"--loop-hz 0 --axis-hz 0 --horizon-hz 25\" for the old 43 Hz loop; every session with --follower horizon now defaults to 100 Hz)")
@@ -111,8 +112,14 @@ def main():
         if args.kind != "none" or args.control or args.shadow or args.learn_trial or "--optimum-learn-laps" not in args.extra:
             raise SystemExit("--event goes with --kind none and an --extra that has --optimum-learn-laps, without --control, --shadow or --learn-trial")
         args.laps = args.laps or 10
-        if args.laps < 10 or args.event < 1 or args.event_sessions < 1 or (args.event_fuel is not None and not 1 <= args.event_fuel <= 99):
+        words = args.extra.split()
+        learn = [words[i + 1] for i, w in enumerate(words[:-1]) if w == "--optimum-learn-laps"]      # the last one wins in the driver
+        if args.short_practice and (not 3 <= args.laps < 10 or not learn or learn[-1] != str(args.laps)):
+            raise SystemExit("--short-practice: 3 to 9 flying laps, and --optimum-learn-laps in --extra must end on the same number")
+        if (args.laps < 10 and not args.short_practice) or args.event < 1 or args.event_sessions < 1 or (args.event_fuel is not None and not 1 <= args.event_fuel <= 99):
             raise SystemExit("--event: practice is at least 10 flying laps in a row, at least one qualifying session of one lap, FuelSetting 1 to 99")
+    if args.short_practice and not args.event:
+        raise SystemExit("--short-practice goes with --event")
     if bool(args.event_alt) != bool(args.event_order) or args.event_order and (not args.event or len(args.event_order) != args.event_sessions or set(args.event_order) - set("AB")):
         raise SystemExit("--event-alt goes with --event and an --event-order of A and B, one letter for each qualifying session")
     track = tracks.get(args.track)

@@ -77,6 +77,7 @@ def main():
     p.add_argument("--plan", default="", metavar="FILE", help="with --path: the speed plan that belongs to that path (gtr2-optimum-plan.py writes plan_*.json beside path_*.npz); without it the track's own plan is kept")
     p.add_argument("--run-timeout", type=int, default=0, help="seconds one driver run may take (default: the practice's; raise it for a race stint)")
     p.add_argument("--practice-options", default="", help="for the practice only; must not change the driving (except to provoke an incident on purpose, when what practice learns from one is the question)")
+    p.add_argument("--short-practice", action="store_true", help="research only, not the protocol: --laps of 3 to 9, the driver's learning ending on the last of them")
     p.add_argument("--run", action="store_true", help="start the game")
     p = sub.add_parser("add")
     p.add_argument("kind", choices=tuple(KINDS))
@@ -98,11 +99,15 @@ def main():
             raise SystemExit("the option file needs --optimum-learn-laps (a block learns in practice)")
         stamp = time.strftime("%Y%m%d_%H%M%S")
         feed = RUNS / ("block_%s.jsonl" % stamp)
+        if a.short_practice:      # the learning ends with the practice, so its memory is saved; sessions after it are as always
+            a.practice_options = (a.practice_options + " --optimum-learn-laps %d" % a.laps).strip()
         cmd = [str(HERE / ".venv" / "Scripts" / "python.exe"), "-I", str(HERE / "gtr2-explore.py"), "--kind", "none", "--laps", str(a.laps), "--event", "3", "--event-sessions", "1",
                "--event-feed", str(feed), "--extra=" + (base + " " + a.practice_options).strip(), "--run"]
         own = tracks.driver_options(tracks.get(a.track), a.grip)      # "" at Imola
         if own:
             cmd[-1:-1] = ["--track", a.track] + (["--grip", "%g" % a.grip] if a.grip else [])
+        if a.short_practice:
+            cmd[-1:-1] = ["--short-practice"]
         if a.plan and not a.path:
             raise SystemExit("--plan goes with --path")
         if a.path:

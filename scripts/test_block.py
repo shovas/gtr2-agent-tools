@@ -4,6 +4,7 @@ usage: scripts/.venv/Scripts/python.exe -I scripts/test_block.py
 Needs a configured game folder (gtr2-tools.json), as the lap check does when it is loaded. Writes only to a temporary folder."""
 import importlib.util
 import json
+import subprocess
 import sys
 import tempfile
 import threading
@@ -85,6 +86,22 @@ def main():
     a = block.session_args(base, "touch", 7, alt=["optimum-wide=1.5"], pattern="BABAB")
     check("a touch session: the pattern on its last laps, the option on B", a[a.index("--optimum-lap-alt") + 1] == "3:BABAB" and a[a.index("--optimum-alt-arg") + 1] == "optimum-wide=1.5" and "--optimum-event-load" in a, a[-8:])
     check("both kinds fit their fuel", all(laps <= block.fuelbudget.laps_possible(block.fuelbudget.litres(fuel)) for laps, fuel in block.KINDS.values()))
+    def dry(script, *a):      # neither script starts anything without --run
+        r = subprocess.run([sys.executable, "-I", str(HERE / script), *a], capture_output=True, text=True, cwd=str(HERE.parent))
+        return r.returncode, r.stdout + r.stderr
+
+    event = ("--kind", "none", "--event", "3", "--laps", "5")
+    code, out = dry("gtr2-explore.py", *event, "--extra=--optimum-learn-laps 10")
+    check("an event's practice is at least 10 laps", code != 0 and "at least 10 flying laps" in out, out[-300:])
+    code, out = dry("gtr2-explore.py", *event, "--extra=--optimum-learn-laps 10", "--short-practice")
+    check("a short practice needs the learning to end with it", code != 0 and "must end on the same number" in out, out[-300:])
+    code, out = dry("gtr2-explore.py", *event, "--extra=--optimum-learn-laps 10 --optimum-learn-laps 5", "--short-practice")
+    check("a short practice on request", code == 0 and "nothing started" in out, out[-300:])
+    with tempfile.TemporaryDirectory() as d:
+        base = Path(d) / "base.txt"
+        base.write_text("--optimum-learn-laps 10", encoding="utf-8")
+        code, out = dry("gtr2-block.py", "start", str(base), "--laps", "5", "--short-practice")
+    check("the block passes a short practice on", code == 0 and "--short-practice" in out and "--optimum-learn-laps 10 --optimum-learn-laps 5" in out and "nothing started" in out, out[-400:])
     print("%d failed" % len(FAILED))
     return 1 if FAILED else 0
 
