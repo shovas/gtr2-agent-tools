@@ -1735,7 +1735,7 @@ as well as B, the better form is the approach learner finding that margin itself
 **Predicted.** B 0.2 to 0.5 s faster than A. C 0.2 to 0.4 s faster than A and 0 to 0.2 s behind B, sliding about as much as B, perhaps with
 an off-track in the region the test slowed. **Could fail by:** that region running wide under C.
 
-### Second event: both raised arms faster; one lap under the qualifying time (2027-01-01, 00:15)
+### Second event: both raised arms faster; one lap under the qualifying time (2027-01-01, 00:09)
 
 Block `20261231_210631` (started 21:06 after maintenance stopped the ten-minute wait, before the game had started). Practice 10 clean laps
 (1:29.96 to 1:25.10). Test session 8 clean laps; kept +1.5 % in five regions, as planned in four, -1.5 % in one. 18 attempts, all 72 laps clean.
@@ -1764,7 +1764,7 @@ Against the prediction: C 0.2 to 0.4 s faster than A held; B 0.2 to 0.5 s faster
 within noise); C sliding about as much as B, no (more); an off-track where the test slowed, no off-track anywhere. "three attempts ended with a
 fuel message" in the run was the ordinary end: every attempt ended with about 3 L.
 
-### C's second event, without a test session (written before driving, 2027-01-01, 00:20)
+### C's second event, without a test session (written before driving, 2027-01-01, 00:10)
 
 **Event** (`plain_c.sh`). The normal 1.5 % practice, then 16 attempts A C C A four times, 4 laps, 15 L. Nothing else: Passport's protocol
 exactly, with C's one extra option.
