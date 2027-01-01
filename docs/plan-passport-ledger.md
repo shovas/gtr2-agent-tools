@@ -1776,3 +1776,129 @@ reported as reaching the qualifying time under protocol conditions, with the set
 
 **Predicted.** C 0.1 to 0.3 s faster than A, no off-track, one to four of C's laps more than 1 s slow from an exit slide, fastest C lap under
 1:23.80. **Could fail by:** a practice that got further leaving less to take, or the exit slide becoming an off-track.
+
+## From demonstrated performance to predictive competence (user's guidance, 2027-01-01; offline work, 00:45)
+
+Taken as research guidance: no acceptance rule, reserved track or held stage changes. Done from records while the plain event drove, at low
+priority. Scripts: `passport_scripts_20261229/` (`transfer_audit.py`, `segment_gain.py`, `where_gain.py`, `capability_test.py`,
+`qual_risk.py`). **[T]** = read from output, **[I]** = inferred.
+
+### Why asking 1.5 % more was worth time after a full practice
+
+**Where (second event, laps 2 to 4; time against A, s; share of the stretch with the slide or wide easing acting).** [T]
+
+| Corner at | B - A | C - A | Easing, A to C | B - A, first event |
+|---|---|---|---|---|
+| 445 m | -0.103 | -0.115 | 0 to 1 % | -0.103 |
+| 910 m | +0.003 | -0.004 | 1 to 7 % | +0.001 |
+| 1,615 m | -0.111 | -0.114 | 7 to 7 % | -0.109 |
+| 2,060 m | -0.046 | -0.012 | 6 to 7 % | -0.091 |
+| 2,740 m | +0.004 | +0.013 | 7 to 9 % | -0.066 |
+| 3,230 m | +0.107 | +0.285 | 10 to 14 % | -0.097 |
+
+Two corners give 0.11 s each in both events, in the braking and through the corner, with no more easing. At 3,230 m the extra speed brings an
+exit slide (the two slow laps). **Correction to how C was reported:** its 0.23 s is on each attempt's best lap; summed over laps 2 to 4 it was
+0.05 s *slower* than A. It is a best-lap strategy, not a faster way to drive every lap.
+
+**The three explanations.**
+- **The car had changed (B): not it.** [T] Tyres in attempts were 2 to 3 C cooler than in practice laps 8 to 10 (A 68/84 C front/rear against
+  70/87), pressures within 2 kPa. Attempts carry less fuel; that effect was not measured and should be small for corner speed. [I]
+- **The attempt driver is more capable (C): true, and already used.** [T] At the three slow corners late practice drove 0.7 to 0.9 m/s under what
+  it asked and took 3rd; attempts drove 0.4 to 0.5 under and took 2nd.
+- **Practice stopped short (A): the likeliest part.** [T] On lap 10 of the last 20 Oschersleben practices, on average 4 of 10 regions were still
+  rising (5 in the last four), and **every one of the last three practices took the same places down on a front-grip warning and held them:
+  about 275, 425, 1,600 and 3,200 m.** [I] Two of those are the corners where the margin pays with no slide (the warning too cautious there, or
+  no longer true), one is where it slides (the warning right). Four places cannot fit a rule that tells them apart; it is a lead, not a result.
+
+### What the margin overrides (code audit)
+
+The speed asked is `min(plan x section factor x cold scale, ceiling) x margin`. So the margin exceeds **every** learned restriction by 1.5 %:
+cells still climbing (untested capacity), warning holds (condition or early judgement), off-track holds and caps (demonstrated), and holds for
+lack of room (geometric). Still acting: what works on the pedals while driving (slide and wide easing, slip governor, rear-brake, tail and
+light-wheel rules). The gear forecast reads a copy of the plan taken on the first flying lap. The guidance's four kinds of restriction are not
+recorded apart today: the event memory keeps the ceiling and what was demonstrated, not why a cell is held.
+
+### A capability per phase, against one factor, on held-out events [T]
+
+Driven speed predicted from asked speed, fitted on one event and read on another (root mean square error, m/s):
+
+| | One factor | Braking, cornering, exit | Plus tyre temperature |
+|---|---|---|---|
+| Oschersleben, event 1 to 2 | 0.83 | 0.71 | 0.71 |
+| Oschersleben, event 2 to 1 | 0.86 | 0.74 | 0.74 |
+| Oschersleben, A to C (asked 1.5 % more) | 1.33 | 1.17 | 1.17 |
+| Imola, two events, both ways | 1.00, 2.07 | 0.94, 1.89 | 0.94, 1.89 |
+
+Three factors help a little on both tracks (Oschersleben: braking 1.00, cornering 0.99, exit 0.99 of the asked speed). Asked 1.5 % more, the car
+delivered about half to two thirds of it at exits and in corners. **Tyre temperature adds nothing** within what these events vary. All events were
+driven in one weather setting, so whether a certificate normalised for conditions would travel between conditions **cannot be tested on these
+records**; none of it is a measure of the limit, since almost no pass is at the limit.
+
+### Qualifying as a controlled risk (attempts of the three events with downshift limit 18) [T]
+
+| | Attempts | Best lap, median (SD) | Fastest | Attempts under 1:23.728 | Flying laps over 0.8 s off their best | Off-tracks |
+|---|---|---|---|---|---|---|
+| A, attempt settings | 18 | 1:24.31 (0.14) | 1:24.08 | 0 | 0 of 54 | 0 |
+| B, test's levels | 14 | 1:23.97 (0.08) | 1:23.87 | 0 | 0 of 42 | 0 |
+| C, 1.5 % more | 6 | 1:24.02 (0.21) | 1:23.67 | 1 | 3 of 18 | 0 |
+
+Events differ, so read the rows as shapes, not as a comparison: **C widens the outcome** (the only lap under the target, and the only spoiled
+laps), B narrows it. Each attempt has three timed laps. No stochastic controller is built on this.
+
+**Candidate, not built: the margin with take-back.** Ask 1+X from the start, and give it up for the session in a corner where a pass brought
+clearly more easing than that corner usually has: the pattern the early-throttle rule already uses, read live, naming no place. It answers the
+3,230 m case without a multiplier by corner. To be built only if the plain event confirms the margin, and tested against the plain margin.
+
+### Certification, discrete decisions and the gear limit
+
+- The compatible-transition idea (certify what was driven through together, from braking onset to the next acceleration) is not built. Both
+  rejected rules failed on how far back they looked and on what they grouped, so a fixed distance is not to be tried again.
+- Both results above are **discrete decisions** a smooth speed model cannot see: a downshift refused (0.25 s), the easing closing the throttle
+  (+0.3 s at 3,230 m). A better harness would carry those switches as states. The speed-probe results stay its held-out test. Nothing built.
+- The downshift limit of 18 m/s2 stays. Design lesson kept: a fixed threshold is a stand-in for whether the car can take the disturbance now.
+
+### Tyres and fuel
+
+The wear channel reads 1.00000 through a 15-lap, 37 L stint (`run_20261228_212101`): wear is off in this setup or the channel is not wear, so
+**wear cannot be studied from these records.** Temperature: see above. Race stints stay under stage 4, on hold.
+
+### Papers
+
+Lew et al. (arXiv 2410.17183, full text): tyre parameters are sampled, not learned; the track bound is held on the average of the worst cases;
+the value shown is finishing a wet patch that the nominal controller spins on, not a faster dry lap. West and Limebeer (2022, abstract and
+conclusion): grip depends on tyre temperature and accumulated wear, the slow carcass temperature being the hard one to manage over many laps.
+Wischnewski et al.: still abstract only (publisher and university refuse automated access).
+
+## Assessment before the next unfamiliar track (user's guidance, point 11; 2027-01-01, 00:46)
+
+**First arrival (2026-12-25) [T].** Shakedown: three clean laps, 1:29.42 to 1:27.89. First event: practice stopped on lap 8 at six off-tracks
+(clean laps 1:27.0 to 1:27.9) and no attempt ran. After stage 2: best 1:26.65, practice finished in 4 of 13 events. The driver did not travel.
+
+**Needed general changes.** Practice working up from below (a ceiling of 0.93, climbing 1.5 % a clean lap), trouble read without leaving the road
+(short of room, a falling front grip, a slide), limits handed to the attempts by event memory, and gear rules (a downshift not refused while
+braking into a turn). These are written without any track in them.
+
+**Needed preparation for this track.** The line: two line steps (1.13 s and 0.31 s) and two sets of line shifts (0.11 s and 0.075 s), about
+1.6 s in all. The tools are general, but the shifts took sessions of their own beyond a practice.
+
+**Two measures, kept apart.**
+
+| | Gap to the track's record | Source |
+|---|---|---|
+| Cold transfer: automatic line, one practice | about 4 % at Oschersleben (attempts 1:26.9), 3.4 % at Imola (1:49.2) | "How fast the driver learns" (medians over settings driven before 2026-12-30) |
+| Developed: Oschersleben after the line work and rule screens | 0.6 % (1:24.07 under the protocol) | this ledger |
+
+**Transfers at once:** what was measured of the car (brakes, gearing, drive, tyres, steering response), the rules, the protocol and the tools.
+**Takes laps again:** the ceiling's climb (still rising on lap 10), the section factors, the early-throttle learner. **Not shown to carry:**
+the settings adopted on Oschersleben alone (unwind, early throttle 0.75, the grip limits on the approach, the margin if adopted).
+
+**Will it learn faster on the next circuit? Not shown.** It should be safer (recent practices finish), but the speed of learning is set by the
+ceiling's start and step, which have not changed, and the one fresh-line comparison at Imola found it safer, not faster. [I] On a first event at
+the closed track, expect the practice to finish and the best attempt lap to be 3 to 4 % from the record: **stage 1's mark of 2 % would probably
+be missed.**
+
+**Recommendation to the user.** Freeze the driver once the margin is decided and Imola-checked, and take that frozen driver to the closed track
+next, although stage 4 (the pole beaten in five of six attempts) is not met and today would fail. Waiting for it puts off the only test of
+generalisation for tenths on one track. This changes the plan's order, so it is the user's decision; until then stages 4 to 6 stay on hold.
+**Preparation note:** `gtr2-optimum-plan.py` computes the usable widths the driver reads (same cache key while `--low-step` is left at 0), which
+covers stage 1's lesson about a session spending its time on that. Nothing has been read or run for the closed track.

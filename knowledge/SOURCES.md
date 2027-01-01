@@ -100,3 +100,6 @@ Depth: `full` = every line read; `full (YYYY-MM-DD)` = every line read on that d
     for locally linear dynamics.
   - Kapania and Gerdes, iterative learning for path tracking, https://arxiv.org/abs/1902.00611: **full** (HTML). Steering only, on a fixed path with a
     given speed profile; its guarantee is for a linear tyre model and it does not correct a saturated tyre.
+
+- Lew et al., risk-averse model predictive control for racing in adverse conditions, https://arxiv.org/abs/2410.17183 (cited by the user 2027-01-01): **full text** (read by a fetching agent from the HTML version). `docs/plan-passport-ledger.md`, "From demonstrated performance to predictive competence".
+- West and Limebeer, optimal tyre management for a high-performance race car, Vehicle System Dynamics 2022, https://doi.org/10.1080/00423114.2020.1802047 (the user cited an earlier version, https://doi.org/10.1016/j.ifacol.2020.12.1446, which did not open): **abstract and conclusion** of the University of Pretoria postprint. Same section.
