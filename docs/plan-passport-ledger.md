@@ -1902,3 +1902,37 @@ next, although stage 4 (the pole beaten in five of six attempts) is not met and 
 generalisation for tenths on one track. This changes the plan's order, so it is the user's decision; until then stages 4 to 6 stay on hold.
 **Preparation note:** `gtr2-optimum-plan.py` computes the usable widths the driver reads (same cache key while `--low-step` is left at 0), which
 covers stage 1's lesson about a session spending its time on that. Nothing has been read or run for the closed track.
+
+### Result: the margin passes its rule at Oschersleben (read 2027-01-01, 02:55)
+
+Block 20270101_002057: practice 10 laps clean (1:29.86 to 1:25.12), then 16 attempts, all clean, no off-track (game time).
+
+| Best lap per attempt, mean | A | C (`--optimum-speed-margin 0.015`) | C - A |
+|---|---|---|---|
+| Second speed-test event (6 each) | 1:24.187 | 1:23.957 | -0.229 s, SE 0.090 |
+| Plain event (8 each) | 1:24.196 | 1:24.003 | -0.193 s, SE 0.099 |
+| **Pooled by the rule** | | | **-0.213 s, SE 0.066: 3.2 SE**, off-tracks 0 and 0 |
+
+**Adopted** into the Oschersleben attempt settings. It owes the Imola check (below) before it is called general.
+
+**The qualifying time, under protocol conditions.** The plain event was the protocol's practice and attempts with C's one extra option, and two C
+attempts beat #33's 1:23.728: **1:23.683** and **1:23.699**. With 1:23.672 of the event before (which also held a test session), 3 of 14 C
+attempts were under it and none under the pole's 1:23.543. The setting was a candidate when those laps were driven and is adopted now.
+
+**What it is.** A gain on the best lap only. Over laps 2 to 4 C's mean is not faster than A's (1:24.307 against 1:24.252, then 1:24.272 against
+1:24.271): the extra speed that makes the fastest laps also costs others in the exit slide.
+
+**Predictions.** Held: 0.19 s in the event (0.1 to 0.3), no off-track, fastest under 1:23.80. Missed: one to four C laps more than 1 s slow; there
+were none (the slowest was 0.85 s over its attempt's best).
+
+### Imola check of the speed margin (written before driving, 2027-01-01, 02:57)
+
+Rule 4, in the form of the early-throttle check: one practice of plain `optimum-m1` on the mature Imola line, then `optimum-q2` attempts, without
+(A) and with `--optimum-speed-margin 0.015` (C), four each in the order A C C A C A A C. Script `passport_scripts_20261229/check_margin.sh`.
+
+**Pass:** C's mean best lap at most 0.08 s slower than A's, every C attempt clean and under 1:45.593 (an out-lap off-track does not count).
+**Fail:** the margin is withdrawn from the Oschersleben settings as rule 4 says, and stays an option.
+
+**Predicted.** -0.15 to +0.10 s: the Imola practice learns each corner by time and to a higher level than Oschersleben's 1.5 %, so less should be
+left. **Could fail by:** a corner already at its limit, where 1.5 % more runs wide or slides; that would also say the margin is a fact about a
+practice that stopped short, not about the driver.

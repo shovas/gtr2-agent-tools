@@ -757,10 +757,16 @@ attempts:  --optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optim
            --optimum-gear-flat 1.5 --optimum-unwind-ahead 1.0 --optimum-learn-err-outside --optimum-approach-driven
            --optimum-gear-to-brake 0.012 --optimum-approach-driven-over 0.007 --optimum-early-throttle 0.75
            --optimum-line-shift scripts/gtr2_ui/runs/optimum/oschersleben/shifts_round2_20261230.json     (Oschersleben only)
+           --optimum-gear-lat 18                       (2026-12-31, both tracks)
+           --optimum-speed-margin 0.015                (2027-01-01, Oschersleben; Imola check running)
 ```
 
 `--optimum-approach-driven-over 0.007` was added on the evening of 2026-12-28 (0.11 s faster over two events, all clean; ledger). Best attempt with it:
 **1:24.61**, 0.88 s from #33's qualifying lap and 1.07 s from pole (before it: 1:24.81, event 030841). The mature Imola champion (`optimum-q2`) is unchanged and does not use it.
+
+`--optimum-speed-margin 0.015` was added on 2027-01-01 (attempts): 1.5 % more speed asked than planned everywhere. 0.21 s faster on the best
+lap over two events (3.2 standard errors), no off-track; not faster over all flying laps. Best Oschersleben lap with it **1:23.683**, under #33's
+qualifying 1:23.728. Its Imola check decides whether it stays (ledger).
 
 `--optimum-early-throttle 0.75` was added on 2026-12-30 (attempts): every corner starts with all the spare exit throttle early, and a corner
 where the easing takes it back returns to the usual level for the attempt. 0.20 and 0.30 s faster at Oschersleben in two events, all clean; at
