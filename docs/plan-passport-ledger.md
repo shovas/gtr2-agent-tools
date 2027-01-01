@@ -2135,3 +2135,27 @@ Block 20270101_080640: practice of 10 laps, 16 attempts of 4 laps, A B B A four 
 **B - A = -0.161 s, standard error 0.032 s (5.0 SE), every B lap clean: passes the rule; round 3's moves are adopted.** Predicted 0.00 to 0.06 s,
 so the gain was well underestimated. Best lap under the settings in force is now **1:24.01**, 0.29 s from #33's qualifying 1:23.728. No further line
 round is run (the user's word); the driver stays frozen with this set. The file is for Oschersleben only, so there is no Imola check.
+
+## The context learner's first drive: no detectable effect (read 12:40)
+
+Event mat_M1 (block 20270101_103905): practice of 10 laps, probes 401 and 402, then the eight attempts. From the practice alone the learner chose
+**two corners slower by 1.5 %** (660 m and 4005 m) and eight as planned. The choice was applied: B asked 0.986 and 0.985 of A's speed at those two
+corners and 1.000 to 1.003 of it at the others. **Deviation from the rule:** the attempts drove 3 flying laps, not 4 (the script did not set the
+count), in both arms alike.
+
+- **A** (frozen driver): best clean laps 1:44.95, 1:45.05, 1:46.42, 1:44.83; mean 1:45.31 (standard deviation 0.75 s). The 1:46.42 is an attempt
+  that left the road twice on its second flying lap, at about 3.2 km, and had one clean lap.
+- **B** (with the choice): 1:44.99, 1:44.91, 1:44.88, 1:44.94; mean 1:44.93 (0.05 s), no off-track.
+
+**B - A = -0.39 s, standard error 0.37 s (1.0 SE): no detectable effect**, as predicted. Without the spoiled attempt it is -0.02 s.
+
+**Predictions against this event's probes** (10 corners, two sessions of 8 laps; root mean square error, s):
+
+| | context learner | no effect | Oschersleben average |
+|---|---|---|---|
+| +1.5 % | 0.081 | 0.072 | 0.089 |
+| -1.5 % | 0.100 | 0.098 | 0.114 |
+
+So far the learner **does not beat changing nothing** in either direction. Of its two choices, the probes measured 660 m slower as 0.18 s quicker
+(predicted 0.10) and 4005 m slower as 0.07 s slower (predicted 0.03 quicker). The rule is read on both mature events, after mat_M2. Nothing is
+adopted.
