@@ -2014,7 +2014,7 @@ the pooled figure decides (no third); under 1: rejected.
 **Predicted.** One to four places; the confirmed set 0.00 to 0.06 s faster, more likely than not left undecided after the first event.
 **Could fail by:** nothing left to find, or a move to 1.2 m inside that catches a kerb.
 
-## Third line probe: the result, and its confirmation (written before driving, 2027-01-01, 08:15)
+## Third line probe: the result, and its confirmation (written before driving, 2027-01-01, 08:06)
 
 **Result** (block 20270101_061202). Practice and seeds 301 to 307 driven; 40 laps in the fit (lap 7 of seed 301, off the road, left out; that
 session ended there). The user-requested push ran its checks at low priority during seed 306 (07:43); no session was stopped or restarted for it.
