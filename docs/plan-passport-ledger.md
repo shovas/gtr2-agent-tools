@@ -2253,3 +2253,19 @@ x 183 z 378. The guard had not acted in that session, so it drove as A would hav
 off-track in the same area. I read "every B lap" as the counted laps and did not replace the attempt. The guard acted 15 to 18 times in each
 B session with laps and the existing guard never in the A sessions: it is active, and at this rate it cost nothing measurable. Whether it
 prevents a spin is still untested.
+
+## The frozen driver plus the optional speed test, on the current line (written before driving, 2027-01-01, 16:47)
+
+**Why.** The pole (1:23.543) is 0.47 s under the best lap (1:24.01). The frozen driver may not change. The speed test as its own session is
+optional outside the protocol (user, 2027-01-01), was worth 0.35 s over two events on the round 2 line, and has not been driven on the round 3
+line. No new option and no code change.
+
+**Event** (Oschersleben; script `passport_scripts_20261229/pole_attempt.sh`). The normal 1.5 % practice; one test session of 8 flying laps with
+`--optimum-speed-test 0.015 3 0.02`; then 16 attempts of 4 laps on 15 L: A (attempts 1, 6, 11, 16) the frozen settings, B (the other twelve) the
+same with `--optimum-speed-trim`.
+
+**Rule.** Judged on each attempt's best clean lap (game time). The kept levels are said to pay on this line if B's mean is at least 0.03 s and
+1 standard error under A's; nothing is adopted either way. A clean lap under 1:23.728 or 1:23.543 is reported as reaching that time **after a
+test session beyond the ten-lap practice**, not under Passport's protocol. B with two or more off-tracks above A: stop.
+
+**Predicted.** B 0.05 to 0.40 s faster than A; best B lap 1:23.65 to 1:23.90; the pole not reached.
