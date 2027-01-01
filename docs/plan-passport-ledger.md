@@ -1734,3 +1734,45 @@ as well as B, the better form is the approach learner finding that margin itself
 
 **Predicted.** B 0.2 to 0.5 s faster than A. C 0.2 to 0.4 s faster than A and 0 to 0.2 s behind B, sliding about as much as B, perhaps with
 an off-track in the region the test slowed. **Could fail by:** that region running wide under C.
+
+### Second event: both raised arms faster; one lap under the qualifying time (2027-01-01, 00:15)
+
+Block `20261231_210631` (started 21:06 after maintenance stopped the ten-minute wait, before the game had started). Practice 10 clean laps
+(1:29.96 to 1:25.10). Test session 8 clean laps; kept +1.5 % in five regions, as planned in four, -1.5 % in one. 18 attempts, all 72 laps clean.
+
+| | Best clean laps, mean | Fastest | Against A, this event | Peak sideslip |
+|---|---|---|---|---|
+| A, the attempt settings | 1:24.19 | 1:24.08 | | 9.0 degrees |
+| B, with the kept levels | 1:24.02 | 1:23.91 | -0.164 s (3.8 standard errors) | 9.2 degrees |
+| C, 1.5 % more everywhere, no test | 1:23.96 | **1:23.67** | -0.229 s (2.6 standard errors) | 11.4 degrees |
+
+**B passes its rule.** Both events pooled as written: -0.349 s (8.3 standard errors), no off-tracks. Pooling each event's own difference instead:
+-0.411 s. The gain is not steady: 0.49 s after a slow practice (last lap 1:25.55), 0.16 s after a good one (1:25.10). The levels kept also
+differ between the events in three of ten regions. B stays available and is **not in Passport's protocol**, because its test session is one more
+session than the protocol has; putting it there needs the user's word.
+
+**C is not yet decided.** 2.6 standard errors in one event; the rule written above did not say what between 1 and 3 means, so the standing pass
+rule applies: a second event. C against B: -0.07 s (0.7 standard errors): **the test's choices added nothing measurable over simply asking
+more.** C pays with slides: two of its six attempts lost 1.2 and 1.3 s on lap 4 in one exit slide at about 3,240 m (peak 8 degrees there, the
+slide easing closed the throttle). The judge's pooled line had compared C (one event) with A over two; it now pools each event's difference.
+
+**1:23.672** (`run_20261231_234332`, C, lap 4, game time, clean, 15 L) and 1:23.734 (`run_20261231_225328`, C). The first is under #33's
+qualifying 1:23.728. C used nothing from the test session (that session writes only the kept levels, which C does not load), but the event did
+hold a session beyond practice, so it is not yet counted as reached under the protocol. The plain event below settles that.
+
+Against the prediction: C 0.2 to 0.4 s faster than A held; B 0.2 to 0.5 s faster than A, narrowly not (0.16); C behind B, no (0.07 ahead,
+within noise); C sliding about as much as B, no (more); an off-track where the test slowed, no off-track anywhere. "three attempts ended with a
+fuel message" in the run was the ordinary end: every attempt ended with about 3 L.
+
+### C's second event, without a test session (written before driving, 2027-01-01, 00:20)
+
+**Event** (`plain_c.sh`). The normal 1.5 % practice, then 16 attempts A C C A four times, 4 laps, 15 L. Nothing else: Passport's protocol
+exactly, with C's one extra option.
+
+**Rule.** Each event's difference of mean best laps, pooled with weights 1/SE2 over C's two events: 0.03 s and 3 standard errors faster, with C
+no more off-tracks than A plus one, adopts `--optimum-speed-margin 0.015` into the Oschersleben attempt settings; it then owes the Imola check
+before it is called general. Otherwise it is not adopted. Two or more off-tracks above A: rejected. A clean C lap under 1:23.728 here is
+reported as reaching the qualifying time under protocol conditions, with the setting named and whether it was adopted.
+
+**Predicted.** C 0.1 to 0.3 s faster than A, no off-track, one to four of C's laps more than 1 s slow from an exit slide, fastest C lap under
+1:23.80. **Could fail by:** a practice that got further leaving less to take, or the exit slide becoming an off-track.
