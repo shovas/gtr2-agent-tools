@@ -1699,3 +1699,38 @@ adopted. B with two or more off-tracks above A: stop and reject. A clean lap und
 
 **Predicted.** The test keeps a level at four to seven corners, 2,030 m slower among them; B 0.03 to 0.15 s faster, no more off-tracks than A, best
 B lap not under 1:23.73. **Could fail by:** six test laps too noisy to judge levels, or 1.5 % over what practice drove running wide in attempts.
+
+### First event: B 0.49 s faster; a second event follows, with a control arm (2026-12-31, 20:55)
+
+Block `20261231_180459`. Practice 10 clean laps (1:29.97 to 1:25.55). The test session: 8 clean laps; it kept, over ten corner regions,
++1.5 % in seven, as planned in two and -1.5 % in one (the region from about 2,000 to 2,400 m). 16 attempts, all 64 laps clean.
+
+| | Best clean laps, mean | Fastest | Peak sideslip |
+|---|---|---|---|
+| A, the attempt settings | 1:24.44 | 1:24.36 | 8.5 degrees |
+| B, with the kept levels | 1:23.95 | 1:23.87 | 9.7 degrees |
+
+**B - A = -0.487 s, standard error 0.024 (20 standard errors), no off-track in either.** The full logs show B's planned speed is A's times the
+kept levels, region by region. **1:23.87 is the best lap yet at Oschersleben** (before: 1:24.07), 0.14 s from #33's 1:23.728, set **after a test
+session beyond the ten-lap practice**, which is not Passport's protocol.
+
+Against the prediction: eight corner regions took a level, not four to seven (the one slower was where expected); the gain was 0.49 s, not 0.03
+to 0.15; off-tracks and the best lap above 1:23.73 as predicted. This event's practice was slower than the safety check's (1:25.55 against
+1:25.19 on the last lap, A 1:24.44 against 1:24.20 for the same settings), so part of the gain may belong to this practice.
+
+### Second event (written before driving, 2026-12-31, 21:00)
+
+**Question added.** Is it the test's choices that are worth the time, or only asking more than practice drove? New option
+`--optimum-speed-margin X` (attempts): 1+X on the planned speed everywhere, after every ceiling, with no test. It needs no session beyond
+practice, so it would be inside the protocol.
+
+**Event** (`stint_screen2.sh`). As the first (own 1.5 % practice, own test session), then 18 attempts A B C C B A three times: C = A with
+`--optimum-speed-margin 0.015`.
+
+**Rule.** B: as written above, both events pooled. C against A, this event's best clean laps: 0.03 s and 3 standard errors faster with C no
+more off-tracks than A plus one makes it a candidate, to be adopted only after a second event of its own; under 1 standard error it is not
+adopted; two or more off-tracks above A: rejected. C against B is reported, no decision. A blanket margin is a measuring tool here: if C does
+as well as B, the better form is the approach learner finding that margin itself (its ceilings still rose on lap 10), not a constant.
+
+**Predicted.** B 0.2 to 0.5 s faster than A. C 0.2 to 0.4 s faster than A and 0 to 0.2 s behind B, sliding about as much as B, perhaps with
+an off-track in the region the test slowed. **Could fail by:** that region running wide under C.
