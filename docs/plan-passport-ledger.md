@@ -2031,3 +2031,73 @@ session ended there). The user-requested push ran its checks at low priority dur
 `shifts_round3_20270101.json` (B), A B B A four times. B adopted if at least 0.03 s and 3 standard errors faster on the best clean lap with every
 B lap clean; 1 to 3: a second event and the pooled figure decides; under 1: rejected. Script `passport_scripts_20261229/confirm_round3.sh`.
 **Predicted** (unchanged): 0.00 to 0.06 s. **Could fail by:** the kerb at 1.2 m inside near 905 m.
+
+## The speed tests as a teacher: what the records say (user's guidance, 2027-01-01, 08:30; offline)
+
+Taken as research guidance; no rule, reserved track or held stage changes. **[T]** = read from output, **[I]** = inferred.
+
+### The dataset
+
+Every randomized speed intervention to date: the speed probe (seven sessions), the test inside practice (one) and the three test sessions after
+practice (two Oschersleben, one Imola). The level of each corner region on each lap is read from the driver's event log; 790 lap-region records
+and 60 session-region records with what was known before (corner shape from the plan; undershoot, easing, sideslip, front grip and temperature on
+as-planned laps; how far and how fast the practice had climbed) and what followed (time over own and next region, speeds, easing, sideslip). No
+corner number, distance or track is a feature. The asked speed in the logs matches the read levels exactly (0.985, 1.000, 1.015). Scripts
+`passport_scripts_20261229/intervention_data.py`, `intervention_model.py` (not published).
+
+### Does a corner's effect repeat? Yes at Oschersleben, unknown at Imola [T]
+
+| Corner at (Oschersleben) | 445 | 905 | 1410 | 1625 | 1890 | 2030 | 2655 | 2745 | 3000 | 3215 m |
+|---|---|---|---|---|---|---|---|---|---|---|
+| s gained by +1.5 % | +0.078 | +0.019 | +0.123 | +0.065 | +0.086 | +0.010 | +0.014 | +0.006 | -0.004 | -0.036 |
+| s gained by -1.5 % | -0.232 | -0.103 | -0.001 | -0.120 | -0.048 | +0.109 | -0.024 | -0.015 | -0.003 | -0.039 |
+| standard error | 0.032 | 0.017 | 0.022 | 0.014 | 0.023 | 0.025 | 0.015 | 0.011 | 0.043 | 0.037 |
+
+The probe and the two tests, separate events, agree corner by corner with correlation 0.53 (either direction of change; same sign 6 and 8 of
+10). Events differ more than their noise (chi-squared 57 and 49 on 30 degrees of freedom), so some of a corner's effect belongs to the day. At
+Imola there is one session, with standard errors of 0.05 to 0.28 s a corner: **its per-corner choices are close to noise**. The kept levels there
+summed to +0.31 s in the session that chose them and gave 0.16 s in the attempts (the winner's share of chance).
+
+### Can it be told in advance? Not from anything tried [T]
+
+Error of the predicted gain of +1.5 % (root mean square, weighted, s), held out:
+
+| | never change | mean of the training data | context features | practice readings only |
+|---|---|---|---|---|
+| One event left out (same corners) | 0.075 | 0.066 | 0.069 | 0.063 |
+| A corner and its neighbours left out | 0.075 | 0.068 | 0.080 | 0.077 |
+| Trained at Oschersleben, asked at Imola | 0.086 | 0.106 | 0.097 | 0.086 |
+| Trained at Imola, asked at Oschersleben | 0.073 | 0.089 | 0.098 | 0.119 |
+
+The same holds for -1.5 %. **No model does better than the training mean for a corner it has not seen, and across tracks none does better than
+changing nothing.** "Always ask more", the mean's advice at Oschersleben, would have been harmful in 15 of 50 cases there and 7 of 10 at Imola.
+Limits: two circuits, one Imola session, ten corners each, ridge regression only. This shows no support for a context-informed learner; it does not
+show that none can exist.
+
+### Why the two tracks answer differently: not settled, and confounded [T], [I]
+
+- The Imola practice is the mature line under the time learner; Oschersleben's is a new line under the approach ceiling. Circuit, line and **kind
+  of learner** change together in every comparison so far.
+- Measured against its own plan, the Imola practice ended 10 % over and had all but stopped (0.5 % climb over its last three laps); Oschersleben
+  ended 5 % over and was still climbing (1.8 %). The plans differ, so the two levels are not the same quantity. [I]
+- Within a circuit neither reading goes with a corner's gain (correlations -0.27 to +0.12).
+- A grip-warning hold does not mark a corner without gain: the four held corners gain 0.030 s on average, the other six 0.040 s.
+- At Oschersleben the test inside practice (immature) read +0.051 s a corner for +1.5 %, the tests after practice +0.029: one session against
+  three events, no conclusion.
+
+**What the learner knows and does not record.** It tells apart internally: certified, still climbing, held for a grip warning, shortage of room,
+an off-track or trouble twice. The event memory keeps only ceilings and certified ratios; the reasons are only partly in the events log.
+
+## Is it how far practice got, or the circuit? (written before driving, 2027-01-01, 08:20)
+
+The user's falsification experiment, on the circuit where asking more does not pay. Same line, plan and learner; only the length of practice
+differs. **Arms:** I (immature) = practice of 5 flying laps, M (mature) = 10; plain `optimum-m1` at Imola. **Measured by** the speed probe with
+the attempt settings (`q2`): two sessions of 8 flying laps after each practice, random levels of -1.5 %, 0, +1.5 % per corner from flying lap 3.
+**Order** I M M I (four events); the first I and M use seeds 401 and 402, the second pair 403 and 404, so each arm meets the same patterns.
+Script `passport_scripts_20261229/maturity.sh`.
+
+**Measure.** Per arm, the mean over corners of the time gained by +1.5 % (own and next region, lap trend removed), and the same for -1.5 %.
+**Rule.** "How far practice got explains it" is supported if the immature arm's gain of +1.5 % is above the mature arm's by 2 standard errors or
+more **and** is itself positive; refuted if the immature arm's gain is not above the mature one's by 1 standard error, or is negative; otherwise
+undecided. Nothing is adopted either way. **Predicted:** immature +0.03 to +0.08 s a corner, mature -0.05 to +0.01. **Could fail by:** Imola's
+mature line leaving the immature car held by the line or the gears and not by speed; or the practice still short after 10 laps, both arms alike.

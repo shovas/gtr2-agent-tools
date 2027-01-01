@@ -181,3 +181,5 @@ Updated 2026-12-24, 12:30. **The plan is now Passport (`docs/plan-passport.md`: 
 - 2027-01-01, 06:12 [untested] Running: third line probe at Oschersleben (probe_line_round3.sh, seeds 301-307, on shifts_round2); rule in the ledger ("Third line probe"). Stages 4-6 stay on hold; latest user brief sequence is done.
 
 - 2027-01-01, 08:06 [untested] Third line probe chose 8 moves (0.092 s if additive), shifts_round3_20270101.json; confirmation confirm_round3.sh running (A = adopted round2, B = round3; rule in ledger).
+
+- 2027-01-01, 08:20 [tested/inferred] Speed tests as teacher (ledger): corner effects repeat at Oschersleben (r 0.53), Imola single session near noise; no context model beats the training mean held out, none beats doing nothing across tracks; circuit and learner type are confounded. Next after confirm_round3: maturity.sh (I M M I at Imola, rule in ledger). No fourth line-probe round.
