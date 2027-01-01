@@ -1872,6 +1872,10 @@ def t_approach():
     a.off(550.0)
     check("approach: an off-track takes its corner's cells a step below what was asked and holds them; the other corner is untouched",
           a.held[k1] and abs(a.c[k0] - min(float(a.proven[k0]), 0.93 * 1.015 ** 3 / 1.015)) < 1e-6 and not a.held[int(a.cell[310])])
+    was = a.c.copy()
+    q = a.state()
+    check("approach: the record says which cells are held and why, a value a cell, and changes nothing",
+          len(q["c"]) == len(q["held"]) == len(q["cause"]) == len(a.c) and q["held"][k0] == "1" and q["cause"][k0] == "o" and q["held"][int(a.cell[310])] == "0" and (a.c == was).all())
     check("approach: a lowered ceiling is not evidence: what was certified stays on record, marked contradicted", a.proven[k1] == before and a.contradicted[k1])
     c_ = a.c.copy()
     lap_of(a)

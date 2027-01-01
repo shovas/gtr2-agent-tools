@@ -458,6 +458,17 @@ class Approach:
             self.buf = []
         return lowered
 
+    def state(self):
+        """Why each cell's ceiling stands where it does, for the record (nothing drives by it): the ceiling, what was certified, asked last and
+        driven, the passes, and a digit a cell for held, grip warning, shortage of room, trouble and a certified speed since spoken against; cause:
+        p = taken down for the path error alone, o = for something else, . = never taken down. Cell k starts at s0 + k * cell."""
+        flags = lambda a: "".join("1" if q else "0" for q in a)
+        nums = lambda a: [round(float(q), 4) if np.isfinite(q) else None for q in a]
+        return {"s0": float(self.s[0]), "cell": CELL, "c": nums(self.c), "proven": nums(self.proven), "asked": nums(self.top), "achieved": nums(self.achieved),
+                "passes": [int(q) for q in self.npass], "corner": flags(self.pairs > 0), "held": flags(self.held), "warned": flags(self.warned),
+                "tight": flags(self.tight), "troubled": flags(self.troubled >= 0), "contradicted": flags(self.contradicted),
+                "cause": "".join({"path": "p", "other": "o"}.get(q, ".") for q in self.cause)}
+
     def demonstrated(self):
         """Per cell: None where no pass has certified anything, else the certified ratio, what the car did, the conditions of that pass and whether an
         incident has since spoken against it."""

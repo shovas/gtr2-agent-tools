@@ -3042,6 +3042,7 @@ def main():
                                 oem_.save(runs_ / args.optimum_event_save, oem_.key(Path(args.aiw).stem, args.car_key, args), opt_["f"], args.optimum_learn_laps, rear=rx_, grip=[float(np_.mean(q_[np_.isfinite(q_)])) if np_.isfinite(q_).any() else float("nan") for q_ in np_.array(opt_["sgrip"][-3:]).T] if opt_.get("sgrip") else None)
                                 if "appr" in opt_:
                                     oem_.add_approach(runs_ / args.optimum_event_save, opt_["appr"].c, opt_["appr"].demonstrated())
+                                    live_event("OPTIMUM", now - t0, x, z, speed, "approach state: " + json.dumps(opt_["appr"].state(), separators=(",", ":")))      # the memory ends with the event; the log stays
                                 if "lf" in opt_:
                                     oem_.add_line(runs_ / args.optimum_event_save, opt_["lf"].sh)
                                 print("event memory: saved to %s" % args.optimum_event_save, flush=True)
