@@ -1936,3 +1936,39 @@ Rule 4, in the form of the early-throttle check: one practice of plain `optimum-
 **Predicted.** -0.15 to +0.10 s: the Imola practice learns each corner by time and to a higher level than Oschersleben's 1.5 %, so less should be
 left. **Could fail by:** a corner already at its limit, where 1.5 % more runs wide or slides; that would also say the margin is a fact about a
 practice that stopped short, not about the driver.
+
+### Result: the margin fails its Imola check and is withdrawn (read 2027-01-01, 04:25)
+
+Block 20270101_025428: practice 10 laps clean (1:48.34 to 1:46.17), 8 attempts, game time.
+
+| | A | C (margin 0.015) |
+|---|---|---|
+| Best lap per attempt | 1:45.054, 1:44.961, 1:44.960, 1:44.852 | 1:45.187, 1:45.002, 1:45.307, 1:45.112 |
+| Mean best lap | 1:44.957 | 1:45.152 |
+| Laps 2 and 3, mean | 1:45.049 | 1:45.451 |
+| Attempts with a timed lap off the road | 0 of 4 | 4 of 4 |
+
+**C is 0.195 s slower (standard error 0.076), limit 0.08; and all four C attempts left the road on the first flying lap** (the corner at about
+510 m, on tyres not yet warm). Fails on both counts. **Withdrawn from the Oschersleben attempt settings** (rule 4); it stays an option.
+
+**Predicted** -0.15 to +0.10 s: missed on the slow side. The stated way to fail happened. **[T]** On laps 2 and 3 C loses 0.41 s, most of it
+between 500 and 1,000 m (+0.25 s, easing there from 12 to 21 % of the stretch) and 1,250 to 1,500 m (+0.10 s, 16 to 22 %); stretches with no
+easing gain nothing either. **[I]** The Imola practice learns each corner by time to a higher level, so there is no unused speed for a blanket
+margin to take. The margin is worth time only where practice stopped short: it measures unfinished learning and is not a better driver.
+
+**The qualifying time.** 1:23.683 and 1:23.699 were driven with this option, which did not then hold at Imola. They count as the qualifying
+time reached in an event at Oschersleben with a named setting that is not in the protocol. **Best lap under the settings in force: 1:24.07.**
+
+### Imola check of the speed test (written before driving, 2027-01-01, 04:30)
+
+The limited, risk-aware form of the same idea (the user's guidance of 2027-01-01, fourth step): not more speed everywhere, but in each corner
+only what a measurement found quicker. It exists (`--optimum-speed-test`, `--optimum-speed-trim`) and passed its rule at Oschersleben (0.35 s).
+Whether it can be told apart from the blanket margin was not shown there, where both gained alike. Imola is where they should differ.
+
+**Event** (`check_trim.sh`): the same practice of plain `optimum-m1`, one speed-test session of 8 flying laps (`0.015 3 0.02`, 40 L), then
+A B B A B A A B: A = the q2 settings, B = the same with `--optimum-speed-trim`.
+
+**Pass** (rule 4's form): B's mean best lap at most 0.08 s slower than A's and every B attempt clean on its timed laps and under 1:45.593.
+**What a pass does not do:** the test session is driving beyond the ten-lap practice, so it stays out of the protocol unless the user counts it.
+**Predicted.** -0.10 to +0.10 s; the corner at 510 m is not raised; fewer than 2 of the 4 B attempts leave the road. **Could fail by:** eight laps
+being too few to tell 1.5 % apart, so that corners are raised by chance, as the Oschersleben choices (no better than a blanket margin) allow.

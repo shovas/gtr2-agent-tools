@@ -12,7 +12,7 @@
 under the protocol, and the margin is not yet adopted: its second, plain event is the next run (ledger). Best under the protocol: 1:24.07.
 The speed test after practice passed its rule (0.35 s) but costs a session beyond the protocol.
 
-**Where it stands (2027-01-01, 02:55):** **#33's qualifying 1:23.728 is reached** under protocol conditions: 1:23.683 and 1:23.699 in one event, with `--optimum-speed-margin 0.015` in attempts, adopted on it (0.21 s faster over two events); its Imola check is running. Next rung: pole 1:23.543, 0.14 s away.
+**Where it stands (2027-01-01, 04:30):** best lap under the settings in force **1:24.07**, 0.34 s from #33's qualifying 1:23.728. With `--optimum-speed-margin 0.015` Oschersleben attempts did 1:23.683 and 1:23.699 (0.21 s faster over two events), but the option **failed its Imola check** (0.20 s slower, off the road in 4 of 4 attempts) and is withdrawn: it takes speed a practice left unlearned and is not a better driver. Being checked next: the per-corner speed test at Imola.
 
 **Where it stood (2026-12-31, 17:50):** best lap still **1:24.07**, 0.34 s from #33's qualifying 1:23.728. **Adopted on 2026-12-31:** `--optimum-gear-lat 18` on both tracks (Imola 0.25 s a lap, Oschersleben unchanged). **Driven or measured and not adopted:** a speed test during practice, the line rule on Imola, a 2 % climb, a braking zone answering for the corner behind it, a corner judged whole (ledger). No change tried that day closes the Oschersleben gap. **Left, none started:** a third round of line moves (track-specific, ranked last by the user's guidance), the long practice with pit visits (the user's to-do), setup, Passport stages 4 to 6 (on hold).
 
