@@ -2159,3 +2159,10 @@ count), in both arms alike.
 So far the learner **does not beat changing nothing** in either direction. Of its two choices, the probes measured 660 m slower as 0.18 s quicker
 (predicted 0.10) and 4005 m slower as 0.07 s slower (predicted 0.03 quicker). The rule is read on both mature events, after mat_M2. Nothing is
 adopted.
+
+## The maturity experiment's short practices were refused (written 12:45, before they are driven)
+
+mat_I1 and mat_I2 drove nothing: the event mode refuses a practice under 10 flying laps, and the script asked for 5 without checking. mat_M2 (10
+laps) started at 12:40 and is driven as planned. I1 and I2 follow it, with an explicit research opt-in for a short practice. The protocol's
+10-lap practice and the driver are unchanged. **Order becomes M M I I** (planned M I I M), so a drift over the day is no longer balanced. Seeds,
+measure, rule and predictions are as written at 08:20.
