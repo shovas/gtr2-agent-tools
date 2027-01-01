@@ -1996,3 +1996,20 @@ that session counts as preparation is the user's to say. Nothing was changed in 
 
 **The assessment before the next track, updated.** The margin is decided (not adopted), so nothing is left to freeze on but the user's answer on
 the test session. If it counts, it belongs in the frozen driver: it is the only one of the late gains shown on both development tracks.
+
+## Third line probe, from the sixteen adopted moves (written before driving, 2027-01-01, 06:40)
+
+**Why.** The line probe has paid twice (0.11 and 0.075 s, each confirmed over 32 attempts), and six of the second round's seven picks were places
+already moved once, so some may have room left. 0.34 s is left to #33's 1:23.728. It stays inside the user's limits: the development track, the
+established method, no acceptance rule or held stage touched.
+
+**Design.** As round two: one practice, seven sessions of 8 flying laps, seeds 301 to 307, `--optimum-line-trial-three 0.4`, on the adopted set
+(`shifts_round2_20261230.json`) and the attempt settings in force (with `--optimum-gear-lat 18`). The 0.3 m edge margin holds; laps off the road
+are left out. A place is chosen from the robust fit at 2.5 standard errors or more (`--robust --min-t 2.5`).
+
+**Then, if any place is chosen:** the adopted set (A) against it with the new moves (B), 16 attempts A B B A four times. **Rule, as round two:** B
+is adopted if at least 0.03 s and 3 standard errors faster on the best clean lap, every B lap clean; 1 to 3 standard errors: a second event and
+the pooled figure decides (no third); under 1: rejected.
+
+**Predicted.** One to four places; the confirmed set 0.00 to 0.06 s faster, more likely than not left undecided after the first event.
+**Could fail by:** nothing left to find, or a move to 1.2 m inside that catches a kerb.
