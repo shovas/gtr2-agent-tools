@@ -487,11 +487,13 @@ def turn_preview(tau, tau_turn, lat, lat_max):
 class TailSwing:
     """Plan L K21: a tail that swings from side to side is not settled, however good the grip reads as it passes through straight (L.47 fed
     0.6 to 1.0 of throttle into seven seconds of growing swings). step() is True from the second reversal of the rear slip angle past
-    `limit` degrees (each within `gap` s of the last) until its decaying peak is under `calm` degrees."""
+    `limit` degrees (each within `gap` s of the last) until its decaying peak is under `calm` degrees.
+    With `yaw` > 0 it is also True while a reversal is under way: the last swing past `limit` under `gap` s ago and the car yawing faster than
+    `yaw` rad/s towards the other side. There the slip angle passes through nothing and the throttle came back full, feeding the next swing."""
     THROTTLE = 0.3
     REAR = 1.3          # m from the car's origin to the rear axle
-    def __init__(self, limit=5.0, gap=1.0, calm=3.0, tau=0.5):
-        self.limit, self.gap, self.calm, self.tau = limit, gap, calm, tau
+    def __init__(self, limit=5.0, gap=1.0, calm=3.0, tau=0.5, yaw=0.0):
+        self.limit, self.gap, self.calm, self.tau, self.yaw = limit, gap, calm, tau, yaw
         self.side, self.t_side, self.n, self.peak, self.t, self.on = 0, -1e9, 0, 0.0, None, False
 
     def step(self, t, v_lat, yawrate, speed):
@@ -510,7 +512,9 @@ class TailSwing:
             self.on = True
         if self.on and self.peak < self.calm:
             self.on, self.n = False, 0
-        return self.on
+        if self.on or not self.yaw:
+            return self.on
+        return bool(self.side and t - self.t_side <= self.gap and speed > 15.0 and abs(yawrate) > self.yaw and (yawrate > 0.0) == (self.side < 0))
 
 
 class Longitudinal:

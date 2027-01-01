@@ -158,6 +158,7 @@ def main():
     ap.add_argument("--optimum-track-sideslip", type=float, nargs=2, default=None, metavar=("A", "C"), help="plan Passport: the tracker's lookahead error belongs to the direction of travel, not to the body's heading: in a steady turn the car moves path curvature x (A - C x speed^2) rad to the right of where it points (the MC12, measured at Oschersleben and Imola: 1.0 0.004). Use with --optimum-track-no-ahead and a smaller --optimum-ff: the half-sample heading and the large feedforward both stood in for this term (default: off)")
     ap.add_argument("--optimum-track-no-ahead", action="store_true", help="plan Passport: with --optimum-track-smooth, read the path heading at the car, not half a path sample ahead (see --optimum-track-sideslip)")
     ap.add_argument("--optimum-track-smooth", action="store_true", help="plan L K19: --optimum-track-interp with the heading read half a path sample (2.5 m) ahead, as the stepped tracker does on average, so the average steering stays the same and only the 5 m zigzag goes")
+    ap.add_argument("--optimum-settle-yaw", type=float, default=0.0, metavar="RATE", help="plan Passport (with --optimum-settle): also hold the throttle while a swing is reversing, the car yawing faster than RATE rad/s towards the other side within 1 s of the last swing (0 = off; replayed, 0.5)")
     ap.add_argument("--optimum-settle", type=float, default=0.0, help="plan L K21: when the rear axle's slip angle swings past this many degrees on alternate sides twice, each within 1 s, hold the throttle to 0.3 at most until the swings have died away (0 = off; 5 fired only in the two runaway fishtails of 8 logs)")
     ap.add_argument("--optimum-bump-hold", type=float, default=0.0, help="plan L K20 (with --optimum-slip-axle): a slide that starts while that axle is light over a bump or kerb (under 0.7 of its own recent load) reaches the slip governor, or --optimum-ease, only if it lasts longer than this many seconds (0.15); 0 = off")
     ap.add_argument("--optimum-bump-slip", type=float, default=0.0, metavar="DEG", help="plan M, with --optimum-bump-hold: only while the rear axle's slip angle is under this many degrees (4.7): a bump on a nearly straight car, not a slide in a turn (0 = any)")
@@ -3595,9 +3596,10 @@ def main():
                         stg_.append(opd_)      # after the easing for running wide
                         if args.optimum_settle > 0.0 and tel["lap"] - start_lap >= 1:      # K21
                             if opt_.get("swing") is None:
-                                opt_["swing"] = olo_.TailSwing(args.optimum_settle)
-                            was_ = opt_["swing"].on
-                            if opt_["swing"].step(now, tel["vel"][0], tel["rot"][1], speed):
+                                opt_["swing"] = olo_.TailSwing(args.optimum_settle, yaw=args.optimum_settle_yaw)
+                            was_ = opt_.get("swung", False)
+                            opt_["swung"] = opt_["swing"].step(now, tel["vel"][0], tel["rot"][1], speed)
+                            if opt_["swung"]:
                                 if not was_:
                                     live_event("OPTIMUM", now - t0, x, z, speed, "the tail swings: throttle held down until it settles")
                                 if opd_ > olo_.TailSwing.THROTTLE:

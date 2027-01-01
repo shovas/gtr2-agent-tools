@@ -2213,3 +2213,30 @@ Circuit, line and kind of practice learner are still confounded as the reason Os
    bar (the pole in five of six attempts at Oschersleben) is out of the frozen driver's reach (1:24.01 against 1:23.543), and the user asked for no
    more local line rounds by default, so the recommendation is to go to stage 5 without it. That changes the plan, and a track can be
    unseen only once: both need the user's word.
+
+## The frozen driver's lost lap: a weave fed by the throttle (read 15:22)
+
+**Brno stays closed** (my decision under the standing goal: the hold on stages 4 to 6 and the reserved track is the user's, and a first drive
+cannot be taken back). Work goes on within it.
+
+The one attempt that left the road today (c-6-A, frozen driver, Imola, about 3.14 km, flying lap 2) [T]:
+
+- The inside kerb unloaded the rear axle and started a slide of 13 degrees. The same kerb gave about 10 degrees on three other second flying laps.
+- As the sideslip came back through nothing the throttle easing released fully, while the car was yawing at 0.8 to 1.0 rad/s towards the other
+  side: full throttle, and the next swing (+7 degrees), then full throttle again, and the third swing spun it.
+- The tail-swing guard (`--optimum-settle`, K21) acts from the second reversal, so on the third swing: too late.
+
+**Replayed** on 3,703 recorded laps with 50 spins (`swing_replay.py`; nothing driven; a guard "acting" is not proof it would have saved the car):
+
+| Guard | spins acted on before 12 degrees | with 0.5 s or more to spare | throttle-seconds removed a lap |
+|---|---|---|---|
+| As driven (second reversal) | 9 of 50 | 3 | 0.001 |
+| From the first reversal | 18 of 50 | 13 | 0.066 |
+| Also while a reversal is under way, by yaw rate over 0.5 rad/s | 18 of 50 | 16 | 0.018 |
+
+The 32 others are mostly single snaps at a few repeated places, which no weave guard addresses. The third row is built as
+`--optimum-settle-yaw 0.5`, **off by default; the frozen driver is unchanged**. One value, not scanned.
+
+**Live cost screen (written before driving).** Imola: one practice of 10 laps, then attempts A B B A B A A B, B = `--optimum-settle-yaw 0.5`.
+**Passes** if B's mean best lap is not more than 0.08 s slower than A's and every B lap is clean. Spins are too rare for this to show that it
+prevents any; it shows only whether it costs. **Predicted:** passes. Adopting it is the user's decision whatever it shows.

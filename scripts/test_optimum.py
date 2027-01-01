@@ -1486,6 +1486,13 @@ def t_tail_swing():
     slide, change = run(lambda t: 9.0 if t < 1.5 else 0.0), run(lambda t: 7.0 * np.sin(2 * np.pi * t / 1.2) if t < 1.2 else 0.0)
     first = tail.index(True) * 0.02 if True in tail else 99.0
     check("a swinging tail is caught and released", 1.2 < first < 1.5 and not tail[-1] and not any(slide) and not any(change), "caught at %.2f s" % first)
+    def yawed(rate, side, late):      # one swing of 8 deg to the left of zero, then the angle through nothing with the car yawing at `rate`
+        s = TailSwing(5.0, yaw=side)
+        for i in range(25):
+            s.step(i * 0.02, 25.0 * np.tan(np.radians(-8.0)), 0.0, 25.0)
+        return s.step(0.5 + late, 0.0, rate, 25.0)
+    check("a reversing swing is held by its yaw rate, only with the option, only towards the other side, only soon after",
+          yawed(0.8, 0.5, 0.2) and not yawed(0.8, 0.0, 0.2) and not yawed(-0.8, 0.5, 0.2) and not yawed(0.3, 0.5, 0.2) and not yawed(0.8, 0.5, 1.5))
 
 
 def t_track_smooth():
