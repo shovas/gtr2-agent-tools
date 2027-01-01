@@ -756,7 +756,7 @@ attempts:  --optimum-gear-stay-drive --optimum-gear-corner-predict 0.008 --optim
            --optimum-finish 0.10 --optimum-corner-gain 0.01 --optimum-corner-gain-to 1.025 --optimum-cold-scale --optimum-cold-factors
            --optimum-gear-flat 1.5 --optimum-unwind-ahead 1.0 --optimum-learn-err-outside --optimum-approach-driven
            --optimum-gear-to-brake 0.012 --optimum-approach-driven-over 0.007 --optimum-early-throttle 0.75
-           --optimum-line-shift scripts/gtr2_ui/runs/optimum/oschersleben/shifts_round2_20261230.json     (Oschersleben only)
+           --optimum-line-shift scripts/gtr2_ui/runs/optimum/oschersleben/shifts_round3_20270101.json     (Oschersleben only)
            --optimum-gear-lat 18                       (2026-12-31, both tracks)
 ```
 
@@ -856,3 +856,6 @@ third line probe's moves join them only if their running confirmation passes its
 (`--optimum-speed-test`) is an optional longer preparation, **outside the protocol**. Research on a context learner and on the practice learner
 runs beside the driver and enters it only on the user's word; records that change no driving are allowed. The unfamiliar-track assessment and
 stages 4 to 6 are still not released.
+
+A third line probe (2027-01-01) added eight moves of 0.4 m (`shifts_round3_20270101.json`, which holds the earlier ones too): 0.16 s faster on the
+best lap over 16 attempts (5.0 standard errors), 64 laps clean; adopted. Best Oschersleben lap with it **1:24.01**. No further line round is run.

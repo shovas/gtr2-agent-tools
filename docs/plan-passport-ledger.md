@@ -2124,3 +2124,14 @@ change, and four attempts a side see about 0.15 s).
 **Prediction rule** (`context_score.py`, the two mature events' probes, and the immature ones reported beside them): predicted against measured
 gain per corner, root mean square error; the model is promising only if it beats both "no effect" and the Oschersleben average for +1.5 % and
 for -1.5 % on the mature events. **Predicted:** it does not for +1.5 %. Nothing is adopted either way.
+
+## Third line probe: the confirmation passes, and the moves are adopted (read 10:40)
+
+Block 20270101_080640: practice of 10 laps, 16 attempts of 4 laps, A B B A four times, every lap clean. Best clean lap of each attempt:
+
+- **A** (`shifts_round2_20261230.json`): mean 1:24.211 (standard deviation 0.089 s), best 1:24.102.
+- **B** (`shifts_round3_20270101.json`): mean 1:24.049 (0.020 s), best **1:24.013**.
+
+**B - A = -0.161 s, standard error 0.032 s (5.0 SE), every B lap clean: passes the rule; round 3's moves are adopted.** Predicted 0.00 to 0.06 s,
+so the gain was well underestimated. Best lap under the settings in force is now **1:24.01**, 0.29 s from #33's qualifying 1:23.728. No further line
+round is run (the user's word); the driver stays frozen with this set. The file is for Oschersleben only, so there is no Imola check.
