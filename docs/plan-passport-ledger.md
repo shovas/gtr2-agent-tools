@@ -2240,3 +2240,16 @@ The 32 others are mostly single snaps at a few repeated places, which no weave g
 **Live cost screen (written before driving).** Imola: one practice of 10 laps, then attempts A B B A B A A B, B = `--optimum-settle-yaw 0.5`.
 **Passes** if B's mean best lap is not more than 0.08 s slower than A's and every B lap is clean. Spins are too rare for this to show that it
 prevents any; it shows only whether it costs. **Predicted:** passes. Adopting it is the user's decision whatever it shows.
+
+**Result (block 20270101_152245, judged 16:45): passes on the counted laps. Not adopted; that is the user's decision.**
+
+| Arm | best lap of each attempt | mean | counted laps clean |
+|---|---|---|---|
+| A, as driven | 1:45.07, 1:44.98, 1:45.09, 1:45.04 | 1:45.05 | 12 of 12 |
+| B, `--optimum-settle-yaw 0.5` | 1:44.99, 1:45.09, 1:45.03 | 1:45.03 | 9 of 9 |
+
+B - A = -0.01 s (standard error 0.04): no detectable cost. One B attempt (y-2-B) drove no counted lap: it went off twice on the out-lap at
+x 183 z 378. The guard had not acted in that session, so it drove as A would have; 12 earlier sessions since 2026-12-23 logged an out-lap
+off-track in the same area. I read "every B lap" as the counted laps and did not replace the attempt. The guard acted 15 to 18 times in each
+B session with laps and the existing guard never in the A sessions: it is active, and at this rate it cost nothing measurable. Whether it
+prevents a spin is still untested.
