@@ -179,3 +179,5 @@ Updated 2026-12-24, 12:30. **The plan is now Passport (`docs/plan-passport.md`: 
 - 2027-01-01, 06:08 [tested] Speed test PASSES Imola (kept levels -0.156 s, 2.1 SE, all clean; margin had lost +0.195 s): choosing by measurement travels, blanket speed does not. Not in protocol: needs the user's word that an 8-lap test session counts as preparation. Open decisions for the user: that, and stage 5 (closed track). Nothing running.
 
 - 2027-01-01, 06:12 [untested] Running: third line probe at Oschersleben (probe_line_round3.sh, seeds 301-307, on shifts_round2); rule in the ledger ("Third line probe"). Stages 4-6 stay on hold; latest user brief sequence is done.
+
+- 2027-01-01, 08:15 [untested] Third line probe chose 8 moves (0.092 s if additive), shifts_round3_20270101.json; confirmation confirm_round3.sh running (A = adopted round2, B = round3; rule in ledger).

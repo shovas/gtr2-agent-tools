@@ -2013,3 +2013,21 @@ the pooled figure decides (no third); under 1: rejected.
 
 **Predicted.** One to four places; the confirmed set 0.00 to 0.06 s faster, more likely than not left undecided after the first event.
 **Could fail by:** nothing left to find, or a move to 1.2 m inside that catches a kerb.
+
+## Third line probe: the result, and its confirmation (written before driving, 2027-01-01, 08:15)
+
+**Result** (block 20270101_061202). Practice and seeds 301 to 307 driven; 40 laps in the fit (lap 7 of seed 301, off the road, left out; that
+session ended there). The user-requested push ran its checks at low priority during seed 306 (07:43); no session was stopped or restarted for it.
+**Eight places chosen, 0.092 s a lap if the effects add up**, all further than the adopted line:
+
+| Corner (about, m) | New move of 0.4 m | With it, m inside |
+|---|---|---|
+| 445 | entry, apex, exit: inside | 0.4, 0.4, 0.8 |
+| 905 | entry, apex: inside | 1.2, 1.2 |
+| 1410 | entry: inside | 1.2 |
+| 3000 (second bend) | apex: inside; exit: outside | 0.4, -0.4 |
+
+**Confirmation.** As written before the probe: one practice, 16 attempts of 4 laps, the adopted set (A, `shifts_round2_20261230.json`) against
+`shifts_round3_20270101.json` (B), A B B A four times. B adopted if at least 0.03 s and 3 standard errors faster on the best clean lap with every
+B lap clean; 1 to 3: a second event and the pooled figure decides; under 1: rejected. Script `passport_scripts_20261229/confirm_round3.sh`.
+**Predicted** (unchanged): 0.00 to 0.06 s. **Could fail by:** the kerb at 1.2 m inside near 905 m.
