@@ -2166,3 +2166,16 @@ mat_I1 and mat_I2 drove nothing: the event mode refuses a practice under 10 flyi
 laps) started at 12:40 and is driven as planned. I1 and I2 follow it, with an explicit research opt-in for a short practice. The protocol's
 10-lap practice and the driver are unchanged. **Order becomes M M I I** (planned M I I M), so a drift over the day is no longer balanced. Seeds,
 measure, rule and predictions are as written at 08:20.
+
+## The context learner: final reading of the prediction rule (read 13:36)
+
+On both full-practice events (mat_M1 and mat_M2; 20 corner cases, two probe sessions each), root mean square error in seconds:
+
+| | context learner | no effect | Oschersleben average |
+|---|---|---|---|
+| +1.5 % | 0.126 | 0.121 | 0.141 |
+| -1.5 % | 0.098 | 0.089 | 0.102 |
+
+**The context learner is not promising by the rule: it beats neither "no effect" in either direction.** With the drive's "no detectable effect",
+nothing here supports putting it in the driver. This is one form (ridge, these inputs), trained on another circuit under another learner; it does
+not show that no context learner can work.
