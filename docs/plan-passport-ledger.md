@@ -2549,3 +2549,19 @@ speed test on this track, after two test sessions beyond the ten-lap practice: e
   distance driven (3619 m); no impact or track-limit event; control samples later than 30 ms 0.19 %.
 - Predicted: best 1:23.74 to 1:23.86 (missed, faster), one in four for the qualifying time (happened), pole not reached (held), B - A -0.2 to 0
   (held).
+
+## Up to three three-round speed-test events for the pole (written before driving, 2027-01-02, 06:59)
+
+**Why.** The best lap, 1:23.630, is 0.087 s above the pole. A third test round asks around what the second kept, by the same code and options
+(a second round loads whatever the event memory holds); levels stay within 3 % of the plan. Off-protocol preparation, three sessions of it.
+
+**Event** (`passport_scripts_20261229/pole_three_rounds.sh`): the normal practice; test rounds 1 and 2; attempts 1 to 3 (A, round 2 levels);
+test round 3; attempts 4 to 9 (B, round 3 levels).
+
+**Rule.** Best clean attempt lap (game time), reported with the number of events. The series stops after an event with one under 1:23.543, after
+three events, or on a block that does not end cleanly. The third round is said to pay if B's best-lap mean, pooled over the events, is at least
+0.03 s and 1 standard error under A's. B with two or more off-tracks more than A: the third round is rejected. Nothing is adopted; the driver is
+unchanged.
+
+**Predicted.** Best lap of the series 1:23.58 to 1:23.75; about one chance in ten of passing 1:23.543; B - A between -0.1 and +0.05 s; some
+off-tracks in the third test round or in B are possible, as corners get asked up to 4.5 % faster while testing.

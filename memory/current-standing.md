@@ -201,3 +201,4 @@ Updated 2026-12-24, 12:30. **The plan is now Passport (`docs/plan-passport.md`: 
 - 2027-01-02, 02:55 [tested on records] More speed-test laps not supported (left-out session score flat, weak check); fixed a spoiled-lap defect in speedtest.judge; out-lap spins 8/8 warned by rear slip+rate. Nothing running; Brno waits for the user.
 - 2027-01-02, 02:56 [untested] Running: passport_scripts_20261229/pole_two_rounds.sh (up to 3 two-round speed-test events, ~2 h each; rule in ledger). Outputs pole_two1-3.out -> block_*.jsonl.done. Keep CPU light.
 - 2027-01-02, 06:59 [tested] pole_two_rounds.sh done after 2 events: 1:23.630 at Oschersleben (outside protocol; qualifying 1:23.728 reached, pole 1:23.543 not). Second test round replicates (-0.13 s, SE 0.02).
+- 2027-01-02, 06:59 [untested] Running: passport_scripts_20261229/pole_three_rounds.sh (up to 3 three-round events for the pole, ~2.3 h each; rule in ledger). Outputs pole_three1-3.out -> block_*.jsonl.done.
