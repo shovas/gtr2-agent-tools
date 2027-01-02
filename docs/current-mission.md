@@ -12,7 +12,9 @@
 under the protocol, and the margin is not yet adopted: its second, plain event is the next run (ledger). Best under the protocol: 1:24.07.
 The speed test after practice passed its rule (0.35 s) but costs a session beyond the protocol.
 
-**Where it stands (2027-01-02, 02:45):** three more independent events with the speed test gave a best of **1:23.795** in 18 attempts, 0.067 s above #33's qualifying 1:23.728 and 0.25 s above the pole (outside the protocol, best of seven such events, every lap clean). Events differ mainly in which speeds the test kept, not in what practice learned. Offline research on lines, prediction and spin warnings is in the ledger. The driver stays frozen; the next planned step, the unfamiliar-track assessment, waits for the user's word.
+**Where it stands (2027-01-02, 06:59):** with two speed-test rounds after practice (outside the protocol) the frozen driver did **1:23.630** at Oschersleben, 0.098 s under #33's qualifying 1:23.728 and 0.087 s above the pole; eight laps in five attempts of that event beat the qualifying time, every lap clean. Under the protocol the best stays 1:24.01.
+
+**Where it stood (2027-01-02, 02:45):** three more independent events with the speed test gave a best of **1:23.795** in 18 attempts, 0.067 s above #33's qualifying 1:23.728 and 0.25 s above the pole (outside the protocol, best of seven such events, every lap clean). Events differ mainly in which speeds the test kept, not in what practice learned. Offline research on lines, prediction and spin warnings is in the ledger. The driver stays frozen; the next planned step, the unfamiliar-track assessment, waits for the user's word.
 
 **Where it stood (2027-01-01, 19:35):** with the optional speed test after practice (outside the protocol) the frozen driver did **1:23.821** at Oschersleben, 0.09 s from #33's qualifying 1:23.728; 0.39 s faster than without it in the same event, 64 laps clean (ledger). Under the protocol the best stays 1:24.01. A second round of the speed test (read 22:35) was 0.23 s faster than the first round within its event but set no faster lap.
 

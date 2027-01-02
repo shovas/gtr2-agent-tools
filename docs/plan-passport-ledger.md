@@ -2531,3 +2531,21 @@ standard error under A's. B with two or more off-tracks more than A: rejected. N
 
 **Predicted.** Best lap of the series 1:23.74 to 1:23.86; about one chance in four that some event passes 1:23.728; the pole not reached.
 B - A between -0.2 and 0 s.
+
+**Result (blocks 20270102_025710 and 045800, read 06:59): the qualifying time is reached, outside the protocol.** The series stopped after
+the second event. **Best lap 1:23.630** (event 2, eighth of nine attempts, round 2 levels), **0.098 s under #33's 1:23.728** and 0.087 s above
+the pole, which is not reached. Eight laps in five of that event's six B attempts were under 1:23.728. It is the best of nine events with a
+speed test on this track, after two test sessions beyond the ten-lap practice: extended preparation, not Passport's protocol, whose best stays
+1:24.01. Nothing is adopted.
+
+| Event | A, round 1 levels: mean of attempt bests / fastest | B, round 2 levels: mean / fastest | B - A, s (SE) |
+|---|---|---|---|
+| 20270102_025710 | 1:23.932 / 1:23.910 | 1:23.792 / 1:23.771 | -0.140 (0.015) |
+| 20270102_045800 | 1:23.813 / 1:23.792 | 1:23.685 / 1:23.630 | -0.128 (0.028) |
+
+- **The second round replicates:** -0.134 s pooled (SE 0.016); -0.23 s in the one event before.
+- Every lap clean, no off-track event: 72 attempt laps, 32 test laps, 20 practice laps.
+- **Checked:** the fastest attempt's settings are those of the other events' fast attempts but for the random seed; same fuel load; the same
+  distance driven (3619 m); no impact or track-limit event; control samples later than 30 ms 0.19 %.
+- Predicted: best 1:23.74 to 1:23.86 (missed, faster), one in four for the qualifying time (happened), pole not reached (held), B - A -0.2 to 0
+  (held).
