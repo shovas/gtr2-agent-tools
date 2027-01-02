@@ -2313,3 +2313,17 @@ B - A = -0.231 s (standard error 0.11: 2.1 standard errors). By the rule written
 evidence: the arms ran one after the other, and A's spread is one fast attempt (1:23.832) among three of about 1:24.26. The B mean is no better
 than round 1 levels managed in the event before (1:23.873), and the best lap stays **1:23.821**. Predicted: B 0.00 to 0.20 s faster (got 0.23),
 best B lap 1:23.60 to 1:23.85 (got 1:23.862, missed), pole not reached (held). Not adopted; the second round stays an option.
+
+## Three more independent events for the qualifying time (written before driving, 2027-01-01, 22:37)
+
+**Why.** The best lap with the speed test, 1:23.821, is 0.09 s above #33's qualifying 1:23.728. Attempts of one event agree within 0.11 s, while
+events differ by more (fastest lap per event so far: 1:23.87, 1:23.91, 1:23.82, 1:23.86), so the chance lies in new practices, not in more
+attempts. No new option and no code change.
+
+**Event** (`passport_scripts_20261229/pole_events.sh`), three times: the normal practice, one speed-test session, 6 attempts with the kept levels.
+
+**Rule.** The best clean lap of all 18 attempts is reported with the number of events it was the best of. Under 1:23.728 or 1:23.543: reached
+**outside the protocol** (test session), best of seven events with a speed test on this track; not a measure of the driver's usual pace. Nothing
+is adopted. A crash or a code fault stops the series.
+
+**Predicted.** Best lap 1:23.74 to 1:23.90; about one chance in four of passing 1:23.728; the pole not reached.
