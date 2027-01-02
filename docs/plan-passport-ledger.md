@@ -2300,7 +2300,7 @@ run in the game: if test session 2 does not print the levels it tests around, th
 
 **Predicted.** B 0.00 to 0.20 s faster than A; best B lap 1:23.60 to 1:23.85; zero to three off-tracks in B; the pole not reached.
 
-**Result (block 20270101_193530, read 22:40): passes narrowly within the event; no faster lap.** Test 1 kept +1.5 % in five regions and -1.5 % in
+**Result (block 20270101_193530, read 22:35): passes narrowly within the event; no faster lap.** Test 1 kept +1.5 % in five regions and -1.5 % in
 one; test 2, testing around that, raised two regions to +3 %, dropped two of the +1.5 % and added a second -1.5 %. The planned speeds in the B
 logs differ from A's by those factors, so the new path ran. One off-track in test session 2, none in 16 attempts (64 laps clean).
 
