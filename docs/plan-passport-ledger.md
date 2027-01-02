@@ -2282,3 +2282,20 @@ B - A = -0.389 s (standard error 0.051: 7.6 standard errors). The fastest lap be
 above #33's qualifying 1:23.728 and 0.28 s above the pole; it was set after a test session beyond the ten-lap practice. The B attempts agree
 within 0.11 s (standard deviation 0.035 s), so more attempts of this event would not have reached either time. Predictions held: B 0.05 to
 0.40 s faster, best lap 1:23.65 to 1:23.90, pole not reached.
+
+## A second round of the speed test (written before driving, 2027-01-01, 19:35)
+
+**Why.** The first round's levels are worth about 0.4 s (three events), but the best lap, 1:23.821, is 0.09 s above #33's qualifying time and
+0.28 s above the pole, and the attempts of one event agree within 0.11 s. A second round asks each level around what the first kept, so a corner
+that gained at +1.5 % can be tried at +3 %. Off unless asked; the frozen driver is unchanged. **Outside the protocol twice over** (two test
+sessions).
+
+**Event** (`passport_scripts_20261229/pole_round2.sh`). The normal practice; test session 1; attempts 1 to 4 (A, round 1 levels); test session 2
+(`--optimum-speed-test` with `--optimum-speed-trim`); attempts 5 to 16 (B, round 2 levels). The second round overwrites the first's levels, so the
+arms run one after the other, not in turn; the last event's four A attempts showed no trend over the three hours.
+
+**Rule.** Best clean lap of each attempt (game time). The second round is said to pay in this event if B's mean is at least 0.03 s and 1 standard
+error under A's; nothing is adopted either way. B with two or more off-tracks more than A: the second round is rejected. The new code path has not
+run in the game: if test session 2 does not print the levels it tests around, the B attempts say nothing about it.
+
+**Predicted.** B 0.00 to 0.20 s faster than A; best B lap 1:23.60 to 1:23.85; zero to three off-tracks in B; the pole not reached.
