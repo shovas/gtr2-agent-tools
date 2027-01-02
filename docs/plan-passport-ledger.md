@@ -2327,3 +2327,128 @@ attempts. No new option and no code change.
 is adopted. A crash or a code fault stops the series.
 
 **Predicted.** Best lap 1:23.74 to 1:23.90; about one chance in four of passing 1:23.728; the pole not reached.
+
+## From optimal references to adaptive driving (user's guidance, 2027-01-02; offline work)
+
+Research guidance: the driver stays frozen, the reserved track stays closed, no acceptance rule changes. Done from records at low priority while
+the three qualifying events drove. Scripts (not published): `passport_scripts_20261229/resp_data.py`, `resp_why.py`, `resp_fit.py`,
+`resp_curv.py`, `intermediate_model.py`, `spin_signals.py`, `event_compare.py`. **[T]** = read from output, **[I]** = inferred.
+
+### Why the line moves paid [T]
+
+Each confirmation's two arms on one common line, flying laps 2 to 4, whole lap to 60 m before the line; the time difference split into the part
+from driven length and the part from speed held (standard errors over sessions).
+
+| Set, B against A | Time, s | From driven length | From speed held | Metres driven | Easing, s a lap |
+|---|---|---|---|---|---|
+| Oschersleben moves, round 1 | -0.122 (0.015) | -0.075 | -0.047 (0.015) | -2.27 | -0.27 |
+| round 2 | -0.058 (0.019) | -0.073 | +0.015 (0.019) | -2.24 | -0.08 |
+| round 3 | -0.172 (0.029) | -0.074 | -0.098 (0.029) | -2.20 | -0.27 |
+| Imola, the line rule (not adopted) | -0.032 (0.034) | -0.122 | +0.090 (0.035) | -3.68 | +0.34 |
+
+- **The shorter path is worth what geometry says, every time** (0.07 to 0.12 s). **The speed part decides whether a set pays**, and it differs in
+  sign. At Imola the path shortened as asked and the speed lost nearly all of it.
+- By place (122 probe laps, a 0.4 m step inward): apex moves gain through both (mean -0.016 s = -0.009 length, -0.007 speed); entry moves
+  (-0.0015 = -0.0066 + 0.0049) and exit moves (-0.0007 = -0.0055 + 0.0047) gain length and give most of it back in speed. The largest speed
+  gains (apexes at 2,745 and 3,000 m) come with less easing.
+- **The moves did not make up for running wide.** The car already runs inside the line it is given at apexes: by 0.41 m on average at
+  Oschersleben and 1.05 m at Imola (corner to corner 0.7 to 1.0 m spread), and about on it at exits.
+- What sets the speed part at a place is **not established**: correlation +0.34 with the car's own inside offset there and +0.47 with the room left
+  beside it (the wrong way round for a kerb explanation), on 21 places.
+
+### Does the driven line follow the given one? [T]
+
+Fitted on the Oschersleben probe laps only (143): one gain 0.93; or a 10 m delay with gain 0.96; or a short filter. Judged on what it never saw,
+root mean square error of the change in the car's offset from the common line, m, where the given line moved:
+
+| B - A of | No change | Perfect following | Gain and delay | Filter | Closed-loop harness |
+|---|---|---|---|---|---|
+| round 1 | 0.354 | 0.168 | 0.163 | 0.153 | 0.195 |
+| round 2 | 0.284 | 0.105 | 0.105 | 0.094 | 0.086 |
+| round 3 | 0.270 | 0.095 | 0.082 | 0.084 | 0.064 |
+| Imola line rule (other track) | 0.334 | 0.150 | 0.147 | 0.143 | 0.131 |
+
+- **Moves carry through almost one to one.** A fitted response model adds little over assuming it (0.01 m or so), so there is nothing to build: a
+  planner can take a small change of its line as driven. The change of driven length is predicted within 0.4 m by every form.
+- **What is not ideal is the car's own offset from its line** (root mean square 0.64 m at Oschersleben, 0.53 m at Imola). The harness predicts its
+  shape (correlation 0.82 and 0.84) but cuts more than the car does (measured = 0.52 and 0.63 of it; 0.36 and 0.29 m left).
+- **Planning on the driven path does not explain corner speeds better.** One lateral-acceleration envelope fitted on one track's ten corners and
+  read on the other's, predicted over demonstrated speed, spread: given line 0.144 and 0.040; driven path 0.177 and 0.054; harness path 0.181 and
+  0.071 (Oschersleben to Imola, Imola to Oschersleben). Coarse (ten corners a track), but the first check fails, so nothing is built on it.
+
+### Are intermediate quantities more predictable than time? [T]
+
+The randomized speed interventions (50 corner cases with everything known beforehand), a ridge model on the practice's context and the line's
+geometry against no effect and the training mean; held out by corner, by event and by circuit.
+
+- **The average consequence carries over, the corner does not.** Asking 1.5 % more adds easing (+0.04 of the stretch) and slide (+0.6 degrees), and
+  the training mean of each predicts that on the other track (easing error 0.043 against 0.058 for "nothing"). Ridge is about as good as the mean.
+- Of 1.5 % more asked, the slowest point gets a median quarter.
+- Time is predicted by nothing (0.093 to 0.129 against 0.094 s for "no effect").
+- Two events agree on a corner's consequences of asking more hardly at all (time -0.05, easing +0.01, slide +0.08, lowest speed +0.35), and on
+  asking less somewhat (time +0.52, speed +0.46).
+- **Kept as diagnostics; nothing goes into the driver.** 50 cases, one penalty not tuned.
+
+### How much freedom is there in the line? [T]
+
+- Clean laps repeat within 0.06 to 0.09 m, so recorded laps cannot show what another line would give. Only deliberate moves can.
+- Of 21 places read by the probes, 2 are flat (the 905 and 2,655 m exits: 0.4 m either way within 0.006 s), 7 are flat one way, and **at none is
+  the line itself the best of the three**. The median larger effect is 0.016 s.
+- **[I]** The Oschersleben line is still on a slope, mostly path length, not at the bottom of a valley with a band of equal lines around it. A
+  family of acceptable lines has nothing to stand on yet. The CasADi family is not built: the point-mass model does not predict the speed part of
+  a move, which is the part that decides.
+
+### What the research offers here
+
+- **Schwehn et al. (full text):** the signed gap between planned and driven line, on a 1 m grid, shifts the planner's bounds lap by lap; 116.7 to
+  114.9 s in five laps, simulation only. Their planner's line is the better one and the tracker's error spoils it. **Here that is not so:** inward
+  moves past the planned line still pay, and an earlier steering change that followed better was slower. Taken over unchanged, it would push the
+  line outward at apexes to undo the cutting. **[I] Not built.**
+- **Multiple-model robustness (not read):** the harness does not rank speed requests rightly, so an ensemble of it would be agreement between
+  inaccurate models. Of the narrower quantities asked for first, tracking error passes (above); the harness has no easing or saturation states.
+- **Phase portraits (abstracts only):** the stable envelope there is bounded by the greatest rear slip angle and the yaw rate the road can hold;
+  both are tried as warnings below.
+
+### Which signal warns of a spin? [T]
+
+1,386 recorded sessions; thresholds and the usual yaw rate from the earlier half, judged on the later half (3,243 clean laps, 30 spins: 19 single
+snaps, 11 weaves). Spin: an off-track with sideslip over 12 degrees just before. The table: spins warned at least 0.2 s / 0.5 s before 12 degrees,
+at a threshold set for 0.2 false alarms a clean lap on the earlier half.
+
+| Signal | False alarms a lap (later half) | Seconds on a lap | Single snaps, of 19 | Weaves, of 11 |
+|---|---|---|---|---|
+| Sideslip | 0.38 | 0.096 | 16 / 9 | 10 / 9 |
+| Sideslip led by 0.3 s of its rate | 0.19 | 0.025 | 17 / 10 | 10 / 8 |
+| Rear slip angle | 0.40 | 0.086 | 18 / 10 | 10 / 9 |
+| **Rear slip angle led by its rate** | **0.16** | **0.023** | **19 / 10** | **10 / 9** |
+| Yaw rate away from the usual there | 0.18 | 0.033 | 8 / 5 | 9 / 8 |
+| Sideslip plus that | 0.06 | 0.007 | 11 / 9 | 10 / 8 |
+| Yaw rate times speed (the road's limit) | 0.10 | 0.012 | 10 / 7 | 8 / 6 |
+
+- **Rear slip angle led by its rate** warns of 29 of 30 spins by 0.2 s and 19 by 0.5 s, on 0.16 false alarms a lap: single snaps too, which the
+  weave guard never saw (as driven it acts on 9 of 50 spins).
+- Where very few false alarms are wanted, sideslip plus the yaw rate away from the usual is the cleanest (0.06 a lap, 21 of 30 by 0.2 s).
+- **Limits.** A spin is defined by sideslip, which favours signals built on it. 0.2 s is about what the pedals need to move. **A warning is not a
+  saving:** nothing shows that any response at that moment would keep the car on the road. Only emerging instability is tested; recovery under way,
+  the zero crossing and completion are not. No guard is changed. A live test would have to count spins prevented, which at about one spin in a
+  hundred or more laps needs far more laps than a cost screen.
+- The earlier cost screen's missing B attempt (an out-lap off-track, the guard never having acted there) does not show that the guard caused it,
+  and it does limit what that screen says about reliability.
+
+### Recommendation and predictions for the next unfamiliar track (written 2027-01-02, about 00:55; nothing of that track read or driven)
+
+**Recommendation (the decision is the user's):** authorise stage 5 with the frozen driver as it stands, without waiting for stage 4's bar (the
+pole in five of six attempts), which the frozen driver does not reach. Stages 4 to 6 stay on hold until then; this document changes no plan.
+
+**Kept apart in the report, never mixed:** (1) the line and speeds the tools make by themselves; (2) after the protocol's one practice; (3) the
+unchanged qualifying driver's best clean attempt lap, which is the figure the plan's marks judge; (4) anything from longer preparation (speed
+test, line moves), only if authorised separately. The marks are as agreed ("Arrives"; "Learns": within 2 % of the record, 1:56.654, which is
+1:58.99). The 16 L its attempts need is still to be agreed (rule 7).
+
+**Predictions, from the two development tracks:**
+- Practice finishes its ten laps and both attempts are clean on their counted laps. More likely than not, not certain.
+- The best attempt lap is 3 to 4.5 % from the record (about 2:00.2 to 2:01.9): **"Learns" is missed.**
+- The car runs inside the line it is given at apexes, by 0.4 to 1.0 m on average.
+- The harness, run on the automatic line, follows that offset with a correlation of 0.7 or more, and overstates its size.
+- A failure will be read by part: speed asked against demonstrated (planner), offset from the line (tracker), the ceiling's climb (learning),
+  easing and slides (stability).
