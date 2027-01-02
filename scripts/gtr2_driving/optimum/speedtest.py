@@ -16,6 +16,21 @@ from . import linetrial as LT
 
 LAPS = 6          # two of the three-lap blocks
 LEAST = 2         # laps a level and as-planned both need, to be compared
+SPOILED = 0.015   # share of a lap: a lap this much slower than the test's own trend is left out
+
+
+def spoiled(T, whole):
+    """The timed laps that lost far more than any asked speed can (off the road, a spin, traffic): slower than the laps' own
+    trend by more than SPOILED of a lap. The trend is the median of the slopes between laps, which one bad lap does not move."""
+    out = np.zeros(len(T), bool)
+    x = np.flatnonzero(whole)
+    if len(x) < 3:
+        return out
+    tot = T[x].sum(axis=1)
+    slope = np.median([(tot[b] - tot[a]) / (x[b] - x[a]) for a in range(len(x)) for b in range(a + 1, len(x))])
+    res = tot - slope * x
+    out[x] = res - np.median(res) > SPOILED * np.median(tot)
+    return out
 
 
 def judge(T, L, tau, refuse=None):
@@ -25,6 +40,7 @@ def judge(T, L, tau, refuse=None):
     laps, n = T.shape
     keep = np.zeros(n, int)
     whole = np.isfinite(T).all(axis=1)
+    whole &= ~spoiled(T, whole)
     if whole.sum() < 2:
         return keep
     mean = T[whole].mean(axis=0)

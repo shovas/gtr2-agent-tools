@@ -851,6 +851,13 @@ def t_speed_test():
     check("speed test: a region quicker asked faster keeps it, one quicker asked slower keeps that, a slower faster level is not kept", keep[0] == 1 and keep[2] == -1 and keep[3] != 1, str(keep))
     check("speed test: a region that left the track on a faster lap may not be asked faster", ST.judge(T, st.L, 0.02, np.array([True, False, False, False]))[0] != 1)
     check("speed test: nothing is kept without timed laps", not ST.judge(np.full((ST.LAPS, n), np.nan), st.L, 0.02).any())
+    S = T.copy()
+    S[1, 1] += 3.0      # one lap loses 3 s in one region (off the road)
+    check("speed test: a spoiled lap is left out, and alone", list(ST.spoiled(S, np.ones(ST.LAPS, bool))) == [False, True, False, False, False, False] and not ST.spoiled(T, np.ones(ST.LAPS, bool)).any())
+    S[1] = np.nan
+    D = T.copy()
+    D[1, 1] += 3.0
+    check("speed test: a spoiled lap changes no pick beyond leaving it out", list(ST.judge(D, st.L, 0.02)) == list(ST.judge(S, st.L, 0.02)), str(ST.judge(D, st.L, 0.02)))
     st = ST.SpeedTest([10.0, 200.0, 400.0, 600.0, 800.0], 0.015, 0.02, 7)
     for k in range(ST.LAPS):
         now, s0 = 0.0, 0.0
