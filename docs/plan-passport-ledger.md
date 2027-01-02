@@ -2452,3 +2452,36 @@ test, line moves), only if authorised separately. The marks are as agreed ("Arri
 - The harness, run on the automatic line, follows that offset with a correlation of 0.7 or more, and overstates its size.
 - A failure will be read by part: speed asked against demonstrated (planner), offset from the line (tracker), the ceiling's climb (learning),
   easing and slides (stability).
+
+### The three more events: result and comparison (block stamps 20270101_223713, 235837, 20270102_012004; read 02:45)
+
+**Best lap of the 18 attempts: 1:23.795** (event 3, fourth attempt), **0.067 s above #33's qualifying 1:23.728** and 0.25 s above the pole.
+Neither reached. It is the best of seven events with a speed test on this track, set **outside the protocol**, and not the driver's usual pace.
+(Lower times, 1:23.67 to 1:23.70, were driven earlier with the speed margin, which failed its Imola check and is withdrawn.) Nothing is adopted.
+All laps clean: 72 attempt laps, 24 test laps, 30 practice laps. Predicted: best 1:23.74 to 1:23.90 (held), one in four under 1:23.728 (did not
+happen), pole not reached (held).
+
+**Disturbance.** While event 2 drove, replaying the corpus raised control samples later than 30 ms from about 0.2 % to 0.5-0.8 % (median
+unchanged). No lap-time effect is visible (its best is 1:23.821), but event 2 was not driven on an idle computer.
+
+**Section 9 of the guidance: what differs between independent events** [T] (five events on the round 3 line; `event_compare.py`, `event_levels.py`).
+
+| Event | Speed test kept, % at the ten corners | Best lap | Median of attempt bests (SD) | Best on attempt |
+|---|---|---|---|---|
+| 20270101_164718 | +1.5 0 +1.5 +1.5 0 -1.5 0 +1.5 +1.5 -1.5 | 1:23.821 | 83.879 (0.033), B | 8 of 16 |
+| 20270101_193530, test 2 | 0 +1.5 +1.5 +3 +3 0 0 0 -1.5 -1.5 | 1:23.832 (A, test 1's levels) | 83.920 (0.039), B | 3 of 16 |
+| 20270101_223713 | 0 +1.5 +1.5 +1.5 0 -1.5 0 0 0 0 | 1:23.901 | 83.970 (0.041) | 6 of 6 |
+| 20270101_235837 | +1.5 +1.5 +1.5 +1.5 0 -1.5 0 0 +1.5 0 | 1:23.821 | 83.856 (0.030) | 2 of 6 |
+| 20270102_012004 | 0 0 0 +1.5 +1.5 -1.5 0 -1.5 0 +1.5 | 1:23.795 | 83.847 (0.085) | 4 of 6 |
+
+- **Practice is not where they differ.** The speed asked at each corner on the last practice lap agrees between the five events within 0.3 %.
+- **The speed test's picks are.** Each event's best laps differ from the events' mean mostly at the first corner (445 m: -0.08 to +0.08 s) and the
+  last (3215 m: -0.11 to +0.12 s); elsewhere within 0.05 s. Over 50 attempts, a corner's own stretch and the next took less time where +1.5 %
+  was asked at 445, 1410, 1625, 1890 and 3215 m (0.04 to 0.15 s), no less at 905 m, and more at 3000 m (+0.05 s); -1.5 % cost time at 3000 m
+  (+0.13 s) and 3215 m (+0.04 s). Some groups compared are only 4 to 12 attempts. Two events kept
+  -1.5 % at the last corner and lost about 0.1 s there. The test has about two laps per level and corner, and its picks disagree between events
+  at most corners. [I] Its picks are noisy.
+- **Limits.** Observational: a handful of level sets, each tied to an event or an arm, and looked at after the fact. It is no basis for combining
+  picks, which would also be a per-corner speed map carried between events, against the rules. A test with more laps per level is untried; it
+  would be more preparation outside the protocol.
+- **Execution** is the rest: attempts of one event spread 0.03 to 0.09 s (standard deviation), and the events' best laps span 0.11 s.
