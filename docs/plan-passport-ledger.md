@@ -2299,3 +2299,17 @@ error under A's; nothing is adopted either way. B with two or more off-tracks mo
 run in the game: if test session 2 does not print the levels it tests around, the B attempts say nothing about it.
 
 **Predicted.** B 0.00 to 0.20 s faster than A; best B lap 1:23.60 to 1:23.85; zero to three off-tracks in B; the pole not reached.
+
+**Result (block 20270101_193530, read 22:40): passes narrowly within the event; no faster lap.** Test 1 kept +1.5 % in five regions and -1.5 % in
+one; test 2, testing around that, raised two regions to +3 %, dropped two of the +1.5 % and added a second -1.5 %. The planned speeds in the B
+logs differ from A's by those factors, so the new path ran. One off-track in test session 2, none in 16 attempts (64 laps clean).
+
+| Arm (best clean lap, game time) | mean | fastest | attempts |
+|---|---|---|---|
+| A, round 1 levels | 1:24.156 | 1:23.832 | 4 |
+| B, round 2 levels | 1:23.925 | 1:23.862 | 12 |
+
+B - A = -0.231 s (standard error 0.11: 2.1 standard errors). By the rule written before driving the second round pays in this event. It is weak
+evidence: the arms ran one after the other, and A's spread is one fast attempt (1:23.832) among three of about 1:24.26. The B mean is no better
+than round 1 levels managed in the event before (1:23.873), and the best lap stays **1:23.821**. Predicted: B 0.00 to 0.20 s faster (got 0.23),
+best B lap 1:23.60 to 1:23.85 (got 1:23.862, missed), pole not reached (held). Not adopted; the second round stays an option.

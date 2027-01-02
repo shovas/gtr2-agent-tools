@@ -12,7 +12,7 @@
 under the protocol, and the margin is not yet adopted: its second, plain event is the next run (ledger). Best under the protocol: 1:24.07.
 The speed test after practice passed its rule (0.35 s) but costs a session beyond the protocol.
 
-**Where it stands (2027-01-01, 19:35):** with the optional speed test after practice (outside the protocol) the frozen driver did **1:23.821** at Oschersleben, 0.09 s from #33's qualifying 1:23.728; 0.39 s faster than without it in the same event, 64 laps clean (ledger). Under the protocol the best stays 1:24.01.
+**Where it stands (2027-01-01, 19:35):** with the optional speed test after practice (outside the protocol) the frozen driver did **1:23.821** at Oschersleben, 0.09 s from #33's qualifying 1:23.728; 0.39 s faster than without it in the same event, 64 laps clean (ledger). Under the protocol the best stays 1:24.01. A second round of the speed test (read 22:40) was 0.23 s faster than the first round within its event but set no faster lap.
 
 **Where it stood (2027-01-01, 10:40):** best lap **1:24.01**, 0.29 s from #33's qualifying 1:23.728: a third set of line moves passed (0.16 s, 5.0 SE, 64 laps clean). The generalized driver is frozen with it on the user's word. Read 15:08: a context learner did not beat changing nothing, and how far practice got does not explain why asking more speed does not pay at Imola (ledger). Next, on the user's word only: the unfamiliar-track assessment.
 
