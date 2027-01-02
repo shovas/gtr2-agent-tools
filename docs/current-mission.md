@@ -12,7 +12,9 @@
 under the protocol, and the margin is not yet adopted: its second, plain event is the next run (ledger). Best under the protocol: 1:24.07.
 The speed test after practice passed its rule (0.35 s) but costs a session beyond the protocol.
 
-**Where it stands (2027-01-01, 10:40):** best lap **1:24.01**, 0.29 s from #33's qualifying 1:23.728: a third set of line moves passed (0.16 s, 5.0 SE, 64 laps clean). The generalized driver is frozen with it on the user's word. Read 15:08: a context learner did not beat changing nothing, and how far practice got does not explain why asking more speed does not pay at Imola (ledger). Next, on the user's word only: the unfamiliar-track assessment.
+**Where it stands (2027-01-01, 19:35):** with the optional speed test after practice (outside the protocol) the frozen driver did **1:23.821** at Oschersleben, 0.09 s from #33's qualifying 1:23.728; 0.39 s faster than without it in the same event, 64 laps clean (ledger). Under the protocol the best stays 1:24.01.
+
+**Where it stood (2027-01-01, 10:40):** best lap **1:24.01**, 0.29 s from #33's qualifying 1:23.728: a third set of line moves passed (0.16 s, 5.0 SE, 64 laps clean). The generalized driver is frozen with it on the user's word. Read 15:08: a context learner did not beat changing nothing, and how far practice got does not explain why asking more speed does not pay at Imola (ledger). Next, on the user's word only: the unfamiliar-track assessment.
 
 **Where it stood (2027-01-01, 04:30):** best lap under the settings in force **1:24.07**, 0.34 s from #33's qualifying 1:23.728. With `--optimum-speed-margin 0.015` Oschersleben attempts did 1:23.683 and 1:23.699 (0.21 s faster over two events), but the option **failed its Imola check** (0.20 s slower, off the road in 4 of 4 attempts) and is withdrawn: it takes speed a practice left unlearned and is not a better driver. **The per-corner speed test passed at Imola too** (0.16 s faster, 4 of 4 attempts clean; Oschersleben 0.35 s). It needs an 8-lap session beyond the ten-lap practice, so it is outside the protocol until the user says it counts. Stages 4 to 6 stay on hold.
 

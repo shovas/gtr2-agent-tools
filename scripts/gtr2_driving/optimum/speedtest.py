@@ -47,10 +47,13 @@ def judge(T, L, tau, refuse=None):
 
 
 class SpeedTest:
-    def __init__(self, bounds, amp=0.015, tau=0.02, seed=1):
-        """bounds: the n region starts and the end of the last region, lap distance in metres, rising."""
+    def __init__(self, bounds, amp=0.015, tau=0.02, seed=1, base=None):
+        """bounds: the n region starts and the end of the last region, lap distance in metres, rising. base: the
+        factors an earlier test kept, by region; this test tries each level around them (a second round)."""
         self.bounds = [float(b) for b in bounds]
         self.n = len(self.bounds) - 1
+        self.based = base is not None
+        self.base = np.asarray(base, float) - 1.0 if self.based else np.zeros(self.n)
         self.amp, self.tau, self.seed = float(amp), float(tau), int(seed)
         self.T = np.full((LAPS, self.n), np.nan)
         self.L = np.array([self.levels_for(k) for k in range(LAPS)], int)
@@ -64,6 +67,10 @@ class SpeedTest:
     def levels_for(self, k):
         """The level of each region on test lap k."""
         return LT.levels(self.seed, 3 + k, self.n).astype(int)
+
+    def shift(self, k):
+        """The share on top of the planned speed asked of each region on test lap k; on any other lap, the earlier test's alone."""
+        return self.base + (self.amp * self.levels_for(k) if 0 <= k < LAPS else 0.0)
 
     def tick(self, s, t):
         """The time the lap distance passes each boundary, in order. A boundary is taken only if s is just beyond it: at the start of a lap the
@@ -97,5 +104,6 @@ class SpeedTest:
         return judge(self.T, self.L, self.tau, self.refuse)
 
     def trim(self):
-        """The factor on the asked speed of each region."""
-        return 1.0 + self.amp * self.keep()
+        """The factor on the asked speed of each region; a second round stays within 3 % of the plan."""
+        f = 1.0 + self.base + self.amp * self.keep()
+        return np.clip(f, 0.97, 1.03) if self.based else f

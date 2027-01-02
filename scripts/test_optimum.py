@@ -866,6 +866,14 @@ def t_speed_test():
     check("speed test: region times read from the crossings", np.allclose(st.T, T, atol=1e-2), str(np.abs(st.T - T).max()))
     st.bad(0, int(np.flatnonzero(st.L[:, 0] == 1)[0]))
     check("speed test: trim is one factor per region", st.trim()[0] != 1.015 and st.trim()[2] == 0.985)
+    b = [10.0, 200.0, 400.0, 600.0, 800.0]
+    one, two = ST.SpeedTest(b, 0.015, 0.02, 7), ST.SpeedTest(b, 0.015, 0.02, 7, [1.015, 1.0, 0.985, 1.03])
+    check("speed test: without an earlier test the levels are asked around the plan", all(np.allclose(one.shift(k), 0.015 * one.levels_for(k)) for k in range(ST.LAPS)) and not one.shift(-1).any())
+    check("speed test: a second round asks around what the first kept", np.allclose(two.shift(0), [0.015, 0.0, -0.015, 0.03] + 0.015 * two.levels_for(0)) and np.allclose(two.shift(ST.LAPS), [0.015, 0.0, -0.015, 0.03]))
+    check("speed test: a second round with nothing timed keeps the first's factors", np.allclose(two.trim(), [1.015, 1.0, 0.985, 1.03]))
+    two.T = st.T.copy()
+    two.L = st.L.copy()
+    check("speed test: a second round stays within 3 % of the plan", two.trim().max() <= 1.03 + 1e-9 and two.trim().min() >= 0.97 - 1e-9 and np.isclose(two.trim()[0], 1.03), str(two.trim()))
     with tempfile.TemporaryDirectory() as d:
         p = Path(d) / "m.json"
         check("speed test: nothing written without a practice memory", not EM.add_trim(p, [1.0] * n) and EM.load_trim(p, n) is None)

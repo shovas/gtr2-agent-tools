@@ -2269,3 +2269,16 @@ same with `--optimum-speed-trim`.
 test session beyond the ten-lap practice**, not under Passport's protocol. B with two or more off-tracks above A: stop.
 
 **Predicted.** B 0.05 to 0.40 s faster than A; best B lap 1:23.65 to 1:23.90; the pole not reached.
+
+**Result (block 20270101_164718, read 19:35): the kept levels pay; best lap 1:23.821, outside the protocol.** 10 practice laps, one test session
+of 8 laps, 16 attempts, all 64 attempt laps clean, no off-track.
+
+| Arm (best clean lap, game time) | mean | fastest | attempts |
+|---|---|---|---|
+| A, the frozen settings | 1:24.262 | 1:24.121 | 4 |
+| B, with the kept levels | 1:23.873 | **1:23.821** | 12 |
+
+B - A = -0.389 s (standard error 0.051: 7.6 standard errors). The fastest lap beats the previous best (1:24.013) by 0.19 s and stands 0.09 s
+above #33's qualifying 1:23.728 and 0.28 s above the pole; it was set after a test session beyond the ten-lap practice. The B attempts agree
+within 0.11 s (standard deviation 0.035 s), so more attempts of this event would not have reached either time. Predictions held: B 0.05 to
+0.40 s faster, best lap 1:23.65 to 1:23.90, pole not reached.
