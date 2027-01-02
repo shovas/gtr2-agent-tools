@@ -2565,3 +2565,7 @@ unchanged.
 
 **Predicted.** Best lap of the series 1:23.58 to 1:23.75; about one chance in ten of passing 1:23.543; B - A between -0.1 and +0.05 s; some
 off-tracks in the third test round or in B are possible, as corners get asked up to 4.5 % faster while testing.
+
+**First start aborted (07:31), restarted 07:34 under the same rule.** After test round 1 of the first event (8 laps, all clean) the navigator
+could not leave the session (stopped at the exit confirmation) and left the game open; no attempt lap was driven, so no result is affected. The
+game was closed with the navigator and the game folder restored. The series script now also stops if the game is left open.
