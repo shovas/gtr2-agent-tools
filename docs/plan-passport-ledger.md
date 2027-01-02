@@ -2514,3 +2514,20 @@ The table above judged flying laps only. Same signal and threshold (set on flyin
 | Later half | 712 | 6 | 4 | 4 / 2 | 0.006 |
 
 The six later out-lap offs each cost the whole session (no flying lap followed). As above, a warning is not a save, and nothing is changed.
+
+## Up to three two-round speed-test events for the qualifying time (written before driving, 2027-01-02, 02:56)
+
+**Why.** The best lap, 1:23.795, is 0.067 s above #33's qualifying 1:23.728. The second test round can ask up to 3 % faster where the first kept
+1.5 %; it has been driven in one event only (B - A -0.23 s, SE 0.11, weak), with a spoiled lap in its second test that is now left out. These
+events are more draws at the target and a replication of the second round. No new option; the driver is frozen.
+
+**Event** (`passport_scripts_20261229/pole_two_rounds.sh`): the normal practice; test round 1; attempts 1 to 3 (A, round 1 levels); test round 2;
+attempts 4 to 9 (B, round 2 levels). Arms run one after the other (the second round overwrites the first's levels).
+
+**Rule.** Best clean attempt lap (game time, both arms), reported with the number of events. The series stops after an event with one under
+1:23.728, after three events, or on a block that does not end cleanly. Under 1:23.728 or 1:23.543 is reached **outside the protocol**, as extended
+preparation. The second round is said to replicate if B's best-lap mean, pooled over the events with equal weight, is at least 0.03 s and 1
+standard error under A's. B with two or more off-tracks more than A: rejected. Nothing is adopted.
+
+**Predicted.** Best lap of the series 1:23.74 to 1:23.86; about one chance in four that some event passes 1:23.728; the pole not reached.
+B - A between -0.2 and 0 s.
