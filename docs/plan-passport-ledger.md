@@ -2485,3 +2485,32 @@ unchanged). No lap-time effect is visible (its best is 1:23.821), but event 2 wa
   picks, which would also be a per-corner speed map carried between events, against the rules. A test with more laps per level is untried; it
   would be more preparation outside the protocol.
 - **Execution** is the rest: attempts of one event spread 0.03 to 0.09 s (standard deviation), and the events' best laps span 0.11 s.
+
+### Would more test laps choose better? Not shown; and a spoiled lap fixed (read 02:55; offline) [T]
+
+The section above took the speed test's disagreement for too few laps. Checked on the six test sessions on this line before building anything
+(`speedtest_reliability.py`: picks made from k sessions pooled, scored on a session left out, summed over the ten corners).
+
+| Sessions pooled for the pick (6 test laps each) | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Time saved on the left-out session, s (standard error about 0.1) | -0.02 | +0.03 | +0.02 | +0.02 | +0.03 |
+
+- **No support for a longer test**, so none is built or driven. The check is weak (its error is as large as the gain sought), so it does not show
+  that more laps cannot help, and it pools across events: if a corner's answer belongs to the event, it asks the wrong question.
+- All six sessions pooled: 1.5 % slower lost time at most corners; 1.5 % faster gained 0.07 to 0.08 s at 1410 and 1625 m and about nothing
+  elsewhere. **Unexplained:** those add to under 0.2 s, while kept levels measured 0.23 to 0.39 s within events.
+- **Defect found and fixed.** One off-track lap among the six (the second test of 20270101_193530) set two of its picks. `speedtest.judge` now
+  leaves out a lap more than 1.5 % of a lap slower than the test's own trend. On the six recorded sessions only that one changes: its 1625 m is asked
+  +1.5 % instead of +3 %, and 2745 m keeps its +1.5 % instead of losing it. Offline checks 307, none failed; not
+  driven, and it acts only when a test lap is spoiled.
+
+### The spin signal on out-laps (the guidance asked for them separately; `spin_outlaps.py`) [T]
+
+The table above judged flying laps only. Same signal and threshold (set on flying laps), lap 0 of the recorded sessions:
+
+| | Out-laps | Off the road | Of those, spins | Spins warned 0.2 s / 0.5 s ahead | False alarms a clean out-lap |
+|---|---|---|---|---|---|
+| Earlier half | 704 | 7 | 4 | 4 / 0 | 0.004 |
+| Later half | 712 | 6 | 4 | 4 / 2 | 0.006 |
+
+The six later out-lap offs each cost the whole session (no flying lap followed). As above, a warning is not a save, and nothing is changed.
